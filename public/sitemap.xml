@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+  <url>
+    <loc>https://frontend.test/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.387Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/properties/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/properties/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/projects/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/projects/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/search/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/search/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/projects/featured-projects/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/projects/featured-projects/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/properties-on-map/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/properties-on-map/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/all/categories/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/all/categories/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/all/agents/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/all/agents/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/all/articles/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/all/articles/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/about-us/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/about-us/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/contact-us/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.388Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/contact-us/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/subscription-plan/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.389Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/subscription-plan/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/faqs/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.389Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/faqs/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/privacy-policy/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.389Z</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/privacy-policy/?lang=en" />
+  </url>
+  <url>
+    <loc>https://frontend.test/terms-and-conditions/?lang=en</loc>
+    <lastmod>2026-06-20T06:08:42.389Z</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frontend.test/terms-and-conditions/?lang=en" />
+  </url>
+</urlset>

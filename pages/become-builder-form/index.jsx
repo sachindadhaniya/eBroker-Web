@@ -1,0 +1,20 @@
+import MetaData from '@/components/meta/MetaData'
+import dynamic from 'next/dynamic'
+const BecomeBuilderFormPage = dynamic(() => import('@/components/pagescomponents/BecomeBuilderFormPage'), { ssr: false })
+
+const index = () => {
+    return (
+        <div>
+            <MetaData
+                title='Become a Builder Form - eBroker'
+                description='Join eBroker as a builder and unlock a world of opportunities in the real estate market. Connect with clients, showcase your projects, and grow your business with our powerful platform.'
+                keywords='become a builder, real estate builder, join eBroker, project showcases, builder platform'
+                author={process.env.NEXT_PUBLIC_APPLICATION_NAME}
+                pageName='/become-builder-form/?lang=en'
+            />
+            <BecomeBuilderFormPage />
+        </div>
+    )
+}
+
+export default index
