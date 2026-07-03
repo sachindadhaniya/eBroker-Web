@@ -30,11 +30,11 @@ const PropertyAddress = ({
           {details.map(
             (item, index) =>
               item.value && (
-                <div key={index} className="grid grid-cols-2 max-w-xs">
+                <div key={index} className="grid grid-cols-2 max-w-xs md:max-w-md">
                   <p className="blackTextColor text-sm font-semibold">
                     {item.label}
                   </p>
-                  <p className="blackTextColor text-sm">{item.value}</p>
+                  <p className="blackTextColor text-sm truncate">{item.value}</p>
                 </div>
               ),
           )}

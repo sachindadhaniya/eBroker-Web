@@ -41,10 +41,9 @@ const CityPropertiesPage = ({ seoData, slug, pageName = "/properties/city/" }) =
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
-        const { req, query } = context; // Extract query and request object from context
-        const { params } = req[Symbol.for('NextInternalRequestMeta')].match;
+        const { params, query } = context; // Extract params and query from context
         // Accessing the slug property
-        const slugValue = params.slug;
+        const slugValue = params?.slug;
 
         const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
         const path = `/properties/city/${slugValue}/?lang=${lang}`;

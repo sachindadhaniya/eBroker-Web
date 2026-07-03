@@ -1,9 +1,6 @@
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
-import InfiniteScroll from "react-infinite-scroll-component";
 import { IoDocumentOutline } from "react-icons/io5";
 import { useTranslation } from "../context/TranslationContext";
-import Image from "next/image";
-import NoChatFoundImg from "@/assets/no_chat_found.svg";
 import AudioPlayer from "./AudioPlayer";
 import {
   DropdownMenu,
@@ -15,8 +12,11 @@ import { BsThreeDotsVertical } from "react-icons/bs";
 import toast from "react-hot-toast";
 import { isRTL } from "@/utils/helperFunction";
 import LightBox from "../property-detail/LightBox";
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useInView } from "react-intersection-observer";
 import { ChatMessageSkeleton } from "@/components/skeletons";
+import { useSelector } from "react-redux";
+import NoChatFoundPlaceholder from "../reusable-components/icons/NoChatFoundPlaceholder";
 
 const ChatMessage = ({
   messages,
@@ -29,11 +29,77 @@ const ChatMessage = ({
 }) => {
   const t = useTranslation();
   const isRtl = isRTL();
+  const webSettings = useSelector((state) => state.WebSetting?.data);
 
   // Lightbox states
   const [viewerIsOpen, setViewerIsOpen] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const [lightboxImages, setLightboxImages] = useState([]);
+  const [scrollableRoot, setScrollableRoot] = useState(null);
+  const scrollRootRef = useRef(null);
+
+  const { ref: loadMoreRef, inView } = useInView({
+    root: scrollableRoot,
+    threshold: 0,
+    rootMargin: "200px 0px 0px 0px",
+  });
+
+  // Keep loadMore in a ref so changing its reference doesn't re-trigger the effect
+  const loadMoreFnRef = useRef(loadMore);
+  const shouldAdjustScrollRef = useRef(false);
+  const scrollAdjustRef = useRef({ scrollTop: 0, scrollHeight: 0 });
+  useEffect(() => {
+    loadMoreFnRef.current = loadMore;
+  }, [loadMore]);
+
+  // Track previous inView to only fire on leading-edge (false → true) transition
+  const prevInViewRef = useRef(false);
+
+  const captureScrollPosition = () => {
+    const root = scrollRootRef.current;
+    if (!root) {
+      return;
+    }
+
+    scrollAdjustRef.current = {
+      scrollTop: root.scrollTop,
+      scrollHeight: root.scrollHeight,
+    };
+    shouldAdjustScrollRef.current = true;
+  };
+
+  useEffect(() => {
+    const enteredView = inView && !prevInViewRef.current;
+    prevInViewRef.current = inView;
+
+    if (!enteredView || !hasMore || isLoading) {
+      return;
+    }
+
+    captureScrollPosition();
+
+    loadMoreFnRef.current();
+  }, [inView, hasMore, isLoading]);
+
+  useEffect(() => {
+    if (!shouldAdjustScrollRef.current || isLoading) {
+      return;
+    }
+
+    const root = scrollRootRef.current;
+    if (!root) {
+      return;
+    }
+
+    const { scrollTop, scrollHeight } = scrollAdjustRef.current;
+    const heightDiff = root.scrollHeight - scrollHeight;
+
+    if (heightDiff !== 0) {
+      root.scrollTop = scrollTop + heightDiff;
+    }
+
+    shouldAdjustScrollRef.current = false;
+  }, [messages.length, isLoading]);
 
   // Function to open lightbox
   const openLightbox = (images, index) => {
@@ -198,6 +264,7 @@ const ChatMessage = ({
     return (
       <div
         key={index}
+        data-message-id={String(message.id || message.created_at || index)}
         className={`flex items-start gap-3 ${isUser ? "justify-end" : "justify-start"} mb-5`}
       >
         {/* Avatar */}
@@ -339,30 +406,29 @@ const ChatMessage = ({
     <>
       <div
         id="scrollableDiv"
+        ref={(node) => {
+          setScrollableRoot(node);
+          scrollRootRef.current = node;
+        }}
         className="flex h-full w-full flex-col-reverse space-y-4 overflow-y-auto px-2 md:px-6 md:py-8"
       >
         {messages?.length > 0 ? (
-          <InfiniteScroll
-            dataLength={messages.length}
-            next={loadMore}
-            className="flex !h-full flex-col-reverse"
-            inverse={true}
-            hasMore={hasMore}
-            loader={loadingIndicator}
-            scrollableTarget="scrollableDiv"
-          >
-            {/* Render message groups with date bubbles */}
-            {groupedMessages.map((group, groupIndex) => renderMessageGroup(group, groupIndex))}
-          </InfiniteScroll>
+          <>
+            <div className="flex flex-col-reverse">
+              {/* Render message groups with date bubbles */}
+              {groupedMessages.map((group, groupIndex) => renderMessageGroup(group, groupIndex))}
+            </div>
+
+            {hasMore && isLoading && loadingIndicator}
+
+            {hasMore && <div ref={loadMoreRef} aria-hidden="true" className="h-px w-full" />}
+          </>
         ) : isLoading ? (
           <ChatMessageSkeleton count={6} />
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-6">
-            <Image
-              width={0}
-              height={0}
-              src={NoChatFoundImg}
-              alt="No Chat Found"
+            <NoChatFoundPlaceholder
+              color={webSettings?.system_color}
               className="h-min w-min"
             />
             <p className="primaryColor text-2xl font-medium">{t("startChat")}</p>

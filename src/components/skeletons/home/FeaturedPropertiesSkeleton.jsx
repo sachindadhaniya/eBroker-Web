@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Featured property horizontal card skeleton - matches FeaturedPropertyHorizontalCard layout
 const FeaturedCardSkeleton = () => {
     return (
-        <div className="bg-[#181818] rounded-2xl overflow-hidden flex flex-col sm:flex-row p-3 sm:p-4 md:p-5 lg:p-6 gap-4 sm:gap-5 md:gap-6">
+        <div className="brandBg rounded-2xl overflow-hidden flex flex-col sm:flex-row p-3 sm:p-4 md:p-5 lg:p-6 gap-4 sm:gap-5 md:gap-6">
             {/* Image section - left side */}
             <div className="relative w-full sm:w-[300px] md:w-[360px] lg:w-[390px] shrink-0">
                 <Skeleton className="w-full aspect-square rounded-2xl bg-gray-700" />
@@ -70,7 +70,7 @@ const FeaturedPropertiesSkeleton = () => {
                     {/* Left column - sticky header */}
                     <div className="flex items-start flex-col lg:sticky lg:top-[180px] lg:col-span-1">
                         {/* Icon circle skeleton */}
-                        <Skeleton className="mb-4 h-16 w-16 rounded-full bg-[#181818]" />
+                        <Skeleton className="mb-4 h-16 w-16 rounded-full brandBg" />
 
                         {/* Title skeleton - 2 lines */}
                         <div className="mb-4 space-y-2">

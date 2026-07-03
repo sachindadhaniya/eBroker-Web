@@ -3,7 +3,7 @@ import React from "react";
 
 const RichTextContent = ({ content }) => {
   return (
-    <div className="rich-text-content">
+    <div className="rich-text-content break-all">
       <div
         dangerouslySetInnerHTML={{
           __html: content || "",

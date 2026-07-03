@@ -6,20 +6,54 @@ import { store } from "@/redux/store";
 import "@/styles/globals.css";
 import { Router, useRouter } from "next/router";
 import Script from "next/script";
+import Head from "next/head";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import { Suspense, useEffect, useState } from "react";
 import { Toaster } from "react-hot-toast";
-import { Provider } from "react-redux";
+import { Provider, useSelector } from "react-redux";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "react-phone-input-2/lib/style.css";
+import "leaflet/dist/leaflet.css";
 import { Manrope } from "next/font/google";
+import dynamic from "next/dynamic";
+import { isGoogleMapsProvider } from "@/utils/mapProvider";
+import { hasAdvertisingConsent } from "@/utils/cookieConsent";
+
+// Tracks the pathname of the page the user is currently on, updated via routeChangeComplete.
+// window.location.pathname cannot be used in routeChangeStart for popstate (back/forward)
+// because the browser changes the URL immediately before any JS fires, making
+// window.location.pathname already point to the destination page.
+let _trackedPathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+
+// NotificationProvider: Registers service worker and sets up global foreground listener.
+// Loaded client-side only (SSR disabled) to avoid hydration issues.
+const NotificationProvider = dynamic(
+  () => import("@/providers/NotificationProvider"),
+  { ssr: false }
+);
 
 const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
   weight: ["200", "300", "400", "500", "600", "700", "800"]
 })
+
+const MapProviderAssets = () => {
+  const webSettings = useSelector((state) => state.WebSetting?.data);
+
+  if (!webSettings || !isGoogleMapsProvider(webSettings)) {
+    return null;
+  }
+
+  return (
+    <Script
+      id="google-maps-api"
+      src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API}&libraries=places&loading=async`}
+      strategy="afterInteractive"
+    />
+  );
+};
 
 export default function App({ Component, pageProps }) {
   const [queryClient] = useState(() => new QueryClient({
@@ -32,18 +66,41 @@ export default function App({ Component, pageProps }) {
     }
   })) // 👈 stable client
 
+  const [adConsentGranted, setAdConsentGranted] = useState(() =>
+    typeof window !== 'undefined' ? hasAdvertisingConsent() : false
+  );
+
+  useEffect(() => {
+    setAdConsentGranted(hasAdvertisingConsent());
+    const onConsentChange = () => setAdConsentGranted(hasAdvertisingConsent());
+    window.addEventListener('cookieConsentChanged', onConsentChange);
+    return () => window.removeEventListener('cookieConsentChanged', onConsentChange);
+  }, []);
+
   // NProgress (SAFE)
   useEffect(() => {
     const start = () => NProgress.start()
     const done = () => NProgress.done()
+    const saveScroll = () => {
+      if (_trackedPathname === '/') {
+        sessionStorage.setItem('__scroll_/', String(window.scrollY))
+      }
+    }
+    const trackPath = (url) => {
+      _trackedPathname = url.split('?')[0]
+    }
 
+    Router.events.on("routeChangeStart", saveScroll)
     Router.events.on("routeChangeStart", start)
     Router.events.on("routeChangeComplete", done)
+    Router.events.on("routeChangeComplete", trackPath)
     Router.events.on("routeChangeError", done)
 
     return () => {
+      Router.events.off("routeChangeStart", saveScroll)
       Router.events.off("routeChangeStart", start)
       Router.events.off("routeChangeComplete", done)
+      Router.events.off("routeChangeComplete", trackPath)
       Router.events.off("routeChangeError", done)
     }
   }, [])
@@ -86,23 +143,35 @@ export default function App({ Component, pageProps }) {
         <>
           <link
             rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"
+            href="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.css"
           />
           <Script
-            src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"
+            src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"
             strategy="afterInteractive"
           />
         </>
       )}
+      {/* {adConsentGranted && (
+        <Head>
+          <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-xxxxxxxxxxxxxxxxx"
+            crossOrigin="anonymous"
+          />
+        </Head>
+      )} */}
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
-            <TranslationProvider>
-              <Suspense fallback={<FullScreenSpinLoader />}>
-                <Component {...pageProps} />
-              </Suspense>
-              <Toaster />
-            </TranslationProvider>
+            <MapProviderAssets />
+            <NotificationProvider>
+              <TranslationProvider>
+                <Suspense fallback={<FullScreenSpinLoader />}>
+                  <Component {...pageProps} />
+                </Suspense>
+                <Toaster />
+              </TranslationProvider>
+            </NotificationProvider>
           </Provider>
         </QueryClientProvider>
       </ErrorBoundary>

@@ -151,7 +151,7 @@ const MyListings = () => {
     const activeTab = router?.query?.tab === "projects" ? "projects" : "properties";
     const isRouterReady = router.isReady;
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 4;
+    const itemsPerPage = 8;
     const offset = (currentPage - 1) * itemsPerPage;
 
     // Status change modal state
@@ -308,7 +308,7 @@ const MyListings = () => {
     const currentListings = (listingsQuery.data?.data || []).map((item) => normalizeListing(item, activeTab));
     const totalItems = Number(listingsQuery.data?.total) || 0;
     const isLoading = listingsQuery.isLoading || listingsQuery.isFetching;
-    const showPagination = activeTab !== "projects" || totalItems > itemsPerPage;
+    const showPagination = totalItems > itemsPerPage;
 
     const handleToggleStatus = (id) => {
         const currentItem = currentListings.find((item) => item.id === id);
@@ -468,7 +468,7 @@ const MyListings = () => {
                                 <BiMap size={14} className="mr-1 flex-shrink-0" />
                                 <span className="truncate">{item.location}</span>
                             </div>
-                            <div className="flex items-center gap-1 border-l px-1">
+                            <div className="flex items-center gap-1 rtl:border-r ltr:border-l px-1">
                                 <FiEye size={14} />
                                 <span>{item.views}</span>
                             </div>
@@ -673,7 +673,7 @@ const MyListings = () => {
                 </div>
             </div>
 
-            <div className={`flex flex-col gap-4 h-full ${totalItems !== 0 ? 'max-h-[775px]' : ''}`}>
+            <div className={`flex flex-col gap-4 h-full`}>
                 <div className="hidden lg:block bg-white p-2 md:p-6 overflow-x-auto overflow-y-visible">
                     {isLoading ? (
                         <TableLoadingSkeleton itemLength={itemsPerPage} />
@@ -682,7 +682,7 @@ const MyListings = () => {
                     ) : (
                         <ReusableTable
                             parentclassname="overflow-visible [&>div]:overflow-visible !border-0"
-                            headerClassName="primaryBackgroundBg [&>tr]:!border-b-0 [&_tr_th:first-child]:rounded-l-xl [&_tr_th:last-child]:rounded-r-xl"
+                            headerClassName="primaryBackgroundBg [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0"
                             columns={desktopTableColumns}
                             data={currentListings}
                             isLoading={false}

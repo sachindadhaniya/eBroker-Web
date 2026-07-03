@@ -24,13 +24,19 @@ export default function CustomLink({
   const activeLanguage = useSelector((state) => state.LanguageSettings?.active_language);
   const defaultLanguage = useSelector((state) => state.LanguageSettings?.default_language);
 
-  // Use active language if available, otherwise use URL lang or default language
-  const currentLanguage = lang || activeLanguage || defaultLanguage;
+  // Helper to extract language code if it is an object
+  const getLanguageCode = (val) => {
+    if (!val) return "";
+    if (typeof val === "object") return val.code || "";
+    return val;
+  };
+
+  const activeLangCode = getLanguageCode(lang) || getLanguageCode(activeLanguage) || getLanguageCode(defaultLanguage) || "en";
 
   return (
     <Link
-      href={`${href || "#"}${passLocale ? `?lang=${currentLanguage}` : ""}`}
-      locale={currentLanguage}
+      href={`${href || "#"}${passLocale ? `${(href && href.includes("?")) ? "&" : "?"}lang=${activeLangCode}` : ""}`}
+      locale={activeLangCode}
       {...props}
     >
       {children}

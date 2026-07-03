@@ -5,6 +5,7 @@ import { useTranslation } from '../context/TranslationContext';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
 import CustomLink from '../context/CustomLink';
 import { ReactSVG } from 'react-svg';
+import { FaRegEye } from 'react-icons/fa';
 
 const ArticlesSection = ({ data }) => {
     const router = useRouter();
@@ -76,6 +77,12 @@ const ArticlesSection = ({ data }) => {
                             />
                         )}
                         <span className="text-sm font-medium text-white">{t("by")} {webSettings?.admin_name} - {getFormattedDate(featured.created_at, t)}</span>
+                        {featured?.view_count > 0 && (
+                            <span className="flex items-center gap-1 text-sm text-white">
+                                <FaRegEye />
+                                {featured?.view_count}
+                            </span>
+                        )}
                     </div>
                 </div>
             </CustomLink>
@@ -136,6 +143,12 @@ const ArticlesSection = ({ data }) => {
                                     />
                                 )}
                                 <span className="text-sm font-medium leadColor">{t("by")} {webSettings?.admin_name} - {getFormattedDate(article.created_at, t)}</span>
+                                {article?.view_count > 0 && (
+                                    <span className="flex items-center gap-1 text-sm leadColor">
+                                        <FaRegEye />
+                                        {article?.view_count}
+                                    </span>
+                                )}
                             </div>
                         </div>
                     </CustomLink>

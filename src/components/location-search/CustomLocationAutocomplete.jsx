@@ -35,6 +35,7 @@ const CustomLocationAutocomplete = ({
 
     // Update input value when prop changes
     useEffect(() => {
+        if (!value) return;
         setInputValue(value);
     }, [value]);
 
@@ -113,7 +114,7 @@ const CustomLocationAutocomplete = ({
                 const placeDetails = detailResponse.data?.result;
 
                 // Update input value
-                setInputValue(!isPropertyOrProjectOperation ? suggestion.description || suggestion.formatted_address || "" : suggestion.structured_formatting?.main_text || suggestion.formatted_address || "");
+                setInputValue(!isPropertyOrProjectOperation ? suggestion.description || suggestion.formatted_address || "" : suggestion.structured_formatting?.main_text || suggestion.formatted_address || suggestion.city);
                 setShowSuggestions(false);
                 setSelectedIndex(-1);
 
@@ -136,7 +137,7 @@ const CustomLocationAutocomplete = ({
                 }
             } else {
                 // Fallback: use suggestion data without detailed info
-                setInputValue(suggestion.description || "");
+                setInputValue(!isPropertyOrProjectOperation ? suggestion.description || "" : suggestion.city);
                 setShowSuggestions(false);
                 setSelectedIndex(-1);
 
@@ -260,7 +261,7 @@ const CustomLocationAutocomplete = ({
                     onFocus={handleInputFocus}
                     placeholder={placeholder || t("enterLocation")}
                     className={`w-full  ${className}`}
-                    disabled={disabled || isLoading}
+                    disabled={disabled}
                     autoComplete="off"
                     {...inputProps}
                 />
@@ -275,7 +276,7 @@ const CustomLocationAutocomplete = ({
 
             {/* Suggestions dropdown */}
             {showSuggestions && suggestions.length > 0 && (
-                <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                <div className="absolute z-[9999] w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                     <ul className="py-1">
                         {suggestions.map((suggestion, index) => (
                             <li

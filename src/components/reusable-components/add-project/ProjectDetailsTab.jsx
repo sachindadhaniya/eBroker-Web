@@ -327,7 +327,7 @@ const ProjectDetailsTab = ({
                                         checked={projectFormData.isPremiumProject}
                                         name="isPremiumProject"
                                         onCheckedChange={(checked) => handleUpdateProjectForm(null, "isPremiumProject", checked)}
-                                        className={`${projectFormData.isPremiumProject ? "!primaryBg" : ""}  sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
+                                        className={`${projectFormData.isPremiumProject ? "!primaryBg" : ""}  sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:[&>span]:data-[state=checked]:-translate-x-4" : "sm:[&>span]:data-[state=checked]:translate-x-4"}`}
                                     />
                                 </div>
                             </div>

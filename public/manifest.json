@@ -45,7 +45,11 @@
     },
     {
       "name": "Properties",
-      "url": "/properties"
+      "url": "/en-new/properties"
+    },
+    {
+      "name": "Profile",
+      "url": "/en-new/user/dashboard"
     }
   ],
   "scope": "/",

@@ -259,7 +259,7 @@ const NewAgentDashboard = () => {
 
                         {/* Icon circle */}
                         <div
-                            className="primaryCatBg flex items-center justify-center rounded-full shrink-0"
+                            className="primaryBgLight08 flex items-center justify-center rounded-full shrink-0"
                             style={{ width: 96, height: 96 }}
                         >
                             {isPending ? (

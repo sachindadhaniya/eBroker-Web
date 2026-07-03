@@ -11,6 +11,7 @@ import RescheduleAppointmentModal from '../appointment-modal/RescheduleAppointme
 import { LuPencilLine } from 'react-icons/lu';
 import ChangeMeetingTypeModal from '../appointment-modal/ChangeMeetingTypeModal';
 import { motion, AnimatePresence } from 'framer-motion';
+import { VerifiedAgentBadge, VerifiedUserBadge } from '@/utils/helperFunction';
 
 
 const StatusBadge = ({ status, t }) => {
@@ -95,6 +96,13 @@ const AppointmentTableRow = ({
     let propertyDetails = appointment?.property || {};
     // Handle both requested (admin) and booked (agent) appointments
     let agent = isRequestedAppointment ? (appointment?.admin || appointment?.agent) : (appointment?.agent || appointment?.admin);
+
+    const isUserVerifiedAgent = user?.is_agent === true && user?.is_agent_verified === true;
+    const isUserVerifiedUser = user?.is_user_verified === true;
+
+    const isAgentVerifiedAgent = agent?.is_agent_verified === true;
+    const isAgentVerifiedUser = agent?.is_user_verified === true;
+
 
     const [isExpanded, setIsExpanded] = useState(false);
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -220,8 +228,13 @@ const AppointmentTableRow = ({
                             />
                         </div>
                         <div className="flex flex-col gap-1 w-full md:w-[220px] md:max-w-[220px]">
-                            <span className="font-bold text-base text-gray-800 truncate text-start">
+                            <span className="font-bold text-base text-gray-800 truncate text-start flex items-center gap-1">
                                 {isAgent ? user?.name : agent?.name}
+                                {isAgent ?
+                                    isUserVerifiedAgent ? <VerifiedAgentBadge /> : isUserVerifiedUser ? <VerifiedUserBadge /> :
+                                        null :
+                                    isAgentVerifiedAgent ? <VerifiedAgentBadge /> : isAgentVerifiedUser ? <VerifiedUserBadge /> :
+                                        null}
                             </span>
                             <span className="text-base text-gray-600 truncate text-start">
                                 {isAgent ? user?.email : agent?.email}

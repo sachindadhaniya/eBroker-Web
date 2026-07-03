@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from '@/components/context/TranslationContext';
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCategoriesApi, getFacilitiesApi, getAddedPropertiesApi, updatePostPropertyApi, generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi } from '@/api/apiRoutes';
+import { getCategoriesApi, getFacilitiesApi, getAddedPropertiesApi, updatePostPropertyApi, generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, activateListingApi } from '@/api/apiRoutes';
 import toast from 'react-hot-toast';
 import { generateSlug } from '@/utils/helperFunction';
 import { useSelector } from 'react-redux';
@@ -39,6 +39,7 @@ const EditProperty = ({ params = [] }) => {
     const [showLoader, setShowLoader] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [propertyId, setPropertyId] = useState(null);
+    const [listingRequestStatus, setListingRequestStatus] = useState("");
     const [isRemoveOgImage, setIsRemoveOgImage] = useState(false);
     const [isDescriptionGenerating, setIsDescriptionGenerating] = useState(false);
     const [isMetaDataGenerating, setIsMetaDataGenerating] = useState(false);
@@ -169,24 +170,27 @@ const EditProperty = ({ params = [] }) => {
 
     // Handle new file uploads and track them separately
     const handleNewFileUpload = (mediaType, files) => {
+        const normalizedFiles = Array.isArray(files) ? files : [files].filter(Boolean);
+        const singleFile = normalizedFiles[0] || null;
+
         // Update the media form data
         setMediaFormData(prev => ({
             ...prev,
             [mediaType]: mediaType === 'titleImages' || mediaType === 'images3D'
-                ? [files[0]] // Single file for title and 3D images
+                ? [singleFile] // Single file for title and 3D images
                 : mediaType === 'documents' || mediaType === 'galleryImages'
-                    ? [...prev[mediaType], ...files] // Multiple files for documents and gallery
-                    : files
+                    ? [...prev[mediaType], ...normalizedFiles] // Multiple files for documents and gallery
+                    : singleFile
         }));
 
-        // Track newly uploaded files
+        // Track newly uploaded files y
         setNewlyUploadedFiles(prev => ({
             ...prev,
             [mediaType]: mediaType === 'titleImages' || mediaType === 'images3D'
-                ? [files[0]] // Single file for title and 3D images
+                ? [singleFile] // Single file for title and 3D images
                 : mediaType === 'documents' || mediaType === 'galleryImages'
-                    ? [...prev[mediaType], ...files] // Multiple files for documents and gallery
-                    : files
+                    ? [...prev[mediaType], ...normalizedFiles] // Multiple files for documents and gallery
+                    : singleFile
         }));
 
         // Set change flags for specific media types
@@ -463,6 +467,7 @@ const EditProperty = ({ params = [] }) => {
 
                 setPropertyId(propertyData.id);
                 setSelectedCategory(propertyData.category);
+                setListingRequestStatus(propertyData.request_status || "");
                 // Set active tab to propertyDetails
                 setActiveTab("propertyDetails");
 
@@ -579,135 +584,52 @@ const EditProperty = ({ params = [] }) => {
                     setFacilityDistances(distances);
                 }
 
-                // Process title image
+                // Set title image directly from URL
                 if (propertyData.title_image) {
-                    const titleImageURL = propertyData.title_image;
-                    try {
-                        const response = await fetch(titleImageURL);
-                        const blob = await response.blob();
-                        if (blob.type.startsWith("image/")) {
-                            const file = new File([blob], "title_image.jpg", {
-                                type: blob.type || "image/jpeg",
-                            });
-                            // Mark as existing file
-                            file.isExisting = true;
-                            setMediaFormData(prev => ({
-                                ...prev,
-                                titleImages: [file]
-                            }));
-                        } else {
-                            console.error("Fetched title image is not an image");
-                        }
-                    } catch (error) {
-                        console.error("Error fetching title image:", error);
-                    }
+                    setMediaFormData(prev => ({
+                        ...prev,
+                        titleImages: [{ url: propertyData.title_image, name: "title_image", isExisting: true }]
+                    }));
                 }
 
-                // Process 3D image
+                // Set 3D image directly from URL
                 if (propertyData.three_d_image) {
-                    const threeDImageURL = propertyData.three_d_image;
-                    try {
-                        const response = await fetch(threeDImageURL);
-                        const blob = await response.blob();
-                        if (
-                            blob.type === "image/jpeg" ||
-                            blob.type === "image/png" ||
-                            blob.type === "image/svg+xml" ||
-                            blob.type === "image/jpg" ||
-                            blob.type.startsWith("image/")
-                        ) {
-                            const file = new File([blob], "3D_image.jpg", {
-                                type: blob.type || "image/jpeg",
-                            });
-                            // Mark as existing file
-                            file.isExisting = true;
-                            setMediaFormData(prev => ({
-                                ...prev,
-                                images3D: [file]
-                            }));
-                        } else {
-                            console.error("Fetched 3D image is not a valid image");
-                        }
-                    } catch (error) {
-                        console.error("Error fetching 3D image:", error);
-                    }
+                    setMediaFormData(prev => ({
+                        ...prev,
+                        images3D: [{ url: propertyData.three_d_image, name: "3D_image", isExisting: true }]
+                    }));
                 }
 
-                // Process gallery images
+                // Set gallery images directly from URLs
                 if (propertyData.gallery && propertyData.gallery.length > 0) {
-                    const galleryImagesPromises = propertyData.gallery.map(async (galleryItem) => {
-                        try {
-                            const response = await fetch(galleryItem.image_url);
-                            const blob = await response.blob();
-                            if (blob.type.startsWith("image/")) {
-                                const file = new File([blob], galleryItem.image || `gallery_${galleryItem.id}.jpg`, {
-                                    type: blob.type || "image/jpeg"
-                                });
-                                // Attach the original gallery item ID to the file object
-                                file.id = galleryItem.id;
-                                // Mark as existing file
-                                file.isExisting = true;
-                                return file;
-                            }
-                            return null;
-                        } catch (error) {
-                            console.error(`Error fetching gallery image ${galleryItem.id}:`, error);
-                            return null;
-                        }
-                    });
-
-                    const galleryFiles = (await Promise.all(galleryImagesPromises)).filter(Boolean);
+                    const galleryFiles = propertyData.gallery.map(galleryItem => ({
+                        url: galleryItem.image_url,
+                        id: galleryItem.id,
+                        name: galleryItem.image || `gallery_${galleryItem.id}`,
+                        isExisting: true
+                    }));
                     setMediaFormData(prev => ({
                         ...prev,
                         galleryImages: galleryFiles
                     }));
                 }
 
-                // Process SEO OG image
+                // Set SEO OG image URL directly — SEODetailsTab handles both File and string URL
                 if (propertyData.meta_image) {
-                    const ogImageURL = propertyData.meta_image;
-                    try {
-                        const response = await fetch(ogImageURL);
-                        const blob = await response.blob();
-                        if (blob.type.startsWith("image/")) {
-                            const file = new File([blob], "meta_image.jpg", {
-                                type: blob.type || "image/jpeg",
-                            });
-                            // Mark as existing file
-                            file.isExisting = true;
-                            setSeoFormData(prev => ({
-                                ...prev,
-                                ogImage: file
-                            }));
-                        } else {
-                            console.error("Fetched OG image is not an image");
-                        }
-                    } catch (error) {
-                        console.error("Error fetching OG image:", error);
-                    }
+                    setSeoFormData(prev => ({
+                        ...prev,
+                        ogImage: propertyData.meta_image
+                    }));
                 }
 
-                // Process documents
+                // Set documents directly from URLs
                 if (propertyData.documents && propertyData.documents.length > 0) {
-                    const documentsPromises = propertyData.documents.map(async (doc) => {
-                        try {
-                            const response = await fetch(doc.file);
-                            const blob = await response.blob();
-                            const file = new File([blob], doc.file_name || "document.pdf", {
-                                type: doc.type === "pdf" ? "application/pdf" : "application/octet-stream"
-                            });
-                            // Attach the original document ID to the file object
-                            file.id = doc.id;
-                            // Mark as existing file
-                            file.isExisting = true;
-                            return file;
-                        } catch (error) {
-                            console.error(`Error fetching document:`, error);
-                            return null;
-                        }
-                    });
-
-                    const documentFiles = (await Promise.all(documentsPromises)).filter(Boolean);
+                    const documentFiles = propertyData.documents.map(doc => ({
+                        url: doc.file,
+                        id: doc.id,
+                        name: doc.file_name || "document.pdf",
+                        isExisting: true
+                    }));
                     setMediaFormData(prev => ({
                         ...prev,
                         documents: documentFiles
@@ -988,6 +910,7 @@ const EditProperty = ({ params = [] }) => {
             const removeGalleryArray = Array.from(removeGalleryImgsId);
             const removeDocArray = Array.from(removeDocId);
             const removeOgImage = isRemoveOgImage ? 1 : "";
+            const isUntouchedCustomVideo = mediaFormData.videoType === 'customVideo' && !mediaFormData.customVideo && !shouldRemoveVideo;
 
             // Only send newly uploaded documents, not existing ones
             const newDocuments = newlyUploadedFiles.documents || [];
@@ -1018,7 +941,7 @@ const EditProperty = ({ params = [] }) => {
                 title_image: titleImage,
                 three_d_image: threeDImage,
                 gallery_images: galleryImages,
-                ...(!shouldRemoveVideo ? {
+                ...(!shouldRemoveVideo && !isUntouchedCustomVideo ? {
                     video_link: mediaFormData.videoLink,
                     custom_video: mediaFormData.customVideo,
                     ...(mediaFormData.videoLink || mediaFormData.customVideo
@@ -1132,6 +1055,31 @@ const EditProperty = ({ params = [] }) => {
             setIsMetaDataGenerating(false);
         }
     }
+
+    const handleActivateProperty = async () => {
+        if (!propertyId) return;
+
+        try {
+            setShowLoader(true);
+            const response = await activateListingApi({
+                id: propertyId,
+                listing_type: "property",
+            });
+
+            if (!response?.error) {
+                toast.success(t("propertySubmittedForApproval"));
+                router.push(router?.asPath?.includes("/user") ? `/user/listings?tab=properties&lang=${lang}` : `/agent/properties?lang=${lang}`);
+                return;
+            }
+
+            toast.error(t(response?.message) || t("somethingWentWrong"));
+        } catch (error) {
+            console.error("Error activating property:", error);
+            toast.error(t(error?.message) || t("somethingWentWrong"));
+        } finally {
+            setShowLoader(false);
+        }
+    };
 
     // Helper function for handling images
     useEffect(() => {
@@ -1254,7 +1202,7 @@ const EditProperty = ({ params = [] }) => {
                 {activeTab === "seoSettings" && (
                     <SEODetailsTab
                         showLoader={showLoader}
-                        handleSubmit={() => handleCheckRequiredFields("seoSettings", null)}
+                        handleSubmit={listingRequestStatus === "draft" ? handleActivateProperty : () => handleEditProperty()}
                         handleTabChange={handleTabChange}
                         seoFormData={seoFormData}
                         handleFillSeoFormData={handleEditSeoFormData}
@@ -1263,6 +1211,7 @@ const EditProperty = ({ params = [] }) => {
                         setIsRemoveOgImage={setIsRemoveOgImage}
                         handleGenerateAIMetaData={handleGenerateAIMetaData}
                         isMetaDataGenerating={isMetaDataGenerating}
+                        submitButtonText={listingRequestStatus === "draft" ? t("activateProperty") : t("updateProperty")}
                     />
                 )}
             </PropertyFormShell>

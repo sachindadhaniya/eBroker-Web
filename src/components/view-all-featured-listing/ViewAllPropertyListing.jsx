@@ -13,7 +13,8 @@ import NewBreadcrumbSkeleton from "../skeletons/NewBreadcrumbSkeleton";
 import { Sheet, SheetContent } from "../ui/sheet";
 import FilterTopBarSkeleton from "../skeletons/FilterTopBarSkeleton";
 import FilterTopBar from "../reusable-components/FilterTopBar";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 import { isRTL, generateBase64FilterUrl, decodeBase64FilterUrl, getPostedSinceString, buildPropertyApiParams } from "@/utils/helperFunction";
 import NoDataFound from "../no-data-found/NoDataFound";
 import CityCard from "../cards/CityCard";
@@ -25,11 +26,27 @@ const PropertyCityCard = dynamic(() => import("../cards/PropertyCityCard"), {
 const ViewAllPropertyListing = () => {
   const router = useRouter();
   const t = useTranslation();
+  const dispatch = useDispatch();
   const { lang } = router?.query || {};
   const searchParams = router?.query || {};
 
   const slug = router?.query?.slug;
   const isRtl = isRTL();
+
+  const reduxLocked = useSelector((state) => state.propertyListFilters?.lockedFilter);
+  let locked = reduxLocked;
+  if (!locked) {
+    if (slug === "featured-properties") locked = "featured";
+    else if (slug === "most-viewed-properties") locked = "most_viewed";
+    else if (slug === "most-favourite-properties") locked = "most_liked";
+    else if (slug === "properties-nearby-city") locked = "location";
+  }
+
+  useEffect(() => {
+    return () => {
+      dispatch(setLockedFilter(null));
+    };
+  }, [dispatch]);
 
   const initializeFiltersFromQuery = useCallback(() => {
     // Use router.query with fallbacks for when query params might be undefined
@@ -56,7 +73,9 @@ const ViewAllPropertyListing = () => {
           is_premium: decodedFilters.flags?.get_all_premium_properties === 1,
           latitude: decodedFilters.location?.latitude || undefined,
           longitude: decodedFilters.location?.longitude || undefined,
-          range: decodedFilters.location?.range || undefined,
+          radius: decodedFilters.location?.radius || undefined,
+          most_viewed: decodedFilters.flags?.most_views === 1 ? "1" : "",
+          most_liked: decodedFilters.flags?.most_liked === 1 ? "1" : "",
         };
       } catch (error) {
         console.error("Error decoding filters from URL:", error);
@@ -75,16 +94,18 @@ const ViewAllPropertyListing = () => {
       min_price: "",
       max_price: "",
       posted_since: "",
-      promoted: false,
+      promoted: locked === "featured",
       keywords: "",
       amenities: [],
       nearby_places: [],
-      is_premium: false,
+      is_premium: locked === "premium",
       latitude: undefined,
       longitude: undefined,
-      range: undefined,
+      radius: undefined,
+      most_viewed: locked === "most_viewed" ? "1" : "",
+      most_liked: locked === "most_liked" ? "1" : "",
     };
-  }, [router?.query]);
+  }, [router?.query, locked]);
 
   const [propertyData, setPropertyData] = useState([]);
   const [offset, setOffset] = useState(0);
@@ -420,25 +441,19 @@ const ViewAllPropertyListing = () => {
 
     // Navigate to URL with base64 encoded filters
     try {
+      const query = { lang: lang };
+      
       if (base64Filters) {
-        const encodedFilters = encodeURIComponent(base64Filters);
-        router?.push(
-          {
-            pathname: `/properties/${slug}`,
-            query: { filters: encodedFilters, lang: lang },
-          },
-          `/properties/${slug}?filters=${encodedFilters}&lang=${lang}`
-        );
-      } else {
-        // No active filters — navigate to clean URL without ?filters=
-        router?.push(
-          {
-            pathname: `/properties/${slug}`,
-            query: { lang: lang },
-          },
-          `/properties/${slug}?lang=${lang}`
-        );
+        query.filters = base64Filters;
       }
+      
+      router?.push(
+        {
+          pathname: `/properties/${slug}`,
+          query: query,
+        },
+        `/properties/${slug}?${new URLSearchParams(query).toString()}`
+      );
     } catch (error) {
       console.error("Error updating URL with base64 filters:", error);
     }
@@ -462,15 +477,15 @@ const ViewAllPropertyListing = () => {
       promoted: slug === "featured-properties" ? "1" : "",
     };
 
-    // Reset filters back to defaults but preserve slug-specific parameters
+    // Reset filters back to defaults but preserve slug-specific parameters and locked parameters
     const clearedFilters = {
       keywords: "",
       property_type: "All",
       category_id: "",
       category_slug_id: "",
-      city: "",
-      state: "",
-      country: "",
+      city: locked === "location" ? (filters.city || "") : "",
+      state: locked === "location" ? (filters.state || "") : "",
+      country: locked === "location" ? (filters.country || "") : "",
       min_price: "",
       max_price: "",
       posted_since: "",
@@ -484,8 +499,26 @@ const ViewAllPropertyListing = () => {
     }
     setFilters(clearedFilters);
 
-    // Navigate to clean URL without filters parameter for cleared filters
-    router?.push(`/properties/${slug}?lang=${lang}`);
+    // Navigate to clean URL
+    const query = { lang: lang };
+    const base64Filters = generateBase64FilterUrl(clearedFilters, {
+      isCityPage: false,
+      citySlug: '',
+      sortBy: clearedFilters.sortBy || 'newest',
+      isCategoryPage: false,
+      categorySlug: ''
+    });
+    if (base64Filters) {
+      query.filters = base64Filters;
+    }
+    
+    router?.push(
+      {
+        pathname: `/properties/${slug}`,
+        query: query
+      }, 
+      `/properties/${slug}?${new URLSearchParams(query).toString()}`
+    );
   };
 
   return (
@@ -580,6 +613,7 @@ const ViewAllPropertyListing = () => {
                     currentFilters={filters}
                     hideFilter={true}
                     hideFilterType={slug}
+                    locked={locked}
                   />
                 </div>
               </SheetContent>
@@ -598,6 +632,7 @@ const ViewAllPropertyListing = () => {
                     currentFilters={filters}
                     hideFilter={true}
                     hideFilterType={slug}
+                    locked={locked}
                   />
                 )}
               </div>

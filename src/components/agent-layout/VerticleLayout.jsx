@@ -181,7 +181,7 @@ const VerticleLayout = ({ children }) => {
         }
 
         handleLanguageChange(langToUse);
-    }, [router.isReady, router.query.lang, availableLanguages, defaultLanguage]);
+    }, [router.isReady, router.query.lang, availableLanguages, defaultLanguage, currentLang?.rtl]);
 
     // Handle responsive design
     useEffect(() => {

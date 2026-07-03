@@ -55,7 +55,8 @@ const HomePropertiesOnMap = ({
 
     const iconConfig = useMemo(() => ({
         url: mapIcon.src,
-        scaledSize: new window.google.maps.Size(33, 48),
+        width: 33,
+        height: 48,
     }), []);
 
     const handleMarkerClick = useCallback((property) => {
@@ -100,8 +101,8 @@ const HomePropertiesOnMap = ({
                     <div className="w-full min-h-[400px] md:h-[600px] rounded-2xl overflow-hidden relative shadow-lg"
                         onMouseLeave={() => {
                             handleInfoWindowClose();
-                            setIsMapInteractive(false);
-                            setShowMap(false);
+                            // setIsMapInteractive(false);
+                            // setShowMap(false);
                         }}>
                         {!showMap && (
                             <>

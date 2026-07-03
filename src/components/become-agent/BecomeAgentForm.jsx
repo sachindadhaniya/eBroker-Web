@@ -362,7 +362,7 @@ const BecomeAgentForm = () => {
 
             <BecomeAgentHeader />
 
-            <div className="container py-16 px-4 md:px-0">
+            <div className="container py-8 xl:py-16 px-4 md:px-0">
                 {/* Stepper Header */}
                 <div className="flex flex-col gap-2 md:flex-row md:gap-0 items-center justify-between w-full pb-10 md:pb-16 relative">
                     <div className="flex-grow h-0.5 bg-[#E7E7E7] mx-2 md:mx-4" />

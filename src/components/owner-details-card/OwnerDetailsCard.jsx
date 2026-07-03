@@ -51,17 +51,17 @@ const OwnerDetailsCard = ({
     customer_total_properties: total_properties = 0,
     customer_total_projects: total_projects = 0,
     customer_slug_id,
-    is_admin_listing = 0,
+    is_admin_listing = false,
     is_appointment_available = false,
   } = ownerData || {};
 
   if (isAgentOwner) {
     customer_name = agentProfile?.agent_name;
-    profile = agentProfile?.agent_profile_photo;
+    profile = agentProfile?.agent_profile_photo || ownerData?.profile;
     email = agentProfile?.agent_email;
     mobile =
-      agentProfile?.agent_mobile && agentProfile?.agent_mobile !== "null"
-        ? agentProfile?.agent_mobile
+      agentProfile?.agent_mobile && agentProfile?.agent_mobile !== "null" && agentProfile?.agent_country_code
+        ? `+${agentProfile?.agent_country_code} ${agentProfile?.agent_mobile}`
         : null;
     client_address = agentProfile?.agent_address;
     is_verified = ownerData?.is_agent_verified;
@@ -74,15 +74,56 @@ const OwnerDetailsCard = ({
   }
 
   if (isProject) {
-    customer_name = ownerData?.customer?.name;
-    profile = ownerData?.customer?.profile;
-    email = ownerData?.customer?.email;
-    mobile = ownerData?.customer?.mobile;
-    client_address = ownerData?.customer?.address;
+    const isAdminProject = ownerData?.is_admin_listing || ownerData?.customer?.is_admin;
+    const customerIsAgent = ownerData?.customer?.is_agent;
+    const customerAgentProfile = ownerData?.customer?.agent_profile;
+    if (isAdminProject) {
+      customer_name = ownerData?.customer?.name;
+      profile = ownerData?.customer?.profile;
+      email = ownerData?.customer?.email;
+      mobile =
+        ownerData?.customer?.mobile && ownerData?.customer?.mobile !== "null"
+          ? ownerData?.customer?.mobile
+          : null;
+      client_address = ownerData?.customer?.address;
+      facebook_id = null;
+      instagram_id = null;
+      twitter_id = null;
+      youtube_id = null;
+      is_verified = true;
+    } else if (customerIsAgent && customerAgentProfile && isAgentOwner) {
+      customer_name = customerAgentProfile?.agent_name;
+      profile = customerAgentProfile?.agent_profile_photo;
+      email = customerAgentProfile?.agent_email;
+      mobile =
+        customerAgentProfile?.agent_mobile && customerAgentProfile?.agent_mobile !== "null" && customerAgentProfile?.agent_country_code
+          ? `+${customerAgentProfile?.agent_country_code} ${customerAgentProfile?.agent_mobile}`
+          : null;
+      client_address = customerAgentProfile?.agent_address;
+      facebook_id = customerAgentProfile?.facebook_id;
+      instagram_id = customerAgentProfile?.instagram_id;
+      twitter_id = customerAgentProfile?.twitter_id;
+      youtube_id = customerAgentProfile?.youtube_id;
+      is_verified = ownerData?.customer?.is_agent_verified;
+    } else {
+      customer_name = ownerData?.customer?.name;
+      profile = ownerData?.customer?.profile;
+      email = ownerData?.customer?.email;
+      mobile =
+        ownerData?.customer?.mobile && ownerData?.customer?.mobile !== "null"
+          ? ownerData?.customer?.mobile
+          : null;
+      client_address = ownerData?.customer?.address;
+      facebook_id = null;
+      instagram_id = null;
+      twitter_id = null;
+      youtube_id = null;
+      is_verified = ownerData?.customer?.is_user_verified;
+    }
     added_by = ownerData?.added_by;
     customer_slug_id = ownerData?.customer?.slug_id;
-    total_projects = ownerData?.customer?.projects_count;
-    total_properties = ownerData?.customer?.property_count;
+    total_projects = ownerData?.customer?.total_projects ?? ownerData?.customer?.projects_count;
+    total_properties = ownerData?.customer?.total_properties ?? ownerData?.customer?.property_count;
   }
   if (isAgent) {
     customer_name = ownerData?.name;
@@ -281,7 +322,7 @@ const OwnerDetailsCard = ({
             {isAgentOwner ? (<button
               className="blackTextColor w-full flex lg:flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 px-2 py-2 text-sm font-medium"
               onClick={(e) =>
-                router.push(`/agent-details/${customer_slug_id}/${(isProject && is_admin_listing === 1) || added_by === 0 ? `?is_admin=true&lang=${lang}` : `?lang=${lang}`}`)
+                router.push(`/agent-details/${customer_slug_id}/${(isProject && is_admin_listing === true) || added_by === 0 ? `?is_admin=true&lang=${lang}` : `?lang=${lang}`}`)
               }
             >
               {t("viewListing")}

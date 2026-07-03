@@ -218,7 +218,11 @@ const RecentlyAddedProperties = () => {
 
 
     const handleEditProperty = (propertySlug) => {
-        router.push(`/user/edit-property/${propertySlug}?lang=${lang}`);
+        router.push(`/agent/edit-property/${propertySlug}?lang=${lang}`);
+    };
+
+    const handleRedirect = (propertySlug) => {
+        router.push(`/agent/my-property/${propertySlug}?lang=${lang}`)
     };
 
 
@@ -383,7 +387,7 @@ const RecentlyAddedProperties = () => {
                 const totalRows = properties.length;
                 return (
                     <div className="flex justify-center items-center gap-2">
-                        <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0" onClick={() => router.push(`/my-property/${elem.slug_id}?lang=${lang}`)}>
+                        <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0" onClick={() => handleRedirect(elem?.slug_id)} >
                             <MdRemoveRedEye className="h-4 w-4" />
                         </Button>
                         <NavigationMenu className={`
@@ -470,7 +474,7 @@ const RecentlyAddedProperties = () => {
                         data={properties}
                         loading={false}
                         emptyMessage={t("noDataAvailable")}
-                        headerClassName='primaryBackgroundBg rounded-xl [&_tr]:border-b-0 [&_tr_th:first-child]:rounded-l-xl [&_tr_th:last-child]:rounded-r-xl'
+                        headerClassName='primaryBackgroundBg [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0'
                     />
                 </>
             )}

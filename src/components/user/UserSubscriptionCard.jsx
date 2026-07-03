@@ -35,13 +35,13 @@ const UserSubscriptionCard = ({
     });
 
     const propertyListFeature = allFeatures?.find(f => f.id === 1);
-    const projectListFeature = allFeatures?.find(f => f.id === 2);
-    const propertyFeatureListFeature = allFeatures?.find(f => f.id === 3);
+    const projectListFeature = allFeatures?.find(f => f.id === 3);
+    const propertyFeatureListFeature = allFeatures?.find(f => f.id === 2);
     const projectFeatureListFeature = allFeatures?.find(f => f.id === 4);
 
     const propertyList = getFeatureLimit(subscriptionData.features, 1);
-    const projectList = getFeatureLimit(subscriptionData.features, 2);
-    const propertyFeatureList = getFeatureLimit(subscriptionData.features, 3);
+    const projectList = getFeatureLimit(subscriptionData.features, 3);
+    const propertyFeatureList = getFeatureLimit(subscriptionData.features, 2);
     const projectFeatureList = getFeatureLimit(subscriptionData.features, 4);
 
     const propertyListLimit = propertyList?.limit || 0;
@@ -142,7 +142,7 @@ const UserSubscriptionCard = ({
         if (!isIncluded) return null;
         let percentage = type === 'unlimited' ? 100 : total > 0 ? (used / total) * 100 : 0;
         if (percentage > 100) percentage = 100;
-        
+
         return (
             <div className="flex gap-2.5 items-center w-full mt-2">
                 <span className="font-bold text-sm">{used}</span>
@@ -160,9 +160,9 @@ const UserSubscriptionCard = ({
         <motion.div ref={cardRef}>
             <div className="border border-[#e7e7e7] border-solid flex flex-col gap-4 items-start justify-center overflow-clip p-4 relative rounded-2xl w-full bg-white">
                 <div className="bg-white flex flex-col gap-4 w-full relative">
-                    
+
                     {/* Header */}
-                    <div className="bg-[#181818] flex items-center justify-between overflow-clip pl-4 pr-16 md:pr-24 py-4 rounded-lg relative w-full">
+                    <div className="brandBg flex items-center justify-between overflow-clip pl-4 pr-16 md:pr-24 py-4 rounded-lg relative w-full">
                         <p className="font-bold text-base text-white truncate max-w-[50%]">
                             {subscriptionData.translated_name || subscriptionData.name}
                         </p>
@@ -175,7 +175,7 @@ const UserSubscriptionCard = ({
                                 {formatDuration(subscriptionData.duration)}
                             </p>
                         </div>
-                        
+
                         {/* Active Ribbon */}
                         <div className="absolute right-0 top-0 bottom-0 flex items-center justify-center -mr-2">
                             <div className="rotate-45 translate-x-4 -translate-y-2">
@@ -243,15 +243,15 @@ const UserSubscriptionCard = ({
                                 <p className="font-bold text-sm md:text-base text-[#181818]">{formatDate(subscriptionData.end_date)}</p>
                             </div>
                         </div>
-                        
+
                         {/* Connecting Line Tracker visually */}
                         <div className="border-t-2 border-dashed border-[var(--primary-color)]/40 relative my-2 w-full">
-                             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white px-2 rounded-full border border-[var(--primary-color)]/20 flex items-center justify-center z-10 py-1">
+                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white px-2 rounded-full border border-[var(--primary-color)]/20 flex items-center justify-center z-10 py-1">
                                 <span className="font-medium text-sm text-[#181818] inline-flex items-center gap-1.5 whitespace-nowrap">
                                     <Calendar className="w-3.5 h-3.5 primaryColor" />
                                     {calculateRemainingTime(subscriptionData.end_date, subscriptionData.duration)}
                                 </span>
-                             </div>
+                            </div>
                         </div>
                     </div>
                 </div>

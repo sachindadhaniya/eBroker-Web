@@ -2,7 +2,8 @@
 import { ArrowRight } from 'lucide-react'; // Example icons
 import { useTranslation } from '../context/TranslationContext';
 import PropertyVerticalCard from '../cards/PropertyVerticalCard';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { setLockedFilter } from '@/redux/slices/propertyListSlice';
 import CategoryCard from '../cards/CategoryCard';
 import PremiumPropertyCard from '../cards/PremiumPropertyCard';
 import PropertyHorizontalCard from '../cards/PropertyHorizontalCard';
@@ -12,7 +13,8 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import Autoplay from 'embla-carousel-autoplay'; // Import autoplay plugin
 import { useIsMobile } from '@/hooks/use-mobile'; // Import mobile detection hook
 import { useRef } from 'react'; // Import useRef for plugin instance
-import { isRTL } from '@/utils/helperFunction';
+import { isRTL, getLocationLatLngFilter } from '@/utils/helperFunction';
+import Link from 'next/link';
 
 // Define background colors using correct Tailwind arbitrary value syntax
 const primarySectionColor = "primaryBgLight";
@@ -30,6 +32,7 @@ const SECTION_BG_CONFIG = {
 
 const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "Explore More Listings", buttonLink = "/properties", name, passLocationFilter }) => {
     const t = useTranslation();
+    const dispatch = useDispatch();
     const isMobile = useIsMobile(); // Get mobile detection status
 
     const isRtl = isRTL();
@@ -47,7 +50,7 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
     const userPreferedLocation = useSelector((state) => state.location?.city); // Added optional chaining
 
     const sectionTitle = name === "nearby_properties_section" && userPreferedLocation
-        ? `${translated_title || title} ${t("in")} ${userPreferedLocation}`
+        ? `${translated_title || title} ${userPreferedLocation}` // {title} in {userPreferedLocation}; in will be included in dynamic translated title
         : translated_title || title;
 
     const sectionType = name;
@@ -196,7 +199,7 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
     return (
         <div className={`${bgColor}`}> {/* Use the looked-up color */}
             <div className='container mx-auto px-2 md:px-0 py-5 md:py-10 lg:py-[60px]'>
-                <div className='flex flex-col gap-6 md:gap-12 items-center'>
+                <div className='flex flex-col gap-6 md:gap-12 2xl:gap-8 items-center'>
 
                     {/* Section Title */}
                     <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-center text-gray-800 max-w-2xl mx-auto">{sectionTitle}</h2>
@@ -206,10 +209,22 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
                     {/* Explore More Button */}
                     {buttonText && buttonLink && name !== "user_recommendations_section" && (displayData.length > 1) && (
                         <div className="text-center">
-                            <CustomLink href={buttonLink} passLocale={name !== "categories_section"} className="inline-flex items-center gap-2 py-2 px-3 md:px-4 md:py-3 border border-black rounded-md text-black font-medium hover:brandBg hover:text-white transition-colors duration-200">
+                            <Link
+                                href={
+                                    name === "nearby_properties_section"
+                                        ? `${buttonLink}${passLocationFilter ? getLocationLatLngFilter("", "") : ""}`
+                                        : buttonLink
+                                }
+                                onClick={() => {
+                                    if (name === "nearby_properties_section") {
+                                        dispatch(setLockedFilter("location"));
+                                    }
+                                }}
+                                className="inline-flex items-center gap-2 py-2 px-3 md:px-4 md:py-3 border border-black rounded-md text-black font-medium hover:brandBg hover:text-white transition-colors duration-200"
+                            >
                                 {t(buttonText)}
                                 <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />
-                            </CustomLink>
+                            </Link>
                         </div>
                     )}
                 </div>

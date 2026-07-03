@@ -153,7 +153,7 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                         <Switch
                             checked={formData.autoConfirm}
                             onCheckedChange={(checked) => handleInputChange('autoConfirm', checked)}
-                            className="data-[state=checked]:primaryBg data-[state=unchecked]:bg-[#E7E7E7] h-[30px] w-[60px] [&>span]:data-[state=checked]:!translate-x-8"
+                            className="data-[state=checked]:primaryBg [&>span]:w-5 [&>span]:h-5 data-[state=unchecked]:bg-[#E7E7E7] h-[30px] w-[60px] [&>span]:data-[state=checked]:!translate-x-8 rtl:[&>span]:data-[state=unchecked]:translate-x-1"
                         />
                     </div>
                 </div>
@@ -405,7 +405,7 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                         <Textarea
                             value={formData.cancellationMessage}
                             onChange={(e) => handleInputChange('cancellationMessage', e.target.value)}
-                            placeholder='eg. "Please note that your upcoming appointment has been canceled. We apologize for any inconvenience this may cause. We look forward to rescheduling with you soon."'
+                            placeholder={t("enterCancellationMessagePlaceholder")}
                             className="h-[146px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 leadColor font-medium resize-none"
                         />
                     </div>

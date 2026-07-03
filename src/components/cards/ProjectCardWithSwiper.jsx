@@ -19,6 +19,7 @@ import { handlePackageCheck, isRTL, truncate } from "@/utils/helperFunction";
 import { ReactSVG } from "react-svg";
 import Swal from "sweetalert2";
 import { setRole } from "@/redux/slices/authSlice";
+import { featuredIcon } from "@/assets/svg";
 
 // ProjectCardWithSwiper component definition
 // This component displays a project card with an image carousel and project details.
@@ -37,7 +38,7 @@ const ProjectCardWithSwiper = ({ data }) => {
   const [count, setCount] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const isUserProject = data?.added_by == userData?.id;
+  const isUserProject = !!userData?.id && data?.added_by == userData?.id;
 
   // Extract images for the carousel: primary image and up to 4 gallery images
   const galleryImages = data?.gallary_images
@@ -106,7 +107,15 @@ const ProjectCardWithSwiper = ({ data }) => {
 
   // Handler for card click, navigates to project details page
   const handleCardClick = async (e) => {
-    if (!isDragging && data.is_premium) {
+    // 1. Owner checks first — before any premium gate
+    if (!isDragging && isUserProject && data.role_context === "agent") {
+      // User is viewing their own agent-listed project — prompt to switch role
+      await showAgentSwitchSwal();
+    } else if (!isDragging && isUserProject) {
+      // User owns this project — take them to their listing directly
+      router?.push(`/my-project/${data.slug_id}?lang=${router.query?.lang}`);
+    } else if (!isDragging && data.is_premium) {
+      // Non-owner visiting a premium project — run package check
       handlePackageCheck(
         e,
         PackageTypes.PREMIUM_PROJECTS,
@@ -114,14 +123,11 @@ const ProjectCardWithSwiper = ({ data }) => {
         data?.slug_id,
         data,
         false,
-        isUserProject,
-        t
+        false,
+        t,
+        true
       );
-    } else if (!isDragging && data.role_context === "agent" && isUserProject) {
-      await showAgentSwitchSwal();
-    } else if (!isDragging && isUserProject) {
-      router?.push(`/my-project/${data.slug_id}?lang=${router.query?.lang}`);
-    } else {
+    } else if (!isDragging) {
       router?.push(`/project-details/${data.slug_id}?lang=${router.query?.lang}`);
     }
   };
@@ -264,7 +270,7 @@ const ProjectCardWithSwiper = ({ data }) => {
       {/* Image Carousel */}
       <div className="relative h-full w-full">
         {/* Status Badge */}
-        <div className="absolute left-4 top-4 z-[5]">
+        <div className="absolute right-4 top-4 z-[5]">
           <div className="primaryBg rounded p-2 text-xs font-medium text-white">
             {t(data?.type)}
           </div>
@@ -282,6 +288,14 @@ const ProjectCardWithSwiper = ({ data }) => {
         )}
 
         <div className="relative">{renderCarousel()}</div>
+
+        {data.is_promoted && (
+          <span className="absolute left-4 top-4 z-[5] flex items-center gap-1 rounded-[8px] bg-black bg-opacity-75 px-2 py-1 text-sm font-semibold text-white backdrop-blur-sm">
+            <div className="h-4 w-4">{featuredIcon()}</div>
+            {t("featured")}
+          </span>
+        )}
+        {!data.is_promoted && <div></div>}
       </div>
 
       {/* Content */}

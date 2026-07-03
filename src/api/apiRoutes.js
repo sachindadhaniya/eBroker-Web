@@ -1,5 +1,6 @@
 import api from "./axiosMiddleware";
 import * as apiEndpoints from "./apiEndpoints";
+import { MAP_SERVICE_PROVIDERS, getActiveMapServiceProvider } from "@/utils/mapProvider";
 import {
   createFilteredFormData,
   getFilteredParams,
@@ -156,6 +157,7 @@ export const getOTPApi = async ({ number = "", email = "", country_code = "" }) 
 };
 
 // 10.Forgot Password
+// This api is no longer used as it is handled by getOTPApi 
 export const forgotPasswordApi = async ({ email = "" }) => {
   const params = {
     email,
@@ -215,10 +217,13 @@ export const getPropertyListApi = async (params = {}) => {
   };
 
   if (Object.keys(filtersObject).length > 0) {
-    requestParams.filters = btoa(JSON.stringify(filtersObject));
+    // requestParams.filters = btoa(JSON.stringify(filtersObject));
+    requestParams.filters = btoa(unescape(encodeURIComponent(JSON.stringify(filtersObject))));
   }
 
   const filteredParams = getFilteredParams(requestParams);
+
+
   const res = await api.get(apiEndpoints.GET_PROPERTY_LIST, {
     params: filteredParams,
   });
@@ -244,7 +249,7 @@ export const getCategoriesApi = async ({
   id = "",
   latitude = "",
   longitude = "",
-  range = ""
+  radius = "",
 }) => {
   let params = {};
   if (limit) {
@@ -268,8 +273,8 @@ export const getCategoriesApi = async ({
   if (longitude) {
     params.longitude = longitude;
   }
-  if (range) {
-    params.range = range;
+  if (radius) {
+    params.radius = radius;
   }
 
   const res = await api.get(apiEndpoints.GET_CATEGORIES, { params });
@@ -678,9 +683,11 @@ export const updateAgentProfileApi = async ({
   twitter_id = "",
   youtube_id = "",
   instagram_id = "",
+  linkedin_id = "",
   agent_profile_photo = "",
   agent_mobile = "",
   agent_country_code,
+  agent_banner
 }) => {
   const formData = createFilteredFormData({
     agent_name,
@@ -693,7 +700,9 @@ export const updateAgentProfileApi = async ({
     instagram_id,
     agent_mobile,
     agent_profile_photo,
-    agent_country_code
+    agent_country_code,
+    linkedin_id,
+    agent_banner
   });
   const res = await api.post(apiEndpoints.UPDATE_AGENT_PROFILE, formData);
   return res.data;
@@ -782,6 +791,7 @@ export const postPropertyApi = async ({
   certification_number = "",
   certification_status = "",
   certification_url = "",
+  is_draft = false
 }) => {
   const formData = new FormData();
 
@@ -867,6 +877,9 @@ export const postPropertyApi = async ({
   }
   if (slug_id) {
     formData.append("slug_id", slug_id);
+  }
+  if (is_draft) {
+    formData.append("is_draft", is_draft);
   }
 
   // Handle translations data
@@ -1282,6 +1295,7 @@ export const postProjectApi = async ({
   certification_number = "",
   certification_status = "",
   certification_url = "",
+  is_draft = false
 }) => {
   let data = new FormData();
 
@@ -1377,6 +1391,9 @@ export const postProjectApi = async ({
   }
   if (remove_video) {
     data.append("remove_video", remove_video);
+  }
+  if (is_draft) {
+    data.append("is_draft", is_draft);
   }
 
   // Handle translations data
@@ -1474,6 +1491,7 @@ export const getAgentPropertiesApi = async ({
   is_projects = "",
   limit = "",
   offset = "",
+  filters
 }) => {
   const params = getFilteredParams({
     is_admin,
@@ -1482,6 +1500,7 @@ export const getAgentPropertiesApi = async ({
     limit,
     offset,
     search,
+    filters
   });
   const res = await api.get(apiEndpoints.AGENT_PROPERTIES, { params });
   return res.data;
@@ -1731,12 +1750,59 @@ export const getAdvancedFilterDataApi = async () => {
 
 // Reverse Geocoding → Converting latitude & longitude back into a human-readable location (city, street, country, etc.).
 // Example: (40.7128, -74.0060) → "New York City, NY, USA"
+const buildAddressComponentsFromPlace = (place = {}) => {
+  const components = [];
+
+  if (place.city) {
+    components.push({ long_name: place.city, short_name: place.city, types: ["locality"] });
+  }
+  if (place.state) {
+    components.push({ long_name: place.state, short_name: place.state, types: ["administrative_area_level_1"] });
+  }
+  if (place.country) {
+    components.push({ long_name: place.country, short_name: place.country, types: ["country"] });
+  }
+
+  return components;
+};
+
+const normalizeMapDetailsResponse = (response) => {
+  const result = response?.data?.result;
+  if (!result) return response;
+
+  const formattedAddress = result.formatted_address || result.address || "";
+  const normalizedResult = {
+    ...result,
+    formatted_address: formattedAddress,
+    address_components: result.address_components?.length
+      ? result.address_components
+      : buildAddressComponentsFromPlace(result),
+    geometry: result.geometry || {
+      location: {
+        lat: Number(result.lat || result.latitude),
+        lng: Number(result.lng || result.longitude),
+      },
+    },
+  };
+
+  return {
+    ...response,
+    data: {
+      ...response.data,
+      result: normalizedResult,
+    },
+  };
+};
 // 76. Get Map Places List
 export const getMapPlacesListApi = async ({
-  input = ""
+  input = "",
+  provider = getActiveMapServiceProvider()
 }) => {
   const params = { input, client: "frontend" };
-  const res = await api.get(apiEndpoints.GET_MAP_PLACES_LIST, { params });
+  const endpoint = provider === MAP_SERVICE_PROVIDERS.OPEN_STREET_MAPS
+    ? apiEndpoints.GET_OSM_MAP_PLACES_LIST
+    : apiEndpoints.GET_MAP_PLACES_LIST;
+  const res = await api.get(endpoint, { params });
   return res.data;
 };
 
@@ -1745,7 +1811,8 @@ export const getMapPlacesListApi = async ({
 export const getMapDetailsApi = async ({
   latitude = "",
   longitude = "",
-  place_id = ""
+  place_id = "",
+  provider = getActiveMapServiceProvider()
 }) => {
   const params = getFilteredParams({
     latitude,
@@ -1753,8 +1820,11 @@ export const getMapDetailsApi = async ({
     place_id,
     client: "frontend"
   });
-  const res = await api.get(apiEndpoints.GET_MAP_PLACE_DETAILS, { params });
-  return res.data;
+  const endpoint = provider === MAP_SERVICE_PROVIDERS.OPEN_STREET_MAPS
+    ? apiEndpoints.GET_OSM_MAP_PLACE_DETAILS
+    : apiEndpoints.GET_MAP_PLACE_DETAILS;
+  const res = await api.get(endpoint, { params });
+  return normalizeMapDetailsResponse(res.data);
 };
 // 77. GET AGENT APPOINTMENT BOOKING PREFERENCES
 export const getAgentAppointmentBookingPreferencesApi = async () => {
@@ -2465,4 +2535,46 @@ export const downloadImportTemplateApi = async (type) => {
     responseType: "blob",
   });
   return res;
+};
+
+export const getAgentWatermarkSettingsApi = async ({ }) => {
+  const res = await api.get(apiEndpoints.GET_AGENT_WATERMARK_SETTINGS);
+  return res.data;
+};
+
+/**
+ * Updates agent watermark settings.
+ *
+ * @typedef {Object} WatermarkSettings
+ * @property {boolean|number} [watermark_enabled=false] - Whether watermarking is enabled. Use true/false or 1/0.
+ * @property {string|number} [watermark_opacity=""] - Watermark opacity (0-100).
+ * @property {File|Blob|FormData|string} [watermark_image] - Watermark image file, blob, FormData entry or URL string.
+ * @property {string|number} [watermark_size] - Watermark size (0-100).
+ * @property {string} [watermark_style=""] - Watermark style: 'tile' or 'single'.
+ * @property {string} [watermark_position=""] - Watermark position: 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'.
+ * @property {string|number} [watermark_rotation=""] - Watermark rotation (0-360).
+ *
+ * @param {WatermarkSettings} params - Watermark settings.
+ * @returns {Promise<Object>} API response data.
+ */
+export const updateAgentWatermarkSettingsApi = async ({
+  watermark_enabled = false, // true or false
+  watermark_opacity = "", // 0 to 100
+  watermark_image,
+  watermark_size, // 0 to 100
+  watermark_style = "", // tile, single
+  watermark_position = "", //top-left, top-right, bottom-left, bottom-right, center
+  watermark_rotation = "" // 0 to 360
+}) => {
+  const formData = createFilteredFormData({
+    watermark_enabled: watermark_enabled ? 1 : 0, // Convert boolean to 1 or 0
+    watermark_opacity,
+    watermark_image,
+    watermark_size,
+    watermark_style,
+    watermark_position,
+    watermark_rotation
+  });
+  const res = await api.post(apiEndpoints.UPDATE_AGENT_WATERMARK_SETTINGS, formData);
+  return res.data;
 };

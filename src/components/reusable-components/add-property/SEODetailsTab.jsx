@@ -17,6 +17,8 @@ import { useSelector } from 'react-redux'
 const SEODetailsTab = ({
     showLoader,
     handleSubmit,
+    handleSaveAsDraft,
+    submitButtonText,
     handleTabChange,
     seoFormData,
     handleFillSeoFormData,
@@ -259,13 +261,18 @@ const SEODetailsTab = ({
             </div>
 
             {/* Navigation Buttons */}
-            <div className="flex justify-end">
-                {/* <Button
-                    onClick={() => handleTabChange(isProperty ? "facilities" : "location")}
-                    className="px-10 py-5"
-                >
-                    {isEditing ? t("save") : t("next")}
-                </Button> */}
+            <div className="flex justify-end gap-3 flex-wrap">
+                {handleSaveAsDraft ? (
+                    <Button
+                        type="button"
+                        onClick={handleSaveAsDraft}
+                        variant="outline"
+                        className="px-8 py-5"
+                        disabled={showLoader}
+                    >
+                        {showLoader ? t("loading") : t("saveAsDraft")}
+                    </Button>
+                ) : null}
                 <Button
                     type="button"
                     onClick={handleSubmit}
@@ -281,7 +288,7 @@ const SEODetailsTab = ({
                             {t("loading")}
                         </div>
                     ) : (
-                        isProperty && isEditing ? t("updateProperty"):  isProperty && !isEditing ? t("submitProperty") : !isProperty && isEditing ? t("updateProject") : t("submitProject")
+                        submitButtonText || (isProperty && isEditing ? t("updateProperty") : isProperty && !isEditing ? t("submitProperty") : !isProperty && isEditing ? t("updateProject") : t("submitProject"))
                     )}
                 </Button>
             </div>

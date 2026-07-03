@@ -26,7 +26,7 @@ const NewBreadcrumb = ({
 
   return (
     <div
-      className={`flex w-full items-center justify-center bg-[#F5F5F4] ${layout === "default" ? "min-h-[130px]" : ""}`}
+      className={`flex w-full items-center justify-center bg-[#F5F5F4] ${layout === "default" ? "min-h-[98px]" : ""}`}
     >
       {/* Title Section */}
       {layout === "default" ? (

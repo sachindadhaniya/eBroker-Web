@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 const UserSidebarSkeleton = () => (
     <div className="hidden h-full w-1/4 max-w-[318px] flex-col rounded-2xl border bg-white xl:flex">
         <div className="border-b p-4 newBorderColor">
-            <div className="flex flex-col items-center justify-center gap-4 rounded-lg primaryCatBg p-6">
+            <div className="flex flex-col items-center justify-center gap-4 rounded-lg primaryBgLight08 p-6">
                 <Skeleton className="h-16 w-16 rounded-full" />
                 <div className="flex flex-col items-center gap-2">
                     <Skeleton className="h-5 w-32" />
@@ -192,7 +192,7 @@ const UserSidebar = ({ isLoading }) => {
     return (
         <div className="w-1/4 max-w-[318px] rounded-2xl border newBorderColor bg-white hidden xl:block h-full">
             <div className="p-4 gap-2 border-b newBorderColor">
-                <div className="p-6 gap-4 rounded-lg primaryCatBg flex flex-col items-center justify-center">
+                <div className="p-6 gap-4 rounded-lg primaryBgLight08 flex flex-col items-center justify-center">
                     {user?.profile ? (
                         <ImageWithPlaceholder
                             src={user?.profile}

@@ -65,7 +65,7 @@ const Search = () => {
           is_premium: decodedFilters.flags?.get_all_premium_properties === 1,
           latitude: decodedFilters.location?.latitude || undefined,
           longitude: decodedFilters.location?.longitude || undefined,
-          range: decodedFilters.location?.range || undefined,
+          radius: decodedFilters.location?.radius || undefined,
           nearbyPlaces: decodedFilters.nearby_places || decodedFilters.nearbyPlaces || []
         };
       } catch (error) {
@@ -108,7 +108,7 @@ const Search = () => {
       is_premium: query.is_premium === "true" || query.is_premium === "1",
       latitude: undefined,
       longitude: undefined,
-      range: undefined,
+      radius: undefined,
       nearbyPlaces: query?.nearby_places || query?.nearbyPlaces || []
     };
   }, [router.isReady, router.query]);

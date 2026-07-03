@@ -64,8 +64,6 @@ const UserProjectDetails = () => {
 
   const webSettings = useSelector((state) => state.WebSetting?.data);
   const DistanceSymbol = webSettings?.distance_option;
-  // const isPremiumUser = webSettings && webSettings?.is_premium;
-  // const isPremiumProperty = projectDetails && !projectDetails?.is_premium;
   const PlaceHolderImg = webSettings?.web_placeholder_logo;
   const showExactLocation = webSettings?.show_exact_location === "1";
   const userCurrentId = useSelector((state) => state.User?.data?.id);

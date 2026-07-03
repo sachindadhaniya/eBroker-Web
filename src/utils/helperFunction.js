@@ -20,7 +20,7 @@ const t = (label) => {
     if (!LanguageSettings) {
       return label; // Fallback if store not ready
     }
-    const translations = LanguageSettings?.currentLang?.file_name;
+    const translations = LanguageSettings?.current_language?.file_name;
     const currentLocale = LanguageSettings?.default_language;
 
     if (translations) {
@@ -753,8 +753,8 @@ export const handlePackageCheck = async (
     return canRedirectToDetails(propertyData, router, isUserProperty, locale);
   }
 
-  // 🔥 Special Handling for Premium Projects (if it requires similar flow)
-  if (type === PackageTypes.PREMIUM_PROJECTS) {
+  // 🔥 Special Handling for Premium Projects & Project Access
+  if (type === PackageTypes.PREMIUM_PROJECTS || type === PackageTypes.PROJECT_ACCESS) {
     if (isUserProject) {
       // Show User to Switch to Agent Profile and navigate to /agent/projects
       return showSwal({
@@ -772,7 +772,8 @@ export const handlePackageCheck = async (
         text: t(getLimitErrorMessageKey(type)),
         isPremiumCheck: true,
         router,
-        t
+        t,
+        isUser
       });
     }
     return isUserProject
@@ -789,7 +790,8 @@ export const handlePackageCheck = async (
       text: t(getLimitErrorMessageKey(type)),
       isPremiumCheck: true,
       router,
-      t
+      t,
+      isUser
     });
   }
 
@@ -818,7 +820,7 @@ export const handlePackageCheck = async (
           project_id: id,
         });
         toast.success(t(res.message));
-        router.push(`/${isUser ? "user" : "agent"}/advertisement?tab=project&lang=${locale}`);
+        router.push(`/${isUser ? "user" : "agent"}/advertisement?tab=projects&lang=${locale}`);
       } catch (err) {
         toast.error(t(err.message));
       }
@@ -1163,6 +1165,7 @@ export const getBgColorConfig = (type) => {
   const bgColorConfig = {
     premium_properties_section: "primaryBgLight",
     featured_projects_section: "primaryBgLight",
+    premium_projects_section: "primaryBgLight",
     featured_properties_section: "primaryBgLight",
     properties_by_cities_section: "bg-white",
     similar_projects_section: "bg-transparent",
@@ -1267,7 +1270,7 @@ export const getCurrentLocationData = async () => {
     city,
     state,
     country,
-    radius: isDemo ? (Number(webSettings?.min_radius_range) + 10) : Number(webSettings?.min_radius_range) ?? 1,
+    radius: isDemo ? (Number(webSettings?.min_radius) + 10) : Number(webSettings?.min_radius) ?? 1,
   };
 
   // 6️⃣ Store once — single source of truth
@@ -1450,6 +1453,7 @@ export const validateAllSocialMediaUrls = (formData) => {
     { key: 'facebook_id', platform: 'facebook' },
     { key: 'instagram_id', platform: 'instagram' },
     { key: 'youtube_id', platform: 'youtube' },
+    { key: 'linkedin_id', platform: 'linkedin' },
     { key: 'twiiter_id', platform: 'twitter' } // Note: handling the typo in field name
   ];
 
@@ -1481,6 +1485,8 @@ export const isValidUrl = (url, platform) => {
         return /^(www\.)?youtube\.com|youtu\.be/.test(parsed.hostname);
       case "twitter":
         return /^(www\.)?twitter\.com|x\.com/.test(parsed.hostname);
+      case "linkedin":
+        return /^(www\.)?linkedin\.com/.test(parsed.hostname);
       default:
         return false;
     }
@@ -1535,12 +1541,12 @@ export const generateBase64FilterUrl = (filters, options = {}) => {
 
   // Build and clean location object
   const rawLocation = {
-    country: filters.country || undefined,
-    state: filters.state || undefined,
+    country: isCityPage ? undefined : (filters.country || undefined),
+    state: isCityPage ? undefined : (filters.state || undefined),
     city: isCityPage ? (citySlug || filters.city || undefined) : (filters.city || undefined),
-    latitude: filters.latitude || undefined,
-    longitude: filters.longitude || undefined,
-    range: filters.range || undefined
+    latitude: isCityPage ? undefined : (filters.latitude || undefined),
+    longitude: isCityPage ? undefined : (filters.longitude || undefined),
+    radius: isCityPage ? undefined : (filters.radius || undefined)
   };
   const cleanLocation = omitFalsy(rawLocation);
 
@@ -1676,20 +1682,20 @@ export const buildPropertyApiParams = (filters, options = {}) => {
   const nearby_places = (Array.isArray(rawNearby) ? rawNearby : [])
     .map((place) => ({
       id: parseInt(place.id),
-      value: parseInt(place.distance || place.value),
+      value: parseInt(place.value ?? place.distance),
     }))
     .filter((p) => p.id && !isNaN(p.id));
 
   // --- location --- (omit empty strings / falsy)
   const cleanLocation = omitFalsy({
-    country: filters?.country || undefined,
-    state: filters?.state || undefined,
+    country: isCityPage ? undefined : (filters?.country || undefined),
+    state: isCityPage ? undefined : (filters?.state || undefined),
     city: isCityPage
       ? (citySlug || filters?.city || undefined)
       : (filters?.city || undefined),
-    latitude: filters?.latitude || undefined,
-    longitude: filters?.longitude || undefined,
-    range: filters?.range || undefined,
+    latitude: isCityPage ? undefined : (filters?.latitude || undefined),
+    longitude: isCityPage ? undefined : (filters?.longitude || undefined),
+    radius: isCityPage ? undefined : (filters?.radius || undefined),
   });
 
   // --- price --- (omit zeros)
@@ -1748,42 +1754,56 @@ export const buildPropertyApiParams = (filters, options = {}) => {
 
 export const getLocationLatLngFilter = (is_premium = "", promoted = "", lang = "") => {
   const locationData = store.getState()?.location || {};
-  const filters = {
-    location: {
-      latitude: locationData?.latitude || "",
-      longitude: locationData?.longitude || "",
-      range: locationData?.radius,
-    },
-    flags: {
-      get_all_premium_properties: is_premium === "1" || is_premium === true ? 1 : 0,
-      promoted: promoted === "1" || promoted === true ? 1 : 0
-    }
+  const filters = {};
+
+  if (locationData?.latitude && locationData?.longitude) {
+    filters.location = {
+      ...(locationData.latitude && { latitude: locationData.latitude }),
+      ...(locationData.longitude && { longitude: locationData.longitude }),
+      ...(locationData.radius && { radius: locationData.radius }),
+    };
   }
+
+  const isPremium = is_premium === "1" || is_premium === true ? 1 : 0;
+  const isPromoted = promoted === "1" || promoted === true ? 1 : 0;
+  if (isPremium || isPromoted) {
+    filters.flags = {
+      ...(isPremium && { get_all_premium_properties: isPremium }),
+      ...(isPromoted && { promoted: isPromoted }),
+    };
+  }
+
   return `?filters=${btoa(JSON.stringify(filters))}&lang=${lang}`;
 }
 
 export const getProjectFilters = (lang = "", extra = {}) => {
   const locationData = store.getState()?.location || {};
-  const filters = {
-    location: {
-      latitude: locationData?.latitude || "",
-      longitude: locationData?.longitude || "",
-      range: locationData?.radius,
-    },
-    ...extra,
-  };
+  const filters = {};
+
+  if (locationData?.latitude && locationData?.longitude) {
+    filters.location = {
+      ...(locationData.latitude && { latitude: locationData.latitude }),
+      ...(locationData.longitude && { longitude: locationData.longitude }),
+      ...(locationData.radius && { radius: locationData.radius }),
+    };
+  }
+
+  Object.assign(filters, extra);
   return `?filters=${encodeURIComponent(btoa(JSON.stringify(filters)))}&lang=${lang}`;
 }
 
 export const getCategoryLink = (category, lang) => {
   const location = store.getState()?.location || {};
-  const filters = {
-    location: {
-      latitude: location?.latitude || "",
-      longitude: location?.longitude || "",
-      range: location?.radius,
-    }
-  };
+  const filters = {};
+
+  if (location?.latitude && location?.longitude) {
+    filters.location = {
+      ...(location.latitude && { latitude: location.latitude }),
+      ...(location.longitude && { longitude: location.longitude }),
+      ...(location.radius && { radius: location.radius }),
+    };
+  }
+
   return `/properties/category/${category?.slug_id}?filters=${btoa(JSON.stringify(filters))}&lang=${lang}`;
 }
 
@@ -1801,7 +1821,7 @@ export const buildProjectFilters = (inputFilters, options = {}) => {
   const {
     latitude = "",
     longitude = "",
-    range = "",
+    radius = "",
     slugFlags = { promoted: 0, most_viewed: 0, most_liked: 0 }
   } = options;
 
@@ -1824,17 +1844,20 @@ export const buildProjectFilters = (inputFilters, options = {}) => {
   if (inputFilters?.country) locationObj.country = inputFilters.country;
   if (latitude) locationObj.latitude = latitude;
   if (longitude) locationObj.longitude = longitude;
-  if (range) locationObj.range = range;
+  if (radius) locationObj.radius = radius;
 
   if (Object.keys(locationObj).length > 0) {
     filtersObj.location = locationObj;
   }
 
-  if (inputFilters?.posted_since && inputFilters.posted_since !== "") {
-    filtersObj.posted_since = parseInt(getPostedSince(inputFilters.posted_since));
-    // for URL context it might not need getPostedSince but API needs it. 
-    // Wait, the hook uses it differently for URL vs API.
-    // We'll return both raw posted_since for URL and parsed for API
+  if (inputFilters?.posted_since && inputFilters.posted_since !== "" && inputFilters.posted_since !== "anytime") {
+    const ps = getPostedSince(inputFilters.posted_since);
+    if (ps !== "" && ps !== null && ps !== undefined) {
+      const parsed = parseInt(ps);
+      if (!isNaN(parsed)) {
+        filtersObj.posted_since = parsed;
+      }
+    }
   }
 
   const flagsObj = {};

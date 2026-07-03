@@ -174,7 +174,7 @@ const AreaConverter = ({ isOpen, onClose }) => {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3 }}
-                            className="p-4 rounded-md text-xl bg-teal-50 border primaryBorderColor text-center primaryCatBg text-teal-700"
+                            className="p-4 rounded-md text-xl bg-teal-50 border primaryBorderColor text-center primaryBgLight08 primaryColor"
                         >
                             <span className="font-medium">
                                 {value} {t(unitData[fromUnit].name)} = {convertedValue} {t(unitData[toUnit].name)}

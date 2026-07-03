@@ -167,14 +167,16 @@ const PropertyVerticalCard = ({
     e.preventDefault();
     e.stopPropagation();
 
-    if (property?.is_premium) {
-      // Let handlePackageCheck manage the entire flow for premium properties.
-      // If the user closes the Swal, nothing else will happen because we prevented default navigation.
-      handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, isUserProperty, false, t);
-    } else if (isUserProperty && property?.role_context === "agent") {
+    // 1. Owner checks first — before any premium gate
+    if (isUserProperty && property?.role_context === "agent") {
+      // User is viewing their own agent-listed property — prompt to switch role
       await showAgentSwitchSwal();
     } else if (isUserProperty) {
+      // User owns this property (user role) — take them to their listing directly
       router?.push(`/my-property/${property.slug_id}?lang=${lang}`);
+    } else if (property?.is_premium) {
+      // Non-owner visiting a premium property — run package check
+      handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, false, false, t, true);
     } else {
       router.push(`/property-details/${property.slug_id}?lang=${lang}`);
     }

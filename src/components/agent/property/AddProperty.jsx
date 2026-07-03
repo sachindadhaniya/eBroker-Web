@@ -2,6 +2,15 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from '@/components/context/TranslationContext';
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, getCategoriesApi, getFacilitiesApi, postPropertyApi, getPackagesApi, getPaymentSettingsApi } from '@/api/apiRoutes';
 import ImageWithPlaceholder from '@/components/image-with-placeholder/ImageWithPlaceholder';
 import toast from 'react-hot-toast';
@@ -22,6 +31,7 @@ import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import PayAsYouGoModal from '@/components/modal/PayAsYouGoModal';
 import PaymentSelectionModalWrapper from '@/components/modal/PaymentSelectionModalWrapper';
 import PropertyFormShell from '@/components/agent/property/PropertyFormShell';
+import { AiOutlineClose } from 'react-icons/ai';
 
 const AddProperty = () => {
     const router = useRouter();
@@ -33,9 +43,11 @@ const AddProperty = () => {
     const t = useTranslation();
     const [activeTab, setActiveTab] = useState("categories");
     const [showPayAsYouGoModal, setShowPayAsYouGoModal] = useState(false);
+    const [showViewPlansConfirmDialog, setShowViewPlansConfirmDialog] = useState(false);
     const [isCheckingPackage, setIsCheckingPackage] = useState(false);
     const [payAsYouGoData, setPayAsYouGoData] = useState(null);
     const [isPayAsYouGoProcessing, setIsPayAsYouGoProcessing] = useState(false);
+    const [isDraftBeforeViewPlansProcessing, setIsDraftBeforeViewPlansProcessing] = useState(false);
     const [hasPendingPayAsYouGoSubmission, setHasPendingPayAsYouGoSubmission] = useState(false);
 
     // Payment modal state
@@ -552,17 +564,13 @@ const AddProperty = () => {
                     setPayAsYouGoData([]);
                 }
 
-                const submitted = await handlePostProperty(null, { showSwal: false });
-                if (!submitted) {
-                    return;
-                }
-                if (payAsYouGoList?.length !== 0) {
+                if (payAsYouGoList?.length !== 0 && isUserRoute) {
                     setHasPendingPayAsYouGoSubmission(true);
                     setShowPayAsYouGoModal(true);
                 } else {
                     setHasPendingPayAsYouGoSubmission(false);
                     setShowPayAsYouGoModal(false);
-                    router?.push(isUserRoute ? `/user/subscription-plan?lang=${lang}` : `/agent/packages?lang=${lang}`);
+                    router?.push(isUserRoute ? `/subscription-plan?lang=${lang}` : `/agent/packages?lang=${lang}`);
                 }
                 return;
             }
@@ -576,21 +584,58 @@ const AddProperty = () => {
         }
     };
 
-    const handlePendingPayAsYouGoDismiss = () => {
+    const handlePendingPayAsYouGoSubmission = async () => {
         if (!hasPendingPayAsYouGoSubmission) {
-            return;
+            return false;
         }
 
         setHasPendingPayAsYouGoSubmission(false);
-        toast.success(t("propertyDraftPaymentReminder"));
-        router.push(isUserRoute ? `/user/listings?tab=properties&lang=${lang}` : `/agent/dashboard?lang=${lang}`);
+        setShowPaymentSelection(false);
+        setShowPayAsYouGoModal(false);
+
+        const submitted = await handlePostProperty(null, { showSwal: true, isDraft: false });
+        return submitted;
+    };
+
+    const handleViewMorePlansClick = () => {
+        setShowPayAsYouGoModal(false);
+        setShowViewPlansConfirmDialog(true);
+    };
+
+    const handleViewMorePlansWithDraft = async () => {
+        if (isDraftBeforeViewPlansProcessing) return;
+
+        setIsDraftBeforeViewPlansProcessing(true);
+        try {
+            const submitted = await handlePostProperty(null, { showSwal: false, isDraft: true });
+            if (submitted) {
+                setShowViewPlansConfirmDialog(false);
+                router.push(isUserRoute ? "/subscription-plan" : "/agent/packages");
+            }
+        } finally {
+            setIsDraftBeforeViewPlansProcessing(false);
+        }
+    };
+
+    const handleViewMorePlansWithoutDraft = () => {
+        setShowViewPlansConfirmDialog(false);
+        router.push(isUserRoute ? "/subscription-plan" : "/agent/packages");
+    };
+
+    const handleViewPlansDialogChange = (open) => {
+        setShowViewPlansConfirmDialog(open);
+
+        if (!open) {
+            setHasPendingPayAsYouGoSubmission(false);
+            setIsDraftBeforeViewPlansProcessing(false);
+        }
     };
 
     // Handle post property submission
     const handlePostProperty = async (e, options = {}) => {
         // If called from a button click, prevent default form submission
         if (e) e.preventDefault();
-        const { showSwal = true } = options;
+        const { showSwal = true, isDraft = false } = options;
         setShowLoader(true);
         try {
             // Format translations for API
@@ -628,6 +673,7 @@ const AddProperty = () => {
                 meta_description: seoFormData.metaDescription,
                 meta_keywords: seoFormData.metaKeywords,
                 meta_image: seoFormData.ogImage,
+                is_draft: isDraft,
                 rentduration: propertyFormData.rentDuration,
                 is_premium: propertyFormData.isPremiumProperty,
                 client_address: userData?.address,
@@ -642,6 +688,11 @@ const AddProperty = () => {
             const response = await postPropertyApi(data);
 
             if (response && !response.error) {
+                if (isDraft) {
+                    toast.success(t("propertySavedAsDraft"));
+                    router.push(isUserRoute ? `/user/listings?tab=properties&lang=${lang}` : `/agent/properties?lang=${lang}`);
+                    return true;
+                }
                 if (showSwal) {
                     await Swal.fire({
                         imageUrl: successMark.src,
@@ -649,7 +700,7 @@ const AddProperty = () => {
                         imageHeight: 160,
                         title: t("propertySubmittedSuccess"),
                         text: !websettings?.auto_approve
-                            ? websettings?.text_property_submission
+                            ? t("propertySubmittedForApproval")
                             : "",
                         allowOutsideClick: false,
                         showCancelButton: false,
@@ -739,7 +790,6 @@ const AddProperty = () => {
     const handlePaymentSelectionClose = () => {
         setShowPaymentSelection(false);
         setShowPayAsYouGoModal(false);
-        handlePendingPayAsYouGoDismiss();
     };
 
     return (
@@ -824,6 +874,7 @@ const AddProperty = () => {
                             <SEODetailsTab
                                 showLoader={showLoader || isCheckingPackage}
                                 handleSubmit={() => handleCheckRequiredFields("seoSettings", null)}
+                                handleSaveAsDraft={() => handlePostProperty(null, { showSwal: false, isDraft: true })}
                                 handleTabChange={handleTabChange}
                                 seoFormData={seoFormData}
                                 handleFillSeoFormData={handleFillSeoFormData}
@@ -895,11 +946,57 @@ const AddProperty = () => {
                 onViewMorePlans={async () => {
                     if (isPayAsYouGoProcessing) return;
                     setIsPayAsYouGoProcessing(true);
-                    setShowPayAsYouGoModal(false);
-                    router.push(isUserRoute ? "/subscription-plan" : "/agent/packages");
+                    handleViewMorePlansClick();
                     setIsPayAsYouGoProcessing(false);
                 }}
             />
+
+            <Dialog open={showViewPlansConfirmDialog} onOpenChange={handleViewPlansDialogChange}>
+                <DialogContent className="max-w-md rounded-2xl p-0 gap-0 border-none overflow-hidden [&>button]:hidden">
+                    <DialogDescription className="sr-only">
+                        {t("viewPlansBeforeLeavingDescription")}
+                    </DialogDescription>
+
+                    <div className="bg-white p-4 md:p-6">
+                        <DialogHeader className="flex flex-row items-center justify-between gap-4 text-left">
+                            <DialogTitle className="text-base md:text-xl font-semibold text-gray-900">
+                                {t("viewPlansBeforeLeavingTitle")}
+                            </DialogTitle>
+                            <DialogClose asChild>
+                                <button
+                                    type="button"
+                                    aria-label={t("close")}
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl primaryBackgroundBg leadColor transition hover:opacity-90"
+                                >
+                                    <AiOutlineClose className="h-5 w-5" />
+                                </button>
+                            </DialogClose>
+                        </DialogHeader>
+
+                        <p className="mt-4 text-sm md:text-base text-gray-600">
+                            {t("viewPlansBeforeLeavingDescription")}
+                        </p>
+
+                        <DialogFooter className="mt-8 flex flex-col sm:flex-row gap-3 sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={handleViewMorePlansWithoutDraft}
+                                className="rounded-xl border border-gray-300 px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                            >
+                                {t("viewPlansWithoutDraft")}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleViewMorePlansWithDraft}
+                                disabled={isDraftBeforeViewPlansProcessing}
+                                className="rounded-xl primaryBg px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-white transition hover:brandBg disabled:cursor-not-allowed disabled:opacity-70"
+                            >
+                                {isDraftBeforeViewPlansProcessing ? t("processing") : t("saveDraftAndViewPlans")}
+                            </button>
+                        </DialogFooter>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             {/* Payment Selection Modal */}
             <PaymentSelectionModalWrapper
@@ -912,8 +1009,11 @@ const AddProperty = () => {
                 router={router}
                 websettings={websettings}
                 onPaymentSelectionClose={handlePaymentSelectionClose}
-                onPaymentSuccess={() => router.push(router?.asPath?.includes("/user/") ? `/user/listings?tab=properties&lang=${lang}` : `/agent/properties?lang=${lang}`)}
-                onPaymentFailed={() => router.push(router?.asPath?.includes("/user/") ? `/user/listings?tab=properties&lang=${lang}` : `/agent/properties?lang=${lang}`)}
+                onPaymentSuccess={handlePendingPayAsYouGoSubmission}
+                onPaymentFailed={() => {
+                    setShowPaymentSelection(false);
+                    setShowPayAsYouGoModal(false);
+                }}
             />
         </>
     );

@@ -6,7 +6,8 @@ import NoDataFound from '../no-data-found/NoDataFound';
 import NewBreadcrumb from '../breadcrumb/NewBreadCrumb';
 import ProjectCardWithSwiper from '../cards/ProjectCardWithSwiper';
 import ProjectCardSkeleton from '../skeletons/ProjectCardSkeleton';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { setLockedFilter } from '@/redux/slices/propertyListSlice';
 import { useRouter } from 'next/router';
 import { decodeBase64FilterUrl, getPostedSince, isRTL, buildProjectFilters, getPostedSinceString } from '@/utils/helperFunction';
 import ProjectSideFilter from '../pagescomponents/ProjectSideFilter';
@@ -20,6 +21,7 @@ const ProjectListing = () => {
     const isRtl = isRTL();
 
     const router = useRouter();
+    const dispatch = useDispatch();
     const query = router?.query || {};
     const lang = query?.lang || 'en';
     const [projects, setProjects] = useState([]);
@@ -33,6 +35,14 @@ const ProjectListing = () => {
     const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
     const language = useSelector((state) => state.LanguageSettings?.active_language);
     const userData = useSelector((state) => state.User?.data);
+    const locationData = useSelector((state) => state.location);
+    const lockedFilter = useSelector((state) => state.propertyListFilters?.lockedFilter);
+
+    useEffect(() => {
+        return () => {
+            dispatch(setLockedFilter(null));
+        };
+    }, [dispatch]);
 
     // Decode filters from base64 encoded URL param
     const getDecodedFilters = useCallback(() => {
@@ -47,9 +57,9 @@ const ProjectListing = () => {
     }, [query.filters]);
 
     const decodedFilters = getDecodedFilters();
-    const latitude = decodedFilters?.location?.latitude || "";
-    const longitude = decodedFilters?.location?.longitude || "";
-    const range = decodedFilters?.location?.range || "";
+    const latitude = decodedFilters?.location?.latitude || (lockedFilter === "location" ? locationData?.latitude : "") || "";
+    const longitude = decodedFilters?.location?.longitude || (lockedFilter === "location" ? locationData?.longitude : "") || "";
+    const radius = decodedFilters?.location?.radius || (lockedFilter === "location" ? locationData?.radius : "") || "";
 
     // Build filter state from URL
     const [filters, setFilters] = useState({
@@ -70,21 +80,32 @@ const ProjectListing = () => {
     useEffect(() => {
         if (router.isReady) {
             const decoded = getDecodedFilters();
+            const locked = lockedFilter;
+
+            // On back/forward navigation the unmount cleanup clears lockedFilter, but the
+            // URL still carries the location. Re-derive the lock so city/state/country and
+            // the lock indicator are restored correctly.
+            const hasUrlLocation = !!(decoded?.location?.latitude && decoded?.location?.longitude);
+            if (hasUrlLocation && !locked) {
+                dispatch(setLockedFilter("location"));
+                return; // re-runs once lockedFilter updates to "location"
+            }
+
             setFilters({
                 keywords: decoded?.search || "",
                 category_id: decoded?.category_id || "",
-                city: decoded?.location?.city || "",
-                state: decoded?.location?.state || "",
-                country: decoded?.location?.country || "",
+                city: decoded?.location?.city || (locked === "location" && locationData?.city ? locationData.city : ""),
+                state: decoded?.location?.state || (locked === "location" && locationData?.state ? locationData.state : ""),
+                country: decoded?.location?.country || (locked === "location" && locationData?.country ? locationData.country : ""),
                 posted_since: getPostedSinceString(decoded?.posted_since),
-                promoted: decoded?.flags?.promoted ? "1" : "",
-                is_premium: decoded?.flags?.get_all_premium_properties ? "1" : "",
-                most_viewed: decoded?.flags?.most_views ? "1" : "",
-                most_liked: decoded?.flags?.most_liked ? "1" : "",
+                promoted: decoded?.flags?.promoted ? "1" : (locked === "featured" ? "1" : ""),
+                is_premium: decoded?.flags?.get_all_premium_properties ? "1" : (locked === "premium" ? "1" : ""),
+                most_viewed: decoded?.flags?.most_views ? "1" : (locked === "most_viewed" ? "1" : ""),
+                most_liked: decoded?.flags?.most_liked ? "1" : (locked === "most_liked" ? "1" : ""),
                 project_type: decoded?.project_type !== undefined ? decoded.project_type : "",
             });
         }
-    }, [router.isReady, query.filters]);
+    }, [router.isReady, query.filters, lockedFilter, locationData]);
 
     const fetchProjects = async (currentOffset = 0) => {
         setLoading(true);
@@ -92,7 +113,7 @@ const ProjectListing = () => {
             const { encodedFilters } = buildProjectFilters(filters, {
                 latitude,
                 longitude,
-                range
+                radius
             });
 
             const apiParams = {
@@ -137,7 +158,7 @@ const ProjectListing = () => {
     useEffect(() => {
         setOffset(0);
         fetchProjects(0);
-    }, [language, latitude, longitude, range, filters, userData?.id]);
+    }, [language, latitude, longitude, radius, filters, userData?.id]);
 
     // Handle filter apply from side filter
     const handleFilterApply = (newFilters) => {
@@ -150,7 +171,7 @@ const ProjectListing = () => {
             ...newFilters,
             latitude,
             longitude,
-            range,
+            radius,
         };
         setFilters(mergedFilters);
 
@@ -162,23 +183,19 @@ const ProjectListing = () => {
         const { encodedUrlFilters } = buildProjectFilters(mergedFilters, {
             latitude,
             longitude,
-            range
+            radius
         });
 
         try {
             const queryObj = { lang: lang };
             if (encodedUrlFilters) queryObj.filters = encodedUrlFilters;
 
-            const urlStr = encodedUrlFilters
-                ? `/projects?filters=${encodedUrlFilters}&lang=${lang}`
-                : `/projects?lang=${lang}`;
-
             router?.push(
                 {
                     pathname: `/projects`,
                     query: queryObj,
                 },
-                urlStr
+                `/projects?${new URLSearchParams(queryObj).toString()}`
             );
         } catch (error) {
             console.error("Error updating URL with filters:", error);
@@ -187,6 +204,7 @@ const ProjectListing = () => {
 
     // Handle clear filter
     const handleClearFilter = () => {
+        const locked = lockedFilter;
         setProjects([]);
         setOffset(0);
         setHasMore(false);
@@ -195,14 +213,14 @@ const ProjectListing = () => {
         const clearedFilters = {
             keywords: "",
             category_id: "",
-            city: "",
-            state: "",
-            country: "",
+            city: locked === "location" ? (filters.city || "") : "",
+            state: locked === "location" ? (filters.state || "") : "",
+            country: locked === "location" ? (filters.country || "") : "",
             posted_since: "",
-            promoted: "",
-            is_premium: "",
-            most_viewed: "",
-            most_liked: "",
+            promoted: locked === "featured" ? filters.promoted : "",
+            is_premium: locked === "premium" ? filters.is_premium : "",
+            most_viewed: locked === "most_viewed" ? filters.most_viewed : "",
+            most_liked: locked === "most_liked" ? filters.most_liked : "",
             project_type: "",
         };
 
@@ -211,7 +229,22 @@ const ProjectListing = () => {
         }
         setFilters(clearedFilters);
 
-        router?.push(`/projects?lang=${lang}`);
+        const { encodedUrlFilters } = buildProjectFilters(clearedFilters, {
+            latitude: locked === "location" ? filters.latitude : "",
+            longitude: locked === "location" ? filters.longitude : "",
+            radius: locked === "location" ? filters.radius : ""
+        });
+
+        const queryObj = { lang: lang };
+        if (encodedUrlFilters) queryObj.filters = encodedUrlFilters;
+
+        router?.push(
+            {
+                pathname: `/projects`,
+                query: queryObj,
+            },
+            `/projects?${new URLSearchParams(queryObj).toString()}`
+        );
     };
 
     return (
@@ -233,6 +266,7 @@ const ProjectListing = () => {
                                     setIsFilterSheetOpen={setIsFilterSheetOpen}
                                     isMobileSheet={true}
                                     currentFilters={filters}
+                                    locked={lockedFilter}
                                 />
                             </div>
                         </SheetContent>
@@ -248,6 +282,7 @@ const ProjectListing = () => {
                                     onFilterApply={handleFilterApply}
                                     handleClearFilter={handleClearFilter}
                                     currentFilters={filters}
+                                    locked={lockedFilter}
                                 />
                             )}
                         </div>

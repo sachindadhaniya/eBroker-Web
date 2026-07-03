@@ -363,7 +363,7 @@ const PropertyDetailsTab = ({
                                             checked={propertyFormData.isPremiumProperty}
                                             name="isPremiumProperty"
                                             onCheckedChange={(checked) => handleUpdatePropertyForm(null, "isPremiumProperty", checked)}
-                                            className={`${propertyFormData.isPremiumProperty ? "!primaryBg" : ""}  sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
+                                            className={`${propertyFormData.isPremiumProperty ? "!primaryBg" : ""}  sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:[&>span]:data-[state=checked]:-translate-x-5" : "sm:[&>span]:data-[state=checked]:translate-x-5"}`}
                                         />
                                     </div>
                                 </div>) : <div className="w-full lg:flex-1"></div>}

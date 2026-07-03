@@ -1,11 +1,8 @@
-import { useRef } from 'react'
 import { useTranslation } from '@/components/context/TranslationContext'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { Autocomplete } from '@react-google-maps/api'
-import { extractAddressComponents } from '@/utils/helperFunction'
 import Map from '@/components/google-maps/GoogleMap'
 import CustomLocationAutocomplete from '@/components/location-search/CustomLocationAutocomplete'
 
@@ -19,83 +16,47 @@ const LocationComponent = ({
     isProperty = true
 }) => {
     const t = useTranslation();
-    const autocompleteRef = useRef(null);
-
-    const handleCityPlaceSelect = () => {
-        if (autocompleteRef.current) {
-            const place = autocompleteRef.current.getPlace();
-            if (place && place.geometry && place.geometry.location) {
-                try {
-                    const location = place.geometry.location;
-
-                    // Extract address components
-                    const addressData = extractAddressComponents(place);
-
-                    // Update the form with city and state from the selected place
-                    setSelectedLocationAddress(prev => ({
-                        ...prev,
-                        city: addressData.city || '',
-                        state: addressData.state || '',
-                        latitude: location.lat ? location.lat() : prev.latitude,
-                        longitude: location.lng ? location.lng() : prev.longitude,
-                        country: addressData.country || prev.country,
-                        formattedAddress: addressData.formattedAddress || prev.formattedAddress
-                    }));
-                } catch (error) {
-                    console.error("Error processing place data:", error);
-                }
-            }
-        }
-    };
 
     // Handle place selection from CustomLocationAutocomplete
-    const handleCustomLocationSelect = (placeData, detailResponse) => {
+    const handleCustomLocationSelect = (placeData, placeDetails) => {
         try {
-            if (placeData) {
-                // Extract address components from the place data
-                let addressData = {};
+            if (!placeData) return;
 
-                // If we have detailed response with address_components, use extractAddressComponents
-                if (detailResponse && detailResponse.address_components) {
-                    addressData = extractAddressComponents(detailResponse);
-                } else if (placeData.address_components && placeData.address_components.length > 0) {
-                    // Use the address_components from placeData if available
-                    addressData = extractAddressComponents(placeData);
-                } else {
-                    // Fallback: try to parse from formatted_address
-                    const formattedAddress = placeData.formatted_address || '';
-                    const parts = formattedAddress.split(',').map(part => part.trim());
+            // placeData.address_components is already the correct array from the API.
+            // Extract city / state / country directly from it.
+            const components = placeData.address_components || [];
 
-                    addressData = {
-                        formattedAddress: formattedAddress,
-                        city: parts.length > 1 ? parts[parts.length - 3] || '' : '',
-                        state: parts.length > 2 ? parts[parts.length - 2] || '' : '',
-                        country: parts.length > 0 ? parts[parts.length - 1] || '' : '',
-                    };
+            const getComponent = (...types) => {
+                for (const type of types) {
+                    const found = components.find(c => c.types?.includes(type));
+                    if (found) return found.long_name || "";
                 }
+                return "";
+            };
 
-                // Create the location data object
-                const updatedLocationData = {
-                    city: addressData.city || selectedLocationAddress.city,
-                    state: addressData.state || selectedLocationAddress.state,
-                    country: addressData.country || selectedLocationAddress.country,
-                    formattedAddress: addressData.formattedAddress || placeData.formatted_address || selectedLocationAddress.formattedAddress,
-                    latitude: placeData.latitude || (placeData.geometry?.location?.lat ? placeData.geometry.location.lat() : selectedLocationAddress.latitude),
-                    longitude: placeData.longitude || (placeData.geometry?.location?.lng ? placeData.geometry.location.lng() : selectedLocationAddress.longitude),
-                    lat: placeData.latitude || (placeData.geometry?.location?.lat ? placeData.geometry.location.lat() : selectedLocationAddress.latitude),
-                    lng: placeData.longitude || (placeData.geometry?.location?.lng ? placeData.geometry.location.lng() : selectedLocationAddress.longitude)
-                };
+            const city = getComponent("locality", "administrative_area_level_3", "administrative_area_level_2");
+            const state = getComponent("administrative_area_level_1");
+            const country = getComponent("country");
+            const formattedAddress = placeData.formatted_address || placeDetails?.formatted_address || "";
 
-                // Update the local state first to avoid mutation
-                setSelectedLocationAddress(prev => ({
-                    ...prev,
-                    ...updatedLocationData
-                }));
+            const updatedLocationData = {
+                city,
+                state,
+                country,
+                formattedAddress,
+                latitude: placeData.latitude,
+                longitude: placeData.longitude,
+                lat: placeData.latitude,
+                lng: placeData.longitude,
+            };
 
-                // Notify the parent component via handleLocationSelect to ensure data flows properly
-                if (handleLocationSelect) {
-                    handleLocationSelect(updatedLocationData);
-                }
+            setSelectedLocationAddress(prev => ({
+                ...prev,
+                ...updatedLocationData,
+            }));
+
+            if (handleLocationSelect) {
+                handleLocationSelect(updatedLocationData);
             }
         } catch (error) {
             console.error("Error processing custom location data:", error);

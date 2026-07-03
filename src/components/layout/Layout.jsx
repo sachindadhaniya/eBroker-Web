@@ -16,11 +16,8 @@ import withAuth from "../HOC/withAuth";
 import Header from "./Header";
 import Footer from "./Footer";
 import FullScreenSpinLoader from "../ui/loaders/FullScreenSpinLoader";
-// To suppress hydration error
-const PushNotificationLayout = dynamic(
-  () => import("../wrapper/PushNotificationLayout"),
-  { ssr: false },
-);
+// Service worker registration and global foreground listener are handled by
+// NotificationProvider in pages/_app.js. No push notification wrapper needed here.
 
 import { useTranslation } from "../context/TranslationContext";
 import CookieComponent from "../cookie/Cookie";
@@ -214,7 +211,7 @@ const Layout = ({ children }) => {
     }
   }
 
-  
+
 
   useEffect(() => {
     if (userData?.id) {

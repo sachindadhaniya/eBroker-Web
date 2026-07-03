@@ -1,11 +1,12 @@
-import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithPlaceholder";
 import { Button } from "@/components/ui/button";
 import { IoTimeOutline } from "react-icons/io5";
-import calendarIcon from '@/assets/calendarIcon.svg'
 import { useTranslation } from "@/components/context/TranslationContext";
+import { CalendarIcon } from "@/assets/svg";
+import { useSelector } from "react-redux";
 
 const DateScheduleCard = ({ date, timeSlot, onViewSchedule, totalSlots = 1, firstTimeSlot }) => {
     const t = useTranslation();
+    const webSettings = useSelector(state => state.WebSetting?.data);
     return (
         <div className="space-y-1.5 sm:space-y-2">
             <div className="text-[10px] sm:text-sm font-semibold brandColor opacity-80">
@@ -26,9 +27,9 @@ const DateScheduleCard = ({ date, timeSlot, onViewSchedule, totalSlots = 1, firs
                             onClick={onViewSchedule}
                             className="w-full sm:w-fit primaryBgLight08 primaryTextColor px-2 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-sm font-medium flex items-center justify-center gap-1 sm:gap-1.5 hover:!primaryBgLight08 rounded !shadow-none"
                         >
-                            <ImageWithPlaceholder src={calendarIcon} className='w-3 h-3 sm:w-4 sm:h-4' alt="Calendar Icon" />
+                            <CalendarIcon color={webSettings?.system_color} className='w-3 h-3 sm:w-4 sm:h-4' />
                             <span className="primaryColor font-medium text-[10px] sm:text-sm flex items-center gap-1">
-                                {t("viewSchedule")} 
+                                {t("viewSchedule")}
                             </span>
                         </Button>
                     )}

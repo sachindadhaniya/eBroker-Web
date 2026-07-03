@@ -22,6 +22,8 @@ import { getBgColorConfig, getLocationLatLngFilter, getProjectFilters, isRTL } f
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import { useDispatch } from "react-redux";
+import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 
 
 const HomeNewSectionTwo = ({
@@ -35,6 +37,7 @@ const HomeNewSectionTwo = ({
   passLocationFilter = false,
 }) => {
   const t = useTranslation();
+  const dispatch = useDispatch();
   const isMobile = useIsMobile();
   const isRtl = isRTL();
   const router = useRouter();
@@ -49,6 +52,20 @@ const HomeNewSectionTwo = ({
   );
   const [api, setApi] = useState(null);
   const bgColor = getBgColorConfig(type);
+
+  const getLockValue = () => {
+    switch (type) {
+      case "projects_section":
+        return "location";
+      case "most_viewed_properties_section":
+        return "most_viewed";
+      case "most_liked_properties_section":
+        return "most_liked";
+      default:
+        return null;
+    }
+  };
+
   const handleLink = () => {
     switch (type) {
       case "nearby_properties_section":
@@ -67,7 +84,7 @@ const HomeNewSectionTwo = ({
   };
   const getCarouselClassname = () => {
     if (type === "properties_by_cities_section" && !with_image) {
-      return "sm:basis-1/2 md:basis-[36%] lg:basis-[27%] xl:basis-[23%] 2xl:basis-1/5 3xl:basis-1/6";
+      return "sm:basis-1/2 md:basis-[36%] lg:basis-[27%] xl:basis-[21%] 2xl:basis-1/5 3xl:basis-1/6";
     } else if (type === "properties_by_cities_section" && with_image) {
       return "basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4";
     } else if (type === "projects_section" || type === "similar_projects_section") {
@@ -78,12 +95,18 @@ const HomeNewSectionTwo = ({
   return (
     <div className={`${bgColor}`}>
       <div className="container mx-auto px-4 md:px-0 py-5 sm:py-6 md:py-10 lg:pt-[60px] pb-3">
-        <div className="flex flex-col gap-6 md:gap-12">
+        <div className="flex flex-col gap-6 md:gap-12 xl:gap-8">
           <div className="flex items-center justify-center md:justify-between gap-4 md:gap-12">
             <h2 className="max-w-2xl text-xl text-center md:text-start md:text-3xl font-bold">{translated_title || title}</h2>
             {label && data?.length > 1 && (
               <Link
                 href={handleLink()}
+                onClick={() => {
+                  const lock = getLockValue();
+                  if (lock) {
+                    dispatch(setLockedFilter(lock));
+                  }
+                }}
                 className="hidden brandColor brandBorder md:flex items-center justify-center gap-2 rounded-lg border bg-white px-4 py-3 text-xl font-normal transition-colors duration-300 hover:bg-gray-50"
               >
                 {t(label)}
@@ -108,7 +131,7 @@ const HomeNewSectionTwo = ({
               onTouchStart={isMobile && data.length > 1 ? autoplayPlugin.current.stop : undefined}
               onTouchEnd={isMobile && data.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play, 3000) : undefined}
             >
-              <CarouselContent >
+              <CarouselContent className={"2xl:py-4"}>
                 {data.map((property) => {
                   return (
                     <CarouselItem
@@ -138,6 +161,12 @@ const HomeNewSectionTwo = ({
               {label && data?.length > 1 && (
                 <Link
                   href={handleLink()}
+                  onClick={() => {
+                    const lock = getLockValue();
+                    if (lock) {
+                      dispatch(setLockedFilter(lock));
+                    }
+                  }}
                   className="md:hidden mt-4 w-fit mx-auto brandColor mb-4 brandBorder flex items-center justify-center gap-2 rounded-lg border bg-white px-3 py-2 text-lg md:px-4 md:py-3 md:text-xl text-nowrap font-normal transition-colors duration-300 hover:brandBg hover:text-white"
                 >
                   {t(label)}

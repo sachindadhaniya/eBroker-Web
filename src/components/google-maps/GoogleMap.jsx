@@ -1,14 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic';
 import { Circle, GoogleMap, Marker } from '@react-google-maps/api';
 import { extractAddressComponents } from '@/utils/helperFunction';
 import { useSelector } from 'react-redux';
 import { useTranslation } from '@/components/context/TranslationContext';
 import { getMapDetailsApi } from '@/api/apiRoutes';
-import OSMMap from './OSMMap';
+import { isOpenStreetMapProvider } from '@/utils/mapProvider';
 
-const GoogleMapImpl = ({ onSelectLocation, latitude, longitude, showLabel = false, isDraggable = true, showOnlyRadius = false }) => {
+const LeafletMapView = dynamic(() => import('../maps/LeafletMapView'), { ssr: false });
+
+const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDraggable = true, showOnlyRadius = false }) => {
     const t = useTranslation()
     const webSettings = useSelector(state => state.WebSetting?.data)
+    const useOpenStreetMaps = isOpenStreetMapProvider(webSettings);
+    const [isGoogleReady, setIsGoogleReady] = useState(false);
     const [location, setLocation] = useState({
         lat: latitude ? parseFloat(latitude) : parseFloat(webSettings?.latitude),
         lng: longitude ? parseFloat(longitude) : parseFloat(webSettings?.longitude),
@@ -51,6 +56,18 @@ const GoogleMapImpl = ({ onSelectLocation, latitude, longitude, showLabel = fals
         width: "100%",
         height: "400px",
     };
+
+    useEffect(() => {
+        if (useOpenStreetMaps) return;
+
+        const updateGoogleReady = () => {
+            setIsGoogleReady(Boolean(window.google?.maps));
+        };
+
+        updateGoogleReady();
+        const interval = setInterval(updateGoogleReady, 100);
+        return () => clearInterval(interval);
+    }, [useOpenStreetMaps]);
 
     const handleMarkerDragEnd = async (e) => {
         const { lat, lng } = e.latLng;
@@ -158,7 +175,23 @@ const GoogleMapImpl = ({ onSelectLocation, latitude, longitude, showLabel = fals
                             {t("map")} <span className="text-red-500">*</span>
                         </p>
                     )}
-                    <GoogleMap
+                    {useOpenStreetMaps ? (
+                        <LeafletMapView
+                            containerStyle={containerStyle}
+                            center={location}
+                            zoom={14}
+                            radiusKm={location?.radius}
+                            circleColor={webSettings?.system_color}
+                            markerDraggable={isDraggable}
+                            showMarker={!showOnlyRadius}
+                            onMarkerDragEnd={handleMarkerDragEnd}
+                        />
+                    ) : !isGoogleReady ? (
+                        <div style={containerStyle} className="flex items-center justify-center bg-gray-100 text-sm text-gray-500">
+                            {t("loading")}
+                        </div>
+                    ) : (
+                        <GoogleMap
                         mapContainerStyle={containerStyle}
                         center={location}
                         zoom={14}
@@ -190,19 +223,11 @@ const GoogleMapImpl = ({ onSelectLocation, latitude, longitude, showLabel = fals
                             <Marker position={location} draggable={isDraggable} onDragEnd={handleMarkerDragEnd} />
                         )}
                     </GoogleMap>
+                    )}
                 </div>
             }
         </div>
     )
-}
-
-const Map = (props) => {
-    const webSettings = useSelector(state => state.WebSetting?.data)
-    const mapProvider = webSettings?.frontend_map_provider || webSettings?.map_provider;
-    if (mapProvider === 'osm') {
-        return <OSMMap {...props} />;
-    }
-    return <GoogleMapImpl {...props} />;
 }
 
 export default Map

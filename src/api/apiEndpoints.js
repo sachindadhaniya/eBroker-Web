@@ -95,6 +95,8 @@ export const GET_NEARBY_PLACES = "get-nearby-facilities";
 export const GET_ADVANCE_PROPERTY_FILTER = "property-advance-filter-data";
 export const GET_MAP_PLACE_DETAILS = "get-map-place-details";
 export const GET_MAP_PLACES_LIST = "get-map-places-list";
+export const GET_OSM_MAP_PLACE_DETAILS = "get-osm-place-details";
+export const GET_OSM_MAP_PLACES_LIST = "get-osm-places-list";
 
 // Booking Preferences API Endpoints
 export const POST_APPOINTMENT_BOOKING_PREFERENCES = "appointment/booking-preferences";
@@ -175,10 +177,13 @@ export const GET_AGENT_PACKAGES = "get-agent-packages";
 
 export const GET_USER_VERIFICATION_FORM = "get_user_verification_form";
 export const GET_USER_VERIFICATION_FORM_VALUES = "get_user_verification_form_values";
-export const APPLY_USER_VERIFICATION = "apply-user_verification";
+export const APPLY_USER_VERIFICATION = "apply_user_verification";
 export const ACTIVATE_LISTING = "activate-listing";
 
 // Bulk Import Endpoints
 export const BULK_IMPORT_PROPERTIES = "bulk-import/properties";
 export const BULK_IMPORT_PROJECTS = "bulk-import/projects";
 export const BULK_IMPORT_TEMPLATE = "bulk-import/template";
+
+export const GET_AGENT_WATERMARK_SETTINGS = "get-agent-watermark-settings";
+export const UPDATE_AGENT_WATERMARK_SETTINGS = "update-agent-watermark-settings";

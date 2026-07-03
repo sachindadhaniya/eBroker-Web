@@ -54,16 +54,16 @@ const ImagesVideoTab = ({
         };
     }, []);
 
-    // Create or get cached object URL for a file
+    // Create or get cached object URL for a file (also handles plain URL strings/objects)
     const getObjectUrl = useCallback((file, urlMap) => {
-        // Use file name or object ID as key
-        const fileId = file.name || file.id || Date.now().toString();
+        if (typeof file === 'string') return file;
+        if (!(file instanceof File)) return file.url || '';
 
+        const fileId = file.name || file.id || Date.now().toString();
         if (!urlMap.current.has(fileId)) {
             const url = URL.createObjectURL(file);
             urlMap.current.set(fileId, url);
         }
-
         return urlMap.current.get(fileId);
     }, []);
 
@@ -274,7 +274,7 @@ const ImagesVideoTab = ({
                     <div className="flex items-center">
                         <span className="text-xs font-medium mr-1">{file.name || t("file")}</span>
                     </div>
-                    <span className="text-xs">{Math.round(file.size / 1024)} KB</span>
+                    <span className="text-xs">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
                 </div>
             </div>
         )),
@@ -288,7 +288,7 @@ const ImagesVideoTab = ({
                     <span className="truncate">{file.name}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-500">{Math.round(file.size / 1024)} KB</span>
+                    <span className="text-xs text-gray-500">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
                     <button
                         className="bg-black rounded-full p-1 text-white hover:bg-gray-800"
                         onClick={(e) => {
@@ -328,7 +328,7 @@ const ImagesVideoTab = ({
                     <div className="flex items-center">
                         <span className="text-xs font-medium mr-1">{file.name || t("file")}</span>
                     </div>
-                    <span className="text-xs">{Math.round(file.size / 1024)} KB</span>
+                    <span className="text-xs">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
                 </div>
             </div>
         )),
@@ -359,7 +359,7 @@ const ImagesVideoTab = ({
                     <div className="flex items-center">
                         <span className="text-xs font-medium mr-1">{file.name || 'File'}</span>
                     </div>
-                    <span className="text-xs">{Math.round(file.size / 1024)} KB</span>
+                    <span className="text-xs">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
                 </div>
             </div>
         )),

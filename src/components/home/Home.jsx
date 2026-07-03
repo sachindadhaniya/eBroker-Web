@@ -67,7 +67,8 @@ const SECTION_TYPE_TO_KEY_MAP = {
     'articles_section': 'articles',
     'user_recommendations_section': 'user_recommendations',
     'faqs_section': 'faqs',
-    'slider_section': 'slider'
+    'slider_section': 'slider',
+    'premium_projects_section': 'premium_projects'
 };
 
 // Property section types for mapping
@@ -82,7 +83,8 @@ const PROPERTY_SECTION_TYPES = [
 // Project section types for mapping
 const PROJECT_SECTION_TYPES = [
     'projects_section',
-    'featured_projects_section'
+    'featured_projects_section',
+    "premium_projects_section"
 ];
 
 // Other section types for mapping
@@ -190,7 +192,7 @@ const Home = () => {
         queryKey: ['homepageSections', activeLanguage],
         queryFn: async () => {
             const response = await api.getHomepageSectionsApi({});
-            return response?.data || [];
+            return response?.data ?? response ?? {};
         },
         staleTime: 10 * 60 * 1000,
         refetchOnWindowFocus: false,
@@ -313,7 +315,7 @@ const Home = () => {
     // Get slider data from other sections
     const sliderData = otherSectionsQuery.data?.slider?.data || [];
 
-    const exploreAllCategoriesLink = "/all/categories" + (isHomepageDataAvailable ? "?latitude=" + homepageLocationParams.latitude + "&longitude=" + homepageLocationParams.longitude + "&range=" + homepageLocationParams.radius + "&lang=" + activeLanguage : "?lang=" + activeLanguage);
+    const exploreAllCategoriesLink = "/all/categories" + (isHomepageDataAvailable ? "?latitude=" + homepageLocationParams.latitude + "&longitude=" + homepageLocationParams.longitude + "&radius=" + homepageLocationParams.radius + "&lang=" + activeLanguage : "?lang=" + activeLanguage);
 
     const getSectionInfo = (type) => {
         switch (type) {
@@ -326,7 +328,7 @@ const Home = () => {
             case "properties_by_cities_section":
                 return { Component: CitiesSection, style: "style_2", label: "exploreCities" };
             case "featured_projects_section":
-                return { Component: FeaturedProjectsSection, style: "style_1", buttonLink: `/projects/featured-projects?filters=${encodeURIComponent(btoa(JSON.stringify({ flags: { promoted: 1 }, location: shouldUseLocationParams ? { latitude: homepageLocationParams.latitude, longitude: homepageLocationParams.longitude, range: homepageLocationParams.radius } : {} })))}&lang=${activeLanguage}`, buttonText: "browseFeaturedProjects" };
+                return { Component: FeaturedProjectsSection, style: "style_1", buttonLink: `/projects/featured-projects?filters=${encodeURIComponent(btoa(JSON.stringify({ flags: { promoted: 1 }, location: shouldUseLocationParams ? { latitude: homepageLocationParams.latitude, longitude: homepageLocationParams.longitude, radius: homepageLocationParams.radius } : {} })))}&lang=${activeLanguage}`, buttonText: "browseFeaturedProjects" };
             case "user_recommendations_section":
                 return { Component: UserRecommendationsSection, style: "style_1", buttonText: "exploreMoreListings" };
             case "categories_section":
@@ -345,6 +347,8 @@ const Home = () => {
                 return { Component: PremiumPropertiesSection, style: null, buttonText: "seeAllPremiumProperties" };
             case "properties_on_map_section":
                 return { Component: MapSection, style: null, label: "exploreOnMap" };
+            case "premium_projects_section":
+                return { Component: FeaturedProjectsSection, style: "style_1", buttonLink: `/projects/?filters=${encodeURIComponent(btoa(JSON.stringify({ flags: { get_all_premium_properties: 1 }, location: shouldUseLocationParams ? { latitude: homepageLocationParams.latitude, longitude: homepageLocationParams.longitude, radius: homepageLocationParams.radius } : {} })))}&lang=${activeLanguage}`, buttonText: "browsePremiumProjects" };
             default:
                 console.warn("Unknown section type:", type);
                 return { Component: null, style: null };
@@ -430,8 +434,61 @@ const Home = () => {
 
 
 
+    const allQueriesLoaded =
+        !isLocationInitializing &&
+        !sectionsQuery.isLoading &&
+        !propertySectionsQuery.isLoading &&
+        !projectSectionsQuery.isLoading &&
+        !otherSectionsQuery.isLoading &&
+        !mapQuery.isLoading &&
+        !citiesQuery.isLoading;
+
+    useEffect(() => {
+        if (!allQueriesLoaded) return;
+        const saved = sessionStorage.getItem('__scroll_/');
+        if (!saved) return;
+        sessionStorage.removeItem('__scroll_/');
+
+        const targetY = parseInt(saved, 10);
+        let debounceTimer = null;
+
+        const doScroll = () => {
+            window.scrollTo({ top: targetY, behavior: 'instant' });
+        };
+
+        // Watch for page-height changes (dynamic sections loading in).
+        // Once height is stable for 80ms, scroll.
+        const observer = new ResizeObserver(() => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                observer.disconnect();
+                doScroll();
+            }, 80);
+        });
+
+        observer.observe(document.body);
+
+        // Safety fallback: scroll regardless after 600ms
+        const fallback = setTimeout(() => {
+            observer.disconnect();
+            clearTimeout(debounceTimer);
+            doScroll();
+        }, 600);
+
+        return () => {
+            observer.disconnect();
+            clearTimeout(debounceTimer);
+            clearTimeout(fallback);
+        };
+    }, [allQueriesLoaded]);
+
     const belowSliderAdBanner = addBannersQuery?.data?.find((banner) => banner.placement === "below_slider");
     const aboveFooterAdBanner = addBannersQuery?.data?.find((banner) => banner.placement === "above_footer");
+    const homepageSectionsResponse = sectionsQuery.data?.data ?? sectionsQuery.data ?? {};
+    const homepageSections = homepageSectionsResponse?.section_data ?? [];
+    const showMainSwiper = homepageSectionsResponse?.slider_section === true || homepageSectionsResponse?.search_section === true;
+    const showSearchBox = homepageSectionsResponse?.search_section === true;
+    const showAllPropertiesSection = homepageSectionsResponse?.all_properties_section === true;
 
     return (
         <section className="">
@@ -445,22 +502,22 @@ const Home = () => {
             {/* ===================== */}
             {otherSectionsQuery?.isLoading ? (
                 <MainSwiperSkeleton />
-            ) : (
-                <MainSwiper slides={sliderData} />
-            )}
+            ) : showMainSwiper ? (
+                <MainSwiper slides={sliderData} showSwiper={homepageSectionsResponse?.slider_section === true} showSearchBox={showSearchBox} />
+            ) : null}
 
             {/* ===================== */}
             {/* BELOW SLIDER AD SLOT */}
             {/* ===================== */}
             {addBannersQuery.isLoading ? (
-                <div className="container mx-auto mt-12 mb-4 px-2 lg:px-0">
+                <div className={`container mx-auto ${showMainSwiper && showSearchBox ? 'mt-4 xl:mt-12' : 'mt-4'} mb-4 px-2 lg:px-0`}>
                     <div className="w-full aspect-[1920/350]">
                         <Skeleton className="w-full h-full rounded-lg lg:rounded-2xl" />
                     </div>
                 </div>
             ) : belowSliderAdBanner ? (
                 <div
-                    className="container mx-auto mt-12 mb-4 px-2 lg:px-0 max-h-[350px] aspect-[1920/350]"
+                    className={`container mx-auto ${showMainSwiper && showSearchBox ? 'mt-4 xl:mt-12' : 'mt-4'} mb-4 px-2 lg:px-0 max-h-[350px] aspect-[1920/350]`}
                     onClick={() => {
                         if (belowSliderAdBanner?.external_link_url) {
                             window.open(belowSliderAdBanner.external_link_url, "_blank");
@@ -486,7 +543,7 @@ const Home = () => {
             {/* HOMEPAGE SECTIONS */}
             {/* ===================== */}
             <div className="flex flex-col">
-                {sectionsQuery.data?.map((section, index) => {
+                {homepageSections.map((section, index) => {
                     const { Component, label, buttonLink, buttonText } =
                         getSectionInfo(section.type);
 
@@ -553,7 +610,7 @@ const Home = () => {
                 {/* ===================== */}
                 {/* ALL PROPERTIES */}
                 {/* ===================== */}
-                <AllPropertiesSection />
+                {showAllPropertiesSection ? <AllPropertiesSection /> : null}
             </div>
 
             {/* ===================== */}

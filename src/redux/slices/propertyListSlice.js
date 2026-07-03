@@ -13,6 +13,7 @@ const initialState = {
     },
     // UI Preferences
     viewType: 'grid', // 'grid' or 'list'
+    lockedFilter: null, // transition-based locked filter type
 };
 
 // --- Create Slice ---
@@ -58,6 +59,10 @@ const propertyListSlice = createSlice({
         setViewType(state, action) {
             state.viewType = action.payload;
         },
+        // Action to set locked filter value
+        setLockedFilter(state, action) {
+            state.lockedFilter = action.payload;
+        },
     },
     // No extraReducers or async thunks needed in this approach
 });
@@ -68,6 +73,7 @@ export const {
     setAllFilters,
     clearFilters,
     setViewType,
+    setLockedFilter,
 } = propertyListSlice.actions;
 
 export default propertyListSlice.reducer; 

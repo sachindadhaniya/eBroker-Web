@@ -54,12 +54,15 @@ const AgentProfile = () => {
                         ...prev,
                         firstName: agentProfile?.agent_name || '',
                         email: agentProfile?.agent_email || '',
-                        phone: agentProfile?.country_code && agentProfile?.agent_mobile ? `${agentProfile?.country_code}${agentProfile?.agent_mobile}` : agentProfile?.agent_mobile || '',
+                        phone: agentProfile?.agent_country_code && agentProfile?.agent_mobile ? `${agentProfile?.agent_country_code}${agentProfile?.agent_mobile}` : agentProfile?.agent_mobile || '',
                         about_me: agentProfile?.about_me || '',
                         facebook_id: agentProfile?.facebook_id || '',
                         instagram_id: agentProfile?.instagram_id || '',
                         youtube_id: agentProfile?.youtube_id || '',
+                        linkedin_id: agentProfile?.linkedin_id || '',
                         twiiter_id: agentProfile?.twitter_id || '',
+                        banner: agentProfile?.agent_banner || agentProfile?.banner || '',
+                        bannerPreview: agentProfile?.agent_banner || agentProfile?.banner || '',
                         profile: agentProfile?.agent_profile_photo || '',
                         profilePreview: agentProfile?.agent_profile_photo || ''
                     }
@@ -135,7 +138,10 @@ const AgentProfile = () => {
         facebook_id: agentProfile?.facebook_id || '',
         instagram_id: agentProfile?.instagram_id || '',
         youtube_id: agentProfile?.youtube_id || '',
+        linkedin_id: agentProfile?.linkedin_id || '',
         twiiter_id: agentProfile?.twitter_id || '',
+        banner: agentProfile?.agent_banner || agentProfile?.banner || '',
+        bannerPreview: agentProfile?.agent_banner || agentProfile?.banner || '',
         profile: agentProfile?.agent_profile_photo || '',
         profilePreview: agentProfile?.agent_profile_photo || '',
     });
@@ -163,6 +169,18 @@ const AgentProfile = () => {
                 ...prev,
                 profile: file,
                 profilePreview: objectUrl
+            }));
+        }
+    };
+
+    const handleBannerUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const objectUrl = URL.createObjectURL(file);
+            setFormData(prev => ({
+                ...prev,
+                banner: file,
+                bannerPreview: objectUrl
             }));
         }
     };
@@ -375,8 +393,10 @@ const AgentProfile = () => {
         // If profile is still a URL string (googleusercontent.com or any other server URL)
         // we skip it entirely so the server keeps the existing photo.
         const isNewFile = formData.profile instanceof File;
+        const isNewBannerFile = formData.banner instanceof File;
         const payload = {
             ...(isNewFile ? { agent_profile_photo: formData.profile } : {}),
+            ...(isNewBannerFile ? { agent_banner: formData.banner } : {}),
             agent_name: formData.firstName,
             agent_email: formData.email,
             country_code: `+${countryCode}`,
@@ -392,6 +412,7 @@ const AgentProfile = () => {
             facebook_id: formData.facebook_id,
             instagram_id: formData.instagram_id,
             youtube_id: formData.youtube_id,
+            linkedin_id: formData.linkedin_id,
             twitter_id: formData.twiiter_id,
             agent_country_code: formData.countryCode ? formData?.countryCode?.replace(/\D/g, "") : "",
         };
@@ -403,18 +424,22 @@ const AgentProfile = () => {
             if (res.data) {
                 // Use the fresh URL returned by the server (or keep the existing preview)
                 const updatedPhotoUrl = res.data.agent_profile_photo || formData.profilePreview;
+                const updatedBannerUrl = res.data.agent_banner || formData.bannerPreview;
                 const data = {
                     ...userData,
                     agent_profile: {
                         ...payload,
                         agent_profile_photo: updatedPhotoUrl,
+                        agent_banner: updatedBannerUrl,
                     }
                 };
                 // Sync profilePreview with the server-returned URL after a successful update
                 setFormData(prev => ({
                     ...prev,
                     profile: updatedPhotoUrl,
-                    profilePreview: updatedPhotoUrl
+                    profilePreview: updatedPhotoUrl,
+                    banner: updatedBannerUrl,
+                    bannerPreview: updatedBannerUrl
                 }));
                 dispatch(updateUserProfile({
                     data: data
@@ -423,6 +448,7 @@ const AgentProfile = () => {
             toast.success(t("profileUpdatedSuccessfully"));
         } catch (error) {
             console.error(error);
+
             toast.error(error.message || t("profileUpdateFailed"));
         } finally {
             setIsSubmitting(false);
@@ -430,10 +456,13 @@ const AgentProfile = () => {
     };
 
     // Required field label component
-    const RequiredLabel = ({ children }) => (
+    const RequiredLabel = ({ children, required = true }) => (
         <p className="text-sm mb-2 flex items-center gap-1">
             {children}
-            <span className="text-red-500">*</span>
+            {
+                required ?
+                    <span className="text-red-500">*</span> : null
+            }
         </p>
     );
 
@@ -469,7 +498,7 @@ const AgentProfile = () => {
                                     <ImageWithPlaceholder
                                         src={formData.profilePreview}
                                         alt="Profile"
-                                        className="h-full w-full object-cover"
+                                        className="h-full w-full"
                                         loading="lazy"
                                     />
                                 ) : (
@@ -506,6 +535,62 @@ const AgentProfile = () => {
                                     className="absolute opacity-0 w-0 h-0"
                                 />
                                 <p className="text-[#FF0000] text-xs mt-2">{t("profilePictureNote")}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Agent Banner Upload */}
+                    <div className="mb-4 sm:mb-6">
+                        <RequiredLabel required={false}>{t("agentBanner")}</RequiredLabel>
+                        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                            <div
+                                className={`relative overflow-hidden w-[102px] h-[76px] rounded-lg bg-[#F7F7F7] border-2 border-dashed ${formData.bannerPreview ? "border-none" : "border-gray-400"} focus-within:primaryBorderColor focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200`}
+                                tabIndex="0"
+                                role="button"
+                                aria-label={t("agentBanner")}
+                                onKeyDown={(e) => e.key === 'Enter' && document.getElementById('bannerImage').click()}
+                            >
+                                {formData.bannerPreview ? (
+                                    <ImageWithPlaceholder
+                                        src={formData.bannerPreview}
+                                        alt={t("agentBanner")}
+                                        className="h-[76px] aspect-[4/3] w-full"
+                                        loading="lazy"
+                                    />
+                                ) : (
+                                    <div className="absolute inset-0 flex items-center justify-center text-gray-400">
+                                        <BiSolidImageAdd size={30} />
+                                    </div>
+                                )}
+                                {/* Overlay on hover */}
+                                <div
+                                    className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                                    onClick={() => document.getElementById('bannerImage').click()}
+                                >
+                                    <BiSolidImageAdd size={24} className="text-white" />
+                                </div>
+                            </div>
+                            <div className="flex-1 text-center sm:text-left">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="h-10 px-4 secondaryTextBg !text-white border-0 text-sm font-normal hover:primaryBg"
+                                    onClick={() => document.getElementById('bannerImage').click()}
+                                >
+                                    <span className="flex items-center gap-2">
+                                        <BiSolidImageAdd size={20} />
+                                        {t("uploadBanner")}
+                                    </span>
+                                </Button>
+                                <input
+                                    id="bannerImage"
+                                    name="bannerImage"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleBannerUpload}
+                                    className="absolute opacity-0 w-0 h-0"
+                                />
+                                <p className="text-[#FF0000] text-xs mt-2">{t("agentBannerHint")}</p>
                             </div>
                         </div>
                     </div>
@@ -625,7 +710,7 @@ const AgentProfile = () => {
                         value={formData.about_me}
                         onChange={handleInputChange}
                         placeholder={t("enterAboutMe")}
-                        className="min-h-[250px] sm:min-h-[400px] bg-[#F7F7F7] border-0 rounded resize-none focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                        className="min-h-[250px] sm:min-h-[556px] bg-[#F7F7F7] border-0 rounded resize-none focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
                         required
                     />
                 </div>
@@ -662,6 +747,16 @@ const AgentProfile = () => {
                             value={formData.youtube_id}
                             onChange={handleInputChange}
                             placeholder={t("enterYoutubeUrl")}
+                            className="h-10 sm:h-12 bg-[#F7F7F7] border-0 rounded focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                        />
+                    </div>
+                    <div>
+                        <p className="text-sm mb-2">{t("linkedin")}</p>
+                        <Input
+                            name="linkedin_id"
+                            value={formData.linkedin_id}
+                            onChange={handleInputChange}
+                            placeholder={t("enterLinkedinUrl")}
                             className="h-10 sm:h-12 bg-[#F7F7F7] border-0 rounded focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
                         />
                     </div>

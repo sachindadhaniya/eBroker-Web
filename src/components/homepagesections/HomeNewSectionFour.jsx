@@ -1,11 +1,13 @@
 "use client";
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { ArrowRight } from "lucide-react"; // Zap icon for the title
 import { useTranslation } from "../context/TranslationContext";
 import { featuredIcon } from "@/assets/svg";
 import AnimatedFeaturedCard from "../cards/AnimatedFeaturedCard"; // Import the new component
-import CustomLink from "../context/CustomLink";
 import { getLocationLatLngFilter, isRTL } from "@/utils/helperFunction";
+import Link from "next/link";
+import { useDispatch } from "react-redux";
+import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 
 const HomeNewSectionFour = ({
   translated_title,
@@ -16,6 +18,7 @@ const HomeNewSectionFour = ({
   buttonLink = "/properties/featured-properties",
 }) => {
   const t = useTranslation();
+  const dispatch = useDispatch();
   const containerRef = useRef(null);
   const isRtl = isRTL();
   return (
@@ -23,20 +26,21 @@ const HomeNewSectionFour = ({
       <div className="container mx-auto px-4 md:px-0 py-5 md:py-10 lg:py-[60px]">
         <div className="grid grid-cols-1 items-start gap-6 md:gap-12 lg:grid-cols-3">
           {/* Keep left column sticky */}
-          <div className={`flex items-start flex-col text-center ${data?.length > 1 ? "lg:sticky lg:top-[180px]" : ""} lg:col-span-1 lg:text-left`}>
-            <div className="mb-4 inline-flex justify-start h-16 w-16 items-center md:justify-center rounded-full bg-[#181818] p-1 text-white shadow-[0_4.2px_10.8px_2.4px_rgba(255,255,255,0.2)]">
+          <div className={`flex items-start flex-col text-center ${data?.length > 1 ? "lg:sticky lg:top-[20px]" : ""} lg:col-span-1 lg:text-left`}>
+            <div className="mb-4 inline-flex justify-start h-16 w-16 items-center md:justify-center rounded-full brandBg p-1 text-white shadow-[0_4.2px_10.8px_2.4px_rgba(255,255,255,0.2)]">
               {featuredIcon()}
             </div>
             <h2 className="mb-4 text-start text-xl md:text-3xl font-bold">{translated_title || title}</h2>
             {/* Removed description paragraph */}
-            <CustomLink
+            <Link
               href={buttonLink + (passLocationFilter ? getLocationLatLngFilter("", "1") : "")}
+              onClick={() => dispatch(setLockedFilter("featured"))}
               className="inline-flex items-center gap-2 bg-white brandColor rounded-lg border border-white/30 py-2 px-4 md:px-4 md:py-3  text-base font-medium transition-colors duration-200 hover:bg-white/80"
               aria-label={t(buttonText)}
             >
               {t(buttonText)}
               <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} aria-hidden="true" />
-            </CustomLink>
+            </Link>
           </div>
 
           {/* Right Column: Map over data and render the new animated component - Added Padding Bottom */}

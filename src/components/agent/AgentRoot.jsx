@@ -2,7 +2,6 @@
 import { useRouter } from 'next/router'
 import AgentAdvertisement from './AgentAdvertisement'
 import AgentProjects from './AgentProjects'
-import AgentFavourites from './AgentFavourites'
 import AgentChat from './AgentChat'
 import AgentProfile from './AgentProfile'
 import AgentNotifications from './AgentNotifications'
@@ -19,6 +18,7 @@ import NewAgentDashboard from './NewAgentDashboard'
 import AgentAppointmentBookings from './AgentAppointmentBookings'
 import AgentProperties from './AgentProperties'
 import AgentPackages from './AgentPackages'
+import AgentWatermarkSettings from './AgentWatermarkSettings'
 
 // Root component to render the agent dashboard related pages
 const AgentRoot = ({ notificationData }) => {
@@ -56,6 +56,7 @@ const AgentRoot = ({ notificationData }) => {
         "bookings": AgentAppointmentBookings,
         "appointment-settings": AgentAppointmentConfiguration,
         "packages": AgentPackages,
+        "watermark-settings": AgentWatermarkSettings
 
     }
 

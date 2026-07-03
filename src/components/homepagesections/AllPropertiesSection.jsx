@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { useTranslation } from '../context/TranslationContext';
-import { isRTL } from '@/utils/helperFunction';
+import { buildPropertyApiParams, isRTL } from '@/utils/helperFunction';
 import { MdArrowDownward, MdArrowForward } from 'react-icons/md';
 import PropertyVerticalCard from '../cards/PropertyVerticalCard';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -16,8 +16,18 @@ const AllPropertiesSection = () => {
 
     const userSelectedLocation = useSelector(state => state.location);
     const language = useSelector((state) => state.LanguageSettings?.active_language);
+    const locationData = useSelector((state) => state.location);
 
     const limit = 12;
+
+    const filters = {
+        city: locationData?.city ? locationData.city : "",
+        state: locationData?.state ? locationData.state : "",
+        country: locationData?.country ? locationData.country : "",
+        latitude: locationData?.latitude,
+        longitude: locationData?.longitude,
+        radius: (locationData?.radius ? parseInt(locationData.radius) : undefined),
+    };
 
     // Use React Query's useInfiniteQuery for pagination
     const {
@@ -36,10 +46,13 @@ const AllPropertiesSection = () => {
             language
         ],
         queryFn: async ({ pageParam = 0 }) => {
-            const response = await api.getPropertyListApi({
+
+            const apiParams = buildPropertyApiParams(filters, {
                 limit,
                 offset: pageParam,
             });
+
+            const response = await api.getPropertyListApi(apiParams);
             return {
                 data: response?.data || [],
                 total: response?.total || 0,

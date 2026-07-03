@@ -25,6 +25,7 @@ import { extractAddressComponents, isRTL } from "@/utils/helperFunction";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
+import { FiLock } from "react-icons/fi";
 /**
  * PropertySideFilter component for filtering properties by various criteria
  * Includes filters for property type, location, price range, and posting time
@@ -39,11 +40,16 @@ const PropertySideFilter = ({
   hideFilterType = "",
   citySlug,
   isMobileSheet = false,
-  setIsFilterSheetOpen
+  setIsFilterSheetOpen,
+  locked = null
 }) => {
   const t = useTranslation();
   const router = useRouter();
   const slug = router?.query?.slug || "";
+  const isFeaturedLocked = locked === "featured";
+  const isPremiumLocked = locked === "premium";
+  const isLocationLocked = locked === "location";
+  const isCategoryLocked = locked === "category";
   const language = useSelector((state) => state?.LanguageSettings?.current_language)
   const [categories, setCategories] = useState([]);
   const [facilities, setFacilities] = useState([]);
@@ -81,8 +87,6 @@ const PropertySideFilter = ({
   const [isSmartFilterOpen, setIsSmartFilterOpen] = useState(false); // Smart filter toggle
   const [isFeatured, setIsFeatured] = useState(false); // Is Featured Property
   const [isPremium, setIsPremium] = useState(false); // Is Premium Property
-  const [mostViewed, setMostViewed] = useState(false); // Most Viewed Property
-  const [mostLiked, setMostLiked] = useState(false); // Most Liked Property
 
   // Location input state
   const isRtl = isRTL()
@@ -135,14 +139,12 @@ const PropertySideFilter = ({
       ...(propertyType !== "All" && { property_type: propertyType }),
       category_id: selectedCategory === "all" ? "" : selectedCategory,
       city: locationInput.city,
-      state: locationInput.state,
-      country: locationInput.country,
+      state: citySlug ? "" : locationInput.state,
+      country: citySlug ? "" : locationInput.country,
       min_price: minPrice ? minPrice.toString() : "",
       max_price: maxPrice ? maxPrice.toString() : "",
       posted_since: postedTime === "anytime" ? "" : postedTime,
       amenities: selectedFacilities,
-      most_viewed: mostViewed ? "1" : "",
-      most_liked: mostLiked ? "1" : "",
       promoted: isFeatured,
       is_premium: isPremium ? "1" : "",
       nearbyPlaces: filterPlaces || []
@@ -207,16 +209,15 @@ const PropertySideFilter = ({
   };
 
   const handleApplyNearbyPlaceChange = (e) => {
-    const { name, value, dataset } = e.target;
+    const { name, value } = e.target;
     const placeId = Number(name);
-    const placeName = dataset.placename || "";
 
     setFilterPlaces((prevPlaces) => {
       const withoutCurrent = prevPlaces.filter((p) => p.id !== placeId);
 
       if (!value) return withoutCurrent;
 
-      return [...withoutCurrent, { id: placeId, distance: parseInt(value), value: placeName }];
+      return [...withoutCurrent, { id: placeId, value: parseInt(value) }];
     });
   };
 
@@ -226,17 +227,13 @@ const PropertySideFilter = ({
     return places
       .map((place) => {
         const id = Number(place?.id);
-        const distance = Number(place?.distance ?? place?.value);
+        const value = Number(place?.value ?? place?.distance);
 
-        if (Number.isNaN(id) || Number.isNaN(distance)) {
+        if (Number.isNaN(id) || Number.isNaN(value)) {
           return null;
         }
 
-        return {
-          id,
-          distance,
-          value: place?.value || place?.name || "",
-        };
+        return { id, value };
       })
       .filter(Boolean);
   };
@@ -246,16 +243,25 @@ const PropertySideFilter = ({
     fetchCategories();
   }, [offset, language]);
 
-  // Update selectedCategory when categories are fetched
+  // Update selectedCategory when categories are fetched or currentFilters changes
   useEffect(() => {
-    if (isCategoriesFetched) {
-      // Only update if we don't have a current filter applied
-      if (!currentFilters?.category_id) {
-        const updatedSelectedCategory = categories?.length > 0 ? "all" : "no-categories-found";
-        setSelectedCategory(updatedSelectedCategory);
+    if (isCategoriesFetched && categories?.length > 0) {
+      if (currentFilters?.category_id) {
+        setSelectedCategory(parseInt(currentFilters.category_id));
+      } else if (currentFilters?.category_slug_id) {
+        const matchedCategory = categories.find(
+          (c) => c.slug_id === currentFilters.category_slug_id
+        );
+        if (matchedCategory) {
+          setSelectedCategory(matchedCategory.id);
+        } else {
+          setSelectedCategory("all");
+        }
+      } else {
+        setSelectedCategory("all");
       }
     }
-  }, [isCategoriesFetched, categories, currentFilters?.category_id]);
+  }, [isCategoriesFetched, categories, currentFilters?.category_id, currentFilters?.category_slug_id]);
 
   const fetchAdvancedFilterData = async () => {
     try {
@@ -277,25 +283,15 @@ const PropertySideFilter = ({
   useEffect(() => {
     if (currentFilters) {
       const hasLocationData = currentFilters.city || currentFilters.state || currentFilters.country;
-      const formattedAddress = ["city", "state", "country"].every(
-        (key) => currentFilters[key],
-      )
-        ? [
-          currentFilters.city,
-          currentFilters.state,
-          currentFilters.country,
-        ].join(", ")
-        : "";
+      const formattedAddress = [
+        currentFilters.city,
+        currentFilters.state,
+        currentFilters.country,
+      ].filter(Boolean).join(", ");
 
       setKeywords(currentFilters.keywords || "");
 
-      // Handle category selection based on whether categories are available
-      if (currentFilters.category_id) {
-        setSelectedCategory(parseInt(currentFilters.category_id));
-      } else if (isCategoriesFetched) {
-        const updatedSelectedCategory = categories?.length > 0 ? "all" : "no-categories-found";
-        setSelectedCategory(updatedSelectedCategory);
-      }
+
       // Handle property_type mapping: default to "All" for UI if empty or not specified
       const mappedPropertyType =
         currentFilters.property_type === "Sell"
@@ -343,35 +339,26 @@ const PropertySideFilter = ({
     // Determine the default category value based on categories availability
     const defaultCategoryValue = categories?.length > 0 ? "all" : "no-categories-found";
 
-    // For slug-based routes, only check user-modifiable filters
-    const slugBasedRoutes = ["featured-properties", "most-viewed-properties", "most-favourite-properties"];
-    const isSlugBasedRoute = slugBasedRoutes.includes(hideFilterType);
-
     // Common filters that users can modify
     const hasCommonFilters = (
       keywords !== "" ||
       propertyType !== "All" ||
-      selectedCategory !== defaultCategoryValue ||
+      (selectedCategory !== defaultCategoryValue && !isCategoryLocked) ||
       locationInput?.formatted_address !== "" ||
       minPrice !== "" ||
       maxPrice !== "" ||
       postedTime !== "anytime" ||
-      selectedFacilities.length > 0
+      selectedFacilities.length > 0 ||
+      filterPlaces.length > 0
     );
 
-    // For slug-based routes, ignore the slug-specific flags
-    if (isSlugBasedRoute) {
-      return hasCommonFilters;
-    }
-
-    // For other routes, include all filters
-    return (
-      hasCommonFilters ||
-      isFeatured ||
-      isPremium ||
-      mostViewed ||
-      mostLiked
+    // Active switches that are NOT locked
+    const hasActiveNonLockedSwitches = (
+      (isFeatured && !isFeaturedLocked) ||
+      (isPremium && !isPremiumLocked)
     );
+
+    return hasCommonFilters || hasActiveNonLockedSwitches;
   };
 
   // Handle clear filter button click
@@ -382,31 +369,28 @@ const PropertySideFilter = ({
     setPropertyType("All");
 
     // Set category to appropriate default based on availability
-    const updatedSelectedCategory = categories?.length > 0 ? "all" : "no-categories-found";
-    setSelectedCategory(updatedSelectedCategory);
-    setLocationInput({
-      formatted_address: "",
-      city: "",
-      state: "",
-      country: "",
-    });
+    if (!isCategoryLocked) {
+      const updatedSelectedCategory = categories?.length > 0 ? "all" : "no-categories-found";
+      setSelectedCategory(updatedSelectedCategory);
+    }
+    if (!isLocationLocked) {
+      setLocationInput({
+        formatted_address: "",
+        city: "",
+        state: "",
+        country: "",
+      });
+    }
     setMinPrice("");
     setMaxPrice("");
     setPostedTime("anytime");
     setSelectedFacilities([]);
-    setMostViewed(false);
-    setMostLiked(false);
-    if (hideFilter && hideFilterType === "featured-properties") {
+
+    if (!isFeaturedLocked) {
       setIsFeatured(false);
     }
-    if (hideFilter && hideFilterType === "premium-properties") {
+    if (!isPremiumLocked) {
       setIsPremium(false);
-    }
-    if (hideFilter && hideFilterType === "most-viewed-properties") {
-      setMostViewed(false);
-    }
-    if (hideFilter && hideFilterType === "most-favourite-properties") {
-      setMostLiked(false);
     }
   };
 
@@ -446,7 +430,7 @@ const PropertySideFilter = ({
       <div className={`flex items-center justify-between ${showBorder ? "border-b" : ""} p-3 sm:p-4`}>
         <h2 className="text-lg font-medium sm:text-xl">{t("filter")}</h2>
         <div className="flex items-center gap-2">
-          {isAnyFilterApplied && <button
+          {isAnyFilterApplied && !isMobileSheet && <button
             onClick={handleClearFilterClick}
             className={`text-xs font-medium sm:text-sm text-red-600`}
             disabled={!isAnyFilterApplied}
@@ -480,10 +464,11 @@ const PropertySideFilter = ({
 
         {/* Category Filter */}
         <div className="mb-4 px-3 sm:mb-6 sm:px-4">
-          <h3 className="mb-1.5 text-sm font-medium sm:mb-2 sm:text-base">
+          <h3 className="mb-1.5 text-sm font-medium sm:mb-2 sm:text-base flex items-center gap-1.5">
             {t("category")}
+            {isCategoryLocked && <FiLock className="text-xs text-gray-500" />}
           </h3>
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+          <Select value={selectedCategory} onValueChange={setSelectedCategory} disabled={isCategoryLocked}>
             <SelectTrigger className="primaryBackgroundBg leadColor newBorderColor !h-full w-full border-[1.5px] !px-3 !py-2.5 text-sm focus:outline-none focus:ring-0 sm:!px-4 sm:!py-3 sm:text-base !shadow-none">
               <SelectValue
                 placeholder={
@@ -537,8 +522,9 @@ const PropertySideFilter = ({
 
         {/* Location Filter */}
         <div className="mb-4 px-3 sm:mb-6 sm:px-4">
-          <h3 className="mb-1.5 text-sm font-medium sm:mb-2 sm:text-base">
+          <h3 className="mb-1.5 text-sm font-medium sm:mb-2 sm:text-base flex items-center gap-1.5">
             {t("location")}
+            {isLocationLocked && <FiLock className="text-xs text-gray-500" />}
           </h3>
           <CustomLocationAutocomplete
             value={citySlug ? citySlug : locationInput?.formatted_address || ""}
@@ -546,8 +532,8 @@ const PropertySideFilter = ({
             onPlaceSelect={handlePlaceSelect}
             placeholder={t("enterLocation")}
             className="primaryBackgroundBg leadColor newBorderColor w-full rounded-lg border-[1.5px] px-3 py-2.5 text-sm focus:outline-none sm:px-4 sm:py-3 sm:text-base"
-            disabled={citySlug ? true : false}
-            showFindMyLocation={true}
+            disabled={citySlug || isLocationLocked ? true : false}
+            showFindMyLocation={!isLocationLocked}
             debounceMs={1000}
             maxResults={10}
             inputProps={{
@@ -575,31 +561,38 @@ const PropertySideFilter = ({
         {/* Property Feature Toggles */}
         <div className="border-t">
           {/* Featured Property */}
-          {!(hideFilter && hideFilterType === "featured-properties") ? (
+          {!(hideFilter && hideFilterType === "featured-properties" && !isFeaturedLocked) ? (
             <div className="flex min-h-[62px] items-center justify-between border-b p-3 sm:p-4">
               <span className="text-sm font-medium sm:text-base">
                 {t("isFeaturedProperty")}
               </span>
-              <Switch
-                className={`data-[state=checked]:primaryBg h-4 w-8 rounded-2xl transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
-                checked={isFeatured}
-                onCheckedChange={setIsFeatured}
-                disabled={slug === "featured-properties" ? true : false}
-              />
+              <div className="flex items-center gap-2">
+                {isFeaturedLocked && <FiLock className="text-sm" />}
+                <Switch
+                  className={`data-[state=checked]:primaryBg h-4 w-8 rounded-2xl transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
+                  checked={isFeatured}
+                  onCheckedChange={setIsFeatured}
+                  disabled={slug === "featured-properties" || isFeaturedLocked}
+                />
+              </div>
             </div>
           ) : null}
 
           {/* Premium Property */}
-          {!(hideFilter && hideFilterType === "premium-properties") ? (
+          {!(hideFilter && hideFilterType === "premium-properties" && !isPremiumLocked) ? (
             <div className="flex min-h-[62px] items-center justify-between p-3 sm:p-4">
               <span className="text-sm font-medium sm:text-base">
                 {t("isPremiumProperty")}
               </span>
-              <Switch
-                className={`data-[state=checked]:primaryBg h-4 w-8 rounded-2xl transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
-                checked={isPremium}
-                onCheckedChange={setIsPremium}
-              />
+              <div className="flex items-center gap-2">
+                {isPremiumLocked && <FiLock className="text-sm" />}
+                <Switch
+                  className={`data-[state=checked]:primaryBg h-4 w-8 rounded-2xl transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
+                  checked={isPremium}
+                  onCheckedChange={setIsPremium}
+                  disabled={isPremiumLocked}
+                />
+              </div>
             </div>
           ) : null}
         </div>
@@ -727,14 +720,14 @@ const PropertySideFilter = ({
                   </div>}
                 {nearbyPlaces?.length > 0 && (
                   <div className="mb-4 sm:mb-5">
-                    <h3 className="mb-2 text-sm font-medium sm:mb-3 sm:text-base">
-                      {t("nearbyPlaces")} :
+                    <h3 className="mb-2 text-sm font-medium sm:mb-3 sm:text-base capitalize">
+                      {t("nearbyPlaces")} {t('withInDistanceKm')} :
                     </h3>
                     <div className="grid grid-cols-12 gap-3">
                       {nearbyPlaces?.map((place) => {
                         // Find the corresponding distance value from filterPlaces
                         const selectedPlace = filterPlaces.find(fp => fp.id === place.id);
-                        const distanceValue = selectedPlace?.distance || "";
+                        const distanceValue = selectedPlace?.value || "";
 
                         return (
                           <div className="col-span-6" key={place.id}>
@@ -765,6 +758,15 @@ const PropertySideFilter = ({
 
       {/* Footer / Search Button */}
       <div className="flex items-center gap-2 justify-between mt-auto p-3 sm:p-4">
+        {/* In mobile-sheet mode, show Clear Filter alongside the search button */}
+        {isMobileSheet && isAnyFilterApplied && (
+          <button
+            onClick={handleClearFilterClick}
+            className="flex-shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-100 hover:text-red-700 transition-colors sm:px-4 sm:py-3 sm:text-sm"
+          >
+            {t("clearFilter")}
+          </button>
+        )}
         <button
           onClick={handleApplyFilter}
           className="brandBg hover:primaryBg flex w-full items-center justify-center rounded-lg py-2.5 text-white sm:py-3"

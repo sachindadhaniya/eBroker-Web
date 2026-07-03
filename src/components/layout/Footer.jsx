@@ -200,7 +200,7 @@ const Footer = () => {
                 <CustomLink
                   key={link.href}
                   href={link.href}
-                  className="hover-underline-animation h-6 w-fit text-white max-w-[190px] overflow-ellipsis text-ellipsis whitespace-nowrap"
+                  className="hover-underline-animation truncate h-6 w-fit text-white max-w-[190px] text-ellipsis whitespace-nowrap"
                   tabIndex={0}
                   aria-label={link.label}
                 >

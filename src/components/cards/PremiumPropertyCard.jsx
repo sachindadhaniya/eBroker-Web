@@ -30,60 +30,69 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
             );
         }
         if (type === "featured_projects_section") {
-            handlePackageCheck(e, PackageTypes.PROJECT_ACCESS, router, property?.slug_id, property, isUserProperty, false, t);
-
+            router.push(`/project-details/${property?.slug_id}?lang=${router.query?.lang}`);
+        } else if (type === "premium_projects_section") {
+            handlePackageCheck(e, PackageTypes.PREMIUM_PROJECTS, router, property?.slug_id, property, isUserProperty, false, t, true);
+        } else {
+            handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, isUserProperty, false, t, true);
         }
-        else {
-            handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, isUserProperty, false, t);
-        }
-
     };
 
-    // Determine clip path class based on badges for featured projects
-    const getClipPathClass = () => {
-        const hasPremium = property?.is_premium || type === "featured_projects_section";
-        const hasFeatured = property?.promoted || property?.is_promoted;
+    const showPremiumBadge = property?.is_premium;
+    const showFeaturedBadge = property?.promoted || property?.is_promoted;
 
-        // Use dual badges clip path only for featured projects when both badges are present
-        if (type === "featured_projects_section" && hasPremium && hasFeatured && !isRtl) {
-            return "my-clip-path-dual-badges";
-        } else if (type === "featured_projects_section" && hasPremium && hasFeatured && isRtl) {
-            return "my-clip-path-dual-badges-rtl";
-        }
-        if (type === "premium_properties_section" && isRtl) {
-            return "my-clip-path-rtl";
-        }
-        return "my-clip-path";
-    };
     return (
         <div className="relative rounded-2xl overflow-hidden h-full p-4 bg-white hover:cursor-pointer" onClick={handleClick}>
 
             {/* Main image with outside rounded corners */}
             <div className="w-full h-full">
-                <div className='relative w-full h-full rounded-2xl overflow-hidden'>
+                <div className={`relative w-full h-full overflow-hidden rounded-br-2xl rounded-bl-2xl ${isRtl
+                    ? "rounded-tl-2xl rounded-tr-[10px]"
+                    : "rounded-tl-[10px] rounded-tr-2xl"
+                    }`}
+                >
                     <ImageWithPlaceholder
                         src={imageUrl}
                         alt={property?.title || 'Property'}
                         loading='lazy'
                         blurDataURL={property?.low_quality_title_image}
-                        className={`w-full h-full min-h-[524px] object-cover ${getClipPathClass()} `}
+                        className={`w-full h-full aspect-[524/700] object-cover rounded-2xl`}
                     />
 
                     {/* Badge container with custom corner cut */}
-                    <div className='absolute top-0 left-0 z-10 flex items-center justify-start gap-2 bg-white py-2 px-2 rounded-br-2xl'>
-                        {/* Badges container */}
-                        <div className='flex items-center gap-2'>
-                            {property?.is_premium || type == "featured_projects_section" ? (
-                                <span className="text-sm font-semibold p-1 rounded-md bg-[#F9EDD7] flex items-center gap-1 capitalize">
-                                    {premiumIcon()}
-                                    {t('premium')}
-                                </span>
-                            ) : null}
-                            {property?.promoted || property?.is_promoted && (
-                                <span className="bg-black text-white text-sm font-semibold p-1 rounded-md flex items-center gap-1">
-                                    <span className="w-6 h-6">{featuredIcon()}</span>
-                                    {t('featured')}
-                                </span>
+                    {(showPremiumBadge || showFeaturedBadge) && (
+                        <div className={`absolute top-0 z-10 flex items-center gap-2 bg-white py-2 px-2 ${isRtl
+                            ? "right-0 rounded-bl-[10px]"
+                            : "left-0 rounded-br-[10px]"
+                            }`}
+                        >
+                            {/* Badges container */}
+                            <div className={`flex items-center gap-2 ${isRtl ? "flex-row-reverse" : ""}`}>
+                                {showPremiumBadge ? (
+                                    <span className="text-sm font-semibold p-1 rounded-md bg-[#F9EDD7] flex items-center gap-1 capitalize">
+                                        {premiumIcon()}
+                                        {t('premium')}
+                                    </span>
+                                ) : null}
+                                {showFeaturedBadge && (
+                                    <span className="bg-black text-white text-sm font-semibold p-1 rounded-md flex items-center gap-1">
+                                        <span className="w-6 h-6">{featuredIcon()}</span>
+                                        {t('featured')}
+                                    </span>
+                                )}
+                            </div>
+
+                            {/* Concave corners using box-shadow overlays */}
+                            {!isRtl ? (
+                                <>
+                                    <div className="absolute top-full left-0 w-[20px] h-[20px] rounded-full bg-transparent shadow-[-10px_-10px_0_0_#fff] pointer-events-none" />
+                                    <div className="absolute top-0 left-full w-[20px] h-[20px] rounded-full bg-transparent shadow-[-10px_-10px_0_0_#fff] pointer-events-none" />
+                                </>
+                            ) : (
+                                <>
+                                    <div className="absolute top-full right-0 w-[20px] h-[20px] rounded-full bg-transparent shadow-[10px_-10px_0_0_#fff] pointer-events-none" />
+                                    <div className="absolute top-0 right-full w-[20px] h-[20px] rounded-full bg-transparent shadow-[10px_-10px_0_0_#fff] pointer-events-none" />
+                                </>
                             )}
                         </div>
                     </div>

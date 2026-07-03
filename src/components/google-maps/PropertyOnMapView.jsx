@@ -1,33 +1,82 @@
 import { GoogleMap, Marker, InfoWindow } from "@react-google-maps/api";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import MapPropertyCard from '../cards/MapPropertyCard';
-import { useSelector } from 'react-redux';
-import OSMPropertyOnMapView from './OSMPropertyOnMapView';
+import { isOpenStreetMapProvider } from "@/utils/mapProvider";
 
-const PropertyOnMapView = (props) => {
-    const webSettings = useSelector(state => state.WebSetting?.data);
+const LeafletPropertyOnMapView = dynamic(
+    () => import("../maps/LeafletPropertyOnMapView"),
+    { ssr: false }
+);
 
-    const mapProvider = webSettings?.frontend_map_provider || webSettings?.map_provider;
-    if (mapProvider === 'osm') {
-        return <OSMPropertyOnMapView {...props} />;
-    }
+const PropertyOnMapView = ({
+    containerStyle,
+    defaultCenter,
+    onLoad,
+    onUnmount,
+    onUnload,
+    isMapLoaded,
+    selectedProperty,
+    handleMarkerClick,
+    handleInfoWindowClose,
+    iconConfig,
+    data,
+    isInteractive
+}) => {
+    const webSettings = useSelector((state) => state.WebSetting?.data);
+    const useOpenStreetMaps = isOpenStreetMapProvider(webSettings);
+    const [isGoogleReady, setIsGoogleReady] = useState(false);
 
-    const {
-        containerStyle,
-        defaultCenter,
-        onLoad,
-        onUnmount,
-        isMapLoaded,
-        selectedProperty,
-        handleMarkerClick,
-        handleInfoWindowClose,
-        iconConfig,
-        data,
-        isInteractive
-    } = props;
+    useEffect(() => {
+        if (useOpenStreetMaps) return;
+
+        const updateGoogleReady = () => {
+            setIsGoogleReady(Boolean(window.google?.maps));
+        };
+
+        updateGoogleReady();
+        const interval = setInterval(updateGoogleReady, 100);
+        return () => clearInterval(interval);
+    }, [useOpenStreetMaps]);
+
+    const googleIconConfig = useMemo(() => {
+        if (!iconConfig?.url || !isGoogleReady) return null;
+
+        return {
+            url: iconConfig.url,
+            scaledSize: new window.google.maps.Size(iconConfig.width || 33, iconConfig.height || 48),
+        };
+    }, [iconConfig, isGoogleReady]);
     // Make sure data is valid
     const validProperties = Array.isArray(data) ? data.filter(property =>
         property.latitude && property.longitude
     ) : [];
+
+    if (useOpenStreetMaps) {
+        return (
+            <LeafletPropertyOnMapView
+                containerStyle={containerStyle}
+                defaultCenter={defaultCenter}
+                onLoad={onLoad}
+                onUnmount={onUnmount || onUnload}
+                selectedProperty={selectedProperty}
+                handleMarkerClick={handleMarkerClick}
+                handleInfoWindowClose={handleInfoWindowClose}
+                iconConfig={iconConfig}
+                data={data}
+                isInteractive={isInteractive}
+            />
+        );
+    }
+
+    if (!isGoogleReady) {
+        return (
+            <div style={containerStyle} className="flex items-center justify-center bg-gray-100 text-sm text-gray-500">
+                Loading...
+            </div>
+        );
+    }
 
     return (
         <GoogleMap
@@ -79,7 +128,7 @@ const PropertyOnMapView = (props) => {
                             key={property.id}
                             position={position}
                             onClick={() => handleMarkerClick(property)}
-                            icon={iconConfig}
+                            icon={googleIconConfig}
                             zIndex={selectedProperty?.id === property.id ? 1000 : 1}
                             aria-label={`Marker for property ${property.title}`}
                             options={{

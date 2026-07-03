@@ -15,8 +15,7 @@ import { useRouter } from 'next/router';
 import Swal from 'sweetalert2';
 import PaymentHandlers from '../subscription-plan/PaymentHandlers';
 import PaymentSelectionModal from '../subscription-plan/PaymentSelectionModal';
-import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
-import noDataFound from '@/assets/no_data_found.svg'
+import NoDataFoundPlaceholder from '../reusable-components/icons/NoDataFoundPlaceholder';
 
 const AgentSubscription = ({ isUser = false }) => {
     const t = useTranslation();
@@ -24,6 +23,7 @@ const AgentSubscription = ({ isUser = false }) => {
     const isRtl = isRTL();
 
     const userData = useSelector((state) => state.User?.data);
+    const webSettings = useSelector((state) => state.WebSetting?.data);
 
     const [isLoading, setIsLoading] = useState(true);
     const [activePackages, setActivePackages] = useState([]);
@@ -281,18 +281,17 @@ const AgentSubscription = ({ isUser = false }) => {
             [20, 0, -10, -20]
         );
 
-        // Get property/project names from API data in AnimatedCard component
         // Get feature names from API data
         const propertyListFeature = allFeatures?.find(f => f.id === 1);
-        const projectListFeature = allFeatures?.find(f => f.id === 2);
-        const propertyFeatureListFeature = allFeatures?.find(f => f.id === 3);
+        const projectListFeature = allFeatures?.find(f => f.id === 3);
+        const propertyFeatureListFeature = allFeatures?.find(f => f.id === 2);
         const projectFeatureListFeature = allFeatures?.find(f => f.id === 4);
 
         // Get limits for each relevant feature
         const propertyList = getFeatureLimit(subscriptionData.features, 1); // Property List
-        const projectList = getFeatureLimit(subscriptionData.features, 2); // Project List
-        const propertyFeatureList = getFeatureLimit(subscriptionData.features, 3); // Property Feature
-        const projectFeatureList = getFeatureLimit(subscriptionData.features, 4); // Project Feature
+        const projectList = getFeatureLimit(subscriptionData.features, 3); // Project List
+        const propertyFeatureList = getFeatureLimit(subscriptionData.features, 2); // Property Feature List
+        const projectFeatureList = getFeatureLimit(subscriptionData.features, 4); // Project Feature List
 
         // Get feature limits
         const propertyListLimit = propertyList?.limit || 0;
@@ -729,13 +728,7 @@ const AgentSubscription = ({ isUser = false }) => {
                     transition={{ duration: 0.5 }}
                     className="text-center flex flex-col h-full items-center justify-center mx-auto p-4 sm:p-8 gap-3"
                 >
-                    <ImageWithPlaceholder
-                        loading="lazy"
-                        src={noDataFound}
-                        alt="no data found"
-                        width={200}
-                        height={200}
-                    />
+                    <NoDataFoundPlaceholder color={webSettings?.system_color} width={200} height={200} />
                     <div className="flex flex-col items-center justify-center">
                         <h3 className="primaryColor text-base md:text-2xl font-medium">{t("noActiveSubscriptions")}</h3>
                         <span className='text-center text-sm md:text-base font-normal secondryTextColor'>{t("noActiveSubscriptionsDescription")}</span>

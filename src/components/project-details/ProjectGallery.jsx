@@ -63,6 +63,9 @@ const ProjectGallery = ({
     .filter(Boolean);
 
   const totalImages = allImages.length;
+  const handleImageClick = (index) => {
+    onImageClick && onImageClick(index);
+  };
   // Handle thumbnail click to navigate carousel
   const handleThumbnailClick = (index) => {
     if (desktopApi) {
@@ -107,7 +110,7 @@ const ProjectGallery = ({
                 <CarouselItem key={index}>
                   <div
                     className="cursor-pointer"
-                    onClick={() => onImageClick && onImageClick(index)}
+                    onClick={() => handleImageClick(index)}
                   >
                     <ImageWithPlaceholder
                       src={image}
@@ -184,7 +187,7 @@ const ProjectGallery = ({
                       <CarouselItem>
                         <div
                           className="cursor-pointer"
-                          onClick={() => onImageClick && onImageClick(0)}
+                          onClick={() => handleImageClick(0)}
                         >
                           <ImageWithPlaceholder
                             src={allImages[0]}
@@ -273,7 +276,7 @@ const ProjectGallery = ({
                       <CarouselItem key={index} className="pl-2 md:pl-4 basis-full">
                         <div
                           className="cursor-pointer"
-                          onClick={() => onImageClick && onImageClick(index)}
+                          onClick={() => handleImageClick(index)}
                         >
                           <ImageWithPlaceholder
                             src={image}
@@ -310,7 +313,7 @@ const ProjectGallery = ({
               <div className="grid grid-cols-1 gap-2 h-full">
                 <div
                   className="relative cursor-pointer overflow-hidden rounded-2xl h-full"
-                  onClick={() => onImageClick && onImageClick(1)}
+                  onClick={() => handleImageClick(1)}
                 >
                   <ImageWithPlaceholder
                     src={allImages[1]}
@@ -405,7 +408,7 @@ const ProjectGallery = ({
                   <div
                     key={index}
                     className="relative cursor-pointer overflow-hidden rounded-2xl"
-                    onClick={() => onImageClick && onImageClick(index + 1)}
+                    onClick={() => handleImageClick(index + 1)}
                   >
                     <ImageWithPlaceholder
                       src={image}
@@ -710,9 +713,9 @@ const ProjectGallery = ({
                     className="relative cursor-pointer overflow-hidden rounded-2xl"
                     onClick={() => {
                       if (isLastThumbnail) {
-                        onImageClick && onImageClick(allImages.length - 2); // Open lightbox from the last image
+                        handleImageClick(allImages.length - 2); // Open lightbox from the last image
                       } else {
-                        onImageClick && onImageClick(index + 1);
+                        handleImageClick(index + 1);
                       }
                     }}
                   >

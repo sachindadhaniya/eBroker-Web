@@ -7,7 +7,8 @@ import ProjectCardWithSwiper from "../cards/ProjectCardWithSwiper";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { NewBreadcrumbSkeleton, ProjectCardSkeleton } from "../skeletons";
 import NoDataFound from "../no-data-found/NoDataFound";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 import { decodeBase64FilterUrl, getCamelCaseSlug, isRTL, buildProjectFilters, getPostedSinceString } from "@/utils/helperFunction";
 import ProjectSideFilter from "../pagescomponents/ProjectSideFilter";
 import PropertySideFilterSkeleton from "../skeletons/PropertySideFilterSkeleton";
@@ -18,10 +19,26 @@ import FilterTopBar from "../reusable-components/FilterTopBar";
 const ViewAllProjectListing = () => {
   const router = useRouter();
   const t = useTranslation();
+  const dispatch = useDispatch();
   const { lang } = router?.query || {};
   const isRtl = isRTL();
 
   const slug = router?.query?.slug;
+
+  const reduxLocked = useSelector((state) => state.propertyListFilters?.lockedFilter);
+  let locked = reduxLocked;
+  if (!locked) {
+    if (slug === "featured-projects") locked = "featured";
+    else if (slug === "most-viewed-projects") locked = "most_viewed";
+    else if (slug === "most-favourite-projects") locked = "most_liked";
+    else if (slug === "projects-nearby-city") locked = "location";
+  }
+
+  useEffect(() => {
+    return () => {
+      dispatch(setLockedFilter(null));
+    };
+  }, [dispatch]);
 
   const initializeFiltersFromQuery = useCallback(() => {
     const query = router?.query || {};
@@ -37,7 +54,7 @@ const ViewAllProjectListing = () => {
           posted_since: getPostedSinceString(decodedFilters.posted_since),
           latitude: decodedFilters.location?.latitude || "",
           longitude: decodedFilters.location?.longitude || "",
-          range: decodedFilters.location?.range || "",
+          radius: decodedFilters.location?.radius || "",
           promoted: decodedFilters.flags?.promoted || 0,
           is_premium: decodedFilters.flags?.get_all_premium_properties || 0,
           most_viewed: decodedFilters.flags?.most_views || 0,
@@ -58,14 +75,14 @@ const ViewAllProjectListing = () => {
       posted_since: "",
       latitude: "",
       longitude: "",
-      range: "",
-      promoted: 0,
-      is_premium: 0,
-      most_viewed: 0,
-      most_liked: 0,
+      radius: "",
+      promoted: locked === "featured" ? 1 : 0,
+      is_premium: locked === "premium" ? 1 : 0,
+      most_viewed: locked === "most_viewed" ? 1 : 0,
+      most_liked: locked === "most_liked" ? 1 : 0,
       project_type: "",
     };
-  }, [router?.query]);
+  }, [router?.query, locked]);
 
   const [projectData, setProjectData] = useState([]);
   const [offset, setOffset] = useState(0);
@@ -146,7 +163,7 @@ const ViewAllProjectListing = () => {
       const { encodedFilters } = buildProjectFilters(params, {
         latitude: params?.latitude,
         longitude: params?.longitude,
-        range: params?.range,
+        radius: params?.radius,
         slugFlags
       });
 
@@ -247,7 +264,7 @@ const ViewAllProjectListing = () => {
     const { encodedUrlFilters } = buildProjectFilters(newFilters, {
       latitude: filters.latitude,
       longitude: filters.longitude,
-      range: filters.range,
+      radius: filters.radius,
       slugFlags
     });
 
@@ -255,16 +272,12 @@ const ViewAllProjectListing = () => {
       const queryObj = { lang: lang };
       if (encodedUrlFilters) queryObj.filters = encodedUrlFilters;
 
-      const urlStr = encodedUrlFilters
-        ? `/projects/${slug}?filters=${encodedUrlFilters}&lang=${lang}`
-        : `/projects/${slug}?lang=${lang}`;
-
       router?.push(
         {
           pathname: `/projects/${slug}`,
           query: queryObj,
         },
-        urlStr
+        `/projects/${slug}?${new URLSearchParams(queryObj).toString()}`
       );
     } catch (error) {
       console.error("Error updating URL with filters:", error);
@@ -284,8 +297,45 @@ const ViewAllProjectListing = () => {
       setIsFilterSheetOpen(false);
     }
 
-    // Navigate to clean URL — the URL change will trigger initializeFiltersFromQuery → setFilters → fetch
-    router?.push(`/projects/${slug}?lang=${lang}`);
+    // Preserve locked values
+    const clearedFilters = {
+      keywords: "",
+      category_id: "",
+      city: locked === "location" ? (filters.city || "") : "",
+      state: locked === "location" ? (filters.state || "") : "",
+      country: locked === "location" ? (filters.country || "") : "",
+      posted_since: "",
+      latitude: locked === "location" ? filters.latitude : "",
+      longitude: locked === "location" ? filters.longitude : "",
+      radius: locked === "location" ? filters.radius : "",
+      promoted: locked === "featured" ? filters.promoted : (slug === "featured-projects" ? 1 : 0),
+      is_premium: locked === "premium" ? filters.is_premium : 0,
+      most_viewed: locked === "most_viewed" ? filters.most_viewed : (slug === "most-viewed-projects" ? 1 : 0),
+      most_liked: locked === "most_liked" ? filters.most_liked : (slug === "most-favourite-projects" ? 1 : 0),
+      project_type: "",
+    };
+
+    setFilters(clearedFilters);
+
+    // Build URL filters
+    const slugFlags = getSlugFlags(slug);
+    const { encodedUrlFilters } = buildProjectFilters(clearedFilters, {
+      latitude: clearedFilters.latitude,
+      longitude: clearedFilters.longitude,
+      radius: clearedFilters.radius,
+      slugFlags
+    });
+
+    const queryObj = { lang: lang };
+    if (encodedUrlFilters) queryObj.filters = encodedUrlFilters;
+
+    router?.push(
+      {
+        pathname: `/projects/${slug}`,
+        query: queryObj,
+      },
+      `/projects/${slug}?${new URLSearchParams(queryObj).toString()}`
+    );
   };
 
   return (
@@ -314,6 +364,7 @@ const ViewAllProjectListing = () => {
                   currentFilters={filters}
                   hideFilter={true}
                   hideFilterType={slug}
+                  locked={locked}
                 />
               </div>
             </SheetContent>
@@ -331,6 +382,7 @@ const ViewAllProjectListing = () => {
                   currentFilters={filters}
                   hideFilter={true}
                   hideFilterType={slug}
+                  locked={locked}
                 />
               )}
             </div>

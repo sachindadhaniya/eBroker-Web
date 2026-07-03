@@ -5,8 +5,7 @@ import {
   userSignup,
   verifyOTP,
   updatePhoneNoPasswordApi,
-  updateEmailPasswordApi,
-  forgotPasswordApi,
+  updateEmailPasswordApi
 } from "@/api/apiRoutes";
 import {
   Dialog,
@@ -785,6 +784,8 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
           countryCode: "",
         });
         setShowRegisterOptions(true);
+      } else {
+        toast.error(error?.message);
       }
     } finally {
       setShowLoader(false);
@@ -1699,7 +1700,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
           }
         } else if (forgotPasswordViaEmail) {
           // This is email forgot-password flow - resend OTP
-          const response = await forgotPasswordApi({
+          const response = await getOTPApi({
             email: forgotPasswordEmail,
           });
           if (!response.error) {

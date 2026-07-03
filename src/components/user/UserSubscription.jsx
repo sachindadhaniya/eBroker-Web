@@ -12,8 +12,7 @@ import { isRTL } from '@/utils/helperFunction';
 import { useRouter } from 'next/router';
 import PaymentHandlers from '../subscription-plan/PaymentHandlers';
 import PaymentSelectionModal from '../subscription-plan/PaymentSelectionModal';
-import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
-import noDataFound from '@/assets/no_data_found.svg'
+import NoDataFoundPlaceholder from '../reusable-components/icons/NoDataFoundPlaceholder';
 
 
 const UserSubscription = ({ isUser = true }) => {
@@ -22,6 +21,7 @@ const UserSubscription = ({ isUser = true }) => {
     const isRtl = isRTL();
 
     const userData = useSelector((state) => state.User?.data);
+    const webSettings = useSelector((state) => state.WebSetting?.data);
 
     const [isLoading, setIsLoading] = useState(true);
     const [activePackages, setActivePackages] = useState([]);
@@ -321,12 +321,10 @@ const UserSubscription = ({ isUser = true }) => {
                     transition={{ duration: 0.5 }}
                     className="text-center flex flex-col h-full items-center justify-center mx-auto p-4 sm:p-8 gap-3"
                 >
-                    <ImageWithPlaceholder
-                        loading="lazy"
-                        src={noDataFound}
-                        alt="no data found"
+                    <NoDataFoundPlaceholder
                         width={200}
                         height={200}
+                        color={webSettings?.system_color}
                     />
                     <div className="flex flex-col items-center justify-center">
                         <h3 className="primaryColor text-base md:text-2xl font-medium">{t("noActiveSubscriptions")}</h3>

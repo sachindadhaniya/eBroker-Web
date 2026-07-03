@@ -7,7 +7,7 @@ import React from 'react'
 const fetchDataFromSeo = async (pageName) => {
     try {
         const response = await axios.get(
-            `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}${GET_SEO_SETTINGS}?page=custom-page/${pageName}`
+            `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}${GET_SEO_SETTINGS}?page=${pageName}`
         );
 
         const SEOData = response?.data;
@@ -39,7 +39,7 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         const { query } = context;
         const lang = query?.lang || 'en';
         const pageName = `/more-pages/${query?.slug[0]}/?lang=${lang}`;
-        const seoData = await fetchDataFromSeo(query?.slug[0]);
+        const seoData = await fetchDataFromSeo(query?.slug[0]?.split("-").join("+"));
         return {
             props: {
                 seoData,

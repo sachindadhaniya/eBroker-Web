@@ -24,7 +24,7 @@ const AgentVerificationForm = () => {
 	const { lang } = router?.query;
 	const userData = useSelector((state) => state.User?.data);
 	const verificationStatus = String(userData?.agent_verification_status || "").toLowerCase();
-	const isAgentVerificationApproved = userData?.is_agent === true || verificationStatus === "approved";
+	const isAgentVerificationApproved = userData?.is_agent_verified === true || verificationStatus === "approved";
 	const isAgentVerificationPending = verificationStatus === "pending";
 
 	const [formData, setFormData] = useState({});
@@ -423,10 +423,10 @@ const AgentVerificationForm = () => {
 							<div className="flex items-center gap-2 px-1 md:px-4">
 								<div
 									className={`w-6 h-6 rounded-full flex items-center justify-center text-md font-bold transition-colors ${stepIndex === idx
-											? "primaryColor"
-											: stepIndex > idx
-												? "primaryBg text-white"
-												: "leadColor"
+										? "primaryColor"
+										: stepIndex > idx
+											? "primaryBg text-white"
+											: "leadColor"
 										}`}
 								>
 									{stepIndex > idx ? (
@@ -438,8 +438,8 @@ const AgentVerificationForm = () => {
 								<div>
 									<span
 										className={`text-md font-bold ${stepIndex >= idx
-												? "primaryColor"
-												: "text-gray-400"
+											? "primaryColor"
+											: "text-gray-400"
 											}`}
 									>
 										{step.title}
@@ -481,8 +481,8 @@ const AgentVerificationForm = () => {
 						onClick={handleNext}
 						disabled={isSubmitting}
 						className={`flex items-center gap-2 px-3 py-2 md:px-6 md:py-3 h-12 rounded-lg brandBg text-white font-bold text-sm transition-colors ${isSubmitting
-								? "opacity-50 cursor-not-allowed"
-								: "hover:bg-black"
+							? "opacity-50 cursor-not-allowed"
+							: "hover:bg-black"
 							}`}
 					>
 						{isSubmitting

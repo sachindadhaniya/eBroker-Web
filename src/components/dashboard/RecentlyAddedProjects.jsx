@@ -3,7 +3,6 @@ import { useTranslation } from '../context/TranslationContext';
 import { getUserProjectsApi } from '@/api/apiRoutes';
 import ReusableTable from '@/components/ui/reusable-table';
 import { Skeleton } from '@/components/ui/skeleton';
-import Image from 'next/image';
 import { isDemoMode, isRTL, renderStatusBadge, truncate } from '@/utils/helperFunction';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/router';
@@ -163,7 +162,7 @@ const RecentlyAddedProjects = () => {
             });
             return false;
         }
-        router.push(`/user/edit-project/${slugId}?lang=${lang}`);
+        router.push(`/agent/edit-project/${slugId}?lang=${lang}`);
     };
 
     // Handle delete click
@@ -208,6 +207,11 @@ const RecentlyAddedProjects = () => {
                 }
             }
         });
+    };
+
+
+    const handleRedirect = (slug) => {
+        router.push(`/agent/my-project/${slug}?lang=${lang}`)
     };
 
 
@@ -330,7 +334,9 @@ const RecentlyAddedProjects = () => {
                 const isLastRow = rowIndex === projects.length - 1;
                 return (
                     <div className="flex justify-center items-center gap-2">
-                        <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0" onClick={() => router.push(`/my-project/${elem.slug_id}?lang=${lang}`)}>
+                        <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0"
+                            onClick={() => handleRedirect(elem?.slug_id)}
+                        >
                             <MdRemoveRedEye className="h-4 w-4" />
                         </Button>
                         <NavigationMenu className={`
@@ -395,7 +401,7 @@ const RecentlyAddedProjects = () => {
                         data={projects}
                         loading={false}
                         emptyMessage={t("noDataAvailable")}
-                        headerClassName='primaryBackgroundBg rounded-xl [&_tr]:border-b-0 [&_tr_th:first-child]:rounded-l-xl [&_tr_th:last-child]:rounded-r-xl'
+                        headerClassName='primaryBackgroundBg [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0'
                     />
                 </>
             )}

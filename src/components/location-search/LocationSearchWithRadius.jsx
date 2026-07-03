@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { GoogleMap, Marker, Circle } from "@react-google-maps/api";
 import OSMMap from "../google-maps/OSMMap";
 import CustomLocationAutocomplete from "./CustomLocationAutocomplete";
@@ -20,6 +21,9 @@ import {
 } from "@/components/ui/dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MdOutlineMyLocation } from "react-icons/md";
+import { isOpenStreetMapProvider } from "@/utils/mapProvider";
+
+const LeafletMapView = dynamic(() => import("../maps/LeafletMapView"), { ssr: false });
 
 const mapContainerStyle = {
     width: "100%",
@@ -39,13 +43,15 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
     const isMobile = useIsMobile();
     const isRtl = isRTL();
     const webSettings = useSelector(state => state.WebSetting?.data);
+    const useOpenStreetMaps = isOpenStreetMapProvider(webSettings);
     const systemSettings = webSettings || {};
     const currentLocation = useSelector(state => state.location);
-    const minRadius = systemSettings?.min_radius_range || 1;
-    const maxRadius = systemSettings?.max_radius_range || 50;
+    const minRadius = systemSettings?.min_radius ?? 1;
+    const maxRadius = systemSettings?.max_radius ?? 50;
 
     const [searchInput, setSearchInput] = useState("");
     const [radius, setRadius] = useState(minRadius);
+    const [mapKey, setMapKey] = useState(0);
     const [isUserTyping, setIsUserTyping] = useState(false);
     const [location, setLocation] = useState({
         lat: Number(webSettings?.latitude) || defaultCenter.lat,
@@ -70,6 +76,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
     const tooltipRef = useRef(null);
     const typingTimeoutRef = useRef(null);
     const [mapType, setMapType] = useState("roadmap");
+    const [isGoogleReady, setIsGoogleReady] = useState(false);
 
 
     // API-based reverse geocoding for address lookup
@@ -193,7 +200,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
             // Reset typing state since place was selected
             setIsUserTyping(false);
 
-            if (map || mapRef.current) {
+            if (!useOpenStreetMaps && (map || mapRef.current)) {
                 const mapInstance = map || mapRef.current;
                 mapInstance.panTo({ lat, lng });
                 mapInstance.setZoom(14);
@@ -213,7 +220,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         await fetchAddressFromCoordinates(lat, lng);
 
         // Update map center to clicked position
-        if (map || mapRef.current) {
+        if (!useOpenStreetMaps && (map || mapRef.current)) {
             const mapInstance = map || mapRef.current;
             mapInstance.panTo({ lat, lng });
         }
@@ -317,7 +324,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
             await fetchAddressFromCoordinates(lat, lng);
 
             // 5️⃣ Update map
-            if (map || mapRef.current) {
+            if (!useOpenStreetMaps && (map || mapRef.current)) {
                 const mapInstance = map || mapRef.current;
                 mapInstance.panTo({ lat, lng });
                 mapInstance.setZoom(14);
@@ -391,6 +398,18 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
     };
 
     useEffect(() => {
+        if (useOpenStreetMaps) return;
+
+        const updateGoogleReady = () => {
+            setIsGoogleReady(Boolean(window.google?.maps));
+        };
+
+        updateGoogleReady();
+        const interval = setInterval(updateGoogleReady, 100);
+        return () => clearInterval(interval);
+    }, [useOpenStreetMaps]);
+
+    useEffect(() => {
         if (currentLocation?.latitude && currentLocation?.longitude && isOpen) {
             setLocation({
                 lat: parseFloat(currentLocation.latitude),
@@ -428,6 +447,10 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
 
     useEffect(() => {
         if (isOpen) {
+            // Increment key every time the dialog opens so LeafletMapView fully
+            // remounts on a fresh DOM node, preventing the _leaflet_events crash.
+            setMapKey(prev => prev + 1);
+
             const radiusValue = currentLocation?.radius || minRadius;
             setRadius(radiusValue);
             // Use setTimeout to ensure DOM elements are ready
@@ -555,7 +578,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
 
                 <div className="p-4">
                     {/* Search and Find My Location */}
-                    <div className="flex justify-center primaryBackgroundBg items-center border rounded-lg p-1 mb-4 relative">
+                    <div className="flex justify-center primaryBackgroundBg items-center border rounded-lg p-1 mb-4 relative z-[9999]">
                         <div className="w-full">
                             <CustomLocationAutocomplete
                                 value={searchInput}
@@ -607,14 +630,22 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                     {/* Map */}
                     <div className="mb-4">
                         <div className="relative rounded-lg overflow-hidden h-[13rem] md:h-[21rem]" >
-                            {(systemSettings?.frontend_map_provider || systemSettings?.map_provider) === 'osm' ? (
-                                <OSMMap
-                                    latitude={location.lat}
-                                    longitude={location.lng}
-                                    isDraggable={true}
-                                    radius={radius}
-                                    onSelectLocation={handleOSMSelectLocation}
+                            {useOpenStreetMaps ? (
+                                <LeafletMapView
+                                    key={mapKey}
+                                    containerStyle={mapContainerStyle}
+                                    center={location}
+                                    zoom={12}
+                                    radiusKm={radius}
+                                    circleColor={webSettings?.system_color}
+                                    markerDraggable
+                                    onClick={handleMapClick}
+                                    onMarkerDragEnd={handleMarkerDragEnd}
                                 />
+                            ) : !isGoogleReady ? (
+                                <div className="flex h-full w-full items-center justify-center bg-gray-100 text-sm text-gray-500">
+                                    {t("loading")}
+                                </div>
                             ) : (
                                 <GoogleMap
                                     mapContainerStyle={mapContainerStyle}

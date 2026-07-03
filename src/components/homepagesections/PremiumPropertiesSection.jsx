@@ -2,6 +2,8 @@
 
 import React, { useRef } from 'react';
 import Link from 'next/link';
+import { useDispatch } from 'react-redux';
+import { setLockedFilter } from '@/redux/slices/propertyListSlice';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from '../context/TranslationContext';
 import PremiumPropertyCard from '../cards/PremiumPropertyCard';
@@ -21,9 +23,49 @@ const PremiumPropertiesSection = ({
     passLocationFilter = false,
 }) => {
     const t = useTranslation();
+    const dispatch = useDispatch();
 
     const isMobile = useIsMobile();
     const isRtl = isRTL();
+
+    const getSectionConfig = () => {
+        switch (type) {
+            case "featured_properties_section":
+                return {
+                    lock: "featured",
+                    defaultLink: "/properties/",
+                    filterQuery: "?filters=" + btoa(JSON.stringify({ flags: { promoted: 1 } })),
+                    locationFilter: getLocationLatLngFilter("", "1")
+                };
+            case "premium_projects_section":
+                return {
+                    lock: "premium",
+                    defaultLink: "/projects/",
+                    filterQuery: "?filters=" + btoa(JSON.stringify({ flags: { get_all_premium_properties: 1 } })),
+                    locationFilter: ""
+                };
+            case "featured_projects_section":
+                return {
+                    lock: "featured",
+                    defaultLink: "/projects/",
+                    filterQuery: "?filters=" + btoa(JSON.stringify({ flags: { promoted: 1 } })),
+                    locationFilter: ""
+                };
+            case "premium_properties_section":
+            default:
+                return {
+                    lock: "premium",
+                    defaultLink: "/properties/",
+                    filterQuery: "?filters=" + btoa(JSON.stringify({ flags: { get_all_premium_properties: 1 } })),
+                    locationFilter: getLocationLatLngFilter("1", "")
+                };
+        }
+    };
+
+    const config = getSectionConfig();
+    const finalLink = buttonLink && buttonLink.includes('?') 
+        ? buttonLink 
+        : ((buttonLink || config.defaultLink) + (passLocationFilter && config.locationFilter ? config.locationFilter : config.filterQuery));
     const autoplayPlugin = useRef(
         Autoplay({
             delay: 3000, // 3 seconds delay between slides
@@ -70,18 +112,26 @@ const PremiumPropertiesSection = ({
                             <CarouselContent>
                                 {displayData.map((property, index) => (
                                     <CarouselItem key={property?.id || index} className="basis-full sm:basis-1/2">
-                                        <div className="h-full min-h-[550px]">
-                                            <PremiumPropertyCard property={property} />
+                                        <div className="h-full min-h-[550px] max-h-[700px]">
+                                            <PremiumPropertyCard property={property} type={type} />
                                         </div>
                                     </CarouselItem>
                                 ))}
                             </CarouselContent>
                             {buttonText && buttonLink && data.length > 4 && (
                                 <div className="mt-10 md:hidden text-center">
-                                    <CustomLink href={buttonLink + (passLocationFilter ? getLocationLatLngFilter("1") : "")} className="inline-flex items-center gap-2 px-4 py-2 md:px-4 md:py-3 border border-black rounded-md text-black font-medium hover:brandBg hover:text-white transition-colors duration-200">
+                                    <Link
+                                        href={finalLink}
+                                        onClick={() => {
+                                            if (config.lock) {
+                                                dispatch(setLockedFilter(config.lock));
+                                            }
+                                        }}
+                                        className="inline-flex items-center gap-2 px-4 py-2 md:px-4 md:py-3 border border-black rounded-md text-black font-medium hover:brandBg hover:text-white transition-colors duration-200"
+                                    >
                                         {t(buttonText)}
                                         <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />
-                                    </CustomLink>
+                                    </Link>
                                 </div>
                             )}
                             {data?.length > 1 && (
@@ -106,10 +156,10 @@ const PremiumPropertiesSection = ({
                     {displayData.length === 2 && (
                         // Two cards side by side layout
                         <div className="hidden lg:grid grid-cols-2 gap-6 max-w-4xl w-full mx-auto">
-                            <div className="h-full">
+                            <div className="h-full max-h-[700px]">
                                 <PremiumPropertyCard property={displayData[0]} type={type} />
                             </div>
-                            <div className="h-full">
+                            <div className="h-full max-h-[700px]">
                                 <PremiumPropertyCard property={displayData[1]} type={type} />
                             </div>
                         </div>
@@ -118,13 +168,13 @@ const PremiumPropertiesSection = ({
                     {displayData.length === 3 && (
                         // Three cards side by side layout
                         <div className="hidden lg:grid grid-cols-3 gap-6">
-                            <div className="h-full">
+                            <div className="h-full max-h-[700px]">
                                 <PremiumPropertyCard property={displayData[0]} type={type} />
                             </div>
-                            <div className="h-full">
+                            <div className="h-full max-h-[700px]">
                                 <PremiumPropertyCard property={displayData[1]} type={type} />
                             </div>
-                            <div className="h-full">
+                            <div className="h-full max-h-[700px]">
                                 <PremiumPropertyCard property={displayData[2]} type={type} />
                             </div>
                         </div>
@@ -136,7 +186,7 @@ const PremiumPropertiesSection = ({
                             {/* Left card - full height */}
                             <div className="col-span-2 row-span-6 h-full">
                                 {displayData[0] && (
-                                    <div className="h-full">
+                                    <div className="h-full max-h-[700px]">
                                         <PremiumPropertyCard property={displayData[0]} type={type} />
                                     </div>
                                 )}
@@ -144,7 +194,7 @@ const PremiumPropertiesSection = ({
                             {/* Right card - full height */}
                             <div className="col-span-2 row-span-6 col-start-5 row-start-1 h-full">
                                 {displayData[1] && (
-                                    <div className="h-full">
+                                    <div className="h-full max-h-[700px]">
                                         <PremiumPropertyCard property={displayData[1]} type={type} />
                                     </div>
                                 )}
@@ -164,12 +214,20 @@ const PremiumPropertiesSection = ({
                         </div>
                     )}
                     {/* Explore More Button */}
-                    {buttonText && buttonLink && data?.length > 4 && (
+                    {buttonText && buttonLink && data?.length >= 4 && (
                         <div className="hidden md:block text-center">
-                            <CustomLink href={buttonLink + (passLocationFilter ? getLocationLatLngFilter("1") : "")} className="inline-flex items-center gap-2 px-4 py-2 md:px-4 md:py-3 border border-black rounded-md text-black font-medium hover:brandBg hover:text-white transition-colors duration-200">
+                            <Link
+                                                                href={finalLink}
+                                                                onClick={() => {
+                                                                    if (config.lock) {
+                                                                        dispatch(setLockedFilter(config.lock));
+                                                                    }
+                                                                }}
+                                                                className="inline-flex items-center gap-2 px-4 py-2 md:px-4 md:py-3 border border-black rounded-md text-black font-medium hover:brandBg hover:text-white transition-colors duration-200"
+                                                            >
                                 {t(buttonText)}
                                 <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />
-                            </CustomLink>
+                            </Link>
                         </div>
                     )}
                 </div>

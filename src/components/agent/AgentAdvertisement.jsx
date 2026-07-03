@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react'
 import ReusableTable from '@/components/ui/reusable-table'
 import { Button } from '../ui/button'
 import { useTranslation } from '../context/TranslationContext'
-import Image from 'next/image'
 import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
 import { deleteAdvertisementApi, getFeaturedDataApi } from '@/api/apiRoutes'
@@ -16,6 +15,7 @@ import { FiTrash2 } from 'react-icons/fi'
 import { useSelector } from 'react-redux'
 import { getFormattedDate, isRTL } from '@/utils/helperFunction'
 import Link from 'next/link'
+import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder'
 
 // Table skeleton loading component
 const TableLoadingSkeleton = ({ itemLength }) => (
@@ -202,7 +202,7 @@ const AgentAdvertisement = () => {
                     <div className="flex items-center gap-3">
                         <div className="relative">
                             <div className="h-12 w-12 rounded-md overflow-hidden bg-gray-100">
-                                <Image
+                                <ImageWithPlaceholder
                                     src={item.image || item.title_image || '/placeholder.jpg'}
                                     alt={item.title}
                                     width={48}

@@ -89,10 +89,10 @@ const RecentAppointments = ({
         <table className="w-full">
           <thead>
             <tr className='mb-4'>
-              <th className="text-left py-3 px-4 font-medium text-sm first:rounded-l-xl last:rounded-r-xl primaryBackgroundBg">{t('property')}</th>
+              <th className="text-left py-3 px-4 font-medium text-sm first:ltr:rounded-l-xl last:ltr:rounded-r-xl first:rtl:rounded-r-xl last:rtl:rounded-l-xl primaryBackgroundBg">{t('property')}</th>
               <th className="text-left py-3 px-4 font-medium text-sm primaryBackgroundBg">{t('date')}</th>
               <th className="text-left py-3 px-4 font-medium text-sm primaryBackgroundBg">{t('time')}</th>
-              <th className="text-left py-3 px-4 font-medium text-sm first:rounded-l-xl last:rounded-r-xl primaryBackgroundBg">{t('meetingType')}</th>
+              <th className="text-left py-3 px-4 font-medium text-sm first:ltr:rounded-l-xl last:ltr:rounded-r-xl first:rtl:rounded-r-xl last:rtl:rounded-l-xl primaryBackgroundBg">{t('meetingType')}</th>
             </tr>
           </thead>
           <tbody>

@@ -6,7 +6,8 @@ export const PackageTypes = {
   MORTGAGE_CALCULATOR_DETAIL: "mortgage_calculator_detail",
   PREMIUM_PROPERTIES: "premium_properties",
   PROJECT_ACCESS: "project_access",
-  PREMIUM_PROJECTS : "premium_projects"
+  AGENT_WATERMARK: "agent_watermark",
+  PREMIUM_PROJECTS: "premium_projects"
 };
 
 export const PackagesWithLimit = [

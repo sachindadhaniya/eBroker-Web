@@ -2,7 +2,7 @@ import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder
 import { useTranslation } from '../context/TranslationContext';
 import { FaFacebookF, FaYoutube } from 'react-icons/fa';
 import { AiFillInstagram } from 'react-icons/ai';
-import { FaXTwitter } from 'react-icons/fa6';
+import { FaXTwitter, FaLinkedin } from 'react-icons/fa6';
 import Link from 'next/link';
 import React from 'react';
 import { useRouter } from 'next/router';
@@ -17,6 +17,8 @@ const getIcon = (iconName) => {
             return <AiFillInstagram className='w-5 h-5' />;
         case 'twitter':
             return <FaXTwitter className='w-5 h-5' />;
+        case 'linkedin':
+            return <FaLinkedin className='w-5 h-5' />;
         case 'youtube':
             return <FaYoutube className='w-5 h-5' />;
         default:
@@ -34,6 +36,7 @@ const AgentProfileCard = ({ agent }) => {
         { name: "Facebook", icon: "facebook", url: agent?.agent_profile?.facebook_id },
         { name: "Instagram", icon: "instagram", url: agent?.agent_profile?.instagram_id },
         { name: "Twitter", icon: "twitter", url: agent?.agent_profile?.twitter_id },
+        { name: "LinkedIn", icon: "linkedin", url: agent?.agent_profile?.linkedin_id },
         { name: "YouTube", icon: "youtube", url: agent?.agent_profile?.youtube_id },
     ];
     const hasAtLeastOneSocialLink = socialMediaLinks.some(link => !!link.url);

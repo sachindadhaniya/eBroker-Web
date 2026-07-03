@@ -138,7 +138,7 @@ const UserInterested = ({ params }) => {
                 ) : (
                     <ReusableTable
                         parentclassname="rounded-tl-xl rounded-tr-xl overflow-x-auto [&>div]:overflow-x-auto !border-0"
-                        headerClassName="primaryBackgroundBg [&>tr]:!border-0 [&>tr>th:first-child]:!rounded-l-lg [&>tr>th:last-child]:!rounded-r-lg"
+                        headerClassName="primaryBackgroundBg [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0"
                         columns={tableColumns}
                         data={currentUsers}
                         isLoading={false}

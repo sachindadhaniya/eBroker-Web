@@ -4,9 +4,7 @@ const fs = require("fs");
 
 const nextConfig = {
   reactStrictMode: false,
-  experimental: {
-    scrollRestoration: true,
-  },
+  experimental: {},
   images: {
     remotePatterns: [
       {
@@ -39,5 +37,9 @@ if (process.env.NEXT_PUBLIC_SEO === "false") {
     }
     return defaultPathMap;
   };
+}
+if (process.env.NEXT_OUTPUT_STANDALONE === "true" || process.env.VERCEL === "1") {
+  nextConfig.output = "standalone";
+  delete nextConfig.exportPathMap;
 }
 module.exports = nextConfig;

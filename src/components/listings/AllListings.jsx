@@ -48,7 +48,7 @@ const AllListings = () => {
 
   const latitude = router?.query?.latitude || "";
   const longitude = router?.query?.longitude || "";
-  const range = router?.query?.range || "";
+  const radius = router?.query?.radius || "";
 
   const passLocationFilter = useSelector((state) => state?.cacheData?.isLocationBasedHomepageData);
 
@@ -95,7 +95,7 @@ const AllListings = () => {
         passHasProperty: false,
         latitude: latitude?.toString(),
         longitude: longitude?.toString(),
-        range: range?.toString(),
+        radius: radius?.toString(),
       }),
     },
     agents: {
@@ -134,7 +134,7 @@ const AllListings = () => {
       setInitialLoading(true);
       fetchData(0, true, categoryId);
     }
-  }, [slug, language, latitude, longitude, range]);
+  }, [slug, language, latitude, longitude, radius]);
 
   const fetchData = async (
     currentOffset = offset,
@@ -330,11 +330,12 @@ const AllListings = () => {
 
   useEffect(() => {
     if (location?.latitude && location?.longitude && location?.isLocationSet) {
+      const { ...restQuery } = router.query;
       const newQuery = {
-        ...router.query,
+        ...restQuery,
         latitude: location.latitude,
         longitude: location.longitude,
-        range: location.radius || ""
+        radius: location.radius || ""
       };
 
       router.push(

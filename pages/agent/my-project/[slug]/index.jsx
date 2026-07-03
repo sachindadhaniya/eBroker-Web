@@ -24,12 +24,12 @@ const AgentMyProjectPage = ({ seoData, pageName }) => {
     return (
         <div>
             <MetaData
-                title={seoData?.data?.[0]?.meta_title}
-                description={seoData?.data?.[0]?.meta_description}
-                keywords={seoData?.data?.[0]?.meta_keywords}
-                ogImage={seoData?.data?.[0]?.meta_image}
+                title={seoData?.data?.meta_title}
+                description={seoData?.data?.meta_description}
+                keywords={seoData?.data?.meta_keywords}
+                ogImage={seoData?.data?.meta_image}
                 pageName={pageName}
-                structuredData={seoData?.data?.[0]?.schema_markup}
+                structuredData={seoData?.data?.schema_markup}
             />
             <AgentProjectDetailsPage />
         </div>

@@ -2,7 +2,7 @@ import React from 'react';
 import { BiPhoneCall, BiEnvelope, BiMap } from 'react-icons/bi';
 import ImageWithPlaceholder from '@/components/image-with-placeholder/ImageWithPlaceholder';
 import { useTranslation } from '@/components/context/TranslationContext';
-import { BadgeSvg, formatPriceAbbreviated, getDisplayValueForOption, VerifiedUserBadge } from '@/utils/helperFunction';
+import { BadgeSvg, formatPriceAbbreviated, getDisplayValueForOption, VerifiedUserBadge, VerifiedAgentBadge } from '@/utils/helperFunction';
 import { ReactSVG } from 'react-svg';
 import Link from 'next/link';
 import {
@@ -56,6 +56,28 @@ const AppointmentDetailsCard = ({
 
                 {/* Property Info */}
                 <div className="flex-1 space-y-3 w-full">
+                    <span className={`flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 rtl:right-3 ltr:left-3 w-max`}>
+                        <ReactSVG
+                            src={propertyData?.category?.image}
+                            beforeInjection={(svg) => {
+                                svg.setAttribute(
+                                    "style",
+                                    `height: 100%; width: 100%;`,
+                                );
+                                svg.querySelectorAll("path").forEach((path) => {
+                                    path.setAttribute(
+                                        "style",
+                                        `fill: var(--facilities-icon-color);`,
+                                    );
+                                });
+                            }}
+                            className="w-5 h-5 flex items-center justify-center object-contain shrink-0"
+                            alt={propertyData?.category?.translated_name || propertyData?.category?.name || 'category icon'}
+                        />
+                        <span className="line-clamp-1 text-sm font-bold leadColor max-w-[100px]">
+                            {propertyData.category?.translated_name || propertyData.category?.category || "N/A"}
+                        </span>
+                    </span>
                     <h3 className="text-base font-bold brandColor">{translatedTitle}</h3>
                     <div className="flex items-center gap-1">
                         <BiMap className="w-4 h-4 leadColor" />
@@ -141,7 +163,11 @@ const AppointmentDetailsCard = ({
                     </span>
                     <span className="text-base flex items-center gap-1 font-bold text-gray-800">
                         {contactData.name}
-                        {contactData?.is_user_verified && <VerifiedUserBadge color={webSettings?.system_color} />}
+                        {contactData?.is_agent_verified ? (
+                            <VerifiedAgentBadge color={webSettings?.system_color} />
+                        ) : contactData?.is_user_verified ? (
+                            <VerifiedUserBadge color={webSettings?.system_color} />
+                        ) : null}
                     </span>
                 </div>
 

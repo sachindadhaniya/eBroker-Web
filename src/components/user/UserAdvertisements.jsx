@@ -421,7 +421,7 @@ const MyAdvertisements = () => {
                                 isLoading={isLoading}
                                 emptyMessage={t("noDataAvailable")}
                                 tableClassName="min-w-full text-left"
-                                headerClassName="primaryBackgroundBg [&>tr]:!border-b-0 [&>tr>th:first-child]:!rounded-l-lg [&>tr>th:last-child]:!rounded-r-lg"
+                                headerClassName="primaryBackgroundBg [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0"
                                 parentclassname="!border-0"
                             />
                         </div>
@@ -542,7 +542,7 @@ const MyAdvertisements = () => {
                             disabled={currentPage === 1}
                             className={`w-8 h-8 flex items-center justify-center rounded border brandBorder secondaryTextColor hover:bg-gray-50 ${currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}`}
                         >
-                            <BiChevronLeft size={20} />
+                            <BiChevronLeft size={20} className="rtl:rotate-180" />
                         </button>
                         {[...Array(totalPages)].map((_, index) => (
                             <button
@@ -560,7 +560,7 @@ const MyAdvertisements = () => {
                             disabled={currentPage === totalPages}
                             className={`w-8 h-8 flex items-center justify-center rounded border brandBorder secondaryTextColor hover:bg-gray-50 ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}`}
                         >
-                            <BiChevronRight size={20} />
+                            <BiChevronRight size={20} className="rtl:rotate-180" />
                         </button>
                     </div>
                 </div>

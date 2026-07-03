@@ -42,9 +42,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
   const isLongTermPlan = isPaidPlan && planDurationHours > 24 * 30;
   const planDurationDays = Math.ceil(planDurationHours / 24);
   const planDurationMonths = Math.max(1, Math.round(planDurationDays / 30));
-  const planDurationLabel = isLongTermPlan
-    ? `${planDurationMonths} ${t("months")}`
-    : `${planDurationDays} ${t("days")}`;
+  const planDurationLabel = `${planDurationDays} ${t("days")}`;
   const hasExtraFeatures = featureList.length > initialFeatureCount;
   const visibleFeatures = showAllFeatures
     ? featureList

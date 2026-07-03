@@ -381,7 +381,7 @@ const SearchBox = ({
             {/* Nearby Places Section */}
             {nearByPlaces?.length > 0 && (
                 <div className="mb-6">
-                    <Label className="block text-sm font-medium text-gray-700 mb-2">{t('nearbyPlaces')}</Label>
+                    <Label className="block text-sm font-medium text-gray-700 mb-2 capitalize">{t('nearbyPlaces')} {t('withInDistanceKm')}</Label>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                         {nearByPlaces.map((place) => (
                             <div key={place.id} className="flex flex-col gap-1">

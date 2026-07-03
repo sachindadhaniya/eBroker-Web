@@ -44,7 +44,7 @@ const UserFavourites = () => {
         retry: 2,
     });
 
-    const isLoading = favouritesQuery.isLoading || favouritesQuery.isFetching && offset === 0;
+    const isLoading = favouritesQuery.isLoading && !favouritesQuery.data;
     const isError = favouritesQuery.isError || Boolean(error);
     const errorMessage = error || favouritesQuery.error?.message || t("somethingWentWrong");
 
@@ -88,14 +88,6 @@ const UserFavourites = () => {
 
         setTotalCount((prev) => Math.max(prev - 1, 0));
     };
-
-    useEffect(() => {
-        setOffset(0);
-        setFavouriteProperty([]);
-        setHasMore(true);
-        setError("");
-        setLoadingMore(false);
-    }, [language]);
 
     useEffect(() => {
         if (!favouritesQuery.isError) return;
@@ -173,7 +165,7 @@ const UserFavourites = () => {
             <div className="flex flex-col gap-6 p-4">
                 {favouriteProperty.length === 0 ? (
                     <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-                        <NoDataFound title={t("noFavoritesYet")} description={t("startExploringAndSaveProperties")}/>
+                        <NoDataFound title={t("noFavoritesYet")} description={t("startExploringAndSaveProperties")} />
                     </div>
                 ) : (
                     <>

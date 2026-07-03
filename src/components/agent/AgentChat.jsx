@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import { useTranslation } from "../context/TranslationContext";
 import toast from "react-hot-toast";
 import Image from "next/image";
 import { IoIosCloseCircleOutline } from "react-icons/io";
-import NoChatFoundImg from "@/assets/no_chat_found.svg";
 import { setCacheChat } from "@/redux/slices/cacheSlice";
 import Swal from "sweetalert2";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -30,6 +30,32 @@ import {
   ChatInputSkeleton
 } from "@/components/skeletons";
 import AgentBlockModal from "./AgentBlockModal";
+import NoChatFoundPlaceholder from "../reusable-components/icons/NoChatFoundPlaceholder";
+
+const Spinner = () => {
+  return (
+    <svg
+      className="primaryColor h-4 w-4 animate-spin"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="4"
+      ></circle>
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+      ></path>
+    </svg>
+  );
+};
 
 const AgentChat = ({
   notificationData,
@@ -47,6 +73,7 @@ const AgentChat = ({
   const userData = useSelector((state) => state.User?.data);
   const cacheChat = useSelector((state) => state.cacheData?.cacheChat);
   const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const webSettings = useSelector((state) => state.WebSetting?.data);
   const [activeChat, setActiveChat] = useState(null);
   const [chatList, setChatList] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -61,6 +88,8 @@ const AgentChat = ({
   const audioStreamRef = useRef(null);
   const audioChunksRef = useRef([]);
   const recordingMimeTypeRef = useRef("");
+  const loadingRef = useRef(false); // atomic lock to prevent concurrent load-more calls
+  const pageRef = useRef(0);        // track page without causing useCallback re-creation
   const [audioBlob, setAudioBlob] = useState(null);
   const [audioPreviewUrl, setAudioPreviewUrl] = useState("");
   const [showChat, setShowChat] = useState(false);
@@ -177,30 +206,6 @@ const AgentChat = ({
     );
   };
 
-  const Spinner = () => {
-    return (
-      <svg
-        className="primaryColor h-4 w-4 animate-spin"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <circle
-          className="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          strokeWidth="4"
-        ></circle>
-        <path
-          className="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-        ></path>
-      </svg>
-    );
-  };
 
   const toggleRecording = async () => {
     if (!recording) {
@@ -279,7 +284,7 @@ const AgentChat = ({
       const res = await getChatMessagesApi({
         user_id: chatData.user_id,
         property_id: chatData.property_id,
-        page: 0,
+        page: 1,
         per_page: perPage,
       });
 
@@ -289,8 +294,9 @@ const AgentChat = ({
           (a, b) => new Date(b.created_at) - new Date(a.created_at),
         );
         setMessages(sortedMessages);
-        setPage(0);
-        setHasMore(res?.data?.data.length === perPage);
+        setPage(1);
+        pageRef.current = 1;
+        setHasMore(res?.data?.next_page_url !== null);
         // Clear unread count for this chat in the chat list since messages were loaded
         setChatList((prev) =>
           prev.map((chat) =>
@@ -320,7 +326,7 @@ const AgentChat = ({
       const res = await getChatMessagesApi({
         user_id: chatData.user_id,
         property_id: chatData.property_id,
-        page: 0,
+        page: 1,
         per_page: perPage,
       });
 
@@ -330,8 +336,9 @@ const AgentChat = ({
           (a, b) => new Date(b.created_at) - new Date(a.created_at),
         );
         setMessages(sortedMessages);
-        setPage(0);
-        setHasMore(res?.data?.data.length === perPage);
+        setPage(1);
+        pageRef.current = 1;
+        setHasMore(res?.data?.next_page_url !== null);
         // Clear unread count for this chat in the chat list since messages were loaded
         setChatList((prev) =>
           prev.map((chat) =>
@@ -470,6 +477,7 @@ const AgentChat = ({
     if (activeChat) {
       setMessages([]);
       setPage(0);
+      pageRef.current = 0;
       setHasMore(true);
       setNewMessage("");
       setSelectedFile(null);
@@ -555,13 +563,14 @@ const AgentChat = ({
   }, [notificationData]);
 
   const handleLoadMore = async () => {
-    // Use ref to prevent multiple simultaneous calls
-    if (!activeChat || isLoading || !hasMore) {
+    // Use a ref-based lock to prevent concurrent/aggressive calls
+    if (!activeChat || loadingRef.current || !hasMore) {
       return;
     }
 
+    loadingRef.current = true;
     setIsLoading(true);
-    const nextPage = page + 1;
+    const nextPage = pageRef.current + 1;
 
     try {
       const res = await getChatMessagesApi({
@@ -577,22 +586,20 @@ const AgentChat = ({
           const olderMessages = res.data.data.sort(
             (a, b) => new Date(b.created_at) - new Date(a.created_at),
           );
-          // Update messages state by prepending older messages
+          // Update messages state by appending older messages and sorting
           setMessages((prevMessages) => {
-            // Create a new array with older messages first
             const uniqueOlderMessages = olderMessages.filter(
               (oldMsg) => !prevMessages.some((msg) => msg.id === oldMsg.id),
             );
-            const newMessages = uniqueOlderMessages.sort(
+            const combined = [...prevMessages, ...uniqueOlderMessages];
+            return combined.sort(
               (a, b) => new Date(b.created_at) - new Date(a.created_at),
             );
-
-            // Prepend unique older messages to existing messages
-            return [...prevMessages, ...newMessages];
           });
 
+          pageRef.current = nextPage;
           setPage(nextPage);
-          setHasMore(res?.data?.data?.length < perPage);
+          setHasMore(res?.data?.next_page_url !== null);
         } else {
           setHasMore(false);
         }
@@ -604,9 +611,10 @@ const AgentChat = ({
       console.error("Error in fetching more chat messages", error);
       setHasMore(false);
     } finally {
+      loadingRef.current = false;
       setIsLoading(false);
     }
-  };
+  }; // page intentionally omitted — read via pageRef to keep reference stable
 
   const handleDeleteChat = async () => {
     Swal.fire({
@@ -1218,12 +1226,9 @@ const AgentChat = ({
               ) :
                 chatList?.length === 0 && !loading && !activeChat && !searchParams?.propertyId ? (
                   <div className="flex flex-col items-center justify-center gap-6 h-full">
-                    <Image
-                      width={0}
-                      height={0}
-                      src={NoChatFoundImg}
-                      alt="No Chat Found"
-                      className="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
+                    <NoChatFoundPlaceholder
+                      color={webSettings?.system_color}
+                      className="w-[200px] h-[200px] md:w-[300px] md:h-[300px]"
                     />
                     <p className="primaryColor text-2xl font-medium">
                       {t("noChatsAvailable")}

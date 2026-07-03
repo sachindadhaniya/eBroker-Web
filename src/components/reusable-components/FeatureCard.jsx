@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { useTranslation } from '@/components/context/TranslationContext';
-import { Button } from '@/components/ui/button';
 import Swal from 'sweetalert2';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import { useSelector } from 'react-redux';
 import { handlePackageCheck } from '@/utils/helperFunction';
-import AdImage from "@/assets/ad-feature-icon.svg"
+import { AdFeatureIcon } from '@/assets/svg';
 
 const FeatureCard = ({ propertyId, isProject = false, handleRefresh }) => {
     const t = useTranslation();
@@ -46,13 +44,7 @@ const FeatureCard = ({ propertyId, isProject = false, handleRefresh }) => {
 
             <div className="p-4 space-y-4">
                 <div className="flex items-center gap-4">
-                    <Image
-                        src={AdImage}
-                        alt="Feature ad"
-                        width={0}
-                        height={0}
-                        className="h-12 w-12 object-contain"
-                    />
+                    <AdFeatureIcon color={webSettings?.system_color} className="h-12 w-12 object-contain" />
                     <p className="text-sm font-medium text-gray-700">
                         {isProject ? t("dontWaitFeatureYourProject") : t("dontWaitFeatureYourAd")}
                     </p>

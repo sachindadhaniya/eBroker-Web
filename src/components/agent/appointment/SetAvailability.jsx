@@ -582,7 +582,7 @@ const SetAvailability = ({ loading = false, onSave, preferencesData }) => {
                 {/* Header */}
                 <div className="newBorderColor border-b p-3 sm:p-6">
                     <div className="flex items-start sm:items-center gap-2 sm:gap-2.5">
-                        <div className="flex items-center justify-center w-8 h-8 sm:w-12 sm:h-12 primaryCatBg rounded-lg shrink-0">
+                        <div className="flex items-center justify-center w-8 h-8 sm:w-12 sm:h-12 primaryBgLight08 rounded-lg shrink-0">
                             <IoTimeOutline className="w-4 h-4 sm:w-6 sm:h-6 brandColor" />
                         </div>
                         <div className="flex-1 min-w-0">

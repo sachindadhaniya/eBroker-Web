@@ -1,13 +1,13 @@
 'use client';
 
 import { useRef } from 'react';
-import { motion, useScroll } from 'framer-motion';
+import { motion } from 'framer-motion';
 import FeaturedPropertyHorizontalCard from './FeaturedPropertyHorizontalCard';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 // Define a base top offset value for stacking
-const STICKY_BASE_TOP = 180; // Base offset for the first card (adjust if needed)
-const STICKY_BASE_TOP_MOBILE = 90; // Base offset for the first card (adjust if needed)
+const STICKY_BASE_TOP = 20; // Base offset for the first card (adjust if needed)
+const STICKY_BASE_TOP_MOBILE = 20; // Base offset for the first card (adjust if needed)
 
 const AnimatedFeaturedCard = ({ property, index, data }) => {
     const cardRef = useRef(null);

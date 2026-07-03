@@ -10,9 +10,8 @@ import {
 import { MdArrowBack, MdDeleteOutline } from "react-icons/md";
 import { FaUser, FaUserAltSlash } from "react-icons/fa";
 import { useTranslation } from "../context/TranslationContext";
-import { isRTL, VerifiedAgentBadge, VerifiedUserBadge } from "@/utils/helperFunction";
+import { isRTL } from "@/utils/helperFunction";
 import { useRouter } from "next/router";
-import CustomLink from "../context/CustomLink";
 import { useSelector } from "react-redux";
 
 const ChatHeader = ({
@@ -27,10 +26,17 @@ const ChatHeader = ({
   const t = useTranslation();
   const router = useRouter();
   const webSettings = useSelector((state) => state?.WebSetting?.data);
+  const userData = useSelector((state) => state?.User?.data);
   const isRtl = isRTL();
 
 
   const isUserChat = router?.asPath?.includes("/user/chat");
+
+  const isAgentChat = router?.asPath?.includes("/agent/chat");
+
+  // const getPropertyViewLink = isAgentChat ? `/agent/my-property/${activeChat?.property_slug_id}?lang=${router?.query?.lang}` :
+  //   userData?.slug_id === activeChat?.sender_slug_id ? `/property-details/${activeChat?.property_slug_id}?lang=${router?.query?.lang}` :
+  //     `/my-property/${activeChat?.property_slug_id}?lang=${router?.query?.lang}`;
 
   return (
     <div className="flex items-center justify-between gap-3 border-b px-2 py-4 md:p-4">
@@ -69,9 +75,9 @@ const ChatHeader = ({
           </h3>
           <div className="flex items-center gap-2">
             {/* <p className="text-sm">{t("property")}:</p>
-            <CustomLink href={`/property-details/${activeChat?.property_slug_id}`} className="break-words text-xs text-gray-600 md:text-sm underline primaryColor">
+             <Link href={getPropertyViewLink} className="break-words text-xs text-gray-600 md:text-sm underline primaryColor">
               {activeChat?.translated_title || activeChat?.title}
-            </CustomLink> */}
+            </Link> */}
             <p className="text-sm">{activeChat?.translated_title || activeChat?.title}</p>
           </div>
         </div>
@@ -82,14 +88,14 @@ const ChatHeader = ({
           <BsThreeDotsVertical className="text-xl text-gray-600" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-48">
-          {/* {activeChat?.is_agent ? (
+          {activeChat?.is_agent && isUserChat ? (
             <DropdownMenuItem
               className="flex items-center gap-2 hover:cursor-pointer"
-              onClick={() => router?.push(`/agent-details/${activeChat?.agent_slug_id}`)}
+              onClick={() => router?.push(`/agent-details/${activeChat?.sender_slug_id}${activeChat?.is_admin === true ? "?is_admin=true" : ""}`)}
             >
               <FaUser /> {t("agentDetails")}
             </DropdownMenuItem>
-          ) : null} */}
+          ) : null}
           <DropdownMenuItem
             className="flex items-center gap-2 hover:cursor-pointer"
             onClick={() => handleDeleteChat(activeChat)}

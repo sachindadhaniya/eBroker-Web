@@ -7,7 +7,6 @@ import NoDataFound from "../no-data-found/NoDataFound";
 import { useTranslation } from "../context/TranslationContext";
 import toast from "react-hot-toast";
 import OwnerDetailsCard from "../owner-details-card/OwnerDetailsCard";
-import Video from "../property-detail/Video";
 import PropertyAddress from "../property-detail/PropertyAddress";
 import FeaturesAmenities from "../property-detail/FeatureAmenities";
 import AboutProperty from "../property-detail/AboutProperty";
@@ -24,6 +23,8 @@ import LightBox from "../property-detail/LightBox";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import Swal from "sweetalert2";
+import { checkPackageAvailable } from "@/utils/checkPackages/checkPackage";
+import { PackageTypes } from "@/utils/checkPackages/packageTypes";
 
 const ProjectDetails = () => {
   const router = useRouter();
@@ -63,7 +64,8 @@ const ProjectDetails = () => {
   const showExactLocation = webSettings?.show_exact_location === "1";
 
   const userCurrentId = useSelector((state) => state.User?.data?.id);
-  const isAccessible = !projectDetails?.is_premium;
+  const isPremiumProject = projectDetails?.is_premium;
+  const [isPremiumProjectUser, setIsPremiumProjectUser] = useState(null);
 
   // Function to open lightbox
   const openLightbox = (index) => {
@@ -108,6 +110,17 @@ const ProjectDetails = () => {
       setImageURL(projectDetails?.three_d_image); // Set Panorama Image
     }
   }, [projectDetails]);
+
+  useEffect(() => {
+    if (!isPremiumProject) return; // only check for premium projects
+
+    const runPremiumCheck = async () => {
+      const hasAccess = await checkPackageAvailable(PackageTypes.PREMIUM_PROJECTS);
+      setIsPremiumProjectUser(hasAccess);
+    };
+
+    runPremiumCheck();
+  }, [isPremiumProject]);
 
   useEffect(() => {
     if (imageURL) {
@@ -232,7 +245,7 @@ const ProjectDetails = () => {
 
   const handleProjectDirectLinkHit = () => {
     // This function can be used to track when the project direct link is hit
-    if (!isAccessible) {
+    if (isPremiumProject && isPremiumProjectUser === false) {
       Swal.fire({
         title: t("oops"),
         text: t("projectAccessLimitOrPackageNotAvailable"),
@@ -252,10 +265,11 @@ const ProjectDetails = () => {
   };
 
   useEffect(() => {
-    if (slug) {
+    // Only fire once the API has responded (isPremiumProjectUser is no longer null)
+    if (slug && isPremiumProject && isPremiumProjectUser !== null) {
       handleProjectDirectLinkHit();
     }
-  }, [slug, userCurrentId]);
+  }, [slug, userCurrentId, isPremiumProjectUser]);
 
   // Show skeleton during loading
   if (loading) {
@@ -282,7 +296,7 @@ const ProjectDetails = () => {
   }
   // Render project details once loaded
   return (
-    <section>
+    <section className={`${isPremiumProject && !isPremiumProjectUser ? "blur-md" : ""}`}>
       <div className="primaryBackgroundBg">
         <div className="container mx-auto px-3 pb-8">
           {/* Main Content */}

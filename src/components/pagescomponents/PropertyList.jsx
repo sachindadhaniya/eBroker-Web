@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 import Layout from "../layout/Layout";
 import PropertySideFilter from "./PropertySideFilter";
 import PropertyListing from "./PropertyListing";
@@ -20,8 +21,18 @@ import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder
 const PropertyList = ({ isCategoryPage, isCityPage }) => {
   const t = useTranslation();
   const router = useRouter();
+  const dispatch = useDispatch();
   const { lang, slug } = router?.query || {};
   const isRtl = isRTL();
+
+  const lockedFilter = useSelector((state) => state.propertyListFilters?.lockedFilter);
+  const determinedLock = lockedFilter || (isCityPage ? "location" : null);
+
+  useEffect(() => {
+    return () => {
+      dispatch(setLockedFilter(null));
+    };
+  }, [dispatch]);
 
   // Get location data from Redux store
   const locationData = useSelector((state) => state.location);
@@ -52,6 +63,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
   const initializeFiltersFromQuery = useCallback(() => {
     // Use router.query with fallbacks for when query params might be undefined
     const query = router?.query || {};
+    const locked = lockedFilter || (isCityPage ? "location" : null);
     // Check if we have a base64 encoded filters parameter
     if (query.filters) {
       try {
@@ -60,10 +72,10 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
         return {
           property_type: decodedFilters.property_type === 0 ? "Sell" : decodedFilters.property_type === 1 ? "Rent" : "",
           category_id: decodedFilters.category_id || "",
-          category_slug_id: decodedFilters.category_slug_id || "",
+          category_slug_id: decodedFilters.category_slug_id || (isCategoryPage ? categorySlug || "" : ""),
           city: decodedFilters.location?.city || (isCityPage ? citySlug || "" : ""),
-          state: decodedFilters.location?.state || "",
-          country: decodedFilters.location?.country || "",
+          state: isCityPage ? "" : (decodedFilters.location?.state || ""),
+          country: isCityPage ? "" : (decodedFilters.location?.country || ""),
           min_price: decodedFilters.price?.min_price || "",
           max_price: decodedFilters.price?.max_price || "",
           posted_since: getPostedSinceString(decodedFilters.posted_since),
@@ -72,9 +84,11 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
           amenities: decodedFilters.parameters || [],
           nearby_places: decodedFilters.nearby_places || [],
           is_premium: decodedFilters.flags?.get_all_premium_properties === 1,
-          latitude: decodedFilters.location?.latitude || undefined,
-          longitude: decodedFilters.location?.longitude || undefined,
-          range: decodedFilters.location?.range || undefined,
+          latitude: isCityPage ? undefined : (decodedFilters.location?.latitude || undefined),
+          longitude: isCityPage ? undefined : (decodedFilters.location?.longitude || undefined),
+          radius: isCityPage ? undefined : (decodedFilters.location?.radius || undefined),
+          most_viewed: decodedFilters.flags?.most_views === 1 ? "1" : "",
+          most_liked: decodedFilters.flags?.most_liked === 1 ? "1" : "",
         };
       } catch (error) {
         console.error("Error decoding filters from URL:", error);
@@ -87,22 +101,24 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       property_type: "",
       category_id: "",
       category_slug_id: isCategoryPage ? categorySlug || "" : "",
-      city: isCityPage ? citySlug || "" : "",
-      state: "",
-      country: "",
+      city: isCityPage ? (citySlug || "") : (locked === "location" && locationData?.city ? locationData.city : ""),
+      state: isCityPage ? "" : (locked === "location" && locationData?.state ? locationData.state : ""),
+      country: isCityPage ? "" : (locked === "location" && locationData?.country ? locationData.country : ""),
       min_price: "",
       max_price: "",
       posted_since: "",
-      promoted: false,
+      promoted: locked === "featured",
       keywords: "",
       amenities: [],
       nearby_places: [],
-      is_premium: false,
-      latitude: undefined,
-      longitude: undefined,
-      range: undefined,
+      is_premium: locked === "premium",
+      latitude: (isCityPage || locked !== "location") ? undefined : locationData?.latitude,
+      longitude: (isCityPage || locked !== "location") ? undefined : locationData?.longitude,
+      radius: (isCityPage || locked !== "location") ? undefined : (locationData?.radius ? parseInt(locationData.radius) : undefined),
+      most_viewed: locked === "most_viewed" ? "1" : "",
+      most_liked: locked === "most_liked" ? "1" : "",
     };
-  }, [router?.query, citySlug, categorySlug]);
+  }, [router?.query, citySlug, categorySlug, isCityPage, isCategoryPage, locationData, lockedFilter]);
 
   const [filters, setFilters] = useState(initializeFiltersFromQuery);
   // Sync filters with router.query changes
@@ -151,9 +167,11 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       filters.state !== "" ||
       filters.country !== "" ||
       filters.is_premium ||
+      filters.most_viewed !== "" ||
+      filters.most_liked !== "" ||
       (filters.latitude !== undefined && filters.latitude !== locationData?.latitude) ||
       (filters.longitude !== undefined && filters.longitude !== locationData?.longitude) ||
-      (filters.range !== undefined && filters.range !== (locationData?.radius ? parseInt(locationData.radius) : undefined))
+      (filters.radius !== undefined && filters.radius !== (locationData?.radius ? parseInt(locationData.radius) : undefined))
     );
   })();
 
@@ -165,7 +183,8 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
     const basicProps = [
       'property_type', 'category_id', 'category_slug_id', 'city',
       'state', 'country', 'min_price', 'max_price', 'posted_since',
-      'promoted', 'keywords', 'is_premium', 'latitude', 'longitude', 'range'
+      'promoted', 'keywords', 'is_premium', 'latitude', 'longitude', 'radius',
+      'most_viewed', 'most_liked'
     ];
 
     for (const prop of basicProps) {
@@ -281,6 +300,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       // The offset state is intentionally excluded from dependencies
       fetchData(false, true);
     }
+
   }, [filters, router?.isReady, sortBy]);
 
 
@@ -302,14 +322,24 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       filters.is_premium ||
       (filters.latitude !== undefined && filters.latitude !== locationData?.latitude) ||
       (filters.longitude !== undefined && filters.longitude !== locationData?.longitude) ||
-      (filters.range !== undefined && filters.range !== (locationData?.radius ? parseInt(locationData.radius) : undefined))
+      (filters.radius !== undefined && filters.radius !== (locationData?.radius ? parseInt(locationData.radius) : undefined))
     );
   };
 
   // Handle filter apply
   const handleFilterApply = (newFilters) => {
+    // If it's a city page, do not pass/preserve latitude, longitude, and range
+    const updatedFilters = {
+      ...newFilters,
+      ...(isCityPage ? {
+        latitude: undefined,
+        longitude: undefined,
+        radius: undefined,
+      } : {})
+    };
+
     // Set the filters state with the actual filter object
-    setFilters(newFilters);
+    setFilters(updatedFilters);
 
     if (isFilterSheetOpen) {
       setIsFilterSheetOpen(false);
@@ -322,53 +352,51 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       isCategoryPage,
       categorySlug
     };
-    const base64Filters = generateBase64FilterUrl(newFilters, options);
+    const base64Filters = generateBase64FilterUrl(updatedFilters, options);
 
     // Update URL with new filters
     try {
+      const query = { lang: lang || 'en' };
+
       if (base64Filters) {
-        const encodedFilters = encodeURIComponent(base64Filters);
-        router?.push(
-          {
-            pathname: `/properties/`,
-            query: { filters: encodedFilters, lang: lang || 'en' }
-          },
-          `/properties/?filters=${encodedFilters}&lang=${lang}`
-        );
-      } else {
-        // No active filters — navigate to clean URL without ?filters=
-        router?.push(
-          {
-            pathname: `/properties/`,
-            query: { lang: lang || 'en' }
-          },
-          `/properties/?lang=${lang}`
-        );
+        query.filters = base64Filters;
       }
+
+      router?.push(
+        {
+          pathname: `/properties/`,
+          query: query
+        },
+        `/properties/?${new URLSearchParams(query).toString()}`
+      );
     } catch (error) {
       console.error("Error updating URL with filters:", error);
     }
   };
 
   const handleClearFilter = useCallback(() => {
-    // Reset filters to empty state but keep context filters
+    const locked = lockedFilter || (isCityPage ? "location" : null);
+
+    // Reset filters to empty state but keep context filters and locked filters
     const clearedFilters = {
       property_type: "",
       category_id: "",
       category_slug_id: categorySlug || "",
-      city: citySlug || "",
-      state: "",
-      country: "",
+      city: isCityPage ? (citySlug || "") : (locked === "location" ? (filters.city || citySlug || "") : (citySlug || "")),
+      state: isCityPage ? "" : (locked === "location" ? (filters.state || "") : ""),
+      country: isCityPage ? "" : (locked === "location" ? (filters.country || "") : ""),
       min_price: "",
       max_price: "",
       posted_since: "",
-      promoted: false,
+      promoted: locked === "featured" ? filters.promoted : false,
       keywords: "",
       amenities: [],
-      is_premium: false,
-      latitude: undefined,
-      longitude: undefined,
-      range: undefined,
+      is_premium: locked === "premium" ? filters.is_premium : false,
+      latitude: (isCityPage || locked !== "location") ? undefined : (filters.latitude || locationData?.latitude),
+      longitude: (isCityPage || locked !== "location") ? undefined : (filters.longitude || locationData?.longitude),
+      radius: (isCityPage || locked !== "location") ? undefined : (filters.radius || (locationData?.radius ? parseInt(locationData.radius) : undefined)),
+      most_viewed: locked === "most_viewed" ? filters.most_viewed : "",
+      most_liked: locked === "most_liked" ? filters.most_liked : "",
     };
 
     // Check if filters are already cleared to prevent unnecessary updates
@@ -377,24 +405,35 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
     }
 
     setFilters(clearedFilters);
-
-    // if (isFilterSheetOpen) {
     setIsFilterSheetOpen(false);
-    // }
 
-    // Navigate to clean URL
+    // Navigate to clean URL but keep locked parameters and re-encoded filters
     try {
+      const query = { lang: lang || 'en' };
+
+      const base64Filters = generateBase64FilterUrl(clearedFilters, {
+        isCityPage,
+        citySlug,
+        sortBy,
+        isCategoryPage,
+        categorySlug
+      });
+
+      if (base64Filters) {
+        query.filters = base64Filters;
+      }
+
       router?.push(
         {
           pathname: `/properties/`,
-          query: { lang: lang || 'en' }
+          query: query
         },
-        `/properties/?lang=${lang}`
+        `/properties/?${new URLSearchParams(query).toString()}`
       );
     } catch (error) {
       console.error("Error updating URL after clearing filters:", error);
     }
-  }, [router, citySlug, categorySlug, filters, lang, isCityPage, isCategoryPage, generateBase64FilterUrl]);
+  }, [router, citySlug, categorySlug, filters, lang, isCityPage, isCategoryPage, generateBase64FilterUrl, sortBy, lockedFilter]);
 
   const loadMore = () => {
     if (loadingMore || !hasMore) return;
@@ -481,6 +520,8 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
                   currentFilters={filters}
                   isMobileSheet={true}
                   setIsFilterSheetOpen={setIsFilterSheetOpen}
+                  locked={determinedLock}
+                  citySlug={isCityPage ? citySlug : null}
                 />
               </div>
             </SheetContent>
@@ -493,6 +534,8 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
                 onFilterApply={handleFilterApply}
                 handleClearFilter={handleClearFilter}
                 currentFilters={filters}
+                locked={determinedLock}
+                citySlug={isCityPage ? citySlug : null}
               />
               {belowSidebarFilterAdBanner && (
                 <div className="mt-6"

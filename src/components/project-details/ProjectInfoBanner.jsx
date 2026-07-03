@@ -1,6 +1,7 @@
 import { useTranslation } from "../context/TranslationContext";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import premiumIcon from "@/assets/premium.svg";
+import { featuredIcon } from "@/assets/svg";
 import { capitalizeFirstLetter } from "@/utils/helperFunction";
 import { ReactSVG } from "react-svg";
 
@@ -25,7 +26,9 @@ const ProjectInfoBanner = ({ projectDetails }) => {
       {/* <div className="absolute inset-0 bg-black/20"></div> */}
       <div className="relative flex min-h-[180px] flex-col gap-4 justify-between p-4  md:p-6">
         {/* Top Section */}
-        <span className="block md:hidden text-sm text-white font-medium">{t("projectId")} : {projectDetails?.id}</span>
+        <span className="block md:hidden text-sm text-white font-medium">
+          {t("projectId")} : {projectDetails?.id}
+        </span>
         <div className="flex items-start justify-between">
 
           {/* Category Badge */}
@@ -118,31 +121,38 @@ const ProjectInfoBanner = ({ projectDetails }) => {
             {/* Location */}
             <div className="flex items-center gap-2">
               <span className="text-sm text-white/60 md:text-sm">
-                {[
-                  projectDetails.location || projectDetails.address,
-                  projectDetails.city,
-                  projectDetails.state,
-                  projectDetails.country,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
+                {projectDetails?.location ? projectDetails?.location :
+                  [
+                    projectDetails.city,
+                    projectDetails.state,
+                    projectDetails.country,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
               </span>
             </div>
           </div>
 
           {/* Right - Premium Badge */}
-          <div className="flex justify-center items-center gap-4">
+          <div className="flex justify-center items-center gap-2 sm:gap-4">
             <span className="hidden md:block text-sm text-white font-medium">{t("projectId")} : {projectDetails?.id}</span>
 
-            {projectDetails?.is_premium ? 
-            <div className="premiumBgColor brandColor flex items-center gap-1 rounded-full px-3 py-2 text-xs font-medium md:text-sm">
-              <ImageWithPlaceholder
-                src={premiumIcon}
-                alt={"Premium Icon"}
-                className="h-5 w-5"
-              />
-              <span>{t("premium")}</span>
-            </div> : null}
+            {projectDetails?.is_premium ?
+              <div className="premiumBgColor brandColor flex items-center gap-1 rounded-full p-1.5 sm:px-3 sm:py-2 text-xs font-medium md:text-sm">
+                <ImageWithPlaceholder
+                  src={premiumIcon}
+                  alt={"Premium Icon"}
+                  className="h-5 w-5 shring-0"
+                />
+                <span className="hidden sm:block">{t("premium")}</span>
+              </div> : null}
+
+            {projectDetails?.is_promoted && (
+              <span className="flex items-center gap-1 rounded-full primaryBg bg-opacity-75 p-1.5 md:px-3 md:py-2 text-sm font-medium text-white">
+                <div className="h-5 w-5">{featuredIcon()}</div>
+                <span className="hidden sm:block">{t("featured")}</span>
+              </span>
+            )}
 
           </div>
         </div>

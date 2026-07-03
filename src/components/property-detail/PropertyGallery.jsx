@@ -58,6 +58,9 @@ const PropertyGallery = ({
   const totalSlides = allImages.length + videoOffset;
   // Calculate total image count (including title image)
   const totalImages = allImages.length;
+  const handleLightboxClick = (index) => {
+    onImageClick && onImageClick(index);
+  };
   // Determine how many thumbnails to show based on total images
   const getThumbnailCount = () => {
     if (totalImages <= 1) return 0;
@@ -70,7 +73,7 @@ const PropertyGallery = ({
   const thumbnailCount = getThumbnailCount();
 
   // Handle thumbnail click
-  const handleImageClick = (image) => {
+  const handleThumbnailClick = (image) => {
     setActiveImage(image);
     setIsVideoActive(false);
     const newIndex = allImages.indexOf(image);
@@ -148,7 +151,7 @@ const PropertyGallery = ({
               <CarouselItem key={index} className={`basis-full ${isMobile ? "flex items-center" : ""}`}>
                 <div
                   className="h-full w-full cursor-pointer rounded-2xl"
-                  onClick={() => onImageClick && onImageClick(index)}
+                  onClick={() => handleLightboxClick(index)}
                 >
                   <ImageWithPlaceholder
                     src={image}
@@ -177,7 +180,7 @@ const PropertyGallery = ({
           <div
             className={`h-[60px] md:h-[100px] md:min-w-[110px] lg:min-w-[150px] cursor-pointer rounded-xl ring-4 ring-white ring-offset-2 transition-all ${activeImage === titleImage && !isVideoActive ? "ring-4 ring-white ring-offset-2" : ""}`}
             onClick={() => {
-              onImageClick && onImageClick(0);
+              handleLightboxClick(0);
             }}
           >
             <ImageWithPlaceholder
@@ -199,9 +202,9 @@ const PropertyGallery = ({
                 className={`h-[60px] w-[150px] md:h-[100px] md:w-[110px] lg:w-[150px] cursor-pointer rounded-xl ring-4 ring-white ring-offset-2 transition-all relative ${activeImage === image ? "ring-4 ring-white ring-offset-2" : ""}`}
                 onClick={() => {
                   if (isLastThumbnail) {
-                    onImageClick && onImageClick(totalImages - 1); // Open lightbox to last image
+                    handleLightboxClick(totalImages - 1); // Open lightbox to last image
                   } else {
-                    onImageClick && onImageClick(actualIndex);
+                    handleLightboxClick(actualIndex);
                   }
                 }}
               >

@@ -163,16 +163,10 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
             });
             return;
         }
-        if (property?.is_premium) {
-            handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, isUserProperty, false, t);
-        } else if (isUserProperty) {
-            router?.push(`/my-property/${property.slug_id}?lang=${lang}`);
-        } else {
-            router.push(`/property-details/${property.slug_id}?lang=${lang}`);
-        }
+        handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, isUserProperty, false, t, true);
     };
     return (
-        <div className="group bg-[#181818] rounded-2xl overflow-hidden border border-transparent transition-all duration-300 flex flex-col sm:flex-row p-3 sm:p-4 md:p-5 lg:p-6 gap-4 sm:gap-5 md:gap-6">
+        <div className="group brandBg rounded-2xl overflow-hidden border border-transparent transition-all duration-300 flex flex-col sm:flex-row p-3 sm:p-4 md:p-5 lg:p-6 gap-4 sm:gap-5 md:gap-6">
             <div className="relative w-full sm:w-[300px] md:w-[360px] lg:w-[390px] shrink-0" >
                 <CustomLink onClick={handlePropertyClick} href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`} aria-label={property?.translated_title || property?.title}>
                     <ImageWithPlaceholder

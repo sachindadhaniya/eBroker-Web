@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "../context/TranslationContext";
 import PropertyVerticalCard from "../cards/PropertyVerticalCard";
 import { getAgentPropertiesApi } from "@/api/apiRoutes";
@@ -13,13 +13,20 @@ import ProjectCardWithSwiper from "../cards/ProjectCardWithSwiper";
 import AgentHorizontalCard from "../cards/AgentHorizontalCard";
 import UnlockPremiumPropertyCard from "../cards/UnlockPremiumPropertyCard";
 import ShareDialog from "../reusable-components/ShareDialog";
+import AgentStats from "./AgentStats";
 import { useSelector } from "react-redux";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { AppointmentScheduleModal } from "../appointment-modal";
-import { isRTL, showLoginSwal } from "@/utils/helperFunction";
+import { isRTL, showLoginSwal, generateBase64FilterUrl, decodeBase64FilterUrl, buildProjectFilters, getPostedSinceString } from "@/utils/helperFunction";
 import LoginModal from "../modal/LoginModal";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import PropertySideFilter from "../pagescomponents/PropertySideFilter";
+import ProjectSideFilter from "../pagescomponents/ProjectSideFilter";
+import { IoFilterSharp } from "react-icons/io5";
+import AgentBannerAlt from "@/assets/AgentBannerAlt.svg";
+import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 
 const AgentDetails = () => {
   const t = useTranslation();
@@ -32,6 +39,9 @@ const AgentDetails = () => {
   const [selectedTab, setSelectedTab] = useState(
     router?.query?.is_admin === "true" ? "properties" : "about",
   );
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const [propertyFilters, setPropertyFilters] = useState({});
+  const [projectFilters, setProjectFilters] = useState({});
   const userData = useSelector((state) => state?.User?.data);
   const language = useSelector((state) => state.LanguageSettings?.active_language);
 
@@ -107,13 +117,14 @@ const AgentDetails = () => {
   const fetchPropertiesData = async (
     isLoadMore = false,
     offsetOverride = null,
+    filtersOverride = null,
   ) => {
     try {
       if (!slug) return;
 
       if (!isLoadMore) {
         setIsPropertiesLoading(true);
-        setPropertiesOffset(0);
+        if (offsetOverride === null) setPropertiesOffset(0);
       } else {
         setLoadingMoreProperties(true);
       }
@@ -126,13 +137,22 @@ const AgentDetails = () => {
             ? propertiesOffset
             : 0;
 
-      const res = await getAgentPropertiesApi({
+      const activeFilters = filtersOverride !== null ? filtersOverride : propertyFilters;
+      const base64Filters = generateBase64FilterUrl(activeFilters, {});
+
+      const apiParams = {
         slug_id: slug,
         is_projects: "",
         is_admin: router?.query?.is_admin === "true" ? "1" : "",
         limit: propertiesLimit.toString(),
         offset: currentOffset.toString(),
-      });
+      };
+
+      if (base64Filters) {
+        apiParams.filters = base64Filters;
+      }
+
+      const res = await getAgentPropertiesApi(apiParams);
 
       if (!res.error) {
         const newProperties = res.data?.properties_data || [];
@@ -166,13 +186,14 @@ const AgentDetails = () => {
   const fetchProjectsData = async (
     isLoadMore = false,
     offsetOverride = null,
+    filtersOverride = null,
   ) => {
     try {
       if (!slug) return;
 
       if (!isLoadMore) {
         setIsProjectsLoading(true);
-        setProjectsOffset(0);
+        if (offsetOverride === null) setProjectsOffset(0);
       } else {
         setLoadingMoreProjects(true);
       }
@@ -185,13 +206,22 @@ const AgentDetails = () => {
             ? projectsOffset
             : 0;
 
-      const res = await getAgentPropertiesApi({
+      const activeFilters = filtersOverride !== null ? filtersOverride : projectFilters;
+      const { encodedFilters } = buildProjectFilters(activeFilters);
+
+      const apiParams = {
         slug_id: slug,
         is_projects: "1",
         limit: projectsLimit.toString(),
         is_admin: router?.query?.is_admin === "true" ? "1" : "",
         offset: currentOffset.toString(),
-      });
+      };
+
+      if (encodedFilters) {
+        apiParams.filters = encodedFilters;
+      }
+
+      const res = await getAgentPropertiesApi(apiParams);
 
       if (!res.error) {
         const newProjects = res.data?.projects_data || [];
@@ -245,6 +275,209 @@ const AgentDetails = () => {
       fetchPropertiesData();
     } else if (value === "projects" && projects.length === 0) {
       fetchProjectsData();
+    }
+  };
+
+  const initializePropertyFiltersFromQuery = useCallback(() => {
+    const query = router?.query || {};
+    if (query.filters) {
+      try {
+        const decoded = decodeBase64FilterUrl(decodeURIComponent(query.filters));
+        return {
+          property_type: decoded.property_type === 0 ? "Sell" : decoded.property_type === 1 ? "Rent" : "All",
+          category_id: decoded.category_id || "",
+          city: decoded.location?.city || "",
+          state: decoded.location?.state || "",
+          country: decoded.location?.country || "",
+          min_price: decoded.price?.min_price || "",
+          max_price: decoded.price?.max_price || "",
+          posted_since: getPostedSinceString(decoded.posted_since) || "anytime",
+          promoted: decoded.flags?.promoted === 1,
+          keywords: decoded.search || "",
+          amenities: decoded.parameters || [],
+          nearbyPlaces: decoded.nearby_places || [],
+          is_premium: decoded.flags?.get_all_premium_properties === 1,
+        };
+      } catch (error) {
+        console.error("Error decoding property filters:", error);
+      }
+    }
+    return {
+      property_type: "",
+      category_id: "",
+      city: "",
+      state: "",
+      country: "",
+      min_price: "",
+      max_price: "",
+      posted_since: "anytime",
+      promoted: false,
+      keywords: "",
+      amenities: [],
+      nearbyPlaces: [],
+      is_premium: false,
+    };
+  }, [router?.query]);
+
+  const initializeProjectFiltersFromQuery = useCallback(() => {
+    const query = router?.query || {};
+    if (query.filters) {
+      try {
+        const decoded = decodeBase64FilterUrl(decodeURIComponent(query.filters));
+        return {
+          keywords: decoded?.search || "",
+          category_id: decoded?.category_id || "",
+          city: decoded?.location?.city || "",
+          state: decoded?.location?.state || "",
+          country: decoded?.location?.country || "",
+          posted_since: getPostedSinceString(decoded?.posted_since) || "anytime",
+          promoted: decoded?.flags?.promoted === 1,
+          is_premium: decoded?.flags?.get_all_premium_properties === 1,
+          most_viewed: decoded?.flags?.most_views === 1,
+          most_liked: decoded?.flags?.most_liked === 1,
+          project_type: decoded?.project_type === 0 ? "upcoming" : decoded?.project_type === 1 ? "under_construction" : "All",
+        };
+      } catch (error) {
+        console.error("Error decoding project filters:", error);
+      }
+    }
+    return {
+      keywords: "",
+      category_id: "",
+      city: "",
+      state: "",
+      country: "",
+      posted_since: "anytime",
+      promoted: false,
+      is_premium: false,
+      most_viewed: false,
+      most_liked: false,
+      project_type: "All",
+    };
+  }, [router?.query]);
+
+  // Sync property filters from query
+  useEffect(() => {
+    if (router?.isReady && selectedTab === "properties") {
+      const newFilters = initializePropertyFiltersFromQuery();
+      setPropertyFilters(newFilters);
+      setPropertiesOffset(0);
+      fetchPropertiesData(false, 0, newFilters);
+    }
+  }, [router?.isReady, router?.query?.filters, selectedTab]);
+
+  // Sync project filters from query
+  useEffect(() => {
+    if (router?.isReady && selectedTab === "projects") {
+      const newFilters = initializeProjectFiltersFromQuery();
+      setProjectFilters(newFilters);
+      setProjectsOffset(0);
+      fetchProjectsData(false, 0, newFilters);
+    }
+  }, [router?.isReady, router?.query?.filters, selectedTab]);
+
+  const handlePropertyFilterApply = (newFilters) => {
+    if (isFilterSheetOpen) {
+      setIsFilterSheetOpen(false);
+    }
+
+    const base64Filters = generateBase64FilterUrl(newFilters, {});
+
+    try {
+      if (base64Filters) {
+        const encodedFilters = encodeURIComponent(base64Filters);
+        router?.push(
+          {
+            pathname: `/agent-details/${slug}`,
+            query: { ...router.query, filters: encodedFilters }
+          },
+          `/agent-details/${slug}/?filters=${encodedFilters}&lang=${lang}`
+        );
+      } else {
+        const cleanQuery = { ...router.query };
+        delete cleanQuery.filters;
+        router?.push(
+          {
+            pathname: `/agent-details/${slug}`,
+            query: cleanQuery
+          },
+          `/agent-details/${slug}/?lang=${lang}`
+        );
+      }
+    } catch (error) {
+      console.error("Error updating URL with property filters:", error);
+    }
+  };
+
+  const handleClearPropertyFilter = () => {
+    if (isFilterSheetOpen) {
+      setIsFilterSheetOpen(false);
+    }
+
+    try {
+      const cleanQuery = { ...router.query };
+      delete cleanQuery.filters;
+      router?.push(
+        {
+          pathname: `/agent-details/${slug}`,
+          query: cleanQuery
+        },
+        `/agent-details/${slug}/?lang=${lang}`
+      );
+    } catch (error) {
+      console.error("Error clearing property filters from URL:", error);
+    }
+  };
+
+  const handleProjectFilterApply = (newFilters) => {
+    if (isFilterSheetOpen) {
+      setIsFilterSheetOpen(false);
+    }
+
+    const { encodedUrlFilters } = buildProjectFilters(newFilters);
+
+    try {
+      if (encodedUrlFilters) {
+        router?.push(
+          {
+            pathname: `/agent-details/${slug}`,
+            query: { ...router.query, filters: encodedUrlFilters }
+          },
+          `/agent-details/${slug}/?filters=${encodedUrlFilters}&lang=${lang}`
+        );
+      } else {
+        const cleanQuery = { ...router.query };
+        delete cleanQuery.filters;
+        router?.push(
+          {
+            pathname: `/agent-details/${slug}`,
+            query: cleanQuery
+          },
+          `/agent-details/${slug}/?lang=${lang}`
+        );
+      }
+    } catch (error) {
+      console.error("Error updating URL with project filters:", error);
+    }
+  };
+
+  const handleClearProjectFilter = () => {
+    if (isFilterSheetOpen) {
+      setIsFilterSheetOpen(false);
+    }
+
+    try {
+      const cleanQuery = { ...router.query };
+      delete cleanQuery.filters;
+      router?.push(
+        {
+          pathname: `/agent-details/${slug}`,
+          query: cleanQuery
+        },
+        `/agent-details/${slug}/?lang=${lang}`
+      );
+    } catch (error) {
+      console.error("Error clearing project filters from URL:", error);
     }
   };
 
@@ -308,56 +541,83 @@ const AgentDetails = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="primaryBackgroundBg">
-        <div className="container mx-auto px-4 pb-5 sm:px-4 sm:pb-8">
+        <div className="container mx-auto">
           <NewBreadcrumb
+            title={t("agentDetails")}
             items={[
               { label: t("allAgents"), href: `/all/agents` },
               { label: t("agentDetails"), href: `/agent-details/${slug}` },
             ]}
-            layout="reverse"
             showLike={false}
             setIsShareModalOpen={setIsShareModalOpen}
           />
-          <div
-            className={`grid grid-cols-12 gap-3 ${premiumPropertiesCount > 0 && !isFeatureAvailable ? "" : "mx-auto justify-center"}`}
-          >
-            {/* Breadcrumb */}
+        </div>
 
-            {/* Agent Card */}
-            <div
-              className={`col-span-12 ${premiumPropertiesCount > 0 && !isFeatureAvailable && (selectedTab === "properties" || selectedTab === "about") ? "lg:col-span-9" : "lg:col-span-12"} `}
-            >
-              {isAgentLoading ? (
-                <AgentHorizontalCardSkeleton />
-              ) : agentDetails ? (
-                <AgentHorizontalCard
-                  agentDetails={agentDetails}
-                  setShowAppointmentModule={handleOpenAppointmentModal}
-                  isFeatureAvailable={isFeatureAvailable}
-                />
-              ) : (
-                <div className="rounded-lg border bg-white p-6 text-center">
-                  <p className="text-gray-500">{t("agentNotFound")}</p>
-                </div>
-              )}
-            </div>
-            {(premiumPropertiesCount > 0 &&
-              !isFeatureAvailable && selectedTab !== "projects") && (
-                <div className="col-span-12 lg:col-span-3">
+        {/* Banner container - occupy the whole screen */}
+        <div className="relative w-full">
+          <div className="w-full aspect-[1920/400] h-full overflow-hidden">
+            <ImageWithPlaceholder
+              src={agentDetails?.agent_profile?.agent_banner || AgentBannerAlt}
+              alt={`${agentDetails?.agent_profile?.agent_name} - Real Estate Agent`}
+              height={400}
+              width={1920}
+              className="h-full w-full aspect-[1920/400]"
+              loading="lazy"
+            />
+          </div>
+
+          {/* Card overlay - centered inside container mx-auto, overlapping the banner */}
+          <div className="relative z-10 -mt-8 md:-mt-20 lg:-mt-24 xl:-mt-[100px] px-4 pb-6">
+            <div className="container mx-auto space-y-6">
+              <div className="grid grid-cols-12 gap-3">
+                <div className="col-span-12 mx-auto w-full">
                   {isAgentLoading ? (
-                    <UnlockPremiumPropertyCardSkeleton />
+                    <AgentHorizontalCardSkeleton />
+                  ) : agentDetails ? (
+                    <AgentHorizontalCard
+                      agentDetails={agentDetails}
+                      setShowAppointmentModule={handleOpenAppointmentModal}
+                      isFeatureAvailable={isFeatureAvailable}
+                      setIsShareModalOpen={setIsShareModalOpen}
+                    />
                   ) : (
-                    <UnlockPremiumPropertyCard count={premiumPropertiesCount} />
+                    <div className="rounded-lg border bg-white p-6 text-center">
+                      <p className="text-gray-500">{t("agentNotFound")}</p>
+                    </div>
                   )}
                 </div>
-              )}
+              </div>
+
+              {/* Agent Overview Stats & Unlock Premium Properties Card */}
+              <div className="grid grid-cols-12 gap-6 items-stretch">
+                <div className={`col-span-12 ${premiumPropertiesCount > 0 && !isFeatureAvailable ? "lg:col-span-9" : "lg:col-span-12"}`}>
+                  {agentDetails && (
+                    <AgentStats
+                      agentDetails={agentDetails}
+                      projectsCount={projectsTotal}
+                      propertiesCount={propertiesTotal || agentDetails?.property_count || 0}
+                    />
+                  )}
+                </div>
+
+                {premiumPropertiesCount > 0 && !isFeatureAvailable && (
+                  <div className="col-span-12 lg:col-span-3">
+                    {isAgentLoading ? (
+                      <UnlockPremiumPropertyCardSkeleton />
+                    ) : (
+                      <UnlockPremiumPropertyCard count={premiumPropertiesCount} />
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
       <div className="container mx-auto px-3 py-5 sm:px-4 sm:py-8">
-        <div className="grid grid-cols-12 gap-3 sm:gap-6">
-          {/* Main Content - Tabs */}
+        <div className="grid grid-cols-12 gap-6 items-start">
           <div className="col-span-12">
+            {/* Main Content - Tabs */}
             <Tabs
               value={selectedTab}
               onValueChange={handleTabChange}
@@ -366,28 +626,40 @@ const AgentDetails = () => {
             >
               {/* Tab Header */}
               <div className="mb-6 flex flex-col md:flex-row h-fit items-center gap-3 justify-between rounded-lg border bg-white p-2 md:p-4 xl:items-center">
-                <TabsList className="grid h-full grid-cols-2 items-center rounded-lg bg-muted/50 bg-white xl:flex xl:w-auto">
-                  {router?.query?.is_admin !== "true" && (
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full justify-between">
+                  <TabsList className="grid h-full grid-cols-2 items-center rounded-lg bg-muted/50 bg-white xl:flex xl:w-auto">
+                    {router?.query?.is_admin !== "true" && (
+                      <TabsTrigger
+                        value="about"
+                        className="data-[state=active]:brandBg data-[state=active]:primaryTextColor bg-white p-3 text-base text-wrap font-medium transition-all duration-200 hover:text-foreground xl:flex-none"
+                      >
+                        {t("about")} {t("agent")}
+                      </TabsTrigger>
+                    )}
                     <TabsTrigger
-                      value="about"
+                      value="properties"
                       className="data-[state=active]:brandBg data-[state=active]:primaryTextColor bg-white p-3 text-base text-wrap font-medium transition-all duration-200 hover:text-foreground xl:flex-none"
                     >
-                      {t("about")} {t("agent")}
+                      {t("properties")}
                     </TabsTrigger>
+                    <TabsTrigger
+                      value="projects"
+                      className="data-[state=active]:brandBg data-[state=active]:primaryTextColor bg-white p-3 text-base text-wrap font-medium col-span-2 transition-all duration-200 hover:text-foreground xl:flex-none"
+                    >
+                      {t("projects")}
+                    </TabsTrigger>
+                  </TabsList>
+
+                  {(selectedTab === "properties" || selectedTab === "projects") && (
+                    <button
+                      onClick={() => setIsFilterSheetOpen(true)}
+                      className="brandColor brandBorder hover:primaryBg hover:primaryTextColor hover:text-white hover:border-transparent flex items-center justify-center gap-2 rounded-lg border bg-white px-5 py-3 text-base font-medium transition-all duration-200 focus:outline-none"
+                    >
+                      <IoFilterSharp size={18} />
+                      {t("filter")}
+                    </button>
                   )}
-                  <TabsTrigger
-                    value="properties"
-                    className="data-[state=active]:brandBg data-[state=active]:primaryTextColor bg-white p-3 text-base text-wrap font-medium transition-all duration-200 hover:text-foreground xl:flex-none"
-                  >
-                    {t("properties")}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="projects"
-                    className="data-[state=active]:brandBg data-[state=active]:primaryTextColor bg-white p-3 text-base text-wrap font-medium col-span-2 transition-all duration-200 hover:text-foreground xl:flex-none"
-                  >
-                    {t("projects")}
-                  </TabsTrigger>
-                </TabsList>
+                </div>
 
                 {(PropertiesSoldCount > 0 || PropertiesRentCount > 0) && (
                   <div className="primaryBackgroundBg secondryTextColor flex flex-wrap md:flex-nowrap text-sm items-center justify-center gap-2 text-justify font-semibold sm:text-base xl:text-right px-3 py-2 md:px-3 md:py-2 lg:px-4 lg:py-3 rounded-lg">
@@ -580,6 +852,36 @@ const AgentDetails = () => {
       {showLoginModal && (
         <LoginModal setShowLogin={setShowLoginModal} showLogin={showLoginModal} />
       )}
+
+      {/* Sidebar Filter Sheet */}
+      <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
+        <SheetContent
+          side={isRtl ? "left" : "right"}
+          className="flex h-full w-full flex-col place-content-center !p-0 [&>button]:hidden"
+        >
+          <div className="overflow-y-auto no-scrollbar h-full p-2">
+            {selectedTab === "properties" ? (
+              <PropertySideFilter
+                showBorder={false}
+                onFilterApply={handlePropertyFilterApply}
+                handleClearFilter={handleClearPropertyFilter}
+                currentFilters={propertyFilters}
+                isMobileSheet={isFilterSheetOpen}
+                setIsFilterSheetOpen={setIsFilterSheetOpen}
+              />
+            ) : selectedTab === "projects" ? (
+              <ProjectSideFilter
+                showBorder={false}
+                onFilterApply={handleProjectFilterApply}
+                handleClearFilter={handleClearProjectFilter}
+                currentFilters={projectFilters}
+                isMobileSheet={isFilterSheetOpen}
+                setIsFilterSheetOpen={setIsFilterSheetOpen}
+              />
+            ) : null}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };

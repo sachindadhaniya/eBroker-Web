@@ -1,148 +1,39 @@
-"use client";
-import { initializeApp, getApps, getApp } from "firebase/app";
-import {
-  getMessaging,
-  getToken,
-  onMessage,
-  isSupported,
-} from "firebase/messaging";
-import firebase from "firebase/compat/app";
-import { getAuth } from "firebase/auth";
-import { setFCMToken } from "@/redux/slices/webSettingSlice";
-import { createStickyNote } from "./helperFunction";
+/**
+ * Firebase.js
+ *
+ * Responsibility: Firebase Authentication access only.
+ *
+ * Provides a backward-compatible factory function `FirebaseData()` that
+ * returns the authentication instance and signOut helper.
+ *
+ * Used by:
+ *   - src/components/layout/Header.jsx (signOut)
+ *   - src/components/modal/LoginModal.jsx (authentication for RecaptchaVerifier + Google auth)
+ *
+ * All other Firebase concerns have been moved to:
+ *   - src/firebase/firebase.config.js  → app initialization
+ *   - src/firebase/messaging.js         → SW, token, permission, listener
+ *   - src/services/notification.service.js → orchestration
+ *   - src/providers/NotificationProvider.jsx → global listener setup
+ */
 
+import { authentication, firebaseApp } from "@/firebase/firebase.config";
+
+/**
+ * FirebaseData factory — backward-compatible wrapper.
+ *
+ * Returns:
+ *   - firebaseApp     → Firebase app instance
+ *   - authentication  → Firebase Auth instance
+ *   - signOut()       → Signs out the current user
+ *
+ * @returns {{ firebaseApp: import("firebase/app").FirebaseApp, authentication: import("firebase/auth").Auth, signOut: () => Promise<void> }}
+ */
 const FirebaseData = () => {
-  const firebaseConfig = {
-    apiKey: process.env.NEXT_PUBLIC_API_KEY,
-    authDomain: process.env.NEXT_PUBLIC_AUTH_DOMAIN,
-    projectId: process.env.NEXT_PUBLIC_PROJECT_ID,
-    storageBucket: process.env.NEXT_PUBLIC_STORAGE_BUCKET,
-    messagingSenderId: process.env.NEXT_PUBLIC_MESSAGING_SENDER_ID,
-    appId: process.env.NEXT_PUBLIC_APP_ID,
-    measurementId: process.env.NEXT_PUBLIC_MEASUREMENT_ID,
-  };
-
-  if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-  }
-
-  const app = initializeApp(firebaseConfig);
-  const authentication = getAuth(app);
-  const firebaseApp = !getApps().length
-    ? initializeApp(firebaseConfig)
-    : getApp();
-
-  // Register service worker
-  const registerServiceWorker = async () => {
-    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-      try {
-        const registration = await navigator.serviceWorker.register(
-          "/firebase-messaging-sw.js",
-        );
-
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(
-          registrations
-            .filter((reg) =>
-              reg.scope.includes("firebase-cloud-messaging-push-scope"),
-            )
-            .map((reg) => reg.unregister()),
-        );
-
-        console.info("Service Worker registered:", registration.scope);
-        return registration;
-      } catch (err) {
-        console.error("Service Worker registration failed:", err);
-        return null;
-      }
-    }
-    return null;
-  };
-
-  // Check if messaging is supported in this browser
-  const messagingInstance = async () => {
-    try {
-      const isSupportedBrowser = await isSupported();
-      if (isSupportedBrowser) {
-        return getMessaging(firebaseApp);
-      } else {
-        console.error("Firebase messaging is not supported in this browser");
-        createStickyNote();
-        return null;
-      }
-    } catch (err) {
-      console.error("Error checking messaging support:", err);
-      return null;
-    }
-  };
-
-  // Fetch FCM token
-  const fetchToken = async (setTokenFound, setFcmToken) => {
-    try {
-      // Ensure service worker is registered first
-      const registration = await registerServiceWorker();
-
-      // Get messaging instance
-      const messaging = await messagingInstance();
-      if (!messaging) {
-        console.error("Messaging not supported in this browser");
-        setTokenFound?.(false);
-        setFcmToken?.(null);
-        return;
-      }
-
-      if (!registration) {
-        console.error("Service Worker registration unavailable");
-        setTokenFound?.(false);
-        setFcmToken?.(null);
-        return;
-      }
-
-      // Request permission
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        console.error("Notification permission denied");
-        setTokenFound?.(false);
-        setFcmToken?.(null);
-        return;
-      }
-
-      // Get token
-      const currentToken = await getToken(messaging, {
-        vapidKey: process.env.NEXT_PUBLIC_VAPID_KEY,
-        serviceWorkerRegistration: registration,
-      });
-
-      if (currentToken) {
-        setFcmToken?.(currentToken);
-        // Dispatch to Redux
-        setFCMToken(currentToken);
-        setTokenFound?.(true);
-      } else {
-        console.error("No token available");
-        setTokenFound?.(false);
-        setFcmToken?.(null);
-      }
-    } catch (err) {
-      console.error("Error fetching token:", err);
-      setTokenFound?.(false);
-      setFcmToken?.(null);
-    }
-  };
-
-  // Setup foreground message listener with an unsubscribe cleanup
-  const onMessageListener = async (callback) => {
-    const messaging = await messagingInstance();
-    if (messaging) {
-      return onMessage(messaging, (payload) => {
-        callback?.(payload);
-      });
-    } else {
-      console.error("Messaging not supported.");
-      return null;
-    }
-  };
-
+  /**
+   * Signs out the currently authenticated Firebase user.
+   * @returns {Promise<void>}
+   */
   const signOut = () => {
     return authentication.signOut();
   };
@@ -150,8 +41,6 @@ const FirebaseData = () => {
   return {
     firebaseApp,
     authentication,
-    fetchToken,
-    onMessageListener,
     signOut,
   };
 };

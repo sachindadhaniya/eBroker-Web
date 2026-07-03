@@ -45,6 +45,7 @@ import {
   useSidebar
 } from "@/components/ui/sidebar";
 import { LuPackage } from "react-icons/lu";
+import { MdOutlineBrandingWatermark } from "react-icons/md";
 
 /**
  * AgentSidebar Component
@@ -316,6 +317,11 @@ const AgentSidebar = ({ isMobile = false }) => {
           icon: BiUserCircle,
           url: "/agent/profile",
         },
+        {
+          title: t("watermarkSettings"),
+          icon: MdOutlineBrandingWatermark,
+          url: "/agent/watermark-settings",
+        }
       ].filter(Boolean)
     },
     {
@@ -406,6 +412,10 @@ const AgentSidebar = ({ isMobile = false }) => {
   ].filter(Boolean);
 
 
+  const handleBackToHome = () => {
+    dispatch(setRole({ data: "user" }));
+  }
+
   return (
     <>
       {/* Header Section */}
@@ -414,7 +424,7 @@ const AgentSidebar = ({ isMobile = false }) => {
           {/* Logo and Collapse button - Show when expanded */}
           {sidebarState === "expanded" && (
             <div className="flex items-center justify-between w-full">
-              <CustomLink href="/" className="w-44 flex-shrink-0">
+              <CustomLink href="/" className="w-44 flex-shrink-0" onClick={handleBackToHome}>
                 <ImageWithPlaceholder
                   src={settingData?.web_logo || logo}
                   alt="eBroker Logo"

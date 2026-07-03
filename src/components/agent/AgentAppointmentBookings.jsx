@@ -6,14 +6,100 @@ import CustomPagination from '@/components/ui/custom-pagination';
 import { useSelector } from 'react-redux';
 import { getAgentAppointmentsApi, getUserAppointmentsApi, updateAppointmentStatusApi } from '@/api/apiRoutes';
 import AppointmentActionModal from '../reusable-components/appointment/AppointmentActionModal';
-import { getFormattedDate } from '@/utils/helperFunction';
+import { getFormattedDate, isRTL } from '@/utils/helperFunction';
 import { useRouter } from 'next/router';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const AgentAppointmentRowSkeleton = () => {
+    return (
+        <div className="border border-gray-200 rounded-2xl overflow-hidden">
+            <div className="md:overflow-x-auto no-scrollbar">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 md:gap-8 p-4 w-full no-scrollbar">
+                    {/* User/Agent Info */}
+                    <div className="flex justify-start items-center gap-4 w-full md:w-[300px] md:max-w-[300px]">
+                        <div className="w-12 h-12 flex-shrink-0">
+                            <Skeleton className="w-12 h-12 rounded object-cover" />
+                        </div>
+                        <div className="flex flex-col gap-2 w-full md:w-[220px] md:max-w-[220px]">
+                            <Skeleton className="h-4 w-28 rounded" />
+                            <Skeleton className="h-3 w-40 rounded" />
+                        </div>
+                    </div>
+
+                    {/* Property Info */}
+                    <div className="flex justify-start items-center gap-4 w-full md:w-[300px] md:max-w-[300px]">
+                        <div className="w-12 h-12 flex-shrink-0">
+                            <Skeleton className="w-12 h-12 rounded-lg object-cover" />
+                        </div>
+                        <div className="flex flex-col gap-2 w-full">
+                            <Skeleton className="h-3.5 w-24 rounded" />
+                            <Skeleton className="h-4 w-32 rounded" />
+                        </div>
+                    </div>
+
+                    {/* Meeting Type */}
+                    <div className="flex flex-col gap-2 w-full md:w-[150px] md:max-w-[150px] items-start md:items-center">
+                        <Skeleton className="h-3.5 w-20 rounded" />
+                        <Skeleton className="h-4 w-16 rounded" />
+                    </div>
+
+                    {/* Meeting Time */}
+                    <div className="flex flex-col gap-2 w-full md:w-[150px] md:max-w-[150px] items-start md:items-center">
+                        <Skeleton className="h-3.5 w-20 rounded" />
+                        <Skeleton className="h-4 w-28 rounded" />
+                    </div>
+
+                    {/* Status */}
+                    <div className="flex flex-col gap-2 w-full md:w-[150px] md:max-w-[150px] items-start md:items-center">
+                        <Skeleton className="h-3.5 w-12 rounded" />
+                        <Skeleton className="h-8 w-20 rounded" />
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-wrap md:flex-nowrap justify-start sm:justify-center items-start sm:items-center gap-2 md:gap-4 w-full md:w-auto">
+                        <Skeleton className="h-10 w-28 rounded" />
+                        <Skeleton className="h-10 w-10 rounded" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const AgentAppointmentListSkeleton = () => {
+    return (
+        <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-4">
+                {/* Date Header Skeleton */}
+                <div className="flex flex-col gap-2 py-4 px-6 primaryBackgroundBg rounded-lg border newBorder">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <Skeleton className="h-4 w-12 rounded" />
+                            <span className="brandColor opacity-75">-</span>
+                            <Skeleton className="h-5 w-36 rounded" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Rows Skeletons */}
+                <div className="flex flex-col gap-4">
+                    {Array.from({ length: 10 }).map((_, index) => (
+                        <div key={index}>
+                            <AgentAppointmentRowSkeleton />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
 
 const AgentAppointmentBookings = () => {
     const t = useTranslation();
     const router = useRouter()
     const { lang } = router?.query;
+    const isRtl = isRTL();
 
     // State management
     const [activeTab, setActiveTab] = useState('upcoming');
@@ -156,6 +242,10 @@ const AgentAppointmentBookings = () => {
     const renderAppointmentList = (tabType) => {
         const emptyMessage = tabType === 'upcoming' ? t("noUpcomingAppointments") : t("noPreviousAppointments");
 
+        if (isPageLoading) {
+            return <AgentAppointmentListSkeleton />;
+        }
+
         return (
             <div className="flex flex-col gap-8">
                 {sortedDates.map((date) => {
@@ -267,7 +357,7 @@ const AgentAppointmentBookings = () => {
             </div>
 
             <div className='flex bg-white rounded-xl h-full px-4'>
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full bg-white">
+                <Tabs dir={isRtl ? "rtl" : "ltr"} value={activeTab} onValueChange={setActiveTab} className="w-full bg-white">
                     <div className="border-b newBorderColor overflow-x-auto">
                         <TabsList className="w-full h-auto bg-transparent p-0 gap-7 rounded-none justify-start">
                             <TabsTrigger

@@ -1,7 +1,8 @@
 import { useTranslation } from '../context/TranslationContext';
 import { MdArrowForward } from 'react-icons/md';
 import { ReactSVG } from 'react-svg';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { setLockedFilter } from '@/redux/slices/propertyListSlice';
 import { getCategoryLink, isRTL } from '@/utils/helperFunction';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -9,12 +10,21 @@ import { useRouter } from 'next/router';
 const CategoryCard = ({ category, passLocationFilter }) => {
     const t = useTranslation();
     const router = useRouter()
+    const dispatch = useDispatch();
     const { lang } = router?.query;
     const webSettings = useSelector(state => state.WebSetting?.data)
     const isRtl = isRTL();
 
+    const handleClick = () => {
+        dispatch(setLockedFilter("category"));
+    };
+
     return (
-        <Link href={passLocationFilter ? getCategoryLink(category, lang) : `/properties/category/${category?.slug_id}?lang=${lang}`} className='bg-white relative rounded-2xl p-4 border flex flex-col lg:flex-row justify-center md:justify-normal items-center gap-6 group transition-colors duration-300 ease-in-out overflow-hidden hover:cursor-pointer hover:cardHoverShadow hover:bg-white hover:border-primaryColor'>
+        <Link
+            href={passLocationFilter ? getCategoryLink(category, lang) : `/properties/category/${category?.slug_id}?lang=${lang}`}
+            onClick={handleClick}
+            className='bg-white relative rounded-2xl p-4 border flex flex-col lg:flex-row justify-center md:justify-normal items-center gap-6 group transition-colors duration-300 ease-in-out overflow-hidden hover:cursor-pointer hover:cardHoverShadow hover:bg-white hover:border-primaryColor'
+        >
             <div className='bg-[#F5F5F4] group-hover:primaryBg rounded-[8px] p-3 flex items-center justify-center transition-colors duration-500 ease-in-out'>
                 <ReactSVG
                     src={category?.image}

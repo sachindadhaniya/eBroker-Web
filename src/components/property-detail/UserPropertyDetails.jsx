@@ -120,6 +120,7 @@ const UserPropertyDetails = () => {
     }
   }, [propertyDetails]);
 
+
   const showAgentSwitchSwal = async () => {
     return Swal.fire({
       title: t("agentSwitchSwalTitle"),

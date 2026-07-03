@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import * as api from "@/api/apiRoutes";
+import { checkPackageAvailable } from "@/utils/checkPackages/checkPackage";
+import { PackageTypes } from "@/utils/checkPackages/packageTypes";
 import OwnerDetailsCard from "../owner-details-card/OwnerDetailsCard";
 import PropertyGallery from "./PropertyGallery";
 import AboutProperty from "./AboutProperty";
 import MortgageLoanCalculator from "./MortgageLoanCalculator";
-import Video from "./Video";
 import PropertyAddress from "./PropertyAddress";
 import FeaturesAmenities from "./FeatureAmenities";
 import { useDispatch, useSelector } from "react-redux";
@@ -80,7 +81,7 @@ const PropertyDetails = () => {
   const userData = useSelector((state) => state.User?.data);
   const language = useSelector((state) => state.LanguageSettings?.active_language);
   const DistanceSymbol = webSettings?.distance_option;
-  const isPremiumUser = webSettings?.features_available?.premium_properties;
+  const [isPremiumUser, setIsPremiumUser] = useState(null);
   const isPremiumProperty = propertyDetails && propertyDetails?.is_premium;
   const PlaceHolderImg = webSettings?.web_placeholder_logo;
   const userCurrentId = userData?.id;
@@ -405,36 +406,22 @@ const PropertyDetails = () => {
   const handleChat = (e) => {
     e.preventDefault();
     if (userCurrentId) {
-      if (userCompleteData) {
-        const searchParams = new URLSearchParams();
-        searchParams.set("propertyId", propertyDetails?.id);
-        searchParams.set("userId", propertyDetails?.added_by);
-        const data = {
-          property_id: propertyDetails?.id,
-          user_id: propertyDetails?.added_by,
-          title: propertyDetails?.title,
-          title_image: propertyDetails?.title_image,
-          name: propertyDetails?.customer_name,
-          profile: propertyDetails?.profile,
-          is_blocked_by_me: propertyDetails?.is_blocked_by_me,
-          is_blocked_by_user: propertyDetails?.is_blocked_by_user,
-          date: new Date().toISOString(),
-        };
-        dispatch(setCacheChat(data));
-        router.push(`/user/chat?${searchParams.toString()}&lang=${lang}`);
-      } else {
-        return Swal.fire({
-          icon: "error",
-          title: t("opps"),
-          text: t("youHaveNotCompleteProfile"),
-          allowOutsideClick: true,
-          customClass: { confirmButton: "Swal-confirm-buttons" },
-        }).then((result) => {
-          if (result.isConfirmed) {
-            router.push(`/user/profile?lang=${lang}`);
-          }
-        });
-      }
+      const searchParams = new URLSearchParams();
+      searchParams.set("propertyId", propertyDetails?.id);
+      searchParams.set("userId", propertyDetails?.added_by);
+      const data = {
+        property_id: propertyDetails?.id,
+        user_id: propertyDetails?.added_by,
+        title: propertyDetails?.title,
+        title_image: propertyDetails?.title_image,
+        name: propertyDetails?.customer_name,
+        profile: propertyDetails?.profile,
+        is_blocked_by_me: propertyDetails?.is_blocked_by_me,
+        is_blocked_by_user: propertyDetails?.is_blocked_by_user,
+        date: new Date().toISOString(),
+      };
+      dispatch(setCacheChat(data));
+      router.push(`/user/chat?${searchParams.toString()}&lang=${lang}`);
     } else {
       Swal.fire({
         title: t("plzLogFirsttoAccess"),
@@ -466,7 +453,7 @@ const PropertyDetails = () => {
   const galleryPhotos = propertyDetails?.gallery;
 
   const checkPremiumProperty = () => {
-    if (isPremiumProperty && !isPremiumUser) {
+    if (isPremiumProperty && isPremiumUser === false) {
       Swal.fire({
         title: t("oops"),
         text: t("premiumPropertiesLimitOrPackageNotAvailable"),
@@ -486,7 +473,21 @@ const PropertyDetails = () => {
   };
 
   useEffect(() => {
-    checkPremiumProperty();
+    if (!isPremiumProperty) return; // only check for premium properties
+
+    const runPremiumCheck = async () => {
+      const hasAccess = await checkPackageAvailable(PackageTypes.PREMIUM_PROPERTIES);
+      setIsPremiumUser(hasAccess);
+    };
+
+    runPremiumCheck();
+  }, [isPremiumProperty]);
+
+  useEffect(() => {
+    // Only fire once the API has responded (isPremiumUser is no longer null)
+    if (isPremiumProperty && isPremiumUser !== null) {
+      checkPremiumProperty();
+    }
   }, [isPremiumProperty, isPremiumUser]);
 
 

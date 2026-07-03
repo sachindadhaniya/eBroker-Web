@@ -297,7 +297,7 @@ const UserAppointments = () => {
                             className={`w-8 h-8 flex items-center justify-center rounded border brandBorder text-gray-600 hover:bg-gray-50 transition-colors ${currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
                                 }`}
                         >
-                            <BiChevronLeft size={20} />
+                            <BiChevronLeft size={20} className="rtl:rotate-180" />
                         </button>
                         {[...Array(totalPages)].map((_, index) => (
                             <button
@@ -319,7 +319,7 @@ const UserAppointments = () => {
                             className={`w-8 h-8 flex items-center justify-center rounded border brandBorder text-gray-600 hover:bg-gray-50 transition-colors ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""
                                 }`}
                         >
-                            <BiChevronRight size={20} />
+                            <BiChevronRight size={20} className="rtl:rotate-180" />
                         </button>
                     </div>
                 </div>

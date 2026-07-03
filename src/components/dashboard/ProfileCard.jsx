@@ -15,7 +15,7 @@ const ProfileCard = ({ userName }) => {
 
             {/* Top Section - Greeting */}
             <div className="p-8 lg:p-12 relative z-50">
-                <h1 className="text-xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight line-clamp-2">
+                <h1 className="text-[20px] md:text-[36px] lg:text-[48px] font-bold mb-4 leading-tight line-clamp-2">
                     {t("hy")}, {userName}
                 </h1>
                 <p className="text-md md:text-lg text-gray-300 leading-relaxed z-50">

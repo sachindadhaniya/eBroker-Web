@@ -105,7 +105,8 @@ const PropertiesOnMap = () => {
     if (!mapIcon?.src) return null;
     return {
       url: mapIcon.src,
-      scaledSize: { width: 33, height: 48, alt: 'Map Icon' },
+      width: 33,
+      height: 48,
     };
   }, [mapIcon?.src]);
 

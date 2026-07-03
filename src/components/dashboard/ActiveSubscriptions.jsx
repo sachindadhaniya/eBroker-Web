@@ -371,7 +371,7 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
 
 
         {/* Subscription Dates */}
-        <div className="primaryCatBg rounded-xl p-3 md:p-4 space-y-3">
+        <div className="primaryBgLight08 rounded-xl p-3 md:p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:justify-between gap-3 text-xs md:text-sm">
             <div>
               <div className="text-gray-500 text-xs mb-1">{t("startedOn")}</div>

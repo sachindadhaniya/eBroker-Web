@@ -123,8 +123,8 @@ const AgentProjects = () => {
     const [projects, setProjects] = useState([]);
 
     // Filters
-    const [statusFilter, setStatusFilter] = useState(' ')
-    const [projectTypeFilter, setProjectTypeFilter] = useState(' ')
+    const [statusFilter, setStatusFilter] = useState('')
+    const [projectTypeFilter, setProjectTypeFilter] = useState('')
 
     // Renew listing state
     const [showPayAsYouGoModal, setShowPayAsYouGoModal] = useState(false);
@@ -141,7 +141,8 @@ const AgentProjects = () => {
             const res = await getUserProjectsApi({
                 limit: limit.toString(),
                 offset: offset.toString(),
-                type: projectTypeFilter, request_status: statusFilter,
+                type: projectTypeFilter === '' ? '' : projectTypeFilter,
+                request_status: statusFilter === '' ? '' : statusFilter,
                 added_as: "agent"
             });
             setProjects(res?.data);
@@ -185,21 +186,8 @@ const AgentProjects = () => {
                 return;
             }
 
-            // Package not available — fetch PAYG data and show modal
-            try {
-                const packagesRes = await getPackagesApi();
-                const payAsYouGoList = packagesRes?.pay_as_you_go || [];
-                const projectPayAsYouGo = payAsYouGoList.find(
-                    (item) => item.type === "project" && item.status === 1
-                );
-                setPayAsYouGoData(projectPayAsYouGo || null);
-            } catch (err) {
-                console.error("Error fetching pay as you go data:", err);
-                setPayAsYouGoData(null);
-            }
-
-            setPendingPayAsYouGoAction({ actionType: "renew", projectId });
-            setShowPayAsYouGoModal(true);
+            // Package not available — redirect to packages page
+            await openPayAsYouGoFlow({ actionType: "renew", projectId });
         } catch (error) {
             console.error("Error checking package for renew:", error);
             toast.error(t("somethingWentWrong"));
@@ -221,26 +209,9 @@ const AgentProjects = () => {
         );
     };
 
-    const openPayAsYouGoFlow = async ({ actionType, projectId }) => {
-        try {
-            const packagesRes = await getPackagesApi();
-            const payAsYouGoList = packagesRes?.pay_as_you_go || [];
-            if (payAsYouGoList.length === 0) {
-                toast.error(t("pleasePurchasePackageToProceed"));
-                router?.push(`/agent/packages?lang=${router?.query?.lang}`);
-                return;
-            }
-            const projectPayAsYouGo = payAsYouGoList.find(
-                (item) => item.type === "project" && item.status === 1
-            );
-            setPayAsYouGoData(projectPayAsYouGo || null);
-        } catch (err) {
-            console.error("Error fetching pay as you go data:", err);
-            setPayAsYouGoData(null);
-        }
-
-        setPendingPayAsYouGoAction({ actionType, projectId });
-        setShowPayAsYouGoModal(true);
+    const openPayAsYouGoFlow = async () => {
+        toast.error(t("pleasePurchasePackageToProceed"));
+        router?.push(`/agent/packages?lang=${router?.query?.lang || ""}`);
     };
 
     const handlePostPaymentRenew = async () => {
@@ -651,11 +622,12 @@ const AgentProjects = () => {
                             <SelectValue placeholder={t("status")} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value=" ">{t("status")}</SelectItem>
+                            <SelectItem value=" ">{t("all")}</SelectItem>
                             <SelectItem value="approved">{t("approved")}</SelectItem>
                             <SelectItem value="rejected">{t("rejected")}</SelectItem>
                             <SelectItem value="pending">{t("pending")}</SelectItem>
                             <SelectItem value="expired">{t("expired")}</SelectItem>
+                            <SelectItem value="draft">{t("draft")}</SelectItem>
                         </SelectContent>
                     </Select>
 
@@ -665,10 +637,10 @@ const AgentProjects = () => {
                         setOffset(0); // Reset to first page when filter changes
                     }}>
                         <SelectTrigger className="w-full xs:w-[180px] brandColor bg-white newBorder focus:ring-0">
-                            <SelectValue placeholder={t("projectType")} />
+                            <SelectValue placeholder={t("projectType")} defaultValue={'all'}/>
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value=" ">{t("projectType")}</SelectItem>
+                            <SelectItem value=" ">{t("all")}</SelectItem>
                             <SelectItem value="upcoming">{t("upcoming")}</SelectItem>
                             <SelectItem value="under_construction">{t("under_construction")}</SelectItem>
                         </SelectContent>

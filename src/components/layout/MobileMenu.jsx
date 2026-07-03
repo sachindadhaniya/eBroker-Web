@@ -16,6 +16,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { useSelector, useDispatch } from "react-redux";
+import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 import { useRouter } from "next/router";
 import { isRTL, showLoginSwal } from "@/utils/helperFunction";
 import { useTranslation } from "../context/TranslationContext";
@@ -96,6 +97,7 @@ const MobileMenu = ({
   };
 
   const handleNavigation = (path) => {
+    dispatch(setLockedFilter(null));
     router.push({
       pathname: path,
       query: { lang: router.query.lang || currentLang },

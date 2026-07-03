@@ -14,7 +14,6 @@ import {
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import { checkPackageAvailable } from '@/utils/checkPackages/checkPackage';
 import { formatPriceAbbreviated, formatExpiryDateLabel, handlePackageCheck, isRTL, RejectionTooltip, renderStatusBadge, truncate } from "@/utils/helperFunction";
-import Image from "next/image";
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -131,8 +130,8 @@ const AgentProperties = () => {
     const [showPaymentSelection, setShowPaymentSelection] = useState(false);
     const [paymentLoading, setPaymentLoading] = useState(false);
     const [pendingPayAsYouGoAction, setPendingPayAsYouGoAction] = useState(null);
-    const [statusFilter, setStatusFilter] = useState(' ');
-    const [propertyTypeFilter, setPropertyTypeFilter] = useState(' ');
+    const [statusFilter, setStatusFilter] = useState('');
+    const [propertyTypeFilter, setPropertyTypeFilter] = useState('');
 
     const [getFeaturedListing, setFeaturedListing] = useState([]);
     const [offset, setOffset] = useState(0);
@@ -188,26 +187,9 @@ const AgentProperties = () => {
         );
     };
 
-    const openPayAsYouGoFlow = async ({ actionType, propertyId }) => {
-        try {
-            const packagesRes = await getPackagesApi();
-            const payAsYouGoList = packagesRes?.pay_as_you_go || [];
-            if (payAsYouGoList.length === 0) {
-                toast.error(t("pleasePurchasePackageToProceed"));
-                router?.push(`/agent/packages?lang=${router?.query?.lang}`);
-                return;
-            }
-            const propertyPayAsYouGo = payAsYouGoList.find(
-                (item) => item.type === "property" && item.status === 1
-            );
-            setPayAsYouGoData(propertyPayAsYouGo || null);
-        } catch (err) {
-            console.error("Error fetching pay as you go data:", err);
-            setPayAsYouGoData(null);
-        }
-
-        setPendingPayAsYouGoAction({ actionType, propertyId });
-        setShowPayAsYouGoModal(true);
+    const openPayAsYouGoFlow = async () => {
+        toast.error(t("pleasePurchasePackageToProceed"));
+        router?.push(`/agent/packages?lang=${router?.query?.lang || ""}`);
     };
 
     const fetchProperties = async () => {
@@ -218,8 +200,8 @@ const AgentProperties = () => {
             const res = await getAddedPropertiesApi({
                 limit: limit.toString(),
                 offset: offset.toString(),
-                request_status: statusFilter,
-                property_type: propertyTypeFilter,
+                request_status: statusFilter === '' ? ' ' : statusFilter,
+                property_type: propertyTypeFilter === '' ? ' ' : propertyTypeFilter,
                 added_as: "agent",
             });
             if (!res?.error) {
@@ -699,11 +681,12 @@ const AgentProperties = () => {
                             <SelectValue placeholder={t("status")} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value=" ">{t("status")}</SelectItem>
+                            <SelectItem value=" ">{t("all")}</SelectItem>
                             <SelectItem value="approved">{t("approved")}</SelectItem>
                             <SelectItem value="rejected">{t("rejected")}</SelectItem>
                             <SelectItem value="pending">{t("pending")}</SelectItem>
                             <SelectItem value="expired">{t("expired")}</SelectItem>
+                            <SelectItem value="draft">{t("draft")}</SelectItem>
                         </SelectContent>
                     </Select>
 
@@ -716,7 +699,7 @@ const AgentProperties = () => {
                             <SelectValue placeholder={t("propertyType")} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value=" ">{t("propertyType")}</SelectItem>
+                            <SelectItem value=" ">{t("all")}</SelectItem>
                             <SelectItem value="0">{t("sell")}</SelectItem>
                             <SelectItem value="1">{t("rent")}</SelectItem>
                             <SelectItem value="2">{t("sold")}</SelectItem>

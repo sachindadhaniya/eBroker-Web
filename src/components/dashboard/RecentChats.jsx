@@ -77,7 +77,7 @@ const RecentChats = ({ chatData = [], isLoading = false }) => {
 
           return (
             <CustomLink
-              href={`/user/chat?propertyId=${propertyId}&userId=${otherUserId}`}
+              href={`/agent/chat?propertyId=${propertyId}&userId=${otherUserId}`}
               key={chat.id}
               className="flex items-start gap-4 p-3 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
             >

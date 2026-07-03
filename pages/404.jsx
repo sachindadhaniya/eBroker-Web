@@ -1,29 +1,29 @@
 "use client";
-import Image from "next/image";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { IoMdArrowBack } from "react-icons/io";
-import NoPageFound from "@/assets/404.png";
 import { motion } from "framer-motion";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
+import dynamic from "next/dynamic";
+
+const NotFound404Placeholder = dynamic(
+  () => import("@/components/reusable-components/icons/NotFound404Placeholder"),
+  { loading: () => <div style={{ width: 500, height: 500 }} />, ssr: false }
+);
 
 const Index = () => {
   const t = useTranslation();
   const router = useRouter();
-  const defaultLang = useSelector(
-    (state) => state.LanguageSettings.default_language,
-  );
+  const webSettings = useSelector((state) => state.WebSetting?.data);
+
   return (
     <div className="flex h-screen flex-col items-center justify-center">
       <div className="text-center">
         <div>
-          <Image
-            loading="lazy"
-            src={NoPageFound}
-            alt="404"
-            width={500}
-            height={500}
-          />
+          <NotFound404Placeholder
+            color={webSettings?.system_color}
+            width="500"
+            height="500" />
         </div>
         <div className="flex flex-col items-center justify-center">
           <h3 className="primaryColor text-3xl font-semibold">404</h3>

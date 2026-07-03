@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '@/components/context/TranslationContext'
 import { Skeleton } from "@/components/ui/skeleton"
-import { generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, getProjectDetailsApi, getUserProjectsApi, postProjectApi } from '@/api/apiRoutes'
+import { generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, getProjectDetailsApi, getUserProjectsApi, postProjectApi, activateListingApi } from '@/api/apiRoutes'
 import toast from 'react-hot-toast'
 import { generateSlug } from '@/utils/helperFunction'
 import { useSelector } from 'react-redux'
@@ -32,6 +32,7 @@ const EditProject = ({ params }) => {
     const [removedDocuments, setRemovedDocuments] = useState([]);
     const [removedPlans, setRemovedPlans] = useState([]);
     const [removedMetaImage, setRemovedMetaImage] = useState(false);
+    const [listingRequestStatus, setListingRequestStatus] = useState("");
     const [isDescriptionGenerating, setIsDescriptionGenerating] = useState(false);
     const [isMetaDataGenerating, setIsMetaDataGenerating] = useState(false);
 
@@ -131,6 +132,7 @@ const EditProject = ({ params }) => {
 
                 // Set category from API response
                 setSelectedCategory(projectData.category);
+                setListingRequestStatus(projectData.request_status || "");
 
                 setEditProjectId(projectData.id);
 
@@ -549,6 +551,7 @@ const EditProject = ({ params }) => {
             const filteredGalleryImages = mediaFormData.galleryImages
                 .filter(img => img instanceof File)
                 .map(img => img);
+            const isUntouchedCustomVideo = mediaFormData.videoType === 'customVideo' && !mediaFormData.customVideo && !shouldRemoveVideo;
 
             // Format translations for API (same as AddProject)
             const formattedTranslations = translations.map((translation, index) => ({
@@ -588,7 +591,7 @@ const EditProject = ({ params }) => {
                 image: mediaFormData.titleImage instanceof File ? mediaFormData.titleImage : "",
                 documents: filteredDocuments,
                 gallery_images: filteredGalleryImages,
-                ...(!shouldRemoveVideo ? {
+                ...(!shouldRemoveVideo && !isUntouchedCustomVideo ? {
                     video_link: mediaFormData.videoLink,
                     custom_video: mediaFormData.customVideo,
                     ...(mediaFormData.videoLink || mediaFormData.customVideo
@@ -685,6 +688,31 @@ const EditProject = ({ params }) => {
         }
     }
 
+    const handleActivateProject = async () => {
+        if (!editProjectId) return;
+
+        try {
+            setShowLoader(true);
+            const response = await activateListingApi({
+                id: editProjectId,
+                listing_type: "project",
+            });
+
+            if (!response?.error) {
+                toast.success(t("projectSubmittedForApproval"));
+                router.push(router?.asPath?.includes("/user") ? `/user/listings?tab=projects&lang=${lang}` : `/agent/projects?lang=${lang}`);
+                return;
+            }
+
+            toast.error(t(response?.message) || t("somethingWentWrong"));
+        } catch (error) {
+            console.error("Error activating project:", error);
+            toast.error(t(error?.message) || t("somethingWentWrong"));
+        } finally {
+            setShowLoader(false);
+        }
+    };
+
     if (isLoading) {
         return (
             <PropertyFormShell
@@ -769,7 +797,7 @@ const EditProject = ({ params }) => {
             {activeTab === "seoSettings" && (
                 <SEODetailsTab
                     showLoader={showLoader}
-                    handleSubmit={() => handleCheckRequiredFields("seoSettings", "submit")}
+                    handleSubmit={listingRequestStatus === "draft" ? handleActivateProject : () => handleUpdateProject()}
                     handleTabChange={handleTabChange}
                     seoFormData={seoFormData}
                     handleFillSeoFormData={handleFillSeoFormData}
@@ -778,6 +806,7 @@ const EditProject = ({ params }) => {
                     setIsRemoveOgImage={() => setRemovedMetaImage(true)}
                     handleGenerateAIMetaData={handleGenerateAIMetaData}
                     isMetaDataGenerating={isMetaDataGenerating}
+                    submitButtonText={listingRequestStatus === "draft" ? t("activateProject") : t("updateProject")}
                 />
             )}
         </PropertyFormShell>

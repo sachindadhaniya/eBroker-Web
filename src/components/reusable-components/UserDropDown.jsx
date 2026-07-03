@@ -35,6 +35,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
     const isAgentVerificationRejected = userData?.become_agent_status === "rejected";
     const isAgentVerificationNotApplied = userData?.become_agent_status === "not_applied"
     const isBecomeAgentPage = router?.pathname === "/become-agent";
+    const isUserDashboardPages = router?.asPath?.startsWith("/user/");
 
 
     const clearDeletedAccountSession = () => {
@@ -129,8 +130,8 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
         { icon: <BiCreditCard className="size-4 md:size-5" />, label: t("mySubscriptions"), route: `/user/my-subscriptions?lang=${lang}` },
         ...(isMobileAndTabletScreen ? [{ icon: <BiDollarCircle className="size-4 md:size-5" />, label: t("transactionHistory"), route: `/user/transaction-history?lang=${lang}` }] : []),
         { icon: <FaRegCircleUser className="size-4 md:size-5" />, label: t("myProfile"), route: `/user/profile?lang=${lang}` },
-        { icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` },
-        { icon: <BiUserX className="size-4 md:size-5" />, label: t("deleteAccount"), route: `/user/delete-account?lang=${lang}`, onClick: handleDeleteAccount },
+        ...(isUserDashboardPages ? [{ icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` }] : []),
+        ...(isUserDashboardPages ? [{ icon: <BiUserX className="size-4 md:size-5" />, label: t("deleteAccount"), route: `/user/delete-account?lang=${lang}`, onClick: handleDeleteAccount }] : []),
     ];
 
     const agentMenuItems = [

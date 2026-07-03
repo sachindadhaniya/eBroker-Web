@@ -4,7 +4,14 @@ import { beforeLogoutApi, getCustomPagesApi } from "@/api/apiRoutes";
 import Logo from "@/assets/logo.png";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { logout } from "@/redux/slices/authSlice";
+import { setLockedFilter } from "@/redux/slices/propertyListSlice";
+import { setFCMToken } from "@/redux/slices/webSettingSlice";
 import { setIsLanguageLoaded } from "@/redux/slices/languageSlice";
+import {
+  registerServiceWorker,
+  generateFCMToken,
+  requestNotificationPermission,
+} from "@/firebase/messaging";
 import FirebaseData from "@/utils/Firebase";
 import { showLoginSwal, truncate } from "@/utils/helperFunction";
 import Link from "next/link";
@@ -162,6 +169,37 @@ const Header = () => {
   }, [openMenu, showLangDropdown]);
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(async () => {
+      const shouldRefreshToken = Notification.permission === "granted" && !FcmToken;
+
+      if (Notification.permission === "default") {
+        const permission = await requestNotificationPermission();
+        if (permission === "granted") {
+          const registration = await registerServiceWorker({ maxRetries: 3 });
+          if (!registration) return;
+          const token = await generateFCMToken(registration);
+          if (token) setFCMToken(token);
+        }
+        return;
+      }
+
+      if (shouldRefreshToken) {
+        const registration = await registerServiceWorker({ maxRetries: 3 });
+        if (!registration) return;
+        const token = await generateFCMToken(registration);
+        if (token) setFCMToken(token);
+      }
+    }, 2000); // Delay to avoid prompting immediately on page load
+
+    return () => window.clearTimeout(timeoutId);
+  }, [FcmToken]);
+
   const handleShowLogin = () => {
     setShowLogin(true);
     setIsMenuOpen(false);
@@ -329,6 +367,7 @@ const Header = () => {
 
   const handleNavigateLinks = (e, link) => {
     e.preventDefault();
+    dispatch(setLockedFilter(null));
     const query = { lang: router.query.lang || currentLang };
     if (link.filters) {
       query.filters = encodeURIComponent(btoa(JSON.stringify(link.filters)));
@@ -394,17 +433,16 @@ const Header = () => {
         className={`flex flex-col h-20 md:h-32 w-full ${!isHeaderVisible ? "-translate-y-full" : ""} ${isScrolled ? "bg-white shadow-md fixed left-0 top-0 z-50 transform transition-transform duration-700 ease-in-out" : ""}`}
       >
         <div className={`primaryBg hidden h-12 py-2 text-white md:block`}>
-          <div className="container h-8 px-3 md:px-0">
+          <div className="container h-8 px-3 md:px-2 lg:px-0">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2.5 lg:gap-4">
                 {webSettings?.company_email && (
                   <Link
                     href={`mailto:${webSettings?.company_email}`}
-                    className="flex items-center gap-2 text-sm"
+                    className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
                   >
                     <MdEmail
-                      className="rounded-full bg-[#FFFFFF3D] p-1 text-white"
-                      size={26}
+                      className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
                     />
                     {webSettings?.company_email}
                   </Link>
@@ -412,11 +450,10 @@ const Header = () => {
                 {webSettings?.company_tel1 && (
                   <Link
                     href={`tel:${webSettings?.company_tel1}`}
-                    className="flex items-center gap-2 text-sm"
+                    className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
                   >
                     <FaPhone
-                      className="rounded-full bg-[#FFFFFF3D] p-1 text-white"
-                      size={26}
+                      className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
                     />
                     <span className="ltr-number">{webSettings?.company_tel1}</span>
                   </Link>
@@ -424,11 +461,10 @@ const Header = () => {
                 {webSettings?.company_tel2 && (
                   <Link
                     href={`tel:${webSettings?.company_tel2}`}
-                    className="flex items-center gap-2 text-sm"
+                    className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
                   >
                     <FaPhone
-                      className="rounded-full bg-[#FFFFFF3D] p-1 text-white"
-                      size={26}
+                      className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
                     />
                     <span className="ltr-number">{webSettings?.company_tel2}</span>
                   </Link>
@@ -469,48 +505,48 @@ const Header = () => {
                 </div>
                 {(webSettings?.facebook_id || webSettings?.twitter_id || webSettings?.instagram_id || webSettings?.youtube_id) && (
                   <>
-                    <div className="h-4 border-r border-white/30"></div>
+                    <div className="h-4 border-r border-white/30 hidden lg:block"></div>
                     <div className="flex items-center gap-1">
-                      <span className="text-sm font-medium">{t("followUs")}</span>
+                      <span className="text-xs lg:text-sm font-medium">{t("followUs")}</span>
                       <div className="ml-2 flex items-center gap-1">
                         {webSettings?.facebook_id && (
                           <Link
                             href={webSettings.facebook_id}
                             target="_blank"
-                            className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
+                            className="flex items-center justify-center w-6 h-6 lg:w-8 lg:h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
                             aria-label="FacebookSocialIcon"
                           >
-                            <FaFacebookF size={16} />
+                            <FaFacebookF className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                           </Link>
                         )}
                         {webSettings?.twitter_id && (
                           <Link
                             href={webSettings.twitter_id}
                             target="_blank"
-                            className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
+                            className="flex items-center justify-center w-6 h-6 lg:w-8 lg:h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
                             aria-label="TwitterSocialIcon"
                           >
-                            <FaXTwitter size={16} />
+                            <FaXTwitter className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                           </Link>
                         )}
                         {webSettings?.instagram_id && (
                           <Link
                             href={webSettings.instagram_id}
                             target="_blank"
-                            className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
+                            className="flex items-center justify-center w-6 h-6 lg:w-8 lg:h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
                             aria-label="InstagramSocialIcon"
                           >
-                            <AiFillInstagram size={16} />
+                            <AiFillInstagram className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                           </Link>
                         )}
                         {webSettings?.youtube_id && (
                           <Link
                             href={webSettings.youtube_id}
                             target="_blank"
-                            className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
+                            className="flex items-center justify-center w-6 h-6 lg:w-8 lg:h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
                             aria-label="YouTubeSocialIcon"
                           >
-                            <FaYoutube size={16} />
+                            <FaYoutube className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                           </Link>
                         )}
                       </div>
@@ -526,7 +562,7 @@ const Header = () => {
           <div className="container px-2 md:px-0 h-14">
             <div className="my-3 flex items-center justify-between">
               <div className="flex items-center gap-6">
-                <Link href={`/?lang=${lang || "en"}`} title="Home">
+                <Link href={`/?lang=${lang || "en"}`} title="Home" onClick={() => dispatch(setLockedFilter(null))}>
                   <ImageWithPlaceholder
                     src={webSettings?.web_logo ? webSettings?.web_logo : Logo}
                     alt="logo"
@@ -601,7 +637,7 @@ const Header = () => {
                         )}
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2" >
                         <button
                           onClick={handleShowLogin}
                           className="rounded-full h-10 w-10 flex items-center justify-center primaryBg text-white border shrink-0 hover:brandBg"
@@ -626,7 +662,7 @@ const Header = () => {
 
                 <ul className="hidden items-center gap-4 xl:flex">
                   <li className="hover:primaryColor font-medium text-gray-700">
-                    <Link href={`/`} className="flex flex-col items-center">
+                    <Link href={`/`} className="flex flex-col items-center" onClick={() => dispatch(setLockedFilter(null))}>
                       <span className={router.pathname === '/' ? 'primaryColor font-bold' : ''}>
                         {t("home")}
                       </span>
@@ -719,7 +755,7 @@ const Header = () => {
                   {userData === null ? (
                     <button
                       className="hover:primaryBg flex items-center gap-2 rounded bg-gray-900 px-4 py-2 text-white transition-all"
-                      onClick={() => setShowLogin(true)}
+                      onClick={handleShowLogin}
                     >
                       <FaRegUserCircle size={16} />
                       {t("login")}/{t("register")}

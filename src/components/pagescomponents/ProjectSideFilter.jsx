@@ -23,6 +23,7 @@ import Image from "next/image";
 import { extractAddressComponents, isRTL } from "@/utils/helperFunction";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
+import { FiLock } from "react-icons/fi";
 
 /**
  * ProjectSideFilter component for filtering projects by various criteria
@@ -38,10 +39,14 @@ const ProjectSideFilter = ({
   hideFilterType = "",
   isMobileSheet = false,
   setIsFilterSheetOpen,
+  locked = null,
 }) => {
   const t = useTranslation();
   const router = useRouter();
   const slug = router?.query?.slug || "";
+  const isFeaturedLocked = locked === "featured";
+  const isPremiumLocked = locked === "premium";
+  const isLocationLocked = locked === "location";
   const language = useSelector(
     (state) => state?.LanguageSettings?.current_language
   );
@@ -64,8 +69,6 @@ const ProjectSideFilter = ({
   const [isSmartFilterOpen, setIsSmartFilterOpen] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
-  const [mostViewed, setMostViewed] = useState(false);
-  const [mostLiked, setMostLiked] = useState(false);
   const [projectType, setProjectType] = useState("All"); // 'All', 'upcoming', or 'under_construction'
 
   const isRtl = isRTL();
@@ -117,8 +120,6 @@ const ProjectSideFilter = ({
       state: locationInput.state,
       country: locationInput.country,
       posted_since: postedTime === "anytime" ? "" : postedTime,
-      most_viewed: mostViewed ? "1" : "",
-      most_liked: mostLiked ? "1" : "",
       promoted: isFeatured ? "1" : "",
       is_premium: isPremium ? "1" : "",
       ...(projectType !== "All" && { project_type: projectType }),
@@ -222,8 +223,6 @@ const ProjectSideFilter = ({
       setPostedTime(currentFilters.posted_since || "anytime");
       setIsFeatured(currentFilters.promoted == "1" || false);
       setIsPremium(currentFilters.is_premium == "1" || false);
-      setMostViewed(currentFilters.most_viewed == "1" || false);
-      setMostLiked(currentFilters.most_liked == "1" || false);
       const mappedFilterType = currentFilters.project_type === 0
         ? "upcoming"
         : currentFilters.project_type === 1
@@ -239,29 +238,26 @@ const ProjectSideFilter = ({
   const hasMoreCategories = categories.length < totalCategories;
 
   // Check if any filters have been applied
+  // Locked filters (location, featured, premium) are pre-set and cannot be cleared,
+  // so they must NOT count toward "a filter is applied" check.
   const hasAnyFilterApplied = () => {
     const defaultCategoryValue =
       categories?.length > 0 ? "all" : "no-categories-found";
 
-    const slugBasedRoutes = [
-      "featured-projects",
-      "most-viewed-projects",
-      "most-favourite-projects",
-    ];
-    const isSlugBasedRoute = slugBasedRoutes.includes(hideFilterType);
-
     const hasCommonFilters =
       keywords !== "" ||
       selectedCategory !== defaultCategoryValue ||
-      locationInput?.formatted_address !== "" ||
+      // Location only counts as "applied" when it is NOT locked
+      (!isLocationLocked && locationInput?.formatted_address !== "") ||
       postedTime !== "anytime" ||
       projectType !== "All";
 
-    if (isSlugBasedRoute) {
-      return hasCommonFilters;
-    }
+    // Active switches that are NOT locked
+    const hasActiveNonLockedSwitches =
+      (isFeatured && !isFeaturedLocked) ||
+      (isPremium && !isPremiumLocked);
 
-    return hasCommonFilters || isFeatured || isPremium || mostViewed || mostLiked;
+    return hasCommonFilters || hasActiveNonLockedSwitches;
   };
 
   // Handle clear filter button click
@@ -271,25 +267,21 @@ const ProjectSideFilter = ({
     const updatedSelectedCategory =
       categories?.length > 0 ? "all" : "no-categories-found";
     setSelectedCategory(updatedSelectedCategory);
-    setLocationInput({
-      formatted_address: "",
-      city: "",
-      state: "",
-      country: "",
-    });
+    if (!isLocationLocked) {
+      setLocationInput({
+        formatted_address: "",
+        city: "",
+        state: "",
+        country: "",
+      });
+    }
     setPostedTime("anytime");
     setProjectType("All");
-    setIsPremium(false);
-    setMostViewed(false);
-    setMostLiked(false);
-    if (hideFilter && hideFilterType === "featured-projects") {
+    if (!isPremiumLocked) {
+      setIsPremium(false);
+    }
+    if (!isFeaturedLocked) {
       setIsFeatured(false);
-    }
-    if (hideFilter && hideFilterType === "most-viewed-projects") {
-      setMostViewed(false);
-    }
-    if (hideFilter && hideFilterType === "most-favourite-projects") {
-      setMostLiked(false);
     }
   };
 
@@ -305,11 +297,11 @@ const ProjectSideFilter = ({
       >
         <h2 className="text-lg font-medium sm:text-xl">{t("filter")}</h2>
         <div className="flex items-center gap-2">
-          {isAnyFilterApplied && (
+          {/* Show clear button in header only for non-mobile-sheet layout */}
+          {isAnyFilterApplied && !isMobileSheet && (
             <button
               onClick={handleClearFilterClick}
-              className={`text-xs font-medium sm:text-sm text-red-600`}
-              disabled={!isAnyFilterApplied}
+              className="text-xs font-medium sm:text-sm text-red-600 hover:text-red-700 transition-colors"
             >
               {t("clearFilter")}
             </button>
@@ -399,8 +391,9 @@ const ProjectSideFilter = ({
 
         {/* Location Filter */}
         <div className="mb-4 px-3 sm:mb-6 sm:px-4">
-          <h3 className="mb-1.5 text-sm font-medium sm:mb-2 sm:text-base">
+          <h3 className="mb-1.5 text-sm font-medium sm:mb-2 sm:text-base flex items-center gap-1.5">
             {t("location")}
+            {isLocationLocked && <FiLock className="text-xs text-gray-500" />}
           </h3>
           <CustomLocationAutocomplete
             value={locationInput?.formatted_address || ""}
@@ -408,7 +401,8 @@ const ProjectSideFilter = ({
             onPlaceSelect={handlePlaceSelect}
             placeholder={t("enterLocation")}
             className="primaryBackgroundBg leadColor newBorderColor w-full rounded-lg border-[1.5px] px-3 py-2.5 text-sm focus:outline-none sm:px-4 sm:py-3 sm:text-base"
-            showFindMyLocation={true}
+            disabled={isLocationLocked ? true : false}
+            showFindMyLocation={!isLocationLocked}
             debounceMs={1000}
             maxResults={10}
             inputProps={{
@@ -437,31 +431,40 @@ const ProjectSideFilter = ({
         {/* Project Feature Toggles */}
         <div className="border-t">
           {/* Featured Project */}
-          {!(hideFilter && hideFilterType === "featured-projects") ? (
+          {!(hideFilter && hideFilterType === "featured-projects" && !isFeaturedLocked) ? (
             <div className="flex min-h-[62px] items-center justify-between border-b p-3 sm:p-4">
               <span className="text-sm font-medium sm:text-base">
                 {t("isFeaturedProject")}
               </span>
-              <Switch
-                className={`data-[state=checked]:primaryBg h-4 w-8 rounded-2xl transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
-                checked={isFeatured}
-                onCheckedChange={setIsFeatured}
-                disabled={slug === "featured-projects"}
-              />
+              <div className="flex items-center gap-2">
+                {isFeaturedLocked && <FiLock className="text-sm" />}
+                <Switch
+                  className={`data-[state=checked]:primaryBg h-4 w-8 rounded-2xl transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
+                  checked={isFeatured}
+                  onCheckedChange={setIsFeatured}
+                  disabled={slug === "featured-projects" || isFeaturedLocked}
+                />
+              </div>
             </div>
           ) : null}
 
           {/* Premium Project */}
-          <div className="flex min-h-[62px] items-center justify-between p-3 sm:p-4">
-            <span className="text-sm font-medium sm:text-base">
-              {t("isPremiumProject")}
-            </span>
-            <Switch
-              className={`data-[state=checked]:primaryBg h-4 w-8 rounded-2xl transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
-              checked={isPremium}
-              onCheckedChange={setIsPremium}
-            />
-          </div>
+          {!(hideFilter && hideFilterType === "premium-projects" && !isPremiumLocked) ? (
+            <div className="flex min-h-[62px] items-center justify-between p-3 sm:p-4">
+              <span className="text-sm font-medium sm:text-base">
+                {t("isPremiumProject")}
+              </span>
+              <div className="flex items-center gap-2">
+                {isPremiumLocked && <FiLock className="text-sm" />}
+                <Switch
+                  className={`data-[state=checked]:primaryBg h-4 w-8 rounded-2xl transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
+                  checked={isPremium}
+                  onCheckedChange={setIsPremium}
+                  disabled={isPremiumLocked}
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {/* Smart Filter Collapsible */}
@@ -535,6 +538,15 @@ const ProjectSideFilter = ({
 
       {/* Footer / Search Button */}
       <div className="flex items-center gap-2 justify-between mt-auto p-3 sm:p-4">
+        {/* In mobile-sheet mode, show Clear Filter alongside the search button */}
+        {isMobileSheet && isAnyFilterApplied && (
+          <button
+            onClick={handleClearFilterClick}
+            className="flex-shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-100 hover:text-red-700 transition-colors sm:px-4 sm:py-3 sm:text-sm"
+          >
+            {t("clearFilter")}
+          </button>
+        )}
         <button
           onClick={handleApplyFilter}
           className="brandBg hover:primaryBg flex w-full items-center justify-center rounded-lg py-2.5 text-white sm:py-3"
