@@ -9,6 +9,7 @@ import NoDataFound from "../no-data-found/NoDataFound";
 import SomethingWentWrong from "../error/SomethingWentWrong";
 import AppointmentTableRow from "../agent/AppointmentTableRow";
 import AppointmentActionModal from "../reusable-components/appointment/AppointmentActionModal";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 const formatDisplayValue = (value) => {
     if (!value) return "-";
@@ -129,14 +130,18 @@ const UserAppointments = () => {
     const router = useRouter();
     const itemsPerPage = 4;
     const activeTab = router.query.tab === "previous" ? "previous" : "upcoming";
+    const [statusFilter, setStatusFilter] = useState(" ");
+    const [meetingTypeFilter, setMeetingTypeFilter] = useState(" ");
 
     const appointmentsQuery = useQuery({
-        queryKey: ["userAppointments", activeTab, currentPage, itemsPerPage],
+        queryKey: ["userAppointments", activeTab, currentPage, itemsPerPage, statusFilter, meetingTypeFilter],
         queryFn: async () => {
             const response = await getUserAppointmentsApi({
                 limit: itemsPerPage,
                 offset: (currentPage - 1) * itemsPerPage,
                 date_filter: activeTab,
+                status: statusFilter,
+                meeting_type: meetingTypeFilter,
             });
 
             return response || {};
@@ -177,6 +182,16 @@ const UserAppointments = () => {
         );
     };
 
+    const handleStatusFilterChange = (value) => {
+        setStatusFilter(value);
+        setCurrentPage(1);
+    };
+
+    const handleMeetingTypeFilterChange = (value) => {
+        setMeetingTypeFilter(value);
+        setCurrentPage(1);
+    };
+
     const handleShowCancelModal = (appointmentId) => {
         setSelectedAppointmentId(appointmentId);
         setShowCancelModal(true);
@@ -212,27 +227,58 @@ const UserAppointments = () => {
             {/* Header */}
             <div className="flex flex-wrap gap-2 items-center md:justify-between justify-center p-4 border-b brandColor">
                 <h1 className="text-base md:text-xl font-bold brandColor">{t("myAppointments")}</h1>
-                <div className="flex primaryBackgroundBg border newBorderColor rounded-lg p-2 gap-2">
-                    <button
-                        type="button"
-                        onClick={() => handleTabChange("upcoming")}
-                        className={`px-3 py-2 text-base font-medium rounded-lg transition-colors ${activeTab === "upcoming"
-                            ? "primaryBg text-white"
-                            : "text-gray-600 hover:text-gray-900 hover:bg-white"
-                            }`}
-                    >
-                        {t("upcoming")}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => handleTabChange("previous")}
-                        className={`px-3 py-2 text-base font-medium rounded-lg transition-colors ${activeTab === "previous"
-                            ? "primaryBg text-white"
-                            : "text-gray-600 hover:text-gray-900 hover:bg-white"
-                            }`}
-                    >
-                        {t("previous")}
-                    </button>
+                <div className="flex flex-wrap items-center gap-3">
+                    {/* Status Filter */}
+                    <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
+                        <SelectTrigger className="w-full xs:w-[160px] brandColor bg-white newBorder focus:ring-0">
+                            <SelectValue placeholder={t("status")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value=" ">{t("status")}</SelectItem>
+                            <SelectItem value="pending">{t("pending")}</SelectItem>
+                            <SelectItem value="confirmed">{t("confirmed")}</SelectItem>
+                            <SelectItem value="completed">{t("completed")}</SelectItem>
+                            <SelectItem value="cancelled">{t("cancelled")}</SelectItem>
+                            <SelectItem value="rescheduled">{t("rescheduled")}</SelectItem>
+                            <SelectItem value="auto_cancelled">{t("auto_cancelled")}</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    {/* Meeting Type Filter */}
+                    <Select value={meetingTypeFilter} onValueChange={handleMeetingTypeFilterChange}>
+                        <SelectTrigger className="w-full xs:w-[160px] brandColor bg-white newBorder focus:ring-0">
+                            <SelectValue placeholder={t("meetingType")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value=" ">{t("meetingType")}</SelectItem>
+                            <SelectItem value="in_person">{t("inPerson")}</SelectItem>
+                            <SelectItem value="virtual">{t("virtual")}</SelectItem>
+                            <SelectItem value="phone">{t("phone")}</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <div className="flex w-full sm:w-auto primaryBackgroundBg border newBorderColor rounded-lg p-2 gap-2">
+                        <button
+                            type="button"
+                            onClick={() => handleTabChange("upcoming")}
+                            className={`flex-1 sm:flex-none px-3 py-2 text-base font-medium rounded-lg transition-colors ${activeTab === "upcoming"
+                                ? "primaryBg text-white"
+                                : "text-gray-600 hover:text-gray-900 hover:bg-white"
+                                }`}
+                        >
+                            {t("upcoming")}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleTabChange("previous")}
+                            className={`flex-1 sm:flex-none px-3 py-2 text-base font-medium rounded-lg transition-colors ${activeTab === "previous"
+                                ? "primaryBg text-white"
+                                : "text-gray-600 hover:text-gray-900 hover:bg-white"
+                                }`}
+                        >
+                            {t("previous")}
+                        </button>
+                    </div>
                 </div>
             </div>
 

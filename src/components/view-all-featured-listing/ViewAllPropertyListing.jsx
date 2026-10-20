@@ -18,6 +18,7 @@ import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 import { isRTL, generateBase64FilterUrl, decodeBase64FilterUrl, getPostedSinceString, buildPropertyApiParams } from "@/utils/helperFunction";
 import NoDataFound from "../no-data-found/NoDataFound";
 import CityCard from "../cards/CityCard";
+import StoriesRail from "../stories/StoriesRail";
 
 const PropertyCityCard = dynamic(() => import("../cards/PropertyCityCard"), {
   ssr: false,
@@ -596,7 +597,10 @@ const ViewAllPropertyListing = () => {
 
         ) : (
           // Layout with side filter for other slugs
-          <div className="grid grid-cols-12 gap-4">
+          <>
+            <StoriesRail />
+
+            <div className="grid grid-cols-12 gap-4">
 
             <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
               <SheetContent
@@ -761,6 +765,7 @@ const ViewAllPropertyListing = () => {
               ) : null}
             </div>
           </div>
+          </>
         )}
 
       </div>

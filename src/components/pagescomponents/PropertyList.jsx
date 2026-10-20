@@ -6,7 +6,7 @@ import Layout from "../layout/Layout";
 import PropertySideFilter from "./PropertySideFilter";
 import PropertyListing from "./PropertyListing";
 import { useTranslation } from "@/components/context/TranslationContext";
-import { getAdBannerApi, getPropertyListApi } from "@/api/apiRoutes";
+import { getAdBannerApi, getCategoriesApi, getPropertyListApi } from "@/api/apiRoutes";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { useRouter } from "next/router";
@@ -16,6 +16,7 @@ import FilterTopBar from "../reusable-components/FilterTopBar";
 import { isRTL, generateBase64FilterUrl, getPostedSinceString, buildPropertyApiParams } from "@/utils/helperFunction";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+import StoriesRail from "../stories/StoriesRail";
 
 
 const PropertyList = ({ isCategoryPage, isCityPage }) => {
@@ -52,6 +53,34 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const [prevFilters, setPrevFilters] = useState(null); // Track previous filters to prevent duplicate fetches
   const [adBanners, setAdBanners] = useState([]);
+  // null = not yet resolved (only relevant on category pages); "" = not applicable
+  const [categoryId, setCategoryId] = useState(isCategoryPage ? null : "");
+
+  // Resolve the numeric category id from the category slug for the stories rail.
+  // StoriesRail is only rendered once this resolves, so it fires a single
+  // get-stories call with the correct category_id instead of once with "" and
+  // again once the id comes back.
+  useEffect(() => {
+    if (!isCategoryPage || !categorySlug) {
+      setCategoryId("");
+      return;
+    }
+
+    setCategoryId(null);
+
+    const resolveCategoryId = async () => {
+      try {
+        const res = await getCategoriesApi({ slug_id: categorySlug });
+        if (res && !res?.error) {
+          setCategoryId(res?.data?.[0]?.id || "");
+        }
+      } catch (error) {
+        console.error("Error resolving category id:", error);
+      }
+    };
+
+    resolveCategoryId();
+  }, [isCategoryPage, categorySlug]);
 
   // Helper function to decode base64 filter URL
   const decodeBase64FilterUrl = (string) => {
@@ -504,6 +533,10 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
           </div>
         )}
         {/* <NewBreadcrumb title={breadcrumbTitle} /> */}
+
+        {(!isCategoryPage || categoryId !== null) && (
+          <StoriesRail category_id={isCategoryPage ? categoryId : ""} />
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
           {/* Mobile Filter Button - Only visible on mobile */}

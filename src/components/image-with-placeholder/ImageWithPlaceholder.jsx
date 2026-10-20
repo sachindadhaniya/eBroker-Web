@@ -12,6 +12,7 @@ export default function ImageWithPlaceholder({
   alt = "",
   height = 0,
   width = 0,
+  fill = false,
   className = "",
   priority = false,
   blurDataURL,
@@ -52,8 +53,7 @@ export default function ImageWithPlaceholder({
     <Image
       src={currentSrc}
       alt={alt}
-      width={width}
-      height={height}
+      {...(fill ? { fill: true } : { width, height })}
       placeholder={blurDataURL ? "blur" : undefined}
       blurDataURL={blurDataURL}
       loading={priority ? "eager" : loading}

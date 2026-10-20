@@ -113,7 +113,7 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
                 </div>
             );
         } else {
-            const gridItems = sectionType === "categories_section" ? displayData : displayData.slice(0, 8);
+            const gridItems = sectionType === "categories_section" ? displayData : displayData.slice(0, 10);
             return (
                 <Carousel
                     className="w-full"
@@ -162,10 +162,10 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
                 <ArticlesSection data={displayData} />
             );
         } else {
-            const gridItems = sectionType === "categories_section" ? displayData : displayData.slice(0, 8);
+            const gridItems = sectionType === "categories_section" ? displayData : displayData.slice(0, 10);
 
             return (
-                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 place-content-center">
+                <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 place-content-center">
                     {gridItems?.map((element) => {
                         if (sectionType === "featured_projects_section") {
                             return <PremiumPropertyCard property={element} key={element?.id} />;

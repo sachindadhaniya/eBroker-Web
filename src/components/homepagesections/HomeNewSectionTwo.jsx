@@ -84,13 +84,13 @@ const HomeNewSectionTwo = ({
   };
   const getCarouselClassname = () => {
     if (type === "properties_by_cities_section" && !with_image) {
-      return "sm:basis-1/2 md:basis-[36%] lg:basis-[27%] xl:basis-[21%] 2xl:basis-1/5 3xl:basis-1/6";
+      return "sm:basis-1/2 md:basis-[36%] lg:basis-[27%] xl:basis-[22%] 2xl:basis-1/5 3xl:basis-1/6";
     } else if (type === "properties_by_cities_section" && with_image) {
-      return "basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4";
+      return "basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5";
     } else if (type === "projects_section" || type === "similar_projects_section") {
-      return "basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/3";
+      return "basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5";
     }
-    return "basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4";
+    return "basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5";
   }
   return (
     <div className={`${bgColor}`}>

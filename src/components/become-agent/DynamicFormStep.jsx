@@ -12,6 +12,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { truncate } from '@/utils/helperFunction';
+import { getPhoneInputConfig } from '@/utils/phoneUtils';
 import { useTranslation } from '../context/TranslationContext';
 import toast from "react-hot-toast";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
@@ -135,7 +136,8 @@ const ErrorMessage = ({ error }) =>
 
 const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, handlePhoneChange, handleFileChange, handleToggleChange }) => {
 
-    const t = useTranslation()
+    const t = useTranslation();
+    const [phoneCountries, setPhoneCountries] = useState({});
 
     const renderField = (field) => {
         switch (field.type) {
@@ -168,6 +170,12 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                             name={field.name}
                             value={formData[field.name] || ''}
                             onChange={handleInputChange}
+                            onKeyDown={(e) => {
+                                if (['e', 'E', '+', '-'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                            }}
+                            onWheel={(e) => e.target.blur()}
                             placeholder={field.placeholder}
                             className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-[56px] ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
                         />
@@ -191,7 +199,8 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                         <ErrorMessage error={errors[field.name]} />
                     </div>
                 );
-            case 'phone':
+            case 'phone': {
+                const phoneConfig = getPhoneInputConfig(phoneCountries[field.name] || process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase());
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>
                         <label className="text-md font-medium leadColor">
@@ -200,11 +209,15 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                         <PhoneInput
                             country={process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase()}
                             enableAreaCodes={true}
-                            inputProps={{ name: field.name }}
+                            inputProps={{ name: field.name, maxLength: phoneConfig.maxLength }}
                             enableSearch={true}
+                            enableLongNumbers={phoneConfig.enableLongNumbers}
                             searchPlaceholder={t("search")}
                             value={formData[field.name]}
-                            onChange={(val) => handlePhoneChange(field.name, val)}
+                            onChange={(val, data) => {
+                                handlePhoneChange(field.name, val);
+                                if (data?.countryCode) setPhoneCountries(prev => ({ ...prev, [field.name]: data.countryCode }));
+                            }}
                             containerClass="w-full"
                             inputClass={`!primaryBackgroundBg !w-full !rounded-lg !h-14 !border-2 !outline-none !pl-14 !pr-4 !text-sm ${errors[field.name] ? '!border-red-500' : '!newBorderColor'}`}
                             dropdownClass="!bg-white"
@@ -213,6 +226,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                         <ErrorMessage error={errors[field.name]} />
                     </div>
                 );
+            }
             case 'location':
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>

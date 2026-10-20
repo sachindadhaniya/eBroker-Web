@@ -146,6 +146,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
     const showAgentOwnListingMenu = isAgent && isAgentOwnListingDetailsPage;
     const activeMenuItems = showAgentOwnListingMenu ? agentMenuItems : menuItems;
+    const showSwitchToAgentButton = !showAgentOwnListingMenu && (isAgent || isAgentVerificationPending);
 
     const handleSwitchToAgentClick = () => {
         onClose?.();
@@ -165,7 +166,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
     return (
         <div className="dropdown-content absolute right-[-30px] md:right-0 rtl:-right-[150px] md:rtl:-right-[220px] xl:rtl:-right-[120px] top-full z-50 mt-3 min-w-[250px] w-full md:min-w-[300px] rounded-b-2xl bg-white shadow-[0_10px_40px_rgba(0,0,0,0.1)] border border-gray-100 overflow-hidden">
             {/* User Info Section */}
-            <div className={`flex items-center gap-3 p-3 md:p-4 ${!isMobileAndTabletScreen && !isAgent && !isAgentVerificationPending ? "border-b" : "border-b-0"} newBorderColor`}>
+            <div className={`flex items-center gap-3 p-3 md:p-4 ${!isMobileAndTabletScreen && !showSwitchToAgentButton ? "border-b" : "border-b-0"} newBorderColor`}>
                 <div className=" border border-leadBorder p-0.5 flex-shrink-0 rounded-full">
                     {user?.profile ? (
                         <ImageWithPlaceholder
@@ -191,7 +192,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
             </div>
 
 
-            {isAgent || isAgentVerificationPending ? (
+            {showSwitchToAgentButton ? (
                 <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor">
                     <button className="w-full border leadBorder rounded-lg py-1 md:py-2 font-bold secondryTextColor" onClick={handleSwitchToAgentClick}>
                         {t("switchToAgent")}

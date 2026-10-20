@@ -74,7 +74,7 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
 
   const handleImageClick = (image) => {
 
-    if (image?.property?.added_by == userData?.id) {
+    if (userData?.id && image?.property?.added_by == userData?.id) {
       // User is viewing their own agent-listed property — prompt to switch role
       showAgentSwitchSwal();
     } else if (image?.property?.id) {
@@ -215,11 +215,11 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
             onMouseLeave={images.length > 1 ? autoplayPlugin.play : undefined}
             onTouchStart={images.length > 1 ? autoplayPlugin.stop : undefined}
             onTouchEnd={images.length > 1 ? () => setTimeout(() => autoplayPlugin.play, 3000) : undefined}
-            className="w-full h-full relative"
+            className="w-full h-full relative [&>div]:!py-0"
           >
             <CarouselContent>
               {images.map((image, index) => (
-                <CarouselItem key={index}>
+                <CarouselItem key={index} className="xl:pl-2">
                   <div className={`relative w-full h-full ${image?.slider_type === "4" || image?.slider_type === "2" ? "cursor-pointer" : ""}`} onClick={() => handleImageClick(image)} >
                     <ImageWithPlaceholder
                       width={1920}

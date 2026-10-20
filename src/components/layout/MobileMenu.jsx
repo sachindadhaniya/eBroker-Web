@@ -54,6 +54,16 @@ const MobileMenu = ({
   const isAgent = userData?.is_agent;
   const isAgentVerificationNotApplied = userData?.become_agent_status === "not_applied";
   const isBecomeAgentRoute = router.asPath?.split("?")?.[0]?.startsWith("/become-agent");
+  const isApprovedAgent = userData?.become_agent_status === "approved" && userData?.is_agent === true;
+  const isAgentOwnListingDetailsPage =
+    router?.pathname?.startsWith("/agent/my-property") ||
+    router?.pathname?.startsWith("/agent/my-project");
+  const logoHref = isApprovedAgent && isAgentOwnListingDetailsPage ? "/agent/dashboard" : "/";
+
+  const handleLogoClick = () => {
+    handleNavigation(logoHref);
+    toggleMenu();
+  };
 
 
   const userSelectedLocation = useSelector((state) => state.location);
@@ -159,7 +169,10 @@ const MobileMenu = ({
           <SheetDescription className="sr-only"></SheetDescription>
           <div>
             <div className="flex items-center justify-between border-b p-3 md:p-4">
-              <div className="h-full max-w-[160px] w-full flex items-center">
+              <div
+                className="h-full max-w-[160px] w-full flex items-center cursor-pointer"
+                onClick={handleLogoClick}
+              >
                 <ImageWithPlaceholder
                   src={webSettings?.web_logo || Logo}
                   alt="logo"

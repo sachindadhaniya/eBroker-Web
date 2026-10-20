@@ -1,8 +1,8 @@
 import { useRouter } from "next/router";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useTranslation } from "../context/TranslationContext";
 import PropertyVerticalCard from "../cards/PropertyVerticalCard";
-import { getAgentPropertiesApi } from "@/api/apiRoutes";
+import { getAgentPropertiesApi, getStoriesApi } from "@/api/apiRoutes";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyCardSkeleton from "../skeletons/PropertyCardSkeleton";
 import ProjectCardSkeleton from "../skeletons/ProjectCardSkeleton";
@@ -14,7 +14,8 @@ import AgentHorizontalCard from "../cards/AgentHorizontalCard";
 import UnlockPremiumPropertyCard from "../cards/UnlockPremiumPropertyCard";
 import ShareDialog from "../reusable-components/ShareDialog";
 import AgentStats from "./AgentStats";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { setStoriesData } from "@/redux/slices/storiesSlice";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
@@ -27,6 +28,7 @@ import ProjectSideFilter from "../pagescomponents/ProjectSideFilter";
 import { IoFilterSharp } from "react-icons/io5";
 import AgentBannerAlt from "@/assets/AgentBannerAlt.svg";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+import { trackEvent } from "@/utils/analytics";
 
 const AgentDetails = () => {
   const t = useTranslation();
@@ -44,6 +46,7 @@ const AgentDetails = () => {
   const [projectFilters, setProjectFilters] = useState({});
   const userData = useSelector((state) => state?.User?.data);
   const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const dispatch = useDispatch();
 
   // Agent data state
   const [agentDetails, setAgentDetails] = useState(null);
@@ -75,6 +78,7 @@ const AgentDetails = () => {
   const [showAppointmentModule, setShowAppointmentModule] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const trackedAgentIdRef = useRef(null);
 
   const isBookingFromProperty = false;
 
@@ -102,6 +106,16 @@ const AgentDetails = () => {
         setAgentDetails(agent);
         setIsFeatureAvailable(res.data.feature_available);
         setPremiumPropertiesCount(res.data.premium_properties_count);
+        if (agent.id) {
+          fetchAgentStories(agent.id);
+          if (trackedAgentIdRef.current !== agent.id) {
+            trackedAgentIdRef.current = agent.id;
+            trackEvent('view_item', {
+              item_id: agent.id,
+              item_category: 'agent',
+            });
+          }
+        }
       } else {
         setError(res.message || "Failed to load agent data");
       }
@@ -110,6 +124,18 @@ const AgentDetails = () => {
       setError("Failed to load agent data");
     } finally {
       setIsAgentLoading(false);
+    }
+  };
+
+  // Fetch this agent's stories so the profile photo can show the story ring
+  const fetchAgentStories = async (agentId) => {
+    try {
+      const res = await getStoriesApi({ agent_id: agentId });
+      if (!res.error) {
+        dispatch(setStoriesData(res.data));
+      }
+    } catch (error) {
+      console.error("Error fetching agent stories:", error);
     }
   };
 
@@ -557,7 +583,7 @@ const AgentDetails = () => {
         <div className="relative w-full">
           <div className="w-full aspect-[1920/400] h-full overflow-hidden">
             <ImageWithPlaceholder
-              src={agentDetails?.agent_profile?.agent_banner || AgentBannerAlt}
+              src={agentDetails?.agent_profile?.agent_banner ?? AgentBannerAlt}
               alt={`${agentDetails?.agent_profile?.agent_name} - Real Estate Agent`}
               height={400}
               width={1920}

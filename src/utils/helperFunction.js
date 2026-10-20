@@ -58,19 +58,37 @@ export const formatExpiryDateLabel = (expiryDate, translate = t) => {
   if (Number.isNaN(expiry.getTime())) return "-";
 
   const now = new Date();
-  const diffDays = Math.ceil((expiry - now) / (1000 * 60 * 60 * 24));
+  const diffMs = expiry - now;
 
-  if (diffDays <= 0) return translate("expired");
+  if (diffMs <= 0) return translate("expired");
 
-  if (diffDays > 30) {
+  const diffMinutes = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays >= 30) {
     const diffMonths = Math.floor(diffDays / 30);
     const unit = diffMonths === 1 ? translate("month") : translate("months");
 
     return `${translate("expiresIn")} ${diffMonths} ${unit}`;
   }
 
-  const unit = diffDays === 1 ? translate("day") : translate("days");
-  return `${translate("expiresIn")} ${diffDays} ${unit}`;
+  if (diffDays >= 1) {
+    const unit = diffDays === 1 ? translate("day") : translate("days");
+    return `${translate("expiresIn")} ${diffDays} ${unit}`;
+  }
+
+  if (diffHours >= 1) {
+    const unit = diffHours === 1 ? translate("hour") : translate("hours");
+    return `${translate("expiresIn")} ${diffHours} ${unit}`;
+  }
+
+  if (diffMinutes >= 1) {
+    const unit = diffMinutes === 1 ? translate("minute") : translate("minutes");
+    return `${translate("expiresIn")} ${diffMinutes} ${unit}`;
+  }
+
+  return translate("lessThanMinuteLeft");
 };
 
 // export const formatPriceAbbreviated = (price) => {
@@ -319,6 +337,31 @@ export const timeAgo = (dateString) => {
   return "just now";
 };
 
+// Compact "posted since" label (e.g. "8m", "2h", "3d") for story-style time badges,
+// as opposed to timeAgo()'s verbose "8 minutes ago" form.
+export const getShortTimeAgo = (dateString) => {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  const secondsAgo = Math.floor((new Date() - date) / 1000);
+  if (Number.isNaN(secondsAgo)) return "";
+
+  const intervals = [
+    { label: "y", seconds: 31536000 },
+    { label: "mo", seconds: 2592000 },
+    { label: "w", seconds: 604800 },
+    { label: "d", seconds: 86400 },
+    { label: "h", seconds: 3600 },
+    { label: "m", seconds: 60 },
+  ];
+
+  for (const interval of intervals) {
+    const count = Math.floor(secondsAgo / interval.seconds);
+    if (count >= 1) return `${count}${interval.label}`;
+  }
+
+  return "now";
+};
+
 export const BadgeSvg = ({
   color = "#fff"
 }) => (
@@ -335,8 +378,8 @@ export const BadgeSvg = ({
     />
   </svg>
 );
-export const VerifiedAgentBadge = ({ color = "#363636", width = 12, height = 14 }) => (
-  <svg width={width} height={height} viewBox={`0 0 12 14`} xmlns="http://www.w3.org/2000/svg">
+export const VerifiedAgentBadge = ({ color = "#363636", width = 12, height = 14, className = "" }) => (
+  <svg width={width} height={height} viewBox={`0 0 12 14`} xmlns="http://www.w3.org/2000/svg" className={className}>
     <path
       d="M9.99333 1.47833L6.32667 0.105C5.94667 -0.035 5.32667 -0.035 4.94667 0.105L1.28 1.47833C0.573333 1.745 0 2.57167 0 3.325V8.725C0 9.265 0.353333 9.97833 0.786667 10.2983L4.45333 13.0383C5.1 13.525 6.16 13.525 6.80667 13.0383L10.4733 10.2983C10.9067 9.97167 11.26 9.265 11.26 8.725V3.325C11.2667 2.57167 10.6933 1.745 9.99333 1.47833ZM7.95333 5.21167L5.08667 8.07833C4.98667 8.17833 4.86 8.225 4.73333 8.225C4.60667 8.225 4.48 8.17833 4.38 8.07833L3.31333 6.99833C3.12 6.805 3.12 6.485 3.31333 6.29167C3.50667 6.09833 3.82667 6.09833 4.02 6.29167L4.74 7.01167L7.25333 4.49833C7.44667 4.305 7.76667 4.305 7.96 4.49833C8.15333 4.69167 8.15333 5.01833 7.95333 5.21167Z"
       fill={color} />
@@ -1566,13 +1609,29 @@ export const generateBase64FilterUrl = (filters, options = {}) => {
   };
   const cleanFlags = omitFalsy(rawFlags);
 
-  // Build and clean parameters (amenities)
+  // Build and clean parameters (amenities) — normalize both raw-ID
+  // primitives and full { id, value, name } objects to { id, value }.
   const rawParameters = Array.isArray(filters?.amenities) ? filters.amenities : [];
-  const cleanParameters = rawParameters.filter(Boolean);
+  const cleanParameters = rawParameters
+    .map((amenity) => ({
+      id: parseInt(amenity?.id ?? amenity),
+      value: amenity?.value || amenity?.name || '',
+    }))
+    .filter((p) => p.id && !isNaN(p.id));
 
-  // Build and clean nearby_places
+  // Build and clean nearby_places. Two shapes exist across the codebase:
+  // SearchBox.jsx stores the numeric distance under `distance` (its own
+  // `value` holds the place's display name, a string), while
+  // PropertySideFilter.jsx stores the numeric distance under `value`
+  // directly. Prefer `distance` first so a non-null name string never gets
+  // parsed as the distance.
   const rawNearbyPlaces = Array.isArray(filters?.nearbyPlaces) ? filters.nearbyPlaces : [];
-  const cleanNearbyPlaces = rawNearbyPlaces.filter(Boolean);
+  const cleanNearbyPlaces = rawNearbyPlaces
+    .map((place) => ({
+      id: parseInt(place?.id),
+      value: parseInt(place?.distance ?? place?.value),
+    }))
+    .filter((p) => p.id && !isNaN(p.id) && !isNaN(p.value));
 
   // Build posted_since — omit when falsy / 0 ("anytime")
   const postedSince = getPostedSince(filters.posted_since);
@@ -1678,13 +1737,18 @@ export const buildPropertyApiParams = (filters, options = {}) => {
     .filter((p) => p.id && !isNaN(p.id));
 
   // --- nearby_places array ---
+  // Two shapes exist across the codebase: SearchBox.jsx stores the numeric
+  // distance under `distance` (its own `value` holds the place's display
+  // name, a string), while PropertySideFilter.jsx stores the numeric
+  // distance under `value` directly. Prefer `distance` first so a non-null
+  // name string never gets parsed as the distance.
   const rawNearby = filters?.nearbyPlaces ?? filters?.nearby_places ?? [];
   const nearby_places = (Array.isArray(rawNearby) ? rawNearby : [])
     .map((place) => ({
       id: parseInt(place.id),
-      value: parseInt(place.value ?? place.distance),
+      value: parseInt(place.distance ?? place.value),
     }))
-    .filter((p) => p.id && !isNaN(p.id));
+    .filter((p) => p.id && !isNaN(p.id) && !isNaN(p.value));
 
   // --- location --- (omit empty strings / falsy)
   const cleanLocation = omitFalsy({

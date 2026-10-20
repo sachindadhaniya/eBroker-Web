@@ -15,6 +15,7 @@ import PropertySideFilterSkeleton from '../skeletons/PropertySideFilterSkeleton'
 import { Sheet, SheetContent } from '../ui/sheet';
 import FilterTopBarSkeleton from '../skeletons/FilterTopBarSkeleton';
 import FilterTopBar from '../reusable-components/FilterTopBar';
+import StoriesRail from '../stories/StoriesRail';
 
 const ProjectListing = () => {
     const t = useTranslation();
@@ -251,6 +252,7 @@ const ProjectListing = () => {
         <div>
             <NewBreadcrumb title={t("allProjects")} items={[{ href: "/projects", label: t("allProjects") }]} />
             <div className='container mx-auto py-10 px-4 md:px-2'>
+                <StoriesRail />
                 <div className="grid grid-cols-12 gap-4">
                     {/* Mobile Filter Sheet */}
                     <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>

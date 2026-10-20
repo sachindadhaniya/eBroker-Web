@@ -85,8 +85,13 @@ const Header = () => {
   const isAgentRequestPending = userData?.become_agent_status === "pending";
   const isAgentNotApplied = userData?.become_agent_status === "not_applied";
   const isBecomeAgentPage = router?.pathname === "/become-agent";
-
-
+  const isAgentOwnListingDetailsPage =
+    router?.pathname?.startsWith("/agent/my-property") ||
+    router?.pathname?.startsWith("/agent/my-project");
+  const logoHref =
+    isAgent && isAgentOwnListingDetailsPage
+      ? `/agent/dashboard?lang=${lang || "en"}`
+      : `/?lang=${lang || "en"}`;
   const { signOut } = FirebaseData();
   const agentStatusButtonClass =
     "hidden m-2 xl:flex items-center gap-2 rounded-lg border brandBorder px-4 py-2 text-base font-medium brandColor max-h-14 justify-center hover:brandBg hover:text-white";
@@ -562,7 +567,7 @@ const Header = () => {
           <div className="container px-2 md:px-0 h-14">
             <div className="my-3 flex items-center justify-between">
               <div className="flex items-center gap-6">
-                <Link href={`/?lang=${lang || "en"}`} title="Home" onClick={() => dispatch(setLockedFilter(null))}>
+                <Link href={logoHref} title="Home" onClick={() => dispatch(setLockedFilter(null))}>
                   <ImageWithPlaceholder
                     src={webSettings?.web_logo ? webSettings?.web_logo : Logo}
                     alt="logo"
@@ -666,13 +671,6 @@ const Header = () => {
                       <span className={router.pathname === '/' ? 'primaryColor font-bold' : ''}>
                         {t("home")}
                       </span>
-                      {router.pathname === '/' && (
-                        <div className="flex gap-1 mt-1">
-                          <div className="w-1 h-1 rounded-full primaryBg"></div>
-                          <div className="w-1 h-1 rounded-full primaryBg"></div>
-                          <div className="w-1 h-1 rounded-full primaryBg"></div>
-                        </div>
-                      )}
                     </Link>
                   </li>
                   {menus.map((menu) => (
@@ -698,16 +696,6 @@ const Header = () => {
                             }`}
                         />
                       </button>
-
-                      {menu?.links?.some(link => {
-                        return router.pathname.includes(link.route) && link.route !== '/';
-                      }) && (
-                          <div className="flex gap-1 mt-1">
-                            <div className="w-1 h-1 rounded-full primaryBg"></div>
-                            <div className="w-1 h-1 rounded-full primaryBg"></div>
-                            <div className="w-1 h-1 rounded-full primaryBg"></div>
-                          </div>
-                        )}
 
                       {openMenu === menu.name && (
                         <div className="dropdown-content absolute left-0 top-full z-20 mt-2 w-[250px] rounded-md cardBg shadow-lg newBorder">

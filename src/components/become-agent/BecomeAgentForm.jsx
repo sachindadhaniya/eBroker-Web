@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { applyAgentVerificationApi, getAgentVerificationFormApi, getUserProfileApi, getVerificationFormValuesApi } from '@/api/apiRoutes';
 import DynamicFormStep from './DynamicFormStep';
@@ -12,6 +12,7 @@ import { useTranslation } from '../context/TranslationContext';
 import { updateUserProfile } from '@/redux/slices/authSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { MdInfo } from 'react-icons/md';
+import { trackEvent } from '@/utils/analytics';
 
 const BecomeAgentForm = () => {
     const t = useTranslation();
@@ -28,6 +29,12 @@ const BecomeAgentForm = () => {
     const [errors, setErrors] = useState({});
     const [stepIndex, setStepIndex] = useState(0);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    // Skips the stale-status toast/redirect below when the redux user data
+    // refreshes as a direct result of just submitting this form, avoiding a
+    // race where both the submit-success toast and the status-effect toast
+    // fire together for the same status transition.
+    const justSubmittedRef = useRef(false);
+    const startedTrackedRef = useRef(false);
 
     // Fetch form fields from the API using TanStack Query
     const formQuery = useQuery({
@@ -49,6 +56,7 @@ const BecomeAgentForm = () => {
 
     useEffect(() => {
         if (!router?.isReady) return;
+        if (justSubmittedRef.current) return;
         if (isAgentFormApproved) {
             toast.success(t("agentFormApprovedMessage"), {
                 icon: <MdInfo className='primarycolor size-6 flex-shrink-0' />
@@ -104,6 +112,13 @@ const BecomeAgentForm = () => {
             };
         });
     }, [formQuery.data]);
+
+    useEffect(() => {
+        if (steps.length > 0 && !startedTrackedRef.current) {
+            startedTrackedRef.current = true;
+            trackEvent('become_agent_started');
+        }
+    }, [steps]);
 
     const isLastStep = stepIndex === steps.length - 1;
 
@@ -196,7 +211,9 @@ const BecomeAgentForm = () => {
             });
 
             if (!response?.error) {
+                justSubmittedRef.current = true;
                 toast.success(t(response?.message || "success"));
+                trackEvent('become_agent_submitted', {}, { clarity: true });
                 fetchUserData()
                 router.push(`/agent/dashboard?lang=${lang || 'en'}`);
                 return;

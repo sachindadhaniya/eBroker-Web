@@ -77,8 +77,8 @@ const PremiumPropertiesSection = ({
     );
 
 
-    // Only display up to 4 properties for this layout
-    const displayData = data.slice(0, 4);
+    // Only display up to 8 properties for this layout
+    const displayData = data.slice(0, 8);
     // const bgColor = bgColorConfig[type] || "bg-white";
     const bgColor = getBgColorConfig(type);
     // If we don't have any properties, don't render the section
@@ -112,13 +112,13 @@ const PremiumPropertiesSection = ({
                             <CarouselContent>
                                 {displayData.map((property, index) => (
                                     <CarouselItem key={property?.id || index} className="basis-full sm:basis-1/2">
-                                        <div className="h-full min-h-[550px] max-h-[700px]">
+                                        <div className="h-full">
                                             <PremiumPropertyCard property={property} type={type} />
                                         </div>
                                     </CarouselItem>
                                 ))}
                             </CarouselContent>
-                            {buttonText && buttonLink && data.length > 4 && (
+                            {buttonText && buttonLink && data.length > displayData.length && (
                                 <div className="mt-10 md:hidden text-center">
                                     <Link
                                         href={finalLink}
@@ -143,78 +143,16 @@ const PremiumPropertiesSection = ({
                             )}
                         </Carousel>
                     </div>
-                    {/* Desktop Grid Layout (hidden on mobile, visible from md breakpoint) */}
-                    {displayData.length === 1 && (
-                        // Single card centered layout
-                        <div className="hidden lg:flex justify-center">
-                            <div className="w-full max-w-md">
-                                <PremiumPropertyCard property={displayData[0]} type={type} />
+                    {/* Desktop Grid Layout (hidden on mobile, visible from lg breakpoint) */}
+                    <div className="hidden lg:grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+                        {displayData.map((property, index) => (
+                            <div key={property?.id || index} className="h-full">
+                                <PremiumPropertyCard property={property} type={type} />
                             </div>
-                        </div>
-                    )}
-
-                    {displayData.length === 2 && (
-                        // Two cards side by side layout
-                        <div className="hidden lg:grid grid-cols-2 gap-6 max-w-4xl w-full mx-auto">
-                            <div className="h-full max-h-[700px]">
-                                <PremiumPropertyCard property={displayData[0]} type={type} />
-                            </div>
-                            <div className="h-full max-h-[700px]">
-                                <PremiumPropertyCard property={displayData[1]} type={type} />
-                            </div>
-                        </div>
-                    )}
-
-                    {displayData.length === 3 && (
-                        // Three cards side by side layout
-                        <div className="hidden lg:grid grid-cols-3 gap-6">
-                            <div className="h-full max-h-[700px]">
-                                <PremiumPropertyCard property={displayData[0]} type={type} />
-                            </div>
-                            <div className="h-full max-h-[700px]">
-                                <PremiumPropertyCard property={displayData[1]} type={type} />
-                            </div>
-                            <div className="h-full max-h-[700px]">
-                                <PremiumPropertyCard property={displayData[2]} type={type} />
-                            </div>
-                        </div>
-                    )}
-
-                    {displayData.length >= 4 && (
-                        // Four cards complex grid layout
-                        <div className="hidden lg:grid grid-cols-6 gap-4 max-h-[700px]" style={{ gridTemplateRows: 'repeat(6, 1fr)' }}>
-                            {/* Left card - full height */}
-                            <div className="col-span-2 row-span-6 h-full">
-                                {displayData[0] && (
-                                    <div className="h-full max-h-[700px]">
-                                        <PremiumPropertyCard property={displayData[0]} type={type} />
-                                    </div>
-                                )}
-                            </div>
-                            {/* Right card - full height */}
-                            <div className="col-span-2 row-span-6 col-start-5 row-start-1 h-full">
-                                {displayData[1] && (
-                                    <div className="h-full max-h-[700px]">
-                                        <PremiumPropertyCard property={displayData[1]} type={type} />
-                                    </div>
-                                )}
-                            </div>
-                            {/* Top middle card */}
-                            <div className="col-span-2 row-span-3 col-start-3 row-start-1">
-                                {displayData[2] && (
-                                    <PremiumPropertyCard property={displayData[2]} type={type} />
-                                )}
-                            </div>
-                            {/* Bottom middle card */}
-                            <div className="col-span-2 row-span-3 col-start-3 row-start-4">
-                                {displayData[3] && (
-                                    <PremiumPropertyCard property={displayData[3]} type={type} />
-                                )}
-                            </div>
-                        </div>
-                    )}
+                        ))}
+                    </div>
                     {/* Explore More Button */}
-                    {buttonText && buttonLink && data?.length >= 4 && (
+                    {buttonText && buttonLink && data?.length > displayData.length && (
                         <div className="hidden md:block text-center">
                             <Link
                                                                 href={finalLink}

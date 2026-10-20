@@ -16,6 +16,7 @@ import NewBreadCrumb from "../breadcrumb/NewBreadCrumb";
 import LightBox from "./LightBox";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+import PropertyInfoBanner from "./PropertyInfoBanner";
 
 const AgentPropertyDetails = () => {
   const t = useTranslation();
@@ -253,6 +254,9 @@ const AgentPropertyDetails = () => {
               )}
             </div>
           </div>
+
+          {/* Property Info Banner */}
+          {propertyDetails && <PropertyInfoBanner property={propertyDetails} />}
         </div>
       </div>
 

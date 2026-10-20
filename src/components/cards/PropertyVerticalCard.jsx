@@ -21,6 +21,7 @@ import { PackageTypes } from "@/utils/checkPackages/packageTypes";
 import { useRouter } from "next/router";
 import { ReactSVG } from "react-svg";
 import { setRole } from "@/redux/slices/authSlice";
+import { trackEvent } from "@/utils/analytics";
 
 const PropertyVerticalCard = ({
   property,
@@ -38,7 +39,7 @@ const PropertyVerticalCard = ({
   const isUserProperty = property?.added_by == userData?.id;
   const validParameters = property?.parameters
     ?.filter((elem) => elem?.value !== "" && elem?.value !== "0")
-    .slice(0, 4);
+    .slice(0, 3);
 
   const [isLiked, setIsLiked] = useState(Boolean(property?.is_favourite));
   const [isLoading, setIsLoading] = useState(false);
@@ -83,6 +84,10 @@ const PropertyVerticalCard = ({
       if (res.error === false) {
         handlePropertyLike(property?.id, true);
         toast.success(t(res.message));
+        trackEvent('add_to_wishlist', {
+          item_id: property?.id,
+          item_category: 'property',
+        });
       } else {
         setIsLiked(false);
         toast.error(t(res.message));
@@ -178,6 +183,10 @@ const PropertyVerticalCard = ({
       // Non-owner visiting a premium property — run package check
       handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, false, false, t, true);
     } else {
+      trackEvent('select_item', {
+        item_id: property?.id,
+        item_list_name: 'search_results',
+      });
       router.push(`/property-details/${property.slug_id}?lang=${lang}`);
     }
   };
@@ -185,7 +194,7 @@ const PropertyVerticalCard = ({
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="newBorderColor group flex flex-col overflow-hidden w-full md:max-w-full rounded-2xl border bg-white transition-shadow duration-300 hover:cursor-pointer hover:cardHoverShadow"
+      className="newBorderColor group flex flex-col overflow-hidden w-full md:max-w-full rounded-2xl border bg-white transition-all duration-300 hover:cursor-pointer hover:cardHoverShadow will-change-transform"
     // FIX: This is now the single source of truth for click events on the card.
     >
       {/* FIX: Removed onClick from this div to avoid multiple handlers */}
@@ -202,9 +211,9 @@ const PropertyVerticalCard = ({
             alt={property.title}
             blurDataURL={property.low_quality_title_image}
             placeholder={property.low_quality_title_image ? "blur" : "empty"}
-            width={396}
-            height={250}
-            className="rounded-t-2xl aspect-[396/250] object-cover"
+            width={357}
+            height={197}
+            className="rounded-t-2xl w-full h-full aspect-[357/197] object-cover"
             loading="lazy"
           />
 
@@ -269,7 +278,7 @@ const PropertyVerticalCard = ({
       </div>
 
       <div className="flex flex-grow flex-col">
-        <div className="mb-2 flex items-start justify-between p-4">
+        <div className=" flex items-start justify-between p-2.5">
           <div className="mr-2 max-w-[calc(100%-6rem)] flex-1">
             <h3
               className="mb-0.5 truncate text-base font-bold text-gray-900"
@@ -300,11 +309,11 @@ const PropertyVerticalCard = ({
           )}
         </div>
         {validParameters && validParameters.length === 0 && (
-          <div className="flex min-h-10 items-center justify-center"></div>
+          <div className="flex min-h-9 items-center justify-center"></div>
         )}
         {validParameters && validParameters.length > 0 && (
           <TooltipProvider delayDuration={100}>
-            <div className="grid w-full grid-cols-4 divide-x divide-gray-200 border-b-2 border-t-2 border-gray-100 py-3 text-xs text-gray-600">
+            <div className="grid w-full grid-cols-3 divide-x divide-gray-200 border-b-2 border-t-2 border-gray-100 py-1.5 xl:py-2.5 text-xs text-gray-600">
               {validParameters.map((parameter, index) => (
                 <Tooltip key={parameter.id || index}>
                   <TooltipTrigger asChild>
@@ -344,7 +353,7 @@ const PropertyVerticalCard = ({
         )}
 
         <div
-          className={`mt-auto h-[70px] flex items-center justify-between p-4 ${!property?.parameters?.length > 0 ? "border-t-2 border-gray-100" : ""}`}
+          className={`mt-auto h-[60px] flex items-center justify-between px-2 py-1 md:py-1.5 xl:p-2 ${!property?.parameters?.length > 0 ? "border-t-2 border-gray-100" : ""}`}
         >
           <div className="flex flex-wrap items-center justify-center break-words gap-0.5">
             <span className="text-lg font-bold text-gray-900">
@@ -353,12 +362,12 @@ const PropertyVerticalCard = ({
             <span className="text-sm leading-none truncate font-normal">{property?.property_type === "rent" && property?.rentduration ? "/ " + t(property?.rentduration?.toLowerCase()) : ""}</span>
           </div>
           {property.is_premium ? (
-            <span className="flex items-center gap-1 rounded-full bg-[#F9EDD7] p-2 text-sm font-semibold capitalize">
+            <span className="flex items-center gap-1 rounded-full premiumBgColor p-1 text-sm font-semibold capitalize">
               {premiumIcon()}
               {t("premium")}
             </span>
           ) : (
-            <div className="h-10" />
+            <div className="h-9" />
           )}
         </div>
       </div>

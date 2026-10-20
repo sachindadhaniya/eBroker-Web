@@ -40,6 +40,7 @@ import OTPForm from "../forms/OTPForm";
 import EmailLoginForm from "../forms/EmailLoginForm";
 import ForgotPasswordForm from "../forms/ForgotPasswordForm";
 import GoogleForm from "../forms/GoogleForm";
+import { trackEvent } from "@/utils/analytics";
 
 const formatTime = (seconds) => {
   const minutes = Math.floor(seconds / 60);
@@ -522,6 +523,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         toast.success(t(response?.message));
         dispatch(setAuth({ data: response?.data }));
         dispatch(setJWTToken({ data: response?.token }));
+        trackEvent('login', { method: 'email' });
         onCloseLogin();
       } else if (
         response.error &&
@@ -601,6 +603,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         toast.success(t(res?.message));
         dispatch(setAuth({ data: res?.data }));
         dispatch(setJWTToken({ data: res?.token }));
+        trackEvent('login', { method: 'google' });
         onCloseLogin();
       } else if (
         res?.error &&
@@ -826,6 +829,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
           toast.success(t(loginResponse?.message));
           dispatch(setAuth({ data: loginResponse?.data }));
           dispatch(setJWTToken({ data: loginResponse?.token }));
+          trackEvent('login', { method: 'phone' });
           onCloseLogin();
         } else if (loginResponse?.error && loginResponse?.key === "accountDeactivated") {
           onCloseLogin();
@@ -1193,6 +1197,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         // Set auth data
         dispatch(setAuth({ data: signInResponse?.data }));
         dispatch(setJWTToken({ data: signInResponse?.token }));
+        trackEvent('sign_up', { method: 'phone' });
 
         // Reset form data
         resetRegistrationForm();

@@ -10,6 +10,7 @@ import { useSelector } from "react-redux";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { LuPhoneCall } from "react-icons/lu";
 import { BiListCheck, BiMailSend, BiMessageEdit } from "react-icons/bi";
+import { trackEvent } from "@/utils/analytics";
 
 const ContactUs = () => {
   const t = useTranslation();
@@ -194,6 +195,7 @@ const ContactUs = () => {
       });
 
       toast.success(t(response?.message) || t("messageSubmitted"));
+      trackEvent('generate_lead', { lead_source: 'form' }, { clarity: true });
 
       // Reset form after successful submission
       setFormData({

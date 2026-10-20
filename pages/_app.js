@@ -6,10 +6,9 @@ import { store } from "@/redux/store";
 import "@/styles/globals.css";
 import { Router, useRouter } from "next/router";
 import Script from "next/script";
-import Head from "next/head";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Toaster } from "react-hot-toast";
 import { Provider, useSelector } from "react-redux";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,7 +17,10 @@ import "leaflet/dist/leaflet.css";
 import { Manrope } from "next/font/google";
 import dynamic from "next/dynamic";
 import { isGoogleMapsProvider } from "@/utils/mapProvider";
-import { hasAdvertisingConsent } from "@/utils/cookieConsent";
+import { hasAdvertisingConsent, hasAnalyticsConsent } from "@/utils/cookieConsent";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import MicrosoftClarity from "@/components/analytics/MicrosoftClarity";
+import { trackPageview, clearGACookies, clearClarityCookies } from "@/utils/analytics";
 
 // Tracks the pathname of the page the user is currently on, updated via routeChangeComplete.
 // window.location.pathname cannot be used in routeChangeStart for popstate (back/forward)
@@ -75,6 +77,37 @@ export default function App({ Component, pageProps }) {
     const onConsentChange = () => setAdConsentGranted(hasAdvertisingConsent());
     window.addEventListener('cookieConsentChanged', onConsentChange);
     return () => window.removeEventListener('cookieConsentChanged', onConsentChange);
+  }, []);
+
+  const [gaConsentGranted, setGaConsentGranted] = useState(() =>
+    typeof window !== 'undefined' ? hasAnalyticsConsent() : false
+  );
+  const gaConsentRef = useRef(gaConsentGranted);
+
+  useEffect(() => {
+    setGaConsentGranted(hasAnalyticsConsent());
+    const onGaConsentChange = () => {
+      const granted = hasAnalyticsConsent();
+      setGaConsentGranted(granted);
+      if (!granted) {
+        clearGACookies();
+        clearClarityCookies();
+      }
+    };
+    window.addEventListener('cookieConsentChanged', onGaConsentChange);
+    return () => window.removeEventListener('cookieConsentChanged', onGaConsentChange);
+  }, []);
+
+  useEffect(() => {
+    gaConsentRef.current = gaConsentGranted;
+  }, [gaConsentGranted]);
+
+  useEffect(() => {
+    const onGaRouteChange = (url) => {
+      if (gaConsentRef.current) trackPageview(url);
+    };
+    Router.events.on('routeChangeComplete', onGaRouteChange);
+    return () => Router.events.off('routeChangeComplete', onGaRouteChange);
   }, []);
 
   // NProgress (SAFE)
@@ -151,27 +184,27 @@ export default function App({ Component, pageProps }) {
           />
         </>
       )}
-      {/* {adConsentGranted && (
-        <Head>
-          <script
-            async
-            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-xxxxxxxxxxxxxxxxx"
-            crossOrigin="anonymous"
-          />
-        </Head>
-      )} */}
+      {adConsentGranted && (
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5187122762138955"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
+      )}
+      {gaConsentGranted && <GoogleAnalytics />}
+      {gaConsentGranted && <MicrosoftClarity />}
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
             <MapProviderAssets />
-            <NotificationProvider>
-              <TranslationProvider>
-                <Suspense fallback={<FullScreenSpinLoader />}>
-                  <Component {...pageProps} />
-                </Suspense>
-                <Toaster />
-              </TranslationProvider>
-            </NotificationProvider>
+            <NotificationProvider />
+            <TranslationProvider>
+              <Suspense fallback={<FullScreenSpinLoader />}>
+                <Component {...pageProps} />
+              </Suspense>
+              <Toaster />
+            </TranslationProvider>
           </Provider>
         </QueryClientProvider>
       </ErrorBoundary>

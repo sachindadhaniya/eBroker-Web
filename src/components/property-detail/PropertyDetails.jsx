@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import * as api from "@/api/apiRoutes";
 import { checkPackageAvailable } from "@/utils/checkPackages/checkPackage";
@@ -32,6 +32,7 @@ import { AppointmentScheduleModal } from "../appointment-modal";
 import NoDataFound from "../no-data-found/NoDataFound";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+import { trackEvent } from "@/utils/analytics";
 
 const PropertyDetails = () => {
   const t = useTranslation();
@@ -76,6 +77,7 @@ const PropertyDetails = () => {
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(2);
   const [isPropertyFound, setIsPropertyFound] = useState(true);
+  const trackedPropertyIdRef = useRef(null);
 
   const webSettings = useSelector((state) => state.WebSetting?.data);
   const userData = useSelector((state) => state.User?.data);
@@ -140,12 +142,24 @@ const PropertyDetails = () => {
         setIsPropertyFound(false);
         return;
       }
-      setIsReported(response?.data?.[0]?.is_reported);
-      setPropertyDetails(response?.data?.[0]);
-      setImageURL(response?.data?.[0]?.three_d_image);
+      const property = response?.data?.[0];
+      setIsReported(property?.is_reported);
+      setPropertyDetails(property);
+      setImageURL(property?.three_d_image);
       setSimilarProperties(response?.similar_properties);
-      setInterested(response?.data?.[0]?.is_interested);
-      setIsFavourite(Boolean(response?.data?.[0]?.is_favourite));
+      setInterested(property?.is_interested);
+      setIsFavourite(Boolean(property?.is_favourite));
+
+      if (property?.id && trackedPropertyIdRef.current !== property.id) {
+        trackedPropertyIdRef.current = property.id;
+        trackEvent('view_item', {
+          item_id: property.id,
+          item_category: 'property',
+          item_variant: property?.property_type,
+          price: property?.price,
+          city: property?.city,
+        });
+      }
     } catch (error) {
       console.error("error", error);
     } finally {
@@ -296,6 +310,11 @@ const PropertyDetails = () => {
         if (!res?.error) {
           setInterested(true);
           toast.success(t(res?.message));
+          trackEvent(
+            'generate_lead',
+            { lead_source: 'interested', item_id: propertyDetails?.id },
+            { clarity: true }
+          );
         }
       } catch (error) {
         toast.error(t(error?.message));

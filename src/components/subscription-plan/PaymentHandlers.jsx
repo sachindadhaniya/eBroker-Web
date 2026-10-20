@@ -5,6 +5,7 @@ import {
 import { useTranslation } from "../context/TranslationContext";
 import toast from "react-hot-toast";
 import { useRef } from "react";
+import { trackEvent } from "@/utils/analytics";
 
 /**
  * Opens a centered popup window with the given URL.
@@ -143,6 +144,15 @@ const PaymentHandlers = ({
         if (popup && !popup.closed) popup.close();
         toast.success(t("paymentSuccessfull"));
         setLoading(false);
+        trackEvent(
+          'purchase',
+          {
+            transaction_id: transactionId,
+            value: priceData?.price,
+            item_category: priceData?.package_type,
+          },
+          { clarity: true }
+        );
         if (onPaymentSuccess) {
           // Promise.resolve(onPaymentSuccess(paymentMethod, transactionId)).catch((error) => {
           //   console.error("Error in onPaymentSuccess callback:", error);

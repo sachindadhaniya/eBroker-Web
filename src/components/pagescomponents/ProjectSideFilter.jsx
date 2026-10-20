@@ -319,7 +319,7 @@ const ProjectSideFilter = ({
 
       <div className="flex-grow overflow-y-auto">
         {/* Keywords Filter */}
-        {/* <div className="mb-4 mt-3 px-3 sm:mb-6 sm:mt-4 sm:px-4">
+        <div className="mb-4 mt-3 px-3 sm:mb-6 sm:mt-4 sm:px-4">
           <h3 className="mb-1.5 text-sm font-medium sm:mb-2 sm:text-base">
             {t("keywords")}
           </h3>
@@ -330,7 +330,7 @@ const ProjectSideFilter = ({
             value={keywords}
             onChange={(e) => setKeywords(e.target.value)}
           />
-        </div> */}
+        </div>
 
         {/* Category Filter */}
         <div className="mb-4 mt-3 px-3 sm:mb-6 sm:px-4">

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ButtonLoader from '../ui/loaders/ButtonLoader';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { isRTL } from '@/utils/helperFunction';
+import { getPhoneInputConfig } from '@/utils/phoneUtils';
 import PhoneInput from "react-phone-input-2";
 import { useTranslation } from '../context/TranslationContext';
 
@@ -21,6 +22,14 @@ const RegisterForm = ({
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [phoneCountry, setPhoneCountry] = useState(process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase());
+
+    const phoneConfig = getPhoneInputConfig(phoneCountry);
+
+    const handlePhoneChange = (value, data) => {
+        handleRegisterPhoneChange(value, data);
+        if (data?.countryCode) setPhoneCountry(data.countryCode);
+    };
     return (
         <form onSubmit={handleRegisterUser}>
             <div className="flex w-full flex-col justify-center gap-3 p-3 sm:gap-4 sm:p-3 md:p-4">
@@ -70,11 +79,13 @@ const RegisterForm = ({
                                 id: 'phone',
                                 required: isMobileReq,
                                 autoFocus: false,
+                                maxLength: phoneConfig.maxLength,
                             }}
+                            enableLongNumbers={phoneConfig.enableLongNumbers}
                             enableSearch={true}
                             searchPlaceholder={t("search")}
                             value={registerFormData?.phone}
-                            onChange={handleRegisterPhoneChange}
+                            onChange={handlePhoneChange}
                             containerClass="w-full"
                             inputClass="!primaryBackgroundBg !w-full !rounded-lg !h-14 !border !newBorderColor "
                             dropdownClass="!primaryBackgroundBg"

@@ -19,6 +19,7 @@ import AgentAppointmentBookings from './AgentAppointmentBookings'
 import AgentProperties from './AgentProperties'
 import AgentPackages from './AgentPackages'
 import AgentWatermarkSettings from './AgentWatermarkSettings'
+import AgentStories from './AgentStories'
 
 // Root component to render the agent dashboard related pages
 const AgentRoot = ({ notificationData }) => {
@@ -56,7 +57,8 @@ const AgentRoot = ({ notificationData }) => {
         "bookings": AgentAppointmentBookings,
         "appointment-settings": AgentAppointmentConfiguration,
         "packages": AgentPackages,
-        "watermark-settings": AgentWatermarkSettings
+        "watermark-settings": AgentWatermarkSettings,
+        "stories": AgentStories
 
     }
 

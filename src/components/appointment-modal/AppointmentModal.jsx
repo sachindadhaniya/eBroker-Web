@@ -29,6 +29,7 @@ import { bookAppointmentApi, checkAgentBookingAvailabilityApi, getAgentPropertie
 import { formatAppointmentData, formatMeetingTypes, getTimeSlotsForDate, formatAvailableDates, formatDate } from "@/utils/appointmentHelper";
 import toast from "react-hot-toast";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { trackEvent } from "@/utils/analytics";
 
 const AppointmentScheduleModal = ({
     isOpen = false,
@@ -278,6 +279,11 @@ const AppointmentScheduleModal = ({
             });
             if (response?.data) {
                 toast.success(t("appointmentBookingRequestSuccess"));
+                trackEvent(
+                    'schedule_appointment',
+                    { item_id: selectedProperty?.id, meeting_type: selectedMeetingType },
+                    { clarity: true }
+                );
                 onClose && onClose();
             } else {
                 toast.error(response?.message);

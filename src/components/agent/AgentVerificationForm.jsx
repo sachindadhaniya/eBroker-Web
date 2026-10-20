@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
 	applyAgentVerificationApi,
@@ -33,6 +33,11 @@ const AgentVerificationForm = () => {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isDataLoaded, setIsDataLoaded] = useState(false);
 	const [isRedirecting, setIsRedirecting] = useState(false);
+	// Skips the stale-status toast/redirect below when the redux user data
+	// refreshes as a direct result of just submitting this form, avoiding a
+	// race where both the submit-result toast and the status-effect toast
+	// fire together for the same status transition.
+	const justSubmittedRef = useRef(false);
 
 	// Fetch form field sections
 	const formQuery = useQuery({
@@ -58,6 +63,7 @@ const AgentVerificationForm = () => {
 
 	useEffect(() => {
 		if (!router.isReady) return;
+		if (justSubmittedRef.current) return;
 
 		if (isAgentVerificationApproved) {
 			setIsRedirecting(true);
@@ -261,6 +267,7 @@ const AgentVerificationForm = () => {
 			});
 
 			if (!response?.error) {
+				justSubmittedRef.current = true;
 				toast.success(t(response?.message || "success"));
 				await fetchUserData();
 				router.push(`/agent/dashboard?lang=${lang}`);

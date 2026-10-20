@@ -192,6 +192,7 @@ const AgentWatermarkSettings = () => {
 
             setImage(file);
             setImagePreview(nextPreview);
+            setEnabled(true);
         }
     };
 
@@ -203,6 +204,7 @@ const AgentWatermarkSettings = () => {
             'image/webp': ['.webp'],
         },
         maxFiles: 1,
+        maxSize: 3 * 1024 * 1024, // 3MB
     });
 
     const handleEditImage = () => {
@@ -357,14 +359,14 @@ const AgentWatermarkSettings = () => {
                                         </button>
                                     </div>
                                 )}
-                                <div className="absolute inset-0 flex items-center justify-center z-0">
-                                    {!isPreviewLoading && (
+                                {/* <div className="absolute inset-0 flex items-center justify-center z-0"> */}
+                                {/* {!isPreviewLoading && (
                                         <span className="text-lg font-medium leadColor ">{t('sampleImage')}</span>
                                     )}
                                     {isPreviewLoading && (
                                         <span className="text-sm leadColor">{t('loading')}</span>
-                                    )}
-                                </div>
+                                    )} */}
+                                {/* </div> */}
 
                                 {!enabled && !isPreviewLoading && (
                                     <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
@@ -405,11 +407,11 @@ const AgentWatermarkSettings = () => {
                             </div>
                         )}
                         {imagePreview && <div className='flex flex-col gap-3 text-xs mt-4 text-center'>
-                            <p className=" text-gray-600">
+                            <p className="text-gray-600">
                                 {t('watermarkPreviewNote')}
                             </p>
-                            <span className=' text-gray-400'> 
-                                {t('uploadWaterMark')}
+                            <span className='leadColor'>
+                                {t('uploadCustomWatermarkDescription')}
                             </span>
                         </div>
                         }
@@ -437,7 +439,7 @@ const AgentWatermarkSettings = () => {
 
                         <div>
                             <div className="flex justify-between mb-2">
-                                <label className="text-sm font-medium leadColor">{t('opacity')} ({opacity[0]}%)</label>
+                                <label className="text-sm font-medium leadColor">{t('opacity')} <span dir="ltr">({opacity[0]}%)</span></label>
                             </div>
                             <Slider
                                 value={opacity}
@@ -455,7 +457,7 @@ const AgentWatermarkSettings = () => {
 
                         <div>
                             <div className="flex justify-between mb-2">
-                                <label className="text-sm font-medium leadColor">{t('size')} ({size[0]}%)</label>
+                                <label className="text-sm font-medium leadColor">{t('size')} <span dir="ltr">({size[0]}%)</span></label>
                             </div>
                             <Slider
                                 value={size}
@@ -503,7 +505,7 @@ const AgentWatermarkSettings = () => {
 
                         <div>
                             <div className="flex justify-between mb-2">
-                                <label className="text-sm font-medium leadColor">{t('rotation')} ({rotation[0]}°)</label>
+                                <label className="text-sm font-medium leadColor">{t('rotation')} <span dir="ltr">({rotation[0]}°)</span></label>
                             </div>
                             <Slider
                                 value={rotation}

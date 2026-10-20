@@ -440,7 +440,8 @@ export const getAddedPropertiesApi = async ({
   is_promoted = "",
   request_status = "",
   property_type = "",
-  added_as = ""
+  added_as = "",
+  status = ""
 }) => {
   const params = {
     limit, offset,
@@ -449,7 +450,8 @@ export const getAddedPropertiesApi = async ({
     // Special handling for request_status and property_type
     request_status: request_status !== " " ? request_status : undefined,
     property_type: property_type !== " " ? property_type : undefined,
-    added_as: added_as ? added_as : undefined
+    added_as: added_as ? added_as : undefined,
+    status: status ? status : undefined
   };
   const res = await api.get(apiEndpoints.GET_ADDED_PROPERTIES, { params });
   return res.data;
@@ -577,7 +579,8 @@ export const getUserProjectsApi = async ({
   slug_id = "",
   type = "",
   request_status = "",
-  added_as = ""
+  added_as = "",
+  status = ""
 }) => {
   const params = {
     limit,
@@ -586,7 +589,8 @@ export const getUserProjectsApi = async ({
     slug_id: slug_id ? slug_id : undefined,
     type: type !== " " ? type : undefined,
     request_status: request_status !== " " ? request_status : undefined,
-    added_as: added_as ? added_as : undefined
+    added_as: added_as ? added_as : undefined,
+    status: status ? status : undefined
   };
   const res = await api.get(apiEndpoints.GET__MY_PROJECTS, { params });
   return res.data;
@@ -1681,44 +1685,10 @@ export const getUserPersonalizedFeedsApi = async ({ limit, offset }) => {
 
 // 72. Get Property On Map
 export const getPropertyOnMapApi = async ({
-  property_type = "",
-  category_id = "",
-  category_slug_id = "",
-  city = "",
-  state = "",
-  country = "",
-  min_price = "",
-  max_price = "",
-  posted_since = "",
-  most_viewed = "",
-  most_liked = "",
-  promoted = "",
-  parameter_id = "",
-  get_all_premium_properties = "",
-  latitude = "",
-  longitude = "",
-  radius = "",
-  search = "",
+  filters = "",
 }) => {
   const data = {
-    latitude,
-    longitude,
-    radius,
-    property_type,
-    category_id,
-    category_slug_id,
-    city,
-    state,
-    country,
-    min_price,
-    max_price,
-    posted_since,
-    most_viewed,
-    most_liked,
-    promoted,
-    parameter_id,
-    get_all_premium_properties,
-    search,
+    filters,
   };
   const params = getFilteredParams(data);
   const res = await api.get(apiEndpoints.GET_PROPERTY_ON_MAP, { params });
@@ -2576,5 +2546,63 @@ export const updateAgentWatermarkSettingsApi = async ({
     watermark_rotation
   });
   const res = await api.post(apiEndpoints.UPDATE_AGENT_WATERMARK_SETTINGS, formData);
+  return res.data;
+};
+
+// Agent Stories APIs
+export const getStoriesApi = async ({
+  limit = "",
+  offset = "",
+  category_id = "",
+  agent_id = "",
+  property_id = "",
+  project_id = "",
+}) => {
+  const params = getFilteredParams({
+    limit,
+    offset,
+    category_id,
+    agent_id,
+    property_id,
+    project_id,
+  });
+  const res = await api.get(apiEndpoints.GET_STORIES, { params });
+  return res.data;
+};
+
+export const uploadStoryApi = async ({
+  media,
+  media_type,
+  entity_type,
+  entity_id,
+  thumbnail,
+  duration_seconds,
+}) => {
+  const formData = createFilteredFormData({
+    media,
+    media_type,
+    entity_type,
+    entity_id,
+    thumbnail,
+    duration_seconds,
+  });
+  const res = await api.post(apiEndpoints.UPLOAD_STORY, formData);
+  return res.data;
+};
+
+export const storyViewApi = async ({ story_id }) => {
+  const formData = createFilteredFormData({ story_id });
+  const res = await api.post(apiEndpoints.STORY_VIEW, formData);
+  return res.data;
+};
+
+export const getMyStoriesApi = async () => {
+  const res = await api.get(apiEndpoints.MY_STORIES);
+  return res.data;
+};
+
+export const deleteStoryApi = async ({ story_id }) => {
+  const params = getFilteredParams({ story_id });
+  const res = await api.delete(apiEndpoints.DELETE_STORY, { params });
   return res.data;
 };

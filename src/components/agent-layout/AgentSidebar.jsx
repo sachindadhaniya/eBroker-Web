@@ -13,7 +13,7 @@ import {
   BiDollarCircle, BiHeart,
   BiBuildingHouse,
   BiCalendar, BiExpand, BiCollapse,
-  BiChevronRight
+  BiChevronRight, BiImages
 } from "react-icons/bi";
 import { RiAdvertisementLine } from "react-icons/ri";
 import { FaGlobe, FaSignOutAlt } from "react-icons/fa";
@@ -316,6 +316,11 @@ const AgentSidebar = ({ isMobile = false }) => {
           title: t("myProfile"),
           icon: BiUserCircle,
           url: "/agent/profile",
+        },
+        {
+          title: t("myStories"),
+          icon: BiImages,
+          url: "/agent/stories",
         },
         {
           title: t("watermarkSettings"),

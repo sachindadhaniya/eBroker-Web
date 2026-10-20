@@ -56,7 +56,7 @@ const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
               {data.map((agent) => (
                 <CarouselItem
                   key={agent?.id}
-                  className={`pl-4 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 ${isMobile ? "flex justify-center" : ""}`}
+                  className={`pl-6 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 2xl:basis-1/5 ${isMobile ? "flex justify-center" : ""}`}
                 >
                   <AgentProfileCard agent={agent} />
                 </CarouselItem>

@@ -9,7 +9,7 @@ import PropertyOnMapView from "../google-maps/PropertyOnMapView";
 import mapIcon from "@/assets/mapIcon.svg";
 import { useSelector } from "react-redux";
 import { getPropertyOnMapApi } from "@/api/apiRoutes";
-import { getPostedSince } from "@/utils/helperFunction";
+import { getPostedSinceString, generateBase64FilterUrl, decodeBase64FilterUrl } from "@/utils/helperFunction";
 import { PropertyCardSkeleton } from "../skeletons";
 import MapPropertyCard from "../cards/MapPropertyCard";
 
@@ -34,22 +34,48 @@ const PropertiesOnMap = () => {
   const [hasMoreData, setHasMoreData] = useState(true);
   const PROPERTIES_PER_PAGE = 6;
 
-  // Helper function to initialize filters from URL parameters
+  // Helper function to initialize filters from the base64-encoded `filters` URL
+  // param — same encode/decode scheme as PropertyList.jsx, so a shared link
+  // format works across both pages.
   const initializeFiltersFromURL = useCallback(() => {
     const query = router?.query || {};
 
+    if (query.filters) {
+      try {
+        const decodedFilters = decodeBase64FilterUrl(decodeURIComponent(query.filters));
+        return {
+          propertyType: decodedFilters.property_type === 0 ? 'Sell' : decodedFilters.property_type === 1 ? 'Rent' : 'All',
+          selectedCategory: decodedFilters.category_id || '',
+          keywords: decodedFilters.search || '',
+          city: decodedFilters.location?.city || '',
+          state: decodedFilters.location?.state || '',
+          country: decodedFilters.location?.country || '',
+          minPrice: decodedFilters.price?.min_price || '',
+          maxPrice: decodedFilters.price?.max_price || '',
+          postedSince: getPostedSinceString(decodedFilters.posted_since) || 'anytime',
+          amenities: Array.isArray(decodedFilters.parameters) ? decodedFilters.parameters : [],
+          nearbyPlaces: Array.isArray(decodedFilters.nearby_places) ? decodedFilters.nearby_places : [],
+          showAdvancedFilters: false,
+        };
+      } catch (error) {
+        console.error("Error decoding filters from URL:", error);
+        // Fall back to default filters if decoding fails
+      }
+    }
+
     return {
-      propertyType: query.property_type || 'All',
-      selectedCategory: parseInt(query.category_id) || '',
-      keywords: query.keywords || '',
-      city: query.city || '',
-      state: query.state || '',
-      country: query.country || '',
-      minPrice: query.min_price || '',
-      maxPrice: query.max_price || '',
-      postedSince: query.posted_since || 'anytime',
-      amenities: query.amenities ? query.amenities.split(',').map(id => parseInt(id)).filter(id => !isNaN(id)) : [],
-      showAdvancedFilters: query.show_advanced_filters === 'true'
+      propertyType: 'All',
+      selectedCategory: '',
+      keywords: '',
+      city: '',
+      state: '',
+      country: '',
+      minPrice: '',
+      maxPrice: '',
+      postedSince: 'anytime',
+      amenities: [],
+      nearbyPlaces: [],
+      showAdvancedFilters: false
     };
   }, [router?.query]);
 
@@ -64,6 +90,7 @@ const PropertiesOnMap = () => {
   const [maxPrice, setMaxPrice] = useState('');
   const [postedSince, setPostedSince] = useState('anytime');
   const [amenities, setAmenities] = useState([]);
+  const [nearbyPlaces, setNearbyPlaces] = useState([]);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   // Initialize filters from URL parameters when component mounts or URL changes
@@ -80,6 +107,7 @@ const PropertiesOnMap = () => {
       setMaxPrice(urlFilters.maxPrice);
       setPostedSince(urlFilters.postedSince);
       setAmenities(urlFilters.amenities);
+      setNearbyPlaces(urlFilters.nearbyPlaces);
       setShowAdvancedFilters(urlFilters.showAdvancedFilters);
     }
   }, [router?.isReady, initializeFiltersFromURL]);
@@ -132,57 +160,44 @@ const PropertiesOnMap = () => {
     setIsMapLoaded(false);
   }, []);
 
-  // Function to update URL with current filter state
+  // Shared filter encoder — same base64 shape PropertyList.jsx produces, used
+  // both for the address-bar URL and for the `filters` param sent to the API,
+  // so there's a single source of truth instead of two separate manual builders.
+  const encodeFilters = useCallback((f) => generateBase64FilterUrl({
+    property_type: f.propertyType,
+    category_id: f.selectedCategory,
+    city: f.city,
+    state: f.state,
+    country: f.country,
+    min_price: f.minPrice,
+    max_price: f.maxPrice,
+    posted_since: f.postedSince,
+    keywords: f.keywords,
+    amenities: f.amenities,
+    nearbyPlaces: f.nearbyPlaces,
+  }), []);
+
+  // Function to update URL with current filter state, base64-encoded the same
+  // way PropertyList.jsx does (generateBase64FilterUrl already drops falsy /
+  // empty values, so no manual per-field filtering is needed here).
   const updateURLWithFilters = useCallback((newFilters) => {
     if (!router?.isReady) return;
 
-    const urlParams = new URLSearchParams();
+    const base64Filters = encodeFilters(newFilters);
 
-    // Add non-empty parameters to URL
-    if (newFilters.propertyType && newFilters.propertyType !== 'all') {
-      urlParams.set('property_type', newFilters.propertyType);
-    }
-    if (newFilters.selectedCategory) {
-      urlParams.set('category_id', newFilters.selectedCategory);
-    }
-    if (newFilters.keywords) {
-      urlParams.set('keywords', newFilters.keywords);
-    }
-    if (newFilters.city) {
-      urlParams.set('city', newFilters.city);
-    }
-    if (newFilters.state) {
-      urlParams.set('state', newFilters.state);
-    }
-    if (newFilters.country) {
-      urlParams.set('country', newFilters.country);
-    }
-    if (newFilters.minPrice) {
-      urlParams.set('min_price', newFilters.minPrice);
-    }
-    if (newFilters.maxPrice) {
-      urlParams.set('max_price', newFilters.maxPrice);
-    }
-    if (newFilters.postedSince && newFilters.postedSince !== 'anytime') {
-      urlParams.set('posted_since', newFilters.postedSince);
-    }
-    if (newFilters.amenities?.length > 0) {
-      urlParams.set('amenities', newFilters.amenities.join(','));
-    }
-    if (newFilters.showAdvancedFilters) {
-      urlParams.set('show_advanced_filters', 'true');
+    const query = { lang };
+    if (base64Filters) {
+      query.filters = base64Filters;
     }
 
-    const queryString = urlParams.toString();
-    const currentPath = router?.asPath?.split("?")[0] || "/";
-    const newUrl = queryString ? `${currentPath}?${queryString}&lang=${lang}` : `${currentPath}?lang=${lang}`;
-
-    router.push({
-      pathname: `/properties-on-map/`,
-      query: queryString ? { ...Object.fromEntries(urlParams.entries()), lang } : { lang },
-    }, newUrl
+    router.push(
+      {
+        pathname: `/properties-on-map/`,
+        query,
+      },
+      `/properties-on-map/?${new URLSearchParams(query).toString()}`
     );
-  }, [router]);
+  }, [router, lang, encodeFilters]);
 
   // Fetch properties using the properties on map API
   const fetchProperties = async (isReset = false, loadMore = false) => {
@@ -197,23 +212,13 @@ const PropertiesOnMap = () => {
         }
       }
 
-      // Prepare API parameters
+      // Prepare API parameters — only the base64-encoded filters blob is sent,
+      // same shape as the URL's `filters` param, no separate per-field params.
       const apiParams = {
-        // Map property type to API format
-        property_type: propertyType?.toLowerCase() === 'sell' ? '0' : propertyType?.toLowerCase() === 'rent' ? '1' : '',
-        category_id: selectedCategory,
-        city: city || '',
-        state: state || '',
-        country: country || '',
-        min_price: minPrice || '',
-        max_price: maxPrice || '',
-        posted_since: postedSince !== 'anytime' ? getPostedSince(postedSince) : '',
-        parameter_id: amenities?.length > 0 ? amenities.join(',') : '',
-        search: keywords || '',
-        // Map center coordinates for radius search
-        latitude: "",
-        longitude: "",
-        // radius: '50', // 50km radius by default
+        filters: encodeFilters({
+          propertyType, selectedCategory, keywords, city, state, country,
+          minPrice, maxPrice, postedSince, amenities, nearbyPlaces,
+        }),
       };
 
       const response = await getPropertyOnMapApi(isReset ? {} : apiParams);
@@ -304,6 +309,10 @@ const PropertiesOnMap = () => {
     setAmenities(value);
   };
 
+  const handleNearbyPlacesChange = (value) => {
+    setNearbyPlaces(value);
+  };
+
   const handleShowAdvancedFiltersChange = (value) => {
     setShowAdvancedFilters(value);
   };
@@ -328,6 +337,7 @@ const PropertiesOnMap = () => {
       maxPrice,
       postedSince,
       amenities,
+      nearbyPlaces,
       showAdvancedFilters: false
     });
 
@@ -347,6 +357,7 @@ const PropertiesOnMap = () => {
       maxPrice: '',
       postedSince: 'anytime',
       amenities: [],
+      nearbyPlaces: [],
       showAdvancedFilters: false
     };
     setPropertyType(clearedFilters.propertyType);
@@ -359,6 +370,7 @@ const PropertiesOnMap = () => {
     setMaxPrice(clearedFilters.maxPrice);
     setPostedSince(clearedFilters.postedSince);
     setAmenities(clearedFilters.amenities);
+    setNearbyPlaces(clearedFilters.nearbyPlaces);
     setShowAdvancedFilters(clearedFilters.showAdvancedFilters);
 
     // Reset pagination when clearing filters
@@ -409,6 +421,7 @@ const PropertiesOnMap = () => {
           maxPrice={maxPrice}
           postedSince={postedSince}
           amenities={amenities}
+          nearbyPlaces={nearbyPlaces}
           showAdvancedFilters={showAdvancedFilters}
           onPropertyTypeChange={handlePropertyTypeChange}
           onCategoryChange={handleCategoryChange}
@@ -420,6 +433,7 @@ const PropertiesOnMap = () => {
           onMaxPriceChange={handleMaxPriceChange}
           onPostedSinceChange={handlePostedSinceChange}
           onAmenitiesChange={handleAmenitiesChange}
+          onNearbyPlacesChange={handleNearbyPlacesChange}
           onShowAdvancedFiltersChange={handleShowAdvancedFiltersChange}
           onApplyFilters={handleApplyFilters}
           onClearFilters={handleClearFilters}

@@ -7,6 +7,7 @@ import PhoneInput from "react-phone-input-2";
 import { useTranslation } from '../context/TranslationContext';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { isRTL } from '@/utils/helperFunction';
+import { getPhoneInputConfig } from '@/utils/phoneUtils';
 
 
 const PhoneLoginForm = ({
@@ -31,14 +32,18 @@ const PhoneLoginForm = ({
     const t = useTranslation();
     const isRtl = isRTL();
     const [showPassword, setShowPassword] = useState(false);
+    const [phoneCountry, setPhoneCountry] = useState(process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase());
 
     const handleInputChange = (value, data) => {
         setValue((prev) => ({
             ...prev,
             number: value,
             countryCode: data?.dialCode
-        }))
+        }));
+        if (data?.countryCode) setPhoneCountry(data.countryCode);
     }
+
+    const phoneConfig = getPhoneInputConfig(phoneCountry);
 
     return (
         <form
@@ -79,7 +84,9 @@ const PhoneLoginForm = ({
                                 id: 'phoneNumber',
                                 required: true,
                                 autoFocus: true,
+                                maxLength: phoneConfig.maxLength,
                             }}
+                            enableLongNumbers={phoneConfig.enableLongNumbers}
                             enableSearch={true}
                             searchPlaceholder={t("search")}
                             value={value.number}

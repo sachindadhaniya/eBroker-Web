@@ -42,10 +42,12 @@ const PropertyInfoBanner = ({ property }) => {
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1 text-xs font-semibold text-gray-500 md:text-sm">
-              <IoMdTime className="h-4 w-4 md:h-6 md:w-6" />
-              {property?.posted_on && <span>{property?.posted_on}</span>}
-            </div>
+            {property?.post_created && (
+              <div className="flex items-center gap-1 text-xs font-semibold text-gray-500 md:text-sm">
+                <IoMdTime className="h-4 w-4 md:h-6 md:w-6" />
+                <span>{property?.post_created}</span>
+              </div>
+            )}
           </div>
           <h2 className="blackTextColor text-xl font-bold sm:text-base md:text-xl lg:text-2xl">
             {capitalizeFirstLetter(property?.translated_title || property?.title)}

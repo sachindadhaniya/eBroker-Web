@@ -166,13 +166,16 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
         handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, isUserProperty, false, t, true);
     };
     return (
-        <div className="group brandBg rounded-2xl overflow-hidden border border-transparent transition-all duration-300 flex flex-col sm:flex-row p-3 sm:p-4 md:p-5 lg:p-6 gap-4 sm:gap-5 md:gap-6">
-            <div className="relative w-full sm:w-[300px] md:w-[360px] lg:w-[390px] shrink-0" >
+        <div
+            onClick={handlePropertyClick}
+            className="group brandBg rounded-2xl overflow-hidden border border-transparent transition-all duration-300 flex flex-col sm:flex-row p-3 sm:p-4 md:p-5 lg:p-4 xl:p-5 2xl:p-6 gap-4 sm:gap-5 md:gap-6 lg:gap-4 xl:gap-5 2xl:gap-6 cursor-pointer"
+        >
+            <div className="relative w-full sm:w-[200px] md:w-[260px] lg:w-[225px] xl:w-[260px] 2xl:w-[340px] shrink-0" >
                 <CustomLink onClick={handlePropertyClick} href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`} aria-label={property?.translated_title || property?.title}>
                     <ImageWithPlaceholder
                         src={property?.title_image}
                         alt={property?.translated_title || property?.title}
-                        className="w-full h-full object-cover rounded-2xl aspect-[390/310]"
+                        className="w-full h-full object-cover rounded-2xl aspect-[340/279]"
                         loading='lazy'
                     />
                 </CustomLink>
@@ -220,7 +223,7 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                 </div>
             </div>
 
-            <div className="p-2 sm:p-3 md:p-4 lg:p-5 flex flex-col flex-grow">
+            <div className="p-2 sm:p-3 md:p-4 lg:p-2 xl:p-3 2xl:p-4 flex flex-col flex-grow">
                 <div className="flex justify-between items-center mb-3">
                     {property?.promoted ? (
                         <span className="bg-white text-black text-xs font-bold px-3 py-1 rounded-md flex items-center gap-1.5">
@@ -252,23 +255,19 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                     </CustomLink>
                 </h3>
 
-                <p className="text-sm text-gray-400 mb-2 truncate">
+                <p className="text-sm text-gray-400 mb-4 truncate">
                     {`${property?.city || ''}${property?.city && property?.state ? ', ' : ''}${property?.state || ''}`}
-                </p>
-
-                <p className="text-sm text-gray-500 mb-4 line-clamp-2">
-                    {property?.translated_description || property?.description}
                 </p>
 
                 <div className="flex items-center text-sm text-white mb-5 gap-3">
                     {validParameters?.length > 0 && (
                         <TooltipProvider delayDuration={100}>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-y-2 text-xs text-white w-full">
+                            <div className="grid grid-cols-2 xl:grid-cols-4 gap-y-2 text-xs text-white w-full">
                                 {validParameters.map((parameter, index) => (
                                     <Tooltip key={parameter.id || index}>
                                         <TooltipTrigger asChild>
                                             <div
-                                                className="flex items-center justify-start gap-1 px-2 cursor-default"
+                                                className="flex items-center justify-start gap-1 px-1 sm:px-2 cursor-default"
                                             >
                                                 <div className="bg-white/25 p-1.5 flex items-center justify-center rounded-full">
                                                     <ReactSVG
@@ -311,11 +310,11 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                     </div>
                     <CustomLink
                         href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`}
-                        className="flex items-center justify-center border-[1.5px] border-[#FFFFFF3D] text-[#FFFFFF3D] group-hover:bg-white group-hover:brandColor w-12 h-12 rounded-full transition-colors duration-500 ease-in-out"
+                        className="flex items-center justify-center shrink-0 border-[1.5px] border-[#FFFFFF3D] text-[#FFFFFF3D] group-hover:bg-white group-hover:brandColor w-9 h-9 lg:w-8 lg:h-8 xl:w-10 xl:h-10 2xl:w-12 2xl:h-12 rounded-full transition-colors duration-500 ease-in-out"
                         aria-label={t('viewPropertyDetails')}
                         onClick={handlePropertyClick}
                     >
-                        <ArrowRight size={18} className={`flex-shrink-0 ${isRtl ? "rotate-180" : ""}`} />
+                        <ArrowRight size={16} className={`flex-shrink-0 lg:w-3.5 lg:h-3.5 xl:w-4 xl:h-4 2xl:w-[18px] 2xl:h-[18px] ${isRtl ? "rotate-180" : ""}`} />
                         <span className="sr-only">{t('viewPropertyDetails')}</span>
                     </CustomLink>
                 </div>

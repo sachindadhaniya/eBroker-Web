@@ -1,6 +1,6 @@
 {
-    "name": "ebroker-dev",
-    "version": "1.5.0",
+    "name": "ebroker",
+    "version": "1.6.0",
     "private": true,
     "scripts": {
         "dev": "next dev --turbopack",
@@ -8,7 +8,8 @@
         "vercel:build": "node scripts/setup-sitemap.js && next build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/",
         "lint": "eslint . --ext .js,.jsx,.mjs,.cjs,.ts,.tsx",
         "export": "node scripts/setup-sitemap.js && next build",
-        "start": "PORT=8001 HOSTNAME=0.0.0.0 NODE_ENV=production node .next/standalone/server.js",
+        "start": "NODE_ENV=production NODE_PORT=8001 node server.js",
+        "start:vps": "NODE_ENV=production PORT=8001 HOSTNAME=0.0.0.0 node .next/standalone/server.js",
         "start:pm2": "pm2 start ecosystem.config.cjs",
         "restart:pm2": "pm2 restart ecosystem.config.cjs",
         "stop:pm2": "pm2 stop ecosystem.config.cjs",

@@ -1,8 +1,4 @@
-import { useState, useEffect } from "react";
-import {
-  FaChevronLeft,
-  FaChevronRight
-} from "react-icons/fa";
+import { useState, useEffect, useRef } from "react";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { useTranslation } from "../context/TranslationContext";
 import { useRouter } from "next/router";
@@ -12,17 +8,20 @@ import {
   CarouselDots,
   CarouselItem,
 } from "@/components/ui/carousel";
-import PremiumIcon from "@/assets/premium.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
-import { handlePackageCheck, isRTL, truncate } from "@/utils/helperFunction";
+import { handlePackageCheck, isRTL } from "@/utils/helperFunction";
 import { ReactSVG } from "react-svg";
 import Swal from "sweetalert2";
 import { setRole } from "@/redux/slices/authSlice";
-import { featuredIcon } from "@/assets/svg";
+import { featuredIcon, premiumIcon } from "@/assets/svg";
+import { FiArrowUpRight } from "react-icons/fi";
+import { IoLocationOutline } from "react-icons/io5";
 
 // ProjectCardWithSwiper component definition
-// This component displays a project card with an image carousel and project details.
+// Displays a project inside a white bordered card with an image carousel,
+// category, title and location. Premium/featured status is shown as icons
+// on the top-right of the image (no favourite button for projects).
 const ProjectCardWithSwiper = ({ data }) => {
   const t = useTranslation();
   const router = useRouter();
@@ -34,10 +33,9 @@ const ProjectCardWithSwiper = ({ data }) => {
 
   // State for the carousel API and current slide
   const [api, setApi] = useState(null);
-  const [current, setCurrent] = useState(0);
-  const [count, setCount] = useState(0);
-  const [isFavorite, setIsFavorite] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const autoplayRef = useRef(null);
   const isUserProject = !!userData?.id && data?.added_by == userData?.id;
 
   // Extract images for the carousel: primary image and up to 4 gallery images
@@ -46,19 +44,12 @@ const ProjectCardWithSwiper = ({ data }) => {
     : [];
   const images = [data.image, ...galleryImages]?.slice(0, 5);
 
-  // Effect to update carousel state when API or images change
+  // Effect to set up drag detection on the carousel
   useEffect(() => {
     if (!api) {
       return;
     }
-    setCount(api.scrollSnapList().length);
-    setCurrent(api.selectedScrollSnap());
 
-    const handleSelect = () => {
-      setCurrent(api.selectedScrollSnap());
-    };
-
-    // Set up drag detection
     const handleDragStart = () => {
       setIsDragging(true);
     };
@@ -69,17 +60,34 @@ const ProjectCardWithSwiper = ({ data }) => {
       }, 100); // Small delay to prevent immediate click after drag
     };
 
-    api.on("select", handleSelect);
     api.on("pointerDown", handleDragStart);
     api.on("pointerUp", handleDragEnd);
 
     return () => {
-      api.off("select", handleSelect);
       api.off("pointerDown", handleDragStart);
       api.off("pointerUp", handleDragEnd);
     };
   }, [api, images]);
 
+  // Autoplay the carousel while the card is hovered
+  useEffect(() => {
+    if (!api || images?.length <= 1) return;
+
+    if (isHovered) {
+      autoplayRef.current = setInterval(() => {
+        if (api.canScrollNext()) {
+          api.scrollNext();
+        } else {
+          api.scrollTo(0);
+        }
+      }, 1500);
+    } else {
+      clearInterval(autoplayRef.current);
+      api.scrollTo(0);
+    }
+
+    return () => clearInterval(autoplayRef.current);
+  }, [isHovered, api]);
 
   const showAgentSwitchSwal = async () => {
     return Swal.fire({
@@ -93,7 +101,6 @@ const ProjectCardWithSwiper = ({ data }) => {
       },
       confirmButtonText: t("yes_switch"),
       cancelButtonText: t("no"),
-
     }).then((result) => {
       if (result.isConfirmed) {
         dispatch(setRole({ data: "agent" }));
@@ -144,21 +151,6 @@ const ProjectCardWithSwiper = ({ data }) => {
     e.stopPropagation();
   };
 
-  // Handle carousel navigation button clicks
-  const handlePrevClick = (e) => {
-    e.stopPropagation();
-    if (api) {
-      api.scrollPrev();
-    }
-  };
-
-  const handleNextClick = (e) => {
-    e.stopPropagation();
-    if (api) {
-      api.scrollNext();
-    }
-  };
-
   const renderCarousel = () => {
     if (images?.length > 1) {
       return (
@@ -172,7 +164,7 @@ const ProjectCardWithSwiper = ({ data }) => {
         >
           <Carousel
             setApi={setApi}
-            className="w-full"
+            className="w-full [&>div]:!py-0"
             opts={{
               watchDrag: (enabled, event) => {
                 // This ensures the parent carousel doesn't react to this carousel's drag events
@@ -184,94 +176,65 @@ const ProjectCardWithSwiper = ({ data }) => {
           >
             <CarouselContent>
               {images?.map((image, index) => (
-                <CarouselItem key={index}>
-                  <div className="relative w-full rounded-b-2xl">
-                    <div
-                      className="pointer-events-none absolute bottom-0 left-0 z-10 h-2/3 w-full rounded-b-2xl bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100"
-                      aria-hidden="true"
-                    />
-                    <ImageWithPlaceholder
-                      src={image}
-                      width={536}
-                      height={400}
-                      alt={`Image ${index + 1}`}
-                      className="aspect-[536/400] rounded-b-2xl object-cover"
-                      loading="lazy"
-                    />
-                  </div>
+                <CarouselItem key={index} className="!pl-2">
+                  <ImageWithPlaceholder
+                    src={image}
+                    width={355}
+                    height={270}
+                    alt={`Image ${index + 1}`}
+                    className="aspect-[355/270] w-full h-full rounded-2xl object-cover"
+                    loading="lazy"
+                  />
                 </CarouselItem>
               ))}
             </CarouselContent>
-            {/* Carousel Controls */}
-            {images && images.length > 1 && (
-              <>
-                <button
-                  onClick={handlePrevClick}
-                  className="absolute left-0 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-none border-none bg-white text-black !opacity-0 transition-opacity duration-500 ease-in-out group-hover:!opacity-100 sm:h-10 sm:w-10"
-                  aria-label="Previous image"
-                  disabled={current === 0}
-                >
-                  <FaChevronLeft size={16} className="sm:h-5 sm:w-5" />
-                </button>
-                <button
-                  onClick={handleNextClick}
-                  className="absolute right-0 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-none border-none bg-white text-black !opacity-0 transition-opacity duration-500 ease-in-out group-hover:!opacity-100 sm:h-10 sm:w-10"
-                  aria-label="Next image"
-                  disabled={current === count - 1}
-                >
-                  <FaChevronRight size={16} className="sm:h-5 sm:w-5" />
-                </button>
-
-                {/* Pagination Dots */}
-                <div
-                  className="absolute bottom-4 left-1/2 z-30 flex justify-center items-center h-8 -translate-x-1/2 space-x-2 !opacity-0 transition-opacity duration-500 ease-in-out group-hover:!opacity-100"
-                  onClick={stopPropagation}
-                >
-                  <CarouselDots className="z-30 !overflow-x-visible [&>button]:after:!ring-white" />
-                </div>
-              </>
-            )}
+            {/* Pagination Dots */}
+            <div
+              className="absolute bottom-2 left-1/2 z-30 flex h-4 -translate-x-1/2 items-center justify-center space-x-2"
+              onClick={stopPropagation}
+            >
+              <CarouselDots className="[&>button]:!w-2 [&>button]:after:brandBg [&>button]:!h-2 z-30 !overflow-x-visible [&>button]:after:!ring-white" />
+            </div>
           </Carousel>
         </div>
       );
     } else {
       return (
-        <div className="relative w-full rounded-b-lg">
-          {/* Shadow overlay for single image */}
-          <div
-            className="pointer-events-none absolute bottom-0 left-0 z-10 h-1/3 w-full rounded-b-2xl bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            aria-hidden="true"
-          />
-          <ImageWithPlaceholder
-            src={images[0]}
-            width={536}
-            height={400}
-            alt={data?.title}
-            className="aspect-[536/400] rounded-b-2xl object-cover"
-            loading="lazy"
-          />
-        </div>
+        <ImageWithPlaceholder
+          src={images[0]}
+          width={355}
+          height={280}
+          alt={data?.title}
+          className="aspect-[355/280] w-full h-full rounded-2xl object-cover"
+          loading="lazy"
+        />
       );
     }
   };
 
   const title = data?.translated_title || data?.title;
-  const location = data?.city + ", " + data?.state + ", " + data?.country;
+  const location = [data?.city, data?.state, data?.country]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div
-      className="group mx-auto flex w-full flex-col gap-4 overflow-hidden rounded-2xl"
+      className="group mx-auto flex w-full cursor-pointer flex-col gap-4 rounded-3xl border newBorderColor bg-white p-3 md:p-4 hover:cardHoverShadow transition-all duration-300 will-change-transform"
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       tabIndex={0}
       role="button"
       dir={isRtl ? "rtl" : "ltr"}
     >
       {/* Image Carousel */}
-      <div className="relative h-full w-full">
-        {/* Status Badge */}
-        <div className="absolute right-4 top-4 z-[5]">
-          <div className="primaryBg rounded p-2 text-xs font-medium text-white">
+      <div className="relative w-full overflow-hidden rounded-2xl">
+        {renderCarousel()}
+
+        {/* Project Type Badge + Premium / Featured icons — no favourite button for projects */}
+        <div className="absolute left-3 right-3 top-3 md:left-2 md:right-2 md:top-2 xl:left-4 xl:right-4 xl:top-4 z-[5] flex items-center justify-between gap-2">
+          <div className="primaryBg min-w-0 max-w-full truncate rounded-2xl p-1.5 text-xs lg:text-sm font-bold text-white md:p-2">
             {t(data?.type)}
           </div>
         </div>
@@ -287,66 +250,69 @@ const ProjectCardWithSwiper = ({ data }) => {
           </div>
         )}
 
-        <div className="relative">{renderCarousel()}</div>
-
-        {data.is_promoted && (
-          <span className="absolute left-4 top-4 z-[5] flex items-center gap-1 rounded-[8px] bg-black bg-opacity-75 px-2 py-1 text-sm font-semibold text-white backdrop-blur-sm">
-            <div className="h-4 w-4">{featuredIcon()}</div>
-            {t("featured")}
-          </span>
-        )}
-        {!data.is_promoted && <div></div>}
+          {(data?.is_premium || data?.is_promoted) && (
+            <div className="flex shrink-0 items-center gap-2">
+              {data?.is_premium && premiumIcon()}
+              {data?.is_promoted && (
+                <span
+                  className="flex h-8 w-8 items-center justify-center rounded-full brandBg bg-opacity-75"
+                  aria-label={t("featured")}
+                  title={t("featured")}
+                >
+                  <span className="h-4 w-4">{featuredIcon()}</span>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Content */}
-      <div
-        className="rounded-t-2xl bg-zinc-900 p-4 text-white"
-        onClick={handleCardClick}
-      >
-        <div className="flex w-full flex-row gap-3 sm:flex-row sm:items-end justify-between md:gap-1">
-          <div className="flex w-fit flex-col gap-6">
-            <div className="leadColor flex w-fit gap-2 items-center rounded-lg bg-white p-2 text-xs font-bold">
-              <ReactSVG
-                src={data?.category?.image}
-                beforeInjection={(svg) => {
-                  svg.setAttribute(
-                    "style",
-                    `height: 100%; width: 100%;`,
-                  );
-                  svg.querySelectorAll("path").forEach((path) => {
-                    path.setAttribute(
-                      "style",
-                      `fill: var(--facilities-icon-color);`,
-                    );
-                  });
-                }}
-                className="w-5 h-5 flex items-center justify-center object-contain shrink-0"
-                alt={data?.category?.translated_name || data?.category?.name || 'category icon'}
-              />
-              <span className="text-wrap line-clamp-1">{data?.category?.translated_name || data?.category?.category}</span>
-            </div>
-            <div>
-              <h3 className="line-clamp-1 text-base font-semibold sm:text-xl flex items-center gap-2">
-                {truncate(title, 18)}
-              </h3>
-              <p className="line-clamp-1 text-sm md:text-base font-normal text-white opacity-65">
-                {truncate(location, 18)}
-              </p>
-            </div>
+      <div className="flex w-full flex-col gap-3">
+        {/* Category */}
+        <div className="flex items-center gap-2">
+          <ReactSVG
+            src={data?.category?.image}
+            beforeInjection={(svg) => {
+              svg.setAttribute("style", `height: 100%; width: 100%;`);
+              svg.querySelectorAll("path").forEach((path) => {
+                path.setAttribute(
+                  "style",
+                  `fill: var(--primary-color);`,
+                );
+              });
+            }}
+            className="flex h-5 w-5 shrink-0 items-center justify-center object-contain"
+            alt={
+              data?.category?.translated_name ||
+              data?.category?.name ||
+              "category icon"
+            }
+          />
+          <span className="line-clamp-1 text-sm font-bold brandColor">
+            {data?.category?.translated_name || data?.category?.category}
+          </span>
+        </div>
+
+        <div className="flex w-full items-end justify-between gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h3 className="primaryColor truncate text-lg md:text-xl font-bold">
+              {title}
+            </h3>
+            <p className="leadColor flex items-center gap-1 truncate text-sm font-medium md:text-base">
+              <IoLocationOutline className="h-3 md:h-5 w-3 md:w-5 shrink-0" />
+              <span className="truncate">{location}</span>
+            </p>
           </div>
-          {data?.is_premium === true ? <div className="md:ml-4">
-            <div className="premiumBgColor flex items-center justify-center gap-1 rounded-full p-2 text-white">
-              <ImageWithPlaceholder
-                src={PremiumIcon}
-                alt="Premium Icon"
-                className="h-5 w-5 rounded-full"
-                priority={false}
-              />
-              <span className="brandColor block px-1 text-sm font-semibold md:hidden xl:block">
-                {t("premium")}
-              </span>
-            </div>
-          </div> : null}
+          <button
+            className="flex h-12 w-12 md:w-8 md:h-8 xl:h-12 xl:w-12 shrink-0 items-center justify-center rounded-full primaryBackgroundBg leadColor group-hover:text-white transition-all duration-300 group-hover:brandBg"
+            aria-label={`View ${title}`}
+            tabIndex={-1}
+          >
+            <FiArrowUpRight
+              className={`shrink-0  ${isRtl ? "-rotate-90" : ""}`}
+            />
+          </button>
         </div>
       </div>
     </div>

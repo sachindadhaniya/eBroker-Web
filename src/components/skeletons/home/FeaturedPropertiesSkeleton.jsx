@@ -4,10 +4,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Featured property horizontal card skeleton - matches FeaturedPropertyHorizontalCard layout
 const FeaturedCardSkeleton = () => {
     return (
-        <div className="brandBg rounded-2xl overflow-hidden flex flex-col sm:flex-row p-3 sm:p-4 md:p-5 lg:p-6 gap-4 sm:gap-5 md:gap-6">
+        <div className="brandBg rounded-2xl overflow-hidden flex flex-col sm:flex-row p-3 sm:p-4 md:p-5 lg:p-4 xl:p-5 2xl:p-6 gap-4 sm:gap-5 md:gap-6 lg:gap-4 xl:gap-5 2xl:gap-6">
             {/* Image section - left side */}
-            <div className="relative w-full sm:w-[300px] md:w-[360px] lg:w-[390px] shrink-0">
-                <Skeleton className="w-full aspect-square rounded-2xl bg-gray-700" />
+            <div className="relative w-full sm:w-[200px] md:w-[260px] lg:w-[150px] xl:w-[220px] 2xl:w-[230px] shrink-0">
+                <Skeleton className="w-full aspect-[340/279] rounded-2xl bg-gray-700" />
                 {/* Category badge skeleton - bottom left */}
                 <div className="absolute bottom-4 left-4">
                     <Skeleton className="h-8 w-24 rounded-lg bg-gray-600" />
@@ -19,7 +19,7 @@ const FeaturedCardSkeleton = () => {
             </div>
 
             {/* Content section - right side */}
-            <div className="p-2 sm:p-3 md:p-4 lg:p-5 flex flex-col flex-grow">
+            <div className="p-2 sm:p-3 md:p-4 lg:p-2 xl:p-3 2xl:p-4 flex flex-col flex-grow">
                 {/* Featured badge and property type */}
                 <div className="flex justify-between items-center mb-3">
                     <Skeleton className="h-6 w-20 rounded-md bg-gray-600" />
@@ -30,13 +30,7 @@ const FeaturedCardSkeleton = () => {
                 <Skeleton className="h-6 w-3/4 mb-2 bg-gray-600" />
 
                 {/* Location */}
-                <Skeleton className="h-4 w-1/2 mb-2 bg-gray-700" />
-
-                {/* Description - 2 lines */}
-                <div className="mb-4 space-y-1">
-                    <Skeleton className="h-4 w-full bg-gray-700" />
-                    <Skeleton className="h-4 w-4/5 bg-gray-700" />
-                </div>
+                <Skeleton className="h-4 w-1/2 mb-4 bg-gray-700" />
 
                 {/* Parameters - 4 items with circular icon backgrounds */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-y-2 gap-x-3 mb-5">

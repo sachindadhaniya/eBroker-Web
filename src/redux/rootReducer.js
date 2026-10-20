@@ -5,6 +5,8 @@ import AuthSlice from "./slices/authSlice";
 import propertyListFiltersReducer from "./slices/propertyListSlice";
 import cacheDataReducer from "./slices/cacheSlice";
 import locationReducer from "./slices/locationSlice";
+import storiesReducer from "./slices/storiesSlice";
+
 export const rootReducer = combineReducers({
   WebSetting: webSettingSlice,
   LanguageSettings: languageSlice,
@@ -12,4 +14,5 @@ export const rootReducer = combineReducers({
   propertyListFilters: propertyListFiltersReducer,
   cacheData: cacheDataReducer,
   location: locationReducer,
+  stories: storiesReducer,
 });

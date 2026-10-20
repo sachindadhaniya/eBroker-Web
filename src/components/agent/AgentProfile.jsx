@@ -9,6 +9,8 @@ import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder
 import { useTranslation } from '../context/TranslationContext';
 import { BiSolidImageAdd } from "react-icons/bi";
 import { FaUser } from "react-icons/fa";
+import { Plus } from 'lucide-react';
+import AddStoryModal from '../stories/AddStoryModal';
 
 const LocationPickerModal = dynamic(() => import('./LocationPickerModal'), {
     ssr: false,
@@ -24,6 +26,18 @@ import ButtonLoader from '../ui/loaders/ButtonLoader';
 import PhoneInput from "react-phone-input-2";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import Swal from 'sweetalert2';
+import { getPhoneInputConfig } from '@/utils/phoneUtils';
+
+const phoneUtil = PhoneNumberUtil.getInstance();
+const getIsoFromDialCode = (dialCode) => {
+    if (!dialCode) return process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase() || 'us';
+    try {
+        return phoneUtil.getRegionCodeForCountryCode(parseInt(dialCode, 10))?.toLowerCase()
+            || process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase() || 'us';
+    } catch {
+        return process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase() || 'us';
+    }
+};
 
 const AgentProfile = () => {
     const t = useTranslation();
@@ -66,7 +80,10 @@ const AgentProfile = () => {
                         profile: agentProfile?.agent_profile_photo || '',
                         profilePreview: agentProfile?.agent_profile_photo || ''
                     }
-                })
+                });
+                if (agentProfile?.agent_country_code) {
+                    setPhoneCountry(getIsoFromDialCode(agentProfile.agent_country_code));
+                }
             }
         } catch (error) {
             console.error("Error fetching user data:", error);
@@ -115,10 +132,12 @@ const AgentProfile = () => {
             toast.error(t("locationError"));
         }
     };
+    const [phoneCountry, setPhoneCountry] = useState(() => getIsoFromDialCode(agentProfile?.agent_country_code));
     const [isLoadingLocation, setIsLoadingLocation] = useState(false);
     const [mapError, setMapError] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+    const [isAddStoryOpen, setIsAddStoryOpen] = useState(false);
 
 
     // Initialize with userData directly in state definition
@@ -302,7 +321,6 @@ const AgentProfile = () => {
             setIsLoadingLocation(false);
         }
     };
-    const phoneUtil = PhoneNumberUtil.getInstance();
     // Handle form submission
     const handleSubmit = async (e) => {
         e?.preventDefault();
@@ -472,7 +490,10 @@ const AgentProfile = () => {
             phone: value,
             countryCode: data?.dialCode,
         });
+        if (data?.countryCode) setPhoneCountry(data.countryCode);
     };
+
+    const phoneConfig = getPhoneInputConfig(phoneCountry);
 
     return (
         <form onSubmit={handleSubmit} className="w-full max-w-full space-y-2 sm:space-y-4">
@@ -487,32 +508,44 @@ const AgentProfile = () => {
                     <div className="mb-4 sm:mb-6">
                         <RequiredLabel>{t("profilePicture")}</RequiredLabel>
                         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                            <div
-                                className={`relative h-[100px] w-[100px] sm:h-[76px] sm:w-[76px] overflow-hidden rounded-lg bg-[#F7F7F7] border-2 border-dashed ${formData.profilePreview ? "border-none" : "border-gray-400"} focus-within:primaryBorderColor focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200`}
-                                tabIndex="0"
-                                role="button"
-                                // onClick={() => document.getElementById('profileImage').click()}
-                                onKeyDown={(e) => e.key === 'Enter' && document.getElementById('profileImage').click()}
-                            >
-                                {formData.profilePreview ? (
-                                    <ImageWithPlaceholder
-                                        src={formData.profilePreview}
-                                        alt="Profile"
-                                        className="h-full w-full"
-                                        loading="lazy"
-                                    />
-                                ) : (
-                                    <div className="absolute inset-0 flex items-center justify-center text-gray-400">
-                                        <FaUser size={30} />
-                                    </div>
-                                )}
-                                {/* Overlay on hover */}
+                            <div className="relative">
                                 <div
-                                    className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
-                                    onClick={() => document.getElementById('profileImage').click()}
+                                    className={`relative h-[100px] w-[100px] sm:h-[76px] sm:w-[76px] overflow-hidden rounded-lg bg-[#F7F7F7] border-2 border-dashed ${formData.profilePreview ? "border-none" : "border-gray-400"} focus-within:primaryBorderColor focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200`}
+                                    tabIndex="0"
+                                    role="button"
+                                    // onClick={() => document.getElementById('profileImage').click()}
+                                    onKeyDown={(e) => e.key === 'Enter' && document.getElementById('profileImage').click()}
                                 >
-                                    <BiSolidImageAdd size={24} className="text-white" />
+                                    {formData.profilePreview ? (
+                                        <ImageWithPlaceholder
+                                            src={formData.profilePreview}
+                                            alt="Profile"
+                                            className="h-full w-full object-cover"
+                                            loading="lazy"
+                                        />
+                                    ) : (
+                                        <div className="absolute inset-0 flex items-center justify-center text-gray-400">
+                                            <FaUser size={30} />
+                                        </div>
+                                    )}
+                                    {/* Overlay on hover */}
+                                    <div
+                                        className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                                        onClick={() => document.getElementById('profileImage').click()}
+                                    >
+                                        <BiSolidImageAdd size={24} className="text-white" />
+                                    </div>
                                 </div>
+                                
+                                {/* Add Story Plus Icon at the bottom center of the outline */}
+                                <button
+                                    type="button"
+                                    onClick={() => setIsAddStoryOpen(true)}
+                                    title={t("addStory") || "Add Story"}
+                                    className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-6 h-6 rounded-full primaryBg text-white border-2 border-white flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all z-10"
+                                >
+                                    <Plus className="w-3.5 h-3.5" />
+                                </button>
                             </div>
                             <div className="flex-1 text-center sm:text-left">
                                 <Button
@@ -636,7 +669,9 @@ const AgentProfile = () => {
                                             id: 'phone',
                                             required: true,
                                             autoFocus: false,
+                                            maxLength: phoneConfig.maxLength,
                                         }}
+                                        enableLongNumbers={phoneConfig.enableLongNumbers}
                                         enableSearch={true}
                                         searchPlaceholder={t("search")}
                                         value={formData?.phone}
@@ -805,6 +840,14 @@ const AgentProfile = () => {
                     country: formData.country
                 }}
             />
+
+            {/* Add Story Modal */}
+            {isAddStoryOpen && (
+                <AddStoryModal
+                    isOpen={isAddStoryOpen}
+                    onClose={() => setIsAddStoryOpen(false)}
+                />
+            )}
         </form>
     );
 };

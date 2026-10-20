@@ -60,6 +60,7 @@ const PropertySideFilter = ({
   const [totalCategories, setTotalCategories] = useState(0);
   const [nearbyPlaces, setNearbyPlaces] = useState([]);
   const [filterPlaces, setFilterPlaces] = useState([]);
+
   const limit = 10;
 
   const webSettings = useSelector((state) => state.WebSetting?.data)

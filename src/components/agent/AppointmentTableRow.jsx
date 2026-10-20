@@ -97,6 +97,7 @@ const AppointmentTableRow = ({
     // Handle both requested (admin) and booked (agent) appointments
     let agent = isRequestedAppointment ? (appointment?.admin || appointment?.agent) : (appointment?.agent || appointment?.admin);
 
+
     const isUserVerifiedAgent = user?.is_agent === true && user?.is_agent_verified === true;
     const isUserVerifiedUser = user?.is_user_verified === true;
 

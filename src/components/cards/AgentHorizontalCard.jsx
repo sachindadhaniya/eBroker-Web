@@ -5,17 +5,23 @@ import {
   FaInstagram, FaYoutube,
   FaEnvelope,
   FaMapMarkerAlt,
-  FaPhoneAlt
+  FaPhoneAlt,
+  FaWhatsapp
 } from "react-icons/fa";
 import { VerifiedAgentBadge } from "@/utils/helperFunction";
 import Link from "next/link";
 import { FaXTwitter, FaLinkedin } from "react-icons/fa6";
 import { RiUserVoiceLine } from "react-icons/ri";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { FiShare2 } from "react-icons/fi";
+import { setActiveAgentId } from "@/redux/slices/storiesSlice";
+import StoryViewer from "@/components/stories/StoryViewer";
+import LoginModal from "@/components/modal/LoginModal";
+import { useState } from "react";
 
 const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShowAppointmentModule, setIsShareModalOpen }) => {
   const t = useTranslation();
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const userData = useSelector(state => state.User?.data);
   const webSettings = useSelector(state => state?.WebSetting?.data);
 
@@ -53,6 +59,27 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
   } else {
     phone = phone || null;
   }
+
+  const showWhatsappButton = webSettings?.show_whatsapp_button === true;
+  const whatsappNumber = phone && phone !== "null" ? phone.replace(/[^0-9]/g, "") : "";
+
+  const dispatch = useDispatch();
+  const { agentsStories, viewedOverrides, activeAgentId } = useSelector((state) => state.stories);
+
+  const agentStoryGroup = agentsStories?.find((a) => a.agent_id === id);
+  const agentAllStories = agentStoryGroup
+    ? [...(agentStoryGroup.non_premium_stories || []), ...(agentStoryGroup.premium_stories || [])]
+    : [];
+  const hasStories = agentAllStories.length > 0;
+  const hasUnseenStory = agentAllStories.some(
+    (story) => !story.is_seen && !viewedOverrides[story.story_id]
+  );
+
+  const handleStoryRingClick = () => {
+    if (hasStories) {
+      dispatch(setActiveAgentId(id));
+    }
+  };
 
   // Create social links object from the API data
   const socialLinks = [
@@ -103,13 +130,22 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
     <div className="w-full rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
       <div className="flex flex-col gap-6 md:flex-row md:items-stretch">
         {/* Agent Image Section */}
-        <div className="h-full w-full md:max-h-[304px] md:max-w-[304px] rounded-2xl overflow-hidden flex-shrink-0 relative">
-          <ImageWithPlaceholder
-            src={imgSrc}
-            alt={`${name} - Real Estate Agent`}
-            className="w-full h-full md:aspect-square object-cover rounded-2xl"
-            loading="lazy"
-          />
+        <div
+          onClick={handleStoryRingClick}
+          className={`h-full w-full md:max-h-[304px] md:max-w-[304px] rounded-2xl flex-shrink-0 relative ${
+            hasStories
+              ? `p-[3px] border-[3px] bg-white ${hasUnseenStory ? "primaryBorderColor" : "border-gray-200"} cursor-pointer`
+              : ""
+          }`}
+        >
+          <div className="relative w-full h-full overflow-hidden rounded-xl">
+            <ImageWithPlaceholder
+              src={imgSrc}
+              alt={`${name} - Real Estate Agent`}
+              className="w-full h-full md:aspect-square object-cover"
+              loading="lazy"
+            />
+          </div>
         </div>
 
         {/* Agent Details Section */}
@@ -172,6 +208,26 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
                 </div>
               )}
 
+              {/* WhatsApp */}
+              {showWhatsappButton && whatsappNumber && (
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                    <FaWhatsapp className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="brandColor font-bold text-xs sm:text-sm">{t("whatsapp")}</span>
+                    <Link
+                      href={`https://wa.me/${whatsappNumber}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
+                    >
+                      {phone}
+                    </Link>
+                  </div>
+                </div>
+              )}
+
               {/* Address */}
               {address && (
                 <div className="flex items-center gap-3 min-w-0">
@@ -210,6 +266,14 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
           </div>
         </div>
       </div>
+
+      {activeAgentId === id && (
+        <StoryViewer onRequireLogin={() => setShowLoginModal(true)} />
+      )}
+
+      {showLoginModal && (
+        <LoginModal showLogin={showLoginModal} setShowLogin={setShowLoginModal} />
+      )}
     </div>
   );
 };

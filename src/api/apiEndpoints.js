@@ -187,3 +187,10 @@ export const BULK_IMPORT_TEMPLATE = "bulk-import/template";
 
 export const GET_AGENT_WATERMARK_SETTINGS = "get-agent-watermark-settings";
 export const UPDATE_AGENT_WATERMARK_SETTINGS = "update-agent-watermark-settings";
+
+// Agent Stories Endpoints
+export const GET_STORIES = "get-stories";
+export const UPLOAD_STORY = "upload-story";
+export const STORY_VIEW = "story-view";
+export const MY_STORIES = "my-stories";
+export const DELETE_STORY = "delete-story";

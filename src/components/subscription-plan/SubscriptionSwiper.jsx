@@ -30,6 +30,7 @@ import NoDataFound from "../no-data-found/NoDataFound";
 import { setWebSettings } from "@/redux/slices/webSettingSlice";
 import { setLanguages } from "@/redux/slices/languageSlice";
 import SubscriptionBenefits from "./SubscriptionBenefits";
+import { trackEvent } from "@/utils/analytics";
 
 const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) => {
   const t = useTranslation();
@@ -240,6 +241,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
       return false;
     }
 
+    trackEvent('begin_checkout', { plan_id: data?.id, price: data?.price });
     setPriceData(data);
 
     // Handle free packages
@@ -313,6 +315,11 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
       });
       if (!res?.error) {
         toast.success(t(res?.message));
+        trackEvent(
+          'purchase',
+          { transaction_id: undefined, value: 0, item_category: data?.package_type },
+          { clarity: true }
+        );
         const redirectPath = await getPostPurchaseRedirect();
         if (redirectPath) {
           router.push(redirectPath);

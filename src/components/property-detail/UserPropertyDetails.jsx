@@ -20,6 +20,7 @@ import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import Swal from "sweetalert2";
 import { setRole } from "@/redux/slices/authSlice";
+import PropertyInfoBanner from "./PropertyInfoBanner";
 
 const UserPropertyDetails = () => {
   const t = useTranslation();
@@ -294,6 +295,9 @@ const UserPropertyDetails = () => {
               )}
             </div>
           </div>
+
+          {/* Property Info Banner */}
+          {propertyDetails && <PropertyInfoBanner property={propertyDetails} />}
         </div>
       </div>
 

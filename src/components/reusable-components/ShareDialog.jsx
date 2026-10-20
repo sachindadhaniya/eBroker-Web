@@ -13,10 +13,10 @@ import {
   TwitterShareButton,
   WhatsappShareButton,
 } from "react-share";
-import { MdClose } from "react-icons/md";
 import { FaFacebook, FaWhatsapp } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { RiFileCopy2Line } from "react-icons/ri";
+import { trackEvent } from "@/utils/analytics";
 
 const ShareDialog = ({
   open,
@@ -24,7 +24,8 @@ const ShareDialog = ({
   title = "",
   subtitle = "",
   pageUrl = "",
-  slug = ""
+  slug = "",
+  contentType = "property"
 }) => {
   const t = useTranslation();
 
@@ -33,24 +34,24 @@ const ShareDialog = ({
   const handleCopyUrl = () => {
     navigator.clipboard.writeText(pageUrl);
     toast.success(t("linkCopiedSuccessfully"));
+    trackEvent('share', {
+      method: 'copy_link',
+      content_type: contentType,
+      item_id: slug,
+    });
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[300px] rounded-2xl p-0 md:max-w-2xl [&>button]:hidden">
-        <DialogHeader className="w-fit space-y-4 p-3 md:p-4">
-          <DialogTitle className="text-center text-base font-semibold md:text-2xl">
-            <div className="flex justify-between items-center">
-              {title}
-              <button
-                onClick={() => onOpenChange(false)}
-                className="primaryBackgroundBg flex h-10 w-10 items-center justify-center rounded-xl focus:outline-none focus:ring-0"
-              >
-                <MdClose className="h-5 w-5" />
-              </button>
-            </div>
+      <DialogContent 
+        className="max-w-[360px] sm:max-w-md rounded-2xl p-0 md:max-w-2xl !z-[10000]"
+        overlayClassName="!z-[10000]"
+      >
+        <DialogHeader className="w-full space-y-2 p-4 md:p-6 text-center">
+          <DialogTitle className="text-base font-semibold md:text-2xl">
+            {title}
           </DialogTitle>
-          <DialogDescription className="text-center text-xs sm:text-sm">
+          <DialogDescription className="text-xs sm:text-sm">
             {subtitle}
           </DialogDescription>
         </DialogHeader>
@@ -64,18 +65,24 @@ const ShareDialog = ({
                 url={updatedUrl}
                 label={t("facebook")}
                 icon={<FaFacebook size={20} />}
+                contentType={contentType}
+                itemId={slug}
               />
               <ShareButton
                 type="twitter"
                 url={updatedUrl}
                 label={t("twitter")}
                 icon={<FaXTwitter size={20} />}
+                contentType={contentType}
+                itemId={slug}
               />
               <ShareButton
                 type="whatsapp"
                 url={updatedUrl}
                 label={t("whatsapp")}
                 icon={<FaWhatsapp size={20} />}
+                contentType={contentType}
+                itemId={slug}
               />
             </div>
 
@@ -105,7 +112,7 @@ const ShareDialog = ({
 };
 
 // Helper component for social media share buttons
-const ShareButton = ({ type, url, label, icon }) => {
+const ShareButton = ({ type, url, label, icon, contentType, itemId }) => {
   const ButtonComponent =
     type === "facebook"
       ? FacebookShareButton
@@ -115,9 +122,18 @@ const ShareButton = ({ type, url, label, icon }) => {
           ? WhatsappShareButton
           : ({ children, ...props }) => <button {...props}>{children}</button>;
 
+  const handleBeforeShare = () => {
+    trackEvent('share', {
+      method: type,
+      content_type: contentType,
+      item_id: itemId,
+    });
+  };
+
   return (
     <ButtonComponent
       url={url}
+      beforeOnClick={handleBeforeShare}
       className={`flex flex-shrink-0 !w-full flex-row items-center justify-center gap-2 rounded-lg border !px-4 !py-2 transition-colors md:rounded-2xl md:!py-4 ${type === "facebook" ? "!blueBgLight !blueTextColor" : type === "twitter" ? "!brandBgLight" : "!greenBgLight !greenTextColor"}`}
     >
       {icon}

@@ -1,14 +1,21 @@
+import { useEffect, useState } from "react";
 import { BadgeSvg, VerifiedAgentBadge, VerifiedUserBadge } from "@/utils/helperFunction";
 import { BiLike, BiMessageSquareDetail, BiPhone } from "react-icons/bi";
 import { IoLocationOutline } from "react-icons/io5";
 import { IoMdThumbsUp } from "react-icons/io";
 import { FiArrowRight } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import { useTranslation } from "../context/TranslationContext";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { MdEmail } from "react-icons/md";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { getStoriesApi } from "@/api/apiRoutes";
+import { setStoriesData, setActiveAgentId } from "@/redux/slices/storiesSlice";
+import StoryViewer from "@/components/stories/StoryViewer";
+import LoginModal from "@/components/modal/LoginModal";
+import { trackEvent } from "@/utils/analytics";
 
 const OwnerDetailsCard = ({
   ownerData,
@@ -32,9 +39,17 @@ const OwnerDetailsCard = ({
   const router = useRouter();
   const webSettings = useSelector((state) => state?.WebSetting?.data);
   const { lang } = router?.query;
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const isAgentOwner = ownerData?.role_context === "agent";
   const agentProfile = ownerData?.agent_profile;
   const isAdmin = ownerData?.is_admin;
+
+  // Project owner shape: computed once and reused for both the display fields
+  // below and the story agent_id resolution further down, instead of each
+  // re-deriving it independently.
+  const isAdminProject = isProject && Boolean(ownerData?.is_admin_listing || ownerData?.customer?.is_admin);
+  const customerIsAgent = isProject && Boolean(ownerData?.customer?.is_agent);
+  const customerAgentProfile = isProject ? ownerData?.customer?.agent_profile : null;
 
   let {
     profile,
@@ -74,9 +89,6 @@ const OwnerDetailsCard = ({
   }
 
   if (isProject) {
-    const isAdminProject = ownerData?.is_admin_listing || ownerData?.customer?.is_admin;
-    const customerIsAgent = ownerData?.customer?.is_agent;
-    const customerAgentProfile = ownerData?.customer?.agent_profile;
     if (isAdminProject) {
       customer_name = ownerData?.customer?.name;
       profile = ownerData?.customer?.profile;
@@ -154,6 +166,77 @@ const OwnerDetailsCard = ({
     added_by = ownerData?.added_by;
   }
 
+  const showWhatsappButton = webSettings?.show_whatsapp_button === true;
+  const whatsappNumber = mobile && mobile !== "null" ? mobile.replace(/[^0-9]/g, "") : "";
+
+  const dispatch = useDispatch();
+  const { agentsStories, viewedOverrides, activeAgentId } = useSelector((state) => state.stories);
+
+  // The story module is agent-and-admin-only, so only resolve an id (and fetch stories)
+  // for branches where the owner being shown is actually an agent or the admin. Mirrors
+  // the same sequential-override precedence as the field assignments above (isAgentOwner,
+  // then isProject specifics, then isAgent prop, then isAdmin last/highest priority).
+  // Admin listings always use agent_id 0 directly — the fixed sentinel the stories API
+  // itself reports for admin-uploaded stories — rather than reading it off `added_by`,
+  // so `null` (not 0) is the "not applicable" sentinel throughout: every check below
+  // must use `!== null`, never a truthy check, or admin-listed stories would be skipped.
+  let agentIdForStories = null;
+
+  if (isAgentOwner) {
+    agentIdForStories = ownerData?.added_by ?? null;
+  }
+
+  if (isProject) {
+    if (isAdminProject) {
+      agentIdForStories = 0;
+    } else if (customerIsAgent && customerAgentProfile && isAgentOwner) {
+      agentIdForStories = ownerData?.customer?.id ?? null;
+    } else {
+      // Regular (non-agent, non-admin) user owner — not story-eligible.
+      agentIdForStories = null;
+    }
+  }
+
+  if (isAgent) {
+    agentIdForStories = ownerData?.id ?? null;
+  }
+
+  if (isAdmin) {
+    agentIdForStories = 0;
+  }
+
+  useEffect(() => {
+    if (agentIdForStories === null) return;
+
+    const fetchOwnerStories = async () => {
+      try {
+        const res = await getStoriesApi({ agent_id: agentIdForStories });
+        if (!res.error) {
+          dispatch(setStoriesData(res.data));
+        }
+      } catch (error) {
+        console.error("Error fetching owner stories:", error);
+      }
+    };
+
+    fetchOwnerStories();
+  }, [agentIdForStories, dispatch]);
+
+  const ownerStoryGroup = agentsStories?.find((a) => a.agent_id === agentIdForStories);
+  const ownerAllStories = ownerStoryGroup
+    ? [...(ownerStoryGroup.non_premium_stories || []), ...(ownerStoryGroup.premium_stories || [])]
+    : [];
+  const hasStories = agentIdForStories !== null && ownerAllStories.length > 0;
+  const hasUnseenStory = ownerAllStories.some(
+    (story) => !story.is_seen && !viewedOverrides[story.story_id]
+  );
+
+  const handleStoryRingClick = () => {
+    if (hasStories) {
+      dispatch(setActiveAgentId(agentIdForStories));
+    }
+  };
+
   return (
     <div className="cardBg newBorder mb-7 overflow-hidden rounded-2xl">
       {/* Header with verified badge */}
@@ -187,12 +270,21 @@ const OwnerDetailsCard = ({
       <div className="relative -mt-10 p-2 md:p-3   md:-mt-8 lg:-mt-8 lg:p-5">
         {/* Profile section */}
         <div className="mb-3 flex flex-wrap items-center gap-2 md:gap-4 md:mb-6 xl:flex-row xl:flex-nowrap w-full border-b newBorderColor pb-4">
-          <div className="h-[90px] w-[90px] flex-shrink-0 overflow-hidden rounded-full border-4 border-white bg-white shadow-lg md:h-[100px] md:w-[100px] xl:h-[120px] xl:w-[120px]">
-            <ImageWithPlaceholder
-              src={profile || placeholderImage}
-              className="h-full w-full object-cover"
-              alt="PropertyOwner"
-            />
+          <div
+            onClick={handleStoryRingClick}
+            className={`h-[90px] w-[90px] flex-shrink-0 rounded-full bg-white shadow-lg md:h-[100px] md:w-[100px] xl:h-[120px] xl:w-[120px] ${
+              hasStories
+                ? `p-[3px] border-[3px] ${hasUnseenStory ? "primaryBorderColor" : "border-gray-200"} cursor-pointer`
+                : "border-4 border-white"
+            }`}
+          >
+            <div className="relative h-full w-full overflow-hidden rounded-full">
+              <ImageWithPlaceholder
+                src={profile || placeholderImage}
+                className="h-full w-full object-cover"
+                alt="PropertyOwner"
+              />
+            </div>
           </div>
 
           <div className="flex flex-col flex-grow justify-center md:justify-normal gap-2 sm:gap-6 w-full">
@@ -263,7 +355,39 @@ const OwnerDetailsCard = ({
               <span className="blackTextColor text-sm font-semibold">
                 {t("call")}
               </span>
-              <Link href={`tel:${mobile}`} className="leadColor text-sm">
+              <Link
+                href={`tel:${mobile}`}
+                className="leadColor text-sm"
+                onClick={() =>
+                  trackEvent(
+                    'generate_lead',
+                    { lead_source: 'tel', item_id: ownerData?.id },
+                    { clarity: true }
+                  )
+                }
+              >
+                {mobile}
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* WhatsApp section */}
+        {showWhatsappButton && whatsappNumber && (
+          <div className="mb-2 flex items-center gap-2 border-b pb-3 newBorderColor">
+            <div className="primaryBgLight flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg">
+              <FaWhatsapp className="primaryColor h-5 w-5" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="blackTextColor text-sm font-semibold">
+                {t("whatsapp")}
+              </span>
+              <Link
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="leadColor text-sm"
+              >
                 {mobile}
               </Link>
             </div>
@@ -341,6 +465,14 @@ const OwnerDetailsCard = ({
         )}
 
       </div>
+
+      {hasStories && activeAgentId === agentIdForStories && (
+        <StoryViewer onRequireLogin={() => setShowLoginModal(true)} />
+      )}
+
+      {showLoginModal && (
+        <LoginModal showLogin={showLoginModal} setShowLogin={setShowLoginModal} />
+      )}
     </div>
   );
 };

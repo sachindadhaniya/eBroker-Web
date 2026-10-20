@@ -111,11 +111,11 @@ const Carousel = React.forwardRef((
 })
 Carousel.displayName = "Carousel"
 
-const CarouselContent = React.forwardRef(({ className, ...props }, ref) => {
+const CarouselContent = React.forwardRef(({ className, containerClassName, ...props }, ref) => {
   const { carouselRef, orientation } = useCarousel()
 
   return (
-    (<div ref={carouselRef} className="overflow-hidden">
+    (<div ref={carouselRef} className={cn("overflow-hidden md:py-4", containerClassName)}>
       <div
         ref={ref}
         className={cn(
@@ -139,7 +139,7 @@ const CarouselItem = React.forwardRef(({ className, ...props }, ref) => {
       aria-roledescription="slide"
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-4" : "pt-4",
+        orientation === "horizontal" ? "pl-4 lg:pl-6" : "pt-4",
         className
       )}
       {...props} />)
@@ -189,7 +189,7 @@ const CarouselNext = React.forwardRef(({ className, variant = "outline", size = 
 })
 CarouselNext.displayName = "CarouselNext"
 
-const CarouselDots = React.forwardRef(({ className }, ref) => {
+const CarouselDots = React.forwardRef(({ className, inactiveDotClassName = "bg-gray-100 opacity-50" }, ref) => {
   const { api: embla } = useCarousel()
   const containerRef = React.useRef(null)
   const dotRefs = React.useRef([])
@@ -255,7 +255,7 @@ const CarouselDots = React.forwardRef(({ className }, ref) => {
             "w-[12px] h-[12px] flex-shrink-0 rounded-full relative transition-all",
             index === selectedIndex
               ? "after:content-[''] after:absolute after:inset-0 after:rounded-full after:ring-4 after:ring-black"
-              : "bg-gray-400 opacity-40"
+              : inactiveDotClassName
           )}
           onClick={() => embla?.scrollTo(index)}
           aria-label={`Go to slide ${index + 1}`}

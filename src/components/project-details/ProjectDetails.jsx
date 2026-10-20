@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { getProjectDetailsApi } from "@/api/apiRoutes";
 import ProjectDetailsSkeleton from "../skeletons/project-skeletons/ProjectDetailsSkeleton";
@@ -25,6 +25,7 @@ import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import Swal from "sweetalert2";
 import { checkPackageAvailable } from "@/utils/checkPackages/checkPackage";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
+import { trackEvent } from "@/utils/analytics";
 
 const ProjectDetails = () => {
   const router = useRouter();
@@ -66,6 +67,7 @@ const ProjectDetails = () => {
   const userCurrentId = useSelector((state) => state.User?.data?.id);
   const isPremiumProject = projectDetails?.is_premium;
   const [isPremiumProjectUser, setIsPremiumProjectUser] = useState(null);
+  const trackedProjectIdRef = useRef(null);
 
   // Function to open lightbox
   const openLightbox = (index) => {
@@ -91,6 +93,14 @@ const ProjectDetails = () => {
         setProjectDetails(response.data);
         if (response.similar_projects && response.similar_projects.length > 0) {
           setSimilarProjects(response.similar_projects);
+        }
+        if (response.data?.id && trackedProjectIdRef.current !== response.data.id) {
+          trackedProjectIdRef.current = response.data.id;
+          trackEvent('view_item', {
+            item_id: response.data.id,
+            item_category: 'project',
+            city: response.data?.city,
+          });
         }
       } else {
         setError(response?.message || t("failedToFetchProjectDetails"));

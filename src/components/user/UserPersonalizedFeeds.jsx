@@ -321,7 +321,7 @@ const UserPersonalizedFeeds = () => {
     const pillBaseClass =
         "inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20";
     const fieldClass =
-        "h-11 w-full rounded-lg border newBorderColor primaryBackgroundBg px-4 text-sm text-gray-900 shadow-none transition-all duration-200 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 sm:h-12";
+        "h-11 w-full rounded-lg border newBorderColor primaryBackgroundBg px-4 text-sm text-gray-900 shadow-none transition-all duration-200 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-brand sm:h-12";
 
     return (
         <div className="w-full">

@@ -21,9 +21,9 @@ import { useAuthStatus } from '@/hooks/useAuthStatus';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import Swal from 'sweetalert2';
+import toast from 'react-hot-toast';
+import { MdInfoOutline } from 'react-icons/md';
 import { useTranslation } from '../context/TranslationContext';
-import LocationSearchWithRadius from '../location-search/LocationSearchWithRadius';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { Skeleton } from '@/components/ui/skeleton';
@@ -158,7 +158,6 @@ const Home = () => {
 
 
     const languageCode = useSelector(state => state.LanguageSettings?.current_language?.code);
-    const [isLocationPopupOpen, setIsLocationPopupOpen] = useState(false);
     const settings = useSelector(state => state.WebSetting?.data);
     const isHomePageLocationAlertEnabled = settings?.homepage_location_alert_status === "1";
     const isHomepageDataAvailable = useSelector(
@@ -293,22 +292,15 @@ const Home = () => {
 
     // Handle location alert
     const handleLocationAlert = () => {
-        Swal.fire({
-            title: t("locationDataNotAvailable"),
-            text: t("pleaseChangeLocationOrContinue"),
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: t("changeLocation"),
-            cancelButtonText: t("continue"),
-            customClass: {
-                confirmButton: "Swal-confirm-buttons",
-                cancelButton: "Swal-cancel-buttons",
-            },
-        }).then((result) => {
-            if (result.isConfirmed) {
-                setIsLocationPopupOpen(true);
+        toast(
+            <div>
+                <p className="font-semibold">{t("locationDataNotAvailable")}</p>
+                <p className="text-sm">{t("pleaseChangeLocationOrContinue")}</p>
+            </div>,
+            {
+                icon: <MdInfoOutline className="size-6 shrink-0 primaryColor" />,
             }
-        });
+        );
     };
 
 
@@ -638,16 +630,6 @@ const Home = () => {
                         loading="lazy"
                     />
                 </div>
-            )}
-
-            {/* ===================== */}
-            {/* LOCATION POPUP */}
-            {/* ===================== */}
-            {isLocationPopupOpen && (
-                <LocationSearchWithRadius
-                    isOpen={isLocationPopupOpen}
-                    onClose={() => setIsLocationPopupOpen(false)}
-                />
             )}
         </section>
     );

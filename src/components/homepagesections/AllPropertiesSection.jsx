@@ -18,7 +18,7 @@ const AllPropertiesSection = () => {
     const language = useSelector((state) => state.LanguageSettings?.active_language);
     const locationData = useSelector((state) => state.location);
 
-    const limit = 12;
+    const limit = 15;
 
     const filters = {
         city: locationData?.city ? locationData.city : "",
@@ -96,7 +96,7 @@ const AllPropertiesSection = () => {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-6 md:gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 md:gap-8">
                             {[...Array(limit)].map((_, i) => (
                                 <div key={i} className="newBorderColor flex flex-col h-[452px] overflow-hidden rounded-2xl border bg-white">
                                     <Skeleton className="h-[250px] w-full rounded-t-2xl" />
@@ -156,7 +156,7 @@ const AllPropertiesSection = () => {
                             <MdArrowForward className={`${isRtl ? "rotate-180" : ""}`} />
                         </CustomLink>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-6 md:gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 md:gap-8">
                         {properties?.map((property, index) => (
                             <PropertyVerticalCard
                                 key={`${property?.id}-${index}` || `property-${index}`}

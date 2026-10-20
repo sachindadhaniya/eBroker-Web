@@ -30,42 +30,43 @@ const NewBreadcrumb = ({
     >
       {/* Title Section */}
       {layout === "default" ? (
-        <div className="container mx-auto px-4 md:px-6 xl:px-0">
-          <div className="flex flex-col items-start justify-center md:flex-row md:items-center md:justify-between py-8 gap-2">
-            <div className={title ? "flex flex-col items-start gap-2" : ""}>
-              <h1 className="text-xl font-bold text-gray-900 sm:text-2xl sm:font-bold md:text-3xl">
+        <div className="container mx-auto px-4 md:px-6 xl:px-0 min-w-0">
+          <div className="flex flex-col items-start justify-center md:flex-row md:items-center md:justify-between py-8 gap-2 min-w-0 w-full">
+            <div className={title ? "flex flex-col items-start gap-2 min-w-0 flex-1 max-w-full" : ""}>
+              <h1 className="text-xl font-bold text-gray-900 sm:text-2xl sm:font-bold md:text-3xl truncate w-full" title={title}>
                 {title}
               </h1>
               {subtitle && (
-                <p className="leadColor text-sm font-medium md:text-base">
+                <p className="leadColor text-sm font-medium md:text-base truncate w-full" title={subtitle}>
                   {subtitle}
                 </p>
               )}
             </div>
             {/* Breadcrumb Navigation */}
-            <nav className="">
-              <ul className="flex flex-wrap justify-start lg:justify-center text-xs sm:text-sm">
-                <li className="flex items-center">
+            <nav className="min-w-0 max-w-full">
+              <ul className="flex flex-wrap justify-start lg:justify-center text-xs sm:text-sm min-w-0 max-w-full">
+                <li className="flex items-center flex-shrink-0">
                   <Link
                     href={`/?lang=${lang || "en"}`}
-                    className="brandColor text-base font-medium transition-all duration-300 hover:opacity-80"
+                    className="brandColor text-base font-medium transition-all duration-300 hover:opacity-80 text-nowrap"
                   >
                     {t("home")}
                   </Link>
                 </li>
                 {items.map((item, index) => (
-                  <li key={index} className="flex items-center">
-                    <HiMiniSlash className="mx-1 h-4 w-4 text-base font-medium" />
+                  <li key={index} className={`flex items-center ${index === items.length - 1 ? "min-w-0 flex-1 max-w-full" : "flex-shrink-0"}`}>
+                    <HiMiniSlash className="mx-1 h-4 w-4 text-base font-medium flex-shrink-0" />
                     {index === items.length - 1 ? (
                       <span
-                        className={`text-base brandColor break-all ${isActive(item) ? "!primaryColor !font-bold" : ""}`}
+                        title={item.label}
+                        className={`text-base brandColor truncate block min-w-0 max-w-full ${isActive(item) ? "!primaryColor !font-bold" : ""}`}
                       >
                         {item.label}
                       </span>
                     ) : (
                       <Link
                         href={`${item.href}/?lang=${lang || "en"}`}
-                        className="brandColor text-base font-medium transition-all duration-300 hover:opacity-80"
+                        className="brandColor text-base font-medium transition-all duration-300 hover:opacity-80 text-nowrap flex-shrink-0"
                       >
                         {item.label}
                       </Link>
@@ -77,12 +78,12 @@ const NewBreadcrumb = ({
           </div>
         </div>
       ) : (
-        <div className="container pb-6 pt-10 md:pt-12">
-          <div className="flex items-center justify-between gap-3 sm:items-center">
+        <div className="container pb-6 pt-10 md:pt-12 min-w-0">
+          <div className="flex items-center justify-between gap-3 sm:items-center min-w-0 w-full">
             {/* Breadcrumb Navigation */}
-            <nav className="order-1">
-              <ul className="md:ml-2 flex flex-wrap items-center">
-                <li className="flex items-center">
+            <nav className="order-1 min-w-0 flex-1 max-w-full">
+              <ul className="md:ml-2 flex items-center min-w-0 max-w-full">
+                <li className="flex items-center flex-shrink-0">
                   <Link
                     href={`/?lang=${lang || "en"}`}
                     className="brandColor text-nowrap text-base transition-all duration-300 hover:opacity-80"
@@ -91,22 +92,23 @@ const NewBreadcrumb = ({
                   </Link>
                 </li>
                 {items.map((item, index) => (
-                  <li key={index} className="flex items-center">
-                    <HiMiniSlash className="mx-1 h-4 w-4" />
+                  <li key={index} className={`flex items-center ${index === items.length - 1 ? "min-w-0 flex-1 max-w-full" : "flex-shrink-0"}`}>
+                    <HiMiniSlash className="mx-1 h-4 w-4 flex-shrink-0" />
                     {index === items.length - 1 ? (
                       <span
-                        className={`font-medium text-base ${isActive(item) ? "primaryColor !font-bold " : "brandColor"}`}
+                        title={item.label}
+                        className={`font-medium text-base truncate block min-w-0 max-w-full ${isActive(item) ? "primaryColor !font-bold " : "brandColor"}`}
                       >
                         {item.label}
                       </span>
                     ) : item.disable ? (
-                      <span className="brandColor text-nowrap text-base">
+                      <span className="brandColor text-nowrap text-base flex-shrink-0">
                         {item.label}
                       </span>
                     ) : (
                       <Link
                         href={`${item.href}/?lang=${lang || "en"}`}
-                        className="brandColor transition-all duration-300 hover:opacity-80"
+                        className="brandColor transition-all duration-300 hover:opacity-80 text-nowrap flex-shrink-0"
                       >
                         {item.label}
                       </Link>
@@ -116,7 +118,7 @@ const NewBreadcrumb = ({
               </ul>
             </nav>
 
-            <div className="order-2 flex  items-center gap-3">
+            <div className="order-2 flex items-center gap-3 flex-shrink-0">
               {showLike && (
                 <div className="leadColor flex items-center gap-2 text-sm font-medium sm:text-base">
                   <div

@@ -11,18 +11,12 @@ import { useSelector } from 'react-redux';
 
 const getIcon = (iconName) => {
     switch (iconName) {
-        case 'facebook':
-            return <FaFacebookF className='w-5 h-5' />;
-        case 'instagram':
-            return <AiFillInstagram className='w-5 h-5' />;
-        case 'twitter':
-            return <FaXTwitter className='w-5 h-5' />;
-        case 'linkedin':
-            return <FaLinkedin className='w-5 h-5' />;
-        case 'youtube':
-            return <FaYoutube className='w-5 h-5' />;
-        default:
-            return "";
+        case 'facebook':  return <FaFacebookF className='w-5 h-5' />;
+        case 'instagram': return <AiFillInstagram className='w-5 h-5' />;
+        case 'twitter':   return <FaXTwitter className='w-5 h-5' />;
+        case 'linkedin':  return <FaLinkedin className='w-5 h-5' />;
+        case 'youtube':   return <FaYoutube className='w-5 h-5' />;
+        default:          return "";
     }
 };
 
@@ -31,13 +25,12 @@ const AgentProfileCard = ({ agent }) => {
     const router = useRouter();
     const webSettings = useSelector((state) => state?.WebSetting?.data);
 
-
     const socialMediaLinks = [
-        { name: "Facebook", icon: "facebook", url: agent?.agent_profile?.facebook_id },
+        { name: "Facebook",  icon: "facebook",  url: agent?.agent_profile?.facebook_id },
         { name: "Instagram", icon: "instagram", url: agent?.agent_profile?.instagram_id },
-        { name: "Twitter", icon: "twitter", url: agent?.agent_profile?.twitter_id },
-        { name: "LinkedIn", icon: "linkedin", url: agent?.agent_profile?.linkedin_id },
-        { name: "YouTube", icon: "youtube", url: agent?.agent_profile?.youtube_id },
+        { name: "Twitter",   icon: "twitter",   url: agent?.agent_profile?.twitter_id },
+        { name: "LinkedIn",  icon: "linkedin",  url: agent?.agent_profile?.linkedin_id },
+        { name: "YouTube",   icon: "youtube",   url: agent?.agent_profile?.youtube_id },
     ];
     const hasAtLeastOneSocialLink = socialMediaLinks.some(link => !!link.url);
     const visibleSocialLinks = socialMediaLinks.filter(link => !!link.url);
@@ -62,14 +55,14 @@ const AgentProfileCard = ({ agent }) => {
             aria-label={`View ${agent?.name} profile`}
             className="w-full h-full cursor-pointer"
         >
-            <div className={'w-full md:w-full bg-white group rounded-2xl border cardBorder'}>
+            <div className="w-full md:w-full bg-white group rounded-2xl border cardBorder transition-all duration-300 hover:shadow-md will-change-transform">
                 {/* Image section with social icons */}
                 <div className="relative px-4 md:px-4 pt-4 w-full h-[250px] overflow-hidden rounded-t-2xl">
                     <ImageWithPlaceholder
                         src={agent?.profile}
                         alt={agent?.name || "Agent Profile"}
                         className="w-full h-full rounded-lg group-hover:brightness-[0.8] object-cover"
-                        loading='lazy'
+                        loading="lazy"
                     />
 
                     {/* Verified badge */}
@@ -82,32 +75,28 @@ const AgentProfileCard = ({ agent }) => {
 
                     {/* Social Media icons */}
                     {hasAtLeastOneSocialLink && (
-                        <div className="absolute left-4 right-4 bottom-[-40px] group-hover:bottom-0 opacity-0 group-hover:opacity-100 bg-black rounded-b-lg h-10 flex items-center justify-around gap-2 px-2 transition-all duration-500 ease-in-out z-20">
-                            {visibleSocialLinks.map((link, idx) => {
-                                return (
-                                    <React.Fragment key={link.name}>
-                                        <Link
-                                            href={link.url}
-                                            target="_blank"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === ' ') {
-                                                    e.stopPropagation();
-                                                }
-                                            }}
-                                            rel="noopener noreferrer"
-                                            className="text-white transition-transform duration-300"
-                                            aria-label={`${link.name} - ${agent?.name}`}
-                                        >
-                                            {getIcon(link.icon)}
-                                            <span className="sr-only">{link.name}</span>
-                                        </Link>
-                                        {visibleSocialLinks.length - 1 > idx && <span className='border-l leadBorderColor h-4' />}
-                                    </React.Fragment>
-                                );
-                            })}
+                        <div className="absolute bottom-0 left-0 right-0 flex items-center justify-center gap-3 px-4 py-3 translate-y-full group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out z-20">
+                            {visibleSocialLinks.map((link, idx) => (
+                                <React.Fragment key={link.name}>
+                                    <Link
+                                        href={link.url}
+                                        target="_blank"
+                                        onClick={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+                                        }}
+                                        rel="noopener noreferrer"
+                                        className="text-white hover:text-gray-300 transition-colors duration-200"
+                                        aria-label={`${link.name} - ${agent?.name}`}
+                                    >
+                                        {getIcon(link.icon)}
+                                        <span className="sr-only">{link.name}</span>
+                                    </Link>
+                                    {visibleSocialLinks.length - 1 > idx && (
+                                        <span className="w-px h-4 bg-white/40" />
+                                    )}
+                                </React.Fragment>
+                            ))}
                         </div>
                     )}
                 </div>
@@ -122,7 +111,7 @@ const AgentProfileCard = ({ agent }) => {
                             <p className="text-base font-medium leadColor">{t("properties")}:</p>
                             <p className="text-base font-medium leadColor ml-1">{agent?.property_count}</p>
                         </div>
-                        <div className='w-full h-[0.5px] newBorder' />
+                        <div className="w-full h-[0.5px] newBorder" />
                         <div className="text-center flex items-center justify-center">
                             <p className="text-base font-medium leadColor">{t("projects")}:</p>
                             <p className="text-base font-medium leadColor ml-1">{agent?.projects_count}</p>

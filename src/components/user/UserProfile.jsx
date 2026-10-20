@@ -19,6 +19,7 @@ import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import PhoneInput from "react-phone-input-2";
 import { PhoneNumberUtil } from "google-libphonenumber";
+import { getPhoneInputConfig } from '@/utils/phoneUtils';
 import { BiSolidImageAdd } from "react-icons/bi";
 import { FaUser } from "react-icons/fa";
 import { HiOutlineMapPin } from "react-icons/hi2";
@@ -34,6 +35,15 @@ const LocationPickerModal = dynamic(
 );
 
 const phoneUtil = PhoneNumberUtil.getInstance();
+const getIsoFromDialCode = (dialCode) => {
+    if (!dialCode) return process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase() || 'us';
+    try {
+        return phoneUtil.getRegionCodeForCountryCode(parseInt(dialCode, 10))?.toLowerCase()
+            || process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase() || 'us';
+    } catch {
+        return process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase() || 'us';
+    }
+};
 
 const buildFormData = (data = {}) => ({
     firstName: data?.name || "",
@@ -68,6 +78,7 @@ const UserProfile = () => {
     const [previewImage, setPreviewImage] = useState(userData?.profile || "");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+    const [phoneCountry, setPhoneCountry] = useState(() => getIsoFromDialCode(userData?.country_code));
 
     const fetchAddressFromCoordinates = async (lat, lng) => {
         try {
@@ -97,7 +108,7 @@ const UserProfile = () => {
                 }));
             }
         } catch (error) {
-            const coordString = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            const coordString = `${lat?.toFixed(6)}, ${lng?.toFixed(6)}`;
             setFormData((previous) => ({
                 ...previous,
                 location: coordString,
@@ -119,11 +130,11 @@ const UserProfile = () => {
 
             return response?.data || response;
         },
-        staleTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        refetchOnMount: true,
-        retry: 2,
+        staleTime: 0,
+        // refetchOnWindowFocus: false,
+        // refetchOnReconnect: false,
+        // refetchOnMount: true,
+        // retry: 2,
     });
 
     const profileData = profileQuery.data || userData;
@@ -134,6 +145,7 @@ const UserProfile = () => {
 
         setFormData(buildFormData(profileData));
         setPreviewImage(profileData?.profile || "");
+        if (profileData?.country_code) setPhoneCountry(getIsoFromDialCode(profileData.country_code));
     }, [profileData]);
 
     useEffect(() => {
@@ -197,6 +209,7 @@ const UserProfile = () => {
             phone: value,
             countryCode: data?.dialCode || previous.countryCode,
         }));
+        if (data?.countryCode) setPhoneCountry(data.countryCode);
     };
 
     const handleUploadClick = () => {
@@ -260,7 +273,8 @@ const UserProfile = () => {
         }
 
         const countryCode = String(phone.getCountryCode());
-        const mobile = phone.getNationalNumber().toString();
+        // const mobile = phone.getNationalNumber().toString();
+        const mobile = formattedNumber;
 
         setIsSubmitting(true);
         try {
@@ -298,6 +312,8 @@ const UserProfile = () => {
             setIsSubmitting(false);
         }
     };
+
+    const phoneConfig = getPhoneInputConfig(phoneCountry);
 
     if (isLoadingProfile) {
         return <Skeleton className="h-[720px] w-full rounded-2xl" />;
@@ -432,7 +448,8 @@ const UserProfile = () => {
                                 inputClass="!w-full !h-14 !rounded-r-lg !border !newBorderColor !primaryBackgroundBg p-4 !text-base !brandColor placeholder:!text-gray-500 placeholder:p-3"
                                 buttonClass="!h-14 !rounded-l-lg !border !newBorderColor !primaryBackgroundBg"
                                 disabled={profileData?.logintype == "1"}
-                                inputProps={{ name: "phone", id: "phone", required: true }}
+                                inputProps={{ name: "phone", id: "phone", required: true, maxLength: phoneConfig.maxLength }}
+                                enableLongNumbers={phoneConfig.enableLongNumbers}
                             />
                         </div>
                         <div className="flex flex-col gap-2">

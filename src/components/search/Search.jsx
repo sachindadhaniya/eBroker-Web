@@ -16,6 +16,8 @@ import NoDataFound from "../no-data-found/NoDataFound";
 import { isRTL, decodeBase64FilterUrl, generateBase64FilterUrl, getPostedSince, getPostedSinceString, buildPropertyApiParams } from "@/utils/helperFunction";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+import StoriesRail from "../stories/StoriesRail";
+import { trackEvent } from "@/utils/analytics";
 
 const Search = () => {
   const router = useRouter();
@@ -138,6 +140,12 @@ const Search = () => {
           const newOffset = res.data.length;
           setOffset(newOffset);
           setHasMore(res.total > newOffset);
+          trackEvent('search', {
+            search_term: filterParams?.keywords || undefined,
+            property_type: filterParams?.property_type || undefined,
+            city: filterParams?.city || undefined,
+            results_count: res.total,
+          });
         } else {
           setProperties([]);
           setTotalItems(0);
@@ -299,6 +307,7 @@ const Search = () => {
             />
           </div>
         )}
+        <StoriesRail />
         <FilterTopBar
           itemCount={properties.length} // Use properties.length directly
           totalItems={totalItems}
