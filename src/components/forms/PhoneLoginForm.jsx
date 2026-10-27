@@ -4,10 +4,11 @@ import { RiMailSendFill } from 'react-icons/ri';
 import { FcGoogle } from 'react-icons/fc';
 import ButtonLoader from '../ui/loaders/ButtonLoader';
 import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 import { useTranslation } from '../context/TranslationContext';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import { isRTL } from '@/utils/helperFunction';
 import { getPhoneInputConfig } from '@/utils/phoneUtils';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 
 const PhoneLoginForm = ({
@@ -30,7 +31,7 @@ const PhoneLoginForm = ({
     showPasswordInput
 }) => {
     const t = useTranslation();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
     const [showPassword, setShowPassword] = useState(false);
     const [phoneCountry, setPhoneCountry] = useState(process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase());
 

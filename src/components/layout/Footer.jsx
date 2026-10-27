@@ -1,5 +1,8 @@
 "use client";
 import { useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/router";
+import { webSettingsQueryDef, customPagesQueryDef } from "@/lib/siteQueries";
 import {
   FaFacebookF, FaPhoneAlt, FaYoutube
 } from "react-icons/fa";
@@ -16,6 +19,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import Logo from "@/assets/whitelogo.png";
 import { getProjectFilters } from "@/utils/helperFunction";
+import { useSSRSafeLocation } from "@/hooks/useSSRSafeLocation";
 // Helper: Render only if value exists
 function RenderIf({ condition, children }) {
   return condition ? children : null;
@@ -23,14 +27,20 @@ function RenderIf({ condition, children }) {
 
 const Footer = () => {
   const t = useTranslation();
-  // Get webSettings from redux
-  const webSettings = useSelector((state) => state.WebSetting?.data);
-  const cacheData = useSelector((state) => state.cacheData);
+  const router = useRouter();
+  // Prefer the react-query cache (SSR-prefetched, consistent server/first client render) over Redux, which only populates post-mount — see the matching fix in Header.jsx.
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+  const webSettings = webSettingsQuery.data || webSettingsFromRedux;
+  // Same queryKey Header.jsx uses (["customPages", lang]) — react-query dedupes to one shared cache entry. Reading it directly instead of Redux's cacheData.customPages avoids a hydration mismatch: that redux-persist'd slice may already hold a stale value from an earlier visit, while this query is never SSR-prefetched so both server and client start identically undefined — see customPagesQueryDef.
+  const customPagesQuery = useQuery(customPagesQueryDef(router?.query?.lang));
   const currentYear = new Date().getFullYear();
+  // SSR-safe: {} (no location filter) until mounted, matching what SSR always produces — see useSSRSafeLocation.
+  const locationData = useSSRSafeLocation();
 
   const propertyLinks = [
     { href: "/properties", label: t("allProperties") },
-    { href: `/projects/featured-projects${getProjectFilters("", { flags: { promoted: 1 } })}`, label: t("featuredProjects") },
+    { href: `/projects/featured-projects${getProjectFilters("", { flags: { promoted: 1 } }, locationData)}`, label: t("featuredProjects") },
     { href: "/properties/featured-properties", label: t("featuredProperties") },
     { href: "/properties-on-map", label: t("propertiesOnMap") },
     {
@@ -57,7 +67,7 @@ const Footer = () => {
     { href: "/privacy-policy", label: t("privacyPolicy") },
     { href: "/all/articles", label: t("articles") },
     { href: "/contact-us", label: t("contactUs") },
-    ...(cacheData?.customPages?.map((page) => ({
+    ...(customPagesQuery.data?.map((page) => ({
       href: `/more-pages/${page?.slug_id}`,
       label: page?.title,
     })) || []),

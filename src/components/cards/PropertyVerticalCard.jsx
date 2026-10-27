@@ -9,7 +9,15 @@ import {
 } from "@/components/ui/tooltip";
 import CustomLink from "../context/CustomLink";
 import { featuredIcon, premiumIcon } from "@/assets/svg";
+<<<<<<< HEAD
 import { formatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, isRTL } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+=======
+import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+>>>>>>> stage/pre-merge-working-tree
 import toast from "react-hot-toast";
 import { addFavouritePropertyApi } from "@/api/apiRoutes";
 import { FaHeart } from "react-icons/fa";
@@ -29,10 +37,12 @@ const PropertyVerticalCard = ({
   handlePropertyLike = (propertyId, isLiked = false) => { },
 }) => {
   const t = useTranslation();
+  const formatPriceAbbreviated = useFormatPriceAbbreviated();
   const router = useRouter();
   const dispatch = useDispatch()
   const { lang } = router?.query;
-  const isRtl = isRTL();
+  const { formatPrice } = useFormatPrice();
+  const isRtl = useSSRSafeIsRTL();
 
   const isUserLoggedIn = useAuthStatus();
   const userData = useSelector((state) => state.User?.data);
@@ -194,7 +204,7 @@ const PropertyVerticalCard = ({
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="newBorderColor group flex flex-col overflow-hidden w-full md:max-w-full rounded-2xl border bg-white transition-all duration-300 hover:cursor-pointer hover:cardHoverShadow will-change-transform"
+      className="newBorderColor group flex flex-col overflow-hidden w-full md:max-w-full rounded-2xl border bg-white transition-all duration-300 hover:cursor-pointer hover:cardHoverShadow"
     // FIX: This is now the single source of truth for click events on the card.
     >
       {/* FIX: Removed onClick from this div to avoid multiple handlers */}
@@ -229,31 +239,21 @@ const PropertyVerticalCard = ({
           )}
           {!property.promoted && <div></div>}
 
-          <div className="flex items-center gap-2">
-            {property?.certification_number && property?.certification_status === 'verified' && (
-              <span className="flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1.5 text-xs font-semibold text-white select-none shadow-sm shadow-emerald-950/20 backdrop-blur-sm">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                <span>RERA</span>
-              </span>
+          <button
+            onClick={isLiked ? handleDislike : handleLike}
+            disabled={isLoading}
+            aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
+            className={`rounded-md bg-[#00000080] p-1.5 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#00000090] ${isLoading ? "cursor-not-allowed opacity-50" : "hover:scale-110"}`}
+          >
+            {isLiked ? (
+              <FaHeart className="text-lg text-white" />
+            ) : (
+              <FiHeart className="text-lg text-white" />
             )}
-            <button
-              onClick={isLiked ? handleDislike : handleLike}
-              disabled={isLoading}
-              aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
-              className={`rounded-md bg-[#00000080] p-1.5 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#00000090] ${isLoading ? "cursor-not-allowed opacity-50" : "hover:scale-110"}`}
-            >
-              {isLiked ? (
-                <FaHeart className="text-lg text-white" />
-              ) : (
-                <FiHeart className="text-lg text-white" />
-              )}
-            </button>
-          </div>
+          </button>
         </div>
 
-        <span className={`absolute bottom-3 flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 shadow ${isRtl ? "right-3" : "left-3"}`}>
+        <span className="absolute bottom-3 flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 shadow ltr:left-3 rtl:right-3">
           <ReactSVG
             src={property?.category?.image}
             beforeInjection={(svg) => {
@@ -291,7 +291,8 @@ const PropertyVerticalCard = ({
                 onClick={handlePropertyClick}
                 tabIndex={-1}
               >
-                <span className="truncate flex items-center gap-1.5 flex-wrap">
+                {/* FIX: Removed the inner onClick handler from the span */}
+                <span className="truncate ">
                   {property?.translated_title || property?.title}
                 </span>
               </CustomLink>
@@ -357,7 +358,11 @@ const PropertyVerticalCard = ({
         >
           <div className="flex flex-wrap items-center justify-center break-words gap-0.5">
             <span className="text-lg font-bold text-gray-900">
-              {formatPriceAbbreviated(property.price)}
+<<<<<<< HEAD
+              {formatPriceAbbreviated(property.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
+=======
+              {formatPrice(property.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
+>>>>>>> stage/pre-merge-working-tree
             </span>
             <span className="text-sm leading-none truncate font-normal">{property?.property_type === "rent" && property?.rentduration ? "/ " + t(property?.rentduration?.toLowerCase()) : ""}</span>
           </div>

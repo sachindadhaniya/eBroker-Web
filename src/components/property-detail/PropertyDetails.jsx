@@ -32,7 +32,22 @@ import { AppointmentScheduleModal } from "../appointment-modal";
 import NoDataFound from "../no-data-found/NoDataFound";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+<<<<<<< HEAD
+import dynamic from "next/dynamic";
+
+const TokenDepositModal = dynamic(() => import("@/components/builder/TokenDepositModal"), { ssr: false });
+const DocumentVaultModal = dynamic(() => import("@/components/vault/DocumentVaultModal"), { ssr: false });
+const FinancialCalculatorsModal = dynamic(() => import("@/components/calculators/FinancialCalculatorsModal"), { ssr: false });
+const BankApprovalBadges = dynamic(() => import("@/components/builder/BankApprovalBadges"), { ssr: false });
+const ConstructionTimeline = dynamic(() => import("@/components/builder/ConstructionTimeline"), { ssr: false });
+=======
+import { propertyDetailQueryDef, propertyDetailAdBannersQueryDef } from "@/lib/propertyDetailQueries";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { trackEvent } from "@/utils/analytics";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useActiveCountryId } from "@/hooks/useActiveCountryId";
+>>>>>>> stage/pre-merge-working-tree
 
 const PropertyDetails = () => {
   const t = useTranslation();
@@ -46,21 +61,24 @@ const PropertyDetails = () => {
 
   const currentUrl = `${process.env.NEXT_PUBLIC_WEB_URL}/property-details/${query.slug}?share=true&lang=${lang}`;
   const slug = query?.slug;
+  const language = useActiveLocale();
+
+  const propertyDetailQuery = useQuery(propertyDetailQueryDef(slug, language));
 
   const isShare = query?.share === "true";
   const isMobile = useIsMobile();
-  const [propertyDetails, setPropertyDetails] = useState(null);
-  const [similarProperties, setSimilarProperties] = useState([]);
-  const [imageURL, setImageURL] = useState(false);
+  const [propertyDetails, setPropertyDetails] = useState(() => propertyDetailQuery.data?.data?.[0] || null);
+  const [similarProperties, setSimilarProperties] = useState(() => propertyDetailQuery.data?.similar_properties || []);
+  const [imageURL, setImageURL] = useState(() => propertyDetailQuery.data?.data?.[0]?.three_d_image || false);
   const [showMap, setShowMap] = useState(false);
   const [isReportModal, setIsReportModal] = useState(false);
-  const [interested, setInterested] = useState(false);
-  const [isFavourite, setIsFavourite] = useState(false);
-  const [isReported, setIsReported] = useState(false);
+  const [interested, setInterested] = useState(() => propertyDetailQuery.data?.data?.[0]?.is_interested || false);
+  const [isFavourite, setIsFavourite] = useState(() => Boolean(propertyDetailQuery.data?.data?.[0]?.is_favourite));
+  const [isReported, setIsReported] = useState(() => propertyDetailQuery.data?.data?.[0]?.is_reported);
   const [showChat, setShowChat] = useState(true);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => !propertyDetailQuery.data);
   const [showReport, setShowReport] = useState(true);
   // Lightbox states
   const [viewerIsOpen, setViewerIsOpen] = useState(false);
@@ -76,12 +94,27 @@ const PropertyDetails = () => {
 
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(2);
+<<<<<<< HEAD
   const [isPropertyFound, setIsPropertyFound] = useState(true);
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
+  const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
+  const [isCalcModalOpen, setIsCalcModalOpen] = useState(false);
+=======
+  const [isPropertyFound, setIsPropertyFound] = useState(
+    () => !propertyDetailQuery.data || propertyDetailQuery.data?.data?.length !== 0
+  );
   const trackedPropertyIdRef = useRef(null);
+  const hasMountedAuthRef = useRef(false);
+>>>>>>> stage/pre-merge-working-tree
 
-  const webSettings = useSelector((state) => state.WebSetting?.data);
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+  const webSettings = webSettingsQuery.data || webSettingsFromRedux;
   const userData = useSelector((state) => state.User?.data);
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const isUserLoggedIn = useAuthStatus();
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
+  // SSR-safe snapshot for the ad-banner query's queryKey — see useActiveCountryId.
+  const queryCountryId = useActiveCountryId();
   const DistanceSymbol = webSettings?.distance_option;
   const [isPremiumUser, setIsPremiumUser] = useState(null);
   const isPremiumProperty = propertyDetails && propertyDetails?.is_premium;
@@ -99,6 +132,12 @@ const PropertyDetails = () => {
 
   // Function to open lightbox
   const openLightbox = (index) => {
+    // The gallery underneath is only blurred, not removed — without this guard, clicking through
+    // the blur still opened the real images in the lightbox, bypassing the premium gate entirely.
+    if (isPremiumProperty && !isPremiumUser) {
+      checkPremiumProperty();
+      return;
+    }
     setCurrentImage(index);
     setViewerIsOpen(true);
   };
@@ -128,44 +167,79 @@ const PropertyDetails = () => {
   }, [notificationPermissionGranted, isMessagingSupported]);
 
   useEffect(() => {
+    if (!propertyDetailQuery.data) return;
+    const response = propertyDetailQuery.data;
+    setIsLoading(false);
+    if (response?.data?.length === 0) {
+      setIsPropertyFound(false);
+      return;
+    }
+    setIsPropertyFound(true);
+    setIsReported(response?.data?.[0]?.is_reported);
+    setPropertyDetails(response?.data?.[0]);
+    setImageURL(response?.data?.[0]?.three_d_image);
+    setSimilarProperties(response?.similar_properties);
+    setInterested(response?.data?.[0]?.is_interested);
+    setIsFavourite(Boolean(response?.data?.[0]?.is_favourite));
+
+    const property = response?.data?.[0];
+    if (property?.id && trackedPropertyIdRef.current !== property.id) {
+      trackedPropertyIdRef.current = property.id;
+      trackEvent('view_item', {
+        item_id: property.id,
+        item_category: 'property',
+        item_variant: property?.property_type,
+        price: property?.price,
+        city: property?.city,
+      });
+    }
+  }, [propertyDetailQuery.data]);
+
+  // Silent refetch on login/logout so agent-scoped fields stay in sync
+  useEffect(() => {
+    if (!hasMountedAuthRef.current) {
+      hasMountedAuthRef.current = true;
+      return;
+    }
     if (query.slug && query.slug !== "") {
-      getProperDetailsBySlug();
+      propertyDetailQuery.refetch();
     }
-  }, [query, language]);
+  }, [isUserLoggedIn]);
 
-  const getProperDetailsBySlug = async () => {
-    try {
-      setIsLoading(true); // Set loading to true when starting API call
-      const response = await api.getPropertyDetails({ slug_id: query.slug });
-      if (response?.data?.length === 0) {
-        setIsLoading(false);
-        setIsPropertyFound(false);
-        return;
-      }
-      const property = response?.data?.[0];
-      setIsReported(property?.is_reported);
-      setPropertyDetails(property);
-      setImageURL(property?.three_d_image);
-      setSimilarProperties(response?.similar_properties);
-      setInterested(property?.is_interested);
-      setIsFavourite(Boolean(property?.is_favourite));
-
-      if (property?.id && trackedPropertyIdRef.current !== property.id) {
-        trackedPropertyIdRef.current = property.id;
-        trackEvent('view_item', {
-          item_id: property.id,
-          item_category: 'property',
-          item_variant: property?.property_type,
-          price: property?.price,
-          city: property?.city,
-        });
-      }
-    } catch (error) {
-      console.error("error", error);
-    } finally {
-      setIsLoading(false); // Always set loading to false when done
+  // Country+lang can bounce back-and-forth (switch, then browser back) while the slug isn't available under the new context yet — refetch so a property that doesn't belong to the newly active country is caught and reported instead of silently keeping the previous country's data on screen.
+  const hasMountedCountryRef = useRef(false);
+  useEffect(() => {
+    if (!hasMountedCountryRef.current) {
+      hasMountedCountryRef.current = true;
+      return;
     }
-  };
+    if (query.slug && query.slug !== "") {
+      propertyDetailQuery.refetch();
+    }
+  }, [activeCountryId]);
+
+  useEffect(() => {
+    if (!propertyDetailQuery.isError) return;
+    setIsLoading(false);
+    setIsPropertyFound(false);
+    toast.error(t(propertyDetailQuery.error?.message));
+  }, [propertyDetailQuery.isError]);
+
+  // Reset to loading whenever the slug itself changes (property-details/[slugA] -> [slugB] client-side) — the lazy useState initializers above only run on mount, so a genuine slug change needs this to show the skeleton again. Skip the very first run (effects fire on mount too) so this doesn't stomp the SSR-hydrated isLoading=false state right after the data-resync effect above just set it.
+  const isFirstSlugRender = useRef(true);
+  useEffect(() => {
+    if (isFirstSlugRender.current) {
+      isFirstSlugRender.current = false;
+      return;
+    }
+    // Skip if the new slug's query already resolved from cache in this same render (the
+    // data-sync effect above already ran and cleared loading) — otherwise this clobbers it
+    // back to true with no further data change left to clear it, sticking on the skeleton.
+    if (!propertyDetailQuery.data) {
+      setIsLoading(true);
+      setIsPropertyFound(true);
+    }
+  }, [slug]);
 
   // Property Address Details Section
   const details = [
@@ -428,8 +502,19 @@ const PropertyDetails = () => {
       const searchParams = new URLSearchParams();
       searchParams.set("propertyId", propertyDetails?.id);
       searchParams.set("userId", propertyDetails?.added_by);
+      // Same owner-vs-agent field split OwnerDetailsCard.jsx reads for this same propertyDetails object —
+      // agent listings carry contact info under agent_profile, plain user listings carry it flat.
+      const isAgentOwner = propertyDetails?.role_context === "agent";
+      const ownerAgentProfile = propertyDetails?.agent_profile;
+      const isOwnerAdmin = Boolean(propertyDetails?.is_admin);
+      const phoneNumber = isAgentOwner
+        ? (ownerAgentProfile?.agent_mobile && ownerAgentProfile.agent_mobile !== "null" && ownerAgentProfile?.agent_country_code
+          ? `${ownerAgentProfile.agent_country_code}${ownerAgentProfile.agent_mobile}`
+          : "")
+        : (propertyDetails?.mobile && propertyDetails.mobile !== "null" ? propertyDetails.mobile : "");
       const data = {
         property_id: propertyDetails?.id,
+        property_slug_id: propertyDetails?.slug_id,
         user_id: propertyDetails?.added_by,
         title: propertyDetails?.title,
         title_image: propertyDetails?.title_image,
@@ -437,6 +522,10 @@ const PropertyDetails = () => {
         profile: propertyDetails?.profile,
         is_blocked_by_me: propertyDetails?.is_blocked_by_me,
         is_blocked_by_user: propertyDetails?.is_blocked_by_user,
+        is_admin: isOwnerAdmin,
+        receiver_role_context: isOwnerAdmin ? "admin" : isAgentOwner ? "agent" : "user",
+        is_appointment_available: Boolean(propertyDetails?.is_appointment_available),
+        phone_number: phoneNumber,
         date: new Date().toISOString(),
       };
       dispatch(setCacheChat(data));
@@ -477,8 +566,12 @@ const PropertyDetails = () => {
         title: t("oops"),
         text: t("premiumPropertiesLimitOrPackageNotAvailable"),
         icon: "warning",
+        // The page behind this is only blurred, so the confirm button must be the single way
+        // out — Escape used to dismiss it and leave the blurred content sitting there.
         allowOutsideClick: false,
+        allowEscapeKey: false,
         showCancelButton: false,
+        confirmButtonText: t("ok"),
         customClass: {
           confirmButton: "Swal-confirm-buttons",
           cancelButton: "Swal-cancel-buttons",
@@ -529,25 +622,7 @@ const PropertyDetails = () => {
     }
   }
 
-  // Function to fetch Ad Banners for Property Detail Page
-  const fetchPropertyDetailAdBanners = async () => {
-    try {
-      const response = await api.getAdBannerApi({
-        page: "property_detail",
-        platform: "web",
-      })
-      return response?.data || [];
-    } catch (error) {
-      console.error("Error fetching ad banners in property detail:", error);
-      return [];
-    }
-  }
-
-  const detailsAdBanner = useQuery({
-    queryKey: ['propertyDetailAdBanners'],
-    queryFn: fetchPropertyDetailAdBanners,
-    staleTime: 0,
-  })
+  const detailsAdBanner = useQuery(propertyDetailAdBannersQueryDef({ activeCountryId: queryCountryId }));
 
 
   const aboveBreadcrumbAdBanner = detailsAdBanner?.data?.find(banner => banner?.placement === 'above_breadcrumb');
@@ -560,7 +635,7 @@ const PropertyDetails = () => {
   }
 
   if (!isLoading && !isPropertyFound) {
-    return (<NoDataFound title={t("propertyNotFound")} description={t("propertyNotFoundDescription")} />);
+    return (<NoDataFound />);
   }
 
   return (
@@ -690,6 +765,20 @@ const PropertyDetails = () => {
                     isProperty={true}
                   />
                 )}
+
+              {/* Approved Project Home Loan Partners */}
+              <div className="mt-6 mb-6">
+                <BankApprovalBadges 
+                  approvals={propertyDetails?.bank_approvals || propertyDetails?.bankApprovals || ['SBI', 'HDFC', 'ICICI', 'Axis']} 
+                />
+              </div>
+
+              {/* Construction Milestones / RERA Project Timeline */}
+              {propertyDetails?.construction_milestones && (
+                <div className="mb-6">
+                  <ConstructionTimeline milestones={propertyDetails.construction_milestones} />
+                </div>
+              )}
             </div>
 
             {/* Sidebar */}
@@ -713,6 +802,79 @@ const PropertyDetails = () => {
                   setShowAppointmentModal={setShowAppointmentModal}
                 />
               )}
+
+              {/* Square29 Indian Marketplace & Diligence Action Hub */}
+              <div className="newBorder mb-6 rounded-2xl bg-gradient-to-b from-blue-50/60 via-white to-white p-4 shadow-sm border border-blue-100">
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-blue-100">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold text-xs">
+                    ✓
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-bold text-gray-900 leading-tight">
+                      {t("Marketplace & Diligence Hub")}
+                    </h4>
+                    <p className="text-[11px] text-gray-500">
+                      {t("Verified RERA, Escrow & Title Diligence")}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  {/* Token Deposit / Escrow Booking Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!userData) {
+                        showLoginSwal("oops", "plzLoginFirstToBook", () => setShowLoginModal(true), t);
+                        return;
+                      }
+                      setIsTokenModalOpen(true);
+                    }}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-sm shadow hover:from-emerald-700 hover:to-teal-700 transition"
+                  >
+                    <div className="flex items-center gap-2 text-start">
+                      <span className="text-lg">💳</span>
+                      <div>
+                        <div className="leading-tight font-bold">{t("Book with Token Deposit")}</div>
+                        <div className="text-[10px] text-emerald-100 font-normal">{t("7-Day 100% Refund Guarantee")}</div>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold bg-white/20 px-2 py-0.5 rounded">₹21,000+</span>
+                  </button>
+
+                  {/* Document Vault Button */}
+                  <button
+                    type="button"
+                    onClick={() => setIsVaultModalOpen(true)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 text-gray-800 font-medium text-sm hover:bg-gray-50 hover:border-gray-300 transition"
+                  >
+                    <div className="flex items-center gap-2 text-start">
+                      <span className="text-lg">🔒</span>
+                      <div>
+                        <div className="leading-tight font-semibold text-gray-900">{t("Document Title Vault")}</div>
+                        <div className="text-[10px] text-gray-500">{t("7/12 Satbara, Index II & Deeds")}</div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-blue-600 font-bold">Inspect →</span>
+                  </button>
+
+                  {/* Financial Calculators Button */}
+                  <button
+                    type="button"
+                    onClick={() => setIsCalcModalOpen(true)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 text-gray-800 font-medium text-sm hover:bg-gray-50 hover:border-gray-300 transition"
+                  >
+                    <div className="flex items-center gap-2 text-start">
+                      <span className="text-lg">🧮</span>
+                      <div>
+                        <div className="leading-tight font-semibold text-gray-900">{t("EMI & Stamp Duty Calc")}</div>
+                        <div className="text-[10px] text-gray-500">{t("Gujarat/Maha Rates & Yield")}</div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-indigo-600 font-bold">Calculate →</span>
+                  </button>
+                </div>
+              </div>
 
               {handleReportProperty &&
                 userCurrentId !== propertyDetails?.added_by &&
@@ -853,6 +1015,38 @@ const PropertyDetails = () => {
           onContinue={handleNextStep}
           handleBookingStep={handleBookingStep}
           isBookingFromProperty={true}
+        />
+      )}
+
+      {/* Token Deposit / Escrow Booking Modal */}
+      {isTokenModalOpen && (
+        <TokenDepositModal
+          isOpen={isTokenModalOpen}
+          onClose={() => setIsTokenModalOpen(false)}
+          property={propertyDetails}
+          onDepositConfirmed={(data) => {
+            toast.success(t("Token deposit initiated successfully via Escrow!"));
+            setIsTokenModalOpen(false);
+          }}
+        />
+      )}
+
+      {/* Document Title Vault Modal */}
+      {isVaultModalOpen && (
+        <DocumentVaultModal
+          isOpen={isVaultModalOpen}
+          onClose={() => setIsVaultModalOpen(false)}
+          propertyId={propertyDetails?.id}
+          initialDocuments={propertyDetails?.documents || []}
+        />
+      )}
+
+      {/* Indian Financial & Tax Calculators Suite Modal */}
+      {isCalcModalOpen && (
+        <FinancialCalculatorsModal
+          isOpen={isCalcModalOpen}
+          onClose={() => setIsCalcModalOpen(false)}
+          propertyPrice={propertyDetails?.price || 5000000}
         />
       )}
     </section>

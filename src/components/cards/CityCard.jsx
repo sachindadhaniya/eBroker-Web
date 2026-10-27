@@ -1,12 +1,12 @@
 import { BiMapPin } from 'react-icons/bi'
 import { useTranslation } from '../context/TranslationContext'
-import { isRTL } from '@/utils/helperFunction';
 import { MdArrowForward } from 'react-icons/md';
 import CustomLink from '../context/CustomLink';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 const CityCard = ({ property, isDetailsPage = false }) => {
     const t = useTranslation();
-    const isRtl = isRTL()
+    const isRtl = useSSRSafeIsRTL()
     return (
         <CustomLink href={`/properties/city/${property?.City}`} className={`group transition-colors duration-300 ease-in-out overflow-hidden hover:cursor-pointer hover:cardHoverShadow hover:bg-white hover:border-primaryColor relative rounded-2xl ${isDetailsPage ? "w-full" : "w-[250px]"} h-[250px] bg-white newBorder p-4 flex flex-col bg-primary justify-between gap-3 hover:shadow-sm`}>
             <div className='w-14 h-14 rounded-full primaryBgLight12 group-hover:primaryBg flex items-center justify-center'>

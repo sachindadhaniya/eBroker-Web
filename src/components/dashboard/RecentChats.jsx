@@ -87,6 +87,8 @@ const RecentChats = ({ chatData = [], isLoading = false }) => {
                   <ImageWithPlaceholder
                     src={otherUser?.profile}
                     alt={otherUser?.name}
+                    width={80}
+                    height={80}
                     className="w-full h-full object-cover"
                   />
                 </div>

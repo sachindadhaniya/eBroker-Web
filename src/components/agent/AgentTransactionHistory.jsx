@@ -34,8 +34,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import toast from "react-hot-toast";
 import CustomPagination from "@/components/ui/custom-pagination";
 import { FaUpload } from "react-icons/fa";
-import { getFormattedDate, isRTL, RejectionTooltip } from "@/utils/helperFunction";
+import { getFormattedDate, RejectionTooltip } from "@/utils/helperFunction";
 import UploadFileReceiptModal from "../ui/upload-recepit-modal";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const AgentTransactionHistory = () => {
   const t = useTranslation();
@@ -49,7 +50,7 @@ const AgentTransactionHistory = () => {
     totalRecords: 0,
     limit: 10,
   });
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   const activeLang = useSelector((state) => state.LanguageSettings.active_language);
   const renderStatusBadge = (status, t) => {

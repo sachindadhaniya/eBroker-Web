@@ -24,6 +24,7 @@ const AppointmentContent = ({
     // API Response for appointment data
     appointmentData = {},
     timeSlots = [],
+    isFetchingTimeSlots = false,
 
     // Step 2 props - Date & Meeting Preferences (now managed internally)
     selectedDate = null,
@@ -151,11 +152,13 @@ const AppointmentContent = ({
                     onDateSelect={handleDateSelect}
                     date={calendarDate}
                     onCalendarDateChange={handleCalendarDateChange}
+                    isLoading={isFetchingTimeSlots}
                 />
                 <MeetingTypeCard
                     meetingTypes={appointmentData.availableMeetingTypes}
                     selectedType={internalSelectedMeetingType}
                     onSelectMeetingType={handleMeetingTypeSelect}
+                    isLoading={isFetchingTimeSlots}
                 />
             </div>
 
@@ -166,6 +169,7 @@ const AppointmentContent = ({
                     timeSlots={timeSlots}
                     selectedTimeSlot={internalSelectedTimeSlot}
                     onSelectTimeSlot={handleTimeSlotSelect}
+                    isLoading={isFetchingTimeSlots}
                 />
             </div>
         </div>

@@ -8,37 +8,56 @@ import ProjectCardWithSwiper from '../cards/ProjectCardWithSwiper';
 import ProjectCardSkeleton from '../skeletons/ProjectCardSkeleton';
 import { useSelector, useDispatch } from 'react-redux';
 import { setLockedFilter } from '@/redux/slices/propertyListSlice';
+import { clearLocationAction } from '@/redux/slices/locationSlice';
 import { useRouter } from 'next/router';
-import { decodeBase64FilterUrl, getPostedSince, isRTL, buildProjectFilters, getPostedSinceString } from '@/utils/helperFunction';
+import { decodeBase64FilterUrl, buildProjectFilters, getPostedSinceString } from '@/utils/helperFunction';
 import ProjectSideFilter from '../pagescomponents/ProjectSideFilter';
 import PropertySideFilterSkeleton from '../skeletons/PropertySideFilterSkeleton';
 import { Sheet, SheetContent } from '../ui/sheet';
 import FilterTopBarSkeleton from '../skeletons/FilterTopBarSkeleton';
 import FilterTopBar from '../reusable-components/FilterTopBar';
 import StoriesRail from '../stories/StoriesRail';
+<<<<<<< HEAD
+import { useActiveCountryId } from '@/hooks/useActiveCountryId';
+=======
+import { useQuery } from '@tanstack/react-query';
+import { projectListingQueryDef } from '@/lib/projectListingQueries';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useActiveCountryId } from "@/hooks/useActiveCountryId";
+
+// Module-level so it survives the Layout unmount/remount during a country's language switch.
+let lastCountryIdForActiveLocationFilter;
+>>>>>>> stage/pre-merge-working-tree
 
 const ProjectListing = () => {
     const t = useTranslation();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
 
     const router = useRouter();
     const dispatch = useDispatch();
     const query = router?.query || {};
     const lang = query?.lang || 'en';
-    const [projects, setProjects] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [isInitialLoading, setIsInitialLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState(null);
     const [offset, setOffset] = useState(0);
     const limit = 9;
-    const [hasMore, setHasMore] = useState(true);
-    const [totalItems, setTotalItems] = useState(0);
     const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
-    const language = useSelector((state) => state.LanguageSettings?.active_language);
     const userData = useSelector((state) => state.User?.data);
     const locationData = useSelector((state) => state.location);
     const lockedFilter = useSelector((state) => state.propertyListFilters?.lockedFilter);
+<<<<<<< HEAD
+    const activeCountryId = useActiveCountryId();
 
+=======
+    // Country switch re-scopes every listing API call via the X-Country-Id header.
+    const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
+    // SSR-safe snapshot for the listing query's queryKey — see useActiveCountryId.
+    const queryCountryId = useActiveCountryId();
+    // Flips false during a country's language switch — wait for it before clearing/refetching.
+    const isLanguageLoaded = useSelector((state) => state.LanguageSettings?.isLanguageLoaded);
+    const language = useActiveLocale();
+>>>>>>> stage/pre-merge-working-tree
     useEffect(() => {
         return () => {
             dispatch(setLockedFilter(null));
@@ -83,9 +102,7 @@ const ProjectListing = () => {
             const decoded = getDecodedFilters();
             const locked = lockedFilter;
 
-            // On back/forward navigation the unmount cleanup clears lockedFilter, but the
-            // URL still carries the location. Re-derive the lock so city/state/country and
-            // the lock indicator are restored correctly.
+            // On back/forward navigation the unmount cleanup clears lockedFilter, but the URL still carries the location — re-derive the lock so city/state/country and the lock indicator are restored correctly.
             const hasUrlLocation = !!(decoded?.location?.latitude && decoded?.location?.longitude);
             if (hasUrlLocation && !locked) {
                 dispatch(setLockedFilter("location"));
@@ -108,8 +125,78 @@ const ProjectListing = () => {
         }
     }, [router.isReady, query.filters, lockedFilter, locationData]);
 
-    const fetchProjects = async (currentOffset = 0) => {
-        setLoading(true);
+    const projectListQuery = useQuery(projectListingQueryDef(filters, { latitude, longitude, radius, limit, offset: 0 }, queryCountryId, language));
+
+    // Seeded directly from projectListQuery.data via a lazy initializer (runs on first render), not only via an effect — effects never run during SSR, so gating on one meant SSR HTML always showed the empty state regardless of the SSR prefetch (same fix as PropertyList.jsx/Search.jsx/AllListings.jsx).
+    const [projects, setProjects] = useState(() => projectListQuery.data?.data || []);
+    const [totalItems, setTotalItems] = useState(() => projectListQuery.data?.total || 0);
+    const [hasMore, setHasMore] = useState(() => {
+        const data = projectListQuery.data;
+        if (!data) return true;
+        return (data.data?.length || 0) < (data.total || 0);
+    });
+
+    // Resyncs local state whenever the query's data changes post-mount — a genuine filter/location change (new queryKey) or a client-side refetch.
+    useEffect(() => {
+        const data = projectListQuery.data;
+        if (!data) return;
+        if (data.data) {
+            setProjects(data.data);
+            setTotalItems(data.total || 0);
+            setHasMore(data.data.length < (data.total || 0));
+        } else {
+            setProjects([]);
+            setHasMore(false);
+        }
+        setOffset(0);
+    }, [projectListQuery.data]);
+
+    useEffect(() => {
+        // Wait for language to finish loading — racing router.replace against Header's own navigation corrupts the URL.
+        if (!router.isReady || !isLanguageLoaded) return;
+
+        const isFirstSighting = lastCountryIdForActiveLocationFilter === undefined;
+        const countryChanged = !isFirstSighting && lastCountryIdForActiveLocationFilter !== activeCountryId;
+        lastCountryIdForActiveLocationFilter = activeCountryId;
+
+        if (!countryChanged) return;
+
+        // Full reset on country change — everything clears.
+        const clearedFilters = {
+            keywords: "",
+            category_id: "",
+            city: "",
+            state: "",
+            country: "",
+            posted_since: "",
+            promoted: "",
+            is_premium: "",
+            most_viewed: "",
+            most_liked: "",
+            project_type: "",
+        };
+
+        dispatch(clearLocationAction());
+        dispatch(setLockedFilter(null));
+        setFilters(clearedFilters);
+        setOffset(0);
+
+        try {
+            const queryObj = { lang: lang };
+            router.replace(
+                { pathname: `/projects`, query: queryObj },
+                `/projects?${new URLSearchParams(queryObj).toString()}`,
+                { shallow: true }
+            );
+        } catch (error) {
+            console.error("Error clearing filters after country change:", error);
+        }
+    }, [activeCountryId, router.isReady, isLanguageLoaded]);
+
+    // Fetches subsequent pages only — page 1 is owned by projectListQuery above (react-query, SSR-prefetchable); this stays a plain imperative fetch appended to local state.
+    const handleLoadMore = async () => {
+        const newOffset = offset + limit;
+        setLoadingMore(true);
         try {
             const { encodedFilters } = buildProjectFilters(filters, {
                 latitude,
@@ -119,7 +206,7 @@ const ProjectListing = () => {
 
             const apiParams = {
                 limit: limit.toString(),
-                offset: currentOffset.toString(),
+                offset: newOffset.toString(),
             };
 
             if (encodedFilters) {
@@ -128,27 +215,22 @@ const ProjectListing = () => {
 
             const response = await getAllProjectsApi(apiParams);
             if (response && response.data) {
-                if (currentOffset === 0) {
-                    setProjects(response?.data);
-                } else {
-                    setProjects(prevProjects => [...prevProjects, ...response.data]);
-                }
+                setProjects(prevProjects => [...prevProjects, ...response.data]);
+                setOffset(newOffset);
                 setTotalItems(response.total || 0);
-                setHasMore(response.data.length + currentOffset < response.total);
+                setHasMore(response.data.length + newOffset < response.total);
             } else {
                 setHasMore(false);
-                setIsInitialLoading(false);
-                setLoading(false);
             }
         } catch (error) {
             setError(error);
             console.error(error);
         } finally {
-            setLoading(false);
-            setIsInitialLoading(false);
+            setLoadingMore(false);
         }
     };
 
+<<<<<<< HEAD
     const handleLoadMore = () => {
         const newOffset = offset + limit;
         setOffset(newOffset);
@@ -159,9 +241,12 @@ const ProjectListing = () => {
     useEffect(() => {
         setOffset(0);
         fetchProjects(0);
-    }, [language, latitude, longitude, radius, filters, userData?.id]);
+    }, [language, latitude, longitude, radius, filters, userData?.id, activeCountryId]);
 
     // Handle filter apply from side filter
+=======
+    // Handle filter apply from side filter — only updates the URL; the URL-derived sync effect above (re)computes `filters` once navigation completes, since setting `filters` here too used to fire the fetch effect twice per apply.
+>>>>>>> stage/pre-merge-working-tree
     const handleFilterApply = (newFilters) => {
         setProjects([]);
         setOffset(0);
@@ -174,7 +259,7 @@ const ProjectListing = () => {
             longitude,
             radius,
         };
-        setFilters(mergedFilters);
+        // Not calling setFilters here: it used to fire projectListQuery's refetch immediately with these values, then again once router.push (below) landed and the URL-driven effect re-derived filters — two real requests for one filter change. filters state is left to that effect.
 
         if (isFilterSheetOpen) {
             setIsFilterSheetOpen(false);
@@ -203,7 +288,7 @@ const ProjectListing = () => {
         }
     };
 
-    // Handle clear filter
+    // Handle clear filter — same "URL only" rule as handleFilterApply above.
     const handleClearFilter = () => {
         const locked = lockedFilter;
         setProjects([]);
@@ -228,7 +313,7 @@ const ProjectListing = () => {
         if (isFilterSheetOpen) {
             setIsFilterSheetOpen(false);
         }
-        setFilters(clearedFilters);
+        // filters state is left to the URL-driven effect, same reasoning as handleFilterApply above.
 
         const { encodedUrlFilters } = buildProjectFilters(clearedFilters, {
             latitude: locked === "location" ? filters.latitude : "",
@@ -275,9 +360,9 @@ const ProjectListing = () => {
                     </Sheet>
 
                     {/* Desktop Side Filter */}
-                    <div className="col-span-12 xl:col-span-3 sticky xl:top-[15vh] xl:self-start">
+                    <div className="col-span-12 xl:col-span-3 sticky xl:top-[5vh] xl:self-start">
                         <div className="hidden xl:block">
-                            {isInitialLoading ? (
+                            {projectListQuery.isLoading ? (
                                 <PropertySideFilterSkeleton />
                             ) : (
                                 <ProjectSideFilter
@@ -293,7 +378,7 @@ const ProjectListing = () => {
                     {/* Project Listing */}
                     <div className="col-span-12 h-fit xl:col-span-9">
                         {/* Filter Top Bar */}
-                        {isInitialLoading ? (
+                        {projectListQuery.isLoading ? (
                             <FilterTopBarSkeleton />
                         ) : (
                             <FilterTopBar
@@ -310,14 +395,14 @@ const ProjectListing = () => {
                         {/* Project Cards Grid */}
                         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
                             {/* Loading skeletons */}
-                            {loading && projects.length === 0 && (
+                            {projectListQuery.isLoading && projects.length === 0 && (
                                 [...Array(limit)].map((_, index) => (
                                     <ProjectCardSkeleton key={index} />
                                 ))
                             )}
 
                             {/* No Data */}
-                            {!loading && projects.length === 0 && (
+                            {!projectListQuery.isLoading && projects.length === 0 && (
                                 <div className="col-span-full flex items-center justify-center">
                                     <NoDataFound />
                                 </div>
@@ -329,14 +414,14 @@ const ProjectListing = () => {
                             ))}
 
                             {/* Load more skeletons */}
-                            {loading && projects.length > 0 && (
+                            {loadingMore && projects.length > 0 && (
                                 [...Array(3)].map((_, index) => (
                                     <ProjectCardSkeleton key={`load-more-${index}`} />
                                 ))
                             )}
                         </div>
 
-                        {!loading && hasMore && (
+                        {!projectListQuery.isLoading && !loadingMore && hasMore && (
                             <div className="mt-5 flex w-full items-center justify-center text-center">
                                 <button
                                     className="brandColor hover:primaryBg brandBorder my-5 rounded-lg border hover:border-transparent hover:text-white px-4 py-2"

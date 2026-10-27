@@ -40,8 +40,8 @@ const PremiumCardSkeleton = ({ className = '' }) => {
 const FeaturedProjectsSkeleton = () => {
     return (
         <div className="bg-[#F5F5F4] h-auto">
-            <div className="container mx-auto px-4 md:px-0 py-6 md:py-10 lg:py-[60px]">
-                <div className="flex flex-col gap-6 md:gap-12">
+            <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
+                <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
                     {/* Section Title - centered */}
                     <div className="flex justify-center">
                         <Skeleton className="h-6 md:h-9 w-72 md:w-96" />

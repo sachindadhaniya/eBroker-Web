@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import Swal from "sweetalert2";
 import SemiDonutChart from "../semi-donut-chart/SemiDonutChart";
 import CollapsibleTable from "../semi-donut-chart/CollapsibleTable";
-import { formatPriceAbbreviated } from "@/utils/helperFunction";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useTranslation } from "../context/TranslationContext";
 import { IoCloseOutline } from "react-icons/io5";
 
@@ -26,6 +26,7 @@ const EMIModal = ({
   setShowLoginModal,
 }) => {
   const t = useTranslation();
+  const { formatPrice } = useFormatPrice();
   const { lang } = router?.query;
   const handleSubscribe = () => {
     if (userCurrentId) {
@@ -95,22 +96,22 @@ const EMIModal = ({
                 <EMIDataItem
                   color="bg-orange-500"
                   label={t("MonthlyEMI")}
-                  value={formatPriceAbbreviated(data?.monthly_emi)}
+                  value={formatPrice(data?.monthly_emi)}
                 />
                 <EMIDataItem
                   color="bg-indigo-500"
                   label={t("downPayment")}
-                  value={formatPriceAbbreviated(data?.down_payment)}
+                  value={formatPrice(data?.down_payment)}
                 />
                 <EMIDataItem
                   color="bg-teal-600"
                   label={t("PrincipalAmount")}
-                  value={formatPriceAbbreviated(data?.principal_amount)}
+                  value={formatPrice(data?.principal_amount)}
                 />
                 <EMIDataItem
                   color="bg-gray-800"
                   label={t("InterestPayable")}
-                  value={formatPriceAbbreviated(data?.payable_interest)}
+                  value={formatPrice(data?.payable_interest)}
                 />
               </div>
             </div>

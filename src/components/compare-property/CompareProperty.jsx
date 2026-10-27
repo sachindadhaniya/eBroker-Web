@@ -2,16 +2,20 @@ import { useEffect, useState } from "react";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { useTranslation } from "../context/TranslationContext";
 import { useRouter } from "next/router";
-import { formatPriceAbbreviated, truncate } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, truncate } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { comparePropertiesAPI } from "@/api/apiRoutes";
 import ReusableTable from "../ui/reusable-table";
 import { useSelector } from "react-redux";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { ReactSVG } from "react-svg";
 import { featuredIcon } from "@/assets/svg";
+import toast from "react-hot-toast";
 
 const CompareProperty = () => {
   const t = useTranslation();
+  const formatPriceAbbreviated = useFormatPriceAbbreviated();
   const router = useRouter();
   const { lang, slug } = router?.query;
 
@@ -25,13 +29,7 @@ const CompareProperty = () => {
   const systemSettingsData = useSelector((state) => state?.WebSettings?.data);
   const DistanceSymbol = systemSettingsData?.distance_option || "km";
   const language = useSelector((state) => state.LanguageSettings?.active_language);
-
-  useEffect(() => {
-    if (sourcePropertyId && targetPropertyId) {
-      fetchPropertiesData();
-    }
-    // eslint-disable-next-line
-  }, [sourcePropertyId, targetPropertyId, language]);
+  const { formatPrice } = useFormatPrice();
 
   const fetchPropertiesData = async () => {
     try {
@@ -43,11 +41,19 @@ const CompareProperty = () => {
         setProperties(res?.data || {});
       }
     } catch (err) {
+      toast.error(err?.message);
       setError("Failed to fetch properties");
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (sourcePropertyId && targetPropertyId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      fetchPropertiesData();
+    }
+  }, [sourcePropertyId, targetPropertyId, language]);
 
   // Helper: get facility value as tags or string
   const getFacilityValue = (
@@ -187,8 +193,8 @@ const CompareProperty = () => {
       },
       {
         label: t("price"),
-        propertyA: formatPriceAbbreviated(source?.price),
-        propertyB: formatPriceAbbreviated(target?.price),
+        propertyA: formatPrice(source?.price, getListingCurrencyCode(source), getListingCurrencySymbol(source)),
+        propertyB: formatPrice(target?.price, getListingCurrencyCode(target), getListingCurrencySymbol(target)),
       },
       {
         label: t("propertyViews"),
@@ -454,7 +460,7 @@ const CompareProperty = () => {
                         </div>
                         <div className="flex gap-1 w-full items-center p-4 border-t">
                           <span className="text-lg font-bold">
-                            {formatPriceAbbreviated(prop.price)}
+                            {formatPrice(prop.price, getListingCurrencyCode(prop), getListingCurrencySymbol(prop))}
                           </span>
                           <span className="text-sm leading-none truncate font-normal">{prop?.property_type === "rent" && prop?.rentduration ? "/ " + t(prop?.rentduration?.toLowerCase()) : ""}</span>
                         </div>

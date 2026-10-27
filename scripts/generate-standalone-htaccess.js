@@ -8,11 +8,18 @@ const port = process.argv[2] || process.env.PORT || "8001";
 const content = `<IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
-    
-    RewriteRule ^favicon\\.ico$ - [L]
+
+    # Google site verification file (googleXXXXXXXXXXXXXXXX.html) - proxy, matches any such file
+    RewriteRule ^google[0-9a-f]{16}\\.html$ http://127.0.0.1:${port}/$0 [P,L]
+
+    RewriteRule ^favicon\\.ico$ http://127.0.0.1:${port}/favicon.ico [P,L]
+    RewriteRule ^apple-touch-icon\\.png$ http://127.0.0.1:${port}/apple-touch-icon.png [P,L]
+    RewriteRule ^manifest\\.json$ http://127.0.0.1:${port}/manifest.json [P,L]
+    RewriteRule ^site\\.webmanifest$ http://127.0.0.1:${port}/site.webmanifest [P,L]
+    RewriteRule ^firebase-messaging-sw\\.js$ http://127.0.0.1:${port}/firebase-messaging-sw.js [P,L]
 
     # Allow SSL certificate verification
-    RewriteRule ^.well-known/acme-challenge/(.*) /.well-known/acme-challenge/$1 [L]
+    RewriteRule ^\.well-known/acme-challenge/ - [L]
 
     # Serve Next.js STATIC files directly from filesystem (JS/CSS bundles)
     # IMPORTANT: Only match _next/static/, NOT all _next/ requests!

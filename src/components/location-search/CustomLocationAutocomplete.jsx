@@ -1,6 +1,8 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { getMapPlacesListApi, getMapDetailsApi } from "@/api/apiRoutes";
+import { parsePlaceSuggestions, parsePlaceDetails } from "@/utils/googlePlaces";
+import { isOpenStreetMapProvider } from "@/utils/mapProvider";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { IoLocationOutline } from "react-icons/io5";
 import toast from "react-hot-toast";
@@ -16,11 +18,14 @@ const CustomLocationAutocomplete = ({
     debounceMs = 1000,
     maxResults = 10,
     inputProps = {},
-    isPropertyOrProjectOperation = false
+    isPropertyOrProjectOperation = false,
+    country_id,
+    loading = false
 }) => {
     const t = useTranslation();
 
     const webSettings = useSelector((state) => state.WebSetting?.data)
+    const isOSM = isOpenStreetMapProvider(webSettings);
 
     const [suggestions, setSuggestions] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -33,10 +38,10 @@ const CustomLocationAutocomplete = ({
     const debounceRef = useRef(null);
     const containerRef = useRef(null);
 
-    // Update input value when prop changes
+    // Update input value when prop changes (including clearing to empty)
     useEffect(() => {
-        if (!value) return;
-        setInputValue(value);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setInputValue(value || "");
     }, [value]);
 
     // Debounced search function
@@ -50,15 +55,13 @@ const CustomLocationAutocomplete = ({
 
             setIsLoading(true);
             try {
-                const response = await getMapPlacesListApi({ input: searchInput.trim() });
+                const response = await getMapPlacesListApi({
+                    input: searchInput.trim(),
+                    country_id
+                });
 
-                if (response?.error === false && response?.data?.predictions) {
-                    let results = Array.isArray(response.data.predictions) ? response.data.predictions : [];
-
-                    // // Limit results
-                    // if (maxResults > 0) {
-                    //     results = results.slice(0, maxResults);
-                    // }
+                if (response?.error === false) {
+                    const results = parsePlaceSuggestions(response?.data, isOSM);
 
                     setSuggestions(results);
                     setShowSuggestions(results.length > 0);
@@ -74,7 +77,7 @@ const CustomLocationAutocomplete = ({
                 setIsLoading(false);
             }
         },
-        [maxResults]
+        [maxResults, isOSM, country_id]
     );
 
     // Handle input change with debouncing
@@ -105,54 +108,55 @@ const CustomLocationAutocomplete = ({
         try {
             // Get detailed place information
             const detailResponse = await getMapDetailsApi({
-                place_id: suggestion.place_id,
+                place_id: suggestion.placeId,
                 latitude: "",
-                longitude: ""
+                longitude: "",
+                country_id
             });
 
-            if (detailResponse?.error === false && detailResponse?.data) {
-                const placeDetails = detailResponse.data?.result;
+            const parsedDetails = detailResponse?.error === false
+                ? parsePlaceDetails(detailResponse?.data, isOSM)
+                : null;
 
-                // Update input value
-                setInputValue(!isPropertyOrProjectOperation ? suggestion.description || suggestion.formatted_address || "" : suggestion.structured_formatting?.main_text || suggestion.formatted_address || suggestion.city);
+            if (parsedDetails) {
+                // Prefer the canonical geocoded address from place details (why we fetch details after selecting a suggestion); suggestion.text/mainText are only a fallback when details lack a formattedAddress.
+                setInputValue(!isPropertyOrProjectOperation ? parsedDetails.formattedAddress || suggestion.text || "" : suggestion.mainText || parsedDetails.formattedAddress || "");
                 setShowSuggestions(false);
                 setSelectedIndex(-1);
 
+                if (parsedDetails.snapped) {
+                    toast(`${t("locationSnappedToCountry")} ${parsedDetails.snappedCountryName}`.trim());
+                }
+
                 // Create a place object similar to Google Maps format
                 const placeData = {
-                    place_id: suggestion.place_id,
-                    formatted_address: suggestion.description || suggestion.formatted_address || "",
-                    latitude: parseFloat(placeDetails?.geometry?.location?.lat),
-                    longitude: parseFloat(placeDetails?.geometry?.location?.lng),
-                    // Try to extract address components if available, otherwise create from suggestion
-                    address_components: placeDetails.address_components || [],
+                    place_id: suggestion.placeId,
+                    formatted_address: parsedDetails.formattedAddress || suggestion.text || "",
+                    latitude: parsedDetails.latitude,
+                    longitude: parsedDetails.longitude,
+                    // Address components come straight from the parsed place details
+                    address_components: parsedDetails.addressComponents,
                     // Additional data from suggestion
                     types: suggestion.types || [],
-                    place_id: suggestion.place_id
                 };
-
                 // Call onPlaceSelect callback
                 if (onPlaceSelect) {
-                    onPlaceSelect(placeData, placeDetails);
+                    onPlaceSelect(placeData, parsedDetails);
                 }
             } else {
                 // Fallback: use suggestion data without detailed info
-                setInputValue(!isPropertyOrProjectOperation ? suggestion.description || "" : suggestion.city);
+                setInputValue(!isPropertyOrProjectOperation ? suggestion.text || "" : suggestion.mainText || "");
                 setShowSuggestions(false);
                 setSelectedIndex(-1);
 
                 if (onPlaceSelect) {
                     const fallbackPlaceData = {
-                        place_id: suggestion.place_id,
-                        formatted_address: suggestion.description || "",
-                        geometry: {
-                            location: {
-                                lat: () => webSettings?.latitude,
-                                lng: () => webSettings?.longitude
-                            }
-                        },
+                        place_id: suggestion.placeId,
+                        formatted_address: suggestion.text || "",
+                        latitude: undefined,
+                        longitude: undefined,
+                        address_components: [],
                         types: suggestion.types || [],
-                        place_id: suggestion.place_id
                     };
                     onPlaceSelect(fallbackPlaceData, {});
                 }
@@ -163,22 +167,18 @@ const CustomLocationAutocomplete = ({
             console.error("Error fetching place details:", error);
 
             // Fallback: still set the input value and call callback
-            setInputValue(suggestion.description || "");
+            setInputValue(suggestion.text || "");
             setShowSuggestions(false);
             setSelectedIndex(-1);
 
             if (onPlaceSelect) {
                 const fallbackPlaceData = {
-                    place_id: suggestion.place_id,
-                    formatted_address: suggestion.description || "",
-                    geometry: {
-                        location: {
-                            lat: () => 0,
-                            lng: () => 0
-                        }
-                    },
+                    place_id: suggestion.placeId,
+                    formatted_address: suggestion.text || "",
+                    latitude: undefined,
+                    longitude: undefined,
+                    address_components: [],
                     types: suggestion.types || [],
-                    place_id: suggestion.place_id
                 };
                 onPlaceSelect(fallbackPlaceData, {});
             }
@@ -268,8 +268,11 @@ const CustomLocationAutocomplete = ({
 
                 {/* Loading indicator */}
                 {isLoading && (
-                    <div className="absolute right-10 flex items-center">
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-primary"></div>
+                    <div className="absolute right-3 rtl:left-3 rtl:right-auto flex items-center pointer-events-none">
+                        <svg className="animate-spin h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
                     </div>
                 )}
             </div>
@@ -280,7 +283,7 @@ const CustomLocationAutocomplete = ({
                     <ul className="py-1">
                         {suggestions.map((suggestion, index) => (
                             <li
-                                key={suggestion.place_id || index}
+                                key={suggestion.placeId || index}
                                 ref={el => suggestionRefs.current[index] = el}
                                 className={`px-4 py-3 cursor-pointer flex items-start space-x-3 hover:bg-gray-50 transition-colors ${selectedIndex === index ? "bg-gray-100" : ""
                                     }`}
@@ -290,11 +293,11 @@ const CustomLocationAutocomplete = ({
                                 <IoLocationOutline className="h-5 w-5 text-gray-400 mt-0.5 flex-shrink-0" />
                                 <div className="flex-1 min-w-0">
                                     <div className="text-sm font-medium text-gray-900 truncate">
-                                        {suggestion.structured_formatting?.main_text || suggestion.description}
+                                        {suggestion.mainText || suggestion.text}
                                     </div>
-                                    {suggestion.structured_formatting?.secondary_text && (
+                                    {suggestion.secondaryText && (
                                         <div className="text-xs text-gray-500 truncate">
-                                            {suggestion.structured_formatting.secondary_text}
+                                            {suggestion.secondaryText}
                                         </div>
                                     )}
                                 </div>

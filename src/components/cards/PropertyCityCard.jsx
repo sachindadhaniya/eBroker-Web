@@ -2,11 +2,11 @@ import { FiArrowUpRight } from "react-icons/fi";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import CustomLink from "../context/CustomLink";
 import { useTranslation } from "../context/TranslationContext";
-import { isRTL } from "@/utils/helperFunction";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const PropertyCityCard = ({ property }) => {
   const t = useTranslation();
-  const isRtl = isRTL(); // Assuming isRTL is imported from utils/helperFunction
+  const isRtl = useSSRSafeIsRTL(); // Assuming isRTL is imported from utils/helperFunction
   return (
     <CustomLink
       href={`/properties/city/${property?.City}`}

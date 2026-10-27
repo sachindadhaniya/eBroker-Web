@@ -10,17 +10,18 @@ import SubscriptionCardSkeleton from '../skeletons/SubscriptionCardSkeleton';
 import { useSelector } from 'react-redux';
 import { motion, useScroll, useTransform } from "framer-motion";
 import CustomLink from '../context/CustomLink';
-import { isRTL } from '@/utils/helperFunction';
 import { useRouter } from 'next/router';
 import Swal from 'sweetalert2';
 import PaymentHandlers from '../subscription-plan/PaymentHandlers';
 import PaymentSelectionModal from '../subscription-plan/PaymentSelectionModal';
 import NoDataFoundPlaceholder from '../reusable-components/icons/NoDataFoundPlaceholder';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 const AgentSubscription = ({ isUser = false }) => {
     const t = useTranslation();
     const router = useRouter();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
 
     const userData = useSelector((state) => state.User?.data);
     const webSettings = useSelector((state) => state.WebSetting?.data);
@@ -35,7 +36,7 @@ const AgentSubscription = ({ isUser = false }) => {
     const [showPaymentSelection, setShowPaymentSelection] = useState(false);
 
     const systemSettings = useSelector(state => state?.WebSetting?.data);
-    const language = useSelector((state) => state.LanguageSettings?.active_language);
+    const language = useActiveLocale();
     const user = useSelector((state) => state.User?.data);
     const token = useSelector((state) => state.User?.jwtToken);
     const CurrencySymbol = systemSettings?.currency_symbol;

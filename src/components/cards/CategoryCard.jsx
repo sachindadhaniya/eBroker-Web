@@ -2,18 +2,25 @@ import { useTranslation } from '../context/TranslationContext';
 import { MdArrowForward } from 'react-icons/md';
 import { ReactSVG } from 'react-svg';
 import { useSelector, useDispatch } from 'react-redux';
+import { useQuery } from '@tanstack/react-query';
+import { webSettingsQueryDef } from '@/lib/siteQueries';
 import { setLockedFilter } from '@/redux/slices/propertyListSlice';
-import { getCategoryLink, isRTL } from '@/utils/helperFunction';
+import { getCategoryLink } from '@/utils/helperFunction';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
+import { useSSRSafeLocation } from '@/hooks/useSSRSafeLocation';
+import { useActiveLocale } from '@/hooks/useActiveLocale';
 
 const CategoryCard = ({ category, passLocationFilter }) => {
     const t = useTranslation();
-    const router = useRouter()
     const dispatch = useDispatch();
-    const { lang } = router?.query;
-    const webSettings = useSelector(state => state.WebSetting?.data)
-    const isRtl = isRTL();
+    // Not router.query.lang: a bare "/" request has no ?lang=, so the href below rendered as "?lang=undefined" in the SSR HTML. See the hook.
+    const lang = useActiveLocale();
+    // SSR-prefetched query first, persisted Redux only as a fallback — a raw Redux read here would diverge between server and the client's first render.
+    const webSettingsQuery = useQuery(webSettingsQueryDef());
+    const webSettingsFromRedux = useSelector(state => state.WebSetting?.data);
+    const webSettings = webSettingsQuery.data || webSettingsFromRedux;
+    // SSR-safe: {} (no location filter) until mounted, matching what SSR always produces — see useSSRSafeLocation.
+    const locationData = useSSRSafeLocation();
 
     const handleClick = () => {
         dispatch(setLockedFilter("category"));
@@ -21,7 +28,7 @@ const CategoryCard = ({ category, passLocationFilter }) => {
 
     return (
         <Link
-            href={passLocationFilter ? getCategoryLink(category, lang) : `/properties/category/${category?.slug_id}?lang=${lang}`}
+            href={passLocationFilter ? getCategoryLink(category, lang, locationData) : `/properties/category/${category?.slug_id}?lang=${lang}`}
             onClick={handleClick}
             className='bg-white relative rounded-2xl p-4 border flex flex-col lg:flex-row justify-center md:justify-normal items-center gap-6 group transition-colors duration-300 ease-in-out overflow-hidden hover:cursor-pointer hover:cardHoverShadow hover:bg-white hover:border-primaryColor'
         >
@@ -53,10 +60,10 @@ const CategoryCard = ({ category, passLocationFilter }) => {
                 <span className='text-sm md:text-base sm:text-center md:text-start w-full font-normal leadColor transition-all duration-500 ease-in-out group-hover:opacity-0'>{category?.properties_count || category?.property_count || 0} {t("properties")}</span>
             </div>
             <div
-                className={`absolute bottom-0 left-1/2 -translate-x-1/2  translate-y-full group-hover:-translate-y-3 bg-white primaryColor p-2 flex items-center gap-1 justify-center transition-all duration-500 ease-in-out ${isRtl ? "lg:left-[calc(100%-182px)]" : "lg:left-[182px]"}`}
+                className="absolute bottom-0 left-1/2 -translate-x-1/2  translate-y-full group-hover:-translate-y-3 bg-white primaryColor p-2 flex items-center gap-1 justify-center transition-all duration-500 ease-in-out ltr:lg:left-[182px] rtl:lg:left-[calc(100%-182px)]"
             >
                 <span className='text-sm text-nowrap md:text-base'>{t("view")} {t("properties")}</span>
-                <MdArrowForward className={`primaryColor ${isRtl ? "rotate-180" : ""}`} />
+                <MdArrowForward className="primaryColor rtl:rotate-180" />
             </div>
         </Link>
     )

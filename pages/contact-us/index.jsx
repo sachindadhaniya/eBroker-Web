@@ -1,11 +1,11 @@
 import { GET_SEO_SETTINGS } from "@/api/apiEndpoints";
 import MetaData from "@/components/meta/MetaData";
 import axios from "axios";
-import dynamic from "next/dynamic";
-const ContactUsPage = dynamic(
-  () => import("@/components/pagescomponents/ContactUsPage"),
-  { ssr: false },
-);
+import ContactUsPage from "@/components/pagescomponents/ContactUsPage";
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
 const fetchDataFromSeo = async () => {
   try {
@@ -40,19 +40,28 @@ const index = ({ seoData, pageName = "/contact-us/" }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
+    const { query, req } = context;
 
-    const { query } = context; // Extract query and request object from context
-    const lang = query.lang || 'en'; // Get lang from query params, default to 'en'
-
+    let lang = query?.lang || req.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || "en";
+    }
     const pageName = `/contact-us/?lang=${lang}`;
 
     const seoData = await fetchDataFromSeo();
-    // Pass the fetched data as props to the page component
+
+    const dehydratedState = await ssrPrefetch([
+      resolvedLocaleQueryDef(lang),
+      webSettingsQueryDef(),
+      languageDataQueryDef(lang),
+    ]);
 
     return {
       props: {
         seoData,
         pageName,
+        dehydratedState,
+        lang,
       },
     };
   };

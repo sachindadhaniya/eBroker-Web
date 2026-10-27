@@ -2,8 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState, useRef } from "react";
 import BlueprintLoader from "./Loader";
 
-// Create a static variable outside the component to track if animation is in progress
-// This persists across re-renders and component instances
+// Static variable outside the component to track if animation is in progress, persists across re-renders and component instances
 let isAnimationInProgress = false;
 
 const SlopedCurtainLoader = ({ brandName = "eBroker", onAnimationComplete }) => {

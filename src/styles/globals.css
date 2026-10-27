@@ -82,20 +82,16 @@ body[data-scroll-locked].antialiased {
     background-color: var(--primary-rent-bg);
   }
 
-  .primaryRentColor {
-    color: var(--primary-rent-bg);
-  }
-
   .primarySellBg {
     background-color: var(--primary-sell-bg);
   }
 
-  .primaryRentText {
-    color: var(--primary-rent);
+  .primarySellColorBg {
+    background-color: var(--primary-sell);
   }
 
-  .primaryRentBgLight12 {
-    background-color: color-mix(in srgb, var(--primary-rent) 12%, white);
+  .primaryRentText {
+    color: var(--primary-rent);
   }
 
   .primaryBorderColor {
@@ -104,10 +100,6 @@ body[data-scroll-locked].antialiased {
 
   .primarySellText {
     color: var(--primary-sell);
-  }
-
-  .primarySellColorBg {
-    background-color: var(--primary-sell);
   }
 
   .primarySellBgLight12 {
@@ -222,20 +214,12 @@ body[data-scroll-locked].antialiased {
     background-color: color-mix(in srgb, var(--red-color-light) 4%, white);
   }
 
-  .orangeColorLightBg {
-    background-color: color-mix(in srgb, var(--orange-color-light) 4%, white);
-  }
-
   .orangeBgLight10 {
     background-color: color-mix(in srgb, var(--orange-color-light) 10%, white);
   }
 
   .redColorText {
     color: var(--red-color-light);
-  }
-
-  .orangeColorText {
-    color: var(--orange-color-light);
   }
 
   .videoBgContainer .videoPlayBtn {
@@ -245,10 +229,6 @@ body[data-scroll-locked].antialiased {
     border-radius: 100%;
     box-shadow: #fff 0px 0px 0px 0px;
     animation: 2s cubic-bezier(0.8, 0, 0, 1) 0s infinite normal none running pulse;
-  }
-
-  .authDialogFooter {
-    @apply flex items-center justify-center border-t px-8 py-5 text-center sm:px-10 md:px-[100px] md:py-3 lg:px-[100px] lg:py-5;
   }
 
   .advanceFeatures input[type="checkbox"]:checked {
@@ -297,21 +277,8 @@ body[data-scroll-locked].antialiased {
     border-color: var(--lead-color);
   }
 
-  .leadBg {
-    background-color: var(--lead-color);
-  }
-
   .premiumBgColor {
     background-color: var(--premium-color);
-  }
-
-  .fillPrimaryColor {
-    fill: var(--primary-color) !important;
-  }
-
-  .lightBgWhite {
-    background-color: white;
-    opacity: 0.24;
   }
 
   .ltr-number {
@@ -321,10 +288,6 @@ body[data-scroll-locked].antialiased {
 
   .cardHoverShadow {
     box-shadow: 0px 7px 28px 2px var(--shadow-color);
-  }
-
-  .leadBorderColor {
-    border-color: var(--lead-color);
   }
 
   .redBgLight12 {
@@ -656,24 +619,6 @@ input[type="number"]::-webkit-outer-spin-button {
   @apply bg-[#FEF2F2] text-[#EF4444];
 }
 
-/* Status Icon Classes */
-.status-icon {
-  @apply h-4 w-4 cursor-help;
-}
-
-.status-icon-rejected {
-  @apply text-[#EF4444];
-}
-
-/* Status Tooltip Classes */
-.status-tooltip {
-  @apply max-w-[200px] rounded-lg border bg-white p-2 shadow-lg;
-}
-
-.status-tooltip-text {
-  @apply text-sm text-gray-700;
-}
-
 .custom-search-box div:first-child {
   width: 100% !important;
 }
@@ -748,8 +693,29 @@ input[type="number"]::-webkit-outer-spin-button {
   padding: 0 !important;
   border-radius: 1rem !important;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15) !important;
-  overflow: hidden;
+  overflow: visible;
   border: 1.5px solid var(--new-border-color);
+}
+
+/* ─── Map popup pointer (Google InfoWindow + Leaflet Popup) ────────────────
+   Both map providers hide their native tail (mismatched styles between the
+   two), so a single custom pointer bridges the property card to the marker
+   underneath it consistently for both.
+   ──────────────────────────────────────────────────────────────────────── */
+.map-popup-tail {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background-color: var(--card-bg-color);
+  border-right: 1.5px solid var(--new-border-color);
+  border-bottom: 1.5px solid var(--new-border-color);
+  border-radius: 0 0 3px 0;
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.08);
+  z-index: 0;
+  pointer-events: none;
 }
 
 .leaflet-property-popup .leaflet-popup-content {

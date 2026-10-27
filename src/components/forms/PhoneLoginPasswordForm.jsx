@@ -1,8 +1,8 @@
-import { isRTL } from '@/utils/helperFunction'
 import React, { useState } from 'react'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
 import { useTranslation } from '../context/TranslationContext'
 import ButtonLoader from '../ui/loaders/ButtonLoader'
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 const PhoneLoginPasswordForm = ({
     phone,
@@ -14,7 +14,7 @@ const PhoneLoginPasswordForm = ({
     showLoader
 }) => {
     const t = useTranslation()
-    const isRtl = isRTL()
+    const isRtl = useSSRSafeIsRTL()
     const [showPass, setShowPass] = useState(false)
     const [showConfirmPass, setShowConfirmPass] = useState(false)
     return (

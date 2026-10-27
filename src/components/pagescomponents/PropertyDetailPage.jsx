@@ -1,10 +1,6 @@
 import React from 'react'
 import Layout from '../layout/Layout'
-import dynamic from 'next/dynamic'
-
-const PropertyDetails = dynamic(() => import('../property-detail/PropertyDetails'), {
-    ssr: false
-})
+import PropertyDetails from '../property-detail/PropertyDetails'
 
 const PropertyDetailPage = () => {
     return (

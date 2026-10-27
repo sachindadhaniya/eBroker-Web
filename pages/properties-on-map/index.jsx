@@ -1,11 +1,12 @@
 import { GET_SEO_SETTINGS } from "@/api/apiEndpoints";
 import MetaData from "@/components/meta/MetaData";
 import axios from "axios";
-import dynamic from "next/dynamic";
-const PropertiesOnMapPage = dynamic(
-  () => import("@/components/pagescomponents/PropertiesOnMapPage"),
-  { ssr: false },
-);
+import PropertiesOnMapPage from "@/components/pagescomponents/PropertiesOnMapPage";
+import { ssrPrefetch } from "@/lib/ssrPrefetch";
+import { createServerApiClient } from "@/api/serverApiClient";
+import { fetchDefaultLocale } from "@/api/fetchDefaultLocale";
+import { propertyOnMapQueryDef } from "@/lib/propertyMapQueries";
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef, advancedFilterDataQueryDef } from "@/lib/siteQueries";
 
 const fetchDataFromSeo = async () => {
   try {
@@ -42,17 +43,34 @@ const index = ({ seoData, pageName = "/properties-on-map/" }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
-    const { query } = context;
+    const { query, req } = context;
 
-    const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
+    let lang = query?.lang || req.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || "en";
+    }
+    const serverApi = createServerApiClient({ locale: lang });
     const pageName = `/properties-on-map/?lang=${lang}`;
 
     const seoData = await fetchDataFromSeo();
+
+    // Default (no filter) apiParams matching PropertiesOnMap.jsx's initializeFiltersFromURL default branch, so the prefetched queryKey matches the client's first-render apiParams; deliberately doesn't cover ?filters=... deep links since client re-encoding isn't guaranteed byte-identical to the incoming string.
+    const apiParams = { filters: "" };
+
+    const dehydratedState = await ssrPrefetch([
+      propertyOnMapQueryDef(apiParams, { activeLanguage: lang }, serverApi),
+      resolvedLocaleQueryDef(lang),
+      webSettingsQueryDef(),
+      languageDataQueryDef(lang),
+      advancedFilterDataQueryDef(lang, serverApi),
+    ]);
 
     return {
       props: {
         seoData,
         pageName,
+        dehydratedState,
+        lang,
       },
     };
   };

@@ -1,25 +1,21 @@
 "use client";
 import { useTranslation } from "../context/TranslationContext";
-import { useSelector } from "react-redux";
 import RichTextContent from "../reusable-components/RichTextContent";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import NoDataFound from "../no-data-found/NoDataFound";
-import { getTermsAndConditionsApi } from "@/api/apiRoutes";
+import { termsAndConditionsQueryDef } from "@/lib/staticContentQueries";
+import { useResolvedLocale } from "@/hooks/useResolvedLocale";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "../ui/skeleton";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 const TermsAndConditions = () => {
   const t = useTranslation();
-  const langCode = useSelector((state) => state.LanguageSettings?.active_language);
+  const reduxActiveLanguage = useActiveLocale();
+  const ssrResolvedLocale = useResolvedLocale();
+  const langCode = reduxActiveLanguage || ssrResolvedLocale;
 
-  const termsAndConditionsQuery = useQuery({
-    queryKey: ["termsAndConditions", langCode],
-    queryFn: async () => {
-      const response = await getTermsAndConditionsApi();
-      return response.data.data;
-    },
-    enabled: !!langCode,
-  })
+  const termsAndConditionsQuery = useQuery(termsAndConditionsQueryDef(langCode));
   return (
     <div>
       <NewBreadcrumb title={t("termsAndConditions")} items={[{ href: "/terms-and-conditions", label: t("termsAndConditions") }]} />

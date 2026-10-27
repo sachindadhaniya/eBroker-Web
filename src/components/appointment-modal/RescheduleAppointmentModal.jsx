@@ -59,8 +59,7 @@ const RescheduleAppointmentModal = ({
     const fetchMonthlyTimeSlots = async () => {
         setIsLoading(true);
         try {
-            // Get agent_id from existing appointment data - try different possible paths
-            // For admin appointments, use agent_id 0, otherwise try to get the agent ID from various possible paths
+            // Get agent_id from existing appointment data (try several possible paths); admin appointments use agent_id 0
             const agentId = isAdminAppointment ? 0 : (
                 existingAppointment?.agent_id ||
                 existingAppointment?.property?.added_by ||

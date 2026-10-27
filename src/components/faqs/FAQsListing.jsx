@@ -6,71 +6,73 @@ import * as api from "@/api/apiRoutes";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
-import { useSelector } from "react-redux";
 import { Accordion } from "../ui/accordion";
 import NoDataFound from "../no-data-found/NoDataFound";
+import { useQuery } from "@tanstack/react-query";
+import { faqListQueryDef, FAQS_LIMIT } from "@/lib/faqQueries";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useActiveCountryId } from "@/hooks/useActiveCountryId";
 
 const FAQsListing = () => {
   const t = useTranslation();
-  const [faqs, setFaqs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const limit = FAQS_LIMIT;
+  const activeLanguage = useActiveLocale();
+  // SSR-safe snapshot for the FAQ query's queryKey — see useActiveCountryId.
+  const activeCountryId = useActiveCountryId();
+
+  const faqListQuery = useQuery(faqListQueryDef({ activeLanguage, activeCountryId }));
+
+  // Seeded via lazy initializers (run on the very first render, including
+  // during SSR) rather than only via an effect — effects never run during
+  // SSR, so gating these behind one meant the SSR-rendered HTML always
+  // showed the skeleton regardless of what the SSR prefetch put in cache.
+  const [faqs, setFaqs] = useState(() => faqListQuery.data?.data || []);
+  const [loading, setLoading] = useState(() => !faqListQuery.data);
   const [loadingMore, setLoadingMore] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
-  const limit = 5;
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
-  const fetchFaqs = async (currentOffset = 0, isLoadingMore = false) => {
-    try {
-      if (isLoadingMore) {
-        setLoadingMore(true);
-      } else {
-        setLoading(true);
-      }
+  const [hasMore, setHasMore] = useState(
+    () => (faqListQuery.data?.total || 0) > (faqListQuery.data?.data?.length || 0)
+  );
 
-      // Assuming the API supports limit and offset parameters
+  // Resyncs local state whenever the page-1 query's data changes post-mount
+  // (a client-side refetch) — mirrors the pattern already used by
+  // PropertyList.jsx (src/components/pagescomponents/PropertyList.jsx:124-132).
+  useEffect(() => {
+    if (!faqListQuery.data) return;
+    setFaqs(faqListQuery.data?.data || []);
+    setOffset(0);
+    setHasMore((faqListQuery.data?.total || 0) > (faqListQuery.data?.data?.length || 0));
+    setLoading(false);
+  }, [faqListQuery.data]);
+
+  useEffect(() => {
+    if (faqListQuery.isError) setLoading(false);
+  }, [faqListQuery.isError]);
+
+  // "Load More" stays imperative — only page 1 is SSR-prefetched, same
+  // page-1-only scope Phase 3 applied to every listing page's pagination.
+  const loadMoreFaqs = async (currentOffset) => {
+    setLoadingMore(true);
+    try {
       const response = await api.getFaqsApi({ limit, offset: currentOffset });
       if (response && response.data) {
-        if (isLoadingMore) {
-          // Append new FAQs to existing ones
-          setFaqs(prevFaqs => [...prevFaqs, ...response.data]);
-        } else {
-          // Replace FAQs with new data
-          setFaqs(response.data);
-        }
-
-        // Check if there are more FAQs to load
+        setFaqs((prevFaqs) => [...prevFaqs, ...response.data]);
         setHasMore((currentOffset + response.data.length) < response.total);
       } else {
-        if (!isLoadingMore) {
-          setFaqs([]);
-          setHasMore(false);
-        }
+        setHasMore(false);
       }
     } catch (error) {
       console.error("Error fetching FAQs:", error);
-      if (!isLoadingMore) {
-        setFaqs([]);
-        setHasMore(false);
-      }
+      setHasMore(false);
     } finally {
-      if (isLoadingMore) {
-        setLoadingMore(false);
-      } else {
-        setLoading(false);
-      }
+      setLoadingMore(false);
     }
   };
-
-  useEffect(() => {
-    // Initial load of FAQs
-    setOffset(0);
-    fetchFaqs();
-  }, [language]);
 
   const handleLoadMore = () => {
     const newOffset = offset + limit;
     setOffset(newOffset);
-    fetchFaqs(newOffset, true);
+    loadMoreFaqs(newOffset);
   };
 
   const renderSkeletonLoaders = () => {
@@ -88,7 +90,7 @@ const FAQsListing = () => {
     <div>
       <NewBreadcrumb title={t("FAQs")} items={[{ href: "/faqs", label: t("faqs") }]} />
 
-      <section className="py-8 sm:py-10 md:py-12 px-4 md:px-0">
+      <section className="py-8 sm:py-10 md:py-12 px-4">
         <div className="container mx-auto">
           <div className="text-center mx-auto mb-8 sm:mb-10 md:mb-12">
             <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-5 leading-tight">{t("faqTitle")}</h1>

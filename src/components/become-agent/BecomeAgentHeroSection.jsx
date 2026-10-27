@@ -26,7 +26,7 @@ const BecomeAgentHeroSection = ({ agentBenefitCards = [] }) => {
 
 
     return (
-        <section className='brandBg py-8 md:py-12 lg:py-14 xl:py-[60px] px-4 md:px-0'>
+        <section className='brandBg py-8 md:py-12 lg:py-14 xl:py-[60px] px-4'>
             <div className='container mx-auto flex flex-col lg:grid lg:grid-cols-2 gap-[120px]'>
                 <div className='flex items-center  max-w-[750px]'>
                     <div className='flex flex-col items-center md:items-start gap-10'>

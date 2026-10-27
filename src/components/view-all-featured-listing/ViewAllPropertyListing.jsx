@@ -1,7 +1,6 @@
 import { useRouter } from "next/router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "../context/TranslationContext";
-import dynamic from "next/dynamic";
 import { getCountbyCityApi, getPropertyListApi } from "@/api/apiRoutes";
 import PropertyVerticalCard from "../cards/PropertyVerticalCard";
 import PropertyHorizontalCard from "../cards/PropertyHorizontalCard";
@@ -15,33 +14,49 @@ import FilterTopBarSkeleton from "../skeletons/FilterTopBarSkeleton";
 import FilterTopBar from "../reusable-components/FilterTopBar";
 import { useSelector, useDispatch } from "react-redux";
 import { setLockedFilter } from "@/redux/slices/propertyListSlice";
-import { isRTL, generateBase64FilterUrl, decodeBase64FilterUrl, getPostedSinceString, buildPropertyApiParams } from "@/utils/helperFunction";
+import { generateBase64FilterUrl, buildPropertyApiParams } from "@/utils/helperFunction";
+import { buildPropertyListFilters } from "@/utils/propertyListFilters";
 import NoDataFound from "../no-data-found/NoDataFound";
 import CityCard from "../cards/CityCard";
+import PropertyCityCard from "../cards/PropertyCityCard";
 import StoriesRail from "../stories/StoriesRail";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useQuery } from "@tanstack/react-query";
+import { propertyListQueryDef, countByCityQueryDef } from "@/lib/propertyListQueries";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useActiveCountryId } from "@/hooks/useActiveCountryId";
 
-const PropertyCityCard = dynamic(() => import("../cards/PropertyCityCard"), {
-  ssr: false,
-});
+const lockedFilterForSlug = (slug) => {
+  if (slug === "featured-properties") return "featured";
+  if (slug === "most-viewed-properties") return "most_viewed";
+  if (slug === "most-favourite-properties") return "most_liked";
+  if (slug === "properties-nearby-city") return "location";
+  if (slug === "curated-properties") return "curated";
+  return null;
+};
+
+// Module-level (not component state) so it survives the unmount/remount Layout does while isLanguageLoaded is false during a country's language switch — a component-scoped ref would forget the country on every such remount.
+let lastCountryIdForActiveLocationFilter;
 
 const ViewAllPropertyListing = () => {
   const router = useRouter();
   const t = useTranslation();
   const dispatch = useDispatch();
   const { lang } = router?.query || {};
-  const searchParams = router?.query || {};
 
   const slug = router?.query?.slug;
-  const isRtl = isRTL();
+  const isCityListing = slug === "properties-nearby-city";
+  const isRtl = useSSRSafeIsRTL();
 
   const reduxLocked = useSelector((state) => state.propertyListFilters?.lockedFilter);
-  let locked = reduxLocked;
-  if (!locked) {
-    if (slug === "featured-properties") locked = "featured";
-    else if (slug === "most-viewed-properties") locked = "most_viewed";
-    else if (slug === "most-favourite-properties") locked = "most_liked";
-    else if (slug === "properties-nearby-city") locked = "location";
-  }
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
+  // SSR-safe snapshot for the listing query's queryKey — see useActiveCountryId.
+  const queryCountryId = useActiveCountryId();
+  // Country change also flips this false until the new country's language finishes
+  // loading (Layout unmounts the page meanwhile) — wait for it before clearing/refetching.
+  const isLanguageLoaded = useSelector((state) => state.LanguageSettings?.isLanguageLoaded);
+  const language = useActiveLocale();
+  const locked = reduxLocked || lockedFilterForSlug(slug);
 
   useEffect(() => {
     return () => {
@@ -49,43 +64,46 @@ const ViewAllPropertyListing = () => {
     };
   }, [dispatch]);
 
+  // Pure, SSR-matching filter resolution — same function pages/properties/[slug]'s
+  // getServerSideProps uses, so the queryKey built here always matches the one
+  // prefetched server-side (see propertyListQueryDef/countByCityQueryDef below).
   const initializeFiltersFromQuery = useCallback(() => {
-    // Use router.query with fallbacks for when query params might be undefined
-    const query = router?.query || {};
-    // Check if we have a base64 encoded filters parameter
-    if (query.filters) {
-      try {
-        const decodedFilters = decodeBase64FilterUrl(decodeURIComponent(query.filters));
-        // Convert the decoded API format back to internal filter format
-        return {
-          property_type: decodedFilters.property_type === 0 ? "Sell" : decodedFilters.property_type === 1 ? "Rent" : "",
-          category_id: decodedFilters.category_id || "",
-          category_slug_id: decodedFilters.category_slug_id || "",
-          city: decodedFilters.location?.city || "",
-          state: decodedFilters.location?.state || "",
-          country: decodedFilters.location?.country || "",
-          min_price: decodedFilters.price?.min_price || "",
-          max_price: decodedFilters.price?.max_price || "",
-          posted_since: getPostedSinceString(decodedFilters.posted_since) || "",
-          promoted: decodedFilters.flags?.promoted === 1,
-          keywords: decodedFilters.search || "",
-          amenities: decodedFilters.parameters || [],
-          nearby_places: decodedFilters.nearby_places || [],
-          is_premium: decodedFilters.flags?.get_all_premium_properties === 1,
-          latitude: decodedFilters.location?.latitude || undefined,
-          longitude: decodedFilters.location?.longitude || undefined,
-          radius: decodedFilters.location?.radius || undefined,
-          most_viewed: decodedFilters.flags?.most_views === 1 ? "1" : "",
-          most_liked: decodedFilters.flags?.most_liked === 1 ? "1" : "",
-        };
-      } catch (error) {
-        console.error("Error decoding filters from URL:", error);
-        // Fall back to default filters if decoding fails
-      }
-    }
+    return buildPropertyListFilters({
+      query: router?.query || {},
+      lockedFilter: locked,
+    });
+  }, [router?.query, locked]);
 
-    // Return default filters with context-based values
-    return {
+  const limit = 12;
+
+  const [filters, setFilters] = useState(initializeFiltersFromQuery);
+  const [offset, setOffset] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const [viewType, setViewType] = useState('grid');
+  const [isCityTextOnly, setIsCityTextOnly] = useState(false);
+
+  // Sync filters (and reset pagination) whenever the URL actually changes —
+  // covers both the initial mount and client-side slug/filter navigation.
+  useEffect(() => {
+    if (router.isReady) {
+      setFilters(initializeFiltersFromQuery());
+      setOffset(0);
+    }
+  }, [router.isReady, initializeFiltersFromQuery]);
+
+  useEffect(() => {
+    // Wait for language to finish loading — racing router.replace against Header's own navigation corrupts the URL.
+    if (!router.isReady || !filters || !isLanguageLoaded) return;
+
+    const isFirstSighting = lastCountryIdForActiveLocationFilter === undefined;
+    const countryChanged = !isFirstSighting && lastCountryIdForActiveLocationFilter !== activeCountryId;
+    lastCountryIdForActiveLocationFilter = activeCountryId;
+
+    if (!countryChanged) return;
+
+    // Full reset on country change — slug-defining flag stays, everything else clears.
+    const clearedFilters = {
       property_type: "",
       category_id: "",
       category_slug_id: "",
@@ -95,239 +113,130 @@ const ViewAllPropertyListing = () => {
       min_price: "",
       max_price: "",
       posted_since: "",
-      promoted: locked === "featured",
       keywords: "",
       amenities: [],
       nearby_places: [],
-      is_premium: locked === "premium",
+      is_premium: false,
       latitude: undefined,
       longitude: undefined,
       radius: undefined,
       most_viewed: locked === "most_viewed" ? "1" : "",
       most_liked: locked === "most_liked" ? "1" : "",
+      promoted: locked === "featured" ? "1" : "",
+      admin_curated: locked === "curated" ? "1" : "",
     };
-  }, [router?.query, locked]);
 
-  const [propertyData, setPropertyData] = useState([]);
-  const [offset, setOffset] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [hasMoreData, setHasMoreData] = useState(false);
-  const [totalItems, setTotalItems] = useState(0);
-  const [isReady, setIsReady] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
-  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
-  const [viewType, setViewType] = useState('grid');
-  const [filters, setFilters] = useState(initializeFiltersFromQuery());
-  const [isCityTextOnly, setIsCityTextOnly] = useState(false);
+    dispatch(setLockedFilter(null));
+    setFilters(clearedFilters);
 
-  // Initialize filters with either base64 decoded values or searchParams
-  useEffect(() => {
-    if (router.isReady) {
-      const initialFilters = initializeFiltersFromQuery();
-      setFilters(initialFilters);
-    }
-  }, [router.isReady, initializeFiltersFromQuery]);
-
-  const language = useSelector((state) => state?.LanguageSettings?.current_language);
-
-  // Track if initial fetch has been done to prevent duplicate calls
-  const hasInitialFetched = useRef(false);
-  const prevFiltersRef = useRef();
-  const prevSlugRef = useRef();
-  const isFetchingRef = useRef(false);
-
-  const limit = 12;
-
-  // Dedicated effect to handle slug changes
-  useEffect(() => {
-    if (!slug) return; // Skip if slug is not yet available
-
-    // Check if slug actually changed
-    if (prevSlugRef.current === slug) return;
-
-    // Reset pagination state when slug changes
-    setPropertyData([]);
     setOffset(0);
-    setHasMoreData(false);
-    setTotalItems(0);
-    setInitialLoading(true);
 
-    // Reset the initial fetch tracker when slug changes
-    hasInitialFetched.current = false;
-    isFetchingRef.current = false;
+    try {
+      // Spread current query so we never clobber the `lang` Header's own navigation already settled on.
+      const query = { ...router.query };
+      delete query.filters;
+      const base64Filters = generateBase64FilterUrl(clearedFilters, {
+        isCityPage: false,
+        citySlug: '',
+        sortBy: clearedFilters.sortBy || 'newest',
+        isCategoryPage: false,
+        categorySlug: ''
+      });
+      if (base64Filters) query.filters = base64Filters;
 
-    // Check if we have base64 filters in URL - if so, don't override with slug defaults
-    const query = router?.query || {};
-    const hasBase64Filters = query.filters;
-
-    if (!hasBase64Filters) {
-      // Only set slug-specific filters if there are no base64 filters in URL
-      const updatedFilters = {
-        ...filters,
-        // Clear all slug-specific parameters
-        most_viewed: "",
-        most_liked: "",
-        promoted: "",
-      };
-
-      // Set the appropriate filter based on the new slug
-      if (slug === "most-viewed-properties") {
-        updatedFilters.most_viewed = "1";
-      } else if (slug === "most-favourite-properties") {
-        updatedFilters.most_liked = "1";
-      } else if (slug === "featured-properties") {
-        updatedFilters.promoted = "1";
-      }
-      // Update filters state with the new values
-      setFilters(updatedFilters);
+      router.replace(
+        { pathname: `/properties/${slug}`, query },
+        `/properties/${slug}?${new URLSearchParams(query).toString()}`,
+        { shallow: true }
+      );
+    } catch (error) {
+      console.error("Error clearing location filter after country change:", error);
     }
+  }, [activeCountryId, router.isReady, isLanguageLoaded, locked, filters.city, filters.state, filters.country, filters.latitude, filters.longitude]);
 
-    // Store current slug for reference in future changes
-    prevSlugRef.current = slug;
-  }, [slug, router?.query?.filters]); // Also depend on filters query param
+  // Page 1 is owned by react-query — SSR-prefetched by pages/properties/[slug]'s
+  // getServerSideProps, so the first paint already has full listing HTML.
+  // Only one of these two is ever enabled for a given slug.
+  const pageOneApiParams = buildPropertyApiParams(filters, {
+    sortBy: filters.sortBy || "newest",
+    limit,
+    offset: 0,
+  });
+  const cityPageOneParams = { limit: String(limit), offset: "0" };
 
-  // This effect handles pagination only
+  const propertyListQuery = useQuery({
+    ...propertyListQueryDef(pageOneApiParams, queryCountryId, language),
+    enabled: !isCityListing && router.isReady,
+  });
+  const cityListQuery = useQuery({
+    ...countByCityQueryDef(cityPageOneParams, queryCountryId, language),
+    enabled: isCityListing && router.isReady,
+  });
+
+  const activeQuery = isCityListing ? cityListQuery : propertyListQuery;
+
+  const [propertyData, setPropertyData] = useState(() => activeQuery.data?.data || []);
+  const [totalItems, setTotalItems] = useState(() => activeQuery.data?.total || 0);
+  const [hasMoreData, setHasMoreData] = useState(
+    () => (activeQuery.data?.total || 0) > (activeQuery.data?.data?.length || 0)
+  );
+
+  // Resyncs local state whenever the active query's data changes — a genuine
+  // filter/slug change (new queryKey) or a client-side refetch.
   useEffect(() => {
-    // Skip initial render and only run when offset increases (Load More was clicked)
-    if (offset > 0 && slug) {
-      // Use current filters for load more functionality
-      if (slug !== "properties-nearby-city") {
-        // For property listings, use current filters
-        const dataConfig = fetchDataHelper.find(
-          (item) => item.slug === slug,
-        );
-        if (dataConfig) {
-          // Remove slug-specific params from filters before merging
-          const { promoted, most_viewed, most_liked, ...otherFilters } = filters;
-          const mergedFilters = { ...otherFilters, ...dataConfig.data };
-          handleFetchData(mergedFilters, offset);
+    if (!activeQuery.data || activeQuery.data?.error) return;
+    setPropertyData(activeQuery.data?.data || []);
+    setTotalItems(activeQuery.data?.total || 0);
+    setOffset(0);
+    setHasMoreData((activeQuery.data?.total || 0) > (activeQuery.data?.data?.length || 0));
+    if (isCityListing) {
+      setIsCityTextOnly(activeQuery.data?.with_image === false);
+    }
+  }, [activeQuery.data, isCityListing]);
+
+  // Fetches subsequent pages only — page 1 is owned by the queries above
+  // (react-query, SSR-prefetchable). This stays a plain imperative fetch
+  // appended to local state, matching the pre-existing "load more" behavior.
+  const loadMoreData = useCallback(async () => {
+    try {
+      setLoadingMore(true);
+      const currentOffset = offset + limit;
+
+      if (isCityListing) {
+        const params = { limit: String(limit), offset: String(currentOffset) };
+        const res = await getCountbyCityApi(params);
+        if (!res?.error) {
+          setPropertyData((prev) => [...prev, ...(res?.data || [])]);
+          setOffset(currentOffset);
+          setTotalItems(res?.total || 0);
+          setHasMoreData((res?.total || 0) > currentOffset + (res?.data?.length || 0));
         }
       } else {
-        // For city data, use the city API
-        handleFetchCityData(offset);
+        const apiParams = buildPropertyApiParams(filters, {
+          sortBy: filters.sortBy || "newest",
+          limit,
+          offset: currentOffset,
+        });
+        const res = await getPropertyListApi(apiParams);
+        if (!res?.error) {
+          setPropertyData((prev) => [...prev, ...(res?.data || [])]);
+          setOffset(currentOffset);
+          setTotalItems(res?.total || 0);
+          setHasMoreData((res?.total || 0) > currentOffset + (res?.data?.length || 0));
+        }
       }
+    } catch (err) {
+      console.error("Error fetching more property data:", err);
+    } finally {
+      setLoadingMore(false);
     }
-  }, [offset]); // Only depends on offset
+  }, [filters, offset, limit, isCityListing]);
 
   const handleLoadMore = () => {
-    if (hasMoreData) {
-      setOffset((prev) => prev + limit);
-    }
+    if (loadingMore || !hasMoreData) return;
+    loadMoreData();
   };
 
-  const handleFetchData = async (params, currentOffset) => {
-    // Prevent duplicate concurrent fetches
-    if (isFetchingRef.current && currentOffset === 0) {
-      return;
-    }
-
-    try {
-      isFetchingRef.current = true;
-      setIsLoading(true);
-
-      const apiParams = buildPropertyApiParams(params, {
-        limit,
-        offset: currentOffset,
-      });
-
-      const res = await getPropertyListApi(apiParams);
-      if (!res?.error) {
-        // If offset is 0, replace data; otherwise append
-        if (currentOffset === 0) {
-          setPropertyData(res?.data);
-        } else {
-          setPropertyData((prev) => [...prev, ...res?.data]);
-        }
-        // Evaluate if more data is available
-        evaluateMoreData(
-          res?.total || 0,
-          currentOffset,
-          res?.data?.length || 0,
-        );
-      }
-      setIsLoading(false);
-      setInitialLoading(false);
-      isFetchingRef.current = false;
-    } catch (err) {
-      setIsLoading(false);
-      setInitialLoading(false);
-      setHasMoreData(false);
-      isFetchingRef.current = false;
-    }
-  };
-
-  const handleFetchCityData = async (currentOffset) => {
-    try {
-      setIsLoading(true);
-      // Use the passed offset rather than the state value
-      const params = {
-        limit: limit.toString(),
-        offset: currentOffset.toString(),
-      };
-      const res = await getCountbyCityApi(params);
-      if (!res?.error) {
-        setIsCityTextOnly(res?.with_image === false)
-        // If offset is 0, replace data; otherwise append
-        if (currentOffset === 0) {
-          setPropertyData(res?.data);
-        } else {
-          setPropertyData((prev) => [...prev, ...res?.data]);
-        }
-        // Evaluate if more data is available
-        evaluateMoreData(
-          res?.total || 0,
-          currentOffset,
-          res?.data?.length || 0
-        );
-      }
-      setIsLoading(false);
-      setInitialLoading(false);
-      isFetchingRef.current = false;
-    } catch (err) {
-      console.error("Error fetching nearby cities:", err);
-      setIsLoading(false);
-      setInitialLoading(false);
-      setHasMoreData(false);
-      isFetchingRef.current = false;
-    }
-  };
-
-  // More data evaluation helper
-  const evaluateMoreData = (total, currentOffset, loadedItems) => {
-    // Store total for future reference
-    setTotalItems(total);
-
-    // Check if we've loaded all available items
-    const hasMore = (currentOffset + loadedItems) < total;
-    setHasMoreData(hasMore);
-
-    return hasMore;
-  };
-
-  const fetchDataHelper = [
-    {
-      slug: "featured-properties",
-      data: {
-        promoted: "1",
-      },
-    },
-    {
-      slug: "most-viewed-properties",
-      data: {
-        most_viewed: "1",
-      },
-    },
-    {
-      slug: "most-favourite-properties",
-      data: {
-        most_liked: "1",
-      },
-    },
-    {
-      slug: "properties-nearby-city",
-      data: {},
-    },
-  ];
 
   const featureSectionLists = [
     {
@@ -350,80 +259,35 @@ const ViewAllPropertyListing = () => {
       data: propertyData,
       title: t("propertiesByCities"),
     },
+    {
+      name: "curatedProperties",
+      data: propertyData,
+      title: t("curatedProperties"),
+    },
   ];
 
-  useEffect(() => {
-    // Skip if no filters or slug or router not ready
-    if (!filters || !slug || !router.isReady) return;
-
-    // Check if this is truly a filter change or just initial mount
-    const filtersChanged = prevFiltersRef.current &&
-      JSON.stringify(prevFiltersRef.current) !== JSON.stringify(filters);
-
-    // Only fetch if:
-    // 1. Initial fetch hasn't been done yet, OR
-    // 2. Filters have actually changed (not just slug change)
-    if (!hasInitialFetched.current || filtersChanged) {
-      // Mark as fetched before making the call
-      hasInitialFetched.current = true;
-
-      // Reset data and pagination only if filters changed (not initial)
-      if (filtersChanged) {
-        setPropertyData([]);
-        setOffset(0);
-        setHasMoreData(false);
-        setTotalItems(0);
-      }
-
-      // Fetch data based on current filters
-      if (slug !== "properties-nearby-city") {
-        const dataConfig = fetchDataHelper.find(
-          (item) => item.slug === slug,
-        );
-        if (dataConfig) {
-          // Remove slug-specific params from filters before merging
-          const { promoted, most_viewed, most_liked, ...otherFilters } = filters;
-          const mergedFilters = { ...otherFilters, ...dataConfig.data };
-          handleFetchData(mergedFilters, 0);
-        }
-      } else {
-        handleFetchCityData(0);
-      }
-    }
-
-    // Update filters ref for next comparison
-    prevFiltersRef.current = filters;
-  }, [filters, language, slug, router.isReady]); // Depend on filters, language, slug, and router ready state
-
   const handleFilterApply = (newFilters) => {
-    // Reset data and pagination state before applying new filters
-    setPropertyData([]);
-    setOffset(0);
-    setHasMoreData(false);
-    setTotalItems(0);
-
-    // Reset the fetch trackers since this is an explicit filter change
-    hasInitialFetched.current = false;
-    isFetchingRef.current = false;
-
-    // Find the data configuration for the current slug
-    const dataConfig = fetchDataHelper.find((item) => item.slug === slug);
-
-    // Prepare the merged filters, keeping slug-specific parameters
+    // PropertySideFilter's returned filters don't carry the slug-locked flags
+    // (most_viewed/most_liked aren't part of its own state), so they're
+    // re-applied here to keep the lock in effect after a filter change.
     const slugSpecificParams = {
-      most_viewed: slug === "most-viewed-properties" ? "1" : "",
-      most_liked: slug === "most-favourite-properties" ? "1" : "",
-      promoted: slug === "featured-properties" ? "1" : newFilters?.promoted === true ? "1" : "",
+      most_viewed: locked === "most_viewed" ? "1" : "",
+      most_liked: locked === "most_liked" ? "1" : "",
+      promoted: locked === "featured" ? "1" : newFilters?.promoted === true ? "1" : "",
+      admin_curated: locked === "curated" ? "1" : "",
     };
 
-    // Merge new filters with slug-specific parameters
     const mergedFilters = {
       ...newFilters,
-      ...slugSpecificParams
+      ...slugSpecificParams,
     };
-    setFilters(mergedFilters);
+    // Not calling setFilters here: it used to fire propertyListQuery's
+    // refetch immediately with these values, then a second time once
+    // router.push (below) landed and the URL-driven effect re-derived
+    // filters from the new query string — two real requests for one
+    // filter change. filters state is left to that effect.
+    setOffset(0);
 
-    // Generate base64 encoded filters for URL
     const options = {
       isCityPage: false,
       citySlug: '',
@@ -434,20 +298,17 @@ const ViewAllPropertyListing = () => {
 
     const base64Filters = generateBase64FilterUrl(mergedFilters, options);
 
-    // Set isReady flag to trigger data fetch
-    setIsReady(true);
     if (isFilterSheetOpen) {
       setIsFilterSheetOpen(false);
     }
 
-    // Navigate to URL with base64 encoded filters
     try {
       const query = { lang: lang };
-      
+
       if (base64Filters) {
         query.filters = base64Filters;
       }
-      
+
       router?.push(
         {
           pathname: `/properties/${slug}`,
@@ -461,24 +322,13 @@ const ViewAllPropertyListing = () => {
   };
 
   const handleClearFilter = () => {
-    // Reset data and pagination state before clearing filters
-    setPropertyData([]);
-    setOffset(0);
-    setHasMoreData(false);
-    setTotalItems(0);
-
-    // Reset the fetch trackers since this is an explicit filter change
-    hasInitialFetched.current = false;
-    isFetchingRef.current = false;
-
-    // Prepare slug-specific parameters
     const slugSpecificParams = {
-      most_viewed: slug === "most-viewed-properties" ? "1" : "",
-      most_liked: slug === "most-favourite-properties" ? "1" : "",
-      promoted: slug === "featured-properties" ? "1" : "",
+      most_viewed: locked === "most_viewed" ? "1" : "",
+      most_liked: locked === "most_liked" ? "1" : "",
+      promoted: locked === "featured" ? "1" : "",
+      admin_curated: locked === "curated" ? "1" : "",
     };
 
-    // Reset filters back to defaults but preserve slug-specific parameters and locked parameters
     const clearedFilters = {
       keywords: "",
       property_type: "All",
@@ -498,9 +348,10 @@ const ViewAllPropertyListing = () => {
     if (isFilterSheetOpen) {
       setIsFilterSheetOpen(false);
     }
-    setFilters(clearedFilters);
+    // filters state is left to the URL-driven effect, same reasoning as
+    // handleFilterApply above.
+    setOffset(0);
 
-    // Navigate to clean URL
     const query = { lang: lang };
     const base64Filters = generateBase64FilterUrl(clearedFilters, {
       isCityPage: false,
@@ -512,15 +363,18 @@ const ViewAllPropertyListing = () => {
     if (base64Filters) {
       query.filters = base64Filters;
     }
-    
+
     router?.push(
       {
         pathname: `/properties/${slug}`,
         query: query
-      }, 
+      },
       `/properties/${slug}?${new URLSearchParams(query).toString()}`
     );
   };
+
+  const initialLoading = activeQuery.isLoading;
+  const isLoading = initialLoading || loadingMore;
 
   return (
     <main className="">
@@ -622,7 +476,7 @@ const ViewAllPropertyListing = () => {
                 </div>
               </SheetContent>
             </Sheet>
-            <div className="col-span-12 xl:col-span-3 sticky xl:top-[15vh] xl:self-start">
+            <div className="col-span-12 xl:col-span-3 sticky xl:top-[5vh] xl:self-start">
 
 
               {/* Conditional PropertySideFilter - show skeleton during initial loading */}
@@ -723,6 +577,25 @@ const ViewAllPropertyListing = () => {
                     } else if (
                       section.name === "mostFavouriteProperties" &&
                       slug === "most-favourite-properties"
+                    ) {
+                      return section?.data?.map((data) => (
+                        viewType === 'list' ? (
+                          <div key={data?.id} className='w-full'>
+                            {/* Show vertical cards on small screens, horizontal on larger screens */}
+                            <div className="block lg:hidden">
+                              <PropertyVerticalCard property={data} />
+                            </div>
+                            <div className="hidden lg:block">
+                              <PropertyHorizontalCard property={data} />
+                            </div>
+                          </div>
+                        ) : (
+                          <PropertyVerticalCard property={data} key={data?.id} />
+                        )
+                      ));
+                    } else if (
+                      section.name === "curatedProperties" &&
+                      slug === "curated-properties"
                     ) {
                       return section?.data?.map((data) => (
                         viewType === 'list' ? (

@@ -49,9 +49,7 @@ const MobileBottomSheet = ({ isOpen = true }) => {
         // Handle app visibility changes to detect if the app opened
         const handleVisibilityChange = () => {
             if (!document.hidden) {
-                // Only clear popup if it was opened less than 1 second ago
-                // This prevents clearing the popup when user returns to the browser
-                // after seeing "no handler" error
+                // Only clear popup if opened <1s ago, so returning to the browser after a "no handler" error doesn't clear it
                 if (Date.now() - window.lastDeepLinkAttempt < 1000) {
                     setShowAppNotInstalledPopup(false);
                 }

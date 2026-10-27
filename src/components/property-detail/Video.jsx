@@ -1,9 +1,12 @@
 // Video.js
 // import { t } from '@/utils/translation';
 import React, { useState } from 'react';
-import ReactPlayer from 'react-player';
+import dynamic from 'next/dynamic';
 import { PiPlayCircleThin } from 'react-icons/pi';
 import { useTranslation } from '../context/TranslationContext';
+
+// See PropertyGallery.jsx's matching comment — react-player must stay client-only, it can't SSR synchronously.
+const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
 
 const Video = (props) => {
     const t = useTranslation()

@@ -13,17 +13,15 @@ import { useTranslation } from "../context/TranslationContext";
 import { getAddedPropertiesApi, getUserProjectsApi, uploadStoryApi } from "@/api/apiRoutes";
 import toast from "react-hot-toast";
 import {
-  IoChevronBack,
   IoClose,
   IoCamera, IoVideocam,
-  IoImage, IoCameraReverse,
-  IoHomeOutline,
-  IoBusinessOutline,
-  IoSearchOutline,
-  IoAdd
+  IoImage, IoCameraReverse, IoSearchOutline
 } from "react-icons/io5";
-import { HiSparkles } from "react-icons/hi2";
+import { BiImageAdd } from "react-icons/bi";
 import { premiumIcon } from "@/assets/svg";
+import propertiesIcon from "@/assets/dashboard-icons/propertiesIcon.svg";
+import projectsIcon from "@/assets/dashboard-icons/projectsIcon.svg";
+import { ReactSVG } from "react-svg";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import ButtonLoader from "../ui/loaders/ButtonLoader";
 import { useSelector } from "react-redux";
@@ -88,12 +86,27 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
   const webcamStreamRef = useRef(null);
   const [facingMode, setFacingMode] = useState("user"); // 'user' (front) or 'environment' (back)
   const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
+  // Whether the device exposes any camera — drives the "Record" option; optimistic true by default so the button doesn't flash away on browsers that don't support enumerateDevices
+  const [hasCamera, setHasCamera] = useState(true);
+  // 'photo' or 'video' — switched from within the live webcam UI via the VIDEO/PHOTO tabs, not chosen upfront; stream always includes audio (see handleStartWebcam) so switching mid-session needs no renegotiation
+  const [captureMode, setCaptureMode] = useState("photo");
 
   // Listing gallery picker state
   const [isGalleryPickerOpen, setIsGalleryPickerOpen] = useState(false);
   const [galleryImages, setGalleryImages] = useState([]);
   const [loadingGalleryImages, setLoadingGalleryImages] = useState(false);
   const [selectingGalleryImage, setSelectingGalleryImage] = useState(false);
+
+  // Webcam photo crop state — shown right after a photo is captured so the user can drag/resize a crop box over it to pick the exact frame, like a native photo-picker crop tool
+  const [isCropOpen, setIsCropOpen] = useState(false);
+  const [rawCaptureUrl, setRawCaptureUrl] = useState("");
+  const [cropBox, setCropBox] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const [imgRenderSize, setImgRenderSize] = useState({ width: 0, height: 0 });
+  const cropImageRef = useRef(null);
+  const cropDragRef = useRef({ mode: null, corner: null, startX: 0, startY: 0, startBox: { x: 0, y: 0, width: 0, height: 0 } });
+  const CROP_ASPECT_W = 9;
+  const CROP_ASPECT_H = 16;
+  const CROP_MIN_WIDTH = 60;
 
   // Step 4 (Video Trimmer) state
   const trimmerVideoRef = useRef(null);
@@ -116,6 +129,26 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
   // Step 5 Upload state
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  // Detect camera presence up front so the "Record" option can be hidden on devices with no camera (device `kind` is reported without needing camera permission, unlike `label`)
+  useEffect(() => {
+    if (!isOpen || typeof window === "undefined" || !navigator.mediaDevices?.enumerateDevices) return;
+
+    let cancelled = false;
+    navigator.mediaDevices
+      .enumerateDevices()
+      .then((devices) => {
+        if (cancelled) return;
+        setHasCamera(devices.some((device) => device.kind === "videoinput"));
+      })
+      .catch((err) => {
+        console.warn("Error checking camera availability:", err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
 
   const checkMultipleCameras = async () => {
     try {
@@ -210,6 +243,12 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
     };
   }, [mediaPreview]);
 
+  useEffect(() => {
+    return () => {
+      if (rawCaptureUrl) URL.revokeObjectURL(rawCaptureUrl);
+    };
+  }, [rawCaptureUrl]);
+
   const stopWebcamStream = () => {
     if (webcamStreamRef.current) {
       webcamStreamRef.current.getTracks().forEach((track) => track.stop());
@@ -217,17 +256,24 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
     }
     setIsWebcamActive(false);
     setIsRecording(false);
+    setCaptureMode("photo"); // Reset to default tab for the next time the camera opens
     setFacingMode("user"); // Reset facing mode
     if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
   };
 
-  // Start in-app webcam capture
+  // Switch between photo/video capture from within the live camera UI (VIDEO/PHOTO tabs) — the stream already has an audio track (see handleStartWebcam), so this is just a UI mode flip, no renegotiation; locked while recording
+  const handleSwitchCaptureMode = (mode) => {
+    if (isRecording || mode === captureMode) return;
+    setCaptureMode(mode);
+  };
+
+  // Start in-app webcam capture — opens directly into the live camera (defaulting to photo mode); the user picks photo vs video from the tabs inside that view
   const handleStartWebcam = async () => {
     const triggerNativeFallback = () => {
       if (fileInputRef.current) {
-        fileInputRef.current.setAttribute("accept", "video/*");
+        fileInputRef.current.setAttribute("accept", captureMode === "photo" ? "image/*" : "video/*");
         fileInputRef.current.setAttribute("capture", "user");
-        fileInputRef.current.dataset.expectedType = "video";
+        fileInputRef.current.dataset.expectedType = captureMode === "photo" ? "image" : "video";
         fileInputRef.current.click();
       }
     };
@@ -238,24 +284,8 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
       return;
     }
 
-    const preferredMime = getSupportedVideoMimeType();
-    const isMp4Supported = preferredMime && (
-      preferredMime.includes("mp4") || preferredMime.includes("quicktime")
-    );
-
-    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-
-    if (!isMp4Supported) {
-      if (isMobile) {
-        toast.error(t("browserNoMp4SwitchCamera"));
-        triggerNativeFallback();
-        return;
-      } else {
-        toast.error(t("browserNoMp4Warning"));
-      }
-    }
-
     try {
+      // Always request audio too — captureMode can switch to "video" later without needing a fresh getUserMedia call/permission prompt mid-session
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: facingMode, width: 1280, height: 720 },
         audio: true,
@@ -279,12 +309,194 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
     }
   };
 
+  // Capture a still frame from the live webcam stream as the story image — downscaled to fit within 1080x720 and WebP-compressed (backing off quality if needed) to stay under the upload limit; falls back to JPEG on browsers (e.g. older Safari) that can't encode WebP
+  const CAPTURED_PHOTO_MAX_SIZE_BYTES = 3 * 1024 * 1024;
+  const CROPPED_PHOTO_OUTPUT_WIDTH = 1080;
+  const CROPPED_PHOTO_OUTPUT_HEIGHT = 1920;
+
+  const canvasSupportsWebp = (canvas) => canvas.toDataURL("image/webp").startsWith("data:image/webp");
+
+  // Grab the full-resolution frame and hand it to the cropper instead of finalizing immediately — the webcam stream stays alive underneath so "Retake" is instant
+  const handleCapturePhoto = () => {
+    const video = webcamVideoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        toast.error(t("cameraNotSupported"));
+        return;
+      }
+      setRawCaptureUrl(URL.createObjectURL(blob));
+      setIsCropOpen(true);
+    }, "image/jpeg", 0.92);
+  };
+
+  // Cropper: once the full photo has loaded at its rendered (on-screen) size, seed the crop box as the largest 9:16 rectangle that fits centered inside it
+  const handleCropImageLoad = (e) => {
+    const img = e.target;
+    const renderSize = { width: img.clientWidth, height: img.clientHeight };
+    setImgRenderSize(renderSize);
+
+    let boxWidth, boxHeight;
+    if (renderSize.width / renderSize.height > CROP_ASPECT_W / CROP_ASPECT_H) {
+      boxHeight = renderSize.height;
+      boxWidth = boxHeight * (CROP_ASPECT_W / CROP_ASPECT_H);
+    } else {
+      boxWidth = renderSize.width;
+      boxHeight = boxWidth * (CROP_ASPECT_H / CROP_ASPECT_W);
+    }
+
+    setCropBox({
+      x: (renderSize.width - boxWidth) / 2,
+      y: (renderSize.height - boxHeight) / 2,
+      width: boxWidth,
+      height: boxHeight,
+    });
+  };
+
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+  // Dragging inside the box moves it; dragging a corner handle resizes it (aspect stays locked to 9:16), both clamped to stay within the photo
+  const handleCropBoxPointerDown = (e) => {
+    e.stopPropagation();
+    cropDragRef.current = { mode: "move", corner: null, startX: e.clientX, startY: e.clientY, startBox: { ...cropBox } };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleCropHandlePointerDown = (e, corner) => {
+    e.stopPropagation();
+    cropDragRef.current = { mode: "resize", corner, startX: e.clientX, startY: e.clientY, startBox: { ...cropBox } };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleCropPointerMove = (e) => {
+    const drag = cropDragRef.current;
+    if (!drag.mode) return;
+    const { width: imgW, height: imgH } = imgRenderSize;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (drag.mode === "move") {
+      setCropBox({
+        ...drag.startBox,
+        x: clamp(drag.startBox.x + dx, 0, imgW - drag.startBox.width),
+        y: clamp(drag.startBox.y + dy, 0, imgH - drag.startBox.height),
+      });
+      return;
+    }
+
+    const { corner, startBox } = drag;
+    const growRight = corner === "br" || corner === "tr";
+    const growDown = corner === "br" || corner === "bl";
+    const anchorX = growRight ? startBox.x : startBox.x + startBox.width;
+    const anchorY = growDown ? startBox.y : startBox.y + startBox.height;
+
+    let newWidth = Math.max(CROP_MIN_WIDTH, growRight ? startBox.width + dx : startBox.width - dx);
+    newWidth = Math.min(newWidth, growRight ? imgW - anchorX : anchorX);
+
+    let newHeight = newWidth * (CROP_ASPECT_H / CROP_ASPECT_W);
+    const maxHeight = growDown ? imgH - anchorY : anchorY;
+    if (newHeight > maxHeight) {
+      newHeight = maxHeight;
+      newWidth = newHeight * (CROP_ASPECT_W / CROP_ASPECT_H);
+    }
+
+    setCropBox({
+      width: newWidth,
+      height: newHeight,
+      x: growRight ? anchorX : anchorX - newWidth,
+      y: growDown ? anchorY : anchorY - newHeight,
+    });
+  };
+
+  const handleCropPointerUp = () => {
+    cropDragRef.current.mode = null;
+  };
+
+  // Discard the raw capture and return to the still-running live camera view.
+  const handleRetakePhoto = () => {
+    if (rawCaptureUrl) URL.revokeObjectURL(rawCaptureUrl);
+    setRawCaptureUrl("");
+    setIsCropOpen(false);
+  };
+
+  // Map the crop box (in on-screen pixels) back to source-image pixel coordinates and render only that region into a fixed 9:16 output canvas
+  const handleConfirmCrop = async () => {
+    const img = cropImageRef.current;
+    if (!img || !imgRenderSize.width) return;
+
+    const scale = img.naturalWidth / imgRenderSize.width;
+    const srcX = cropBox.x * scale;
+    const srcY = cropBox.y * scale;
+    const srcW = cropBox.width * scale;
+    const srcH = cropBox.height * scale;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = CROPPED_PHOTO_OUTPUT_WIDTH;
+    canvas.height = CROPPED_PHOTO_OUTPUT_HEIGHT;
+    canvas.getContext("2d").drawImage(img, srcX, srcY, srcW, srcH, 0, 0, canvas.width, canvas.height);
+
+    const mimeType = canvasSupportsWebp(canvas) ? "image/webp" : "image/jpeg";
+    const extension = mimeType === "image/webp" ? "webp" : "jpg";
+
+    const captureAtQuality = (quality) =>
+      new Promise((resolve) => canvas.toBlob(resolve, mimeType, quality));
+
+    let quality = 0.9;
+    let blob = await captureAtQuality(quality);
+    while (blob && blob.size > CAPTURED_PHOTO_MAX_SIZE_BYTES && quality > 0.4) {
+      quality -= 0.1;
+      blob = await captureAtQuality(quality);
+    }
+
+    if (!blob) {
+      toast.error(t("cameraNotSupported"));
+      return;
+    }
+
+    const file = new File([blob], `captured-story-${Date.now()}.${extension}`, { type: mimeType });
+
+    URL.revokeObjectURL(rawCaptureUrl);
+    setRawCaptureUrl("");
+    setIsCropOpen(false);
+    stopWebcamStream();
+    setupMedia(file, "image");
+  };
+
   // Start Recording
   const handleStartRecording = () => {
     if (!webcamStreamRef.current) return;
-    recordedChunksRef.current = [];
 
-    const mimeType = getSupportedVideoMimeType() || "video/webm";
+    const preferredMime = getSupportedVideoMimeType();
+    const isMp4Supported = preferredMime && (
+      preferredMime.includes("mp4") || preferredMime.includes("quicktime")
+    );
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+    if (!isMp4Supported) {
+      if (isMobile) {
+        // In-app recording won't produce an MP4 on this browser — fall back to the device's native camera app instead of recording an unsupported format
+        toast.error(t("browserNoMp4SwitchCamera"));
+        stopWebcamStream();
+        if (fileInputRef.current) {
+          fileInputRef.current.setAttribute("accept", "video/*");
+          fileInputRef.current.setAttribute("capture", "user");
+          fileInputRef.current.dataset.expectedType = "video";
+          fileInputRef.current.click();
+        }
+        return;
+      } else {
+        toast.error(t("browserNoMp4Warning"));
+      }
+    }
+
+    recordedChunksRef.current = [];
+    const mimeType = preferredMime || "video/webm";
     const options = { mimeType };
 
     try {
@@ -626,82 +838,188 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
   const startPercent = videoDuration ? (trimStart / videoDuration) * 100 : 0;
   const endPercent = videoDuration ? (trimEnd / videoDuration) * 100 : 100;
 
+  const renderFooter = () => {
+    if (isGalleryPickerOpen) {
+      return (
+        <div className="flex w-full shrink-0 items-center justify-between border-t px-4 py-4 sm:px-6 border-[var(--new-border-color)] bg-white z-30">
+          <button
+            type="button"
+            onClick={() => {
+              setIsGalleryPickerOpen(false);
+              setGalleryImages([]);
+            }}
+            className="text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors"
+          >
+            {t("previous")}
+          </button>
+        </div>
+      );
+    }
+
+    let showPrevious = false;
+    let onPrevious = () => {};
+    let showContinue = true;
+    let continueText = t("continue");
+    let onContinue = () => {};
+    let isContinueDisabled = false;
+    const continueClassName = "h-11 sm:h-12 w-auto rounded-lg px-4 sm:px-6 font-manrope text-base font-medium leading-6 text-white shadow-none disabled:cursor-not-allowed disabled:opacity-50 transition-opacity hover:opacity-90 primaryBg";
+
+    if (step === 1) {
+      showPrevious = false;
+      onContinue = () => setStep(2);
+      isContinueDisabled = !entityType;
+    } else if (step === 2) {
+      showPrevious = true;
+      onPrevious = () => setStep(1);
+      onContinue = () => {
+        setIsGalleryPickerOpen(false);
+        setGalleryImages([]);
+        setStep(3);
+      };
+      isContinueDisabled = !selectedEntity;
+    } else if (step === 3) {
+      showPrevious = true;
+      onPrevious = () => setStep(2);
+      onContinue = () => {
+        if (mediaType === "image") {
+          setStep(5);
+        } else {
+          setStep(4);
+        }
+      };
+      isContinueDisabled = !mediaPreview;
+    } else if (step === 4) {
+      showPrevious = true;
+      onPrevious = () => {
+        // Going back to the record/upload screen invalidates the previously selected video — clear it so Continue can't silently reuse a stale selection
+        if (mediaPreview) URL.revokeObjectURL(mediaPreview);
+        setMediaFile(null);
+        setMediaPreview("");
+        setMediaType("");
+        setStep(3);
+      };
+      continueText = t("saveAndContinue");
+      onContinue = () => setStep(5);
+      isContinueDisabled = false;
+    } else if (step === 5) {
+      showPrevious = true;
+      onPrevious = () => {
+        if (mediaType === "image") {
+          // Going back to the record/upload screen invalidates the previously selected image (gallery, upload, or webcam) — clear it so Continue can't silently reuse a stale selection
+          if (mediaPreview) URL.revokeObjectURL(mediaPreview);
+          setMediaFile(null);
+          setMediaPreview("");
+          setMediaType("");
+          setStep(3);
+        } else {
+          setStep(4);
+        }
+      };
+      continueText = isUploading ? (
+        <span className="flex items-center gap-2">
+          <ButtonLoader />
+          <span>{t("uploadingStory")}</span>
+        </span>
+      ) : (
+        t("uploadStory")
+      );
+      onContinue = handleUploadStory;
+      isContinueDisabled = isUploading;
+    }
+
+    return (
+      <div className="flex w-full shrink-0 items-center justify-end gap-3 sm:gap-4 border-t px-4 py-3 sm:px-6 sm:py-4 border-[var(--new-border-color)] bg-white z-30">
+        {showPrevious && (
+          <button
+            type="button"
+            onClick={onPrevious}
+            className="text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors"
+          >
+            {t("previous")}
+          </button>
+        )}
+        {showContinue && (
+          <Button
+            type="button"
+            disabled={isContinueDisabled}
+            onClick={onContinue}
+            className={continueClassName}
+          >
+            {continueText}
+          </Button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent className="max-w-md w-11/12 md:w-full rounded-2xl p-0 bg-white overflow-hidden shadow-2xl flex flex-col !gap-0 max-h-[90vh] [&>button]:hidden">
+      <DialogContent className="w-[calc(100%-2rem)] rounded-2xl bg-white p-0 shadow-2xl flex max-h-[90vh] flex-col !gap-0 overflow-hidden [&>button]:hidden sm:w-[calc(100%-3rem)] max-w-[600px]">
 
         {/* Header Block */}
-        <DialogHeader className="p-4 border-b flex flex-row items-center justify-between bg-gray-50 shrink-0">
-          <div className="flex items-center gap-2">
-            {(step > 1 || isGalleryPickerOpen) && (
-              <button
-                onClick={() => {
-                  if (isGalleryPickerOpen) {
-                    setIsGalleryPickerOpen(false);
-                    setGalleryImages([]);
-                  } else if (step === 5 && mediaType === "image") {
-                    // Image flow skips the video trimmer step, so go back to it too
-                    setStep(3);
-                  } else {
-                    setStep(step - 1);
-                  }
-                }}
-                className="p-1 hover:bg-gray-200 rounded-full transition-colors"
-              >
-                <IoChevronBack className="w-5 h-5 text-gray-700 rtl:rotate-180" />
-              </button>
-            )}
-            <DialogTitle className="text-lg font-bold text-gray-800">
-              {step === 1 && t("addStory")}
-              {step === 2 && (entityType === "property" ? t("selectProperty") : t("selectProject"))}
-              {step === 3 && (isGalleryPickerOpen ? t("pickFromListingImages") : t("recordOrUploadStory"))}
-              {step === 4 && t("trimStory")}
-              {step === 5 && t("confirmYourUpload")}
-            </DialogTitle>
+        <DialogHeader className="p-4 sm:p-6 border-b border-[var(--new-border-color)] flex flex-row items-center gap-4 bg-white shrink-0">
+          <div className="flex flex-1 min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1.5 sm:gap-2">
+              <DialogTitle className="text-lg sm:text-xl leading-6 font-bold brandColor font-manrope">
+                {step === 1 && t("addStory")}
+                {step === 2 && (entityType === "property" ? t("selectProperty") : t("selectProject"))}
+                {step === 3 && (isGalleryPickerOpen ? t("pickFromListingImages") : t("recordOrUploadStory"))}
+                {step === 4 && t("trimStory")}
+                {step === 5 && t("confirmYourUpload")}
+              </DialogTitle>
+              <span className="rounded-lg px-2 py-0.5 sm:py-1 text-xs sm:text-sm leading-[18px] font-bold font-manrope primaryBgLight12 primaryColor">
+                {`Steps: ${Math.min(step, 4)} of 4`}
+              </span>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="flex items-center justify-center w-10 h-10 bg-white newBorder rounded-lg cursor-pointer hover:bg-gray-50 transition-colors shrink-0"
+            className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#f5f5f4] p-[6px] transition-colors hover:bg-[var(--new-border-color)]"
             aria-label="Close modal"
             type="button"
           >
-            <IoClose className="w-6 h-6 text-gray-600" aria-hidden="true" />
+            <IoClose className="h-6 sm:h-7 sm:w-7 text-[#595f65]" aria-hidden="true" />
           </button>
         </DialogHeader>
 
         {/* Step Body */}
-        <div className={`flex-1 overflow-y-auto p-3 md:p-4 flex flex-col min-h-0 ${step === 4 ? "justify-start" : "justify-start md:justify-center"}`}>
+        <div className={`flex-1 overflow-y-auto flex min-h-0 flex-col justify-start ${step === 1 ? "bg-white p-4 sm:p-6" : "p-3 md:p-4"}`}>
 
           {/* Step 1: Select Type */}
           {step === 1 && (
-            <div className="space-y-4 sm:space-y-6 text-center w-full py-2 sm:py-4 select-none">
-              <div className="space-y-2">
-                <HiSparkles className="w-8 h-8 sm:w-10 sm:h-10 primaryColor mx-auto animate-bounce mb-1" />
-                <h3 className="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">
+            <div className="flex w-full select-none flex-col gap-4 sm:gap-6">
+              <div className="flex flex-col items-center gap-1 sm:gap-2 rounded-lg px-2 py-3 text-center sm:p-6">
+                <h3 className="font-manrope text-lg sm:text-xl md:text-2xl font-bold leading-[22px] sm:leading-[29px] tracking-tight brandColor">
                   {t("whatIsStoryAssociatedWith")}
                 </h3>
-                <p className="text-xs text-gray-400 max-w-xs mx-auto">
+                <p className="w-full font-manrope text-xs sm:text-sm md:text-base font-medium leading-5 sm:leading-6 text-[#595f65]">
                   {t("selectPublishDestination")}
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 sm:gap-4 w-full max-w-sm mx-auto py-1.5 sm:py-2">
+              <div className="flex w-full flex-col gap-4 sm:gap-6">
                 <button
                   onClick={() => {
                     setEntityType("property");
-                    setStep(2);
                   }}
                   type="button"
-                  className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-white border newBorderColor text-left transition-all hover:primaryBorderColor hover:primaryBgLight hover:primaryColor hover:shadow-md hover:scale-105 active:scale-95 group"
+                  aria-pressed={entityType === "property"}
+                  className={`group flex w-full items-center gap-3 sm:gap-4 rounded-2xl bg-white p-3 sm:p-4 text-left transition-all border-[1.5px] hover:primaryBorderColor ${entityType === "property" ? "primaryBorderColor" : "border-[var(--new-border-color)]"}`}
                 >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl primaryBgLight12 flex items-center justify-center text-gray-600 group-hover:primaryBg group-hover:text-white transition-all duration-300 shrink-0">
-                    <IoHomeOutline className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:scale-110" />
+                  <div className={`flex h-12 w-12 sm:h-16 sm:w-16 md:h-[72px] md:w-[72px] shrink-0 items-center justify-center rounded-xl sm:rounded-2xl transition-colors ${entityType === "property" ? "primaryBg" : "primaryBgLight08"}`}>
+                    <ReactSVG
+                      src={propertiesIcon?.src || propertiesIcon}
+                      beforeInjection={(svg) => {
+                        svg.setAttribute("style", "height: 100%; width: 100%; display: block;");
+                      }}
+                      className={`h-7 w-7 sm:h-10 sm:w-10 md:h-12 md:w-12 transition-all ${entityType === "property" ? "[&_path]:fill-white" : "primaryColor [&_path]:fill-current"}`}
+                    />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-gray-800 text-xs sm:text-sm group-hover:primaryColor transition-colors">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:gap-2">
+                    <h4 className="truncate font-manrope text-sm sm:text-base font-bold brandColor">
                       {t("properties")}
                     </h4>
-                    <p className="text-xs text-gray-400 mt-0.5 leading-relaxed">
+                    <p className="font-manrope text-xs sm:text-sm font-medium leading-normal text-[#595f65]">
                       {t("propertiesDescription")}
                     </p>
                   </div>
@@ -710,19 +1028,25 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                 <button
                   onClick={() => {
                     setEntityType("project");
-                    setStep(2);
                   }}
                   type="button"
-                  className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-white border newBorderColor text-left transition-all hover:primaryBorderColor hover:shadow-md hover:scale-105 active:scale-95 group"
+                  aria-pressed={entityType === "project"}
+                  className={`group flex w-full items-center gap-3 sm:gap-4 rounded-2xl bg-white p-3 sm:p-4 text-left transition-all border-[1.5px] hover:primaryBorderColor ${entityType === "project" ? "primaryBorderColor" : "border-[var(--new-border-color)]"}`}
                 >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl primaryBgLight12 flex items-center justify-center text-gray-600 group-hover:primaryBg group-hover:text-white transition-all duration-300 shrink-0">
-                    <IoBusinessOutline className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:scale-110" />
+                  <div className={`flex h-12 w-12 sm:h-16 sm:w-16 md:h-[72px] md:w-[72px] shrink-0 items-center justify-center rounded-xl sm:rounded-2xl transition-colors ${entityType === "project" ? "primaryBg" : "primaryBgLight08"}`}>
+                    <ReactSVG
+                      src={projectsIcon?.src || projectsIcon}
+                      beforeInjection={(svg) => {
+                        svg.setAttribute("style", "height: 100%; width: 100%; display: block;");
+                      }}
+                      className={`h-7 w-7 sm:h-10 sm:w-10 md:h-12 md:w-12 transition-all ${entityType === "project" ? "[&_path]:fill-white" : "primaryColor [&_path]:fill-current"}`}
+                    />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-gray-800 text-xs sm:text-sm group-hover:primaryColor transition-colors">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:gap-2">
+                    <h4 className="truncate font-manrope text-sm sm:text-base font-bold brandColor">
                       {t("projects")}
                     </h4>
-                    <p className="text-xs text-gray-400 mt-0.5 leading-relaxed">
+                    <p className="font-manrope text-xs sm:text-sm font-medium leading-normal text-[#595f65]">
                       {t("projectsDescription")}
                     </p>
                   </div>
@@ -739,12 +1063,12 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t("searchListing")}
-                  className="pl-8 sm:pl-9 bg-gray-50 rounded-xl text-xs sm:text-sm"
+                  placeholder={entityType === "property" ? t("searchProperties") : t("searchProjects")}
+                  className="pl-8 sm:pl-9 bg-[#f5f5f4] border-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-0 rounded-xl text-xs sm:text-sm"
                 />
               </div>
 
-              <div className="flex-1 overflow-y-auto min-h-56 max-h-80 space-y-2 pr-1">
+              <div className="flex-1 overflow-y-auto min-h-56 max-h-[290px] sm:max-h-[330px] space-y-2 pr-1">
                 {loadingListings ? (
                   <div className="flex items-center justify-center py-12">
                     <ButtonLoader />
@@ -756,30 +1080,43 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                 ) : (
                   <>
                     {filteredListings.map((item) => {
-                      // Properties expose `property_type` (sell/rent); projects expose
-                      // `type` (upcoming/under_construction).
+                      // Properties expose `property_type` (sell/rent); projects expose `type` (upcoming/under_construction)
                       const listingType = (entityType === "property" ? item?.property_type : item?.type)?.toLowerCase();
                       const listingTypeLabel = entityType === "property"
                         ? t(listingType)
                         : t(listingType === "under_construction" ? "underConstruction" : "upcoming");
-                      // Properties use the sell/rent color split; projects (upcoming/under
-                      // construction) always use the primary theme color, matching ProjectInfoBanner.
-                      const listingTypeBadgeClass = entityType === "property"
-                        ? (listingType === "sell" ? "primarySellBg primarySellText" : "primaryRentBg primaryRentText")
-                        : "primaryBg primaryTextColor";
+
+                      const isSelected = selectedEntity && (
+                        (selectedEntity.id && selectedEntity.id === item.id) ||
+                        (selectedEntity.property_id && selectedEntity.property_id === item.property_id) ||
+                        (selectedEntity.project_id && selectedEntity.project_id === item.project_id)
+                      );
+
+                      // Style badges dynamically
+                      let badgeClassName = "shrink-0 rounded-full px-3 py-1 text-[10px] sm:text-xs font-bold whitespace-nowrap ";
+                      if (entityType === "property") {
+                        if (listingType === "sell") {
+                          badgeClassName += "bg-[color-mix(in_srgb,var(--primary-sell)_12%,transparent)] text-[var(--primary-sell)]";
+                        } else {
+                          badgeClassName += "bg-[color-mix(in_srgb,var(--primary-rent)_12%,transparent)] text-[var(--primary-rent)]";
+                        }
+                      } else {
+                        badgeClassName += "primaryBg text-white";
+                      }
 
                       return (
                         <div
                           key={item?.id || item?.property_id || item?.project_id}
                           onClick={() => {
                             setSelectedEntity(item);
-                            setIsGalleryPickerOpen(false);
-                            setGalleryImages([]);
-                            setStep(3);
                           }}
-                          className="flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-xl border border-gray-100 hover:primaryBorderColor hover:primaryBgLight cursor-pointer transition-all"
+                          className={`flex items-center gap-3 p-2 sm:p-2.5 rounded-xl border transition-all cursor-pointer ${
+                            isSelected
+                              ? "primaryBorderColor primaryBgLight"
+                              : "border-[var(--new-border-color)] bg-white hover:primaryBorderColor hover:bg-gray-50"
+                          }`}
                         >
-                          <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-gray-100">
+                          <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-gray-100">
                             <ImageWithPlaceholder
                               src={item?.title_image || item?.image || item?.meta_title_image}
                               alt={item?.title || item?.name}
@@ -792,17 +1129,15 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-semibold text-gray-800 text-xs sm:text-sm truncate">
+                            <h4 className="font-bold text-gray-800 text-xs sm:text-sm truncate">
                               {item?.translated_title || item?.title || item?.name}
                             </h4>
-                            <p className="text-xs text-gray-400 truncate">
+                            <p className="text-xs font-semibold primaryColor truncate">
                               {item?.category?.category || item?.address || item?.city || "Listing"}
                             </p>
                           </div>
                           {listingType && (
-                            <span
-                              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold whitespace-nowrap ${listingTypeBadgeClass}`}
-                            >
+                            <span className={badgeClassName}>
                               {listingTypeLabel}
                             </span>
                           )}
@@ -868,27 +1203,80 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
 
           {/* Step 3: Record / Upload Options */}
           {step === 3 && !isGalleryPickerOpen && (
-            <div className="space-y-4 sm:space-y-6 w-full flex flex-col justify-between h-full">
-              {!isWebcamActive ? (
-                <div className="text-center py-4 sm:py-6 space-y-3 sm:space-y-4">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full primaryBgLight12 flex items-center justify-center mx-auto primaryColor">
-                    <IoVideocam className="w-8 h-8 sm:w-10 sm:h-10" />
-                  </div>
-                  <h3 className="text-base sm:text-lg font-bold text-gray-800">
-                    {t("recordOrUploadStory")}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-gray-400 max-w-xs mx-auto">
-                    {t("recordOrUploadStoryDescription")}
-                  </p>
+            <div className="w-full flex flex-col gap-4 sm:gap-6">
 
-                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-3 sm:pt-4">
+              {/* 1. Selected listing card at the top */}
+              {selectedEntity && (
+                <div className="w-full flex flex-col gap-2 sm:gap-3 shrink-0">
+                  <div className="flex items-center gap-2 px-1">
+                    <div className="w-1 h-4 primaryBg rounded-full" />
+                    <span className="text-xs sm:text-sm font-bold text-gray-800 font-manrope">
+                      {t("selectedFromListing")}
+                    </span>
+                  </div>
+
+                  <div className="p-3 sm:p-4 bg-white border border-[var(--new-border-color)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-gray-100">
+                        <ImageWithPlaceholder
+                          src={selectedEntity?.title_image || selectedEntity?.image}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                        {selectedEntity?.is_premium && (
+                          <span className="absolute top-0.5 left-0.5 flex items-center justify-center rounded-full premiumBgColor p-0.5">
+                            <span className="w-3 h-3 sm:w-3.5 sm:h-3.5">{premiumIcon()}</span>
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-xs text-gray-500 capitalize block leading-none mb-1 font-semibold">
+                          {entityType}
+                        </span>
+                        <h4 className="font-bold text-gray-800 text-xs sm:text-sm truncate max-w-40 xs:max-w-48 sm:max-w-64">
+                          {selectedEntity?.title || selectedEntity?.name}
+                        </h4>
+                      </div>
+                    </div>
                     <button
-                      onClick={handleStartWebcam}
-                      className="flex flex-col items-center gap-1.5 sm:gap-2 p-2.5 sm:p-3 border rounded-xl hover:primaryBorderColor hover:primaryBgLight group"
+                      onClick={handleOpenGalleryPicker}
+                      className="w-full sm:w-auto text-xs primaryColor font-bold shrink-0 rounded-lg border border-[var(--new-border-color)] py-2.5 sm:py-0 sm:border-0 text-center sm:text-left hover:underline hover:opacity-80 transition-opacity"
                     >
-                      <IoCamera className="w-5 h-5 sm:w-6 sm:h-6 text-gray-500 group-hover:primaryColor" />
-                      <span className="text-xs font-semibold text-gray-600">{t("record")}</span>
+                      {t("selectFromListingGallery")}
                     </button>
+                  </div>
+                </div>
+              )}
+
+              {/* 2. Upload / Record Container Box */}
+              {!isWebcamActive ? (
+                <div className="w-full border border-[var(--new-border-color)] rounded-2xl bg-white p-4 sm:p-5 md:p-6 flex flex-col items-center justify-center gap-3 sm:gap-4 text-center">
+
+                  {/* Soft teal video icon wrapper */}
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl primaryBgLight08 flex items-center justify-center primaryColor shrink-0">
+                    <IoVideocam className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8" />
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-base sm:text-lg font-bold text-gray-800 tracking-tight">
+                      {t("recordOrUploadStory")}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-400 max-w-xs mx-auto">
+                      {t("recordOrUploadStoryDescription")}
+                    </p>
+                  </div>
+
+                  {/* Gray container for options */}
+                  <div className="w-full max-w-md bg-[#f5f5f4] p-2.5 sm:p-3 rounded-2xl flex flex-col sm:flex-row items-center gap-2 sm:gap-3 justify-center mt-1">
+                    {hasCamera && (
+                      <button
+                        onClick={handleStartWebcam}
+                        className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-white text-gray-700 font-bold text-xs sm:text-sm rounded-xl border border-gray-200 transition-colors hover:bg-gray-50 shadow-sm"
+                      >
+                        <IoCamera className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
+                        <span>{t("record")}</span>
+                      </button>
+                    )}
                     <button
                       onClick={() => {
                         if (fileInputRef.current) {
@@ -898,10 +1286,10 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                           fileInputRef.current.click();
                         }
                       }}
-                      className="flex flex-col items-center gap-1.5 sm:gap-2 p-2.5 sm:p-3 border rounded-xl hover:primaryBorderColor hover:primaryBgLight group"
+                      className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-white text-gray-700 font-bold text-xs sm:text-sm rounded-xl border border-gray-200 transition-all hover:primaryBg hover:text-white hover:primaryBorderColor group shadow-sm"
                     >
-                      <IoVideocam className="w-5 h-5 sm:w-6 sm:h-6 text-gray-500 group-hover:primaryColor" />
-                      <span className="text-xs font-semibold text-gray-600">{t("uploadVideo")}</span>
+                      <IoVideocam className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 group-hover:text-white transition-colors" />
+                      <span>{t("uploadVideo")}</span>
                     </button>
                     <button
                       onClick={() => {
@@ -912,23 +1300,21 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                           fileInputRef.current.click();
                         }
                       }}
-                      className="flex flex-col items-center gap-1.5 sm:gap-2 p-2.5 sm:p-3 border rounded-xl hover:primaryBorderColor hover:primaryBgLight group"
+                      className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-white text-gray-700 font-bold text-xs sm:text-sm rounded-xl border border-gray-200 transition-all hover:primaryBg hover:text-white hover:primaryBorderColor group shadow-sm"
+                      type="button"
                     >
-                      <IoImage className="w-5 h-5 sm:w-6 sm:h-6 text-gray-500 group-hover:primaryColor" />
-                      <span className="text-xs font-semibold text-gray-600">{t("uploadImage")}</span>
+                      <IoImage className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 group-hover:text-white transition-colors" />
+                      <span>{t("uploadImage")}</span>
                     </button>
                   </div>
 
-                  <p className="text-xs text-gray-400 pt-2">
+                  <p className="text-[10px] sm:text-xs text-gray-400 pt-1">
                     {videoUploadLimitsText}
                   </p>
                 </div>
               ) : (
                 /* Webcam overlay stream UI */
-                <div
-                  style={{ aspectRatio: "9/16" }}
-                  className="relative rounded-2xl overflow-hidden bg-black w-full max-w-xs mx-auto flex flex-col items-center justify-between p-4 shadow-inner"
-                >
+                <div className="relative rounded-2xl overflow-hidden bg-black w-full max-w-xs mx-auto shadow-lg aspect-[9/16]">
                   <video
                     ref={webcamVideoRef}
                     autoPlay
@@ -936,69 +1322,96 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                     playsInline
                     className="absolute inset-0 w-full h-full object-cover"
                   />
-                  <div className="absolute top-4 right-4 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full font-bold z-20">
-                    {recordingSeconds}s / {maxDuration}s
-                  </div>
 
-                  <div className="absolute bottom-6 flex items-center justify-center gap-4 w-full z-20">
-                    {hasMultipleCameras && !isRecording && (
-                      <button
-                        onClick={toggleCamera}
-                        className="p-3 bg-white/20 text-white rounded-full hover:bg-white/40 transition-colors"
-                        type="button"
-                      >
-                        <IoCameraReverse className="w-5 h-5" />
-                      </button>
-                    )}
-                    {!isRecording ? (
-                      <button
-                        onClick={handleStartRecording}
-                        className="w-16 h-16 rounded-full bg-red-600 border-4 border-white flex items-center justify-center animate-pulse"
-                      />
-                    ) : (
-                      <button
-                        onClick={handleStopRecording}
-                        className="w-16 h-16 rounded-full bg-black border-4 border-white flex items-center justify-center"
-                      >
-                        <div className="w-6 h-6 bg-red-600 rounded-sm" />
-                      </button>
-                    )}
+                  {/* Gradient scrims so overlaid controls stay readable over any footage */}
+                  <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/70 to-transparent pointer-events-none" />
+
+                  {/* Top bar: close + recording timer */}
+                  <div className="absolute top-3 inset-x-3 flex items-center justify-between z-20">
                     <button
                       onClick={stopWebcamStream}
-                      className="p-3 bg-white/20 text-white rounded-full hover:bg-white/40"
+                      className="w-9 h-9 flex items-center justify-center bg-black/40 text-white rounded-full hover:bg-black/60 transition-colors"
+                      type="button"
+                      aria-label="Close camera"
                     >
                       <IoClose className="w-5 h-5" />
                     </button>
+                    {captureMode === "video" && (
+                      <div className={`flex items-center gap-1.5 text-white text-xs px-2.5 py-1 rounded-full font-bold ${isRecording ? "bg-red-600" : "bg-black/40"}`}>
+                        {isRecording && <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />}
+                        {recordingSeconds}s / {maxDuration}s
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
 
-              {/* Selected Entity Card */}
-              {selectedEntity && (
-                <div className="p-2 sm:p-2.5 bg-gray-50 border border-gray-100 rounded-xl flex items-center justify-between gap-2 sm:gap-3 shrink-0 mt-4 w-full select-none">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg overflow-hidden shrink-0 bg-gray-100">
-                      <ImageWithPlaceholder
-                        src={selectedEntity?.title_image || selectedEntity?.image}
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
+                  <div className="absolute bottom-5 inset-x-0 flex flex-col items-center gap-4 z-20">
+                    <div className="grid grid-cols-3 items-center w-full px-6">
+                      <div className="flex justify-start">
+                        {hasMultipleCameras && !isRecording && (
+                          <button
+                            onClick={toggleCamera}
+                            className="w-10 h-10 flex items-center justify-center bg-white/15 text-white rounded-full hover:bg-white/30 transition-colors"
+                            type="button"
+                            aria-label="Switch camera"
+                          >
+                            <IoCameraReverse className="w-5 h-5" />
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex justify-center">
+                        {captureMode === "photo" ? (
+                          <button
+                            onClick={handleCapturePhoto}
+                            className="w-16 h-16 rounded-full bg-white border-4 border-white/40 flex items-center justify-center shadow-lg transition-transform active:scale-95"
+                            type="button"
+                            aria-label="Capture photo"
+                          >
+                            <IoCamera className="w-6 h-6 text-black" />
+                          </button>
+                        ) : !isRecording ? (
+                          <button
+                            onClick={handleStartRecording}
+                            className="w-16 h-16 rounded-full bg-white/10 border-4 border-white flex items-center justify-center shadow-lg transition-transform active:scale-95"
+                            type="button"
+                            aria-label="Start recording"
+                          >
+                            <span className="w-11 h-11 rounded-full bg-red-600" />
+                          </button>
+                        ) : (
+                          <button
+                            onClick={handleStopRecording}
+                            className="w-16 h-16 rounded-full bg-white/10 border-4 border-white flex items-center justify-center shadow-lg transition-transform active:scale-95"
+                            type="button"
+                            aria-label="Stop recording"
+                          >
+                            <span className="w-6 h-6 bg-red-600 rounded-sm" />
+                          </button>
+                        )}
+                      </div>
+                      <div />
                     </div>
-                    <div className="min-w-0">
-                      <span className="text-xs primaryColor font-bold uppercase tracking-wider block leading-none mb-0.5 sm:mb-1">
-                        {entityType}
-                      </span>
-                      <h4 className="font-semibold text-gray-800 text-xs truncate max-w-24 xs:max-w-32 sm:max-w-40">
-                        {selectedEntity?.title || selectedEntity?.name}
-                      </h4>
+
+                    {/* Video/Photo mode switcher */}
+                    <div className="flex items-center gap-1 bg-white/10 backdrop-blur-sm rounded-full p-1 text-xs font-bold uppercase tracking-wide">
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchCaptureMode("video")}
+                        disabled={isRecording}
+                        className={`px-4 py-1.5 rounded-full transition-colors ${captureMode === "video" ? "bg-white text-black" : "text-white/70 hover:text-white"} disabled:cursor-not-allowed`}
+                      >
+                        {t("video")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchCaptureMode("photo")}
+                        disabled={isRecording}
+                        className={`px-4 py-1.5 rounded-full transition-colors ${captureMode === "photo" ? "bg-white text-black" : "text-white/70 hover:text-white"} disabled:cursor-not-allowed`}
+                      >
+                        {t("photo")}
+                      </button>
                     </div>
                   </div>
-                  <button
-                    onClick={handleOpenGalleryPicker}
-                    className="text-xs primaryColor font-bold shrink-0 hover:underline hover:opacity-80 transition-opacity"
-                  >
-                    {t("selectFromListingGallery")}
-                  </button>
                 </div>
               )}
             </div>
@@ -1006,287 +1419,240 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
 
           {/* Step 4: Video Trimmer */}
           {step === 4 && (
-            <div className="space-y-4 sm:space-y-6 w-full flex flex-col justify-center">
-              <div
-                style={{ aspectRatio: "9/16" }}
-                className="relative rounded-2xl overflow-hidden bg-black w-full max-w-xs mx-auto shadow-lg"
-              >
-                <video
-                  ref={trimmerVideoRef}
-                  src={mediaPreview}
-                  autoPlay
-                  loop
-                  playsInline
-                  onLoadedMetadata={handleTrimmerVideoLoad}
-                  className="w-full h-full object-contain"
-                />
+            <div className="w-full flex flex-col gap-4 sm:gap-6">
+
+              {/* Group Header title */}
+              <div className="w-full flex flex-col gap-2 sm:gap-3 shrink-0 mb-1">
+                <div className="flex items-center gap-2 px-1">
+                  <div className="w-1 h-4 bg-[var(--primary-color)] rounded-full" />
+                  <span className="text-xs sm:text-sm font-bold text-gray-800 font-manrope">
+                    {t("trimYourStory")}
+                  </span>
+                </div>
               </div>
 
-              <div className="space-y-3 sm:space-y-4 w-full">
+              {/* Video Player Box Container */}
+              <div className="w-full border border-[var(--new-border-color)] rounded-2xl bg-white p-3 sm:p-4 md:p-5 flex flex-col justify-center items-center gap-4 text-center">
+                <div className="relative rounded-2xl overflow-hidden bg-black w-full max-w-[200px] xs:max-w-[220px] sm:max-w-[240px] shadow-lg aspect-[9/16]">
+                  <video
+                    ref={trimmerVideoRef}
+                    src={mediaPreview}
+                    autoPlay
+                    loop
+                    playsInline
+                    onLoadedMetadata={handleTrimmerVideoLoad}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              </div>
+
+              {/* Timeline Track Container Box */}
+              <div className="w-full border border-[var(--new-border-color)] rounded-2xl bg-white p-4 flex flex-col gap-6" data-name="Trim Container">
+
                 {/* Header Row: Badge showing selected clip length on left, text "Slide your track for perfect clip" on right */}
-                <div className="flex items-center gap-2 sm:gap-3 px-1">
-                  <div className="primaryBgLight primaryColor rounded-full px-3 py-0.5 sm:px-3.5 sm:py-1 text-xs sm:text-sm font-bold shrink-0">
-                    {Math.floor(trimEnd - trimStart)} Sec
+                <div className="flex items-center gap-2" data-name="Text">
+                  <div className="rounded-lg px-3 py-1 text-xs sm:text-sm font-bold shrink-0 primaryBgLight12 primaryColor" data-name="Step">
+                    {Math.floor(trimEnd - trimStart)} {t("seconds")}
                   </div>
-                  <span className="text-gray-700 text-xs sm:text-sm font-semibold">
+                  <span className="brandColor text-xs sm:text-sm font-bold">
                     {t("slideYourTrack")}
                   </span>
                 </div>
 
-                {/* Timeline thumbnails view */}
-                <div
-                  ref={trackRef}
-                  className="relative h-12 sm:h-16 select-none mx-5 sm:mx-6"
-                >
-                  {/* Thumbnails container with overflow-hidden */}
-                  <div className="absolute inset-0 bg-gray-100 rounded-xl overflow-hidden border border-gray-200">
-                    {isGeneratingThumbs ? (
-                      <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-                        <ButtonLoader />
-                      </div>
-                    ) : (
-                      <div className="flex w-full h-full">
-                        {timelineThumbnails.map((url, i) => (
-                          <div key={i} className="flex-1 h-full relative">
-                            <ImageWithPlaceholder
-                              src={url}
-                              alt={`thumbnail-${i}`}
-                              className="w-full h-full object-cover opacity-80 pointer-events-none"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                {/* List: padded gray wrapper around the timeline */}
+                <div className="w-full primaryBackgroundBg p-2 rounded-2xl" data-name="List">
+                  <div
+                    ref={trackRef}
+                    className="relative h-[57px] select-none w-full"
+                  >
+                    {/* Background: full thumbnail strip, dimmed outside the selection */}
+                    <div className="absolute inset-0 rounded-lg overflow-hidden" data-name="Background">
+                      {isGeneratingThumbs ? (
+                        <div className="absolute inset-0 flex items-center justify-center bg-white/60">
+                          <ButtonLoader />
+                        </div>
+                      ) : (
+                        <div className="flex w-full h-full">
+                          {timelineThumbnails.map((url, i) => (
+                            <div key={i} className="flex-1 h-full relative">
+                              <ImageWithPlaceholder
+                                src={url}
+                                alt={`thumbnail-${i}`}
+                                className="w-full h-full object-cover pointer-events-none"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
-                    {/* Left dimmed area */}
-                    <div
-                      className="absolute left-0 top-0 bottom-0 bg-black/60 pointer-events-none z-10"
-                      style={{ width: `${startPercent}%` }}
-                    />
+                      {/* Left dimmed area */}
+                      <div
+                        className="absolute left-0 top-0 bottom-0 bg-[rgba(0,0,0,0.64)] pointer-events-none z-10"
+                        style={{ width: `${startPercent}%` }}
+                      />
 
-                    {/* Right dimmed area */}
+                      {/* Right dimmed area */}
+                      <div
+                        className="absolute right-0 top-0 bottom-0 bg-[rgba(0,0,0,0.64)] pointer-events-none z-10"
+                        style={{ left: `${endPercent}%` }}
+                      />
+                    </div>
+
+                    {/* Left drag handle */}
                     <div
-                      className="absolute right-0 top-0 bottom-0 bg-black/60 pointer-events-none z-10"
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        if (trackRef.current) {
+                          const rect = trackRef.current.getBoundingClientRect();
+                          const edgeX = rect.left + (startPercent / 100) * rect.width;
+                          trackRef.current.dataset.dragOffset = e.clientX - edgeX;
+                        }
+                        setIsDraggingLeft(true);
+                      }}
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        if (trackRef.current && e.touches[0]) {
+                          const rect = trackRef.current.getBoundingClientRect();
+                          const edgeX = rect.left + (startPercent / 100) * rect.width;
+                          trackRef.current.dataset.dragOffset = e.touches[0].clientX - edgeX;
+                        }
+                        setIsDraggingLeft(true);
+                      }}
+                      className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-[76px] flex items-center justify-center cursor-ew-resize z-20 touch-none"
+                      style={{ left: `${startPercent}%` }}
+                      data-name="Trim handler"
+                    >
+                      <div className="w-[6px] h-[66px] rounded-[100px] primaryBg border-2 border-white shadow-[0_0_8px_rgba(0,0,0,0.25)]" />
+                    </div>
+
+                    {/* Right drag handle */}
+                    <div
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        if (trackRef.current) {
+                          const rect = trackRef.current.getBoundingClientRect();
+                          const edgeX = rect.left + (endPercent / 100) * rect.width;
+                          trackRef.current.dataset.dragOffset = e.clientX - edgeX;
+                        }
+                        setIsDraggingRight(true);
+                      }}
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        if (trackRef.current && e.touches[0]) {
+                          const rect = trackRef.current.getBoundingClientRect();
+                          const edgeX = rect.left + (endPercent / 100) * rect.width;
+                          trackRef.current.dataset.dragOffset = e.touches[0].clientX - edgeX;
+                        }
+                        setIsDraggingRight(true);
+                      }}
+                      className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-[76px] flex items-center justify-center cursor-ew-resize z-20 touch-none"
                       style={{ left: `${endPercent}%` }}
-                    />
-                  </div>
-
-                  {/* Highlighted selection window box */}
-                  <div
-                    className="absolute top-0 bottom-0 border-y-4 primaryBorderColor pointer-events-none z-10 shadow-[0_0_10px_rgba(0,0,0,0.1)]"
-                    style={{
-                      left: `${startPercent}%`,
-                      width: `${endPercent - startPercent}%`,
-                    }}
-                  />
-
-                  {/* Left drag handle */}
-                  <div
-                    onMouseDown={(e) => {
-                      e.stopPropagation();
-                      if (trackRef.current) {
-                        const rect = trackRef.current.getBoundingClientRect();
-                        const edgeX = rect.left + (startPercent / 100) * rect.width;
-                        trackRef.current.dataset.dragOffset = e.clientX - edgeX;
-                      }
-                      setIsDraggingLeft(true);
-                    }}
-                    onTouchStart={(e) => {
-                      e.stopPropagation();
-                      if (trackRef.current && e.touches[0]) {
-                        const rect = trackRef.current.getBoundingClientRect();
-                        const edgeX = rect.left + (startPercent / 100) * rect.width;
-                        trackRef.current.dataset.dragOffset = e.touches[0].clientX - edgeX;
-                      }
-                      setIsDraggingLeft(true);
-                    }}
-                    className="absolute -top-1.5 -bottom-1.5 w-5 primaryBg cursor-ew-resize z-20 rounded-l-xl flex items-center justify-center shadow-[0_0_12px_rgba(0,0,0,0.3)] border-2 border-white"
-                    style={{
-                      left: `calc(${startPercent}% - 20px)`,
-                    }}
-                  >
-                    <div className="flex gap-[2px]">
-                      <div className="w-[2px] h-4 bg-white/90 rounded-full" />
-                      <div className="w-[2px] h-4 bg-white/90 rounded-full" />
-                    </div>
-                  </div>
-
-                  {/* Right drag handle */}
-                  <div
-                    onMouseDown={(e) => {
-                      e.stopPropagation();
-                      if (trackRef.current) {
-                        const rect = trackRef.current.getBoundingClientRect();
-                        const edgeX = rect.left + (endPercent / 100) * rect.width;
-                        trackRef.current.dataset.dragOffset = e.clientX - edgeX;
-                      }
-                      setIsDraggingRight(true);
-                    }}
-                    onTouchStart={(e) => {
-                      e.stopPropagation();
-                      if (trackRef.current && e.touches[0]) {
-                        const rect = trackRef.current.getBoundingClientRect();
-                        const edgeX = rect.left + (endPercent / 100) * rect.width;
-                        trackRef.current.dataset.dragOffset = e.touches[0].clientX - edgeX;
-                      }
-                      setIsDraggingRight(true);
-                    }}
-                    className="absolute -top-1.5 -bottom-1.5 w-5 primaryBg cursor-ew-resize z-20 rounded-r-xl flex items-center justify-center shadow-[0_0_12px_rgba(0,0,0,0.3)] border-2 border-white"
-                    style={{
-                      left: `${endPercent}%`,
-                    }}
-                  >
-                    <div className="flex gap-[2px]">
-                      <div className="w-[2px] h-4 bg-white/90 rounded-full" />
-                      <div className="w-[2px] h-4 bg-white/90 rounded-full" />
+                      data-name="Trim handler"
+                    >
+                      <div className="w-[6px] h-[66px] rounded-[100px] primaryBg border-2 border-white shadow-[0_0_8px_rgba(0,0,0,0.25)]" />
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-2">
-                  <Button
-                    onClick={() => setStep(5)}
-                    className="w-full primaryBg text-white py-2.5 sm:py-3.5 rounded-xl font-bold text-sm sm:text-base shadow-md transition-opacity hover:opacity-90"
-                  >
-                    {t("continue")}
-                  </Button>
-                </div>
               </div>
+
             </div>
           )}
 
           {/* Step 5: Confirm Preview */}
           {step === 5 && (
-            <div className="space-y-4 sm:space-y-6 w-full flex flex-col justify-center items-center">
+            <div className="w-full flex flex-col gap-4 sm:gap-6">
 
-              {/* Media Preview Row (scrollable/collapsible vertically on mobile) */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 w-full">
-
-                {/* 1. Video or Image Main Media Preview */}
-                <div
-                  style={{ aspectRatio: "9/16" }}
-                  className="relative rounded-2xl overflow-hidden bg-black w-32 xs:w-36 sm:w-40 shadow-2xl shrink-0 border border-gray-100"
-                >
-                  {mediaType === "video" ? (
-                    <video
-                      src={mediaPreview}
-                      autoPlay
-                      loop
-                      playsInline
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <ImageWithPlaceholder
-                      src={mediaPreview}
-                      alt={t("preview")}
-                      className="w-full h-full object-contain"
-                    />
-                  )}
-
-                  {/* Floating badge for listing details indicator */}
-                  {selectedEntity && (
-                    <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 bg-white rounded-xl p-1 sm:p-1.5 flex items-center gap-1.5 sm:gap-2 shadow-lg pointer-events-none border border-black/5 z-20">
-                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg overflow-hidden shrink-0 bg-gray-100">
+              {/* 1. Selected listing card at the top */}
+              {selectedEntity && (
+                <div className="w-full flex flex-col gap-2 sm:gap-3 shrink-0">
+                  <div className="p-3 sm:p-4 bg-white border border-[var(--new-border-color)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-gray-100">
                         <ImageWithPlaceholder
                           src={selectedEntity?.title_image || selectedEntity?.image}
                           alt=""
-                          className="w-full h-full"
+                          className="w-full h-full object-cover"
                         />
-                      </div>
-                      <span className="text-black font-bold text-xs truncate flex-1 leading-tight">
-                        {selectedEntity?.title || selectedEntity?.name}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* 2. Custom Thumbnail Upload Box (Only shown if media is a video) */}
-                {mediaType === "video" && (
-                  <div
-                    onClick={() => {
-                      if (thumbnailInputRef.current) thumbnailInputRef.current.click();
-                    }}
-                    style={{ aspectRatio: "9/16" }}
-                    className="relative rounded-2xl overflow-hidden bg-gray-50 border-2 border-dashed border-gray-200 hover:primaryBorderColor hover:primaryBgLight w-32 xs:w-36 sm:w-40 shadow-lg flex flex-col items-center justify-center p-2 sm:p-3 text-center cursor-pointer transition-all shrink-0 group"
-                  >
-                    {customThumbnailPreview ? (
-                      <>
-                        <ImageWithPlaceholder
-                          src={customThumbnailPreview}
-                          alt={t("uploadThumbnail")}
-                          className="absolute inset-0 w-full h-full object-contain"
-                        />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs font-bold gap-1 z-30">
-                          <IoImage className="w-4 h-4" />
-                          <span>{t("change")}</span>
-                        </div>
-
-                        {/* Floating badge for listing details indicator also overlayed on custom thumbnail preview */}
-                        {selectedEntity && (
-                          <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 bg-white rounded-xl p-1 sm:p-1.5 flex items-center gap-1.5 sm:gap-2 shadow-lg pointer-events-none border border-black/5 z-20">
-                            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg overflow-hidden shrink-0 bg-gray-100">
-                              <ImageWithPlaceholder
-                                src={selectedEntity?.title_image || selectedEntity?.image}
-                                alt=""
-                                className="w-full h-full"
-                              />
-                            </div>
-                            <span className="text-black font-bold text-xs truncate flex-1 leading-tight">
-                              {selectedEntity?.title || selectedEntity?.name}
-                            </span>
-                          </div>
+                        {selectedEntity?.is_premium && (
+                          <span className="absolute top-0.5 left-0.5 flex items-center justify-center rounded-full premiumBgColor p-0.5">
+                            <span className="w-3 h-3 sm:w-3.5 sm:h-3.5">{premiumIcon()}</span>
+                          </span>
                         )}
-                      </>
-                    ) : (
-                      <div className="flex flex-col items-center gap-2 text-gray-400 group-hover:primaryColor transition-colors">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                          <IoAdd className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 group-hover:primaryColor" />
-                        </div>
-                        <span className="text-xs font-bold tracking-tight">{t("uploadThumbnail")}</span>
-                        <span className="text-xs text-gray-400">{t("optional")}</span>
                       </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Selected Entity Card */}
-              {selectedEntity && (
-                <div className="w-full max-w-xs p-2.5 bg-gray-50 border border-gray-100 rounded-xl flex items-center justify-between gap-3 shrink-0 select-none">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-gray-100">
-                      <ImageWithPlaceholder
-                        src={selectedEntity?.title_image || selectedEntity?.image}
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-xs primaryColor font-bold uppercase tracking-wider block leading-none mb-1">
-                        {entityType}
-                      </span>
-                      <h4 className="font-semibold text-gray-800 text-xs truncate max-w-28 xs:max-w-36">
-                        {selectedEntity?.title || selectedEntity?.name}
-                      </h4>
+                      <div className="min-w-0">
+                        <span className="text-xs text-gray-500 capitalize block leading-none mb-1 font-semibold">
+                          {entityType}
+                        </span>
+                        <h4 className="font-bold text-gray-800 text-xs sm:text-sm truncate max-w-40 xs:max-w-48 sm:max-w-64">
+                          {selectedEntity?.title || selectedEntity?.name}
+                        </h4>
+                      </div>
                     </div>
                   </div>
                 </div>
               )}
 
-              <Button
-                onClick={handleUploadStory}
-                disabled={isUploading}
-                className="w-full max-w-xs primaryBg text-white py-2.5 sm:py-3 rounded-xl font-bold shadow-lg flex items-center justify-center gap-2"
-              >
-                {isUploading ? (
-                  <>
-                    <ButtonLoader />
-                    <span>{t("uploadingStory")}</span>
-                  </>
-                ) : (
-                  t("confirmYourUpload")
-                )}
-              </Button>
+              {/* 2. Previews Wrapper */}
+              <div className="w-full rounded-3xl bg-[var(--primary-background)] p-3 xs:p-4 sm:p-6 flex flex-col justify-center items-center gap-4 sm:gap-6" data-name="List">
+                <div className="flex flex-row items-center justify-center gap-3 xs:gap-4 sm:gap-6 w-full">
+
+                  {/* 2a. Video or Image Main Media Preview */}
+                  <div className="relative rounded-2xl overflow-hidden bg-black w-2/5 max-w-40 shadow-2xl shrink-0 border aspect-[9/16] border-[var(--new-border-color)]">
+                    {mediaType === "video" ? (
+                      <video
+                        src={mediaPreview}
+                        autoPlay
+                        loop
+                        playsInline
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <ImageWithPlaceholder
+                        src={mediaPreview}
+                        alt={t("preview")}
+                        className="w-full h-full object-contain"
+                      />
+                    )}
+
+
+                  </div>
+
+                  {/* 2b. Custom Thumbnail Upload Box (Only shown if media is a video) */}
+                  {mediaType === "video" && (
+                    <div
+                      onClick={() => {
+                        if (thumbnailInputRef.current) thumbnailInputRef.current.click();
+                      }}
+                      className="relative rounded-2xl overflow-hidden bg-white border border-[var(--new-border-color)] hover:primaryBorderColor w-2/5 max-w-40 flex flex-col items-center justify-center gap-2 xs:gap-3 sm:gap-4 p-2 xs:p-3 sm:p-4 text-center cursor-pointer transition-all shrink-0 group aspect-[9/16]"
+                    >
+                      {customThumbnailPreview ? (
+                        <>
+                          <ImageWithPlaceholder
+                            src={customThumbnailPreview}
+                            alt={t("uploadThumbnail")}
+                            className="absolute inset-0 w-full h-full object-contain"
+                          />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs font-bold gap-1 z-30">
+                            <BiImageAdd className="w-4 h-4" />
+                            <span>{t("change")}</span>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="w-10 h-10 xs:w-12 xs:h-12 sm:w-[72px] sm:h-[72px] rounded-full flex items-center justify-center shrink-0 bg-primaryBgLight08">
+                            <BiImageAdd className="w-6 h-6 xs:w-7 xs:h-7 sm:w-10 sm:h-10 primaryColor" />
+                          </div>
+                          <div className="flex flex-col items-center gap-0.5 xs:gap-1 sm:gap-2">
+                            <span className="text-xs xs:text-sm sm:text-base font-bold brandColor leading-tight">{t("uploadThumbnail")}</span>
+                            <span className="text-[10px] xs:text-xs sm:text-sm font-medium leadColor">{t("optional")}</span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
 
               {isUploading && mediaType === "video" && (
                 <p className="text-xs text-gray-400 text-center -mt-2">
@@ -1296,6 +1662,97 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
             </div>
           )}
         </div>
+
+        {renderFooter()}
+
+        {/* Full-screen crop overlay — shown right after a webcam photo capture (front
+            or rear camera). Shows the whole photo with a draggable/resizable 9:16 crop
+            box (corner handles) over it, like a native photo-picker crop tool. */}
+        {isCropOpen && (
+          <div
+            className="fixed inset-0 z-[100] bg-black flex flex-col"
+            onPointerMove={handleCropPointerMove}
+            onPointerUp={handleCropPointerUp}
+            onPointerLeave={handleCropPointerUp}
+          >
+            <div className="flex items-center justify-between p-4 shrink-0">
+              <button
+                type="button"
+                onClick={handleRetakePhoto}
+                className="text-sm font-bold text-white/80 hover:text-white transition-colors"
+              >
+                {t("retake")}
+              </button>
+              <span className="text-sm font-bold text-white">
+                {t("adjustFrame")}
+              </span>
+              <button
+                type="button"
+                onClick={handleConfirmCrop}
+                className="text-sm font-bold primaryColor hover:opacity-80 transition-opacity"
+              >
+                {t("usePhoto")}
+              </button>
+            </div>
+
+            <p className="text-xs text-white/50 text-center px-4 pb-2 shrink-0">
+              {t("dragCornersToResize")}
+            </p>
+
+            <div className="flex-1 min-h-0 flex items-center justify-center p-4 overflow-hidden">
+              <div className="relative inline-block leading-none">
+                {rawCaptureUrl && (
+                  <img
+                    ref={cropImageRef}
+                    src={rawCaptureUrl}
+                    alt=""
+                    draggable={false}
+                    onLoad={handleCropImageLoad}
+                    className="block max-w-full select-none"
+                    style={{ maxHeight: "70vh" }}
+                  />
+                )}
+
+                {imgRenderSize.width > 0 && (
+                  <div
+                    onPointerDown={handleCropBoxPointerDown}
+                    className="absolute touch-none cursor-move"
+                    style={{
+                      left: cropBox.x,
+                      top: cropBox.y,
+                      width: cropBox.width,
+                      height: cropBox.height,
+                      boxShadow: "0 0 0 9999px rgba(0,0,0,0.6)",
+                      border: "2px solid white",
+                    }}
+                  >
+                    {/* Rule-of-thirds guide inside the crop box */}
+                    <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
+                      {Array.from({ length: 9 }).map((_, i) => (
+                        <div key={i} className="border border-white/30" />
+                      ))}
+                    </div>
+
+                    {/* Corner resize handles */}
+                    {["tl", "tr", "bl", "br"].map((corner) => (
+                      <div
+                        key={corner}
+                        onPointerDown={(e) => handleCropHandlePointerDown(e, corner)}
+                        className="absolute w-6 h-6 -m-3 flex items-center justify-center touch-none cursor-nwse-resize"
+                        style={{
+                          left: corner.includes("l") ? 0 : "100%",
+                          top: corner.includes("t") ? 0 : "100%",
+                        }}
+                      >
+                        <div className="w-4 h-4 rounded-full bg-white border-2 primaryBorderColor" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Hidden File Input element */}
         <input

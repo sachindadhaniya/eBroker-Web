@@ -1,5 +1,5 @@
 "use client";
-import { changePropertyStatusApi, deletePropertyApi, getAddedPropertiesApi, renewListingApi, getPackagesApi, getPaymentSettingsApi, activateListingApi } from '@/api/apiRoutes';
+import { changePropertyStatusApi, deletePropertyApi, getAddedPropertiesApi, renewListingApi, getPackagesApi, getPaymentSettingsApi } from '@/api/apiRoutes';
 import PremiumIcon from "@/assets/premium.svg";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,13 +13,15 @@ import {
 } from "@/components/ui/tooltip";
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import { checkPackageAvailable } from '@/utils/checkPackages/checkPackage';
-import { formatPriceAbbreviated, formatExpiryDateLabel, handlePackageCheck, isRTL, RejectionTooltip, renderStatusBadge, truncate } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, formatExpiryDateLabel, handlePackageCheck, RejectionTooltip, renderStatusBadge, truncate } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AiOutlineEdit } from "react-icons/ai";
 import { BsThreeDotsVertical } from "react-icons/bs";
-import { FaCheck, FaCrown, FaRegEye } from "react-icons/fa";
+import { FaCrown, FaRegEye } from "react-icons/fa";
 import { MdAutorenew, MdDeleteOutline, MdOutlineSell, MdRemoveRedEye } from "react-icons/md";
 import { useSelector, useDispatch } from 'react-redux';
 
@@ -35,6 +37,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { exclamationIcon } from '@/assets/svg';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 // Add TableLoadingSkeleton component
 const TableLoadingSkeleton = ({ itemLength }) => (
@@ -108,15 +111,17 @@ const EditReasonTooltip = ({ reason }) => {
 
 const AgentProperties = () => {
     const t = useTranslation();
+    const formatPriceAbbreviated = useFormatPriceAbbreviated();
     const router = useRouter();
     const dispatch = useDispatch();
     const { lang } = router?.query;
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
     // Get data from redux state
     const userData = useSelector(state => state.User?.data);
     const language = useSelector((state) => state.LanguageSettings?.active_language);
     const webSettings = useSelector(state => state.WebSetting?.data);
     const userVerificationStatus = webSettings?.verification_status; // possible values: "initial", "pending", "success", "failed"¨ˆ
+    const { formatPrice } = useFormatPrice();
 
     const [isLoading, setIsLoading] = useState(false);
     // State for status change modal
@@ -179,14 +184,6 @@ const AgentProperties = () => {
         setPayAsYouGoData(null);
     };
 
-    const isPayAsYouGoPackageError = (message = "") => {
-        const normalizedMessage = String(message).toLowerCase();
-        return (
-            normalizedMessage.includes("package limit is exceeded") ||
-            normalizedMessage.includes("upgrade your package to activate this listing")
-        );
-    };
-
     const openPayAsYouGoFlow = async () => {
         toast.error(t("pleasePurchasePackageToProceed"));
         router?.push(`/agent/packages?lang=${router?.query?.lang || ""}`);
@@ -218,6 +215,7 @@ const AgentProperties = () => {
     };
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchProperties();
     }, [offset, language, statusFilter, propertyTypeFilter]);
 
@@ -270,19 +268,6 @@ const AgentProperties = () => {
                     toast.error(t(res?.message) || t("somethingWentWrong"));
                 }
                 return;
-            }
-
-            if (pendingAction.actionType === "approve") {
-                const res = await activateListingApi({
-                    id: pendingAction.propertyId,
-                    listing_type: "property",
-                });
-                if (!res?.error) {
-                    toast.success(t("propertySubmittedForApproval"));
-                    fetchProperties();
-                } else {
-                    toast.error(t(res?.message) || t("somethingWentWrong"));
-                }
             }
         } catch (error) {
             console.error("Error in renew listing after payment:", error);
@@ -381,31 +366,13 @@ const AgentProperties = () => {
     };
 
 
-    const handleSubmitListingForApproval = async (elem) => {
-        try {
-            const response = await activateListingApi({
-                id: elem.id,
-                listing_type: "property",
-            });
-            if (!response?.error) {
-                toast.success(t("propertySubmittedForApproval"));
-                fetchProperties();
-            } else if (isPayAsYouGoPackageError(response?.message)) {
-                await openPayAsYouGoFlow({ actionType: "approve", propertyId: elem.id });
-            } else {
-                toast.error(t(response?.message));
-            }
-        } catch (error) {
-            const errorMessage = error?.response?.data?.message || error?.message || "";
-            if (isPayAsYouGoPackageError(errorMessage)) {
-                await openPayAsYouGoFlow({ actionType: "approve", propertyId: elem.id });
-                return;
-            }
-            console.error(error);
-            toast.error(t("somethingWentWrong"));
-        }
-    }
+<<<<<<< HEAD
+    const handleSubmitListingForApproval = (elem) => {
+        handleEditProperty(elem.slug_id || elem.id);
+    };
 
+=======
+>>>>>>> stage/pre-merge-working-tree
 
     // Define table columns configuration
     const tableColumns = [
@@ -420,9 +387,7 @@ const AgentProperties = () => {
                             <ImageWithPlaceholder
                                 src={elem.title_image}
                                 alt={elem.title}
-                                width={60}
-                                height={60}
-                                className="object-cover h-full w-full"
+                                className="h-full w-full"
                             />
                         </div>
                         {elem.is_premium && (
@@ -545,7 +510,7 @@ const AgentProperties = () => {
             renderCell: (elem) => (
                 <div className="flex items-center font-medium">
                     <span className="text-sm">
-                        {formatPriceAbbreviated(elem.price)}
+                        {formatPrice(elem.price, getListingCurrencyCode(elem), getListingCurrencySymbol(elem))}
                     </span>
                     <span className="text-sm leading-none truncate font-normal">{elem?.property_type === "rent" && elem?.rentduration ? "/ " + t(elem?.rentduration?.toLowerCase()) : ""}</span>
                 </div>
@@ -574,11 +539,6 @@ const AgentProperties = () => {
                         <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0" onClick={() => router.push(`/agent/my-property/${elem.slug_id}?lang=${lang}`)}>
                             <MdRemoveRedEye className="h-4 w-4" />
                         </Button>
-                        {elem?.request_status === "draft" ? (
-                            <Button size="sm" variant="ghost" className="primaryBg primaryText hover:primaryBg hover:primaryColor h-8 w-8 p-0" onClick={() => handleSubmitListingForApproval(elem)}>
-                                <FaCheck className="text-white h-4 w-4" />
-                            </Button>
-                        ) : null}
                         <NavigationMenu className={`
                         ${isRtl ? "[&_div:nth-child(2)]:!left-5 [&_div:nth-child(2)]:!right-auto" : "[&_div:nth-child(2)]:!right-5 [&_div:nth-child(2)]:!left-auto"}
                         [&_div:nth-child(2)>div]:!z-[9999]

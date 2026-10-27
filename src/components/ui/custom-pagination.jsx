@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from './button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { isRTL } from '@/utils/helperFunction';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 const numberVariants = {
     enter: (direction) => ({
@@ -22,7 +22,6 @@ const numberVariants = {
     })
 };
 
-const isRtl = isRTL();
 const CustomPagination = ({
     currentPage = 1,
     totalItems = 0,
@@ -38,6 +37,8 @@ const CustomPagination = ({
         entries: "entries"
     }
 }) => {
+    // Must run in the component body — evaluating isRTL() at module scope ran it once at import time against an empty Redux store, permanently false, so pagination never flipped for RTL
+    const isRtl = useSSRSafeIsRTL();
     const [[page, direction], setPage] = useState([0, 0]);
     const totalPages = Math.ceil(totalItems / itemsPerPage);
     const startItem = (currentPage - 1) * itemsPerPage + 1;

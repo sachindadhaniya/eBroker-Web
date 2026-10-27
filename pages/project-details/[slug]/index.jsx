@@ -1,10 +1,12 @@
 import { GET_PROJECTS } from '@/api/apiEndpoints';
 import MetaData from '@/components/meta/MetaData';
-import dynamic from 'next/dynamic';
 import axios from 'axios';
-const ProjectDetailsPage = dynamic(() => import('@/components/pagescomponents/ProjectDetailsPage'), {
-    ssr: false,
-});
+import ProjectDetailsPage from '@/components/pagescomponents/ProjectDetailsPage';
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { projectDetailQueryDef } from '@/lib/projectDetailQueries';
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
 const fetchDataFromSeo = async (slug) => {
     try {
@@ -39,14 +41,31 @@ const index = ({ seoData, pageName }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
-        const { query, params } = context; // Extract query and request object from context
-        const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
-        const pageName = `/project-details/${params.slug}/?lang=${lang}`;
-        const seoData = await fetchDataFromSeo(params.slug);
+        const { query, params, req } = context;
+        const slugValue = params?.slug;
+
+        let lang = query?.lang || req.cookies?.lang;
+        if (!lang) {
+            lang = (await fetchDefaultLocale()) || "en";
+        }
+        const serverApi = createServerApiClient({ locale: lang });
+        const pageName = `/project-details/${slugValue}/?lang=${lang}`;
+
+        const seoData = await fetchDataFromSeo(slugValue);
+
+        const dehydratedState = await ssrPrefetch([
+            projectDetailQueryDef(slugValue, lang, serverApi),
+            resolvedLocaleQueryDef(lang),
+            webSettingsQueryDef(),
+            languageDataQueryDef(lang),
+        ]);
+
         return {
             props: {
                 seoData,
                 pageName,
+                dehydratedState,
+                lang,
             },
         };
     };

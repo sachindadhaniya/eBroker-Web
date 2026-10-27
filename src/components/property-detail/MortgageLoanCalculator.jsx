@@ -1,11 +1,15 @@
 // MortgageLoanCalculator.js
 import { checkPackageLimitApi, mortgageCalculationApi } from "@/api/apiRoutes";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
-import { formatPriceAbbreviated, showLoginSwal } from "@/utils/helperFunction";
+import { showLoginSwal } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useTranslation } from "../context/TranslationContext";
 import EMIModal from "./EMIModal";
 import {
@@ -18,7 +22,11 @@ import {
 
 const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginModal }) => {
   const t = useTranslation();
-  const webSettings = useSelector((state) => state.WebSetting?.data);
+  // Prefer react-query cache (SSR-prefetched, consistent client/server) over Redux — see matching fix in Header.jsx
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+  const webSettings = webSettingsQuery.data || webSettingsFromRedux;
+  const { formatPrice } = useFormatPrice();
   const router = useRouter();
   const isLoggedIn = useSelector((state) => {
     if (!state || !state.User) {
@@ -175,7 +183,7 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
           {t("propertyLoanAmount")}
         </p>
         <p className="primaryColor text-lg font-bold">
-          {formatPriceAbbreviated(propertyDetails?.price)}
+          {formatPrice(propertyDetails?.price, getListingCurrencyCode(propertyDetails), getListingCurrencySymbol(propertyDetails))}
         </p>
       </div>
       <div className="flex flex-col gap-4 px-5 pb-5">

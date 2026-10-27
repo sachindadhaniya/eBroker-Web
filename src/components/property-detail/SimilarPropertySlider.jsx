@@ -86,7 +86,7 @@ const SimilarPropertySlider = ({ data, isLoading, currentPropertyId }) => {
                     {propertyCount > 3 && (
                       <div className="flex justify-center gap-6 mt-6">
                         <CarouselPrevious className="shrink-0 relative rtl:rotate-180 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900" />
-                        <CarouselDots />
+                        <CarouselDots inactiveDotClassName={"bg-black opacity-10"} />
                         <CarouselNext className="shrink-0 relative rtl:rotate-180 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900" />
                       </div>
                     )}

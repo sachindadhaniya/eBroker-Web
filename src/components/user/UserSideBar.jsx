@@ -1,5 +1,9 @@
 import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithPlaceholder";
-import { BiBuildingHouse, BiMessageSquareDetail, BiBell, BiDollarCircle, BiUserX, BiCreditCard, BiLogOut, BiNews, BiHeart, BiUpload } from "react-icons/bi";
+<<<<<<< HEAD
+import { BiBuildingHouse, BiMessageSquareDetail, BiBell, BiDollarCircle, BiUserX, BiCreditCard, BiLogOut, BiNews, BiHeart, BiUpload, BiUserCheck } from "react-icons/bi";
+=======
+import { BiBuildingHouse, BiMessageSquareDetail, BiBell, BiDollarCircle, BiUserX, BiCreditCard, BiLogOut, BiNews, BiHeart, BiUserCheck } from "react-icons/bi";
+>>>>>>> stage/pre-merge-working-tree
 import { FaRegCircleUser } from "react-icons/fa6";
 import { RiAdvertisementLine } from "react-icons/ri";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -122,7 +126,7 @@ const UserSidebar = ({ isLoading }) => {
         const auth = getAuth();
 
         // Get the currently signed-in user
-        const user = auth?.currentUser;
+        const loggedInUser = auth?.currentUser;
 
         Swal.fire({
             title: t("areYouSure"),
@@ -139,10 +143,10 @@ const UserSidebar = ({ isLoading }) => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 // Delete the user
-                if (user) {
+                if (loggedInUser) {
                     try {
                         // Firebase deleteUser returns undefined on success
-                        await deleteUser(user);
+                        await deleteUser(loggedInUser);
 
                         // After successful Firebase deletion, call the API
                         await deleteUserAccountApi();
@@ -174,6 +178,9 @@ const UserSidebar = ({ isLoading }) => {
     };
 
     const menuItems = [
+        { icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` },
+        { icon: <BiUserCheck className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("followings"), route: `/user/followings?lang=${lang}` },
+        { icon: <FaRegCircleUser className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("myProfile"), route: `/user/profile?lang=${lang}` },
         { icon: <BiBuildingHouse className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("myListing"), route: `/user/listings?tab=properties&lang=${lang}` },
         { icon: <RiAdvertisementLine className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("myAdvertisements"), route: `/user/advertisement?lang=${lang}` },
         { icon: <FaRegCalendarAlt className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("myAppointments"), route: `/user/appointments?lang=${lang}` },
@@ -182,9 +189,14 @@ const UserSidebar = ({ isLoading }) => {
         { icon: <BiNews className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("personalizedFeeds"), route: `/user/personalized-feeds?lang=${lang}` },
         { icon: <BiCreditCard className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("mySubscriptions"), route: `/user/my-subscriptions?lang=${lang}` },
         { icon: <BiDollarCircle className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("transactionHistory"), route: `/user/transaction-history?lang=${lang}` },
+<<<<<<< HEAD
         { icon: <FaRegCircleUser className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("myProfile"), route: `/user/profile?lang=${lang}` },
         { icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` },
+        { icon: <BiUserCheck className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("followings"), route: `/user/followings?lang=${lang}` },
+
         { icon: <BiUpload className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("importListings") || "Import Listings", route: `/user/import?lang=${lang}` },
+=======
+>>>>>>> stage/pre-merge-working-tree
         { icon: <BiLogOut className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("logout"), route: `/user/logout?lang=${lang}`, onClick: handleLogout },
         { icon: <BiUserX className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("deleteAccount"), route: `/user/delete-account?lang=${lang}`, onClick: handleDeleteAccount },
     ];
@@ -197,6 +209,8 @@ const UserSidebar = ({ isLoading }) => {
                         <ImageWithPlaceholder
                             src={user?.profile}
                             alt={user?.name}
+                            width={64}
+                            height={64}
                             className="rounded-full border flex-shrink-0 h-16 w-16 aspect-[64/64]"
                         />
                     ) : (

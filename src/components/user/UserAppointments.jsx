@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useRouter } from "next/router";
 import { useQuery } from "@tanstack/react-query";
 import { BiChevronLeft, BiChevronRight } from "react-icons/bi";
@@ -213,9 +214,14 @@ const UserAppointments = () => {
             if (response?.error === false && response?.data) {
                 handleCloseCancelModal();
                 appointmentsQuery.refetch();
+            } else {
+                toast.error(t(response?.message) || t("somethingWentWrong"));
             }
         } catch (error) {
+            // e.g. "You cannot cancel this appointment..." — the API rejects this as a 400,
+            // so it lands here rather than in the response?.error branch above.
             console.error("Error cancelling appointment:", error);
+            toast.error(error?.response?.data?.message || error?.message || t("somethingWentWrong"));
         }
     };
 

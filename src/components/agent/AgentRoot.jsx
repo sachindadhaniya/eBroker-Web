@@ -20,6 +20,11 @@ import AgentProperties from './AgentProperties'
 import AgentPackages from './AgentPackages'
 import AgentWatermarkSettings from './AgentWatermarkSettings'
 import AgentStories from './AgentStories'
+import AgentFollowers from './AgentFollowers'
+<<<<<<< HEAD
+
+=======
+>>>>>>> stage/pre-merge-working-tree
 
 // Root component to render the agent dashboard related pages
 const AgentRoot = ({ notificationData }) => {
@@ -32,8 +37,7 @@ const AgentRoot = ({ notificationData }) => {
     // Get the main section from the first part of the slug
     const mainSection = slugArray[0];
 
-    // For dynamic routes like edit-property/[propertySlug]
-    // we pass the additional parameters to the component
+    // For dynamic routes like edit-property/[propertySlug], pass the additional params to the component
     const params = slugArray.slice(1);
 
 
@@ -58,16 +62,27 @@ const AgentRoot = ({ notificationData }) => {
         "appointment-settings": AgentAppointmentConfiguration,
         "packages": AgentPackages,
         "watermark-settings": AgentWatermarkSettings,
-        "stories": AgentStories
+        "stories": AgentStories,
+        "followers": AgentFollowers
+<<<<<<< HEAD
+=======
 
+>>>>>>> stage/pre-merge-working-tree
     }
+
 
     // Get the Component to render based on the main section
     const Component = componentMap[mainSection]
 
-    // Return the component if it exists with any additional params
-    // This allows us to pass propertySlug to EditProperty component
-    return Component ? <Component params={params} notificationData={notificationData} /> : null
+    // Return the component if it exists with any additional params (e.g. propertySlug for EditProperty)
+    return Component ? (
+        <Component
+            params={params}
+            notificationData={notificationData}
+            allowedChatTabs={["received"]}
+            defaultChatTab="received"
+        />
+    ) : null
 }
 
 export default AgentRoot

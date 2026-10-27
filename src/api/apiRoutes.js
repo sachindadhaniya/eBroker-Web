@@ -36,15 +36,36 @@ export const getHomePageData = async ({
 
 // 3.Get Cities Data
 export const getCitiesData = async ({ offset, limit }) => {
-  const params = { offset: offset, limit: limit };
+  const params = getFilteredParams({ offset, limit });
   const res = await api.get(apiEndpoints.GET_CITYS_DATA, { params });
   return res.data;
 };
 
+// Get Countries (optional single-country lookup via id)
+export const getCountries = async ({ id } = {}) => {
+<<<<<<< HEAD
+  const params = id ? { id } : {};
+=======
+  const params = getFilteredParams({ id });
+>>>>>>> stage/pre-merge-working-tree
+  const res = await api.get(apiEndpoints.GET_COUNTRIES, { params });
+  return res.data;
+};
+
+// Get Currencies
+export const getCurrencies = async () => {
+  const res = await api.get(apiEndpoints.GET_CURRENCIES);
+  return res.data;
+};
+
+<<<<<<< HEAD
+
+=======
+>>>>>>> stage/pre-merge-working-tree
 // 4.Get Property Details
-export const getPropertyDetails = async ({ slug_id }) => {
-  const params = { slug_id: slug_id };
-  const res = await api.get(apiEndpoints.GET_PROPETRES, { params });
+export const getPropertyDetails = async ({ slug_id }, client = api) => {
+  const params = getFilteredParams({ slug_id });
+  const res = await client.get(apiEndpoints.GET_PROPETRES, { params });
   return res.data;
 };
 
@@ -127,7 +148,11 @@ export const userRegisterApi = async ({
   re_password = "",
   country_code = "",
   type = "0",
-  firebase_id = ""
+  firebase_id = "",
+  user_type = "buyer",
+  is_agent = 0,
+  is_builder = 0,
+  role = ""
 }) => {
   const data = {
     name,
@@ -137,7 +162,11 @@ export const userRegisterApi = async ({
     re_password,
     country_code,
     type,
-    firebase_id
+    firebase_id,
+    user_type,
+    is_agent,
+    is_builder,
+    role
   };
 
   const formData = createFilteredFormData(data);
@@ -173,7 +202,7 @@ export const beforeLogoutApi = async ({ fcm_id = "" }) => {
   return res.data;
 };
 
-export const getPropertyListApi = async (params = {}) => {
+export const getPropertyListApi = async (params = {}, client = api) => {
   const {
     property_type,
     category_id,
@@ -189,8 +218,7 @@ export const getPropertyListApi = async (params = {}) => {
     offset = ""
   } = params;
 
-  // Build filtersObject — only include keys with real values.
-  // property_type === 0 is a valid value (Sell), so check for undefined explicitly.
+  // Build filtersObject with only keys that have real values; property_type === 0 is a valid value (Sell), so check for undefined explicitly.
   const filtersObject = {};
 
   if (property_type !== undefined && property_type !== "") {
@@ -209,11 +237,10 @@ export const getPropertyListApi = async (params = {}) => {
   if (search) filtersObject.search = search;
   if (flags && typeof flags === "object" && Object.keys(flags).length > 0) filtersObject.flags = flags;
 
-  // Only encode and send filters when there is at least one active filter.
-  // An empty filtersObject would produce "e30=" (base64 of "{}") which is meaningless.
+  // Only encode and send filters when there is at least one active filter; an empty filtersObject would produce "e30=" (base64 of "{}") which is meaningless.
   const requestParams = {
     limit: parseInt(limit) || 10,
-    offset: parseInt(offset) || 0
+    offset: parseInt(offset) || 0,
   };
 
   if (Object.keys(filtersObject).length > 0) {
@@ -224,19 +251,16 @@ export const getPropertyListApi = async (params = {}) => {
   const filteredParams = getFilteredParams(requestParams);
 
 
-  const res = await api.get(apiEndpoints.GET_PROPERTY_LIST, {
+  const res = await client.get(apiEndpoints.GET_PROPERTY_LIST, {
     params: filteredParams,
   });
   return res.data;
 };
 
 
-export const getCountbyCityApi = async ({ offset = "", limit = "" }) => {
-  const params = {
-    offset,
-    limit,
-  };
-  const res = await api.get(apiEndpoints.GET_CITYS_DATA, { params });
+export const getCountbyCityApi = async ({ offset = "", limit = "" }, client = api) => {
+  const params = getFilteredParams({ offset, limit });
+  const res = await client.get(apiEndpoints.GET_CITYS_DATA, { params });
   return res.data;
 };
 // 13.Get Categories
@@ -250,7 +274,7 @@ export const getCategoriesApi = async ({
   latitude = "",
   longitude = "",
   radius = "",
-}) => {
+}, client = api) => {
   let params = {};
   if (limit) {
     params.limit = limit;
@@ -277,7 +301,7 @@ export const getCategoriesApi = async ({
     params.radius = radius;
   }
 
-  const res = await api.get(apiEndpoints.GET_CATEGORIES, { params });
+  const res = await client.get(apiEndpoints.GET_CATEGORIES, { params });
   return res.data;
 };
 
@@ -313,15 +337,21 @@ export const contactUsApi = async ({
 };
 
 // 17. Get Packages
-export const getPackagesApi = async () => {
+<<<<<<< HEAD
+export const getPackagesApi = async (params = {}) => {
+  const filteredParams = getFilteredParams(params);
+  const res = await api.get(apiEndpoints.GET_PACKAGES, { params: filteredParams });
+=======
+export const getPackagesApi = async (client = api) => {
   // const params = { user_type };
-  const res = await api.get(apiEndpoints.GET_PACKAGES);
+  const res = await client.get(apiEndpoints.GET_PACKAGES);
+>>>>>>> stage/pre-merge-working-tree
   return res.data;
 };
 
 // 18. Get Payment Settings
-export const getPaymentSettingsApi = async () => {
-  const res = await api.get(apiEndpoints.GET_PAYMENT_SETTINGS);
+export const getPaymentSettingsApi = async (client = api) => {
+  const res = await client.get(apiEndpoints.GET_PAYMENT_SETTINGS);
   return res.data;
 };
 
@@ -371,20 +401,30 @@ export const flutterWaveApi = async ({ package_id = "" }) => {
 };
 
 // 24. Get FAQs
-export const getFaqsApi = async ({ limit = "", offset = "" }) => {
+export const getFaqsApi = async ({ limit = "", offset = "" }, client = api) => {
   const params = {
     limit,
     offset,
   };
   const filteredParams = getFilteredParams(params);
-  const res = await api.get(apiEndpoints.FAQS, { params: filteredParams });
+  const res = await client.get(apiEndpoints.FAQS, { params: filteredParams });
   return res.data;
 };
 
 // 25. Get All Agents
-export const getAllAgentsApi = async ({ limit = "", offset = "" }) => {
-  const params = { limit, offset };
-  const res = await api.get(apiEndpoints.AGENT_LIST, { params });
+export const getAllAgentsApi = async ({ limit = "", offset = "", filters = "" }, client = api) => {
+  const params = getFilteredParams({ limit, offset, filters });
+  const res = await client.get(apiEndpoints.AGENT_LIST, { params });
+  return res.data;
+};
+
+// Agent filter picker options — public, no auth.
+// No params: top 10 most-used service_areas/languages (no property_categories, no totals).
+// field ("service_areas" | "languages" | "property_categories") + optional search/offset/limit:
+// paginated/searchable single-field results — { options, total }.
+export const getAgentFilterOptionsApi = async ({ field = "", search = "", offset = "", limit = "" } = {}, client = api) => {
+  const params = getFilteredParams({ field, search, offset, limit });
+  const res = await client.get(apiEndpoints.AGENT_FILTER_OPTIONS, { params });
   return res.data;
 };
 
@@ -393,7 +433,7 @@ export const getAllProjectsApi = async ({
   limit = "",
   offset = "",
   filters = "",
-}) => {
+}, client = api) => {
   const params = {
     limit: parseInt(limit) || 10,
     offset: parseInt(offset) || 0,
@@ -404,7 +444,7 @@ export const getAllProjectsApi = async ({
   }
 
   const filteredParams = getFilteredParams(params);
-  const res = await api.get(apiEndpoints.GET_PROJECTS, {
+  const res = await client.get(apiEndpoints.GET_PROJECTS, {
     params: filteredParams,
   });
   return res.data;
@@ -417,7 +457,7 @@ export const getArticlesApi = async ({
   slug_id = "",
   limit = "",
   offset = "",
-}) => {
+}, client = api) => {
   const params = {
     id,
     category_id,
@@ -426,7 +466,7 @@ export const getArticlesApi = async ({
     offset,
   };
   const filteredParams = getFilteredParams(params);
-  const res = await api.get(apiEndpoints.GET_ARTICLES, {
+  const res = await client.get(apiEndpoints.GET_ARTICLES, {
     params: filteredParams,
   });
   return res.data;
@@ -472,7 +512,7 @@ export const getVerificationFormValuesApi = async ({ form_type = "" }) => {
 };
 
 // 31. Apply Agent Verification
-export const applyAgentVerificationApi = async ({ form_type = "", form_fields = [] }) => {
+export const applyAgentVerificationApi = async ({ form_type = "", form_fields = [], social_media_links = [] }) => {
   let data = new FormData();
   if (form_type) {
     data.append("form_type", form_type);
@@ -482,6 +522,12 @@ export const applyAgentVerificationApi = async ({ form_type = "", form_fields = 
     form_fields.forEach((field, index) => {
       data.append(`form_fields[${index}][id]`, field.id);
       data.append(`form_fields[${index}][value]`, field.value);
+    });
+  }
+  if (Array.isArray(social_media_links)) {
+    social_media_links.forEach((link, index) => {
+      data.append(`social_media_links[${index}][id]`, link.id);
+      data.append(`social_media_links[${index}][url]`, link.url);
     });
   }
   const res = await api.post(apiEndpoints.APPLY_AGENT_VERIFICATION, data);
@@ -545,10 +591,10 @@ export const deletePropertyApi = async ({ id = "" }) => {
 export const getProjectDetailsApi = async ({
   slug_id = "",
   get_similar = "",
-}) => {
+}, client = api) => {
   const params = { slug_id, get_similar };
   const filteredParams = getFilteredParams(params);
-  const res = await api.get(apiEndpoints.GET_PROJECT_DETAILS, {
+  const res = await client.get(apiEndpoints.GET_PROJECT_DETAILS, {
     params: filteredParams,
   });
   return res.data;
@@ -560,7 +606,7 @@ export const getFeaturedDataApi = async ({
   limit = "",
   offset = "",
 }) => {
-  const params = { type, limit, offset };
+  const params = getFilteredParams({ type, limit, offset });
   const res = await api.get(apiEndpoints.GET_FEATURED_DATA, { params });
   return res.data;
 };
@@ -683,31 +729,38 @@ export const updateAgentProfileApi = async ({
   agent_email = "",
   about_me = "",
   agent_address = "",
-  facebook_id = "",
-  twitter_id = "",
-  youtube_id = "",
-  instagram_id = "",
-  linkedin_id = "",
+  social_media_links = [],
   agent_profile_photo = "",
   agent_mobile = "",
   agent_country_code,
-  agent_banner
+  agent_banner,
+  service_areas = "",
+  languages_spoken = "",
+  years_of_experience = "",
+  working_hours_start = "",
+  working_hours_end = ""
 }) => {
   const formData = createFilteredFormData({
     agent_name,
     agent_email,
     about_me,
     agent_address,
-    facebook_id,
-    twitter_id,
-    youtube_id,
-    instagram_id,
     agent_mobile,
     agent_profile_photo,
     agent_country_code,
-    linkedin_id,
-    agent_banner
+    agent_banner,
+    service_areas,
+    languages_spoken,
+    years_of_experience,
+    working_hours_start,
+    working_hours_end
   });
+  if (Array.isArray(social_media_links)) {
+    social_media_links.forEach((link, index) => {
+      formData.append(`social_media_links[${index}][id]`, link.id);
+      formData.append(`social_media_links[${index}][url]`, link.url ?? "");
+    });
+  }
   const res = await api.post(apiEndpoints.UPDATE_AGENT_PROFILE, formData);
   return res.data;
 };
@@ -772,6 +825,8 @@ export const postPropertyApi = async ({
   longitude = "",
   address = "",
   price = "",
+  currency_id = "",
+  country_id = "",
   category_id = "",
   property_type = "",
   video_link = "",
@@ -792,22 +847,9 @@ export const postPropertyApi = async ({
   slug_id = "",
   documents = [],
   translations = [],
-  certification_number = "",
-  certification_status = "",
-  certification_url = "",
   is_draft = false
 }) => {
   const formData = new FormData();
-
-  if (certification_number) {
-    formData.append("certification_number", certification_number);
-  }
-  if (certification_status) {
-    formData.append("certification_status", certification_status);
-  }
-  if (certification_url) {
-    formData.append("certification_url", certification_url);
-  }
 
   // Basic property details
   if (userid) {
@@ -840,6 +882,12 @@ export const postPropertyApi = async ({
   if (price) {
     formData.append("price", price);
   }
+  if (currency_id) {
+    formData.append("currency_id", currency_id);
+  }
+  if (country_id) {
+    formData.append("country_id", country_id);
+  }
   if (category_id) {
     formData.append("category_id", category_id);
   }
@@ -847,8 +895,14 @@ export const postPropertyApi = async ({
     formData.append("property_type", property_type);
   }
 
-  if (video_type) {
-    formData.append("video_type", video_type === "youtubeLink" ? 1 : video_type === "vimeoLink" ? 2 : 0);
+  if (video_type !== undefined && video_type !== null && video_type !== "") {
+    const mappedType =
+      video_type === "youtubeLink" || video_type === 1 || video_type === "1"
+        ? 1
+        : video_type === "vimeoLink" || video_type === 2 || video_type === "2"
+        ? 2
+        : 0;
+    formData.append("video_type", mappedType);
   }
 
   if (custom_video) {
@@ -882,8 +936,8 @@ export const postPropertyApi = async ({
   if (slug_id) {
     formData.append("slug_id", slug_id);
   }
-  if (is_draft) {
-    formData.append("is_draft", is_draft);
+  if (is_draft !== undefined && is_draft !== null && is_draft !== "") {
+    formData.append("is_draft", Boolean(is_draft));
   }
 
   // Handle translations data
@@ -993,6 +1047,8 @@ export const updatePostPropertyApi = async ({
   longitude = "",
   address = "",
   price = "",
+  currency_id = "",
+  country_id = "",
   category_id = "",
   property_type = "",
   video_link = "",
@@ -1018,21 +1074,15 @@ export const updatePostPropertyApi = async ({
   translations = [],
   remove_meta_image = "",
   remove_video = 0,
+<<<<<<< HEAD
   certification_number = "",
   certification_status = "",
   certification_url = "",
+=======
+>>>>>>> stage/pre-merge-working-tree
+  is_draft = "",
 }) => {
   let data = new FormData();
-
-  if (certification_number) {
-    data.append("certification_number", certification_number);
-  }
-  if (certification_status) {
-    data.append("certification_status", certification_status);
-  }
-  if (certification_url) {
-    data.append("certification_url", certification_url);
-  }
 
   // Append the property data to the FormData object
   if (action_type) {
@@ -1068,6 +1118,12 @@ export const updatePostPropertyApi = async ({
   if (price) {
     data.append("price", price);
   }
+  if (currency_id) {
+    data.append("currency_id", currency_id);
+  }
+  if (country_id) {
+    data.append("country_id", country_id);
+  }
   if (category_id) {
     data.append("category_id", category_id);
   }
@@ -1077,8 +1133,14 @@ export const updatePostPropertyApi = async ({
   if (video_link) {
     data.append("video_link", video_link);
   }
-  if (video_type) {
-    data.append("video_type", video_type === "youtubeLink" ? 1 : video_type === "vimeoLink" ? 2 : 0);
+  if (video_type !== undefined && video_type !== null && video_type !== "") {
+    const mappedType =
+      video_type === "youtubeLink" || video_type === 1 || video_type === "1"
+        ? 1
+        : video_type === "vimeoLink" || video_type === 2 || video_type === "2"
+        ? 2
+        : 0;
+    data.append("video_type", mappedType);
   }
   if (custom_video) {
     data.append("custom_video", custom_video);
@@ -1126,6 +1188,9 @@ export const updatePostPropertyApi = async ({
 
   if (remove_video) {
     data.append("remove_video", remove_video);
+  }
+  if (is_draft !== undefined && is_draft !== null && is_draft !== "") {
+    data.append("is_draft", Boolean(is_draft));
   }
   // Handle translations data
   if (translations && translations.length > 0) {
@@ -1234,6 +1299,7 @@ export const submitUserInterestsApi = async ({
   price_range,
   property_type,
   city,
+  country_ids,
 }) => {
   const formData = createFilteredFormData({
     category_ids,
@@ -1241,6 +1307,7 @@ export const submitUserInterestsApi = async ({
     price_range,
     property_type,
     city,
+    country_ids,
   });
   const res = await api.post(apiEndpoints.USER_INTREST, formData);
   return res.data;
@@ -1265,6 +1332,7 @@ export const deleteUserAccountApi = async () => {
 };
 
 // 56. Post Project
+<<<<<<< HEAD
 export const postProjectApi = async ({
   id = "",
   title = "",
@@ -1278,6 +1346,7 @@ export const postProjectApi = async ({
   city = "",
   state = "",
   country = "",
+  country_id = "",
   latitude = "",
   longitude = "",
   location = "",
@@ -1302,49 +1371,85 @@ export const postProjectApi = async ({
   is_draft = false
 }) => {
   let data = new FormData();
+=======
+export const postProjectApi = async (params = {}) => {
+  let data;
+  if (params instanceof FormData) {
+    data = params;
+  } else {
+    data = new FormData();
+    const {
+      id = "",
+      title = "",
+      description = "",
+      category_id = "",
+      type = "",
+      meta_title = "",
+      meta_description = "",
+      meta_keywords = "",
+      meta_image = null,
+      city = "",
+      state = "",
+      country = "",
+      latitude = "",
+      longitude = "",
+      location = "",
+      video_link = "",
+      video_type = "",
+      custom_video = null,
+      image = null,
+      plans = [],
+      documents = [],
+      gallery_images = [],
+      remove_documents = [],
+      remove_gallery_images = [],
+      remove_plans = [],
+      slug_id = "",
+      translations = [],
+      remove_meta_image = "",
+      is_premium = false,
+      remove_video = 0,
+      is_draft = false,
+      country_id = "",
+      package_id = "",
+      client_address = ""
+    } = params;
+>>>>>>> stage/pre-merge-working-tree
 
-  if (certification_number) {
-    data.append("certification_number", certification_number);
-  }
-  if (certification_status) {
-    data.append("certification_status", certification_status);
-  }
-  if (certification_url) {
-    data.append("certification_url", certification_url);
-  }
-  // Append the property data to the FormData object
-  if (id) {
-    data.append("id", id);
-  }
-  if (title) {
-    data.append("title", title);
-  }
-  if (description) {
-    data.append("description", description);
-  }
-  if (category_id) {
-    data.append("category_id", category_id);
-  }
-  if (type) {
-    data.append("type", type);
-  }
-  if (meta_title) {
-    data.append("meta_title", meta_title);
-  }
-  if (meta_description) {
-    data.append("meta_description", meta_description);
-  }
-  if (meta_keywords) {
-    data.append("meta_keywords", meta_keywords);
-  }
+    // Append the property data to the FormData object
+    if (id) {
+      data.append("id", id);
+    }
+    if (title) {
+      data.append("title", title);
+    }
+    if (description) {
+      data.append("description", description);
+    }
+    if (category_id) {
+      data.append("category_id", category_id);
+    }
+    if (type) {
+      data.append("type", type);
+    }
+    if (meta_title) {
+      data.append("meta_title", meta_title);
+    }
+    if (meta_description) {
+      data.append("meta_description", meta_description);
+    }
+    if (meta_keywords) {
+      data.append("meta_keywords", meta_keywords);
+    }
 
-  // Only append meta_image if it's a File or empty, skip if it's a string
-  if (meta_image instanceof File) {
-    data.append("meta_image", meta_image); // Pass file if it's a File
-  } else if (!meta_image) {
-    data.append("meta_image", ""); // Pass empty string if meta_image is null/undefined
-  }
+    // Only append meta_image if it's a File or empty, skip if it's a string
+    if (meta_image instanceof File) {
+      data.append("meta_image", meta_image); // Pass file if it's a File
+    } else if (!meta_image) {
+      data.append("meta_image", ""); // Pass empty string if meta_image is null/undefined
+    }
 
+<<<<<<< HEAD
   if (city) {
     data.append("city", city);
   }
@@ -1353,6 +1458,9 @@ export const postProjectApi = async ({
   }
   if (country) {
     data.append("country", country);
+  }
+  if (country_id) {
+    data.append("country_id", country_id);
   }
   if (latitude) {
     data.append("latitude", latitude);
@@ -1396,79 +1504,151 @@ export const postProjectApi = async ({
   if (remove_video) {
     data.append("remove_video", remove_video);
   }
-  if (is_draft) {
-    data.append("is_draft", is_draft);
+  if (is_draft !== undefined && is_draft !== null && is_draft !== "") {
+    data.append("is_draft", Boolean(is_draft));
   }
+=======
+    if (city) {
+      data.append("city", city);
+    }
+    if (state) {
+      data.append("state", state);
+    }
+    if (country) {
+      data.append("country", country);
+    }
+    if (latitude) {
+      data.append("latitude", latitude);
+    }
+    if (longitude) {
+      data.append("longitude", longitude);
+    }
+    if (location) {
+      data.append("location", location);
+    }
+    if (client_address) {
+      data.append("client_address", client_address);
+    }
+    if (country_id) {
+      data.append("country_id", country_id);
+    }
+    if (package_id) {
+      data.append("package_id", package_id);
+    }
+    if (video_link) {
+      data.append("video_link", video_link);
+    }
+    if (video_type !== undefined && video_type !== null && video_type !== "") {
+      const mappedType =
+        video_type === "youtubeLink" || video_type === 1 || video_type === "1"
+          ? 1
+          : video_type === "vimeoLink" || video_type === 2 || video_type === "2"
+          ? 2
+          : 0;
+      data.append("video_type", mappedType);
+    }
+    if (custom_video) {
+      data.append("custom_video", custom_video);
+    }
+    if (image) {
+      data.append("image", image);
+    }
+    if (remove_documents) {
+      data.append("remove_documents", remove_documents);
+    }
+    if (remove_gallery_images) {
+      data.append("remove_gallery_images", remove_gallery_images);
+    }
+    if (remove_plans) {
+      data.append("remove_plans", remove_plans);
+    }
+    if (remove_meta_image) {
+      data.append("remove_meta_image", remove_meta_image);
+    }
+    if (slug_id) {
+      data.append("slug_id", slug_id);
+    }
+    if (is_premium === true) {
+      data.append("is_premium", 1);
+    }
+    if (remove_video) {
+      data.append("remove_video", remove_video);
+    }
+    if (is_draft !== undefined && is_draft !== null && is_draft !== "") {
+      data.append("is_draft", Boolean(is_draft));
+    }
+>>>>>>> stage/pre-merge-working-tree
 
-  // Handle translations data
-  if (translations && translations.length > 0) {
-    translations.forEach((translation, index) => {
-      // Handle title with its nested properties
-      if (translation.title) {
-        // Handle translation_id for title
-        data.append(`translations[${index}][title][translation_id]`, "");
-
-        // Handle language_id for title
-        if (translation.language_id) {
-          data.append(
-            `translations[${index}][title][language_id]`,
-            translation.language_id,
-          );
-        }
-
-        // Handle value for title
+    // Handle translations data
+    if (translations && translations.length > 0) {
+      translations.forEach((translation, index) => {
+        // Handle title with its nested properties
         if (translation.title) {
-          data.append(
-            `translations[${index}][title][value]`,
-            translation.title,
-          );
+          // Handle translation_id for title
+          data.append(`translations[${index}][title][translation_id]`, "");
+
+          // Handle language_id for title
+          if (translation.language_id) {
+            data.append(
+              `translations[${index}][title][language_id]`,
+              translation.language_id,
+            );
+          }
+
+          // Handle value for title
+          if (translation.title) {
+            data.append(
+              `translations[${index}][title][value]`,
+              translation.title,
+            );
+          }
         }
-      }
 
-      // Handle description with its nested properties
-      if (translation.description) {
-        // Handle translation_id for description
-        data.append(`translations[${index}][description][translation_id]`, "");
-
-        // Handle language_id for description
-        if (translation.language_id) {
-          data.append(
-            `translations[${index}][description][language_id]`,
-            translation.language_id,
-          );
-        }
-
-        // Handle value for description
+        // Handle description with its nested properties
         if (translation.description) {
-          data.append(
-            `translations[${index}][description][value]`,
-            translation.description,
-          );
+          // Handle translation_id for description
+          data.append(`translations[${index}][description][translation_id]`, "");
+
+          // Handle language_id for description
+          if (translation.language_id) {
+            data.append(
+              `translations[${index}][description][language_id]`,
+              translation.language_id,
+            );
+          }
+
+          // Handle value for description
+          if (translation.description) {
+            data.append(
+              `translations[${index}][description][value]`,
+              translation.description,
+            );
+          }
         }
-      }
-    });
-  }
+      });
+    }
 
-  // Append the parameters array if it is an array
-  if (Array.isArray(plans)) {
-    plans.forEach((plans, index) => {
-      data.append(`plans[${index}][id]`, plans.id);
-      data.append(`plans[${index}][title]`, plans.title);
-      data.append(`plans[${index}][document]`, plans.document);
-    });
-  }
+    // Append the parameters array if it is an array
+    if (Array.isArray(plans)) {
+      plans.forEach((plans, index) => {
+        data.append(`plans[${index}][id]`, plans.id);
+        data.append(`plans[${index}][title]`, plans.title);
+        data.append(`plans[${index}][document]`, plans.document);
+      });
+    }
 
-  // Check if gallery_images is defined and an array before using forEach
-  if (Array.isArray(documents)) {
-    documents.forEach((image, index) => {
-      data.append(`documents[${index}]`, image);
-    });
-  }
-  // Check if gallery_images is defined and an array before using forEach
-  if (Array.isArray(gallery_images)) {
-    gallery_images.forEach((image, index) => {
-      data.append(`gallery_images[${index}]`, image);
-    });
+    // Check if gallery_images is defined and an array before using forEach
+    if (Array.isArray(documents)) {
+      documents.forEach((image, index) => {
+        data.append(`documents[${index}]`, image);
+      });
+    }
+    // Check if gallery_images is defined and an array before using forEach
+    if (Array.isArray(gallery_images)) {
+      gallery_images.forEach((image, index) => {
+        data.append(`gallery_images[${index}]`, image);
+      });
+    }
   }
 
   const res = await api.post(apiEndpoints.POST_PROJECT, data);
@@ -1496,7 +1676,7 @@ export const getAgentPropertiesApi = async ({
   limit = "",
   offset = "",
   filters
-}) => {
+}, client = api) => {
   const params = getFilteredParams({
     is_admin,
     slug_id,
@@ -1504,15 +1684,37 @@ export const getAgentPropertiesApi = async ({
     limit,
     offset,
     search,
-    filters
+    filters,
   });
-  const res = await api.get(apiEndpoints.AGENT_PROPERTIES, { params });
+  const res = await client.get(apiEndpoints.AGENT_PROPERTIES, { params });
+  return res.data;
+};
+
+// Toggle Follow Agent
+export const toggleFollowAgentApi = async ({ agent_id }) => {
+  const formData = createFilteredFormData({ agent_id });
+  const res = await api.post(apiEndpoints.TOGGLE_FOLLOW_AGENT, formData);
+  return res.data;
+};
+
+// Get Following Agents
+export const getFollowingAgentsApi = async ({ limit = "", offset = "" }) => {
+  const params = getFilteredParams({ limit, offset });
+  const res = await api.get(apiEndpoints.GET_FOLLOWING_AGENTS, { params });
+  return res.data;
+};
+
+// Get Agent Followers (agent-only)
+export const getAgentFollowersApi = async ({ limit = "", offset = "" }) => {
+  const params = getFilteredParams({ limit, offset });
+  const res = await api.get(apiEndpoints.AGENT_FOLLOWERS, { params });
   return res.data;
 };
 
 // 59. Get Chat Lists
-export const getChatListsApi = async () => {
-  const res = await api.get(apiEndpoints.GET_CHATS);
+export const getChatListsApi = async ({ chat_type = "" } = {}) => {
+  const params = getFilteredParams({ chat_type });
+  const res = await api.get(apiEndpoints.GET_CHATS, { params });
   return res.data;
 };
 
@@ -1534,6 +1736,7 @@ export const sendMessageApi = async ({
   receiver_id = "",
   message = "",
   property_id = "",
+  receiver_role_context = "",
   file = null,
   audio = null,
 }) => {
@@ -1542,6 +1745,7 @@ export const sendMessageApi = async ({
     receiver_id,
     message,
     property_id,
+    receiver_role_context,
     file,
     audio,
   });
@@ -1678,20 +1882,20 @@ export const comparePropertiesAPI = async ({
 
 // 71. Get User Personalized Feeds
 export const getUserPersonalizedFeedsApi = async ({ limit, offset }) => {
-  const params = { limit, offset };
+  const params = getFilteredParams({ limit, offset });
   const res = await api.get(apiEndpoints.GET_USER_RECOMMENDATION, { params });
   return res.data;
 };
 
 // 72. Get Property On Map
+// `filters` is the base64-encoded blob from generateBase64FilterUrl — bounds travel inside filters.location.bounds (see generateBase64FilterUrl in helperFunction.js).
 export const getPropertyOnMapApi = async ({
   filters = "",
-}) => {
-  const data = {
-    filters,
-  };
+  signal,
+} = {}) => {
+  const data = { filters };
   const params = getFilteredParams(data);
-  const res = await api.get(apiEndpoints.GET_PROPERTY_ON_MAP, { params });
+  const res = await api.get(apiEndpoints.GET_PROPERTY_ON_MAP, { params, signal });
   return res.data;
 };
 
@@ -1709,93 +1913,62 @@ export const fetchAgentProfileApi = async () => {
 };
 
 // 75. Get Amenities and Nearby Place data for filter
-export const getAdvancedFilterDataApi = async () => {
-  const res = await api.get(apiEndpoints.GET_ADVANCE_PROPERTY_FILTER);
+export const getAdvancedFilterDataApi = async (client = api) => {
+  const res = await client.get(apiEndpoints.GET_ADVANCE_PROPERTY_FILTER);
   return res.data;
 };
 
 
-// Geocoding → Converting a place name, city, address, or landmark into geographic coordinates (latitude & longitude).
-// Example: "New York City" → (40.7128, -74.0060)
+// Geocoding → place name/address/landmark to coordinates, e.g. "New York City" → (40.7128, -74.0060).
 
-// Reverse Geocoding → Converting latitude & longitude back into a human-readable location (city, street, country, etc.).
-// Example: (40.7128, -74.0060) → "New York City, NY, USA"
-const buildAddressComponentsFromPlace = (place = {}) => {
-  const components = [];
+// Reverse Geocoding → coordinates back to a human-readable location, e.g. (40.7128, -74.0060) → "New York City, NY, USA".
 
-  if (place.city) {
-    components.push({ long_name: place.city, short_name: place.city, types: ["locality"] });
-  }
-  if (place.state) {
-    components.push({ long_name: place.state, short_name: place.state, types: ["administrative_area_level_1"] });
-  }
-  if (place.country) {
-    components.push({ long_name: place.country, short_name: place.country, types: ["country"] });
-  }
-
-  return components;
-};
-
-const normalizeMapDetailsResponse = (response) => {
-  const result = response?.data?.result;
-  if (!result) return response;
-
-  const formattedAddress = result.formatted_address || result.address || "";
-  const normalizedResult = {
-    ...result,
-    formatted_address: formattedAddress,
-    address_components: result.address_components?.length
-      ? result.address_components
-      : buildAddressComponentsFromPlace(result),
-    geometry: result.geometry || {
-      location: {
-        lat: Number(result.lat || result.latitude),
-        lng: Number(result.lng || result.longitude),
-      },
-    },
-  };
-
-  return {
-    ...response,
-    data: {
-      ...response.data,
-      result: normalizedResult,
-    },
-  };
-};
 // 76. Get Map Places List
+// country_id, when given, overrides the session's X-Country-Id header for this request only — the "list in" country picked on a listing form can differ from the active session country (axiosMiddleware won't stomp a header already set here).
 export const getMapPlacesListApi = async ({
   input = "",
+  country_id,
   provider = getActiveMapServiceProvider()
 }) => {
-  const params = { input, client: "frontend" };
+  const params = getFilteredParams({ input });
   const endpoint = provider === MAP_SERVICE_PROVIDERS.OPEN_STREET_MAPS
     ? apiEndpoints.GET_OSM_MAP_PLACES_LIST
     : apiEndpoints.GET_MAP_PLACES_LIST;
-  const res = await api.get(endpoint, { params });
+  const config = { params };
+  if (country_id !== undefined) {
+    config.headers = { "X-Country-Id": country_id ?? "" };
+  }
+  const res = await api.get(endpoint, config);
   return res.data;
 };
 
 
 // 77. Get Place Detail
+// country_id, when given, overrides the session's X-Country-Id header for this request only — see getMapPlacesListApi above. Pass null or "" to explicitly make an unscoped (global) geocoding/reverse geocoding request.
 export const getMapDetailsApi = async ({
   latitude = "",
   longitude = "",
   place_id = "",
+  country_id,
   provider = getActiveMapServiceProvider()
 }) => {
   const params = getFilteredParams({
     latitude,
     longitude,
-    place_id,
-    client: "frontend"
+    place_id
   });
   const endpoint = provider === MAP_SERVICE_PROVIDERS.OPEN_STREET_MAPS
     ? apiEndpoints.GET_OSM_MAP_PLACE_DETAILS
     : apiEndpoints.GET_MAP_PLACE_DETAILS;
-  const res = await api.get(endpoint, { params });
-  return normalizeMapDetailsResponse(res.data);
+  const config = { params };
+  if (country_id !== undefined) {
+    config.headers = { "X-Country-Id": country_id ?? "" };
+  }
+  const res = await api.get(endpoint, config);
+  return res.data;
 };
+
+
 // 77. GET AGENT APPOINTMENT BOOKING PREFERENCES
 export const getAgentAppointmentBookingPreferencesApi = async () => {
   const res = await api.get(apiEndpoints.GET_APPOINTMENT_BOOKING_PREFERENCES);
@@ -1845,8 +2018,7 @@ export const getAgentTimeScheduleApi = async () => {
 export const postAgentTimeScheduleApi = async ({ schedule = {}, deletedSlots = [] }) => {
   const formData = new FormData();
 
-  // Handle compressed schedule format
-  // Expected format: { "0": { id: "", day: "monday", start_time: "09:00", end_time: "12:30" }, ... }
+  // Handle compressed schedule format: { "0": { id: "", day: "monday", start_time: "09:00", end_time: "12:30" }, ... }
   if (typeof schedule === 'object' && schedule !== null) {
     Object.keys(schedule).forEach((index) => {
       const scheduleItem = schedule[index];
@@ -2126,19 +2298,19 @@ export const getHomepagePropertiesOnMapSectionApi = async ({
   latitude,
   longitude,
   radius
-}) => {
+}, client = api) => {
   const params = getFilteredParams({
     latitude,
     longitude,
-    radius
+    radius,
   });
-  const res = await api.get(apiEndpoints.GET_HOMEPAGE_PROPERTIES_ON_MAP_SECTION, { params });
+  const res = await client.get(apiEndpoints.GET_HOMEPAGE_PROPERTIES_ON_MAP_SECTION, { params });
   return res.data;
 };
 
 // 99. GET Homepage Property By Cities Section
-export const getHomepagePropertyByCitiesSectionApi = async () => {
-  const res = await api.get(apiEndpoints.GET_HOMEPAGE_PROPERTIES_BY_CITIES_SECTION);
+export const getHomepagePropertyByCitiesSectionApi = async (client = api) => {
+  const res = await client.get(apiEndpoints.GET_HOMEPAGE_PROPERTIES_BY_CITIES_SECTION);
   return res.data;
 };
 
@@ -2213,27 +2385,27 @@ export const updateEmailPasswordApi = async ({
 };
 
 // 103
-export const getAboutUsApi = async () => {
-  const res = await api.get(apiEndpoints.GET_ABOUT_US);
+export const getAboutUsApi = async (client = api) => {
+  const res = await client.get(apiEndpoints.GET_ABOUT_US);
   return res.data;
 }
 
 // 104
-export const getTermsAndConditionsApi = async () => {
-  const res = await api.get(apiEndpoints.GET_TERMS_AND_CONDITIONS);
+export const getTermsAndConditionsApi = async (client = api) => {
+  const res = await client.get(apiEndpoints.GET_TERMS_AND_CONDITIONS);
   return res.data;
 }
 
 // 105
-export const getPrivacyPolicyApi = async () => {
-  const res = await api.get(apiEndpoints.GET_PRIVACY_POLICY);
+export const getPrivacyPolicyApi = async (client = api) => {
+  const res = await client.get(apiEndpoints.GET_PRIVACY_POLICY);
   return res.data;
 }
 
 
 // 106. GET Homepage Sections List API
-export const getHomepageSectionsApi = async ({ }) => {
-  const res = await api.get(apiEndpoints.GET_HOMEPAGE_SECTIONS);
+export const getHomepageSectionsApi = async ({ } = {}, client = api) => {
+  const res = await client.get(apiEndpoints.GET_HOMEPAGE_SECTIONS);
   return res.data;
 }
 
@@ -2242,13 +2414,13 @@ export const getHomepagePropertiesSectionApi = async ({
   latitude = "",
   longitude = "",
   radius = ""
-}) => {
+}, client = api) => {
   const params = getFilteredParams({
     latitude,
     longitude,
-    radius
+    radius,
   })
-  const res = await api.get(apiEndpoints.GET_HOMEPAGE_PROPERTY_SECTIONS, { params });
+  const res = await client.get(apiEndpoints.GET_HOMEPAGE_PROPERTY_SECTIONS, { params });
   return res.data;
 }
 
@@ -2257,13 +2429,13 @@ export const getHomepageProjectsSectionApi = async ({
   latitude = "",
   longitude = "",
   radius = ""
-}) => {
+}, client = api) => {
   const params = getFilteredParams({
     latitude,
     longitude,
-    radius
+    radius,
   })
-  const res = await api.get(apiEndpoints.GET_HOMEPAGE_PROJECT_SECTIONS, { params });
+  const res = await client.get(apiEndpoints.GET_HOMEPAGE_PROJECT_SECTIONS, { params });
   return res.data
 }
 
@@ -2272,13 +2444,13 @@ export const getHomepageOtherSectionsApi = async ({
   latitude = "",
   longitude = "",
   radius = ""
-}) => {
+}, client = api) => {
   const params = getFilteredParams({
     latitude,
     longitude,
-    radius
+    radius,
   })
-  const res = await api.get(apiEndpoints.GET_HOMEPAGE_OTHER_SECTIONS, { params });
+  const res = await client.get(apiEndpoints.GET_HOMEPAGE_OTHER_SECTIONS, { params });
   return res.data
 }
 
@@ -2355,14 +2527,14 @@ export const getCustomPagesApi = async ({
   id = "",
   limit = "10",
   offset = ""
-}) => {
+}, client = api) => {
   const params = getFilteredParams({
     slug_id,
     id,
     limit,
     offset
   })
-  const res = await api.get(apiEndpoints.GET_CUSTOM_PAGES, { params });
+  const res = await client.get(apiEndpoints.GET_CUSTOM_PAGES, { params });
   return res.data;
 }
 
@@ -2386,8 +2558,8 @@ export const getAgentVerificationFormApi = async ({ form_type = "" }) => {
 };
 
 
-export const getAgentPackagesApi = async ({ }) => {
-  const res = await api.get(apiEndpoints.GET_AGENT_PACKAGES);
+export const getAgentPackagesApi = async ({ } = {}, client = api) => {
+  const res = await client.get(apiEndpoints.GET_AGENT_PACKAGES);
   return res.data;
 }
 
@@ -2423,94 +2595,10 @@ export const activateListingApi = async ({ id = "", listing_type = "" }) => {
   return res.data;
 }
 
-// Get Builder Verification Form (with form_type)
-export const getBuilderVerificationFormApi = async ({ form_type = "" }) => {
-  const params = getFilteredParams({ form_type });
-  const res = await api.get(apiEndpoints.GET_BUILDER_VERIFICATION_FORM, { params });
-  return res.data;
-};
-
-// Get Builder Verification Form Fields (with form_type)
-export const getBuilderVerificationFormFieldsApi = async ({ form_type = "" }) => {
-  const params = getFilteredParams({ form_type });
-  const res = await api.get(apiEndpoints.GET_BUILDER_VERIFICATION_FORM_FIELDS, { params });
-  return res.data;
-};
-
-// Get Builder Verification Form Values (with form_type)
-export const getBuilderVerificationFormValuesApi = async ({ form_type = "" }) => {
-  const params = getFilteredParams({ form_type });
-  const res = await api.get(apiEndpoints.GET_BUILDER_VERIFICATION_FORM_VALUES, { params });
-  return res.data;
-};
-
-// Apply Builder Verification
-export const applyBuilderVerificationApi = async ({ form_type = "", form_fields = [] }) => {
-  let data = new FormData();
-  if (form_type) {
-    data.append("form_type", form_type);
-  }
-  // Append the parameters array if it is an array
-  if (Array.isArray(form_fields)) {
-    form_fields.forEach((field, index) => {
-      data.append(`form_fields[${index}][id]`, field.id);
-      data.append(`form_fields[${index}][value]`, field.value);
-    });
-  }
-  const res = await api.post(apiEndpoints.APPLY_BUILDER_VERIFICATION, data);
-  return res.data;
-};
-
-// Bulk Import Listings
-export const bulkImportPropertiesApi = async ({ file, url, server_path }) => {
-  if (file) {
-    const formData = new FormData();
-    formData.append("file", file);
-    const res = await api.post(apiEndpoints.BULK_IMPORT_PROPERTIES, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    return res.data;
-  } else {
-    const payload = {};
-    if (url) payload.url = url;
-    if (server_path) payload.server_path = server_path;
-    const res = await api.post(apiEndpoints.BULK_IMPORT_PROPERTIES, payload);
-    return res.data;
-  }
-};
-
-export const bulkImportProjectsApi = async ({ file, url, server_path }) => {
-  if (file) {
-    const formData = new FormData();
-    formData.append("file", file);
-    const res = await api.post(apiEndpoints.BULK_IMPORT_PROJECTS, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    return res.data;
-  } else {
-    const payload = {};
-    if (url) payload.url = url;
-    if (server_path) payload.server_path = server_path;
-    const res = await api.post(apiEndpoints.BULK_IMPORT_PROJECTS, payload);
-    return res.data;
-  }
-};
-
-export const downloadImportTemplateApi = async (type) => {
-  const res = await api.get(`${apiEndpoints.BULK_IMPORT_TEMPLATE}/${type}`, {
-    responseType: "blob",
-  });
-  return res;
-};
-
 export const getAgentWatermarkSettingsApi = async ({ }) => {
   const res = await api.get(apiEndpoints.GET_AGENT_WATERMARK_SETTINGS);
   return res.data;
-};
+}
 
 /**
  * Updates agent watermark settings.
@@ -2547,7 +2635,7 @@ export const updateAgentWatermarkSettingsApi = async ({
   });
   const res = await api.post(apiEndpoints.UPDATE_AGENT_WATERMARK_SETTINGS, formData);
   return res.data;
-};
+}
 
 // Agent Stories APIs
 export const getStoriesApi = async ({
@@ -2557,7 +2645,7 @@ export const getStoriesApi = async ({
   agent_id = "",
   property_id = "",
   project_id = "",
-}) => {
+}, client = api) => {
   const params = getFilteredParams({
     limit,
     offset,
@@ -2566,7 +2654,7 @@ export const getStoriesApi = async ({
     property_id,
     project_id,
   });
-  const res = await api.get(apiEndpoints.GET_STORIES, { params });
+  const res = await client.get(apiEndpoints.GET_STORIES, { params });
   return res.data;
 };
 
@@ -2606,3 +2694,194 @@ export const deleteStoryApi = async ({ story_id }) => {
   const res = await api.delete(apiEndpoints.DELETE_STORY, { params });
   return res.data;
 };
+
+// Agent Stories APIs
+export const getStoriesApi = async ({
+  limit = "",
+  offset = "",
+  category_id = "",
+  agent_id = "",
+  property_id = "",
+  project_id = "",
+}, client = api) => {
+  const params = getFilteredParams({
+    limit,
+    offset,
+    category_id,
+    agent_id,
+    property_id,
+    project_id,
+  });
+  const res = await client.get(apiEndpoints.GET_STORIES, { params });
+  return res.data;
+};
+
+export const uploadStoryApi = async ({
+  media,
+  media_type,
+  entity_type,
+  entity_id,
+  thumbnail,
+  duration_seconds,
+}) => {
+  const formData = createFilteredFormData({
+    media,
+    media_type,
+    entity_type,
+    entity_id,
+    thumbnail,
+    duration_seconds,
+  });
+  const res = await api.post(apiEndpoints.UPLOAD_STORY, formData);
+  return res.data;
+};
+
+export const storyViewApi = async ({ story_id }) => {
+  const formData = createFilteredFormData({ story_id });
+  const res = await api.post(apiEndpoints.STORY_VIEW, formData);
+  return res.data;
+};
+
+export const getMyStoriesApi = async () => {
+  const res = await api.get(apiEndpoints.MY_STORIES);
+  return res.data;
+};
+
+export const deleteStoryApi = async ({ story_id }) => {
+  const params = getFilteredParams({ story_id });
+  const res = await api.delete(apiEndpoints.DELETE_STORY, { params });
+  return res.data;
+};
+
+// Toggle Follow Agent
+export const toggleFollowAgentApi = async ({ agent_id }) => {
+  const formData = createFilteredFormData({ agent_id });
+  const res = await api.post(apiEndpoints.TOGGLE_FOLLOW_AGENT, formData);
+  return res.data;
+};
+
+// Get Following Agents
+export const getFollowingAgentsApi = async ({ limit = "", offset = "" }) => {
+  const params = getFilteredParams({ limit, offset });
+  const res = await api.get(apiEndpoints.GET_FOLLOWING_AGENTS, { params });
+  return res.data;
+};
+
+// Get Agent Followers (agent-only)
+export const getAgentFollowersApi = async ({ limit = "", offset = "" }) => {
+  const params = getFilteredParams({ limit, offset });
+  const res = await api.get(apiEndpoints.AGENT_FOLLOWERS, { params });
+  return res.data;
+};
+
+// Builder Bookings & CLP Sales Operations
+export const getBuilderBookingsApi = async ({
+  project_id = "",
+  status = "",
+  payment_status = "",
+  kyc_status = "",
+  search = "",
+  page = 1,
+  limit = 15,
+} = {}) => {
+  const params = getFilteredParams({
+    project_id,
+    status,
+    payment_status,
+    kyc_status,
+    search,
+    page,
+    limit,
+  });
+  const res = await api.get(apiEndpoints.BUILDER_BOOKINGS, { params });
+  return res.data;
+};
+
+export const createBuilderBookingApi = async (bookingData) => {
+  const res = await api.post(apiEndpoints.BUILDER_BOOKINGS, bookingData);
+  return res.data;
+};
+
+export const getBuilderBookingDetailsApi = async (bookingId) => {
+  const res = await api.get(`${apiEndpoints.BUILDER_BOOKINGS}/${bookingId}`);
+  return res.data;
+};
+
+export const updateBookingKycApi = async (bookingId, kycData) => {
+  const res = await api.post(`${apiEndpoints.BUILDER_BOOKINGS}/${bookingId}/kyc`, kycData);
+  return res.data;
+};
+
+export const demandMilestoneApi = async (bookingId, scheduleId, { due_date, notes } = {}) => {
+  const res = await api.post(
+    `${apiEndpoints.BUILDER_BOOKINGS}/${bookingId}/schedules/${scheduleId}/demand`,
+    { due_date, notes }
+  );
+  return res.data;
+};
+
+export const recordBookingPaymentApi = async (
+  bookingId,
+  scheduleId,
+  { amount, payment_reference, payment_mode, payment_notes }
+) => {
+  const res = await api.post(
+    `${apiEndpoints.BUILDER_BOOKINGS}/${bookingId}/schedules/${scheduleId}/pay`,
+    { amount, payment_reference, payment_mode, payment_notes }
+  );
+  return res.data;
+};
+
+export const payoutBrokerCommissionApi = async (bookingId, { transaction_ref, notes } = {}) => {
+  const res = await api.post(
+    `${apiEndpoints.BUILDER_BOOKINGS}/${bookingId}/payout-commission`,
+    { transaction_ref, notes }
+  );
+  return res.data;
+};
+
+export const cancelBuilderBookingApi = async (
+  bookingId,
+  { cancellation_reason, cancellation_charge }
+) => {
+  const res = await api.post(`${apiEndpoints.BUILDER_BOOKINGS}/${bookingId}/cancel`, {
+    cancellation_reason,
+    cancellation_charge,
+  });
+  return res.data;
+};
+
+export const getPublicBookingTrackerApi = async (bookingId) => {
+  const res = await api.get(`${apiEndpoints.PUBLIC_BOOKINGS}/${bookingId}`);
+  return res.data;
+};
+
+// Workspace Context & Switching
+export const getWorkspaceContextApi = async () => {
+  const res = await api.get(apiEndpoints.WORKSPACE_CONTEXT);
+  return res.data;
+};
+
+export const switchWorkspaceApi = async ({ target_role, tenant_id = null }) => {
+  const payload = { target_role };
+  if (tenant_id) payload.tenant_id = tenant_id;
+  const res = await api.post(apiEndpoints.SWITCH_WORKSPACE, payload);
+  return res.data;
+};
+
+// Domain D03: 7-Level Location Hierarchy & Societies
+export const getLocationAutocompleteApi = async ({ q, city_id = null, type = 'all', limit = 15 }) => {
+  const params = { q, type, limit };
+  if (city_id) params.city_id = city_id;
+  const res = await api.get(apiEndpoints.LOCATION_AUTOCOMPLETE, { params });
+  return res.data;
+};
+
+export const getSocietyProfileApi = async (slug) => {
+  const res = await api.get(`${apiEndpoints.GET_SOCIETY_PROFILE}/${slug}`);
+  return res.data;
+};
+
+
+
+

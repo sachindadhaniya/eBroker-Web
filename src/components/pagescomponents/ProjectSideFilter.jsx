@@ -20,10 +20,14 @@ import { Switch } from "@/components/ui/switch";
 import { IoCloseOutline, IoFilterSharp } from "react-icons/io5";
 import searchIcon from "@/assets/searchIcon.svg";
 import Image from "next/image";
-import { extractAddressComponents, isRTL } from "@/utils/helperFunction";
+import { extractAddressParts } from "@/utils/googlePlaces";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
 import { FiLock } from "react-icons/fi";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useQuery } from "@tanstack/react-query";
+import { categoriesFilterQueryDef } from "@/lib/siteQueries";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 /**
  * ProjectSideFilter component for filtering projects by various criteria
@@ -50,12 +54,16 @@ const ProjectSideFilter = ({
   const language = useSelector(
     (state) => state?.LanguageSettings?.current_language
   );
-  const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [loading, setLoading] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [totalCategories, setTotalCategories] = useState(0);
   const limit = 10;
+
+  // Matches the locale key each page's GSSP prefetches this query under (see pages/projects/index.jsx), hitting that cache on mount instead of firing a new request; mounts twice per page (mobile sheet + desktop sidebar), and react-query dedup collapses both into one fetch.
+  const activeLocale = useActiveLocale();
+  const categoriesQuery = useQuery(categoriesFilterQueryDef(limit, activeLocale));
+  const [categories, setCategories] = useState(() => categoriesQuery.data?.data || []);
+  const [totalCategories, setTotalCategories] = useState(() => categoriesQuery.data?.total || 0);
 
   // Filter states
   const [keywords, setKeywords] = useState("");
@@ -71,18 +79,18 @@ const ProjectSideFilter = ({
   const [isPremium, setIsPremium] = useState(false);
   const [projectType, setProjectType] = useState("All"); // 'All', 'upcoming', or 'under_construction'
 
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   // Handle place selection from custom autocomplete
   const handlePlaceSelect = (placeData, placeDetails) => {
     if (placeData) {
-      if (placeData.address_components) {
-        const data = extractAddressComponents(placeData);
+      if (placeData.address_components?.length) {
+        const { city, state, country } = extractAddressParts(placeData.address_components);
         setLocationInput({
-          formatted_address: data.formattedAddress,
-          city: data.city,
-          state: data.state,
-          country: data.country,
+          formatted_address: placeData.formatted_address,
+          city,
+          state,
+          country,
         });
       } else {
         setLocationInput({
@@ -139,41 +147,38 @@ const ProjectSideFilter = ({
     }
   };
 
-  const [isCategoriesFetched, setIsCategoriesFetched] = useState(false);
+  const [isCategoriesFetched, setIsCategoriesFetched] = useState(() => !!categoriesQuery.data);
   const [categoriesLoading, setCategoriesLoading] = useState(false);
 
+  // Page 1 (offset 0) is owned by categoriesQuery above (SSR-prefetched, react-query-deduped); this stays a plain imperative fetch appended to local state, same pattern as PropertyList.jsx's "load more" (page 1 via useQuery, further pages imperative).
   const fetchCategories = async () => {
     setCategoriesLoading(true);
     try {
       const res = await getCategoriesApi({ limit: limit, offset: offset });
       if (res?.data) {
-        if (offset > 0) {
-          setCategories((prev) => [...prev, ...res.data]);
-        } else {
-          setCategories(res.data);
-        }
-        setIsCategoriesFetched(true);
+        setCategories((prev) => [...prev, ...res.data]);
         if (res.total !== undefined) {
           setTotalCategories(res.total);
         }
-      } else {
-        if (offset === 0) {
-          setCategories([]);
-        }
-        setIsCategoriesFetched(true);
       }
     } catch (error) {
       console.error("Error fetching categories:", error);
-      if (offset === 0) {
-        setCategories([]);
-      }
-      setIsCategoriesFetched(true);
     } finally {
       setCategoriesLoading(false);
     }
   };
 
+  // Resyncs local state when categoriesQuery's data changes (language change or refetch), only while still on page 1 — once "load more" has appended further pages, a background refetch here would silently drop them.
   useEffect(() => {
+    if (offset > 0 || !categoriesQuery.data) return;
+    setCategories(categoriesQuery.data?.data || []);
+    setTotalCategories(categoriesQuery.data?.total || 0);
+    setIsCategoriesFetched(true);
+  }, [categoriesQuery.data, offset]);
+
+  // Page 1 is owned by categoriesQuery/the resync effect above; this only runs for "load more" (offset set to a multiple of limit > 0) — pagination is otherwise unchanged from before page 1 moved to react-query.
+  useEffect(() => {
+    if (offset === 0) return;
     fetchCategories();
   }, [offset, language]);
 
@@ -237,9 +242,10 @@ const ProjectSideFilter = ({
   };
   const hasMoreCategories = categories.length < totalCategories;
 
-  // Check if any filters have been applied
-  // Locked filters (location, featured, premium) are pre-set and cannot be cleared,
-  // so they must NOT count toward "a filter is applied" check.
+  // categoriesLoading only tracks the imperative "load more" fetch (offset > 0); page 1 can also still be loading (e.g. not-yet-SSR-migrated page or static export with no prefetched cache) — without this the dropdown would flash "No categories found" instead of "Loading".
+  const isCategoriesLoadingUI = categoriesLoading || (offset === 0 && categoriesQuery.isLoading && !categoriesQuery.data);
+
+  // Check if any filters have been applied — locked filters (location, featured, premium) are pre-set/uncleanable, so they must NOT count toward this check.
   const hasAnyFilterApplied = () => {
     const defaultCategoryValue =
       categories?.length > 0 ? "all" : "no-categories-found";
@@ -341,7 +347,7 @@ const ProjectSideFilter = ({
             <SelectTrigger className="primaryBackgroundBg leadColor newBorderColor !h-full w-full border-[1.5px] !px-3 !py-2.5 text-sm focus:outline-none focus:ring-0 sm:!px-4 sm:!py-3 sm:text-base !shadow-none">
               <SelectValue
                 placeholder={
-                  categoriesLoading
+                  isCategoriesLoadingUI
                     ? t("loading")
                     : categories?.length > 0
                       ? t("all")
@@ -350,7 +356,7 @@ const ProjectSideFilter = ({
               />
             </SelectTrigger>
             <SelectContent className="max-w-min">
-              {categoriesLoading ? (
+              {isCategoriesLoadingUI ? (
                 <SelectItem value="loading" disabled>
                   {t("loading")}
                 </SelectItem>

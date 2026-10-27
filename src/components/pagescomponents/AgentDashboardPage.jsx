@@ -1,20 +1,16 @@
 import React, { useState } from 'react'
 import dynamic from 'next/dynamic'
-const PushNotificationLayout = dynamic(() => import('@/components/wrapper/PushNotificationLayout'), { ssr: false })
+import { useForegroundNotification } from '@/providers/FCMProvider'
 const VerticleLayout = dynamic(() => import('@/components/agent-layout/VerticleLayout'), { ssr: false })
 const AgentRoot = dynamic(() => import('@/components/agent/AgentRoot'), { ssr: false })
 
 const AgentDashboardPage = () => {
     const [notificationData, setNotificationData] = useState(null)
-    const handleNotificationReceived = (data) => {
-        setNotificationData(data)
-    }
+    useForegroundNotification(setNotificationData)
     return (
-        <PushNotificationLayout onNotificationReceived={handleNotificationReceived}>
-            <VerticleLayout>
-                <AgentRoot notificationData={notificationData} />
-            </VerticleLayout>
-        </PushNotificationLayout>
+        <VerticleLayout>
+            <AgentRoot notificationData={notificationData} />
+        </VerticleLayout>
     )
 }
 

@@ -6,18 +6,21 @@ import ChatInputSkeleton from "./ChatInputSkeleton";
 import NoChatFoundSkeleton from "./NoChatFoundSkeleton";
 import SelectConversationSkeleton from "./SelectConversationSkeleton";
 
-const UserChatSkeleton = ({ isMobile = false }) => {
+const UserChatSkeleton = ({ isMobile = false, showTabs = false }) => {
     return (
         <div className="flex h-[700px] min-h-[90%] flex-col">
-            {/* Title skeleton */}
-            <div>
-                <Skeleton className="h-8 w-32 mb-4 mt-2" />
-            </div>
-
             <div className="flex h-full w-full bg-white">
                 {/* Chat List Skeleton */}
                 {(!isMobile || (isMobile && false)) && (
-                    <div className="w-full overflow-y-auto ltr:border-r rtl:border-l sm:w-1/3">
+                    <div className="flex w-full flex-col overflow-y-auto ltr:border-r rtl:border-l sm:w-1/3">
+                        {showTabs && (
+                            <div className="flex min-h-16 items-center px-3 border-b newBorderColor bg-white md:min-h-20">
+                                <div className="grid w-full grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-xl">
+                                    <Skeleton className="h-8 rounded-lg bg-white shadow-sm" />
+                                    <Skeleton className="h-8 rounded-lg bg-gray-200" />
+                                </div>
+                            </div>
+                        )}
                         <ChatListSkeleton count={6} />
                     </div>
                 )}

@@ -15,11 +15,11 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FaPlay } from "react-icons/fa";
 import { MdAddCircleOutline, MdDeleteOutline } from "react-icons/md";
+import { BiMap } from "react-icons/bi";
 import { useSelector } from 'react-redux';
 import Swal from 'sweetalert2';
 import { getShortTimeAgo } from '@/utils/helperFunction';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
-import LightBox from '../property-detail/LightBox';
 import { useTranslation } from '../context/TranslationContext';
 import AddStoryModal from '../stories/AddStoryModal';
 
@@ -57,23 +57,25 @@ const StoryPreviewModal = ({ story, onOpenChange }) => (
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
         <div className="bg-gray-50 border-y">
-            <div className="grid grid-cols-7 px-6 py-4">
-                {['w-24', 'w-16', 'w-16', 'w-24', 'w-24', 'w-12', 'w-16'].map((width, i) => (
+            <div className="grid grid-cols-6 px-6 py-4 gap-4">
+                {['w-24', 'w-24', 'w-24', 'w-24', 'w-16', 'w-16'].map((width, i) => (
                     <Skeleton key={i} className={`h-4 ${width}`} />
                 ))}
             </div>
         </div>
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
             <div key={rowIndex} className="border-b px-6 py-4">
-                <div className="grid grid-cols-7 gap-4 items-center">
+                <div className="grid grid-cols-6 gap-4 items-center">
                     <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-16 w-16 rounded-md" />
-                    <Skeleton className="h-16 w-16 rounded-md" />
+                    <div className="flex items-center gap-3">
+                        <Skeleton className="h-[50px] w-[50px] rounded-md shrink-0" />
+                        <Skeleton className="h-4 w-32" />
+                    </div>
                     <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-12 mx-auto" />
+                    <Skeleton className="h-6 w-20 rounded" />
+                    <Skeleton className="h-4 w-12" />
                     <div className="flex justify-center">
-                        <Skeleton className="h-8 w-8 rounded-md" />
+                        <Skeleton className="h-10 w-10 rounded" />
                     </div>
                 </div>
             </div>
@@ -93,8 +95,6 @@ const AgentStories = () => {
     const [offset, setOffset] = useState(0);
     const [isAddStoryOpen, setIsAddStoryOpen] = useState(false);
     const [previewStory, setPreviewStory] = useState(null);
-    const [viewerIsOpen, setViewerIsOpen] = useState(false);
-    const [lightboxImage, setLightboxImage] = useState(null);
     const limit = 8;
 
     const fetchStories = async () => {
@@ -188,75 +188,66 @@ const AgentStories = () => {
             accessor: "story_id",
             align: "left",
             renderCell: (elem) => (
-                <span className="text-sm font-medium">{elem.story_id}</span>
+                <span className="text-sm font-bold secondryTextColor">{elem.story_id}</span>
             ),
-        },
-        {
-            header: t("storyThumbnail"),
-            accessor: "thumbnail_url",
-            align: "center",
-            renderCell: (elem) => {
-                if (!elem.thumbnail_url) {
-                    return <span className="text-xs">-</span>;
-                }
-                return (
-                    <div
-                        className="relative h-16 w-16 mx-auto rounded-md overflow-hidden bg-gray-100 cursor-pointer"
-                        onClick={() => {
-                            setLightboxImage({
-                                src: elem.thumbnail_url,
-                                alt: elem.story_id,
-                            });
-                            setViewerIsOpen(true);
-                        }}
-                    >
-                        <ImageWithPlaceholder
-                            src={elem.thumbnail_url}
-                            alt={elem.story_id}
-                            width={60}
-                            height={60}
-                            className="h-full w-full"
-                        />
-                    </div>
-                );
-            },
         },
         {
             header: t("story"),
             accessor: "media_type",
-            align: "center",
+            align: "left",
+            className: "min-w-[260px]",
             renderCell: (elem) => {
-                if (!elem.media_url) {
-                    return <span className="text-xs">-</span>;
-                }
                 const isVideo = elem.media_type === "video";
+                const entity = elem.linked_entity;
+                const locationText = [entity?.location?.city, entity?.location?.state, entity?.location?.country]
+                    .filter(Boolean)
+                    .join(", ");
                 return (
-                    <div
-                        className="relative h-16 w-16 mx-auto rounded-md overflow-hidden bg-gray-100 cursor-pointer"
-                        onClick={() => setPreviewStory(elem)}
-                    >
-                        {isVideo ? (
-                            <video
-                                src={elem.media_url}
-                                muted
-                                playsInline
-                                preload="metadata"
-                                className="h-full w-full object-cover pointer-events-none"
-                            />
-                        ) : (
-                            <ImageWithPlaceholder
-                                src={elem.media_url}
-                                alt={elem.story_id}
-                                width={60}
-                                height={60}
-                                className="h-full w-full"
-                            />
-                        )}
-                        {isVideo && (
-                            <span className="absolute inset-0 flex items-center justify-center bg-black/20">
-                                <FaPlay className="text-white h-4 w-4" />
+                    <div className="flex items-center gap-3">
+                        <div
+                            className="relative h-[50px] w-[50px] shrink-0 rounded-md overflow-hidden bg-gray-100 cursor-pointer"
+                            onClick={() => elem.media_url && setPreviewStory(elem)}
+                        >
+                            {isVideo && elem.thumbnail_url ? (
+                                <ImageWithPlaceholder
+                                    src={elem.thumbnail_url}
+                                    alt={elem.story_id}
+                                    width={60}
+                                    height={60}
+                                    className="h-full w-full"
+                                />
+                            ) : isVideo ? (
+                                <video
+                                    src={elem.media_url}
+                                    muted
+                                    playsInline
+                                    preload="metadata"
+                                    className="h-full w-full object-cover pointer-events-none"
+                                />
+                            ) : (
+                                <ImageWithPlaceholder
+                                    src={elem.thumbnail_url || elem.media_url}
+                                    alt={elem.story_id}
+                                    width={60}
+                                    height={60}
+                                    className="h-full w-full"
+                                />
+                            )}
+                            {isVideo && (
+                                <span className="absolute inset-0 flex items-center justify-center bg-black/20">
+                                    <FaPlay className="text-white h-3.5 w-3.5" />
+                                </span>
+                            )}
+                        </div>
+                        <div className="flex flex-col gap-1 min-w-0">
+                            <span className="text-sm font-bold secondryTextColor truncate">
+                                {entity?.title || "-"}
                             </span>
-                        )}
+                            <span className="flex items-center gap-1 text-sm leadColor">
+                                <BiMap className="h-[18px] w-[18px] shrink-0 opacity-75" />
+                                <span className="truncate">{locationText || t("locationNotAvailable")}</span>
+                            </span>
+                        </div>
                     </div>
                 );
             },
@@ -264,14 +255,14 @@ const AgentStories = () => {
         {
             header: t("postedSince"),
             accessor: "created_at",
-            align: "center",
+            align: "left",
             renderCell: (elem) => {
                 if (!elem.created_at) return <span className="text-xs">-</span>;
                 const createdDate = new Date(elem.created_at);
                 if (Number.isNaN(createdDate.getTime())) return <span className="text-xs">-</span>;
                 return (
-                    <span className="text-sm secondryTextColor">
-                        {getShortTimeAgo(elem.created_at)}
+                    <span className="text-sm font-medium secondryTextColor">
+                        {getShortTimeAgo(elem.created_at, true, t)}
                     </span>
                 );
             },
@@ -279,13 +270,16 @@ const AgentStories = () => {
         {
             header: t("listingType"),
             accessor: "linked_entity",
-            align: "center",
+            align: "left",
             renderCell: (elem) => {
                 const entity = elem.linked_entity;
                 if (!entity?.type) return <span className="text-xs">-</span>;
                 const isProperty = entity.type === "property";
                 return (
-                    <span className={`inline-block primaryBg primaryTextColor text-[11px] font-semibold px-2 py-0.5 rounded-md`}>
+                    <span
+                        className={`inline-block text-sm font-bold px-2 py-1 rounded ${isProperty ? "bg-[#5CC18429] text-[#5CC184]" : "bg-[#DB930529] text-[#DB9305]"
+                            }`}
+                    >
                         {t(entity.type)}
                     </span>
                 );
@@ -294,12 +288,16 @@ const AgentStories = () => {
         {
             header: t("views"),
             accessor: "view_count",
-            align: "center",
-            renderCell: (elem) => (
-                <span className="text-sm secondryTextColor">
-                    {elem.view_count ?? 0}
-                </span>
-            ),
+            align: "left",
+            renderCell: (elem) => {
+                const count = elem.view_count ?? 0;
+                const formatted = count >= 1000 ? `${(count / 1000).toFixed(2).replace(/\.?0+$/, "")}K` : count;
+                return (
+                    <span className="text-sm font-medium secondryTextColor">
+                        {formatted} {t("view")}
+                    </span>
+                );
+            },
         },
         {
             header: t("action"),
@@ -316,11 +314,11 @@ const AgentStories = () => {
                                         <Button
                                             size="sm"
                                             variant="outline"
-                                            className="bg-transparent h-8 w-8 p-0"
+                                            className="bg-gray-100 border-transparent hover:bg-gray-200 h-10 w-10 p-0 rounded"
                                             disabled={!canDelete}
                                             onClick={() => handleDeleteStory(elem.story_id)}
                                         >
-                                            <MdDeleteOutline className="h-4 w-4" />
+                                            <MdDeleteOutline className="h-5 w-5" />
                                         </Button>
                                     </span>
                                 </TooltipTrigger>
@@ -352,7 +350,7 @@ const AgentStories = () => {
                 <h1 className="text-2xl font-semibold">{t("myStories")}</h1>
                 <Button
                     type="button"
-                    className="primaryBg text-white hover:brandBg flex items-center gap-2"
+                    className="text-white brandBg hover:primaryBg flex items-center gap-2"
                     onClick={() => setIsAddStoryOpen(true)}
                 >
                     <MdAddCircleOutline className="size-6" />
@@ -405,14 +403,6 @@ const AgentStories = () => {
             <StoryPreviewModal
                 story={previewStory}
                 onOpenChange={(open) => !open && setPreviewStory(null)}
-            />
-
-            <LightBox
-                photos={lightboxImage ? [lightboxImage] : []}
-                viewerIsOpen={viewerIsOpen}
-                currentImage={0}
-                setCurrentImage={() => { }}
-                onClose={() => setViewerIsOpen(false)}
             />
         </div>
     );

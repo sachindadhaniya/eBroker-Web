@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import {
     Dialog,
     DialogContent,
@@ -13,14 +14,16 @@ import { Button } from "@/components/ui/button";
 import CustomLocationAutocomplete from '../location-search/CustomLocationAutocomplete';
 import Map from '../google-maps/GoogleMap';
 import { useTranslation } from '../context/TranslationContext';
-import { extractAddressComponents } from '@/utils/helperFunction';
+import { parsePlaceDetails, extractAddressParts } from '@/utils/googlePlaces';
+import { isOpenStreetMapProvider } from '@/utils/mapProvider';
 import toast from 'react-hot-toast';
 import { AiOutlineClose } from "react-icons/ai";
 import { MdOutlineMyLocation } from "react-icons/md";
 import { getMapDetailsApi } from '@/api/apiRoutes';
 
-const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocation }) => {
+const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocation, country_id = null }) => {
     const t = useTranslation();
+    const webSettings = useSelector((state) => state.WebSetting?.data);
     const [isLoadingLocation, setIsLoadingLocation] = useState(false);
     const [selectedLocation, setSelectedLocation] = useState({
         location: initialLocation?.location || '',
@@ -34,6 +37,7 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
     // Update state when initialLocation changes
     useEffect(() => {
         if (initialLocation) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setSelectedLocation({
                 location: initialLocation.location || '',
                 latitude: initialLocation.latitude || null,
@@ -47,28 +51,33 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
 
     // Fetch address from coordinates using API
     const fetchAddressFromCoordinates = async (lat, lng) => {
+        setIsLoadingLocation(true);
         try {
             const response = await getMapDetailsApi({
                 latitude: lat.toString(),
                 longitude: lng.toString(),
-                place_id: ""
+                place_id: "",
+                country_id
             });
 
-            if (response?.error === false && response?.data?.result) {
-                const firstResult = response.data.result;
-                const addressData = extractAddressComponents(firstResult);
-                const formattedAddress = firstResult.formatted_address || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            const parsedDetails = response?.error === false
+                ? parsePlaceDetails(response?.data, isOpenStreetMapProvider(webSettings))
+                : null;
+
+            if (parsedDetails) {
+                const { city, state, country } = extractAddressParts(parsedDetails.addressComponents);
+                const formattedAddress = parsedDetails.formattedAddress || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
 
                 setSelectedLocation({
                     location: formattedAddress,
-                    city: addressData.city || '',
-                    state: addressData.state || '',
-                    country: addressData.country || '',
+                    city: city || '',
+                    state: state || '',
+                    country: country || '',
                     latitude: lat,
                     longitude: lng
                 });
 
-                return { address: formattedAddress, ...addressData };
+                return { address: formattedAddress, city, state, country };
             } else {
                 const fallbackAddress = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                 setSelectedLocation({
@@ -83,7 +92,7 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
             }
         } catch (error) {
             console.error("Error fetching address from coordinates:", error);
-            const fallbackAddress = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            const fallbackAddress = `${lat?.toFixed(6)}, ${lng?.toFixed(6)}`;
             setSelectedLocation({
                 location: fallbackAddress,
                 city: '',
@@ -93,6 +102,8 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
                 longitude: lng
             });
             return { address: fallbackAddress };
+        } finally {
+            setIsLoadingLocation(false);
         }
     };
 
@@ -148,7 +159,8 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
     const handlePlaceSelect = (placeData) => {
         try {
             if (placeData) {
-                const { city, state, country, formattedAddress } = extractAddressComponents(placeData);
+                const { city, state, country } = extractAddressParts(placeData.address_components);
+                const formattedAddress = placeData.formatted_address;
                 const lat = placeData.latitude;
                 const lng = placeData.longitude;
 
@@ -248,6 +260,7 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
                                     showFindMyLocation={false}
                                     debounceMs={1000}
                                     maxResults={10}
+                                    country_id={country_id}
                                     inputProps={{
                                         name: "locationSearch",
                                         id: "locationSearch",
@@ -274,7 +287,15 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
                     {/* Map */}
                     <div>
                         <label className="text-sm mb-2 block font-medium">{t("dragMarkerToSelectLocation")}</label>
-                        <div className="rounded-lg overflow-hidden h-[13rem] md:h-[21rem]">
+                        <div className="relative rounded-lg overflow-hidden h-[13rem] md:h-[21rem]">
+                            {isLoadingLocation && (
+                                <div className="absolute top-3 right-3 rtl:left-3 rtl:right-auto z-[1000] flex items-center justify-center h-8 w-8 rounded-full bg-white/90 shadow-md backdrop-blur-sm border border-gray-100 pointer-events-none">
+                                    <svg className="animate-spin h-4 w-4 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                </div>
+                            )}
                             <Map
                                 onSelectLocation={handleMapLocationSelect}
                                 latitude={selectedLocation.latitude}
@@ -282,6 +303,8 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
                                 showLabel={false}
                                 isDraggable={true}
                                 showOnlyRadius={false}
+                                showRadius={false}
+                                country_id={country_id}
                             />
                         </div>
                     </div>

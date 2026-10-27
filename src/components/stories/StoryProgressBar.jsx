@@ -15,12 +15,10 @@ const StoryProgressBar = ({
   const [progress, setProgress] = useState(0);
   const timerRef = useRef(null);
   const progressIntervalRef = useRef(null);
-  // Elapsed playback time (ms) for the current story, preserved across pause/resume
-  // so resuming continues the bar from where it was held, not from the start.
+  // Elapsed playback time (ms) for the current story, preserved across pause/resume so resuming continues from where it was held
   const elapsedRef = useRef(0);
 
-  // Reset progress only when the story itself changes (or an explicit restart is
-  // requested) — NOT on every pause/resume toggle.
+  // Reset progress only when the story itself changes (or an explicit restart is requested) — NOT on every pause/resume toggle
   useEffect(() => {
     elapsedRef.current = 0;
     setProgress(0);

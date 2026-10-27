@@ -16,18 +16,20 @@ import {
   markStoryViewedLocal,
 } from "@/redux/slices/storiesSlice";
 import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithPlaceholder";
-import { VerifiedAgentBadge, formatPriceAbbreviated, isRTL, getShortTimeAgo } from "@/utils/helperFunction";
+<<<<<<< HEAD
+import { VerifiedAgentBadge, getShortTimeAgo, formatPriceAbbreviated } from "@/utils/helperFunction";
+=======
+import { VerifiedAgentBadge, getShortTimeAgo } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
+>>>>>>> stage/pre-merge-working-tree
 import { premiumIcon } from "@/assets/svg";
 import { useTranslation } from "../context/TranslationContext";
 import ShareDialog from "@/components/reusable-components/ShareDialog";
 import StoryProgressBar from "./StoryProgressBar";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
-// Shared "no premium access" CTA — used both for a single locked story
-// (isPremiumLocked) and the end-of-agent locked-stories summary (isEndCard).
-// These are mutually exclusive at runtime (isPremiumLocked reads currentStory,
-// which is null whenever isEndCard is true) but render the same UI shape and
-// copy, so both the markup and the default title/labels live in one place
-// instead of being duplicated (and re-translated identically) per case.
+// Shared "no premium access" CTA for a single locked story (isPremiumLocked) and the end-of-agent locked-stories summary (isEndCard) — mutually exclusive at runtime but same UI shape/copy, so markup and default labels live here once instead of being duplicated per case
 const PremiumAccessOverlay = ({
   onBackgroundClick,
   backdropBlur = false,
@@ -88,7 +90,11 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
   const isUserLoggedIn = useAuthStatus();
   const lang = router?.query?.lang || "en";
   const t = useTranslation();
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
+<<<<<<< HEAD
+=======
+  const { formatPrice } = useFormatPrice();
+>>>>>>> stage/pre-merge-working-tree
 
   const {
     agentsStories,
@@ -114,9 +120,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     ].sort(byCreatedAt)
     : [];
 
-  // When the user lacks premium access, the API returns an empty premium_stories
-  // array plus a premium_story_count instead of per-story locked entries. Represent
-  // that as a single virtual "end card" slide appended after the real stories.
+  // When the user lacks premium access, the API returns an empty premium_stories array plus a premium_story_count instead of per-story locked entries — represented as a single virtual "end card" slide appended after the real stories
   const lockedPremiumCount = activeAgent?.premium_story_count || 0;
   const hasLockedPremiumEndCard =
     lockedPremiumCount > 0 && (activeAgent?.premium_stories?.length || 0) === 0;
@@ -127,9 +131,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     ? [...stories, { story_id: "premium-end-card" }]
     : stories;
 
-  // Admin-uploaded stories carry agent_id: 0 and an admin_slug_id instead of a
-  // regular agent slug — route to the admin's profile with ?is_admin=true, same
-  // convention used by AgentDetails/AgentProfileCard for admin profile links.
+  // Admin-uploaded stories carry agent_id: 0 and an admin_slug_id instead of a regular agent slug — route to the admin's profile with ?is_admin=true, same convention as AgentDetails/AgentProfileCard
   const agentProfileSlug = activeAgent?.is_admin
     ? activeAgent?.admin_slug_id
     : activeAgent?.slug_id || activeAgent?.agent_slug_id || activeAgent?.agent_id;
@@ -153,6 +155,10 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
   const [isPaused, setIsPaused] = useState(false);
   const [muted, setMuted] = useState(false);
   const [videoDuration, setVideoDuration] = useState(null);
+<<<<<<< HEAD
+  const [hasVideoError, setHasVideoError] = useState(false);
+=======
+>>>>>>> stage/pre-merge-working-tree
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [restartTick, setRestartTick] = useState(0);
 
@@ -163,9 +169,236 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
   const [isDragging, setIsDragging] = useState(false);
   const hasDraggedRef = useRef(false);
 
+<<<<<<< HEAD
+  // Press / hold to pause refs (declared unconditionally at top to avoid Rules of Hooks violations)
+  const LONG_PRESS_MS = 200;
+  const pressTimerRef = useRef(null);
+  const holdTriggeredRef = useRef(false);
+
+  // Favorite (like/dislike) state for the story's linked property — projects have no favourite endpoint, so the heart button is property-only
+  const [isEntityLiked, setIsEntityLiked] = useState(false);
+  const [isFavLoading, setIsFavLoading] = useState(false);
+
+  useEffect(() => {
+    setIsEntityLiked(Boolean(linkedEntity?.is_favourite));
+  }, [linkedEntity]);
+
+  useEffect(() => {
+    setHasVideoError(false);
+  }, [currentStory?.id, activeStoryIndex, activeAgentId]);
+
+  const webSettings = useSelector((state) => state?.WebSetting?.data);
+
+  // Ref tracking the last newly-seen story pending an API view-record call on close
+  const pendingViewRecordRef = useRef(null);
+  const videoRef = useRef(null);
+
+  const duration = currentStory
+    ? currentStory?.media_type === "video" && videoDuration
+      ? videoDuration * 1000
+      : (currentStory?.duration_seconds || 6) * 1000
+    : 6000;
+  // Determine user role for package upgrades
+  const userRole = useSelector((state) => state.User?.role ?? "user");
+
+  // Determine premium access block
+  const isPremiumLocked = currentStory?.is_premium && (
+    linkedEntity?.type === "property"
+      ? !userHasPremiumPropertiesAccess
+      : linkedEntity?.type === "project"
+        ? !userHasPremiumProjectsAccess
+        : true
+  );
+
+  // Guest view limit
+  const isGuestLimitReached = !isUserLoggedIn && guestViewCount >= 5;
+
+  // Keep the latest values reachable from a stable callback (see flushPendingViewRecord below) without changing its identity every render
+  const latestRef = useRef({});
+  latestRef.current = { isUserLoggedIn, currentStory, isPremiumLocked, isGuestLimitReached, viewedOverrides, stories, activeStoryIndex };
+
+  // Records the view for the single furthest story reached on the agent being left
+  const flushPendingViewRecord = useCallback(() => {
+    const { isUserLoggedIn, currentStory, isPremiumLocked, isGuestLimitReached, viewedOverrides } = latestRef.current;
+
+    let storyIdToRecord = pendingViewRecordRef.current;
+    if (!storyIdToRecord && currentStory && !isPremiumLocked && !isGuestLimitReached) {
+      const alreadySeen = currentStory.is_seen || viewedOverrides[currentStory.story_id];
+      if (!alreadySeen) {
+        storyIdToRecord = currentStory.story_id;
+      }
+    }
+
+    if (isUserLoggedIn && storyIdToRecord) {
+      storyViewApi({ story_id: storyIdToRecord }).catch((err) =>
+        console.error("Error sending story view:", err)
+      );
+      pendingViewRecordRef.current = null;
+    }
+  }, []);
+
+  const handleClose = useCallback(() => {
+    flushPendingViewRecord();
+    dispatch(setActiveAgentId(null));
+  }, [flushPendingViewRecord, dispatch]);
+
+  const handleNext = useCallback(() => {
+    if (activeStoryIndex < virtualSlideCount - 1) {
+      dispatch(setActiveStoryIndex(activeStoryIndex + 1));
+      setVideoDuration(null);
+    } else {
+      const nextIndex = agentIndex + 1;
+      if (nextIndex < (agentsStories?.length ?? 0)) {
+        flushPendingViewRecord();
+        dispatch(setActiveAgentId(agentsStories[nextIndex]?.agent_id));
+        setVideoDuration(null);
+      } else {
+        handleClose();
+      }
+    }
+  }, [activeStoryIndex, virtualSlideCount, agentIndex, agentsStories, dispatch, handleClose, flushPendingViewRecord]);
+
+  const handlePrev = useCallback(() => {
+    if (activeStoryIndex > 0) {
+      dispatch(setActiveStoryIndex(activeStoryIndex - 1));
+      setVideoDuration(null);
+    } else {
+      const prevIndex = agentIndex - 1;
+      if (prevIndex >= 0) {
+        flushPendingViewRecord();
+        dispatch(setActiveAgentId(agentsStories[prevIndex]?.agent_id));
+        setVideoDuration(null);
+      } else {
+        setRestartTick((tick) => tick + 1);
+      }
+    }
+  }, [activeStoryIndex, agentIndex, agentsStories, dispatch, flushPendingViewRecord]);
+
+  // Tap overlays touch gesture variables to handle tap-to-navigate vs drag-to-close
+  const overlayTouchStartX = useRef(0);
+  const overlayTouchStartY = useRef(0);
+  const overlayHasMoved = useRef(false);
+
+  const handleOverlayTouchStart = useCallback((e) => {
+    const touch = e.touches[0];
+    overlayTouchStartX.current = touch.clientX;
+    overlayTouchStartY.current = touch.clientY;
+    overlayHasMoved.current = false;
+  }, []);
+
+  const handleOverlayTouchMove = useCallback((e) => {
+    const touch = e.touches[0];
+    const diffY = Math.abs(touch.clientY - overlayTouchStartY.current);
+    const diffX = Math.abs(touch.clientX - overlayTouchStartX.current);
+    if (diffY > 10 || diffX > 10) {
+      overlayHasMoved.current = true;
+    }
+  }, []);
+
+  const handleOverlayTouchEnd = useCallback((e, action) => {
+    if (overlayHasMoved.current) return;
+
+    e.stopPropagation();
+    e.preventDefault();
+    setIsPaused(false);
+    if (action === "prev") {
+      handlePrev();
+    } else {
+      handleNext();
+    }
+  }, [handlePrev, handleNext, setIsPaused]);
+
+  // 1. Initial Seen State Tracking when currentStory changes.
+  useEffect(() => {
+    if (!currentStory) return;
+
+    if ((isPremiumLocked || isGuestLimitReached) && pendingViewRecordRef.current) {
+      flushPendingViewRecord();
+    }
+
+    const storyId = currentStory.story_id;
+    const alreadySeen = currentStory.is_seen || viewedOverrides[storyId];
+
+    if (alreadySeen || isPremiumLocked || isGuestLimitReached) return;
+
+    dispatch(
+      markStoryViewedLocal({
+        story_id: storyId,
+        is_guest: !isUserLoggedIn,
+      })
+    );
+
+    const { stories: latestStories, activeStoryIndex: latestActiveIndex } = latestRef.current;
+    const isLastStoryOfAgent = latestActiveIndex >= latestStories.length - 1;
+
+    if (isLastStoryOfAgent) {
+      if (isUserLoggedIn) {
+        storyViewApi({ story_id: storyId }).catch((err) =>
+          console.error("Error sending story view instantly:", err)
+        );
+      }
+      pendingViewRecordRef.current = null;
+    } else {
+      pendingViewRecordRef.current = storyId;
+    }
+  }, [currentStory, isPremiumLocked, isGuestLimitReached, isUserLoggedIn, dispatch, viewedOverrides, flushPendingViewRecord]);
+
+  // 1b. Safety net: flush whatever is still pending on viewer close/unmount
+  useEffect(() => {
+    return () => {
+      flushPendingViewRecord();
+    };
+  }, [flushPendingViewRecord]);
+
+  // 1c. Clear hold timer on unmount
+  useEffect(() => {
+    return () => {
+      if (pressTimerRef.current) {
+        clearTimeout(pressTimerRef.current);
+      }
+    };
+  }, []);
+
+  // 2. Sync HTML5 Video playback with pause state
+  useEffect(() => {
+    if (videoRef.current) {
+      if (isPaused || isPremiumLocked || isGuestLimitReached || isEndCard) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play().catch((err) => console.log("Video autoplay blocked:", err));
+      }
+    }
+  }, [isPaused, currentStory, isPremiumLocked, isGuestLimitReached, isEndCard]);
+
+  // 3. Desktop keyboard navigation: Left/Right arrows to go prev/next, Space to pause/play, M to mute/unmute
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        isRtl ? handleNext() : handlePrev();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        isRtl ? handlePrev() : handleNext();
+      } else if (e.code === "Space") {
+        e.preventDefault();
+        setIsPaused((prev) => !prev);
+      } else if (e.code === "KeyM") {
+        e.preventDefault();
+        setMuted((prev) => !prev);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handlePrev, handleNext, isRtl]);
+
+  const handleTouchStart = (e) => {
+    const target = e.target;
+=======
   const handleTouchStart = (e) => {
     const target = e.target;
     // Ignore swipe action if dragging on buttons/links/interactive inputs
+>>>>>>> stage/pre-merge-working-tree
     if (target.closest("button") || target.closest("a") || target.closest("input")) {
       return;
     }
@@ -206,15 +439,19 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     }
   };
 
+<<<<<<< HEAD
+=======
   const webSettings = useSelector((state) => state?.WebSetting?.data);
 
+>>>>>>> stage/pre-merge-working-tree
   const handleShareClick = (e) => {
     e.stopPropagation();
     setIsShareModalOpen(true);
   };
 
-  // Favorite (like/dislike) state for the story's linked property. Projects have
-  // no favourite endpoint in this app, so the heart button is property-only.
+<<<<<<< HEAD
+=======
+  // Favorite (like/dislike) state for the story's linked property — projects have no favourite endpoint, so the heart button is property-only
   const [isEntityLiked, setIsEntityLiked] = useState(false);
   const [isFavLoading, setIsFavLoading] = useState(false);
 
@@ -222,6 +459,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     setIsEntityLiked(Boolean(linkedEntity?.is_favourite));
   }, [linkedEntity]);
 
+>>>>>>> stage/pre-merge-working-tree
   const handleFavoriteToggle = async (e) => {
     e.stopPropagation();
     if (isFavLoading || !isLinkedProperty) return;
@@ -256,6 +494,16 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     }
   };
 
+<<<<<<< HEAD
+  const handleVideoMetadata = (e) => {
+    setVideoDuration(e.target.duration);
+    setHasVideoError(false);
+  };
+
+  const handleVideoError = () => {
+    setHasVideoError(true);
+  };
+=======
   // Ref tracking the last newly-seen story pending an API view-record call on close
   const pendingViewRecordRef = useRef(null);
   const videoRef = useRef(null);
@@ -265,7 +513,6 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
       ? videoDuration * 1000
       : (currentStory?.duration_seconds || 6) * 1000
     : 6000;
-
   // Determine user role for package upgrades
   const userRole = useSelector((state) => state.User?.role ?? "user");
 
@@ -283,26 +530,15 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
 
   // Navigation handlers
 
-  // Keep the latest values reachable from a stable callback (see flushPendingViewRecord
-  // below) without making that callback's identity change on every render — an unstable
-  // identity would retrigger the unmount-flush effect's cleanup on every render instead
-  // of only on real unmount, causing the pending story to be flushed (and cleared) far
-  // too early and never fire again when the viewer actually closes.
+  // Keep the latest values reachable from a stable callback (see flushPendingViewRecord below) without changing its identity every render — an unstable identity would retrigger the unmount-flush effect's cleanup on every render, flushing the pending story far too early and never firing again on real close
   const latestRef = useRef({});
   latestRef.current = { isUserLoggedIn, currentStory, isPremiumLocked, isGuestLimitReached, viewedOverrides, stories, activeStoryIndex };
 
-  // Record the view for the single furthest story reached on the agent being left, if any.
-  // pendingViewRecordRef is only ever set for stories that weren't already seen,
-  // so this never re-fires for a story that's already been recorded. Called when
-  // hitting a premium/guest wall, switching to a different agent, and when the whole
-  // viewer closes — so exactly one call happens per agent visit, for the last-reached story.
+  // Records the view for the single furthest story reached on the agent being left — pendingViewRecordRef is only set for stories not already seen, so this never re-fires for an already-recorded story; called on premium/guest wall, agent switch, or viewer close, so exactly one call happens per agent visit
   const flushPendingViewRecord = useCallback(() => {
     const { isUserLoggedIn, currentStory, isPremiumLocked, isGuestLimitReached, viewedOverrides } = latestRef.current;
 
-    // Fall back to whatever story is currently on screen if the tracking effect
-    // hasn't set the ref yet (e.g. closing in the same tick the viewer landed on
-    // its final story). Without this fallback, closing right on the last agent's
-    // last story could race the effect and silently skip the API call.
+    // Fall back to the story currently on screen if the tracking effect hasn't set the ref yet (e.g. closing in the same tick the viewer landed on its final story) — otherwise closing on the last agent's last story could race the effect and silently skip the API call
     let storyIdToRecord = pendingViewRecordRef.current;
     if (!storyIdToRecord && currentStory && !isPremiumLocked && !isGuestLimitReached) {
       const alreadySeen = currentStory.is_seen || viewedOverrides[currentStory.story_id];
@@ -326,8 +562,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
 
   const handleNext = useCallback(() => {
     if (activeStoryIndex < virtualSlideCount - 1) {
-      // Advances through real stories, and onto the locked-premium end card
-      // (if any) once the real stories run out.
+      // Advances through real stories, then onto the locked-premium end card (if any) once real stories run out
       dispatch(setActiveStoryIndex(activeStoryIndex + 1));
       setVideoDuration(null);
     } else {
@@ -396,23 +631,11 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     }
   }, [handlePrev, handleNext, setIsPaused]);
 
-  // 1. Initial Seen State Tracking when currentStory changes
-  //
-  // Only ONE story-view API call is made per agent visit: for whichever story the
-  // user actually last reached before leaving (end of agent, premium/guest wall, or
-  // close) — not one call per story. Intermediate stories just overwrite
-  // pendingViewRecordRef as the user passes through them; nothing is sent for them.
-  //
-  // This effect re-runs on its own markStoryViewedLocal dispatch (viewedOverrides is
-  // a dep), but that re-run is a no-op: alreadySeen becomes true on the second pass,
-  // so it can never flush or requeue mid-story. Do NOT flush pendingViewRecordRef here
-  // on every story change — that would call the API for every story instead of only
-  // the one the user stops on.
+  // 1. Initial Seen State Tracking when currentStory changes. Only ONE story-view API call is made per agent visit, for whichever story the user last reached (end of agent, premium/guest wall, or close) — intermediate stories just overwrite pendingViewRecordRef, nothing is sent for them. This effect re-runs on its own markStoryViewedLocal dispatch but that re-run is a no-op (alreadySeen becomes true on the second pass), so never flush pendingViewRecordRef here on every story change.
   useEffect(() => {
     if (!currentStory) return;
 
-    // Hit a premium/guest wall: flush whatever was the last reachable story before
-    // it, since the user may skip past or never unlock this one.
+    // Hit a premium/guest wall: flush the last reachable story before it, since the user may skip past or never unlock this one
     if ((isPremiumLocked || isGuestLimitReached) && pendingViewRecordRef.current) {
       flushPendingViewRecord();
     }
@@ -434,8 +657,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     const isLastStoryOfAgent = latestActiveIndex >= latestStories.length - 1;
 
     if (isLastStoryOfAgent) {
-      // Nothing further to reach in this agent (covers the single-story case too) —
-      // record right away instead of waiting for a close/switch that may not come.
+      // Nothing further to reach in this agent (covers the single-story case too) — record right away instead of waiting for a close/switch that may not come
       if (isUserLoggedIn) {
         storyViewApi({ story_id: storyId }).catch((err) =>
           console.error("Error sending story view instantly:", err)
@@ -443,15 +665,12 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
       }
       pendingViewRecordRef.current = null;
     } else {
-      // Remember this as the furthest point reached so far; only recorded if the
-      // user actually stops here (agent switch, premium wall, or close).
+      // Remember this as the furthest point reached so far; only recorded if the user actually stops here (agent switch, premium wall, or close)
       pendingViewRecordRef.current = storyId;
     }
   }, [currentStory, isPremiumLocked, isGuestLimitReached, isUserLoggedIn, dispatch, viewedOverrides, flushPendingViewRecord]);
 
-  // 1b. Safety net: flush whatever is still pending whenever the viewer closes/unmounts.
-  // Covers the terminal case (last story of the last agent, no next agent to advance to)
-  // where handleClose's own flush call might otherwise be skipped or missed.
+  // 1b. Safety net: flush whatever is still pending on viewer close/unmount — covers the terminal case (last story of the last agent, no next agent to advance to) where handleClose's own flush might be skipped or missed
   useEffect(() => {
     return () => {
       flushPendingViewRecord();
@@ -498,14 +717,11 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     setVideoDuration(e.target.duration);
   };
 
-  // Pause / Resume
-  // On desktop, a mousedown that's held past LONG_PRESS_MS is treated as a
-  // "hold to pause" gesture rather than a click — holdTriggeredRef marks that
-  // so the tap overlays' onClick (which fires on mouseup) can skip navigation
-  // for it, while a quick click still passes through and navigates prev/next.
+  // Pause / Resume: a mousedown held past LONG_PRESS_MS is treated as "hold to pause" rather than a click — holdTriggeredRef marks that so tap overlays' onClick (fires on mouseup) can skip navigation for it, while a quick click still navigates prev/next
   const LONG_PRESS_MS = 200;
   const pressTimerRef = useRef(null);
   const holdTriggeredRef = useRef(false);
+>>>>>>> stage/pre-merge-working-tree
 
   const handlePressStart = () => {
     setIsPaused(true);
@@ -521,7 +737,10 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     clearTimeout(pressTimerRef.current);
   };
 
+<<<<<<< HEAD
+=======
   // Upgrades routing
+>>>>>>> stage/pre-merge-working-tree
   const handleUnlockPackage = () => {
     handleClose();
     const dest = userRole === "agent" ? `/agent/packages` : `/subscription-plan`;
@@ -533,13 +752,26 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
     onRequireLogin();
   };
 
+<<<<<<< HEAD
+  // Safe early return ONLY after all hooks have been declared unconditionally
+  if (activeAgentId === null || (!currentStory && !isEndCard)) return null;
 
   return createPortal(
     <div className="fixed inset-0 bg-[#121212]/90 backdrop-blur-md z-[9999] flex items-center justify-center select-none font-sans">
-      {/* Close button in top-right of the screen */}
+      {/* Close button */}
+=======
+
+  return createPortal(
+    <div className="fixed inset-0 bg-[#121212]/90 backdrop-blur-md z-[9999] flex items-center justify-center select-none font-sans">
+      {/* Close button in the top inline-end corner of the screen.
+          rtl:!right-auto is required, not redundant: with left, width and
+          right all non-auto the position is over-constrained, and CSS
+          resolves that by ignoring `left` under direction:rtl — so
+          rtl:!left-6 alone left the button pinned to the right. */}
+>>>>>>> stage/pre-merge-working-tree
       <button
         onClick={handleClose}
-        className="!hidden md:!flex absolute top-6 ltr:right-6 rtl:left-6 w-10 h-10 rounded-full bg-white text-black items-center justify-center hover:bg-gray-100 transition-colors z-[10000] focus:outline-none cursor-pointer shadow-md"
+        className="!hidden md:!flex absolute top-6 right-6 rtl:!right-auto rtl:!left-6 w-10 h-10 rounded-full bg-white text-black items-center justify-center hover:bg-gray-100 transition-colors z-[10000] focus:outline-none cursor-pointer shadow-md"
         aria-label={t("closeStories")}
       >
         <IoClose className="h-6 w-6" />
@@ -583,7 +815,9 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
           isGuestLimitReached={isGuestLimitReached || isEndCard}
           duration={duration}
           restartTick={restartTick}
-          onComplete={handleNext}
+          onComplete={() => {
+            handleNext();
+          }}
         />
 
         {/* Top Header details */}
@@ -654,9 +888,13 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
           onTouchStart={handlePressStart}
           onTouchEnd={handlePressEnd}
         >
+<<<<<<< HEAD
+          {/* Active story content */}
+=======
           {/* Active story content. Kept mounted (blurred) behind the premium-lock
               overlay so the locked state previews the real story instead of a
               flat black screen. */}
+>>>>>>> stage/pre-merge-working-tree
           {!isGuestLimitReached && !isEndCard && (
             <>
               {currentStory?.media_type === "image" ? (
@@ -668,6 +906,32 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
                   className={`w-full h-full object-contain ${isPremiumLocked ? "blur-xl scale-110" : ""}`}
                   priority
                 />
+<<<<<<< HEAD
+              ) : hasVideoError ? (
+                <div className="flex flex-col items-center justify-center h-full w-full bg-neutral-900 text-white px-6 text-center z-20">
+                  <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mb-4 text-red-400">
+                    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                  </div>
+                  <p className="text-base font-semibold mb-1">{t("videoPlaybackError") || "Video failed to play"}</p>
+                  <p className="text-xs text-neutral-400 mb-6">{t("videoPlaybackErrorDesc") || "This video could not be loaded or format is unsupported."}</p>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleNext();
+                    }}
+                    className="px-5 py-2.5 bg-primary text-white rounded-full text-xs font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5 shadow-lg"
+                  >
+                    <span>{t("skipToNext") || "Next Story"}</span>
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+=======
+>>>>>>> stage/pre-merge-working-tree
               ) : (
                 <video
                   ref={videoRef}
@@ -676,6 +940,10 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
                   playsInline
                   muted={muted}
                   onLoadedMetadata={handleVideoMetadata}
+<<<<<<< HEAD
+                  onError={handleVideoError}
+=======
+>>>>>>> stage/pre-merge-working-tree
                   className={`w-full h-full object-contain ${isPremiumLocked ? "blur-xl scale-110" : ""}`}
                 />
               )}
@@ -754,9 +1022,13 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
             </div>
           )}
 
+<<<<<<< HEAD
+          {/* Premium Stories End Card */}
+=======
           {/* Premium Stories End Card: shown once after the non-premium stories when
               the user lacks access to this agent's premium stories (premium_stories
               comes back empty with a premium_story_count instead of per-story locks). */}
+>>>>>>> stage/pre-merge-working-tree
           {isEndCard && (
             <PremiumAccessOverlay
               backdropBlur
@@ -804,7 +1076,11 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
               </span>
               {linkedEntity?.price ? (
                 <span className="block text-xs md:text-sm font-medium text-white mt-0.5">
+<<<<<<< HEAD
                   {formatPriceAbbreviated(linkedEntity.price)}
+=======
+                  {formatPrice(linkedEntity.price, getListingCurrencyCode(linkedEntity), getListingCurrencySymbol(linkedEntity))}
+>>>>>>> stage/pre-merge-working-tree
                 </span>
               ) : isLinkedProperty ? (
                 <span className={`inline-block mt-0.5 ${linkedBadgeClass} text-[11px] font-semibold px-2 py-0.5 rounded-md`}>

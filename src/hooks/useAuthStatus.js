@@ -7,17 +7,15 @@ import { useSelector } from "react-redux";
  * @returns {boolean} True if the user is logged in (JWT token exists), false otherwise.
  */
 export const useAuthStatus = () => {
-  // Subscribe to the jwtToken in the Redux store's User slice
-  // Add null checks to prevent "Cannot destructure property 'auth' of 'e' as it is undefined" error
+  // Subscribe to jwtToken in the User slice; null-check to avoid "Cannot destructure property 'auth' of 'e' as it is undefined" during initial hydration
   const jwtToken = useSelector((state) => {
-    // Handle case where state or state.User might be undefined during initial hydration
+    // state.User can be undefined during initial hydration
     if (!state || !state.User) {
       return null;
     }
     return state.User.jwtToken;
   });
 
-  // Return true if the token exists, otherwise false
-  // The '!!' converts the token value (string or undefined) into a boolean
+  // '!!' converts the token (string or undefined) into a boolean
   return !!jwtToken;
 };

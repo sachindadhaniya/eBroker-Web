@@ -1,5 +1,4 @@
-// Countries where the national subscriber number (NSN) can exceed 10 digits,
-// requiring react-phone-input-2's enableLongNumbers=true to avoid truncation.
+// Countries where the national subscriber number (NSN) can exceed 10 digits, requiring react-phone-input-2's enableLongNumbers=true to avoid truncation.
 const LONG_NUMBER_COUNTRIES = new Set([
     'de',  // Germany      +49  — NSN up to 12 digits
     'at',  // Austria      +43  — NSN up to 11 digits
@@ -15,8 +14,7 @@ const LONG_NUMBER_COUNTRIES = new Set([
     'ci',  // Côte d'Ivoire +225 — dialCode 3 + NSN 10 = 13 total
 ]);
 
-// Maximum total digits = dialCode digits + NSN max digits (ITU-T E.164 based).
-// Unlisted countries default to 12 (2-digit dial + 10-digit NSN).
+// Maximum total digits = dialCode digits + NSN max digits (ITU-T E.164 based); unlisted countries default to 12 (2-digit dial + 10-digit NSN).
 const COUNTRY_MAX_DIGITS = {
     // ── 1-digit dial code ─────────────────────────────────────────────────
     us: 11, ca: 11, ru: 11,
@@ -49,8 +47,7 @@ const COUNTRY_MAX_DIGITS = {
 };
 
 const DEFAULT_MAX_DIGITS = 12;
-// Extra characters budget for spaces, dashes and parentheses shown by the
-// component's formatting mask (e.g. "1 (555) 123-4567" has 5 non-digit chars).
+// Extra characters budget for spaces, dashes and parentheses shown by the component's formatting mask (e.g. "1 (555) 123-4567" has 5 non-digit chars).
 const FORMATTING_BUFFER = 5;
 
 /**

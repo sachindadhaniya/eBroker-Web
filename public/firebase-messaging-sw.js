@@ -1,23 +1,9 @@
-importScripts(
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js",
-);
-importScripts(
-  "https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging-compat.js",
-);
-
-const firebaseConfig = {
-  apiKey: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  authDomain: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  projectId: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  storageBucket: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  messagingSenderId: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  appId: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  measurementId: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-};
-
-firebase.initializeApp(firebaseConfig);
-
-const messaging = firebase.messaging();
+// Raw Web Push service worker — no Firebase SDK here on purpose.
+// Firebase's compat SW library auto-displays a notification internally when
+// the payload has a top-level "notification" key, AND our own handler used to
+// show one too — that caused every background push to show twice. A plain
+// `push` listener is the only code path that ever calls showNotification, so
+// there's exactly one notification per push regardless of payload shape.
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -27,19 +13,34 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-messaging.onBackgroundMessage(async (payload) => {
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+
+  let payload;
   try {
-    const title = payload.notification?.title || "Notification";
+    payload = event.data.json();
+  } catch (error) {
+    return;
+  }
+
+  event.waitUntil(handlePush(payload));
+});
+
+async function handlePush(payload) {
+  try {
+    const title = payload.notification?.title || payload.data?.title || "Notification";
     const targetOrigin = self.location.origin;
 
     let clickAction = targetOrigin;
     if (payload?.data?.chat_message_type) {
       clickAction += `/user/chat?propertyId=${payload.data.property_id}&userId=${payload.data.sender_id}`;
+    } else if (payload?.data?.url) {
+      clickAction = new URL(payload.data.url, targetOrigin).toString();
     }
 
     const notificationOptions = {
-      body: payload.notification?.body,
-      icon: payload.data?.property_title_image || "/favicon.ico",
+      body: payload.notification?.body || payload.data?.body,
+      icon: payload.data?.property_title_image || payload.data?.icon || payload.notification?.icon || "/favicon.ico",
       image: payload.notification?.image || payload.data?.image,
       requireInteraction: true,
       data: {
@@ -47,6 +48,7 @@ messaging.onBackgroundMessage(async (payload) => {
       },
     };
 
+    // Relay to open tabs so chat UI can live-update without a reload.
     const clientList = await self.clients.matchAll({
       type: "window",
       includeUncontrolled: true,
@@ -59,11 +61,11 @@ messaging.onBackgroundMessage(async (payload) => {
       });
     });
 
-    self.registration.showNotification(title, notificationOptions);
+    await self.registration.showNotification(title, notificationOptions);
   } catch (error) {
     console.error("Push event error:", error);
   }
-});
+}
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();

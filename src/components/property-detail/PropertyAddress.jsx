@@ -41,8 +41,15 @@ const PropertyAddress = ({
         </div>
       ) : null}
       <div className="relative p-5">
+        {/* Exact location shows the pin alone; otherwise only the approximate radius, never both. */}
         {showMap ? (
-          <Map latitude={latitude} longitude={longitude} isDraggable={false} showOnlyRadius={!showExactLocation} />
+          <Map
+            latitude={latitude}
+            longitude={longitude}
+            isDraggable={false}
+            showOnlyRadius={!showExactLocation}
+            showRadius={!showExactLocation}
+          />
         ) : (
           <>
             <div

@@ -1,21 +1,24 @@
 import { useTranslation } from '../context/TranslationContext';
 import { FaRegClock } from 'react-icons/fa';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * SelectTimeSlotCard component for displaying time slot selection in appointment flow
- * 
+ *
  * @param {Object} props - Component props
  * @param {string} props.selectedDate - The currently selected date
  * @param {Array} props.timeSlots - Array of available time slots for the selected date
  * @param {string} props.selectedTimeSlot - The currently selected time slot
  * @param {Function} props.onSelectTimeSlot - Handler function when a time slot is selected
+ * @param {boolean} props.isLoading - Whether the month's time slots are still being fetched
  * @returns {JSX.Element} - SelectTimeSlotCard component
  */
 const SelectTimeSlotCard = ({
     selectedDate = null,
     timeSlots = [],
     selectedTimeSlot = '',
-    onSelectTimeSlot = () => { }
+    onSelectTimeSlot = () => { },
+    isLoading = false
 }) => {
     const t = useTranslation();
     return (
@@ -26,9 +29,15 @@ const SelectTimeSlotCard = ({
             </div>
 
             {/* Card Content */}
-            <div className="flex flex-col h-full">
+            <div className="flex flex-col flex-1 min-h-0">
                 <div className="flex-1 overflow-y-auto p-4 max-h-[400px] md:max-h-[450px]">
-                    {selectedDate ? (
+                    {isLoading ? (
+                        <div className="grid grid-cols-2 gap-3 min-h-min pb-2" role="status" aria-label={t("loading")}>
+                            {Array.from({ length: 6 }).map((_, index) => (
+                                <Skeleton key={index} className="h-11 rounded-lg" />
+                            ))}
+                        </div>
+                    ) : selectedDate ? (
                         timeSlots && timeSlots.length > 0 ? (
                             <div className="grid grid-cols-2 gap-3 min-h-min pb-2">
                                 {timeSlots.map((slot) => (
@@ -64,7 +73,7 @@ const SelectTimeSlotCard = ({
                 </div>
 
                 {selectedTimeSlot && (
-                    <div className='flex items-center gap-3 p-3 m-4 mt-0 rounded-lg primaryBgLight12'>
+                    <div className='flex items-center gap-3 p-3 m-4 mt-auto rounded-lg primaryBgLight12'>
                         <div className='w-12 h-12 rounded-lg bg-white flex items-center justify-center'>
                             <FaRegClock className='w-6 h-6 primaryColor' />
                         </div>

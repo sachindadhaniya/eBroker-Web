@@ -85,48 +85,12 @@ const ProjectInfoBanner = ({ projectDetails }) => {
         <div className="flex items-end justify-between gap-4 min-w-0 w-full">
           {/* Left - Project Info */}
           <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-full">
-            <h1 className="text-lg font-bold text-white md:text-xl truncate w-full" title={capitalizeFirstLetter(projectDetails?.translated_title || projectDetails?.title)}>
-              {capitalizeFirstLetter(projectDetails?.translated_title || projectDetails?.title)}
+            {/* Project Title */}
+            <h1 className="text-lg font-bold text-white md:text-xl truncate w-full" title={projectTitle}>
+              {projectTitle}
+              {/* {t("in")}
+              {projectDetails?.category?.category} */}
             </h1>
-            {projectDetails?.certification_number && (
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-semibold ${
-                  projectDetails?.certification_status === 'verified'
-                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20'
-                    : projectDetails?.certification_status === 'rejected'
-                    ? 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/10'
-                    : 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/10'
-                }`}>
-                  {projectDetails?.certification_status === 'verified' ? (
-                    <span className="flex items-center gap-1">
-                      <svg className="h-3 w-3 fill-emerald-500" viewBox="0 0 8 8">
-                        <circle cx="4" cy="4" r="3" />
-                      </svg>
-                      {t("RERA Registered")}
-                    </span>
-                  ) : projectDetails?.certification_status === 'rejected' ? (
-                    t("RERA Rejected")
-                  ) : (
-                    t("RERA Pending")
-                  )}
-                </span>
-                {projectDetails?.certification_url ? (
-                  <a
-                    href={projectDetails?.certification_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium text-emerald-100 hover:text-white underline flex items-center gap-0.5"
-                  >
-                    {projectDetails?.certification_number}
-                    <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                    </svg>
-                  </a>
-                ) : (
-                  <span className="text-xs text-white/80 font-mono">{projectDetails?.certification_number}</span>
-                )}
-              </div>
-            )}
 
             {/* Location */}
             <div className="flex items-center gap-2 min-w-0 w-full">
@@ -146,6 +110,8 @@ const ProjectInfoBanner = ({ projectDetails }) => {
                   src={premiumIcon}
                   alt={"Premium Icon"}
                   className="h-5 w-5 shrink-0"
+                  width={20}
+                  height={20}
                 />
                 <span className="hidden sm:block">{t("premium")}</span>
               </div> : null}

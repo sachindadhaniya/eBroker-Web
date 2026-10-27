@@ -446,7 +446,7 @@ const UserVerificationForm = () => {
     if (isVerified) {
         return (
             <div className="mx-auto bg-white">
-                <div className="container py-8 px-4 md:px-0">
+                <div className="container py-8 px-4 ">
                     <div className="flex flex-col gap-4 rounded-2xl border newBorderColor primaryBg p-6 text-white">
                         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                             <div className="flex flex-col gap-2">
@@ -475,7 +475,7 @@ const UserVerificationForm = () => {
     if (formQuery.isLoading) {
         return (
             <div className="mx-auto bg-white">
-                <div className="container py-8 px-4 md:px-0">
+                <div className="container py-8 px-4 ">
                     <div className="flex items-center justify-between w-full pb-10">
                         <Skeleton className="h-8 w-40" />
                         <Skeleton className="h-0.5 flex-grow mx-4" />
@@ -500,7 +500,7 @@ const UserVerificationForm = () => {
     if (formQuery.isError) {
         return (
             <div className="mx-auto bg-white">
-                <div className="container py-8 px-4 md:px-0">
+                <div className="container py-8 px-4 ">
                     <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
                         <p className="font-medium text-red-600">{t("failedToLoadForm")}</p>
                         <button
@@ -519,7 +519,7 @@ const UserVerificationForm = () => {
     if (fields.length === 0) {
         return (
             <div className="mx-auto bg-white">
-                <div className="container py-8 px-4 md:px-0">
+                <div className="container py-8 px-4 ">
                     <div className="rounded-xl border newBorderColor bg-gray-50 p-6 text-center">
                         <p className="font-medium leadColor">{t("noFormFieldsAvailable")}</p>
                     </div>
@@ -534,7 +534,7 @@ const UserVerificationForm = () => {
                 <h2 className="text-lg font-bold brandColor">{t("userVerificationFormTitle")}</h2>
                 <p className="mt-1 text-sm leadColor">{t("userVerificationFormDescription")}</p>
             </div>
-            <div className="container py-8 px-4 md:px-0">
+            <div className="container py-8 px-4 ">
 
                 <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-2">
                     {fields.map((field) => (

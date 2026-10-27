@@ -6,10 +6,13 @@ import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder
 import { featuredIcon, premiumIcon } from '@/assets/svg';
 import { useTranslation } from '../context/TranslationContext';
 import { useSelector } from 'react-redux';
+import { useQuery } from '@tanstack/react-query';
+import { webSettingsQueryDef } from '@/lib/siteQueries';
 import { ReactSVG } from 'react-svg';
-import { handlePackageCheck, isRTL, showLoginSwal } from '@/utils/helperFunction';
+import { handlePackageCheck, showLoginSwal } from '@/utils/helperFunction';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import { useRouter } from 'next/router';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 const PremiumPropertyCard = ({ property, type = "" }) => {
     const [isHovered, setIsHovered] = useState(false);
@@ -18,8 +21,11 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
     const t = useTranslation();
     const userId = useSelector((state) => state.User?.data?.id);
     const isUserProperty = userId && property?.added_by === userId;
-    const webSettings = useSelector((state) => state.WebSetting?.data);
-    const isRtl = isRTL();
+    // SSR-prefetched query first, persisted Redux only as a fallback — a raw Redux read here would diverge between server and the client's first render.
+    const webSettingsQuery = useQuery(webSettingsQueryDef());
+    const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+    const webSettings = webSettingsQuery.data || webSettingsFromRedux;
+    const isRtl = useSSRSafeIsRTL();
     const imageUrl = property?.title_image || property?.image || webSettings?.web_placeholder_image;
 
     const handleClick = (e) => {
@@ -33,8 +39,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                 "oops",
                 "plzLogFirsttoAccess",
                 () => {
-                    // The pointer never leaves the card while SweetAlert is open,
-                    // so onMouseEnter will not fire again once it closes.
+                    // The pointer never leaves the card while SweetAlert is open, so onMouseEnter won't fire again once it closes.
                     requestAnimationFrame(() => {
                         setIsHovered(cardRef.current?.matches(':hover') ?? false);
                         if (cardRef.current) {
@@ -105,19 +110,9 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                                 </span>
                             )}
                         </div>
-                    </div>
-
-                    {/* RERA badge */}
-                    {property?.certification_number && property?.certification_status === 'verified' && (
-                        <div className="absolute top-2 right-2 z-10">
-                            <span className="flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1.5 text-xs font-semibold text-white select-none shadow-sm shadow-emerald-950/20 backdrop-blur-sm">
-                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                </svg>
-                                <span>RERA</span>
-                            </span>
-                        </div>
+<<<<<<< HEAD
                     )}
+=======
 
                         {/* Concave corners using box-shadow overlays */}
                         {!isRtl ? (
@@ -134,6 +129,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                     </div>
                 )}
             </div>
+>>>>>>> stage/pre-merge-working-tree
 
             {/* Details rise from the bottom of the image on hover. */}
             <div className={`absolute inset-x-3 bottom-3 z-20 flex justify-between gap-3 bg-white p-3 transition-all duration-500 ease-out flex-row items-end ${isHovered

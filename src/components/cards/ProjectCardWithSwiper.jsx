@@ -10,24 +10,22 @@ import {
 } from "@/components/ui/carousel";
 import { useDispatch, useSelector } from "react-redux";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
-import { handlePackageCheck, isRTL } from "@/utils/helperFunction";
+import { handlePackageCheck } from "@/utils/helperFunction";
 import { ReactSVG } from "react-svg";
 import Swal from "sweetalert2";
 import { setRole } from "@/redux/slices/authSlice";
 import { featuredIcon, premiumIcon } from "@/assets/svg";
 import { FiArrowUpRight } from "react-icons/fi";
 import { IoLocationOutline } from "react-icons/io5";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
-// ProjectCardWithSwiper component definition
-// Displays a project inside a white bordered card with an image carousel,
-// category, title and location. Premium/featured status is shown as icons
-// on the top-right of the image (no favourite button for projects).
+// Displays a project inside a white bordered card with an image carousel, category, title and location; premium/featured status shown as icons top-right of the image (no favourite button for projects).
 const ProjectCardWithSwiper = ({ data }) => {
   const t = useTranslation();
   const router = useRouter();
   const dispatch = useDispatch();
   const { lang } = router.query;
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   const userData = useSelector((state) => state?.User?.data);
 
@@ -36,38 +34,43 @@ const ProjectCardWithSwiper = ({ data }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const autoplayRef = useRef(null);
+  const dragStartPos = useRef(null);
   const isUserProject = !!userData?.id && data?.added_by == userData?.id;
+
+
+  const DRAG_THRESHOLD_PX = 5;
+
+  const handleCarouselPointerDown = (e) => {
+    dragStartPos.current = { x: e.clientX, y: e.clientY };
+    stopPropagation(e);
+  };
+
+  const handleCarouselPointerUp = (e) => {
+    if (dragStartPos.current) {
+      const dx = Math.abs(e.clientX - dragStartPos.current.x);
+      const dy = Math.abs(e.clientY - dragStartPos.current.y);
+      const moved = dx > DRAG_THRESHOLD_PX || dy > DRAG_THRESHOLD_PX;
+      setIsDragging(moved);
+      dragStartPos.current = null;
+      if (moved) {
+        setTimeout(() => setIsDragging(false), 100);
+      }
+    }
+    stopPropagation(e);
+  };
 
   // Extract images for the carousel: primary image and up to 4 gallery images
   const galleryImages = data?.gallary_images
-    ? data?.gallary_images.map((image) => image.name)
+    ? data?.gallary_images.map((image) => ({
+        src: typeof image === "string" ? image : image?.name,
+        blurDataURL: image?.low_quality_image || data?.low_quality_title_image,
+      }))
     : [];
-  const images = [data.image, ...galleryImages]?.slice(0, 5);
-
-  // Effect to set up drag detection on the carousel
-  useEffect(() => {
-    if (!api) {
-      return;
-    }
-
-    const handleDragStart = () => {
-      setIsDragging(true);
-    };
-
-    const handleDragEnd = () => {
-      setTimeout(() => {
-        setIsDragging(false);
-      }, 100); // Small delay to prevent immediate click after drag
-    };
-
-    api.on("pointerDown", handleDragStart);
-    api.on("pointerUp", handleDragEnd);
-
-    return () => {
-      api.off("pointerDown", handleDragStart);
-      api.off("pointerUp", handleDragEnd);
-    };
-  }, [api, images]);
+  const primaryImage = {
+    src: data?.image,
+    blurDataURL: data?.low_quality_title_image,
+  };
+  const images = [primaryImage, ...galleryImages]?.slice(0, 5);
 
   // Autoplay the carousel while the card is hovered
   useEffect(() => {
@@ -156,7 +159,8 @@ const ProjectCardWithSwiper = ({ data }) => {
       return (
         <div
           className="w-full"
-          onPointerDown={stopPropagation}
+          onPointerDown={handleCarouselPointerDown}
+          onPointerUp={handleCarouselPointerUp}
           onMouseDown={stopPropagation}
           onTouchStart={stopPropagation}
           onTouchMove={stopPropagation}
@@ -171,14 +175,15 @@ const ProjectCardWithSwiper = ({ data }) => {
                 event?.stopPropagation();
                 return enabled;
               },
-              direction: isRTL() ? "rtl" : "ltr",
+              direction: isRtl ? "rtl" : "ltr",
             }}
           >
             <CarouselContent>
-              {images?.map((image, index) => (
+              {images?.map((imgItem, index) => (
                 <CarouselItem key={index} className="!pl-2">
                   <ImageWithPlaceholder
-                    src={image}
+                    src={imgItem?.src}
+                    blurDataURL={imgItem?.blurDataURL}
                     width={355}
                     height={270}
                     alt={`Image ${index + 1}`}
@@ -190,7 +195,7 @@ const ProjectCardWithSwiper = ({ data }) => {
             </CarouselContent>
             {/* Pagination Dots */}
             <div
-              className="absolute bottom-2 left-1/2 z-30 flex h-4 -translate-x-1/2 items-center justify-center space-x-2"
+              className="absolute bottom-2 left-1/2 z-30 flex -translate-x-1/2 items-center justify-center"
               onClick={stopPropagation}
             >
               <CarouselDots className="[&>button]:!w-2 [&>button]:after:brandBg [&>button]:!h-2 z-30 !overflow-x-visible [&>button]:after:!ring-white" />
@@ -201,7 +206,8 @@ const ProjectCardWithSwiper = ({ data }) => {
     } else {
       return (
         <ImageWithPlaceholder
-          src={images[0]}
+          src={images[0]?.src}
+          blurDataURL={images[0]?.blurDataURL}
           width={355}
           height={280}
           alt={data?.title}
@@ -237,18 +243,6 @@ const ProjectCardWithSwiper = ({ data }) => {
           <div className="primaryBg min-w-0 max-w-full truncate rounded-2xl p-1.5 text-xs lg:text-sm font-bold text-white md:p-2">
             {t(data?.type)}
           </div>
-        </div>
-
-        {data?.certification_number && data?.certification_status === 'verified' && (
-          <div className="absolute right-4 top-4 z-[5]">
-            <span className="flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1.5 text-xs font-semibold text-white select-none shadow-sm shadow-emerald-950/20 backdrop-blur-sm">
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              <span>RERA</span>
-            </span>
-          </div>
-        )}
 
           {(data?.is_premium || data?.is_promoted) && (
             <div className="flex shrink-0 items-center gap-2">

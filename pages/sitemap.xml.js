@@ -78,8 +78,7 @@ export const getServerSideProps = async ({ req, res }) => {
   const baseUrl = resolveBaseUrl(req);
 
   try {
-    // Load sitemap-generator.js (CommonJS) via require so it works
-    // in the Next.js server runtime without transpilation issues.
+    // Load sitemap-generator.js (CommonJS) via require so it works in the Next.js server runtime without transpilation issues.
     const { generateSitemapXml, fetchSettings } = require('../scripts/sitemap-generator');
 
     // 1. Fetch web-settings for branding
@@ -120,8 +119,7 @@ export const getServerSideProps = async ({ req, res }) => {
 };
 
 // ---------------------------------------------------------------------------
-// Default export — required by Next.js; this route only ever responds
-// via getServerSideProps (res.end) so the component is never rendered.
+// Default export — required by Next.js; this route only ever responds via getServerSideProps (res.end), so the component is never rendered.
 // ---------------------------------------------------------------------------
 const SitemapPage = () => null;
 export default SitemapPage;

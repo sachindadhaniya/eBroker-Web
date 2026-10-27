@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import Map from '@/components/google-maps/GoogleMap'
 import CustomLocationAutocomplete from '@/components/location-search/CustomLocationAutocomplete'
-
+import { extractAddressParts } from '@/utils/googlePlaces'
+import { HiOutlineMapPin, HiOutlineMap } from 'react-icons/hi2'
 
 const LocationComponent = ({
     selectedLocationAddress,
@@ -13,31 +14,26 @@ const LocationComponent = ({
     handleLocationSelect,
     handleCheckRequiredFields,
     isEditing = false,
-    isProperty = true
+    isProperty = true,
+    listingCountry = "all",
+    hideFooter = false
 }) => {
     const t = useTranslation();
+    const countryId = listingCountry !== "all" ? listingCountry?.id : undefined;
+    // Country change only focuses the map on the country's center; the pin shows only once a real place is chosen
+    const hasSelectedLocation = Boolean(
+        selectedLocationAddress.formattedAddress?.trim() ||
+        selectedLocationAddress.city?.trim() ||
+        selectedLocationAddress.state?.trim()
+    );
 
     // Handle place selection from CustomLocationAutocomplete
     const handleCustomLocationSelect = (placeData, placeDetails) => {
         try {
             if (!placeData) return;
 
-            // placeData.address_components is already the correct array from the API.
-            // Extract city / state / country directly from it.
-            const components = placeData.address_components || [];
-
-            const getComponent = (...types) => {
-                for (const type of types) {
-                    const found = components.find(c => c.types?.includes(type));
-                    if (found) return found.long_name || "";
-                }
-                return "";
-            };
-
-            const city = getComponent("locality", "administrative_area_level_3", "administrative_area_level_2");
-            const state = getComponent("administrative_area_level_1");
-            const country = getComponent("country");
-            const formattedAddress = placeData.formatted_address || placeDetails?.formatted_address || "";
+            const { city, state, country } = extractAddressParts(placeData.address_components);
+            const formattedAddress = placeData.formatted_address || placeDetails?.formattedAddress || "";
 
             const updatedLocationData = {
                 city,
@@ -66,7 +62,6 @@ const LocationComponent = ({
     // Handle input change for city field
     const handleCityInputChange = (e) => {
         const value = e.target.value;
-        // Create a new object to avoid mutating the original data
         setSelectedLocationAddress(prev => ({
             ...prev,
             city: value
@@ -74,95 +69,154 @@ const LocationComponent = ({
     };
 
     return (
-        <div className="flex flex-col gap-8">
-            <div className='font-medium text-gray-800'>{isProperty ? t("selectPropertyLocationNote") : t("selectProjectLocationNote")}</div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                    {/* City */}
-                    <div className='flex w-full gap-3'>
-                        <div className="w-1/2">
-                            <Label htmlFor="city" className="font-medium text-gray-800">
-                                {t("city")} <span className="text-red-500">*</span>
-                            </Label>
-                            <div className="relative">
+        <div className="flex flex-col gap-6 w-full">
+            {/* Section 1: Address Card */}
+            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start relative z-20">
+                {/* Header */}
+                <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4 rounded-t-2xl">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
+                        <HiOutlineMapPin className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" />
+                    </div>
+                    <div className="flex-1 flex flex-col justify-start items-start gap-0.5">
+                        <h3 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
+                            {t("address")}
+                        </h3>
+                        <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
+                            {t("addressSectionDesc")}
+                        </p>
+                    </div>
+                </div>
+
+                {/* Content: Form Fields */}
+                <div className="w-full p-3 sm:p-4 md:p-6 flex flex-col gap-4 sm:gap-6 items-start">
+                    {/* Row 1: City, State, Country */}
+                    <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-start">
+                        {/* City */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Label htmlFor="city" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("city")}
+                                </Label>
+                                <span className="redColor font-medium">*</span>
+                            </div>
+                            <div className="relative w-full">
                                 <CustomLocationAutocomplete
                                     value={selectedLocationAddress.city || ''}
                                     onChange={handleCityInputChange}
                                     onPlaceSelect={handleCustomLocationSelect}
                                     placeholder={t("searchCity")}
-                                    className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent pr-10"
+                                    className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors pr-10"
                                     debounceMs={1000}
                                     maxResults={10}
                                     isPropertyOrProjectOperation={true}
+                                    country_id={countryId}
+                                    inputProps={{ autoComplete: "off" }}
                                 />
                             </div>
                         </div>
-                        <div className="w-1/2">
-                            <Label htmlFor="state" className="font-medium text-gray-800">
-                                {t("state")} <span className="text-red-500">*</span>
-                            </Label>
+
+                        {/* State */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Label htmlFor="state" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("state")}
+                                </Label>
+                                <span className="redColor font-medium">*</span>
+                            </div>
                             <Input
                                 type="text"
                                 id="state"
                                 value={selectedLocationAddress.state || ''}
                                 onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, state: e.target.value }))}
                                 placeholder={t("enterState")}
-                                className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent"
+                                autoComplete="off"
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
+                            />
+                        </div>
+
+                        {/* Country */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Label htmlFor="country" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("country")}
+                                </Label>
+                                <span className="redColor font-medium">*</span>
+                            </div>
+                            <Input
+                                type="text"
+                                id="country"
+                                value={selectedLocationAddress.country || ''}
+                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, country: e.target.value }))}
+                                placeholder={t("enterCountry")}
+                                autoComplete="off"
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
                             />
                         </div>
                     </div>
 
-                    {/* Country */}
-                    <div>
-                        <Label htmlFor="country" className="font-medium text-gray-800">
-                            {t("country")} <span className="text-red-500">*</span>
-                        </Label>
-                        <Input
-                            type="text"
-                            id="country"
-                            value={selectedLocationAddress.country || ''}
-                            onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, country: e.target.value }))}
-                            placeholder={t("enterCountry")}
-                            className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent"
+                    {/* Row 2: Full Address */}
+                    <div className="flex flex-col gap-2 w-full">
+                        <div className="flex items-center gap-1 mb-1">
+                            <Label htmlFor="address" className="brandColor text-sm sm:text-base font-medium block">
+                                {t("fullAddress")}
+                            </Label>
+                            <span className="redColor font-medium">*</span>
+                        </div>
+                        <Textarea
+                            id="address"
+                            value={selectedLocationAddress.formattedAddress || ''}
+                            onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, formattedAddress: e.target.value }))}
+                            placeholder={t("enterFullAddress")}
+                            className="w-full min-h-[100px] p-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors resize-y"
                         />
                     </div>
+                </div>
+            </div>
 
-                    {/* Address */}
-                    <div>
-                        <Label htmlFor="address" className="font-medium text-gray-800">
-                            {t("address")} <span className="text-red-500">*</span>
-                        </Label>
-                        <div className="relative">
-                            <Textarea
-                                id="address"
-                                value={selectedLocationAddress.formattedAddress || ''}
-                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, formattedAddress: e.target.value }))}
-                                placeholder={t("enterFullAddress")}
-                                className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent resize-none h-24"
-                            />
-                        </div>
+            {/* Section 2: Map location Card */}
+            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+                {/* Header */}
+                <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
+                        <HiOutlineMap className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" />
+                    </div>
+                    <div className="flex-1 flex flex-col justify-start items-start gap-0.5">
+                        <h3 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
+                            {t("mapLocation")}
+                        </h3>
+                        <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
+                            {t("mapLocationDesc")}
+                        </p>
                     </div>
                 </div>
 
-                <div className="w-full h-[350px] rounded-lg overflow-hidden">
-                    <Map
-                        latitude={selectedLocationAddress.latitude || 0}
-                        longitude={selectedLocationAddress.longitude || 0}
-                        showLabel={true}
-                        onSelectLocation={handleLocationSelect}
-                    />
+                {/* Content: Map */}
+                <div className="w-full p-3 sm:p-4 md:p-6">
+                    <div className="w-full h-[350px] rounded-lg overflow-hidden border newBorderColor">
+                        <Map
+                            latitude={selectedLocationAddress.latitude}
+                            longitude={selectedLocationAddress.longitude}
+                            showLabel={false}
+                            showRadius={false}
+                            showMarker={hasSelectedLocation}
+                            onSelectLocation={handleLocationSelect}
+                            country_id={countryId}
+                        />
+                    </div>
                 </div>
             </div>
 
             {/* Next Button */}
-            <div className="flex justify-end">
-                <Button
-                    onClick={() => handleCheckRequiredFields("location", isProperty ? "seoSettings" : "floorDetails")}
-                    className="px-10 py-5"
-                >
-                    {isEditing ? t("save") : t("next")}
-                </Button>
-            </div>
+            {!hideFooter && (
+                <div className="flex justify-end mt-4">
+                    <Button
+                        onClick={() => handleCheckRequiredFields("location", isProperty ? "seoSettings" : "floorDetails")}
+                        className="px-10 py-5"
+                    >
+                        {isEditing ? t("save") : t("next")}
+                    </Button>
+                </div>
+            )}
         </div>
     );
 };

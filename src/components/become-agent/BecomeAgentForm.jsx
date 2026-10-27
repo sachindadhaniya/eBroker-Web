@@ -29,10 +29,7 @@ const BecomeAgentForm = () => {
     const [errors, setErrors] = useState({});
     const [stepIndex, setStepIndex] = useState(0);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    // Skips the stale-status toast/redirect below when the redux user data
-    // refreshes as a direct result of just submitting this form, avoiding a
-    // race where both the submit-success toast and the status-effect toast
-    // fire together for the same status transition.
+    // Skips the stale-status toast/redirect below when redux user data refreshes right after this form's own submit, avoiding duplicate toasts for the same status transition
     const justSubmittedRef = useRef(false);
     const startedTrackedRef = useRef(false);
 
@@ -73,34 +70,31 @@ const BecomeAgentForm = () => {
 
 
 
-    useEffect(() => {
-        if (agentVerificationFormValuesQuery.data?.values && !isDataLoaded) {
-            const initialData = {};
-            agentVerificationFormValuesQuery.data.values.forEach(item => {
-                const name = item.verify_form?.name;
-                if (name) {
-                    initialData[name] = item.value;
-                }
-            });
-            setFormData(initialData);
-            setIsDataLoaded(true);
-        }
-    }, [agentVerificationFormValuesQuery.data, isDataLoaded]);
-
-    // Transform API response into steps grouped by sections
+    // Transform API response into steps grouped by sections. is_default only marks which
+    // section admin pre-seeds — every section returned by the API renders as its own step.
     const steps = useMemo(() => {
         if (!formQuery.data || !Array.isArray(formQuery.data)) return [];
 
-        // API already provides sections in the data array
-        return formQuery.data.map((section, idx) => {
+        const sections = [...formQuery.data].sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0));
+
+        return sections.map((section, idx) => {
             const fields = Array.isArray(section.agent_verification_forms)
                 ? section.agent_verification_forms.map(field => ({
                     id: field.id,
+                    // Field ids/names can repeat across sections, so every field's form-state
+                    // key is namespaced by its section to avoid cross-step value collisions.
+                    // social_link fields carry a platform id (1=Facebook, 2=Twitter, ...) that
+                    // can coincide with a regular field's id in the same section, so they get
+                    // their own namespace to avoid overwriting each other's form state.
+                    formKey: field.field_type === 'social_link'
+                        ? `${section.id}_social_${field.id}`
+                        : `${section.id}_${field.id}`,
                     name: field.name,
                     label: field.translated_name || field.name,
                     type: field.field_type || 'text',
                     placeholder: field.placeholder || `Enter ${field.translated_name || field.name}`,
-                    required: field.required === 1 || field.required === true,
+                    required: field.is_required === 1 || field.is_required === true,
+                    icon: field.icon,
                     form_fields_values: field.form_fields_values || [],
                 }))
                 : [];
@@ -120,12 +114,48 @@ const BecomeAgentForm = () => {
         }
     }, [steps]);
 
+    // Prefill saved answers once both the field definitions (steps) and the saved
+    // values have loaded — values are keyed by field id, so we look them up per
+    // field across every step and store them under that field's namespaced formKey.
+    useEffect(() => {
+        if (isDataLoaded || !agentVerificationFormValuesQuery.data?.values || steps.length === 0) return;
+
+        const valuesById = {};
+        agentVerificationFormValuesQuery.data.values.forEach(item => {
+            const id = item.verify_form?.id ?? item.agent_verification_form_id;
+            if (id != null) valuesById[id] = item.value;
+        });
+
+        // Social link fields reuse the same small numeric ids as unrelated dynamic
+        // fields (both start at 1), so their saved urls must come from the separate
+        // social_media_links array instead of the generic values map above.
+        const socialUrlById = {};
+        (agentVerificationFormValuesQuery.data.social_media_links || []).forEach(item => {
+            if (item?.id != null && item?.url) socialUrlById[item.id] = item.url;
+        });
+
+        const initialData = {};
+        steps.forEach(step => {
+            step.fields.forEach(field => {
+                if (field.type === 'social_link') {
+                    if (Object.prototype.hasOwnProperty.call(socialUrlById, field.id)) {
+                        initialData[field.formKey] = socialUrlById[field.id];
+                    }
+                } else if (Object.prototype.hasOwnProperty.call(valuesById, field.id)) {
+                    initialData[field.formKey] = valuesById[field.id];
+                }
+            });
+        });
+        setFormData(initialData);
+        setIsDataLoaded(true);
+    }, [agentVerificationFormValuesQuery.data, steps, isDataLoaded]);
+
     const isLastStep = stepIndex === steps.length - 1;
 
     const getFieldValue = (field) => {
-        const value = formData[field.name];
+        const value = formData[field.formKey];
 
-        if (field.type === 'checkbox') {
+        if (field.type === 'checkbox' || field.type === 'chips') {
             return Array.isArray(value) ? value.join(',') : '';
         }
 
@@ -140,23 +170,23 @@ const BecomeAgentForm = () => {
     const buildErrors = (fields) => {
         const newErrors = {};
         for (const field of fields) {
-            // Treat every field as required
-            if (field.type === 'checkbox') {
-                const rawValue = formData[field.name];
+            if (!field.required) continue;
+            if (field.type === 'checkbox' || field.type === 'chips') {
+                const rawValue = formData[field.formKey];
                 if (!Array.isArray(rawValue) || rawValue.length === 0) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired")}`;
+                    newErrors[field.formKey] = `${field.label} ${t("isRequired")}`;
                 }
             } else if (field.type === 'file') {
                 const value = getFieldValue(field);
                 if (!value) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired")}`;
+                    newErrors[field.formKey] = `${field.label} ${t("isRequired")}`;
                 }
             } else if (field.type === 'toggle') {
                 // toggles are boolean – skip required check
             } else {
                 const value = getFieldValue(field);
                 if (value === '' || value === null || value === undefined) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired")}`;
+                    newErrors[field.formKey] = `${field.label} ${t("isRequired")}`;
                 }
             }
         }
@@ -195,12 +225,17 @@ const BecomeAgentForm = () => {
             return;
         }
 
-        const formFields = steps.flatMap((step) =>
-            step.fields.map((field) => ({
-                id: field.id,
-                value: getFieldValue(field),
-            })),
-        );
+        const allFields = steps.flatMap((step) => step.fields);
+
+        const formFields = allFields
+            .filter((field) => field.type !== 'social_link')
+            .map((field) => ({ id: field.id, value: getFieldValue(field) }))
+            .filter(({ value }) => value !== '' && value !== null && value !== undefined);
+
+        const socialMediaLinks = allFields
+            .filter((field) => field.type === 'social_link')
+            .map((field) => ({ id: field.id, url: getFieldValue(field) }))
+            .filter(({ url }) => url !== '' && url !== null && url !== undefined);
 
         setIsSubmitting(true);
 
@@ -208,6 +243,7 @@ const BecomeAgentForm = () => {
             const response = await applyAgentVerificationApi({
                 form_type: 'become_agent',
                 form_fields: formFields,
+                social_media_links: socialMediaLinks,
             });
 
             if (!response?.error) {
@@ -265,6 +301,11 @@ const BecomeAgentForm = () => {
         clearError(name);
     };
 
+    const handleArrayChange = (name, values) => {
+        setFormData(prev => ({ ...prev, [name]: values }));
+        clearError(name);
+    };
+
     const handleFileChange = (e) => {
         const { name, files } = e.target;
         if (files && files.length > 0) {
@@ -317,7 +358,7 @@ const BecomeAgentForm = () => {
         return (
             <div className=" mx-auto bg-white">
                 <BecomeAgentHeader />
-                <div className="container py-16 px-4 md:px-0">
+                <div className="container py-16 px-4 ">
                     <div className="flex items-center justify-between w-full pb-16">
                         <Skeleton className="h-8 w-40" />
                         <Skeleton className="h-0.5 flex-grow mx-4" />
@@ -345,7 +386,7 @@ const BecomeAgentForm = () => {
         return (
             <div className=" mx-auto bg-white">
                 <BecomeAgentHeader />
-                <div className="container py-16 px-4 md:px-0">
+                <div className="container py-16 px-4 ">
                     <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
                         <p className="text-red-600 font-medium">{t("failedToLoadForm")}</p>
                         <button
@@ -365,7 +406,7 @@ const BecomeAgentForm = () => {
         return (
             <div className=" mx-auto bg-white">
                 <BecomeAgentHeader />
-                <div className="container py-16 px-4 md:px-0">
+                <div className="container py-16 px-4 ">
                     <div className="bg-gray-50 border newBorderColor rounded-xl p-6 text-center">
                         <p className="leadColor font-medium">{t("noFormFieldsAvailable")}</p>
                     </div>
@@ -379,7 +420,7 @@ const BecomeAgentForm = () => {
 
             <BecomeAgentHeader />
 
-            <div className="container py-8 xl:py-16 px-4 md:px-0">
+            <div className="container py-8 xl:py-16 px-4 ">
                 {/* Stepper Header */}
                 <div className="flex flex-col gap-2 md:flex-row md:gap-0 items-center justify-between w-full pb-10 md:pb-16 relative">
                     <div className="flex-grow h-0.5 bg-[#E7E7E7] mx-2 md:mx-4" />
@@ -421,6 +462,7 @@ const BecomeAgentForm = () => {
                         handlePhoneChange={handlePhoneChange}
                         handleFileChange={handleFileChange}
                         handleToggleChange={handleToggleChange}
+                        handleArrayChange={handleArrayChange}
                     />
 
                     {isLastStep && (
@@ -462,7 +504,7 @@ const BecomeAgentForm = () => {
                             onClick={handlePrev}
                             className="flex items-center gap-2 px-6 py-3 h-12 rounded-lg newBorder brandColor font-bold text-sm hover:bg-gray-50 transition-colors"
                         >
-                            <FiArrowLeft className="w-4 h-4" />
+                            <FiArrowLeft className="w-4 h-4 rtl:rotate-180" />
                             {t("previous")}
                         </button>
                     )}
@@ -472,7 +514,7 @@ const BecomeAgentForm = () => {
                         className={`flex items-center gap-2 px-3 py-2 md:px-6 md:py-3 h-12 rounded-lg brandBg text-white font-bold text-sm transition-colors ${isLastStep && !formData.termsAccepted ? 'opacity-50 cursor-not-allowed' : 'hover:bg-black'}`}
                     >
                         {isSubmitting ? t("processing") : isLastStep ? t("applyForAgent") : t("next")}
-                        {!isLastStep && <FiArrowRight className="w-4 h-4" />}
+                        {!isLastStep && <FiArrowRight className="w-4 h-4 rtl:rotate-180" />}
                     </button>
                 </div>
             </div>

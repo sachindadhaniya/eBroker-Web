@@ -17,36 +17,30 @@ import {
 } from "@/components/ui/select";
 import toast from "react-hot-toast";
 import { useTranslation } from "../context/TranslationContext";
-import CustomLocationAutocomplete from "../location-search/CustomLocationAutocomplete";
 import { useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import { Slider } from "@/components/ui/slider";
-import { extractAddressComponents, isRTL } from "@/utils/helperFunction";
+import { extractAddressParts } from "@/utils/googlePlaces";
 import { Input } from "../ui/input";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const UserPersonalizedFeeds = () => {
     const t = useTranslation();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
 
     const systemSettings = useSelector((state) => state?.WebSetting?.data);
     const language = useSelector((state) => state.LanguageSettings?.active_language);
+    const countries = useSelector((state) => state.CountrySettings?.countries) || [];
     const currency = systemSettings?.currency_symbol || "";
     const defaultMaxPrice = Number(systemSettings?.max_price) || 0;
     const defaultMinPrice = Number(systemSettings?.min_price) || 0;
 
     const [selectedInterests, setSelectedInterests] = useState([]);
     const [selectedPlaces, setSelectedPlaces] = useState([]);
+    const [selectedCountries, setSelectedCountries] = useState([]);
     const [priceRange, setPriceRange] = useState([defaultMinPrice, defaultMaxPrice]);
     const [minPrice, setMinPrice] = useState(defaultMinPrice);
     const [maxPrice, setMaxPrice] = useState(defaultMaxPrice);
-    const [location, setLocation] = useState({
-        city: "",
-        state: "",
-        country: "",
-        latitude: "",
-        longitude: "",
-        formattedAddress: "",
-    });
     const [listingType, setListingType] = useState("all");
 
     const [loadCategories, setLoadCategories] = useState(true);
@@ -63,10 +57,10 @@ const UserPersonalizedFeeds = () => {
             const response = await getUserIntrestedDataApi();
             return response || {};
         },
-        staleTime: 10 * 60 * 1000,
+        staleTime: 0,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
-        refetchOnMount: false,
+        refetchOnMount: true,
     });
 
     const categoriesQuery = useQuery({
@@ -115,6 +109,12 @@ const UserPersonalizedFeeds = () => {
             setSelectedPlaces([]);
         }
 
+        if (userData.country_ids?.length > 0) {
+            setSelectedCountries(userData.country_ids.map((id) => Number(id)));
+        } else {
+            setSelectedCountries([]);
+        }
+
         if (userData.price_range?.length >= 2) {
             const minValue = Number(userData.price_range[0]) || 0;
             const maxValue = Number(userData.price_range[1]) || 0;
@@ -139,23 +139,6 @@ const UserPersonalizedFeeds = () => {
         } else {
             setListingType("all");
         }
-
-        if (userData.city) {
-            setLocation((prev) => ({
-                ...prev,
-                city: userData.city,
-                formattedAddress: userData.city,
-            }));
-        } else {
-            setLocation({
-                city: "",
-                state: "",
-                country: "",
-                latitude: "",
-                longitude: "",
-                formattedAddress: "",
-            });
-        }
     }, [userInterestsQuery.data, defaultMaxPrice, defaultMinPrice]);
 
     useEffect(() => {
@@ -168,11 +151,6 @@ const UserPersonalizedFeeds = () => {
         setLoadFacilities(facilitiesQuery.isLoading);
     }, [facilitiesQuery.data, facilitiesQuery.isLoading]);
 
-    const getStringFromOnChange = (valueOrEvent) => {
-        if (typeof valueOrEvent === "string") return valueOrEvent;
-        return valueOrEvent?.target?.value ?? "";
-    };
-
     const toggleInterest = (id) => {
         setSelectedInterests((prev) =>
             prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
@@ -181,6 +159,12 @@ const UserPersonalizedFeeds = () => {
 
     const togglePlace = (id) => {
         setSelectedPlaces((prev) =>
+            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+        );
+    };
+
+    const toggleCountry = (id) => {
+        setSelectedCountries((prev) =>
             prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
         );
     };
@@ -229,7 +213,7 @@ const UserPersonalizedFeeds = () => {
                 outdoor_facilitiy_ids: selectedPlaces.join(","),
                 price_range: `${minPrice},${maxPrice}`,
                 property_type: propertyTypeValue,
-                city: location.city || "",
+                country_ids: selectedCountries.join(","),
             };
 
             const response = await submitUserInterestsApi(formData);
@@ -256,17 +240,10 @@ const UserPersonalizedFeeds = () => {
             if (response.error === false) {
                 setSelectedInterests([]);
                 setSelectedPlaces([]);
+                setSelectedCountries([]);
                 setPriceRange([defaultMinPrice, defaultMaxPrice]);
                 setMinPrice(defaultMinPrice);
                 setMaxPrice(defaultMaxPrice);
-                setLocation({
-                    city: "",
-                    state: "",
-                    country: "",
-                    latitude: "",
-                    longitude: "",
-                    formattedAddress: "",
-                });
                 setListingType("all");
 
                 toast.success(t(response?.message));
@@ -281,34 +258,6 @@ const UserPersonalizedFeeds = () => {
         } finally {
             setLoading(false);
         }
-    };
-
-    const handleLocationSelect = (placeData, placeDetails) => {
-        if (!placeData) return;
-
-        const formattedAddressRaw =
-            placeData?.formattedAddress ||
-            placeData?.formatted_address ||
-            placeDetails?.formatted_address ||
-            "";
-
-        const { city, state, country, formattedAddress } = extractAddressComponents({
-            formatted_address: formattedAddressRaw,
-            address_components:
-                placeDetails?.address_components || placeData?.address_components || [],
-        });
-
-        const latitudeValue = Number(placeData?.latitude);
-        const longitudeValue = Number(placeData?.longitude);
-
-        setLocation({
-            city: city || placeData?.city || "",
-            state: state || placeData?.state || "",
-            country: country || placeData?.country || "",
-            latitude: Number.isFinite(latitudeValue) ? latitudeValue : "",
-            longitude: Number.isFinite(longitudeValue) ? longitudeValue : "",
-            formattedAddress: formattedAddress || formattedAddressRaw || "",
-        });
     };
 
     const listingTypeOptions = [
@@ -372,6 +321,37 @@ const UserPersonalizedFeeds = () => {
                     </section>
 
                     <section className="space-y-4">
+                        <h3 className={sectionTitleClass}>{t("chooseYourCountries")}</h3>
+                        <div className="flex flex-wrap gap-3">
+                            {countries?.length > 0 ? (
+                                countries.map((country) => {
+                                    const isSelected = selectedCountries.includes(country.id);
+
+                                    return (
+                                        <button
+                                            key={country.id}
+                                            type="button"
+                                            aria-pressed={isSelected}
+                                            className={`${pillBaseClass} ${isSelected
+                                                ? "primaryBg primaryBorderColor text-white"
+                                                : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-white hover:border-gray-300"
+                                                }`}
+                                            onClick={() => toggleCountry(country.id)}
+                                        >
+                                            {isSelected && (
+                                                <FaCircleCheck size={16} className="mr-2 rtl:ml-2" />
+                                            )}
+                                            <span>{country.name}</span>
+                                        </button>
+                                    );
+                                })
+                            ) : (
+                                <p className="text-sm text-gray-500">{t("noCountriesFound")}</p>
+                            )}
+                        </div>
+                    </section>
+
+                    <section className="space-y-4">
                         <div className="space-y-1">
                             <h3 className={sectionTitleClass}>{t("chooseNearbyPlaces")}</h3>
                             <p className="text-sm leading-6 text-gray-500">
@@ -416,50 +396,28 @@ const UserPersonalizedFeeds = () => {
 
                     <section className="space-y-4">
                         <h3 className={sectionTitleClass}>
-                            {t("chooseYourPreferredLocationAndPropertyType")}
+                            {t("chooseYourPreferredPropertyType")}
                         </h3>
-                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                            <div className="space-y-2">
-                                <label className="block text-sm font-medium text-gray-700">
-                                    {t("selectLocation")}
-                                </label>
-                                <CustomLocationAutocomplete
-                                    value={location.formattedAddress || location.city || ""}
-                                    onChange={(valueOrEvent) => {
-                                        const nextValue = getStringFromOnChange(valueOrEvent);
-                                        setLocation((prev) => ({
-                                            ...prev,
-                                            city: nextValue,
-                                            formattedAddress: nextValue,
-                                        }));
-                                    }}
-                                    onPlaceSelect={handleLocationSelect}
-                                    placeholder={t("searchLocation")}
-                                    className={fieldClass}
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="block text-sm font-medium text-gray-700">
-                                    {t("listingType")}
-                                </label>
-                                <Select
-                                    value={listingType}
-                                    onValueChange={setListingType}
-                                    dir={isRtl ? "rtl" : "ltr"}
-                                >
-                                    <SelectTrigger className={fieldClass}>
-                                        <SelectValue placeholder={t("listingType")} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {listingTypeOptions.map((option) => (
-                                            <SelectItem key={option.value} value={option.value}>
-                                                {option.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                        <div className="max-w-md space-y-2">
+                            <label className="block text-sm font-medium text-gray-700">
+                                {t("listingType")}
+                            </label>
+                            <Select
+                                value={listingType}
+                                onValueChange={setListingType}
+                                dir={isRtl ? "rtl" : "ltr"}
+                            >
+                                <SelectTrigger className={fieldClass}>
+                                    <SelectValue placeholder={t("listingType")} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {listingTypeOptions.map((option) => (
+                                        <SelectItem key={option.value} value={option.value}>
+                                            {option.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                     </section>
 

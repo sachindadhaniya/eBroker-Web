@@ -14,7 +14,7 @@ const ProfileCard = ({ userName }) => {
         <div className="relative bg-black rounded-2xl text-white w-full h-fit overflow-hidden shadow-2xl">
 
             {/* Top Section - Greeting */}
-            <div className="p-8 lg:p-12 relative z-50">
+            <div className="p-8 lg:p-12 relative z-10">
                 <h1 className="text-[20px] md:text-[36px] lg:text-[48px] font-bold mb-4 leading-tight line-clamp-2">
                     {t("hy")}, {userName}
                 </h1>
@@ -42,6 +42,8 @@ const ProfileCard = ({ userName }) => {
                         priority={true}
                         src={dashboardImg.src}
                         alt="Modern Building"
+                        width={466}
+                        height={344}
                         className="w-full h-full object-cover"
                         loading="lazy"
                     />

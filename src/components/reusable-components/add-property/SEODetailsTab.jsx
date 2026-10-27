@@ -1,17 +1,17 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import { useMemo, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { FaTimes } from 'react-icons/fa'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { Textarea } from '@/components/ui/textarea'
-import { FaInfoCircle } from 'react-icons/fa'
 import { useTranslation } from '@/components/context/TranslationContext'
 import TagInput from './TagInput'
 import Image from 'next/image'
-import { RiSparkling2Fill } from 'react-icons/ri'
+import { RiSparkling2Fill, RiImageAddLine } from 'react-icons/ri'
+import { HiOutlineMagnifyingGlass, HiOutlineShare } from 'react-icons/hi2'
 import { useSelector } from 'react-redux'
+import { isGeminiAiEnabled } from '@/utils/helperFunction'
 
 // SEODetailsTab Component
 const SEODetailsTab = ({
@@ -27,18 +27,14 @@ const SEODetailsTab = ({
     isProperty = true,
     setIsRemoveOgImage,
     handleGenerateAIMetaData,
-    isMetaDataGenerating
+    isMetaDataGenerating,
+    hideFooter = false
 }) => {
     const t = useTranslation();
     const webSettings = useSelector((state) => state.WebSetting?.data);
-    // OG Image State and Handler
-    const [uploadedOgImage, setUploadedOgImage] = useState([]);
 
     const onDropOgImage = useCallback((acceptedFiles) => {
         if (acceptedFiles && acceptedFiles.length > 0) {
-            setUploadedOgImage([acceptedFiles[0]]);
-
-            // Use the new handler if in editing mode, otherwise use the old one
             if (isEditing && handleSeoImageUpload) {
                 handleSeoImageUpload(acceptedFiles[0]);
             } else {
@@ -47,8 +43,7 @@ const SEODetailsTab = ({
         }
     }, [isEditing, handleSeoImageUpload, handleFillSeoFormData]);
 
-    const removeOgImage = (index) => {
-        setUploadedOgImage([]);
+    const removeOgImage = () => {
         handleFillSeoFormData(null, "ogImage", null);
         setIsRemoveOgImage?.(true);
     };
@@ -67,43 +62,14 @@ const SEODetailsTab = ({
         multiple: false
     });
 
-    // Set initial OG image if it exists in seoFormData
-    useEffect(() => {
-        if (seoFormData.ogImage && uploadedOgImage.length === 0) {
-            setUploadedOgImage([seoFormData.ogImage]);
-        }
-    }, [seoFormData.ogImage, uploadedOgImage.length]);
+    const ogImageFile = seoFormData?.ogImage;
 
-    // Render OG image
-    const ogImageFiles = useMemo(() =>
-        uploadedOgImage.map((file, index) => (
-            <div key={index} className="relative mb-2 rounded-md overflow-hidden w-full">
-                <Image
-                    src={file instanceof File ? URL.createObjectURL(file) : file}
-                    alt={`preview-${index}`}
-                    className="w-full h-[150px] object-cover"
-                    width={0}
-                    height={0}
-                />
-                <button
-                    className="absolute top-2 right-2 bg-black rounded-full p-1 text-white hover:bg-gray-800"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        removeOgImage(index);
-                    }}
-                >
-                    <FaTimes size={14} />
-                </button>
-                <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs px-2 py-1 flex justify-between items-center">
-                    <div className="flex items-center">
-                        <span className="text-xs font-medium mr-1">{file.name || 'File'}</span>
-                    </div>
-                    <span className="text-xs">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
-                </div>
-            </div>
-        )),
-        [uploadedOgImage]);
+    const ogImagePreviewUrl = useMemo(() => {
+        if (!ogImageFile) return null;
+        if (typeof ogImageFile === 'string') return ogImageFile;
+        if (ogImageFile instanceof File) return URL.createObjectURL(ogImageFile);
+        return ogImageFile?.url || null;
+    }, [ogImageFile]);
 
     // Parse keywords into array for tag display
     const keywordsArray = useMemo(() => {
@@ -112,186 +78,198 @@ const SEODetailsTab = ({
             : [];
     }, [seoFormData.metaKeywords]);
 
-    // SEO validation
-    const isTitleValid = seoFormData.metaTitle.length <= 60;
-    const isDescriptionValid = seoFormData.metaDescription.length >= 150 && seoFormData.metaDescription.length <= 160;
-
     return (
-        <div className="flex flex-col gap-8">
-            {webSettings?.gemini_ai_enabled === true ? (
-                <div className='flex justify-center md:justify-start'>
-                    <button
-                        disabled={isMetaDataGenerating}
-                        onClick={handleGenerateAIMetaData}
-                        className='flex justify-between items-center gap-2 p-1 md:p-2 border primaryBorderColor rounded-md primaryBgLight08 font-medium text-sm primaryColor '
-                    >
-                        <RiSparkling2Fill className='primaryColor w-5 h-5' /> <span className='break-all'>{isMetaDataGenerating ? t("generating") : t("generateWithAI")}</span>
-                    </button>
+        <div className="flex flex-col gap-6 w-full">
+            {/* Section 1: Property Visibility Card */}
+            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+                {/* Header */}
+                <div className="w-full p-3 sm:p-4 border-b newBorderColor flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
+                            <HiOutlineMagnifyingGlass className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" />
+                        </div>
+                        <div className="flex-1 flex flex-col justify-start items-start gap-0.5">
+                            <h3 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
+                                {isProperty ? t("propertyVisibility") : t("projectVisibility")}
+                            </h3>
+                            <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
+                                {isProperty ? t("propertyVisibilityDesc") : t("projectVisibilityDesc")}
+                            </p>
+                        </div>
+                    </div>
+
+                    {isGeminiAiEnabled(webSettings) && (
+                        <button
+                            type="button"
+                            disabled={isMetaDataGenerating}
+                            onClick={handleGenerateAIMetaData}
+                            className="flex items-center gap-2 px-3 py-2 border primaryBorderColor rounded-lg primaryBgLight08 font-medium text-sm primaryColor hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                        >
+                            <RiSparkling2Fill className="primaryColor w-4 h-4" />
+                            <span>{isMetaDataGenerating ? t("generating") : t("generateWithAI")}</span>
+                        </button>
+                    )}
                 </div>
-            ) : null}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {/* Meta Title */}
-                <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                        <Label htmlFor="meta-title" className="font-medium text-gray-800">
+
+                {/* Content: Form Fields */}
+                <div className="w-full p-3 sm:p-4 md:p-6 flex flex-col gap-4 sm:gap-6 items-start">
+                    {/* Meta Title */}
+                    <div className="flex flex-col gap-2 w-full">
+                        <Label htmlFor="metaTitle" className="brandColor text-sm sm:text-base font-medium block">
                             {t("metaTitle")}
                         </Label>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span className="cursor-help text-gray-500 hover:text-gray-700">
-                                        <FaInfoCircle size={14} />
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                    <p>{t("metaTitleTooltip")}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
+                        <Input
+                            type="text"
+                            id="metaTitle"
+                            value={seoFormData.metaTitle || ""}
+                            name="metaTitle"
+                            maxLength={60}
+                            onChange={handleFillSeoFormData}
+                            placeholder={isProperty ? t("propertyMetaTitlePlaceholder") : t("projectMetaTitlePlaceholder")}
+                            className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-base md:text-base brandColor placeholder:leadColor placeholder:text-base focus:outline-none focus:primaryBorderColor transition-colors"
+                        />
                     </div>
-                    <Input
-                        type="text"
-                        id="metaTitle"
-                        value={seoFormData.metaTitle}
-                        name="metaTitle"
-                        maxLength={60}
-                        onChange={handleFillSeoFormData}
-                        placeholder={t("enterPropertyMetaTitle")}
-                        className={`w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent ${!isTitleValid ? 'border-red-500' : ''}`}
-                    />
-                </div>
 
-                {/* OG Image */}
-                <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                        <Label htmlFor="og-image" className="font-medium text-gray-800">
-                            {t("ogImage")}
-                        </Label>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span className="cursor-help text-gray-500 hover:text-gray-700">
-                                        <FaInfoCircle size={14} />
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                    <p>{t("ogImageTooltip")}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </div>
-                    {uploadedOgImage.length > 0 ? (
-                        <div className="rounded-md overflow-hidden">{ogImageFiles}</div>
-                    ) : (
-                        <div className="primaryBackgroundBg rounded-md">
-                            <div
-                                {...getOgImageRootProps()}
-                                className={`border border-dashed p-4 rounded-md cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center min-h-[120px] ${isOgImageDragActive ? 'border-primary bg-primary/5' : 'border-gray-300'}`}
-                            >
-                                <input {...getOgImageInputProps()} name="ogImage" />
-                                <div className="text-center text-gray-500">
-                                    {isOgImageDragActive ? (
-                                        <span>{t("dropToUpload")}</span>
-                                    ) : (
-                                        <span>
-                                            {t("dragDrop")} <span className="underline">{t("browse")}</span>
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                        <Label htmlFor="meta-keyword" className="font-medium text-gray-800">
+                    {/* Meta Keywords */}
+                    <div className="flex flex-col gap-2 w-full">
+                        <Label htmlFor="metaKeywords" className="brandColor text-sm sm:text-base font-medium block">
                             {t("metaKeywords")}
                         </Label>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span className="cursor-help text-gray-500 hover:text-gray-700">
-                                        <FaInfoCircle size={14} />
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                    <p>{t("metaKeywordsTooltip")}{keywordsArray.length}/{t("maxTags")}.</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
+                        <TagInput
+                            tags={keywordsArray}
+                            setTags={(newTags) => handleFillSeoFormData(null, "metaKeywords", newTags.join(','))}
+                            name="metaKeywords"
+                            placeholder={t("typeAndPressEnter")}
+                            showHelper={false}
+                        />
                     </div>
-                    <TagInput
-                        tags={keywordsArray}
-                        setTags={(newTags) => handleFillSeoFormData(null, "metaKeywords", newTags.join(','))}
-                        name="metaKeywords"
-                        setData={handleFillSeoFormData}
-                    // maxTags={10}
-                    />
-                </div>
 
-                {/* Meta Description */}
-                <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                        <Label htmlFor="meta-description" className="font-medium text-gray-800">
+                    {/* Meta Description */}
+                    <div className="flex flex-col gap-2 w-full">
+                        <Label htmlFor="metaDescription" className="brandColor text-sm sm:text-base font-medium block">
                             {t("metaDescription")}
                         </Label>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span className="cursor-help text-gray-500 hover:text-gray-700">
-                                        <FaInfoCircle size={14} />
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                    <p>{t("metaDescriptionTooltip")}{seoFormData.metaDescription.length}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
+                        <Textarea
+                            id="metaDescription"
+                            value={seoFormData.metaDescription || ""}
+                            name="metaDescription"
+                            onChange={handleFillSeoFormData}
+                            placeholder={isProperty ? t("propertyMetaDescriptionPlaceholder") : t("projectMetaDescriptionPlaceholder")}
+                            className="w-full min-h-[120px] p-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors resize-y"
+                        />
                     </div>
-                    <Textarea
-                        id="metaDescription"
-                        value={seoFormData.metaDescription}
-                        name="metaDescription"
-                        onChange={handleFillSeoFormData}
-                        placeholder={t("enterPropertyMetaDescription")}
-                        className={`w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent resize-none h-24 ${!isDescriptionValid && seoFormData.metaDescription.length > 0 ? "border-red-500" : ""}`}
-                    />
                 </div>
             </div>
 
-            {/* Navigation Buttons */}
-            <div className="flex justify-end gap-3 flex-wrap">
-                {handleSaveAsDraft ? (
+            {/* Section 2: Social sharing Card */}
+            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+                {/* Header */}
+                <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
+                        <HiOutlineShare className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" />
+                    </div>
+                    <div className="flex-1 flex flex-col justify-start items-start gap-0.5">
+                        <h3 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
+                            {t("socialSharing")}
+                        </h3>
+                        <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
+                            {t("socialSharingDesc")}
+                        </p>
+                    </div>
+                </div>
+
+                {/* Content: OG Image Dropzone */}
+                <div className="w-full p-3 sm:p-4 md:p-6 flex flex-col gap-2 items-start">
+                    <div className="w-full md:w-[380px] flex flex-col gap-2">
+                        <div className="flex items-center justify-between w-full">
+                            <Label className="brandColor text-sm sm:text-base font-medium block">
+                                {t("ogImage")}
+                            </Label>
+                            <span className="leadColor text-xs sm:text-sm font-medium">
+                                1200x630
+                            </span>
+                        </div>
+
+                        {ogImagePreviewUrl ? (
+                            <div className="w-full space-y-2">
+                                <div className="relative rounded-lg overflow-hidden w-full border newBorderColor">
+                                    <Image
+                                        src={ogImagePreviewUrl}
+                                        alt="og-preview"
+                                        className="w-full h-[150px] object-cover"
+                                        width={380}
+                                        height={150}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="absolute top-2 right-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            removeOgImage();
+                                        }}
+                                    >
+                                        <FaTimes size={12} />
+                                    </button>
+                                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-3 py-1.5 flex justify-between items-center">
+                                        <span className="truncate max-w-[70%] font-medium">{ogImageFile?.name || t("file")}</span>
+                                        <span>{ogImageFile?.size && Math.round(ogImageFile.size / 1024) + " KB"}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div
+                                {...getOgImageRootProps()}
+                                className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-lg p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-neutral-400 min-h-[135px] ${
+                                    isOgImageDragActive ? 'primaryBorderColor primaryBgLight08' : ''
+                                }`}
+                            >
+                                <input {...getOgImageInputProps()} name="ogImage" />
+                                <RiImageAddLine className="w-6 h-6 primaryColor shrink-0" />
+                                <p className="text-sm sm:text-base brandColor text-center select-none leading-tight">
+                                    <span className="opacity-80">{t("dragAndDropOr")} </span>
+                                    <span className="font-bold underline cursor-pointer">{t("browse")}</span>
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {/* Navigation Buttons (if not hidden) */}
+            {!hideFooter && (
+                <div className="flex justify-end gap-3 flex-wrap mt-4">
+                    {handleSaveAsDraft && (
+                        <Button
+                            type="button"
+                            onClick={handleSaveAsDraft}
+                            variant="outline"
+                            className="px-8 py-5"
+                            disabled={showLoader}
+                        >
+                            {showLoader ? t("loading") : t("saveAsDraft")}
+                        </Button>
+                    )}
                     <Button
                         type="button"
-                        onClick={handleSaveAsDraft}
-                        variant="outline"
-                        className="px-8 py-5"
+                        onClick={handleSubmit}
+                        className="px-10 py-5"
                         disabled={showLoader}
                     >
-                        {showLoader ? t("loading") : t("saveAsDraft")}
+                        {showLoader ? (
+                            <div className="flex items-center justify-center">
+                                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                {t("loading")}
+                            </div>
+                        ) : (
+                            submitButtonText || (isProperty && isEditing ? t("updateProperty") : isProperty && !isEditing ? t("submitProperty") : !isProperty && isEditing ? t("updateProject") : t("submitProject"))
+                        )}
                     </Button>
-                ) : null}
-                <Button
-                    type="button"
-                    onClick={handleSubmit}
-                    className="px-10 py-5"
-                    disabled={showLoader}
-                >
-                    {showLoader ? (
-                        <div className="flex items-center justify-center">
-                            <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            {t("loading")}
-                        </div>
-                    ) : (
-                        submitButtonText || (isProperty && isEditing ? t("updateProperty") : isProperty && !isEditing ? t("submitProperty") : !isProperty && isEditing ? t("updateProject") : t("submitProject"))
-                    )}
-                </Button>
-            </div>
+                </div>
+            )}
         </div>
     );
 };

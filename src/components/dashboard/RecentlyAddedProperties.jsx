@@ -3,7 +3,9 @@ import { useTranslation } from '../context/TranslationContext';
 import { getAddedPropertiesApi } from '@/api/apiRoutes';
 import ReusableTable from '@/components/ui/reusable-table';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatPriceAbbreviated, handlePackageCheck, isRTL, RejectionTooltip, renderStatusBadge, truncate } from '@/utils/helperFunction';
+import { useFormatPriceAbbreviated, handlePackageCheck, RejectionTooltip, renderStatusBadge, truncate } from '@/utils/helperFunction';
+import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
+import { useFormatPrice } from '@/hooks/useFormatPrice';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
@@ -25,6 +27,7 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMe
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import ChangeStatusModal from '../agent/ChangeStatusModal';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
@@ -62,11 +65,14 @@ const TableLoadingSkeleton = ({ itemLength }) => (
 
 const RecentlyAddedProperties = () => {
     const t = useTranslation();
+    const formatPriceAbbreviated = useFormatPriceAbbreviated();
     const router = useRouter();
     const { lang } = router?.query;
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
     const language = useSelector((state) => state.LanguageSettings?.active_language);
+    const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
     const webSettings = useSelector(state => state.WebSetting?.data);
+    const { formatPrice } = useFormatPrice();
 
     const placeholderImage = webSettings?.web_placeholder_image
 
@@ -104,7 +110,7 @@ const RecentlyAddedProperties = () => {
 
     useEffect(() => {
         fetchRecentProperties();
-    }, [language]);
+    }, [language, activeCountryId]);
 
     const handleStatusToggle = async (propertyId, currentStatus) => {
         if (webSettings.demo_mode === true && userData?.is_demo_user) {
@@ -375,7 +381,7 @@ const RecentlyAddedProperties = () => {
             header: t("price"),
             accessor: "price",
             align: "center",
-            renderCell: (elem) => formatPriceAbbreviated(elem.price),
+            renderCell: (elem) => formatPrice(elem.price, getListingCurrencyCode(elem), getListingCurrencySymbol(elem)),
         },
         {
             header: t("action"),

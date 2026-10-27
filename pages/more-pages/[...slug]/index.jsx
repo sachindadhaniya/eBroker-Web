@@ -3,6 +3,11 @@ import MetaData from '@/components/meta/MetaData'
 import MorePagesPage from '@/components/pagescomponents/MorePagesPage'
 import axios from 'axios'
 import React from 'react'
+import { ssrPrefetch } from '@/lib/ssrPrefetch'
+import { createServerApiClient } from '@/api/serverApiClient'
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale'
+import { morePagesQueryDef } from '@/lib/morePagesQueries'
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries'
 
 const fetchDataFromSeo = async (pageName) => {
     try {
@@ -36,14 +41,31 @@ let serverSidePropsFunction = null;
 
 if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
-        const { query } = context;
-        const lang = query?.lang || 'en';
-        const pageName = `/more-pages/${query?.slug[0]}/?lang=${lang}`;
-        const seoData = await fetchDataFromSeo(query?.slug[0]?.split("-").join("+"));
+        const { query, req } = context;
+        const slugValue = query?.slug[0];
+
+        let lang = query?.lang || req.cookies?.lang;
+        if (!lang) {
+            lang = (await fetchDefaultLocale()) || "en";
+        }
+        const serverApi = createServerApiClient({ locale: lang });
+        const pageName = `/more-pages/${slugValue}/?lang=${lang}`;
+
+        const seoData = await fetchDataFromSeo(slugValue?.split("-").join("+"));
+
+        const dehydratedState = await ssrPrefetch([
+            morePagesQueryDef(slugValue, lang, serverApi),
+            resolvedLocaleQueryDef(lang),
+            webSettingsQueryDef(),
+            languageDataQueryDef(lang),
+        ]);
+
         return {
             props: {
                 seoData,
                 pageName,
+                dehydratedState,
+                lang,
             },
         };
     };

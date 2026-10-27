@@ -1,18 +1,10 @@
-import { useCallback, useMemo, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { FaTimes } from 'react-icons/fa'
-import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select'
 import { useTranslation } from '@/components/context/TranslationContext'
-import Image from 'next/image'
+import PropertyPhotosFrame from './PropertyPhotosFrame'
+import PropertyDocumentsFrame from './PropertyDocumentsFrame'
+import PropertyVideoFrame from './PropertyVideoFrame'
 
 // Images & Video Tab Component
 const ImagesVideoTab = ({
@@ -28,7 +20,8 @@ const ImagesVideoTab = ({
     handleRemoveMedia: parentHandleRemoveMedia,
     handleTabChange,
     isCustomVideoUpload,
-    setShouldRemoveVideo
+    setShouldRemoveVideo,
+    hideFooter = false
 }) => {
     const t = useTranslation();
 
@@ -39,13 +32,11 @@ const ImagesVideoTab = ({
 
     // Clean up object URLs when component unmounts
     useEffect(() => {
-        // Capture current ref values for cleanup
         const titleImgUrls = titleImageUrls.current;
         const gallery3DImgUrls = gallery3DUrls.current;
         const galleryImgUrls = galleryImageUrls.current;
 
         return () => {
-            // Revoke all object URLs to prevent memory leaks
             [...titleImgUrls.values(),
             ...gallery3DImgUrls.values(),
             ...galleryImgUrls.values()].forEach(url => {
@@ -57,7 +48,8 @@ const ImagesVideoTab = ({
     // Create or get cached object URL for a file (also handles plain URL strings/objects)
     const getObjectUrl = useCallback((file, urlMap) => {
         if (typeof file === 'string') return file;
-        if (!(file instanceof File)) return file.url || '';
+        // Existing image from the API: { id, name: <url>, type, ... } (no `.url` field)
+        if (!(file instanceof File)) return file?.url || file?.name || '';
 
         const fileId = file.name || file.id || Date.now().toString();
         if (!urlMap.current.has(fileId)) {
@@ -69,13 +61,11 @@ const ImagesVideoTab = ({
 
     // Generic media removal handler
     const handleRemoveMedia = useCallback((mediaType, index) => {
-        // When in editing mode and parent provided a removal handler, use it
         if (isEditing && parentHandleRemoveMedia) {
             parentHandleRemoveMedia(mediaType, index);
             return;
         }
 
-        // Default behavior for non-editing mode
         setMediaFormData(prev => {
             const updatedMedia = [...prev[mediaType]];
             updatedMedia.splice(index, 1);
@@ -140,6 +130,9 @@ const ImagesVideoTab = ({
     } = useDropzone({
         onDrop: onDropDocuments,
         accept: {
+            'image/jpeg': ['.jpeg', '.jpg'],
+            'image/png': ['.png'],
+            'image/webp': ['.webp'],
             'application/pdf': ['.pdf'],
             'application/msword': ['.doc', '.docx'],
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx']
@@ -208,15 +201,20 @@ const ImagesVideoTab = ({
         multiple: true
     });
 
-    // Video type state
-    const [videoType, setVideoType] = useState(mediaFormData.videoType);
+    // Video type derived from mediaFormData so it stays in sync when edit/draft data loads after mount
+    const videoType = mediaFormData.videoType || "youtubeLink";
 
     // Video link handler
     const handleVideoInputChange = (e) => {
         const value = e.target.value;
-        setMediaFormData(prev => ({ ...prev, videoLink: value }));
+        setMediaFormData(prev => ({
+            ...prev,
+            videoLink: value,
+            videoType: (prev.videoType === 'youtubeLink' || prev.videoType === 'vimeoLink')
+                ? prev.videoType
+                : 'youtubeLink'
+        }));
         if (isEditing && setShouldRemoveVideo) {
-            // Only set to true if both fields will be empty
             setShouldRemoveVideo(value === "" && !mediaFormData.customVideo);
         }
     };
@@ -229,6 +227,7 @@ const ImagesVideoTab = ({
         } else {
             setMediaFormData(prev => ({ ...prev, customVideo: acceptedFiles[0] }));
         }
+        setMediaFormData(prev => ({ ...prev, videoType: 'customVideo' }));
         if (isEditing && setShouldRemoveVideo) {
             setShouldRemoveVideo(false);
         }
@@ -249,135 +248,10 @@ const ImagesVideoTab = ({
         multiple: false
     });
 
-    // Render title images
-    const titleImageFiles = useMemo(() =>
-        mediaFormData.titleImages.map((file, index) => (
-            <div key={index} className="relative mb-2 rounded-md overflow-hidden w-full">
-                <Image
-                    height={0}
-                    width={0}
-                    src={getObjectUrl(file, titleImageUrls)}
-                    alt={`preview-${index}`}
-                    className="w-full h-[150px] object-cover"
-                />
-                <button
-                    className="absolute top-2 right-2 bg-black rounded-full p-1 text-white hover:bg-gray-800"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleRemoveMedia('titleImages', index);
-                    }}
-                >
-                    <FaTimes size={14} />
-                </button>
-                <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs px-2 py-1 flex justify-between items-center">
-                    <div className="flex items-center">
-                        <span className="text-xs font-medium mr-1">{file.name || t("file")}</span>
-                    </div>
-                    <span className="text-xs">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
-                </div>
-            </div>
-        )),
-        [mediaFormData.titleImages, handleRemoveMedia, t, getObjectUrl]);
-
-    // Render documents
-    const documentFiles = useMemo(() =>
-        mediaFormData.documents.map((file, index) => (
-            <div key={index} className="relative mb-2 p-3 bg-white border rounded-md flex items-center justify-between w-full">
-                <div className="flex items-center gap-2 overflow-hidden">
-                    <span className="truncate">{file.name}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-500">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
-                    <button
-                        className="bg-black rounded-full p-1 text-white hover:bg-gray-800"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            removeDocument(index, file.id);
-                        }}
-                    >
-                        <FaTimes size={14} />
-                    </button>
-                </div>
-            </div>
-        )),
-        [mediaFormData.documents, removeDocument, t]);
-
-    // Render 3D images
-    const files3D = useMemo(() =>
-        mediaFormData.images3D.map((file, index) => (
-            <div key={index} className="relative mb-2 rounded-md overflow-hidden w-full">
-                <Image
-                    height={0}
-                    width={0}
-                    src={getObjectUrl(file, gallery3DUrls)}
-                    alt={`preview-${index}`}
-                    className="w-full h-[150px] object-cover"
-                />
-                <button
-                    className="absolute top-2 right-2 bg-black rounded-full p-1 text-white hover:bg-gray-800"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleRemoveMedia('images3D', index);
-                    }}
-                >
-                    <FaTimes size={14} />
-                </button>
-                <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs px-2 py-1 flex justify-between items-center">
-                    <div className="flex items-center">
-                        <span className="text-xs font-medium mr-1">{file.name || t("file")}</span>
-                    </div>
-                    <span className="text-xs">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
-                </div>
-            </div>
-        )),
-        [mediaFormData.images3D, handleRemoveMedia, t, getObjectUrl]);
-
-    // Render gallery images
-    const galleryFiles = useMemo(() =>
-        mediaFormData.galleryImages.map((file, index) => (
-            <div key={index} className="relative mb-2 rounded-md overflow-hidden w-full">
-                <Image
-                    height={0}
-                    width={0}
-                    src={getObjectUrl(file, galleryImageUrls)}
-                    alt={`preview-${index}`}
-                    className="w-full h-[150px] object-cover"
-                />
-                <button
-                    className="absolute top-2 right-2 bg-black rounded-full p-1 text-white hover:bg-gray-800"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        removeGalleryImage(index, file.id);
-                    }}
-                >
-                    <FaTimes size={14} />
-                </button>
-                <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs px-2 py-1 flex justify-between items-center">
-                    <div className="flex items-center">
-                        <span className="text-xs font-medium mr-1">{file.name || 'File'}</span>
-                    </div>
-                    <span className="text-xs">{file?.size && Math.round(file.size / 1024) + " KB"}</span>
-                </div>
-            </div>
-        )),
-        [mediaFormData.galleryImages, removeGalleryImage, getObjectUrl, t]);
-
-    // Handler for the submit button
-    const handleSubmit = () => {
-        // This will call parent's handleCheckRequiredFields which will do validation
-        // and if no error, it will call handlePostProperty or handleEditProperty
-        handleCheckRequiredFields("imagesVideo", null);
-    };
-
     const handleVideoTypeChange = (value) => {
-        setVideoType(value);
         setMediaFormData(prev => ({
             ...prev,
             videoType: value,
-            // Clear the opposing field when switching types
             ...(value === 'customVideo'
                 ? { videoLink: '' }
                 : { customVideo: null }
@@ -389,253 +263,62 @@ const ImagesVideoTab = ({
     }
 
     return (
-        <div className="flex flex-col gap-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {/* Title Images */}
-                <div className="space-y-2">
-                    <Label className="font-medium text-gray-800">
-                        {t("titleImg")} <span className="text-red-500">*</span>
-                    </Label>
-                    {mediaFormData.titleImages.length > 0 ? (
-                        <div className="rounded-md overflow-hidden">{titleImageFiles}</div>
-                    ) : (
-                        <div className="primaryBackgroundBg rounded-md">
-                            <div
-                                {...getTitleImageRootProps()}
-                                className={`border border-dashed p-4 rounded-md cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center min-h-[120px] ${isTitleImageDragActive ? 'border-primary bg-primary/5' : 'border-gray-300'}`}
-                            >
-                                <input {...getTitleImageInputProps()} />
-                                <div className="text-center text-gray-500">
-                                    {isTitleImageDragActive ? (
-                                        <span>{t("dropFiles")}</span>
-                                    ) : (
-                                        <span>
-                                            {t("dragDrop")}{" "}
-                                            <span className="underline">{t("browse")}</span>
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    )}
+        <div className="flex flex-col gap-6 w-full">
+            {/* Section 1: Photos Frame */}
+            <PropertyPhotosFrame
+                mediaFormData={mediaFormData}
+                getTitleImageRootProps={getTitleImageRootProps}
+                getTitleImageInputProps={getTitleImageInputProps}
+                isTitleImageDragActive={isTitleImageDragActive}
+                getGalleryRootProps={getGalleryRootProps}
+                getGalleryInputProps={getGalleryInputProps}
+                isGalleryDragActive={isGalleryDragActive}
+                get3DImageRootProps={get3DImageRootProps}
+                get3DImageInputProps={get3DImageInputProps}
+                is3DImageDragActive={is3DImageDragActive}
+                handleRemoveMedia={handleRemoveMedia}
+                removeGalleryImage={removeGalleryImage}
+                getObjectUrl={getObjectUrl}
+                titleImageUrls={titleImageUrls}
+                galleryImageUrls={galleryImageUrls}
+                gallery3DUrls={gallery3DUrls}
+            />
+
+            {/* Section 2: Documents Frame */}
+            <PropertyDocumentsFrame
+                mediaFormData={mediaFormData}
+                getDocumentRootProps={getDocumentRootProps}
+                getDocumentInputProps={getDocumentInputProps}
+                isDocumentDragActive={isDocumentDragActive}
+                removeDocument={removeDocument}
+            />
+
+            {/* Section 3: Video Frame */}
+            <PropertyVideoFrame
+                mediaFormData={mediaFormData}
+                setMediaFormData={setMediaFormData}
+                videoType={videoType}
+                handleVideoTypeChange={handleVideoTypeChange}
+                handleVideoInputChange={handleVideoInputChange}
+                isCustomVideoUpload={isCustomVideoUpload}
+                getVideoRootProps={getVideoRootProps}
+                getVideoInputProps={getVideoInputProps}
+                isVideoDragActive={isVideoDragActive}
+                isEditing={isEditing}
+                setShouldRemoveVideo={setShouldRemoveVideo}
+            />
+
+            {/* Submit Button (if hideFooter is false) */}
+            {!hideFooter && (
+                <div className="flex justify-end mt-4">
+                    <Button
+                        onClick={() => handleTabChange(isProperty ? "facilities" : "location")}
+                        className="px-10 py-5"
+                    >
+                        {t("next")}
+                    </Button>
                 </div>
-
-                {/* Gallery Images */}
-                <div className="space-y-2">
-                    <Label className="font-medium text-gray-800">
-                        {t("galleryImages")}
-                    </Label>
-                    <div className="primaryBackgroundBg rounded-md">
-                        <div
-                            {...getGalleryRootProps()}
-                            className={`border border-dashed p-4 rounded-md cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center min-h-[120px] ${isGalleryDragActive ? 'border-primary bg-primary/5' : 'border-gray-300'}`}
-                        >
-                            <input {...getGalleryInputProps()} />
-                            <div className="w-full">
-                                <div className="text-center text-gray-500 mb-3">
-                                    {isGalleryDragActive ? (
-                                        <span>{t("dropgallaryFiles")}</span>
-                                    ) : (
-                                        <span>
-                                            {t("dragDrop")}{" "}
-                                            <span className="underline">{t("browse")}</span>
-                                        </span>
-                                    )}
-                                </div>
-                                {mediaFormData.galleryImages.length > 0 && (
-                                    <div className="w-full space-y-2 mt-4 grid grid-cols-1 gap-2">
-                                        {galleryFiles}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3D Images */}
-                <div className="space-y-2">
-                    <Label className="font-medium text-gray-800">
-                        {t("3dImage")}
-                    </Label>
-                    {mediaFormData.images3D.length > 0 ? (
-                        <div className="rounded-md overflow-hidden">{files3D}</div>
-                    ) : (
-                        <div className="primaryBackgroundBg rounded-md">
-                            <div
-                                {...get3DImageRootProps()}
-                                className={`border border-dashed p-4 rounded-md cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center min-h-[120px] ${is3DImageDragActive ? 'border-primary bg-primary/5' : 'border-gray-300'}`}
-                            >
-                                <input {...get3DImageInputProps()} />
-                                <div className="text-center text-gray-500">
-                                    {is3DImageDragActive ? (
-                                        <span>{t("drop3dFiles")}</span>
-                                    ) : (
-                                        <span>
-                                            {t("drag3dFiles")}{" "}
-                                            <span className="underline">{t("browse")}</span>
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* Documents */}
-                <div className="space-y-2">
-                    <Label className="font-medium text-gray-800">
-                        {t("docs")}
-                    </Label>
-                    <div className="primaryBackgroundBg rounded-md">
-                        <div
-                            {...getDocumentRootProps()}
-                            className={`border border-dashed p-4 rounded-md cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center min-h-[120px] ${isDocumentDragActive ? 'border-primary bg-primary/5' : 'border-gray-300'}`}
-                        >
-                            <input {...getDocumentInputProps()} />
-                            <div className="w-full">
-                                <div className="text-center text-gray-500 mb-3">
-                                    {isDocumentDragActive ? (
-                                        <span>{t("dropFiles")}</span>
-                                    ) : (
-                                        <span>
-                                            {t("dragDrop")}{" "}
-                                            <span className="underline">{t("browse")}</span>
-                                        </span>
-                                    )}
-                                </div>
-                                {mediaFormData.documents.length > 0 && (
-                                    <div className="w-full space-y-2 mt-4">
-                                        {documentFiles}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Video */}
-                <div className="space-y-2">
-                    <Label className="font-medium text-gray-800">
-                        {t("videoLink")}
-                    </Label>
-
-                    {/* Video type selector */}
-                    <Select value={videoType} onValueChange={(value) => handleVideoTypeChange(value)}>
-                        <SelectTrigger className="w-full primaryBackgroundBg focus:ring-0">
-                            <SelectValue placeholder={t("selectVideoType")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="youtubeLink">
-                                {t("youtube")}
-                            </SelectItem>
-                            <SelectItem value="vimeoLink">
-                                {t("vimeo")}
-                            </SelectItem>
-                            {isCustomVideoUpload && (
-                                <SelectItem value="customVideo">
-                                    {t("customVideo")}
-                                </SelectItem>
-                            )}
-                        </SelectContent>
-                    </Select>
-
-                    {/* URL input for YouTube / Vimeo */}
-                    {(videoType === 'youtubeLink' || videoType === 'vimeoLink') && (
-                        <Input
-                            id="video-link"
-                            type="text"
-                            value={mediaFormData.videoLink}
-                            onChange={handleVideoInputChange}
-                            placeholder={
-                                videoType === 'youtubeLink'
-                                    ? (t("enterYoutubeVideoUrl"))
-                                    : (t("enterVimeoVideoUrl"))
-                            }
-                            className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent"
-                        />
-                    )}
-
-                    {/* Drag-and-drop zone for custom video */}
-                    {videoType === 'customVideo' && isCustomVideoUpload && (
-                        <div className="space-y-2">
-                            {/* Existing server-side video (edit mode) */}
-                            {isEditing && mediaFormData.videoLink && !mediaFormData.customVideo && (
-                                <div className="relative rounded-md overflow-hidden border border-gray-200 bg-black">
-                                    <video
-                                        src={mediaFormData.videoLink}
-                                        controls
-                                        className="w-full max-h-[180px] object-contain"
-                                    />
-                                    <button
-                                        type="button"
-                                        className="absolute top-2 right-2 bg-black/70 hover:bg-black rounded-full p-1 text-white"
-                                        onClick={() => {
-                                            setMediaFormData(prev => ({ ...prev, videoLink: '' }))
-                                            if (isEditing && setShouldRemoveVideo) {
-                                                setShouldRemoveVideo(true);
-                                            }
-                                        }}
-                                    >
-                                        <FaTimes size={12} />
-                                    </button>
-                                </div>
-                            )}
-
-                            {/* Drop zone for new upload */}
-                            <div className="primaryBackgroundBg rounded-md">
-                                <div
-                                    {...getVideoRootProps()}
-                                    className={`border border-dashed p-4 rounded-md cursor-pointer transition-colors duration-200 flex flex-col items-center justify-center min-h-[120px] ${isVideoDragActive ? 'border-primary bg-primary/5' : 'border-gray-300'
-                                        }`}
-                                >
-                                    <input {...getVideoInputProps()} />
-                                    {mediaFormData.customVideo ? (
-                                        <div className="flex items-center justify-between w-full px-2">
-                                            <span className="text-sm text-gray-700 truncate">
-                                                {mediaFormData.customVideo.name}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                className="ml-2 bg-black rounded-full p-1 text-white hover:bg-gray-800 flex-shrink-0"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setMediaFormData(prev => ({ ...prev, customVideo: null }));
-                                                    if (isEditing && setShouldRemoveVideo && !mediaFormData.videoLink) {
-                                                        setShouldRemoveVideo(true);
-                                                    }
-                                                }}
-                                            >
-                                                <FaTimes size={12} />
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <div className="text-center text-gray-500">
-                                            {isVideoDragActive ? (
-                                                <span>{t("dropFiles")}</span>
-                                            ) : (
-                                                <span>
-                                                    {t("dragDrop")}{" "}
-                                                    <span className="underline">{t("browse")}</span>
-                                                </span>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {/* Submit Button */}
-            <div className="flex justify-end mt-8">
-                <Button
-                    onClick={() => handleTabChange(isProperty ? "facilities" : "location")}
-                    className="px-10 py-5"
-                >
-                    {t("next")}
-                </Button>
-            </div>
+            )}
         </div>
     );
 };

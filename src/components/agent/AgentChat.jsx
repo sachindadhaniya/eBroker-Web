@@ -1,8 +1,7 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { Button } from "@/components/ui/button";
-import { BsMic, BsSend, BsPaperclip } from "react-icons/bs";
+import { BsMic, BsSend, BsPaperclip, BsStopFill } from "react-icons/bs";
 import { useDispatch, useSelector } from "react-redux";
 import {
   blockUserApi,
@@ -22,6 +21,7 @@ import { IoIosCloseCircleOutline } from "react-icons/io";
 import { setCacheChat } from "@/redux/slices/cacheSlice";
 import Swal from "sweetalert2";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 import AudioPlayer from "../chat/AudioPlayer";
 import {
   UserChatSkeleton,
@@ -31,6 +31,7 @@ import {
 } from "@/components/skeletons";
 import AgentBlockModal from "./AgentBlockModal";
 import NoChatFoundPlaceholder from "../reusable-components/icons/NoChatFoundPlaceholder";
+import RecordingBar from "./RecordingBar";
 
 const Spinner = () => {
   return (
@@ -63,6 +64,8 @@ const AgentChat = ({
   routeBase = "/agent/chat",
   showRoundedBorders = false,
   showHeader = true,
+  allowedChatTabs = routeBase === "/agent/chat" ? ["received"] : ["received", "sent"],
+  defaultChatTab = "received",
 }) => {
   const router = useRouter();
   const searchParams = router?.query;
@@ -72,8 +75,9 @@ const AgentChat = ({
   const dispatch = useDispatch();
   const userData = useSelector((state) => state.User?.data);
   const cacheChat = useSelector((state) => state.cacheData?.cacheChat);
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const language = useActiveLocale();
   const webSettings = useSelector((state) => state.WebSetting?.data);
+  const [chatTab, setChatTab] = useState(defaultChatTab);
   const [activeChat, setActiveChat] = useState(null);
   const [chatList, setChatList] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -84,12 +88,20 @@ const AgentChat = ({
   const [selectedFile, setSelectedFile] = useState(null);
   const [page, setPage] = useState(0);
   const [recording, setRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
   const mediaRecorderRef = useRef(null);
   const audioStreamRef = useRef(null);
   const audioChunksRef = useRef([]);
   const recordingMimeTypeRef = useRef("");
+  const recordingTimerRef = useRef(null);
+  // Read inside onstop — a cancelled take must never become an audioBlob the send payload picks up.
+  const discardRecordingRef = useRef(false);
   const loadingRef = useRef(false); // atomic lock to prevent concurrent load-more calls
   const pageRef = useRef(0);        // track page without causing useCallback re-creation
+  // Tracks the last chatTab the [language, chatTab] effect ran for — lets it tell an actual
+  // tab click apart from a chatTab correction fetchChatLists makes itself (see fetchChatLists'
+  // foundElsewhere branch, which updates this ref directly to avoid an unwanted extra refetch).
+  const prevChatTabRef = useRef(chatTab);
   const [audioBlob, setAudioBlob] = useState(null);
   const [audioPreviewUrl, setAudioPreviewUrl] = useState("");
   const [showChat, setShowChat] = useState(false);
@@ -103,13 +115,19 @@ const AgentChat = ({
       return "";
     }
 
-    const propertyId = chat?.property_id ?? "";
+    const propertyId = chat?.property_id || "";
     const userId = chat?.user_id ?? chat?.sender_id ?? "";
     return `${String(propertyId)}-${String(userId)}`;
   };
 
-  const isSameChat = (chat, targetChat) =>
-    Boolean(getChatId(chat)) && getChatId(chat) === getChatId(targetChat);
+  const isSameChat = (chat, targetChat) => {
+    if (!chat || !targetChat) return false;
+    const cProp = chat?.property_id ? String(chat.property_id) : "";
+    const tProp = targetChat?.property_id ? String(targetChat.property_id) : "";
+    const cUser = String(chat?.user_id ?? chat?.sender_id ?? "");
+    const tUser = String(targetChat?.user_id ?? targetChat?.sender_id ?? "");
+    return cProp === tProp && cUser === tUser && cUser !== "";
+  };
 
   const dedupeChatList = (chats = []) => {
     const chatMap = new Map();
@@ -130,11 +148,11 @@ const AgentChat = ({
   const buildChatUrl = (propertyId, userId) => {
     const query = new URLSearchParams();
 
-    if (propertyId !== undefined && propertyId !== null) {
+    if (propertyId !== undefined && propertyId !== null && propertyId !== "") {
       query.set("propertyId", String(propertyId));
     }
 
-    if (userId !== undefined && userId !== null) {
+    if (userId !== undefined && userId !== null && userId !== "") {
       query.set("userId", String(userId));
     }
 
@@ -200,12 +218,50 @@ const AgentChat = ({
     }
 
     const chatData = getNotificationChatData(data);
+    // Compare through the same parseId() numeric normalization used for the notification
+    // side, not raw === or truthy-string checks — activeChat.property_id/user_id can arrive
+    // as "", null, undefined, a number, or a numeric string depending on where the chat
+    // object came from (get_chats list item vs URL-built placeholder vs cacheChat), and a
+    // string like "0" is truthy in JS so a naive `value ? String(value) : ""` check falsely
+    // treats it as a real id and breaks the match for property-less DMs (user/agent/admin).
+    const activePropId = parseId(activeChat.property_id);
+    const activeUserId = parseId(activeChat.user_id);
+
+    // Match against the raw sender/receiver ids directly rather than chatData.participantId —
+    // participantId depends on correctly resolving "which one of these two isn't me" via
+    // userData?.id, and if that ever misidentifies (stale/late-loading redux user, id type
+    // drift, etc.) participantId silently resolves to the WRONG party and the match fails
+    // even though this push unambiguously belongs to the open chat (activeChat.user_id, a
+    // property-less DM's only other participant, appears as either the sender or receiver).
     return (
-      activeChat.property_id === chatData.propertyId &&
-      activeChat.user_id === chatData.participantId
+      activePropId === chatData.propertyId &&
+      activeUserId !== null &&
+      (activeUserId === chatData.senderId || activeUserId === chatData.receiverId)
     );
   };
 
+
+  // Recording state owns its own hover — the idle button's brand-colour hover fought the red.
+  const recordingButtonClass =
+    "border-transparent bg-red-600 text-white shadow-sm ring-2 ring-red-600/30 hover:bg-red-700 hover:ring-4 hover:ring-red-600/40 focus-visible:ring-4 focus-visible:ring-red-600/50";
+
+  const stopRecordingTimer = () => {
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+  };
+
+  // Stops the recorder and throws the take away — onstop sees the flag and skips setAudioBlob.
+  const handleCancelRecording = () => {
+    discardRecordingRef.current = true;
+    if (mediaRecorderRef.current?.state !== "inactive") {
+      mediaRecorderRef.current?.stop();
+    }
+    stopRecordingTimer();
+    setRecording(false);
+    setRecordingSeconds(0);
+  };
 
   const toggleRecording = async () => {
     if (!recording) {
@@ -248,25 +304,43 @@ const AgentChat = ({
         };
 
         mediaRecorder.onstop = () => {
-          const blob = new Blob(audioChunksRef.current, {
-            type: recordingMimeTypeRef.current || mediaRecorder.mimeType || "audio/webm",
-          });
-          setAudioBlob(blob);
+          const wasDiscarded = discardRecordingRef.current;
+          discardRecordingRef.current = false;
+
+          if (wasDiscarded) {
+            audioChunksRef.current = [];
+          } else {
+            const blob = new Blob(audioChunksRef.current, {
+              type: recordingMimeTypeRef.current || mediaRecorder.mimeType || "audio/webm",
+            });
+            setAudioBlob(blob);
+          }
+
           audioStreamRef.current?.getTracks().forEach((track) => track.stop());
           audioStreamRef.current = null;
         };
 
         mediaRecorder.start(400); // collect data in chunks every second
+        discardRecordingRef.current = false;
         setRecording(true);
+        setRecordingSeconds(0);
+        stopRecordingTimer();
+        recordingTimerRef.current = setInterval(() => {
+          setRecordingSeconds((prev) => prev + 1);
+        }, 1000);
       } catch (err) {
+        // Without this the button just looked dead when the user denied the mic prompt.
         console.error("Microphone access denied or error:", err);
+        toast.error(t("microphonePermissionDenied"));
       }
     } else {
       // Stop recording
       if (mediaRecorderRef.current?.state !== "inactive") {
         mediaRecorderRef.current?.stop();
       }
+      stopRecordingTimer();
       setRecording(false);
+      setRecordingSeconds(0);
     }
   };
 
@@ -283,24 +357,84 @@ const AgentChat = ({
 
       const res = await getChatMessagesApi({
         user_id: chatData.user_id,
-        property_id: chatData.property_id,
+        property_id: chatData.property_id || "",
         page: 1,
         per_page: perPage,
       });
 
       if (!res?.error) {
         // Sort messages by creation timestamp (newest at bottom)
-        const sortedMessages = res?.data?.data.sort(
+        const sortedMessages = (res?.data?.data || []).sort(
           (a, b) => new Date(b.created_at) - new Date(a.created_at),
         );
         setMessages(sortedMessages);
         setPage(1);
         pageRef.current = 1;
         setHasMore(res?.data?.next_page_url !== null);
+
+        // Update activeChat with any metadata returned by get_messages
+        if (res?.data) {
+          const {
+            chat_type,
+            has_property,
+            property_associated_with,
+            sender_role_context,
+            receiver_role_context,
+            role_context,
+            is_agent,
+            is_agent_verified,
+            is_user_verified,
+            // A placeholder activeChat (built from URL params for a chat that's no longer in
+            // get_chats — e.g. the other party deleted it) only has user_id/property_id. If
+            // get_messages still returns the chat's display metadata, fill the stale header
+            // in with it instead of leaving name/avatar/property text blank.
+            name,
+            profile,
+            title,
+            translated_title,
+            title_image,
+            phone_number,
+            is_admin,
+            is_appointment_available,
+            property_slug_id,
+          } = res.data;
+
+          setActiveChat((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              ...(chat_type !== undefined ? { chat_type } : {}),
+              ...(has_property !== undefined ? { has_property } : {}),
+              ...(property_associated_with !== undefined ? { property_associated_with } : {}),
+              ...(sender_role_context !== undefined ? { sender_role_context } : {}),
+              ...(receiver_role_context !== undefined ? { receiver_role_context } : {}),
+              ...(role_context !== undefined ? { role_context } : {}),
+              ...(is_agent !== undefined ? { is_agent } : {}),
+              ...(is_agent_verified !== undefined ? { is_agent_verified } : {}),
+              ...(is_user_verified !== undefined ? { is_user_verified } : {}),
+              ...(name !== undefined ? { name } : {}),
+              ...(profile !== undefined ? { profile } : {}),
+              ...(title !== undefined ? { title } : {}),
+              ...(translated_title !== undefined ? { translated_title } : {}),
+              ...(title_image !== undefined ? { title_image } : {}),
+              ...(phone_number !== undefined ? { phone_number } : {}),
+              ...(is_admin !== undefined ? { is_admin } : {}),
+              // get_messages can report is_appointment_available: false even when the card/agent-details
+              // fetch that seeded activeChat already said true (e.g. it only reflects appointments tied
+              // to this specific conversation's property, not the agent's general availability) — never
+              // let that downgrade a true we already have.
+              ...(is_appointment_available !== undefined && prev.is_appointment_available !== true
+                ? { is_appointment_available }
+                : {}),
+              ...(property_slug_id !== undefined ? { property_slug_id } : {}),
+            };
+          });
+        }
+
         // Clear unread count for this chat in the chat list since messages were loaded
         setChatList((prev) =>
           prev.map((chat) =>
-            chat.property_id === chatData?.property_id && chat.user_id === chatData?.user_id
+            isSameChat(chat, chatData)
               ? { ...chat, unread_count: 0 }
               : chat,
           ),
@@ -325,14 +459,14 @@ const AgentChat = ({
 
       const res = await getChatMessagesApi({
         user_id: chatData.user_id,
-        property_id: chatData.property_id,
+        property_id: chatData.property_id || "",
         page: 1,
         per_page: perPage,
       });
 
       if (!res?.error) {
         // Sort messages by creation timestamp (newest at bottom)
-        const sortedMessages = res?.data?.data.sort(
+        const sortedMessages = (res?.data?.data || []).sort(
           (a, b) => new Date(b.created_at) - new Date(a.created_at),
         );
         setMessages(sortedMessages);
@@ -342,7 +476,7 @@ const AgentChat = ({
         // Clear unread count for this chat in the chat list since messages were loaded
         setChatList((prev) =>
           prev.map((chat) =>
-            chat.property_id === chatData?.property_id && chat.user_id === chatData?.user_id
+            isSameChat(chat, chatData)
               ? { ...chat, unread_count: 0 }
               : chat,
           ),
@@ -359,13 +493,18 @@ const AgentChat = ({
     }
   };
 
-  // Fetch chat lists only once on component mount
-  const fetchChatLists = async () => {
+  // Fetch chat lists for current tab. skipUrlMatch=true is for an explicit tab switch only
+  // — the URL's propertyId/userId belong to whatever chat was open before the switch, not
+  // this tab, so they must not be used to re-select a chat here. Every other caller (mount,
+  // post-send refresh, notification refresh) wants the opposite: re-locate the still-active
+  // chat by its URL so a background refetch doesn't silently jump to a different chat.
+  const fetchChatLists = async (currentTab = chatTab, { skipUrlMatch = false, silent = false } = {}) => {
     try {
-      setLoading(true);
-      const res = await getChatListsApi();
+      if (!silent) setLoading(true);
+      const isSingleReceived = allowedChatTabs.length === 1 && allowedChatTabs[0] === "received";
+      const tabParam = isSingleReceived ? "received" : currentTab;
+      const res = await getChatListsApi({ chat_type: tabParam });
       if (!res?.error) {
-
         const fetchedChatList = dedupeChatList(res?.data || []);
         let nextChatList = fetchedChatList;
         if (cacheChat) {
@@ -382,31 +521,72 @@ const AgentChat = ({
           setChatList(nextChatList);
         } else {
           setChatList([]);
-          setShowChat(true)
         }
 
-        const propertyId = searchParams?.propertyId;
-        const userId = searchParams?.userId;
+        const propertyId = skipUrlMatch ? "" : (searchParams?.propertyId || "");
+        const userId = skipUrlMatch ? "" : (searchParams?.userId || "");
         const routeChat = { property_id: propertyId, user_id: userId };
 
-        const selectedChat = propertyId && userId
+        const selectedChat = (propertyId || userId)
           ? nextChatList?.find(
             (chat) => isSameChat(chat, routeChat),
           )
           : nextChatList?.[0];
+
+        const otherTab = allowedChatTabs.find((tb) => tb !== tabParam);
+        const foundElsewhere = !selectedChat && (propertyId || userId) && otherTab
+          ? await (async () => {
+            const otherRes = await getChatListsApi({ chat_type: otherTab });
+            if (otherRes?.error) return null;
+            const otherList = dedupeChatList(otherRes?.data || []);
+            const match = otherList.find((chat) => isSameChat(chat, routeChat));
+            return match ? { tab: otherTab, list: otherList, chat: match } : null;
+          })()
+          : null;
+
         if (cacheChat) {
-          const resolvedCacheChat = nextChatList.find((chat) =>
+          // A matching list entry (get_chats) wins for identity/unread/last-message fields, but
+          // it doesn't carry agent-detail fields (is_appointment_available, phone_number, is_admin)
+          // that cacheChat was built with (e.g. AgentProfileCard's "Chat Now") — spreading cacheChat
+          // first keeps those as a fallback instead of losing them under a bare list-item replace.
+          const matchedListChat = nextChatList.find((chat) =>
             isSameChat(chat, cacheChat),
-          ) || cacheChat;
+          );
+          const resolvedCacheChat = matchedListChat
+            ? {
+              ...cacheChat,
+              ...matchedListChat,
+              // Never let the list entry downgrade a true we already know from cacheChat.
+              ...(cacheChat.is_appointment_available === true
+                ? { is_appointment_available: true }
+                : {}),
+            }
+            : cacheChat;
           setActiveChat(resolvedCacheChat);
           router.push(buildChatUrl(resolvedCacheChat?.property_id, resolvedCacheChat?.user_id));
           dispatch(setCacheChat(null));
         } else if (selectedChat) {
           setActiveChat(selectedChat);
+        } else if (foundElsewhere) {
+          prevChatTabRef.current = foundElsewhere.tab;
+          setChatTab(foundElsewhere.tab);
+          setChatList(foundElsewhere.list);
+          setActiveChat(foundElsewhere.chat);
+        } else if (propertyId || userId) {
+          // Chat not found under either tab — either a direct chat with no property yet,
+          // or the chat was deleted since this URL was bookmarked/loaded. Either way, show a
+          // stale header + input from the URL params instead of the empty-list fallback.
+          const placeholderChat = {
+            user_id: userId,
+            property_id: propertyId,
+            name: "",
+            has_property: Boolean(propertyId),
+          };
+          setActiveChat(placeholderChat);
         } else {
-          // If URL params exist but chat doesn't exist (e.g., after deletion and refresh),
-          // clear the URL and reset activeChat
-          if (propertyId || userId) {
+          // A real tab switch (skipUrlMatch) lands here with no chat found for the new tab —
+          // the old propertyId/userId in the address bar belong to the previous tab, so drop them.
+          if (searchParams?.propertyId || searchParams?.userId) {
             router.push(routeBase);
           }
           setActiveChat(null);
@@ -419,16 +599,20 @@ const AgentChat = ({
       console.error("Error in fetching chat lists", error);
       setChatList([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
-  useEffect(() => {
 
-    fetchChatLists();
+  // Skip URL-based chat matching only when this run was caused by an actual tab change
+  // (not the initial mount, not a language change) — see fetchChatLists' skipUrlMatch doc.
+  useEffect(() => {
+    const isTabSwitch = prevChatTabRef.current !== chatTab;
+    prevChatTabRef.current = chatTab;
+    fetchChatLists(chatTab, { skipUrlMatch: isTabSwitch });
     return () => {
       dispatch(setCacheChat(null));
     };
-  }, [language]);
+  }, [language, chatTab]);
 
   const getSupportedMimeType = () => {
     const possibleMimeTypes = [
@@ -470,9 +654,15 @@ const AgentChat = ({
   useEffect(() => {
     return () => {
       audioStreamRef.current?.getTracks().forEach((track) => track.stop());
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+        recordingTimerRef.current = null;
+      }
     };
   }, []);
 
+
+  const activeChatId = getChatId(activeChat);
   useEffect(() => {
     if (activeChat) {
       setMessages([]);
@@ -484,15 +674,17 @@ const AgentChat = ({
       setAudioBlob(null);
       fetchChatMessages(activeChat);
     }
-  }, [activeChat]);
+  }, [activeChatId]);
 
   useEffect(() => {
     if (activeChat) {
-      const currentPropertyId = searchParams?.propertyId;
-      const currentUserId = searchParams?.userId;
+      const currentPropertyId = searchParams?.propertyId || "";
+      const currentUserId = searchParams?.userId || "";
+      const activePropId = activeChat.property_id ? String(activeChat.property_id) : "";
+      const activeUsrId = activeChat.user_id ? String(activeChat.user_id) : "";
       if (
-        currentPropertyId !== String(activeChat.property_id) ||
-        currentUserId !== String(activeChat.user_id)
+        currentPropertyId !== activePropId ||
+        currentUserId !== activeUsrId
       ) {
         router.push(buildChatUrl(activeChat.property_id, activeChat.user_id));
       }
@@ -515,6 +707,10 @@ const AgentChat = ({
             (msg) => msg.id !== parseInt(notificationData?.message_id),
           ),
         );
+        return;
+      }
+      // Not a chat push (e.g. a manual/admin notification) — don't spill it into the chat list
+      if (!notificationData?.chat_message_type) {
         return;
       }
       const newMessage = buildNotificationMessage(notificationData);
@@ -575,7 +771,7 @@ const AgentChat = ({
     try {
       const res = await getChatMessagesApi({
         user_id: activeChat?.user_id,
-        property_id: activeChat?.property_id,
+        property_id: activeChat?.property_id || "",
         page: nextPage,
         per_page: perPage,
       });
@@ -638,7 +834,7 @@ const AgentChat = ({
         const res = await deleteChatApi({
           sender_id: userData?.id,
           receiver_id: activeChat?.user_id,
-          property_id: activeChat?.property_id,
+          property_id: activeChat?.property_id || "",
         });
 
         if (!res?.error) {
@@ -655,11 +851,7 @@ const AgentChat = ({
           // Remove the deleted chat from state.
           setChatList((prevList) => {
             const newList = prevList.filter(
-              (chat) =>
-                !(
-                  chat.property_id === activeChat.property_id &&
-                  chat.user_id === activeChat.user_id
-                ),
+              (chat) => !isSameChat(chat, activeChat),
             );
 
             if (newList.length > 0) {
@@ -667,9 +859,11 @@ const AgentChat = ({
               setActiveChat(nextChat);
               fetchChatMessages(nextChat);
             } else {
-              // If no chats left, redirect to base route and clear activeChat
+              // If no chats left, redirect to base route, clear activeChat, and drop
+              // mobile back to the list view so the Sent/Received tabs stay visible.
               setActiveChat(null);
               setMessages([]);
+              setShowChat(false);
               router.push(routeBase);
             }
 
@@ -705,13 +899,13 @@ const AgentChat = ({
 
   const handleSelectChat = (conversation) => {
     dispatch(setCacheChat(null));
-    if (activeChat?.property_id === conversation?.property_id && activeChat?.user_id === conversation?.user_id) {
+    if (isSameChat(activeChat, conversation)) {
       return;
     }
     setActiveChat(conversation);
     setChatList((prevChatLists) =>
       prevChatLists.map((chat) =>
-        chat.property_id === conversation?.property_id && chat.user_id === conversation?.user_id
+        isSameChat(chat, conversation)
           ? { ...chat, unread_count: 0 }
           : chat,
       ),
@@ -723,7 +917,6 @@ const AgentChat = ({
 
   const activeChatRef = useRef(activeChat);
   const messagesRef = useRef(messages);
-  const searchParamsRef = useRef(searchParams);
 
   useEffect(() => {
     activeChatRef.current = activeChat;
@@ -732,10 +925,6 @@ const AgentChat = ({
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
-
-  useEffect(() => {
-    searchParamsRef.current = searchParams;
-  }, [searchParams]);
 
   const handleBgNotification = (data) => {
     const notificationData = data?.data ?? data;
@@ -753,18 +942,30 @@ const AgentChat = ({
       );
       return;
     }
+    // Not a chat push (e.g. a manual/admin notification) — don't spill it into the chat list
+    if (!notificationData?.chat_message_type) {
+      return;
+    }
     const chatData = buildNotificationMessage(notificationData);
-
-    const currentSearchParams = searchParamsRef.current;
-    const currentPropertyId = parseId(currentSearchParams.propertyId || "0");
-    const currentUserId = parseId(currentSearchParams.userId || "0");
+    const rawChatData = getNotificationChatData(notificationData);
     const active = activeChatRef.current;
 
+    // This is the path that actually fires for every push observed in testing — pushes are
+    // relayed here from the service worker's postMessage, not through the foreground onMessage
+    // effect above. Same undefined-vs-null pitfall as isNotificationForActiveChat: active's
+    // property_id/user_id can arrive as "", null, undefined, a number, or a numeric string, so
+    // normalize both sides through parseId() instead of raw ===. Also match against the raw
+    // sender/receiver ids rather than chatData.user_id (participantId), which depends on
+    // correctly resolving "which one of these two isn't me" via userData?.id. Drop the extra
+    // URL-search-params check entirely — searchParamsRef can lag one render behind activeChat
+    // right after selecting a chat, causing a false negative even when active is correct.
+    const activePropId = parseId(active?.property_id);
+    const activeUserId = parseId(active?.user_id);
     const isCurrentChatOpen =
-      active?.property_id === chatData.property_id &&
-      active?.user_id === chatData.user_id &&
-      currentPropertyId === chatData.property_id &&
-      currentUserId === chatData.user_id;
+      Boolean(active) &&
+      activePropId === rawChatData.propertyId &&
+      activeUserId !== null &&
+      (activeUserId === rawChatData.senderId || activeUserId === rawChatData.receiverId);
 
     setChatList((prev) => {
       const existing = prev.find((chat) => isSameChat(chat, chatData));
@@ -873,12 +1074,39 @@ const AgentChat = ({
       return toast.error(t("sendMessageError"));
     }
 
+    let receiverRoleContext;
+    if (routeBase === "/agent/chat") {
+      // No agent-to-agent chat exists — from the agent panel the receiver is always a user.
+      receiverRoleContext = "user";
+    } else if (activeChat?.is_admin) {
+      // is_admin is set consistently as counterpart-specific everywhere in this codebase
+      // (ChatHeader.jsx, PropertyDetails.jsx, AgentVerticleCard.jsx) — unlike is_agent/
+      // role_context below, nothing ever sets it to describe the viewer.
+      receiverRoleContext = "admin";
+    } else {
+      // sender_role_context/receiver_role_context describe the LAST message's direction, not
+      // "who I'm sending to now" — once the other side replies, the thread's chat_type flips
+      // and activeChat.receiver_role_context can end up holding the viewer's own role instead
+      // of the counterpart's, so blindly reusing it breaks the very next reply. The /user/chat
+      // viewer's own role is always "user", so whichever of the two directional fields is NOT
+      // "user" names the real counterpart, regardless of which one is stale.
+      const viewerRole = "user";
+      if (activeChat?.sender_role_context && activeChat.sender_role_context !== viewerRole) {
+        receiverRoleContext = activeChat.sender_role_context;
+      } else if (activeChat?.receiver_role_context && activeChat.receiver_role_context !== viewerRole) {
+        receiverRoleContext = activeChat.receiver_role_context;
+      } else {
+        receiverRoleContext = activeChat?.role_context || (activeChat?.is_agent ? "agent" : "user");
+      }
+    }
+
     // Add new message to the conversation
     let newMsg = {
       id: "", // Use unique ID
       sender_id: userData?.id,
       receiver_id: activeChat?.user_id,
-      property_id: activeChat?.property_id,
+      property_id: activeChat?.property_id || "",
+      ...(!activeChat?.property_id ? { receiver_role_context: receiverRoleContext } : {}),
       chat_message_type: messageType,
       message: newMessage,
       file: messageType === "file" || messageType === "file_and_text" ?
@@ -903,6 +1131,9 @@ const AgentChat = ({
         setSelectedFile(null);
         setAudioBlob(null);
         setRecording(false);
+        // Re-sync tab categorization (received/sent is decided server-side by last-sender) so
+        // this conversation moves off "received" now that the active user is the last sender.
+        fetchChatLists(chatTab, { silent: true });
       } else {
         if (String(res?.message || "").toLowerCase().includes("blocked by user")) {
           markActiveChatBlockedByUser();
@@ -919,6 +1150,8 @@ const AgentChat = ({
 
       if (String(errorMessage).toLowerCase().includes("blocked by user")) {
         markActiveChatBlockedByUser();
+      } else {
+        toast.error(errorMessage || t("sendMessageError"));
       }
     } finally {
       setIsSending(false);
@@ -1017,18 +1250,48 @@ const AgentChat = ({
       </div>
 
       {loading ? (
-        <UserChatSkeleton isMobile={isMobile} />
+        <UserChatSkeleton isMobile={isMobile} showTabs={allowedChatTabs?.length > 1} />
       ) : (
         <div className={`flex h-full w-full bg-white ${showRoundedBorders ? "rounded-b-xl" : ""}`}>
           {/* Chat List */}
-          {chatList?.length > 0 && (!isMobile || (isMobile && !showChat)) && (
-            <div className={`w-full overflow-y-auto ltr:border-r rtl:border-l sm:w-1/3`}>
-              <ChatList
-                conversations={chatList}
-                loading={loading}
-                activeChat={activeChat}
-                handleSelectChat={handleSelectChatWrapper}
-              />
+          {(!isMobile || (isMobile && !showChat)) && (
+            <div className={`w-full overflow-y-auto ltr:border-r rtl:border-l sm:w-1/3 flex flex-col`}>
+              {allowedChatTabs?.length > 1 && (
+                <div className="flex min-h-16 items-center px-3 border-b newBorderColor bg-white md:min-h-20">
+                  <div className="grid w-full grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-xl">
+                    {allowedChatTabs.map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => {
+                          setActiveChat(null);
+                          setChatTab(tab);
+                        }}
+                        className={`py-1.5 px-3 text-sm font-medium rounded-lg transition-all text-center capitalize ${
+                          chatTab === tab
+                            ? "bg-black text-white shadow-sm font-semibold"
+                            : "text-gray-600 hover:text-gray-900"
+                        }`}
+                      >
+                        {t(tab) || tab}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {chatList?.length > 0 ? (
+                <ChatList
+                  conversations={chatList}
+                  loading={loading}
+                  activeChat={activeChat}
+                  handleSelectChat={handleSelectChatWrapper}
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center p-8 text-center text-gray-400">
+                  <p className="text-sm">{t("noChatsAvailable")}</p>
+                </div>
+              )}
             </div>
           )}
 
@@ -1043,7 +1306,7 @@ const AgentChat = ({
                   </div>
                   <ChatInputSkeleton isMobile={isMobile} />
                 </>
-              ) : activeChat || searchParams?.propertyId ? (
+              ) : activeChat || searchParams?.propertyId || searchParams?.userId ? (
                 <>
                   {/* Chat Header */}
                   <ChatHeader
@@ -1055,6 +1318,7 @@ const AgentChat = ({
                     // setShowBlockModal={setShowBlockModal}
                     handleBlockUser={() => setShowBlockModal(true)}
                     handleUnblockUser={handleUnblockUser}
+                    chatTab={chatTab}
                   />
 
                   {/* Chat Messages */}
@@ -1084,7 +1348,7 @@ const AgentChat = ({
                   ) : (
                     <form
                       onSubmit={handleSendMessage}
-                      className="primaryBackgroundBg m-3 rounded-lg relative flex flex-col gap-3 p-3"
+                      className="primaryBackgroundBg m-3 rounded-lg relative flex min-w-0 flex-col gap-3 p-3"
                     >
                       {/* File Preview */}
                       {selectedFile && (
@@ -1126,40 +1390,54 @@ const AgentChat = ({
 
                       {/* Mobile View Input */}
                       <div className="flex w-full flex-row gap-2 md:gap-3 md:hidden">
-                        <label
-                          htmlFor="fileInputMobile"
-                          className="brandBg flex px-2 md:px-3 md:py-2 items-center hover:primaryBg justify-center rounded-md hover:cursor-pointer"
-                        >
-                          <BsPaperclip className="h-5 w-5 text-white rotate-90" />
-                          <input
-                            id="fileInputMobile"
-                            type="file"
-                            onChange={(e) => handleFileSelect(e.target.files[0])}
-                            className="hidden"
+                        {!recording && (
+                          <label
+                            htmlFor="fileInputMobile"
+                            className="brandBg flex px-2 md:px-3 md:py-2 items-center hover:primaryBg justify-center rounded-md hover:cursor-pointer shrink-0"
+                          >
+                            <BsPaperclip className="h-5 w-5 text-white rotate-90" />
+                            <input
+                              id="fileInputMobile"
+                              type="file"
+                              onChange={(e) => handleFileSelect(e.target.files[0])}
+                              className="hidden"
+                            />
+                          </label>
+                        )}
+                        {recording ? (
+                          <RecordingBar
+                            elapsedSeconds={recordingSeconds}
+                            onCancel={handleCancelRecording}
                           />
-                        </label>
-                        <input
-                          type="text"
-                          placeholder={t("typeYourMessage")}
-                          value={newMessage}
-                          onChange={(e) => setNewMessage(e.target.value)}
-                          className="w-full rounded-md md:rounded-full border-none p-1 focus:outline-none focus:ring-0"
-                        />
-                        <div className="flex justify-center gap-2">
+                        ) : (
+                          <input
+                            type="text"
+                            placeholder={t("typeYourMessage")}
+                            value={newMessage}
+                            onChange={(e) => setNewMessage(e.target.value)}
+                            className="w-full min-w-0 rounded-md md:rounded-full border-none p-1 focus:outline-none focus:ring-0"
+                          />
+                        )}
+                        <div className="flex shrink-0 justify-center gap-2">
 
                           <Button
                             type="button"
                             size="icon"
                             onClick={toggleRecording}
                             variant="outline"
-                            className={`secondryTextColor hover:brandBg border border-black hover:text-white h-10 ${recording ? "bg-red-600 text-white" : ""}`}
+                            aria-label={recording ? t("stopRecording") : t("startRecording")}
+                            className={`h-10 w-10 shrink-0 transition-all duration-200 ${recording ? recordingButtonClass : "secondryTextColor hover:brandBg border border-black hover:text-white"}`}
                           >
-                            <BsMic className="h-5 w-5" />
+                            {recording ? (
+                              <BsStopFill className="h-5 w-5" />
+                            ) : (
+                              <BsMic className="h-5 w-5" />
+                            )}
                           </Button>
                           <button
                             type="submit"
                             disabled={isSending}
-                            className="flex h-10 w-fit items-center gap-1 rounded-lg bg-primary px-3 py-2 text-white hover:primaryBg"
+                            className="flex h-10 w-fit shrink-0 items-center gap-1 rounded-lg bg-primary px-3 py-2 text-white hover:primaryBg"
                           >
                             {isSending ? (
                               <Spinner />
@@ -1175,34 +1453,48 @@ const AgentChat = ({
 
                       {/* Desktop View Input */}
                       <div className="hidden w-full gap-3 md:flex md:flex-row md:items-center">
-                        <label
-                          htmlFor="fileInputDesktop"
-                          className="brandBg flex px-3 py-2 hover:primaryBg items-center justify-center rounded-md hover:cursor-pointer"
-                        >
-                          <BsPaperclip className="h-5 w-5 text-white rotate-90" />
-                          <input
-                            id="fileInputDesktop"
-                            type="file"
-                            onChange={(e) => handleFileSelect(e.target.files[0])}
-                            className="hidden"
+                        {!recording && (
+                          <label
+                            htmlFor="fileInputDesktop"
+                            className="brandBg flex px-3 py-2 hover:primaryBg items-center justify-center rounded-md hover:cursor-pointer shrink-0"
+                          >
+                            <BsPaperclip className="h-5 w-5 text-white rotate-90" />
+                            <input
+                              id="fileInputDesktop"
+                              type="file"
+                              onChange={(e) => handleFileSelect(e.target.files[0])}
+                              className="hidden"
+                            />
+                          </label>
+                        )}
+                        {recording ? (
+                          <RecordingBar
+                            elapsedSeconds={recordingSeconds}
+                            onCancel={handleCancelRecording}
                           />
-                        </label>
-                        <input
-                          type="text"
-                          placeholder={t("typeYourMessage")}
-                          value={newMessage}
-                          onChange={(e) => setNewMessage(e.target.value)}
-                          className="w-full rounded-full border-none p-1.5 focus:outline-none focus:ring-0"
-                        />
-                        <div className="flex justify-center gap-2">
+                        ) : (
+                          <input
+                            type="text"
+                            placeholder={t("typeYourMessage")}
+                            value={newMessage}
+                            onChange={(e) => setNewMessage(e.target.value)}
+                            className="w-full rounded-full border-none p-1.5 focus:outline-none focus:ring-0"
+                          />
+                        )}
+                        <div className="flex shrink-0 justify-center gap-2">
                           <Button
                             type="button"
                             size="icon"
                             onClick={toggleRecording}
                             variant="outline"
-                            className={`secondryTextColor h-10 w-10 ${recording ? "primaryBg text-white" : ""}`}
+                            aria-label={recording ? t("stopRecording") : t("startRecording")}
+                            className={`h-10 w-10 shrink-0 transition-all duration-200 ${recording ? recordingButtonClass : "secondryTextColor"}`}
                           >
-                            <BsMic className="h-5 w-5" />
+                            {recording ? (
+                              <BsStopFill className="h-5 w-5" />
+                            ) : (
+                              <BsMic className="h-5 w-5" />
+                            )}
                           </Button>
                           <button
                             type="submit"
@@ -1224,7 +1516,7 @@ const AgentChat = ({
                   )}
                 </>
               ) :
-                chatList?.length === 0 && !loading && !activeChat && !searchParams?.propertyId ? (
+                chatList?.length === 0 && !loading && !activeChat && !searchParams?.propertyId && !searchParams?.userId ? (
                   <div className="flex flex-col items-center justify-center gap-6 h-full">
                     <NoChatFoundPlaceholder
                       color={webSettings?.system_color}

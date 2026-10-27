@@ -2,14 +2,12 @@
 import { useState, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { GoogleMap, Marker, Circle } from "@react-google-maps/api";
-import OSMMap from "../google-maps/OSMMap";
 import CustomLocationAutocomplete from "./CustomLocationAutocomplete";
-import { IoLocationOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { setLocationAction, clearLocationAction } from "@/redux/slices/locationSlice";
 import toast from "react-hot-toast";
 import { useTranslation } from "@/components/context/TranslationContext";
-import { extractAddressComponents, isRTL } from "@/utils/helperFunction";
+import { parsePlaceDetails, extractAddressParts } from "@/utils/googlePlaces";
 import { getMapDetailsApi } from "@/api/apiRoutes";
 import {
     Dialog,
@@ -22,6 +20,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MdOutlineMyLocation } from "react-icons/md";
 import { isOpenStreetMapProvider } from "@/utils/mapProvider";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const LeafletMapView = dynamic(() => import("../maps/LeafletMapView"), { ssr: false });
 
@@ -34,25 +33,34 @@ const mapContainerStyle = {
 const defaultCenter = {
     lat: 23.2530, // Bhuj latitude
     lng: 69.6699, // Bhuj longitude
-    radius: 1
+    radius: 0
 };
 
 const LocationSearchWithRadius = ({ isOpen, onClose }) => {
     const t = useTranslation();
     const dispatch = useDispatch();
     const isMobile = useIsMobile();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
     const webSettings = useSelector(state => state.WebSetting?.data);
     const useOpenStreetMaps = isOpenStreetMapProvider(webSettings);
     const systemSettings = webSettings || {};
     const currentLocation = useSelector(state => state.location);
-    const minRadius = systemSettings?.min_radius ?? 1;
+    const activeCountry = useSelector(state => state.CountrySettings?.active_country);
+    const minRadius = systemSettings?.min_radius ?? 0;
     const maxRadius = systemSettings?.max_radius ?? 50;
 
+    const [hasLocation, setHasLocation] = useState(false);
+    const [isFetchingAddress, setIsFetchingAddress] = useState(false);
     const [searchInput, setSearchInput] = useState("");
     const [radius, setRadius] = useState(minRadius);
     const [mapKey, setMapKey] = useState(0);
-    const [isUserTyping, setIsUserTyping] = useState(false);
+    const [isUserTyping, setIsUserTypingState] = useState(false);
+    // Mirrored in a ref so async callbacks (find-my-location, map click, marker drag) read the latest value instead of a stale closure.
+    const isUserTypingRef = useRef(false);
+    const setIsUserTyping = (value) => {
+        isUserTypingRef.current = value;
+        setIsUserTypingState(value);
+    };
     const [location, setLocation] = useState({
         lat: Number(webSettings?.latitude) || defaultCenter.lat,
         lng: Number(webSettings?.longitude) || defaultCenter.lng,
@@ -77,10 +85,37 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
     const typingTimeoutRef = useRef(null);
     const [mapType, setMapType] = useState("roadmap");
     const [isGoogleReady, setIsGoogleReady] = useState(false);
+    const [mapZoom, setMapZoom] = useState(12);
 
+    const updateSliderUI = (value) => {
+        if (!sliderRef.current) return;
+
+        const percent = ((value - minRadius) / (maxRadius - minRadius)) * 100;
+
+        // Set the progress percentage - CSS handles the direction
+        sliderRef.current.style.setProperty("--range-progress", `${percent}%`);
+
+        if (tooltipRef.current) {
+            const sliderWidth = sliderRef.current.offsetWidth;
+            const thumbWidth = 20;
+
+            // Calculate tooltip position based on text direction
+            let left;
+            if (isRtl) {
+                // For RTL, position from right side
+                left = ((100 - percent) / 100) * (sliderWidth - thumbWidth) + thumbWidth / 2;
+            } else {
+                // For LTR, position from left side (original logic)
+                left = (percent / 100) * (sliderWidth - thumbWidth) + thumbWidth / 2;
+            }
+
+            tooltipRef.current.style.left = `${left}px`;
+        }
+    };
 
     // API-based reverse geocoding for address lookup
     async function fetchAddressFromCoordinates(lat, lng) {
+        setIsFetchingAddress(true);
         try {
             const response = await getMapDetailsApi({
                 latitude: lat.toString(),
@@ -88,83 +123,54 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                 place_id: ""
             });
 
-            if (response?.error === false && response?.data?.result) {
-                // Get the first (most specific) result
-                const firstResult = response.data.result;
-                const formattedAddress = firstResult.formatted_address || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            const parsedDetails = response?.error === false
+                ? parsePlaceDetails(response?.data, useOpenStreetMaps)
+                : null;
+
+            if (parsedDetails) {
+                const formattedAddress = parsedDetails.formattedAddress || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
 
                 setAddress(formattedAddress);
                 // Only update searchInput if user is not actively typing
-                if (!isUserTyping) {
+                if (!isUserTypingRef.current) {
                     setSearchInput(formattedAddress);
                 }
 
-                // Extract address components from the first result
-                const addressComponents = firstResult.address_components || [];
+                const { city, state, country } = extractAddressParts(parsedDetails.addressComponents);
 
-                // Extract specific components based on types
-                const city = addressComponents.find(component =>
-                    component.types?.includes('locality') ||
-                    component.types?.includes('administrative_area_level_4')
-                )?.long_name || "";
+                // Backend snaps out-of-country points to the nearest allowed location — its returned lat/lng is authoritative when snapped.
+                const resolvedLat = parsedDetails.snapped && !isNaN(parsedDetails.latitude) ? parsedDetails.latitude : parseFloat(lat);
+                const resolvedLng = parsedDetails.snapped && !isNaN(parsedDetails.longitude) ? parsedDetails.longitude : parseFloat(lng);
 
-                const state = addressComponents.find(component =>
-                    component.types?.includes('administrative_area_level_1')
-                )?.long_name || "";
-
-                const country = addressComponents.find(component =>
-                    component.types?.includes('country')
-                )?.long_name || "";
-
-                // Also extract additional useful components
-                const sublocality = addressComponents.find(component =>
-                    component.types?.includes('sublocality') ||
-                    component.types?.includes('sublocality_level_1')
-                )?.long_name || "";
-
-                const postalCode = addressComponents.find(component =>
-                    component.types?.includes('postal_code')
-                )?.long_name || "";
+                if (parsedDetails.snapped) {
+                    toast(`${t("locationSnappedToCountry")} ${parsedDetails.snappedCountryName}`.trim());
+                    setLocation({ lat: resolvedLat, lng: resolvedLng, radius });
+                    if (!useOpenStreetMaps && (map || mapRef.current)) {
+                        const mapInstance = map || mapRef.current;
+                        mapInstance.panTo({ lat: resolvedLat, lng: resolvedLng });
+                    }
+                }
 
                 const locationData = {
-                    lat: parseFloat(lat),
-                    lng: parseFloat(lng),
+                    lat: resolvedLat,
+                    lng: resolvedLng,
                     address: formattedAddress,
                     city,
                     state,
                     country,
-                    sublocality,
-                    postalCode,
-                    place_id: firstResult.place_id || "",
+                    place_id: parsedDetails.placeId || "",
                     radius: radius
                 };
 
                 setSelectedLocation(locationData);
+                setHasLocation(true);
                 return locationData;
-            } else if (response?.data && response.data.formatted_address) {
-                // Fallback to old format if exists
-                const formattedAddress = response.data.formatted_address || response.data.address || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-
-                setAddress(formattedAddress);
-                // Only update searchInput if user is not actively typing
-                if (!isUserTyping) {
-                    setSearchInput(formattedAddress);
-                }
-                setSelectedLocation({
-                    lat: parseFloat(lat),
-                    lng: parseFloat(lng),
-                    address: formattedAddress,
-                    city: response.data.city || "",
-                    state: response.data.state || "",
-                    country: response.data.country || "",
-                    radius: radius
-                });
             } else {
                 // Fallback to coordinates if API fails
                 const fallbackAddress = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                 setAddress(fallbackAddress);
                 // Only update searchInput if user is not actively typing
-                if (!isUserTyping) {
+                if (!isUserTypingRef.current) {
                     setSearchInput(fallbackAddress);
                 }
                 setSelectedLocation({
@@ -176,10 +182,13 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                     country: "",
                     radius: radius
                 });
+                setHasLocation(true);
             }
         } catch (error) {
             console.error("Error fetching address from coordinates:", error?.message);
             setIsUserTyping(false);
+        } finally {
+            setIsFetchingAddress(false);
         }
     }
 
@@ -188,15 +197,13 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         if (placeData) {
             const lat = placeData.latitude;
             const lng = placeData.longitude;
-            const addressComponents = placeData.address_components || [];
-            const city = addressComponents.find(component => component.types.includes('locality'))?.long_name || "";
-            const state = addressComponents.find(component => component.types.includes('administrative_area_level_1'))?.long_name || "";
-            const country = addressComponents.find(component => component.types.includes('country'))?.long_name || "";
+            const { city, state, country } = extractAddressParts(placeData.address_components);
 
             setLocation({ lat, lng, radius });
             setAddress(placeData.formatted_address);
             setSearchInput(placeData.formatted_address);
             setSelectedLocation({ lat, lng, address: placeData.formatted_address, city, state, country, radius });
+            setHasLocation(true);
             // Reset typing state since place was selected
             setIsUserTyping(false);
 
@@ -215,6 +222,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
 
         // Update location state immediately
         setLocation({ lat, lng, radius });
+        setHasLocation(true);
 
         // Fetch address details using the API
         await fetchAddressFromCoordinates(lat, lng);
@@ -233,6 +241,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
 
         // Update location state immediately
         setLocation({ lat, lng, radius });
+        setHasLocation(true);
 
         // Fetch address details using the API
         await fetchAddressFromCoordinates(lat, lng);
@@ -242,14 +251,6 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
             const mapInstance = map || mapRef.current;
             mapInstance.panTo({ lat, lng });
         }
-    };
-
-    // OSM location selection handler
-    const handleOSMSelectLocation = async (loc) => {
-        const lat = loc.lat;
-        const lng = loc.lng;
-        setLocation({ lat, lng, radius });
-        await fetchAddressFromCoordinates(lat, lng);
     };
 
     // Find my location handler
@@ -366,6 +367,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         });
         setSearchInput("");
         setAddress("");
+        setHasLocation(false);
         setRadius(minRadius);
         setShowTooltip(false);
         setIsUserTyping(false);
@@ -377,6 +379,11 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
 
     // Save handler
     const handleSaveLocation = async () => {
+        if (!hasLocation || !selectedLocation.lat || !selectedLocation.lng || !selectedLocation.address) {
+            toast.error(t("pleaseSelectLocation"));
+            return;
+        }
+
         try {
             const locationData = {
                 formatted_address: selectedLocation.address || '',
@@ -409,16 +416,27 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         return () => clearInterval(interval);
     }, [useOpenStreetMaps]);
 
+    // Decide the map's default center/zoom in priority order: 1) an explicitly saved user location, 2) the active country's center (resolved by Header when the country dropdown changes), 3) the website's default lat/lng.
     useEffect(() => {
-        if (currentLocation?.latitude && currentLocation?.longitude && isOpen) {
-            setLocation({
-                lat: parseFloat(currentLocation.latitude),
-                lng: parseFloat(currentLocation.longitude),
-                radius: currentLocation.radius || minRadius
-            });
+        if (!isOpen) return;
+
+        // Google Maps' center prop only takes effect on the map's initial mount, not later prop changes — every other location-setting handler here (handlePlaceSelect, handleMapClick, fetchAddressFromCoordinates) already pans imperatively for that reason. This effect used to only update local state, leaving the map graphic stuck while the search input and header showed the correct saved location.
+        const panTo = (lat, lng, zoom) => {
+            if (useOpenStreetMaps) return;
+            const mapInstance = map || mapRef.current;
+            if (!mapInstance) return;
+            mapInstance.panTo({ lat, lng });
+            mapInstance.setZoom(zoom);
+        };
+
+        if (currentLocation?.latitude && currentLocation?.longitude && (currentLocation?.formatted_address || currentLocation?.city)) {
+            const lat = parseFloat(currentLocation.latitude);
+            const lng = parseFloat(currentLocation.longitude);
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setLocation({ lat, lng, radius: currentLocation.radius || minRadius });
             setSelectedLocation({
-                lat: parseFloat(currentLocation.latitude) || parseFloat(webSettings?.latitude),
-                lng: parseFloat(currentLocation.longitude) || parseFloat(webSettings?.longitude),
+                lat,
+                lng,
                 address: currentLocation.formatted_address || "",
                 city: currentLocation.city || "",
                 state: currentLocation.state || "",
@@ -426,29 +444,54 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                 radius: currentLocation.radius || minRadius
             });
             setSearchInput(currentLocation.formatted_address || "");
+            setHasLocation(true);
+            setMapZoom(14);
+            panTo(lat, lng, 14);
+            return;
         }
-    }, [currentLocation, isOpen]);
 
-    // Initialize location with webSettings when available
-    useEffect(() => {
-        if (webSettings?.latitude && webSettings?.longitude && !currentLocation?.latitude) {
-            const lat = Number(webSettings.latitude);
-            const lng = Number(webSettings.longitude);
-            if (!isNaN(lat) && !isNaN(lng)) {
-                setLocation({ lat, lng, radius: minRadius });
-                setSelectedLocation(prev => ({
-                    ...prev,
-                    lat,
-                    lng
-                }));
-            }
+        setHasLocation(false);
+
+        if (activeCountry?.id && activeCountry?.latitude && activeCountry?.longitude) {
+            const lat = Number(activeCountry.latitude);
+            const lng = Number(activeCountry.longitude);
+            setLocation({ lat, lng, radius: minRadius });
+            setSelectedLocation({
+                lat,
+                lng,
+                address: "",
+                city: "",
+                state: "",
+                country: activeCountry.name || "",
+                radius: minRadius
+            });
+            setSearchInput("");
+            setMapZoom(5);
+            panTo(lat, lng, 5);
+            return;
         }
-    }, [webSettings, currentLocation, minRadius]);
+
+        const defaultLat = Number(webSettings?.latitude) || defaultCenter.lat;
+        const defaultLng = Number(webSettings?.longitude) || defaultCenter.lng;
+        setLocation({ lat: defaultLat, lng: defaultLng, radius: minRadius });
+        setSelectedLocation({
+            lat: defaultLat,
+            lng: defaultLng,
+            address: "",
+            city: "",
+            state: "",
+            country: "",
+            radius: minRadius
+        });
+        setSearchInput("");
+        setMapZoom(12);
+        panTo(defaultLat, defaultLng, 12);
+    }, [currentLocation, activeCountry, webSettings, isOpen, minRadius, useOpenStreetMaps, map]);
 
     useEffect(() => {
         if (isOpen) {
-            // Increment key every time the dialog opens so LeafletMapView fully
-            // remounts on a fresh DOM node, preventing the _leaflet_events crash.
+            // Increment key every time the dialog opens so LeafletMapView fully remounts on a fresh DOM node, preventing the _leaflet_events crash.
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setMapKey(prev => prev + 1);
 
             const radiusValue = currentLocation?.radius || minRadius;
@@ -465,7 +508,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         if (isOpen && sliderRef.current) {
             updateSliderUI(radius);
         }
-    }, [isOpen, radius, sliderRef.current]);
+    }, [isOpen, radius]);
 
     // Prevent autocomplete input from auto-focusing on mobile when modal opens
     useEffect(() => {
@@ -491,7 +534,19 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
     // Handle search input changes while tracking typing state
     const handleSearchInputChange = (e) => {
         setIsUserTyping(true);
-        setSearchInput(e.target.value);
+        const val = e.target.value;
+        setSearchInput(val);
+        if (!val.trim()) {
+            setHasLocation(false);
+            setAddress("");
+            setSelectedLocation(prev => ({
+                ...prev,
+                address: "",
+                city: "",
+                state: "",
+                country: ""
+            }));
+        }
 
         // Clear typing state after user stops typing
         if (typingTimeoutRef.current) {
@@ -500,33 +555,6 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         typingTimeoutRef.current = setTimeout(() => {
             setIsUserTyping(false);
         }, 1000); // 1 second delay after stopping typing
-    };
-
-
-    const updateSliderUI = (value) => {
-        if (!sliderRef.current) return;
-
-        const percent = ((value - minRadius) / (maxRadius - minRadius)) * 100;
-
-        // Set the progress percentage - CSS handles the direction
-        sliderRef.current.style.setProperty("--range-progress", `${percent}%`);
-
-        if (tooltipRef.current) {
-            const sliderWidth = sliderRef.current.offsetWidth;
-            const thumbWidth = 20;
-
-            // Calculate tooltip position based on text direction
-            let left;
-            if (isRtl) {
-                // For RTL, position from right side
-                left = ((100 - percent) / 100) * (sliderWidth - thumbWidth) + thumbWidth / 2;
-            } else {
-                // For LTR, position from left side (original logic)
-                left = (percent / 100) * (sliderWidth - thumbWidth) + thumbWidth / 2;
-            }
-
-            tooltipRef.current.style.left = `${left}px`;
-        }
     };
 
     const handleRadiusChange = (e) => {
@@ -620,9 +648,10 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                         <button
                             type="button"
                             onClick={handleFindMyLocation}
-                            className="flex items-center text-nowrap justify-center px-2.5 py-2 primaryBg text-white rounded-md hover:opacity-80 gap-2"
+                            disabled={isFetchingAddress}
+                            className={`flex items-center text-nowrap justify-center px-2.5 py-2 primaryBg text-white rounded-md hover:opacity-80 gap-2 ${isFetchingAddress ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
-                            <MdOutlineMyLocation className="fill-white" />
+                            <MdOutlineMyLocation className={`fill-white ${isFetchingAddress ? 'animate-pulse' : ''}`} />
                             {!isMobile ? t("findMyLocation") : null}
                         </button>
                     </div>
@@ -630,15 +659,24 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                     {/* Map */}
                     <div className="mb-4">
                         <div className="relative rounded-lg overflow-hidden h-[13rem] md:h-[21rem]" >
+                            {isFetchingAddress && (
+                                <div className="absolute top-3 right-3 rtl:left-3 rtl:right-auto z-[1000] flex items-center justify-center h-8 md:w-10 w-8 md:h-10 rounded-full bg-white/90 shadow-md backdrop-blur-sm border border-gray-100 pointer-events-none">
+                                    <svg className="animate-spin h-4 md:h-6 w-4 md:w-6 primaryColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                </div>
+                            )}
                             {useOpenStreetMaps ? (
                                 <LeafletMapView
                                     key={mapKey}
                                     containerStyle={mapContainerStyle}
                                     center={location}
-                                    zoom={12}
-                                    radiusKm={radius}
+                                    zoom={mapZoom}
+                                    radiusKm={hasLocation ? radius : 0}
                                     circleColor={webSettings?.system_color}
                                     markerDraggable
+                                    showMarker={hasLocation}
                                     onClick={handleMapClick}
                                     onMarkerDragEnd={handleMarkerDragEnd}
                                 />
@@ -648,9 +686,10 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                                 </div>
                             ) : (
                                 <GoogleMap
+                                    key={mapKey}
                                     mapContainerStyle={mapContainerStyle}
                                     center={selectedLocation || location || defaultCenter}
-                                    zoom={12}
+                                    zoom={mapZoom}
                                     onLoad={(map) => {
                                         mapRef.current = map;
                                         setMap(map);
@@ -670,23 +709,26 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                                     }}
 
                                 >
-                                    <Marker
-                                        position={location}
-                                        draggable={true}
-                                        onDragEnd={handleMarkerDragEnd}
-                                    />
-                                    <Circle
-
-                                        center={location}
-                                        radius={radius * 1000}
-                                        options={{
-                                            strokeColor: mapType === "hybrid" || mapType === "satellite" ? "#ffffff" : webSettings?.system_color,
-                                            fillColor: mapType === "hybrid" || mapType === "satellite" ? "#ffffff" : webSettings?.system_color,
-                                            strokeOpacity: 0.8,
-                                            strokeWeight: 2,
-                                            fillOpacity: 0.2,
-                                        }}
-                                    />
+                                    {hasLocation ? (
+                                        <>
+                                            <Marker
+                                                position={location}
+                                                draggable={true}
+                                                onDragEnd={handleMarkerDragEnd}
+                                            />
+                                            <Circle
+                                                center={location}
+                                                radius={radius * 1000}
+                                                options={{
+                                                    strokeColor: mapType === "hybrid" || mapType === "satellite" ? "#ffffff" : webSettings?.system_color,
+                                                    fillColor: mapType === "hybrid" || mapType === "satellite" ? "#ffffff" : webSettings?.system_color,
+                                                    strokeOpacity: 0.8,
+                                                    strokeWeight: 2,
+                                                    fillOpacity: 0.2,
+                                                }}
+                                            />
+                                        </>
+                                    ) : null}
                                 </GoogleMap>
                             )}
                         </div>

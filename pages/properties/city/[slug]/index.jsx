@@ -2,6 +2,15 @@ import PropertyList from '@/components/pagescomponents/PropertyList';
 import MetaData from '@/components/meta/MetaData';
 import axios from 'axios';
 import { GET_SEO_SETTINGS } from '@/api/apiEndpoints';
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { getValidAuthToken } from '@/utils/serverAuthToken';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { buildPropertyListFilters } from '@/utils/propertyListFilters';
+import { buildPropertyApiParams } from '@/utils/helperFunction';
+import { propertyListQueryDef, propertyListAdBannersQueryDef } from '@/lib/propertyListQueries';
+import { resolvedLocaleQueryDef, resolvedCountryIdQueryDef, webSettingsQueryDef, languageDataQueryDef, categoriesFilterQueryDef, advancedFilterDataQueryDef } from '@/lib/siteQueries';
+import { storiesQueryDef } from '@/lib/storiesQueries';
 
 const fetchDataFromSeo = async () => {
     try {
@@ -41,20 +50,54 @@ const CityPropertiesPage = ({ seoData, slug, pageName = "/properties/city/" }) =
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
-        const { params, query } = context; // Extract params and query from context
-        // Accessing the slug property
+        const { params, query, req } = context;
         const slugValue = params?.slug;
 
-        const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
+        let lang = query?.lang || req.cookies?.lang;
+        if (!lang) {
+            lang = (await fetchDefaultLocale()) || "en";
+        }
+        const activeCountryId = req.cookies?.country_id || "";
+        const authToken = getValidAuthToken(req);
+        const serverApi = createServerApiClient({ locale: lang, countryId: activeCountryId, authToken });
         const path = `/properties/city/${slugValue}/?lang=${lang}`;
 
         const seoData = await fetchDataFromSeo(slugValue);
+
+        const filters = buildPropertyListFilters({
+            query,
+            isCityPage: true,
+            citySlug: slugValue,
+            lockedFilter: null,
+            locationData: {},
+        });
+        const apiParams = buildPropertyApiParams(filters, {
+            isCityPage: true,
+            citySlug: slugValue,
+            sortBy: "",
+            limit: 9,
+            offset: 0,
+        });
+
+        const dehydratedState = await ssrPrefetch([
+            propertyListQueryDef(apiParams, activeCountryId, lang, serverApi),
+            propertyListAdBannersQueryDef({ activeCountryId }, serverApi),
+            resolvedLocaleQueryDef(lang),
+            resolvedCountryIdQueryDef(activeCountryId),
+            webSettingsQueryDef(),
+            languageDataQueryDef(lang),
+            categoriesFilterQueryDef(10, lang, serverApi),
+            advancedFilterDataQueryDef(lang, serverApi),
+            storiesQueryDef({ category_id: "", limit: 20, isUserLoggedIn: Boolean(authToken), activeCountryId }, serverApi),
+        ]);
 
         return {
             props: {
                 seoData,
                 slug: slugValue,
-                pageName: path
+                pageName: path,
+                dehydratedState,
+                lang,
             },
         };
     };

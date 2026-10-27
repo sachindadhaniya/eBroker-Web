@@ -8,8 +8,11 @@ import {
 import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
 import { useTranslation } from "../context/TranslationContext";
 import { FaArrowRight } from "react-icons/fa";
-import { isRTL } from "@/utils/helperFunction";
-import ReactPlayer from "react-player";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import dynamic from "next/dynamic";
+
+// See PropertyGallery.jsx's matching comment — react-player must stay client-only, it can't SSR synchronously.
+const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
 
 const ProjectGallery = ({
   galleryPhotos,
@@ -22,7 +25,7 @@ const ProjectGallery = ({
   videoType,
 }) => {
   const t = useTranslation();
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
   const [mobileApi, setMobileApi] = useState(null);
   const [desktopApi, setDesktopApi] = useState(null);
 
@@ -729,7 +732,7 @@ const ProjectGallery = ({
                       <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/50 text-white">
                         <span className="brandColor rounded-lg py-2 px-4 bg-white font-medium flex items-center gap-2">
                           {t("seeAll")}
-                          <FaArrowRight className={`flex-shrink-0 ${isRtl ? "rotate-180" : ""}`} />
+                          <FaArrowRight className="flex-shrink-0 rtl:rotate-180" />
                         </span>
                       </div>
                     )}

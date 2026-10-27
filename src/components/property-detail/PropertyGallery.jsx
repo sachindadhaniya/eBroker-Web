@@ -9,9 +9,12 @@ import {
 } from "@/components/ui/carousel";
 import { useTranslation } from "../context/TranslationContext";
 import { FaArrowRight } from "react-icons/fa";
-import { isRTL } from "@/utils/helperFunction";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useIsMobile } from "@/hooks/use-mobile";
-import ReactPlayer from "react-player";
+import dynamic from "next/dynamic";
+
+// react-player lazy-loads its actual player backend (YouTube/file/etc.) and only wraps itself in a <Suspense> boundary once running in the browser — the Pages Router SSR pass can't replicate that synchronously, so this must stay client-only, same as the Leaflet map widgets elsewhere (a hard runtime dependency, not a Redux-timing issue).
+const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
 
 const PropertyGallery = ({
   galleryPhotos,
@@ -24,7 +27,7 @@ const PropertyGallery = ({
   videoType,
 }) => {
   const t = useTranslation()
-  const isRtl = isRTL()
+  const isRtl = useSSRSafeIsRTL()
   const isMobile = useIsMobile()
   // Determine if a video exists
   const hasVideo = Boolean(videoLink);
@@ -219,7 +222,7 @@ const PropertyGallery = ({
                   <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-xl">
                     <span className="brandColor rounded-lg py-2 px-4 bg-white font-medium flex items-center gap-2">
                       <span className="hidden md:block">{t("seeAll")}</span>
-                      <FaArrowRight className={`${isRtl ? "rotate-180" : ""}`} />
+                      <FaArrowRight className="rtl:rotate-180" />
                     </span>
                   </div>
                 )}

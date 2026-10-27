@@ -1,12 +1,12 @@
 import { GET_SEO_SETTINGS } from '@/api/apiEndpoints';
 import MetaData from '@/components/meta/MetaData';
 import axios from 'axios';
-import dynamic from 'next/dynamic';
-
-const AgentDetailsPage = dynamic(
-    () => import('@/components/pagescomponents/AgentDetailsPage'),
-    { ssr: false }
-)
+import AgentDetailsPage from '@/components/pagescomponents/AgentDetailsPage';
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { agentDetailQueryDef, agentProjectsQueryDef } from '@/lib/agentDetailQueries';
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef, categoriesFilterQueryDef, advancedFilterDataQueryDef } from '@/lib/siteQueries';
 
 const fetchDataFromSeo = async () => {
     try {
@@ -42,17 +42,34 @@ const index = ({ seoData, pageName }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
-        const { params, query } = context; // Extract query and request object from context
-        // Accessing the slug property
+        const { params, query, req } = context;
         const slugValue = params?.slug;
-        const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
+
+        let lang = query?.lang || req.cookies?.lang;
+        if (!lang) {
+            lang = (await fetchDefaultLocale()) || "en";
+        }
+        const serverApi = createServerApiClient({ locale: lang });
         const pageName = `/agent-details/${slugValue}/?lang=${lang}`;
 
         const seoData = await fetchDataFromSeo();
+
+        const dehydratedState = await ssrPrefetch([
+            agentDetailQueryDef({ slug: slugValue, isAdmin: query?.is_admin === "true", limit: 8 }, serverApi),
+            agentProjectsQueryDef({ slug: slugValue, isAdmin: query?.is_admin === "true", limit: 6 }, serverApi),
+            resolvedLocaleQueryDef(lang),
+            webSettingsQueryDef(),
+            languageDataQueryDef(lang),
+            categoriesFilterQueryDef(10, lang, serverApi),
+            advancedFilterDataQueryDef(lang, serverApi),
+        ]);
+
         return {
             props: {
                 seoData,
                 pageName,
+                dehydratedState,
+                lang,
             },
         };
     };

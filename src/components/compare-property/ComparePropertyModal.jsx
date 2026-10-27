@@ -19,7 +19,9 @@ import {
 } from "@/components/ui/tooltip";
 
 // Helper functions and APIs
-import { formatPriceAbbreviated, getDisplayValueForOption } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, getDisplayValueForOption } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { getAllSimilarPropertiesApi } from "@/api/apiRoutes";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
 import { checkPackageAvailable } from "@/utils/checkPackages/checkPackage";
@@ -39,12 +41,16 @@ const ComparePropertyModal = ({
 }) => {
   const router = useRouter();
   const t = useTranslation();
+  const formatPriceAbbreviated = useFormatPriceAbbreviated();
   const { lang } = router?.query;
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
+  // The query searchResults actually belong to. searchResults alone can't be trusted: it's only replaced by the next successful search, so editing or clearing the input left the previous search's matches on screen.
+  const [searchedQuery, setSearchedQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const webSettings = useSelector((state) => state.WebSetting?.data);
   const themeEnabled = webSettings?.svg_clr === "1";
+  const { formatPrice } = useFormatPrice();
 
   // Handle search input changes
   const handleSearchChange = (e) => {
@@ -59,6 +65,7 @@ const ComparePropertyModal = ({
       performSearch(searchQuery);
     } else {
       setSearchResults([]);
+      setSearchedQuery("");
     }
   };
 
@@ -79,7 +86,9 @@ const ComparePropertyModal = ({
     } catch (error) {
       console.error("Error performing search:", error);
       toast.error(t("searchError"));
+      setSearchResults([]);
     } finally {
+      setSearchedQuery(query);
       setIsLoading(false);
     }
   };
@@ -90,6 +99,10 @@ const ComparePropertyModal = ({
       handleSearchClick();
     }
   };
+
+  // Only show search results while the input still matches the query that produced them — editing or clearing the field falls straight back to the initial similar-properties list.
+  const isShowingSearchResults = searchedQuery !== "" && searchQuery === searchedQuery;
+  const propertiesToShow = isShowingSearchResults ? searchResults : similarProperties;
 
   const handleCompare = (property) => {
     const isPremiumProperty = property?.is_premium;
@@ -168,10 +181,7 @@ const ComparePropertyModal = ({
                 <div className="leadColor text-center">{t("loading")}</div>
               </div>
             ) : (
-              (searchQuery && searchResults?.length > 0
-                ? searchResults
-                : similarProperties
-              )?.map((property) => (
+              propertiesToShow?.map((property) => (
                 <div
                   key={property.id}
                   className="newBorder cardBg flex flex-col items-center justify-between rounded-xl transition-all p-4 duration-200 sm:flex-row"
@@ -236,7 +246,7 @@ const ComparePropertyModal = ({
                         </div>
                       )}
                       <p className="blackTextColor text-lg font-semibold">
-                        {formatPriceAbbreviated(property.price)}
+                        {formatPrice(property.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
                       </p>
                     </div>
                   </div>
@@ -253,13 +263,11 @@ const ComparePropertyModal = ({
               ))
             )}
 
-            {!isLoading &&
-              !searchQuery &&
-              (!similarProperties || similarProperties.length === 0) && (
-                <div className="leadColor py-8 text-center">
-                  {t("noSimilarProperties")}
-                </div>
-              )}
+            {!isLoading && !propertiesToShow?.length && (
+              <div className="leadColor py-8 text-center">
+                {isShowingSearchResults ? t("noPropertiesFound") : t("noSimilarProperties")}
+              </div>
+            )}
           </div>
         </div>
       </DialogContent>

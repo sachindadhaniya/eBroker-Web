@@ -4,7 +4,6 @@ import { BiSolidCheckCircle, BiSolidXCircle } from "react-icons/bi";
 import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
 import { useTranslation } from "../context/TranslationContext";
-import { isRTL } from "@/utils/helperFunction";
 import { FaArrowRight, FaInfoCircle } from "react-icons/fa";
 import CustomLink from "../context/CustomLink";
 import {
@@ -17,6 +16,9 @@ import { TooltipArrow } from "@radix-ui/react-tooltip";
 import { useRouter } from "next/router";
 import toast from "react-hot-toast";
 import { uploadBankReceiptFileApi } from "@/api/apiRoutes";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useQuery } from "@tanstack/react-query";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
 
 const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) => {
   const t = useTranslation();
@@ -24,17 +26,14 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const router = useRouter();
   const { lang } = router?.query;
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
   const initialFeatureCount = 7;
   const featureList = allFeatures || [];
 
-  const currencySymbol = useSelector((state) => {
-    if (!state || !state.WebSetting) {
-      return "$";
-    }
-
-    return state.WebSetting.data?.currency_symbol || "$";
-  });
+  // Prefer the SSR-prefetched react-query cache over Redux (redux-persist'd, populated post-mount only) to avoid a "$" vs real currency_symbol hydration mismatch, same as StoriesRail's webSettings; Redux is the fallback for static-export builds where nothing prefetches the query.
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state?.WebSetting?.data);
+  const currencySymbol = (webSettingsQuery.data || webSettingsFromRedux)?.currency_symbol || "$";
 
   const planName = data?.translated_name || data?.name;
   const isPaidPlan = data?.package_type === "paid";

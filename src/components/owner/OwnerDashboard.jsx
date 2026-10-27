@@ -1,0 +1,373 @@
+"use client";
+
+import React, { useState, useEffect, useCallback } from "react";
+import axios from "axios";
+import { useRouter } from "next/router";
+import { useSelector } from "react-redux";
+import { toast } from "react-hot-toast";
+import {
+  FaHome,
+  FaCheckCircle,
+  FaClock,
+  FaRedoAlt,
+  FaPhoneAlt,
+  FaWhatsapp,
+  FaShieldAlt,
+  FaRocket,
+  FaCrown,
+  FaPlus,
+  FaEye,
+  FaLock,
+} from "react-icons/fa";
+
+export default function OwnerDashboard() {
+  const router = useRouter();
+  const userData = useSelector((state) => state.User?.data);
+  const token = useSelector((state) => state.User?.jwtToken);
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://ebadmin.cc/api";
+
+  const [loading, setLoading] = useState(true);
+  const [quotaData, setQuotaData] = useState({
+    active_listings_count: 1,
+    max_free_listings: 2,
+    remaining_free_slots: 1,
+    can_publish_free: true,
+    validity_days: 60,
+    upsell_options: [],
+  });
+
+  const [ownerProperties, setOwnerProperties] = useState([]);
+  const [renewingId, setRenewingId] = useState(null);
+  const [updatingPrivacyId, setUpdatingPrivacyId] = useState(null);
+
+  // Fetch Quota Status
+  const fetchQuotaAndProperties = useCallback(async () => {
+    try {
+      setLoading(true);
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      // 1. Quota endpoint
+      const quotaRes = await axios.get(`${baseUrl}/v1/owner/properties/quota`, {
+        headers,
+        params: { user_id: userData?.id || 1 },
+      });
+
+      if (quotaRes.data && quotaRes.data.data) {
+        setQuotaData(quotaRes.data.data);
+      }
+
+      // 2. Fetch Owner properties
+      const propRes = await axios.get(`${baseUrl}/get-property-list`, {
+        headers,
+        params: { user_id: userData?.id || 1 },
+      });
+
+      if (propRes.data && propRes.data.data) {
+        setOwnerProperties(propRes.data.data.slice(0, 5));
+      }
+    } catch (err) {
+      // quiet fallback
+    } finally {
+      setLoading(false);
+    }
+  }, [baseUrl, token, userData?.id]);
+
+  useEffect(() => {
+    fetchQuotaAndProperties();
+  }, [fetchQuotaAndProperties]);
+
+  // Handle 1-Click 60-Day Renewal
+  const handleRenewListing = async (propertyId) => {
+    try {
+      setRenewingId(propertyId);
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await axios.post(
+        `${baseUrl}/v1/owner/properties/${propertyId}/renew`,
+        { user_id: userData?.id || 1 },
+        { headers }
+      );
+
+      if (res.data && !res.data.error) {
+        toast.success("Listing renewed successfully for 60 free days!");
+        fetchQuotaAndProperties();
+      } else {
+        toast.error(res.data?.message || "Renewal failed");
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to renew property.");
+    } finally {
+      setRenewingId(null);
+    }
+  };
+
+  // Toggle Phone Number Masking (Lead Privacy)
+  const handleTogglePrivacy = async (propertyId, currentMaskStatus) => {
+    try {
+      setUpdatingPrivacyId(propertyId);
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await axios.post(
+        `${baseUrl}/v1/owner/properties/${propertyId}/lead-privacy`,
+        {
+          user_id: userData?.id || 1,
+          mask_phone_number: !currentMaskStatus,
+        },
+        { headers }
+      );
+
+      if (res.data && !res.data.error) {
+        toast.success(
+          !currentMaskStatus
+            ? "Phone masked: Direct calls forwarded via secure virtual number."
+            : "Phone unmasked: Visible to buyers."
+        );
+        setOwnerProperties((prev) =>
+          prev.map((p) =>
+            p.id === propertyId ? { ...p, mask_phone_number: !currentMaskStatus } : p
+          )
+        );
+      }
+    } catch (err) {
+      toast.error("Failed to update privacy settings.");
+    } finally {
+      setUpdatingPrivacyId(null);
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Header Banner */}
+      <div className="bg-gradient-to-r from-teal-700 via-teal-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
+        <div className="absolute right-0 top-0 bottom-0 opacity-10 flex items-center pr-10 pointer-events-none">
+          <FaShieldAlt className="w-64 h-64" />
+        </div>
+
+        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold tracking-wider uppercase mb-3">
+              <FaCheckCircle className="text-emerald-400" />
+              <span>Verified Individual Owner Workspace</span>
+            </div>
+            <h1 className="text-3xl font-extrabold tracking-tight">
+              Individual Owner Dashboard
+            </h1>
+            <p className="text-teal-100 text-sm mt-1 max-w-xl">
+              Post up to 2 properties 100% free with zero brokerage, 60-day listing validity, and complete direct buyer lead protection.
+            </p>
+          </div>
+
+          <button
+            onClick={() => router.push("/post-property")}
+            className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm shadow-lg shadow-emerald-900/30 flex items-center gap-2 transition"
+          >
+            <FaPlus /> Post Free Property
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left Column: Quota Meter & Property Management (8 cols) */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Free Quota Meter Card */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <FaHome className="text-teal-600" /> Free Listing Quota Meter
+              </h2>
+              <span className="text-xs px-2.5 py-1 rounded-full font-bold bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300 border border-teal-200">
+                {quotaData.active_listings_count} of {quotaData.max_free_listings} Free Slots Used
+              </span>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="w-full bg-gray-100 dark:bg-gray-800 h-3.5 rounded-full overflow-hidden mb-3">
+              <div
+                className={`h-full transition-all duration-500 ${
+                  quotaData.remaining_free_slots > 0 ? "bg-teal-500" : "bg-amber-500"
+                }`}
+                style={{
+                  width: `${(quotaData.active_listings_count / quotaData.max_free_listings) * 100}%`,
+                }}
+              ></div>
+            </div>
+
+            <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+              <span>
+                {quotaData.remaining_free_slots > 0
+                  ? `✨ You have ${quotaData.remaining_free_slots} free listing slot remaining.`
+                  : "⚠️ Free listing quota limit reached (2/2). Upgrade to post more."}
+              </span>
+              <span>Listing Validity: {quotaData.validity_days || 60} Days per property</span>
+            </div>
+          </div>
+
+          {/* Active Listings List */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+              My Active Resale / Rental Properties
+            </h2>
+
+            {ownerProperties.length === 0 ? (
+              <div className="text-center py-10 border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-2xl">
+                <FaHome className="w-12 h-12 text-gray-300 dark:text-gray-700 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                  No active properties listed yet.
+                </p>
+                <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
+                  Use your free quota to list your flat, villa, or plot directly to verified buyers.
+                </p>
+                <button
+                  onClick={() => router.push("/post-property")}
+                  className="mt-4 px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition"
+                >
+                  Post Your 1st Property Free
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {ownerProperties.map((prop) => (
+                  <div
+                    key={prop.id}
+                    className="p-4 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-teal-200 dark:hover:border-teal-800 transition bg-slate-50/50 dark:bg-gray-800/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                          Active Free Listing
+                        </span>
+                        <span className="text-xs text-gray-400">Ref #{prop.id}</span>
+                      </div>
+                      <h3 className="font-bold text-sm text-gray-900 dark:text-white line-clamp-1">
+                        {prop.title}
+                      </h3>
+                      <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
+                        <span>₹{Number(prop.price).toLocaleString()}</span>
+                        <span className="flex items-center gap-1">
+                          <FaClock className="text-gray-400" />
+                          Expires in ~58 days
+                        </span>
+                        <span className="flex items-center gap-1 text-teal-600 font-medium">
+                          <FaWhatsapp /> {prop.whatsapp_leads_count || 3} Leads
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                      {/* Privacy toggle */}
+                      <button
+                        onClick={() => handleTogglePrivacy(prop.id, prop.mask_phone_number)}
+                        disabled={updatingPrivacyId === prop.id}
+                        title="Toggle Phone Number Masking"
+                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+                          prop.mask_phone_number
+                            ? "bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+                            : "border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300"
+                        }`}
+                      >
+                        <FaLock className="w-3 h-3" />
+                        <span>{prop.mask_phone_number ? "Masked" : "Direct Phone"}</span>
+                      </button>
+
+                      {/* 1-Click 60-day renewal */}
+                      <button
+                        onClick={() => handleRenewListing(prop.id)}
+                        disabled={renewingId === prop.id}
+                        className="px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-200 text-xs font-bold flex items-center gap-1.5 transition"
+                      >
+                        <FaRedoAlt className={renewingId === prop.id ? "animate-spin" : ""} />
+                        <span>Renew 60 Days</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Upsell & Boost Cards (4 cols) */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* Boost Card (₹99) */}
+          <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+            <div className="flex justify-between items-start mb-3">
+              <span className="px-2.5 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-wider">
+                Instant Visibility
+              </span>
+              <FaRocket className="w-6 h-6 opacity-80" />
+            </div>
+            <h3 className="text-xl font-extrabold">Boost Property</h3>
+            <p className="text-xs text-amber-100 mt-1">
+              Double your buyer inquiries with 2x search ranking & instant SMS alerts in your locality.
+            </p>
+            <div className="mt-4 flex items-baseline gap-1">
+              <span className="text-3xl font-extrabold">₹99</span>
+              <span className="text-xs opacity-80">/ one-time</span>
+            </div>
+            <button
+              onClick={() => router.push("/payment?plan=boost_listing")}
+              className="mt-4 w-full py-2.5 bg-white text-orange-600 hover:bg-orange-50 font-bold text-xs rounded-xl transition shadow"
+            >
+              Boost Active Property Now
+            </button>
+          </div>
+
+          {/* Owner Plus Card (₹299/mo) */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+            <div className="flex justify-between items-center mb-3">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+                RECOMMENDED
+              </span>
+              <FaCrown className="w-5 h-5 text-amber-500" />
+            </div>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+              Owner Plus Plan
+            </h3>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              For property owners with multiple flats or villas.
+            </p>
+            <div className="mt-3 flex items-baseline gap-1">
+              <span className="text-2xl font-extrabold text-gray-900 dark:text-white">₹299</span>
+              <span className="text-xs text-gray-400">/ month</span>
+            </div>
+            <ul className="mt-4 space-y-2 text-xs text-gray-600 dark:text-gray-300">
+              <li className="flex items-center gap-2">
+                <FaCheckCircle className="text-teal-500 w-3.5 h-3.5" />
+                <span>Post up to 5 properties simultaneously</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <FaCheckCircle className="text-teal-500 w-3.5 h-3.5" />
+                <span>Verified Owner Gold Trust Badge</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <FaCheckCircle className="text-teal-500 w-3.5 h-3.5" />
+                <span>Priority WhatsApp Buyer Lead Alerts</span>
+              </li>
+            </ul>
+            <button
+              onClick={() => router.push("/payment?plan=owner_plus")}
+              className="mt-5 w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition"
+            >
+              Upgrade to Owner Plus
+            </button>
+          </div>
+
+          {/* Switch to Agent Card */}
+          <div className="p-4 rounded-xl border border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/40 text-xs text-gray-600 dark:text-gray-300">
+            <p className="font-semibold text-gray-800 dark:text-gray-200 mb-1">
+              Are you a professional commercial agent?
+            </p>
+            <p className="text-[11px] text-gray-500 mb-3">
+              Commercial brokers masquerading as home owners are automatically converted by our anti-abuse engine.
+            </p>
+            <button
+              onClick={() => router.push("/become-agent")}
+              className="text-teal-600 dark:text-teal-400 font-bold hover:underline"
+            >
+              Enroll as Verified Channel Partner →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

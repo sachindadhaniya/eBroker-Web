@@ -69,14 +69,11 @@ function removeIfExists(filePath, label) {
 // ---------------------------------------------------------------------------
 // pages/sitemap.xml.js template
 //
-// Stored as a plain concatenated string (no template literals) so that the
-// embedded backticks and ${...} expressions are treated as literal text and
-// written verbatim into the target file.
+// Stored as a plain concatenated string (no template literals) so embedded backticks and ${...} stay literal text, written verbatim into the target file.
 // ---------------------------------------------------------------------------
 
 function buildSitemapPageContent() {
-  // Using string concatenation keeps all ${} and ` characters literal —
-  // they are NOT evaluated here; they become the source code of the restored file.
+  // Using string concatenation keeps all ${} and ` characters literal — they are NOT evaluated here, they become the source code of the restored file.
   var BT = '`';   // backtick
   var DS = '$';   // dollar sign
 
@@ -214,9 +211,7 @@ function buildSitemapPageContent() {
 // ---------------------------------------------------------------------------
 // Mode: SSR  (NEXT_PUBLIC_SEO=true)
 //
-// Ensure public/sitemap.xml is gone (it conflicts with the page route) and
-// that pages/sitemap.xml.js exists — auto-restoring from the embedded
-// template when it was deleted by a prior static build.
+// Ensure public/sitemap.xml is gone (conflicts with the page route) and pages/sitemap.xml.js exists, auto-restoring it from the embedded template if a prior static build deleted it.
 // ---------------------------------------------------------------------------
 
 function setupServerSideSitemap() {
@@ -229,8 +224,7 @@ function setupServerSideSitemap() {
     console.log('✔  public/sitemap.xml not present — no conflict to resolve');
   }
 
-  // Restore pages/sitemap.xml.js from the embedded template if it was
-  // deleted by a prior static-mode build (NEXT_PUBLIC_SEO=false run).
+  // Restore pages/sitemap.xml.js from the embedded template if a prior static-mode build (NEXT_PUBLIC_SEO=false run) deleted it.
   if (!fs.existsSync(PAGES_SITEMAP)) {
     fs.writeFileSync(PAGES_SITEMAP, buildSitemapPageContent(), 'utf-8');
     console.log('♻️  Restored pages/sitemap.xml.js from built-in template');
@@ -244,8 +238,7 @@ function setupServerSideSitemap() {
 // ---------------------------------------------------------------------------
 // Mode: Static  (NEXT_PUBLIC_SEO=false)
 //
-// Generate public/sitemap.xml via sitemap-generator.js and remove the page
-// route so Next.js does not see the conflict.
+// Generate public/sitemap.xml via sitemap-generator.js and remove the page route so Next.js does not see the conflict.
 // ---------------------------------------------------------------------------
 
 async function generateStaticSitemap() {

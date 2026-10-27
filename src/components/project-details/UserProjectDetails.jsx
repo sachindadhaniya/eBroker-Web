@@ -27,6 +27,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import Swal from "sweetalert2";
 import { setRole } from "@/redux/slices/authSlice";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 const UserProjectDetails = () => {
   const router = useRouter();
@@ -67,7 +68,7 @@ const UserProjectDetails = () => {
   const PlaceHolderImg = webSettings?.web_placeholder_logo;
   const showExactLocation = webSettings?.show_exact_location === "1";
   const userCurrentId = useSelector((state) => state.User?.data?.id);
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const language = useActiveLocale();
 
   // Function to open lightbox
   const openLightbox = (index) => {
@@ -280,7 +281,7 @@ const UserProjectDetails = () => {
         <div className="container mx-auto px-3 pt-8">
           <div className="grid grid-cols-12 gap-3">
             {/* Project Details */}
-            <div className="col-span-12 h-full w-full rounded-2xl lg:col-span-9">
+            <div className={`col-span-12 h-full w-full rounded-2xl ${projectDetails?.request_status === "approved" ? "lg:col-span-9" : ""}`}>
               {/* About Property */}
               {projectDetails && (projectDetails?.translated_description || projectDetails?.description) && (
                 <AboutProperty description={projectDetails?.translated_description || projectDetails?.description} isProject={true} />
@@ -345,36 +346,33 @@ const UserProjectDetails = () => {
             </div>
 
             {/* Sidebar */}
-            <div className="col-span-12 h-full w-full lg:col-span-3">
-              {/* User Project Management Controls */}
-              {projectDetails &&
-                projectDetails?.request_status === "approved" && (
-                  <ChangeStatus
-                    type="project"
-                    id={projectDetails?.id}
-                    initialStatus={
-                      projectDetails?.status === 0 ? "Deactive" : "Active"
-                    }
-                    fetchDetails={fetchProjectDetails}
-                    onStatusChange={handleStatusChange}
-                  />
-                )}
-              {projectDetails &&
-                projectDetails?.request_status === "approved" &&
-                projectDetails?.is_feature_available && (
+            {projectDetails?.request_status === "approved" && (
+              <div className="col-span-12 h-full w-full lg:col-span-3">
+                {/* User Project Management Controls */}
+                <ChangeStatus
+                  type="project"
+                  id={projectDetails?.id}
+                  initialStatus={
+                    projectDetails?.status === 0 ? "Deactive" : "Active"
+                  }
+                  fetchDetails={fetchProjectDetails}
+                  onStatusChange={handleStatusChange}
+                />
+                {projectDetails?.is_feature_available && (
                   <FeatureCard
                     propertyId={projectDetails?.id}
                     isProject={true}
                     handleRefresh={fetchProjectDetails}
                   />
                 )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
-      <div className="primaryBackgroundBg">
+      {/* <div className="primaryBackgroundBg">
         <div className="container mx-auto px-3 py-8">
-          {/* Similar Projects */}
+          Similar Projects
           {similarProjects && similarProjects.length > 0 && (
             <HomeNewSectionTwo
               data={similarProjects}
@@ -384,7 +382,7 @@ const UserProjectDetails = () => {
             />
           )}
         </div>
-      </div>
+      </div> */}
       {isShareModalOpen && (
         <ShareDialog
           title={t("shareProjectTitle")}

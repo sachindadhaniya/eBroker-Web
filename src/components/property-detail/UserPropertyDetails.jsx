@@ -21,6 +21,7 @@ import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder
 import Swal from "sweetalert2";
 import { setRole } from "@/redux/slices/authSlice";
 import PropertyInfoBanner from "./PropertyInfoBanner";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 const UserPropertyDetails = () => {
   const t = useTranslation();
@@ -46,7 +47,8 @@ const UserPropertyDetails = () => {
   const galleryPhotos = propertyDetails?.gallery;
 
   const showExactLocation = webSettings?.show_exact_location === "1";
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const language = useActiveLocale();
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
   const [isMessagingSupported, setIsMessagingSupported] = useState(false);
   const [notificationPermissionGranted, setNotificationPermissionGranted] =
     useState(false);
@@ -230,7 +232,7 @@ const UserPropertyDetails = () => {
   }
 
   const userPropertyAdBanners = useQuery({
-    queryKey: ['userPropertyAdBanners', lang],
+    queryKey: ['userPropertyAdBanners', lang, activeCountryId],
     queryFn: fetchAdBanners,
     staleTime: 0
   });
@@ -445,9 +447,9 @@ const UserPropertyDetails = () => {
         </div>
       </div>
 
-      <div className="primaryBackgroundBg">
+      {/* <div className="primaryBackgroundBg">
         <div className="container mx-auto px-3 py-8">
-          {/* Similar Properties */}
+          Similar Properties
           <SimilarPropertySlider
             data={similarProperties}
             isLoading={false}
@@ -455,7 +457,7 @@ const UserPropertyDetails = () => {
             currentPropertyId={propertyDetails?.id}
           />
         </div>
-      </div>
+      </div> */}
 
       {/* LightBox Component */}
       <LightBox

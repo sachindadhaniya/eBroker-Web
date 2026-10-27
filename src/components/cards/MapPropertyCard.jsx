@@ -10,7 +10,14 @@ import Swal from "sweetalert2";
 import { useAuthStatus } from '@/hooks/useAuthStatus';
 import { FiHeart } from 'react-icons/fi';
 import { FaHeart } from 'react-icons/fa';
+<<<<<<< HEAD
 import { formatPriceAbbreviated, handlePackageCheck } from '@/utils/helperFunction';
+import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
+=======
+import { useFormatPriceAbbreviated, handlePackageCheck } from '@/utils/helperFunction';
+import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
+import { useFormatPrice } from '@/hooks/useFormatPrice';
+>>>>>>> stage/pre-merge-working-tree
 import { featuredIcon } from '@/assets/svg';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
@@ -20,9 +27,11 @@ import { ReactSVG } from 'react-svg';
 
 const MapPropertyCard = ({ property, removeCard = null }) => {
     const t = useTranslation();
+    const formatPriceAbbreviated = useFormatPriceAbbreviated();
     const isUserLoggedIn = useAuthStatus();
     const router = useRouter();
     const { lang } = router?.query;
+    const { formatPrice } = useFormatPrice();
     const userData = useSelector((state) => state.User?.data);
     const isUserProperty = userData && property?.added_by === userData?.id;
 
@@ -176,28 +185,18 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
                     )}
                     {!property.promoted && <div></div>}
 
-                    <div className="flex items-center gap-2">
-                        {property?.certification_number && property?.certification_status === 'verified' && (
-                            <span className="flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1.5 text-xs font-semibold text-white select-none shadow-sm shadow-emerald-950/20 backdrop-blur-sm">
-                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                </svg>
-                                <span>RERA</span>
-                            </span>
+                    <button
+                        onClick={isLiked ? handleDislike : handleLike}
+                        disabled={isLoading}
+                        aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
+                        className={`rounded-md bg-[#00000080] p-1.5 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#00000090] ${isLoading ? "cursor-not-allowed opacity-50" : "hover:scale-110"}`}
+                    >
+                        {isLiked ? (
+                            <FaHeart className="text-lg text-white" />
+                        ) : (
+                            <FiHeart className="text-lg text-white" />
                         )}
-                        <button
-                            onClick={isLiked ? handleDislike : handleLike}
-                            disabled={isLoading}
-                            aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
-                            className={`rounded-md bg-[#00000080] p-1.5 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#00000090] ${isLoading ? "cursor-not-allowed opacity-50" : "hover:scale-110"}`}
-                        >
-                            {isLiked ? (
-                                <FaHeart className="text-lg text-white" />
-                            ) : (
-                                <FiHeart className="text-lg text-white" />
-                            )}
-                        </button>
-                    </div>
+                    </button>
                 </div>
 
                 <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 shadow">
@@ -262,7 +261,11 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
                             content={property?.price}
                         >
                             {property?.price
-                                ? formatPriceAbbreviated(property?.price.toString(), t)
+<<<<<<< HEAD
+                                ? formatPriceAbbreviated(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))
+=======
+                                ? formatPrice(property?.price.toString(), getListingCurrencyCode(property), getListingCurrencySymbol(property))
+>>>>>>> stage/pre-merge-working-tree
                                 : ""}
                         </span>
                         <CustomLink href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`} title={property?.translated_title || property?.title} onClick={handlePropertyClick}>

@@ -189,7 +189,14 @@ const CarouselNext = React.forwardRef(({ className, variant = "outline", size = 
 })
 CarouselNext.displayName = "CarouselNext"
 
-const CarouselDots = React.forwardRef(({ className, inactiveDotClassName = "bg-gray-100 opacity-50" }, ref) => {
+const CarouselDots = React.forwardRef(({
+  className,
+  inactiveDotClassName = "bg-gray-100 opacity-50",
+  pill = false,
+  activeDotClassName = "bg-black",
+  orientation = "horizontal",
+}, ref) => {
+  const isVertical = orientation === "vertical"
   const { api: embla } = useCarousel()
   const containerRef = React.useRef(null)
   const dotRefs = React.useRef([])
@@ -226,6 +233,21 @@ const CarouselDots = React.forwardRef(({ className, inactiveDotClassName = "bg-g
     const containerRect = container.getBoundingClientRect()
     const dotRect = activeDot.getBoundingClientRect()
 
+    if (isVertical) {
+      const isOutOfView =
+        dotRect.top < containerRect.top || dotRect.bottom > containerRect.bottom
+
+      if (isOutOfView) {
+        const scrollTop =
+          activeDot.offsetTop -
+          container.offsetHeight / 2 +
+          activeDot.offsetHeight / 2
+
+        container.scrollTo({ top: scrollTop, behavior: "smooth" })
+      }
+      return
+    }
+
     const isOutOfView =
       dotRect.left < containerRect.left || dotRect.right > containerRect.right
 
@@ -237,30 +259,51 @@ const CarouselDots = React.forwardRef(({ className, inactiveDotClassName = "bg-g
 
       container.scrollTo({ left: scrollLeft, behavior: "smooth" })
     }
-  }, [selectedIndex])
+  }, [selectedIndex, isVertical])
+
+  if (scrollSnaps.length <= 1) return null
 
   return (
     <div
       ref={containerRef}
       className={cn(
-        "flex items-center gap-4 overflow-x-auto no-scrollbar px-2",
+        pill
+          ? isVertical
+            ? "flex flex-col items-center gap-1.5 overflow-y-auto no-scrollbar py-2"
+            : "flex items-center gap-1.5 overflow-x-auto no-scrollbar px-2"
+          : "flex items-center gap-4 overflow-x-auto no-scrollbar px-2",
         className
       )}
     >
-      {scrollSnaps.map((_, index) => (
-        <button
-          key={index}
-          ref={(el) => (dotRefs.current[index] = el)}
-          className={cn(
-            "w-[12px] h-[12px] flex-shrink-0 rounded-full relative transition-all",
-            index === selectedIndex
-              ? "after:content-[''] after:absolute after:inset-0 after:rounded-full after:ring-4 after:ring-black"
-              : inactiveDotClassName
-          )}
-          onClick={() => embla?.scrollTo(index)}
-          aria-label={`Go to slide ${index + 1}`}
-        />
-      ))}
+      {scrollSnaps.map((_, index) =>
+        pill ? (
+          <button
+            key={index}
+            ref={(el) => (dotRefs.current[index] = el)}
+            className={cn(
+              "flex-shrink-0 rounded-full transition-all duration-300 ease-out",
+              isVertical
+                ? (index === selectedIndex ? `w-2 h-4 ${activeDotClassName}` : `w-2 h-2 ${inactiveDotClassName}`)
+                : (index === selectedIndex ? `w-4 h-2 ${activeDotClassName}` : `w-2 h-2 ${inactiveDotClassName}`)
+            )}
+            onClick={() => embla?.scrollTo(index)}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ) : (
+          <button
+            key={index}
+            ref={(el) => (dotRefs.current[index] = el)}
+            className={cn(
+              "w-[12px] h-[12px] flex-shrink-0 rounded-full relative transition-all",
+              index === selectedIndex
+                ? "after:content-[''] after:absolute after:inset-0 after:rounded-full after:ring-4 after:ring-black"
+                : inactiveDotClassName
+            )}
+            onClick={() => embla?.scrollTo(index)}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        )
+      )}
     </div>
   )
 })

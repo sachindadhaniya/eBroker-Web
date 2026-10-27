@@ -13,9 +13,10 @@ import { useRouter } from 'next/router'
 import { MdRemoveRedEye } from 'react-icons/md'
 import { FiTrash2 } from 'react-icons/fi'
 import { useSelector } from 'react-redux'
-import { getFormattedDate, isRTL } from '@/utils/helperFunction'
+import { getFormattedDate } from '@/utils/helperFunction';
 import Link from 'next/link'
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder'
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 // Table skeleton loading component
 const TableLoadingSkeleton = ({ itemLength }) => (
@@ -62,7 +63,7 @@ const AgentAdvertisement = () => {
     const router = useRouter()
     const { tab, lang } = router?.query || {}
     const language = useSelector((state) => state.LanguageSettings?.active_language);
-    const isRtl = isRTL()
+    const isRtl = useSSRSafeIsRTL()
 
     const [activeTab, setActiveTab] = useState(tab || "property")
     const [currentPage, setCurrentPage] = useState(1)
@@ -208,9 +209,6 @@ const AgentAdvertisement = () => {
                                     width={48}
                                     height={48}
                                     className="object-cover h-full w-full"
-                                    onError={(e) => {
-                                        e.target.src = '/placeholder.jpg'
-                                    }}
                                 />
                             </div>
                         </div>

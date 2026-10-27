@@ -1,0 +1,208 @@
+import React, { useState } from 'react';
+
+export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft, initialData = {} }) {
+  const [bhk, setBhk] = useState(initialData.bhk || '3');
+  const [propertyType, setPropertyType] = useState(initialData.property_type || 'Apartment');
+  const [locality, setLocality] = useState(initialData.locality || '');
+  const [carpetArea, setCarpetArea] = useState(initialData.carpet_area || '');
+  const [furnishing, setFurnishing] = useState(initialData.furnishing || 'Semi-Furnished');
+  const [facing, setFacing] = useState(initialData.facing || 'East');
+  const [language, setLanguage] = useState('en');
+  const [amenitiesInput, setAmenitiesInput] = useState('Clubhouse, Swimming Pool, 24/7 Security');
+  const [isLoading, setIsLoading] = useState(false);
+  const [generatedDraft, setGeneratedDraft] = useState(null);
+
+  if (!isOpen) return null;
+
+  const handleGenerate = async (e) => {
+    e.preventDefault();
+    if (!locality) return;
+
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/v1/ai/listing/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bhk,
+          property_type: propertyType,
+          locality,
+          carpet_area: carpetArea ? Number(carpetArea) : null,
+          furnishing_status: furnishing,
+          facing,
+          amenities: amenitiesInput.split(',').map(s => s.trim()).filter(Boolean),
+          language,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        setGeneratedDraft(data.data);
+      } else {
+        alert(data.message || 'AI drafting failed');
+      }
+    } catch (err) {
+      console.error('AI draft generation error:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-gray-100">
+        
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 text-purple-700 font-bold text-lg">
+              ✨
+            </span>
+            <div>
+              <h2 className="text-lg font-black text-gray-900 tracking-tight">AI Listing Assistant (Trilingual)</h2>
+              <p className="text-xs text-gray-500">Draft grounded, high-converting property descriptions in EN, HI, or GU.</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Input Form */}
+        <form onSubmit={handleGenerate} className="mt-4 space-y-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label className="block font-semibold text-gray-700 mb-1">Configuration (BHK)</label>
+              <select
+                value={bhk}
+                onChange={(e) => setBhk(e.target.value)}
+                className="w-full rounded-xl border border-gray-200 p-2 font-medium"
+              >
+                <option value="1">1 BHK</option>
+                <option value="2">2 BHK</option>
+                <option value="3">3 BHK</option>
+                <option value="4">4 BHK</option>
+                <option value="5">5+ BHK</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold text-gray-700 mb-1">Property Type</label>
+              <select
+                value={propertyType}
+                onChange={(e) => setPropertyType(e.target.value)}
+                className="w-full rounded-xl border border-gray-200 p-2 font-medium"
+              >
+                <option value="Apartment">Apartment</option>
+                <option value="Villa">Villa / Bungalow</option>
+                <option value="Penthouse">Penthouse</option>
+                <option value="Plot">Residential Plot</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold text-gray-700 mb-1">Output Language</label>
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                className="w-full rounded-xl border border-purple-200 bg-purple-50/50 p-2 font-bold text-purple-900"
+              >
+                <option value="en">English</option>
+                <option value="hi">हिंदी (Hindi)</option>
+                <option value="gu">ગુજરાતી (Gujarati)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label className="block font-semibold text-gray-700 mb-1">Locality / Area</label>
+              <input
+                type="text"
+                value={locality}
+                onChange={(e) => setLocality(e.target.value)}
+                placeholder="e.g. SG Highway, Gota"
+                className="w-full rounded-xl border border-gray-200 p-2"
+                required
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-gray-700 mb-1">Carpet Area (Sq.Ft)</label>
+              <input
+                type="number"
+                value={carpetArea}
+                onChange={(e) => setCarpetArea(e.target.value)}
+                placeholder="e.g. 1450"
+                className="w-full rounded-xl border border-gray-200 p-2"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-gray-700 mb-1">Facing</label>
+              <select
+                value={facing}
+                onChange={(e) => setFacing(e.target.value)}
+                className="w-full rounded-xl border border-gray-200 p-2 font-medium"
+              >
+                <option value="East">East (Vastu Preferred)</option>
+                <option value="North">North</option>
+                <option value="North-East">North-East (Ishanya)</option>
+                <option value="West">West</option>
+                <option value="South">South</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="text-xs">
+            <label className="block font-semibold text-gray-700 mb-1">Amenities (Comma separated)</label>
+            <input
+              type="text"
+              value={amenitiesInput}
+              onChange={(e) => setAmenitiesInput(e.target.value)}
+              placeholder="e.g. Gym, Clubhouse, 24/7 Security"
+              className="w-full rounded-xl border border-gray-200 p-2 text-gray-700"
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={isLoading || !locality}
+              className="rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-purple-700 transition disabled:opacity-50"
+            >
+              {isLoading ? 'Generating Draft...' : '✨ Generate AI Listing Draft'}
+            </button>
+          </div>
+        </form>
+
+        {/* Output Preview */}
+        {generatedDraft && (
+          <div className="mt-5 rounded-2xl border border-purple-200 bg-purple-50/40 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-purple-800">
+                Generated Draft ({generatedDraft.language.toUpperCase()})
+              </span>
+              <button
+                onClick={() => {
+                  if (onApplyDraft) onApplyDraft(generatedDraft);
+                  onClose();
+                }}
+                className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700 transition"
+              >
+                Use This Draft
+              </button>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold text-gray-900">{generatedDraft.title}</p>
+              <p className="mt-2 text-xs leading-relaxed text-gray-700 whitespace-pre-line bg-white p-3 rounded-xl border border-purple-100">
+                {generatedDraft.description}
+              </p>
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}

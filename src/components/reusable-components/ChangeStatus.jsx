@@ -63,7 +63,6 @@ const ChangeStatus = ({
   };
 
   // Handle save
-  // Handle status change
   const handleSave = async () => {
     if (checkDemoMode()) return;
 

@@ -18,36 +18,45 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 import { useRouter } from "next/router";
-import { isRTL, showLoginSwal } from "@/utils/helperFunction";
+import { showLoginSwal } from "@/utils/helperFunction";
 import { useTranslation } from "../context/TranslationContext";
 import LocationSearchWithRadius from "../location-search/LocationSearchWithRadius";
 import { setLocationAction } from "@/redux/slices/locationSlice";
 import toast from "react-hot-toast";
+import { useQuery } from "@tanstack/react-query";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 const MobileMenu = ({
   isMenuOpen,
   toggleMenu,
-  menus,
+  menus = [],
+  navItems = [],
   languages,
+  countries,
+  activeCountry,
+  hideCountrySwitch = false,
   isScrolled,
+  activeCountry,
+  countries = [],
+  handleCountryChange,
   handleLanguageChange,
+  handleCountryChange,
   handleShowLogin,
   handleLogout,
   handleShowAreaConverter,
 }) => {
   const t = useTranslation();
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
   const router = useRouter();
   const dispatch = useDispatch();
   const [openSubMenu, setOpenSubMenu] = useState("");
   const [activeMenu, setActiveMenu] = useState(""); // Track the active menu
   const [isLocationDialogOpen, setIsLocationDialogOpen] = useState(false);
 
-  const defaultLang = useSelector(
-    (state) => state.LanguageSettings?.default_language,
-  );
-  const activeLang = useSelector((state) => state.LanguageSettings?.active_language);
-  const currentLang = activeLang || defaultLang;
+  // useActiveLocale() stays "en"/resolvedLocale until mount, then the real Redux value — a raw active_language read can already be truthy (returning visitor's persisted language) on the client's first render while the server has none, causing a hydration mismatch on the language dropdown's selected-language highlighting/label.
+  const currentLang = useActiveLocale();
 
   const userData = useSelector((state) => state.User?.data);
 
@@ -65,9 +74,11 @@ const MobileMenu = ({
     toggleMenu();
   };
 
-
   const userSelectedLocation = useSelector((state) => state.location);
-  const webSettings = useSelector((state) => state.WebSetting?.data);
+  // Prefer the react-query cache (SSR-prefetched, consistent server/first client render) over Redux, which only populates post-mount — see the matching fix in Header.jsx.
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+  const webSettings = webSettingsQuery.data || webSettingsFromRedux;
 
   // Location state management
   const isUserLocationSet =
@@ -214,59 +225,179 @@ const MobileMenu = ({
               </li>
 
               <li
-                className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === "home" ? `primaryBgLight primaryColor` : ""
-                  } hover:primaryBgLight hover:primaryColor`}
-                onClick={() => handleMenuClick("home", `/`)}
+                className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === "postProperty" ? `primaryBgLight primaryColor` : ""
+                  } hover:primaryBgLight hover:primaryColor bg-emerald-50/50`}
+                onClick={() => handleMenuClick("postProperty", `/post-property`)}
               >
-                {t("home")}
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 font-semibold text-emerald-800">
+                    <span className="text-white text-[10px] font-extrabold bg-emerald-600 px-1.5 py-0.5 rounded tracking-wide">FREE</span>
+                    {t("postProperty")}
+                  </span>
+                  <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                </div>
               </li>
 
+              {navItems && navItems.length > 0 ? (
+                navItems.map((item) => {
+                  if (item.type === 'dropdown') {
+                    const menuKey = item.id || item.name;
+                    const menuTitle = t(menuKey) || item.title;
+                    return (
+                      <React.Fragment key={menuKey}>
+                        <li
+                          className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === menuKey ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor`}
+                          onClick={() => toggleSubMenu(menuKey)}
+                        >
+                          <div className="flex items-center justify-between">
+                            {menuTitle}
+                            <MdKeyboardArrowRight size={18}
+                              className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menuKey ? "!-rotate-90 primaryColor" : ""}`}
+                            />
+                          </div>
+                        </li>
+                        <ul
+                          className={`overflow-hidden transition-all duration-300 ${openSubMenu === menuKey ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}
+                        >
+                          {(item.links || []).map((link) => (
+                            <li
+                              key={link.name || link.title}
+                              className={`flex cursor-pointer items-center justify-between p-4 py-2 font-medium ${activeMenu === (link.name || link.title) ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
+                              onClick={() => {
+                                if (link.name === "areaConverter") {
+                                  handleShowAreaConverter();
+                                } else {
+                                  handleMenuClick(link.name || link.title, link.route);
+                                }
+                              }}
+                            >
+                              {(t(link.name) && t(link.name) !== link.name) ? t(link.name) : (link.title || link.name)}
+                              <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                            </li>
+                          ))}
+                        </ul>
+                      </React.Fragment>
+                    );
+                  }
 
-              {menus.map((menu) => (
-                <React.Fragment key={menu.name}>
+                  // Direct Link
+                  const itemKey = item.name || item.id || item.title;
+                  const translatedDirect = t(itemKey);
+                  const itemTitle = (translatedDirect && translatedDirect !== itemKey) ? translatedDirect : (item.title || itemKey);
+
+                  return (
+                    <li
+                      key={itemKey}
+                      className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === itemKey ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor`}
+                      onClick={() => handleMenuClick(itemKey, item.route)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-2">
+                          {item.badge && (
+                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                              item.badge_color === 'indigo' ? 'text-indigo-700 bg-indigo-50 border-indigo-200' :
+                              item.badge_color === 'amber' ? 'text-amber-700 bg-amber-50 border-amber-200' :
+                              item.badge_color === 'purple' ? 'text-purple-700 bg-purple-50 border-purple-200' :
+                              item.badge_color === 'rose' ? 'text-rose-700 bg-rose-50 border-rose-200' :
+                              'text-emerald-700 bg-emerald-50 border-emerald-200'
+                            }`}>
+                              {item.badge}
+                            </span>
+                          )}
+                          {itemTitle}
+                        </span>
+                        <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                      </div>
+                    </li>
+                  );
+                })
+              ) : (
+                menus.map((menu) => (
+                  <React.Fragment key={menu.name}>
+                    <li
+                      className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === menu.name ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor`}
+                      onClick={() => toggleSubMenu(menu.name)}
+                    >
+                      <div className="flex items-center justify-between">
+                        {t(menu.name)}
+                        <MdKeyboardArrowRight size={18}
+                          className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menu.name ? "!-rotate-90 primaryColor" : ""}`}
+                        />
+                      </div>
+                    </li>
+                    <ul
+                      className={`overflow-hidden transition-all duration-300 ${openSubMenu === menu.name ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}
+                    >
+                      {menu.links.map((link) => (
+                        <li
+                          key={link.name}
+                          className={`flex cursor-pointer items-center justify-between p-4 py-2 font-medium ${activeMenu === link.name ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
+                          onClick={() => {
+                            if (link.name === "areaConverter") {
+                              handleShowAreaConverter();
+                            } else {
+                              handleMenuClick(link.name, link.route);
+                            }
+                          }}
+                        >
+                          {t(link.name)}
+                          <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                        </li>
+                      ))}
+                    </ul>
+                  </React.Fragment>
+                ))
+              )}
+              <li className="font-medium">
+                <div
+                  className="flex cursor-pointer items-center justify-between border-b-2 border-dashed border-gray-300 p-4 font-medium"
+                  onClick={() => toggleSubMenu("country")}
+                >
+                  {t("country")}:{" "}
+                  {activeCountry ? (activeCountry.id === null ? t("all") : activeCountry.name) : t("all")}
+                  <MdKeyboardArrowRight size={18}
+                    className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "country" ? "!-rotate-90" : ""
+                      }`}
+                  />
+                </div>
+                <ul
+                  className={`overflow-hidden transition-all duration-300 ${openSubMenu === "country"
+                    ? "max-h-96 opacity-100"
+                    : "max-h-0 opacity-0"
+                    }`}
+                >
                   <li
-                    className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === menu.name
-                      ? `primaryBgLight primaryColor`
+                    className={`flex cursor-pointer items-center justify-between p-4 py-2 ${activeCountry?.id === null
+                      ? "primaryColor font-semibold"
                       : ""
                       } hover:primaryBgLight hover:primaryColor`}
-                    onClick={() => toggleSubMenu(menu.name)}
+                    onClick={() => {
+                      if (handleCountryChange) handleCountryChange({ id: null, name: t("all") });
+                      toggleSubMenu("country");
+                    }}
                   >
-                    <div className="flex items-center justify-between">
-                      {t(menu.name)}
-                      <MdKeyboardArrowRight size={18}
-                        className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menu.name ? "!-rotate-90 primaryColor" : ""
-                          }`}
-                      />
-                    </div>
+                    {t("all")}
+                    <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
                   </li>
-                  <ul
-                    className={`overflow-hidden transition-all duration-300 ${openSubMenu === menu.name
-                      ? "max-h-96 opacity-100"
-                      : "max-h-0 opacity-0"
-                      }`}
-                  >
-                    {menu.links.map((link) => (
+                  {countries &&
+                    countries.map((country) => (
                       <li
-                        key={link.name}
-                        className={`flex cursor-pointer items-center justify-between p-4 py-2 font-medium ${activeMenu === link.name
-                          ? `primaryBgLight primaryColor`
+                        key={country.id}
+                        className={`flex cursor-pointer items-center justify-between p-4 py-2 ${activeCountry?.id === country.id
+                          ? "primaryColor font-semibold"
                           : ""
                           } hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
                         onClick={() => {
-                          if (link.name === "areaConverter") {
-                            handleShowAreaConverter();
-                          } else {
-                            handleMenuClick(link.name, link.route);
-                          }
+                          if (handleCountryChange) handleCountryChange(country);
+                          toggleSubMenu("country");
                         }}
                       >
-                        {t(link.name)}
+                        {country.name}
                         <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
                       </li>
                     ))}
-                  </ul>
-                </React.Fragment>
-              ))}
+                </ul>
+              </li>
               <li
                 className={`font-medium`}
               >
@@ -307,6 +438,61 @@ const MobileMenu = ({
                     ))}
                 </ul>
               </li>
+              {!hideCountrySwitch && (
+                <li
+                  className={`font-medium`}
+                >
+                  <div
+                    className="flex cursor-pointer items-center justify-between border-b-2 border-dashed border-gray-300 p-4 font-medium"
+                    onClick={() => toggleSubMenu("country")}
+                  >
+                    {t("country")}:{" "}
+                    {activeCountry ? (activeCountry.id === null ? t("all") : activeCountry.name) : ""}
+                    <MdKeyboardArrowRight size={18}
+                      className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "country" ? "!-rotate-90" : ""
+                        }`}
+                    />
+                  </div>
+                  <ul
+                    className={`overflow-hidden transition-all duration-300 ${openSubMenu === "country"
+                      ? "max-h-96 opacity-100"
+                      : "max-h-0 opacity-0"
+                      }`}
+                  >
+                    <li
+                      key="all"
+                      className={`flex cursor-pointer items-center justify-between p-4 py-2 ${activeCountry?.id === null
+                        ? "primaryColor font-semibold"
+                        : ""
+                        } hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
+                      onClick={() => {
+                        handleCountryChange({ id: null, name: t("all") });
+                        toggleSubMenu("country");
+                      }}
+                    >
+                      {t("all")}
+                      <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                    </li>
+                    {countries &&
+                      countries.map((country) => (
+                        <li
+                          key={country.id}
+                          className={`flex cursor-pointer items-center justify-between p-4 py-2 ${activeCountry?.id === country.id
+                            ? "primaryColor font-semibold"
+                            : ""
+                            } hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
+                          onClick={() => {
+                            handleCountryChange(country);
+                            toggleSubMenu("country");
+                          }}
+                        >
+                          {country.name}
+                          <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                        </li>
+                      ))}
+                  </ul>
+                </li>
+              )}
               {userData && !isAgent && isAgentVerificationNotApplied && !isBecomeAgentRoute && (
                 <button
                   className="m-2 flex px-4 py-2 border brandBorder rounded-lg justify-center hover:brandBg hover:text-white items-center gap-2 font-medium text-base brandColor max-h-14"
@@ -316,8 +502,6 @@ const MobileMenu = ({
                   <span>{t("becomeAgent")}</span>
                 </button>
               )}
-
-
             </ul>
           </div>
         </SheetContent>

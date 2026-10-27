@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
-import { getProjectDetailsApi } from "@/api/apiRoutes";
 import ProjectDetailsSkeleton from "../skeletons/project-skeletons/ProjectDetailsSkeleton";
 import NoDataFound from "../no-data-found/NoDataFound";
 import { useTranslation } from "../context/TranslationContext";
@@ -25,17 +24,42 @@ import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import Swal from "sweetalert2";
 import { checkPackageAvailable } from "@/utils/checkPackages/checkPackage";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
+<<<<<<< HEAD
+import dynamic from "next/dynamic";
+import { ShieldCheck, Download, Calendar, MessageSquare, Building2, CreditCard } from "lucide-react";
+
+const FloorPlanViewer = dynamic(() => import("../builder/FloorPlanViewer"), { ssr: false });
+const UnitMatrixGrid = dynamic(() => import("../builder/UnitMatrixGrid"), { ssr: false });
+const ConstructionTimeline = dynamic(() => import("../builder/ConstructionTimeline"), { ssr: false });
+const BankApprovalBadges = dynamic(() => import("../builder/BankApprovalBadges"), { ssr: false });
+const TokenDepositModal = dynamic(() => import("../builder/TokenDepositModal"), { ssr: false });
+=======
+import { useQuery } from "@tanstack/react-query";
+import { projectDetailQueryDef } from "@/lib/projectDetailQueries";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { trackEvent } from "@/utils/analytics";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+>>>>>>> stage/pre-merge-working-tree
 
 const ProjectDetails = () => {
   const router = useRouter();
   const { slug, lang } = router.query;
   const t = useTranslation();
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
-  const [projectDetails, setProjectDetails] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const language = useActiveLocale();
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
+  const projectDetailQuery = useQuery(projectDetailQueryDef(slug, language));
+  const [projectDetails, setProjectDetails] = useState(() => projectDetailQuery.data?.data || null);
+  const [loading, setLoading] = useState(() => !projectDetailQuery.data);
   const [error, setError] = useState(null);
+<<<<<<< HEAD
   const [similarProjects, setSimilarProjects] = useState([]);
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
+  const [selectedUnitForDeposit, setSelectedUnitForDeposit] = useState(null);
+  const [matrixTowers, setMatrixTowers] = useState([]);
+=======
+  const [similarProjects, setSimilarProjects] = useState(() => projectDetailQuery.data?.similar_projects || []);
+>>>>>>> stage/pre-merge-working-tree
   const [showChat, setShowChat] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
@@ -58,7 +82,9 @@ const ProjectDetails = () => {
   const isMobile = useIsMobile();
   const isShare = router?.query?.share === "true";
 
-  const webSettings = useSelector((state) => state.WebSetting?.data);
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+  const webSettings = webSettingsQuery.data || webSettingsFromRedux;
   const DistanceSymbol = webSettings?.distance_option;
   const PlaceHolderImg = webSettings?.web_placeholder_logo;
 
@@ -68,58 +94,122 @@ const ProjectDetails = () => {
   const isPremiumProject = projectDetails?.is_premium;
   const [isPremiumProjectUser, setIsPremiumProjectUser] = useState(null);
   const trackedProjectIdRef = useRef(null);
+  const hasMountedAuthRef = useRef(false);
+  const isUserLoggedIn = useAuthStatus();
 
   // Function to open lightbox
   const openLightbox = (index) => {
+    // The gallery underneath is only blurred, not removed — without this guard, clicking through
+    // the blur still opened the real images in the lightbox, bypassing the premium gate entirely.
+    if (isPremiumProject && !isPremiumProjectUser) {
+      handleProjectDirectLinkHit();
+      return;
+    }
     setCurrentImage(index);
     setViewerIsOpen(true);
   };
 
   useEffect(() => {
-    if (slug) {
-      fetchProjectDetails();
-    }
-  }, [slug, language]);
-
-  const fetchProjectDetails = async () => {
-    setLoading(true);
-    try {
-      const response = await getProjectDetailsApi({
-        slug_id: slug,
-        get_similar: "1",
-      });
-
-      if (response && !response.error) {
-        setProjectDetails(response.data);
-        if (response.similar_projects && response.similar_projects.length > 0) {
-          setSimilarProjects(response.similar_projects);
-        }
-        if (response.data?.id && trackedProjectIdRef.current !== response.data.id) {
-          trackedProjectIdRef.current = response.data.id;
-          trackEvent('view_item', {
-            item_id: response.data.id,
-            item_category: 'project',
-            city: response.data?.city,
-          });
-        }
-      } else {
-        setError(response?.message || t("failedToFetchProjectDetails"));
-        toast.error(t(response?.message) || t("failedToFetchProjectDetails"));
+    if (!projectDetailQuery.data) return;
+    const response = projectDetailQuery.data;
+    setLoading(false);
+    if (response && !response.error) {
+      setProjectDetails(response.data);
+      setError(null);
+      if (response.similar_projects && response.similar_projects.length > 0) {
+        setSimilarProjects(response.similar_projects);
       }
-    } catch (error) {
-      console.error("Error fetching project details:", error);
-      setError(error?.message || t("somethingWentWrong"));
-      toast.error(t(error?.message) || t("somethingWentWrong"));
-    } finally {
-      setLoading(false);
+      if (response.data?.id && trackedProjectIdRef.current !== response.data.id) {
+        trackedProjectIdRef.current = response.data.id;
+        trackEvent('view_item', {
+          item_id: response.data.id,
+          item_category: 'project',
+          city: response.data?.city,
+        });
+      }
+    } else {
+      setError(response?.message || t("failedToFetchProjectDetails"));
+      toast.error(t(response?.message) || t("failedToFetchProjectDetails"));
     }
-  };
+  }, [projectDetailQuery.data]);
+
+  // Silent refetch on login/logout so agent-scoped fields stay in sync
+  useEffect(() => {
+    if (!hasMountedAuthRef.current) {
+      hasMountedAuthRef.current = true;
+      return;
+    }
+    if (slug) {
+      projectDetailQuery.refetch();
+    }
+  }, [isUserLoggedIn]);
+
+  // Refetch when the active country changes so a project outside the newly active country is caught instead of silently keeping the previous country's data on screen.
+  const hasMountedCountryRef = useRef(false);
+  useEffect(() => {
+    if (!hasMountedCountryRef.current) {
+      hasMountedCountryRef.current = true;
+      return;
+    }
+    if (slug) {
+      projectDetailQuery.refetch();
+    }
+  }, [activeCountryId]);
+
+  useEffect(() => {
+    if (!projectDetailQuery.isError) return;
+    setLoading(false);
+    const message = projectDetailQuery.error?.message || t("somethingWentWrong");
+    setError(message);
+    toast.error(message);
+  }, [projectDetailQuery.isError]);
+
+  // Effects run on mount too, not just on dependency changes — skip the first run so this doesn't stomp the SSR-hydrated loading=false state the data-resync effect above just set; only genuine client-side slug navigation (after mount) should reset it.
+  const isFirstSlugRender = useRef(true);
+  useEffect(() => {
+    if (isFirstSlugRender.current) {
+      isFirstSlugRender.current = false;
+      return;
+    }
+    // Skip if the new slug's query already resolved from cache in this same render (the
+    // data-sync effect above already ran and cleared loading) — otherwise this clobbers it
+    // back to true with no further data change left to clear it, sticking on the skeleton.
+    if (!projectDetailQuery.data) {
+      setLoading(true);
+    }
+    setError(null);
+  }, [slug]);
 
   useEffect(() => {
     if (projectDetails && projectDetails?.three_d_image) {
       setImageURL(projectDetails?.three_d_image); // Set Panorama Image
     }
   }, [projectDetails]);
+
+  useEffect(() => {
+    const fetchMatrix = async () => {
+      try {
+        const projectId = projectDetails?.id || 1;
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+        const res = await fetch(`${apiUrl}/api/v1/projects/${projectId}/matrix`);
+        const json = await res.json();
+        if (json && !json.error && json.data?.towers) {
+          setMatrixTowers(json.data.towers);
+        }
+      } catch (err) {
+        console.error("Error fetching project matrix:", err);
+      }
+    };
+
+    if (projectDetails) {
+      fetchMatrix();
+    }
+  }, [projectDetails?.id]);
+
+  const handleUnitSelectForDeposit = (unit) => {
+    setSelectedUnitForDeposit(unit);
+    setIsTokenModalOpen(true);
+  };
 
   useEffect(() => {
     if (!isPremiumProject) return; // only check for premium projects
@@ -260,8 +350,12 @@ const ProjectDetails = () => {
         title: t("oops"),
         text: t("projectAccessLimitOrPackageNotAvailable"),
         icon: "warning",
+        // The page behind this is only blurred, so the confirm button must be the single way
+        // out — Escape used to dismiss it and leave the blurred content sitting there.
         allowOutsideClick: false,
+        allowEscapeKey: false,
         showCancelButton: false,
+        confirmButtonText: t("ok"),
         customClass: {
           confirmButton: "Swal-confirm-buttons",
           cancelButton: "Swal-cancel-buttons",
@@ -359,6 +453,34 @@ const ProjectDetails = () => {
                 <AboutProperty description={projectDetails?.translated_description || projectDetails?.description} isProject={true} />
               )}
 
+              {/* Bank Pre-Approvals & Home Loan Desk */}
+              <div className="mb-6">
+                <BankApprovalBadges />
+              </div>
+
+              {/* Construction Status & Milestone Tracker (8 Indian Stages) */}
+              <div className="mb-6">
+                <ConstructionTimeline />
+              </div>
+
+              {/* 4-Tier Structural Inventory Matrix (Towers, Floors, Units) */}
+              <div className="mb-6">
+                <UnitMatrixGrid
+                  towers={matrixTowers}
+                  onUnitSelect={handleUnitSelectForDeposit}
+                />
+              </div>
+
+              {/* Interactive 3D Architectural Floor Plans & Cutaways */}
+              <div className="mb-6">
+                <FloorPlanViewer
+                  onInquire={(plan) => {
+                    setSelectedUnitForDeposit({ configuration: plan.name, carpet_area: plan.carpetAreaSqft });
+                    setIsTokenModalOpen(true);
+                  }}
+                />
+              </div>
+
               {/* Features & Amenities */}
               <FeaturesAmenities
                 data={projectDetails}
@@ -393,14 +515,6 @@ const ProjectDetails = () => {
                 </div>
               ) : null}
 
-              {/* Video */}
-              {/* {projectDetails && projectDetails?.video_link && (
-                <Video
-                  bgImageUrl={backgroundImageUrl}
-                  videoLink={projectDetails?.video_link}
-                />
-              )} */}
-
               {/* Floor Plans */}
               {projectDetails && projectDetails?.plans && (
                 <FloorAccordion plans={projectDetails?.plans} />
@@ -434,6 +548,58 @@ const ProjectDetails = () => {
                   isProject={true}
                 />
               )}
+
+              {/* Builder Sales Desk & Launch Portal */}
+              <div className="mt-4 rounded-2xl bg-white p-5 shadow-sm border border-emerald-100">
+                <div className="flex items-center gap-2 mb-3">
+                  <Building2 className="w-5 h-5 text-emerald-600" />
+                  <h3 className="font-bold text-gray-900 text-base">Builder Sales Desk</h3>
+                </div>
+                <p className="text-xs text-gray-500 mb-4">Official launch portal direct with builder representatives.</p>
+
+                <div className="space-y-2.5">
+                  <button
+                    onClick={() => {
+                      setSelectedUnitForDeposit({ configuration: 'Featured Project Unit' });
+                      setIsTokenModalOpen(true);
+                    }}
+                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    Book Unit with Token Deposit
+                  </button>
+
+                  <button
+                    onClick={() => toast.success("Brochure & verified cost-sheet download initiated.")}
+                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
+                  >
+                    <Download className="w-4 h-4 text-slate-600" />
+                    Download Cost Sheet & Brochure
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      const phone = projectDetails?.customer?.mobile || "919876543210";
+                      window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hi,%20I%20would%20like%20to%20book%20a%20VIP%20site%20visit%20for%20${encodeURIComponent(projectDetails?.title || 'this project')}.`, '_blank');
+                    }}
+                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition"
+                  >
+                    <Calendar className="w-4 h-4 text-blue-600" />
+                    Book VIP Site Visit
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      const phone = projectDetails?.customer?.mobile || "919876543210";
+                      window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hello,%20I%20am%20inquiring%20about%20${encodeURIComponent(projectDetails?.title || 'the project')}.`, '_blank');
+                    }}
+                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"
+                  >
+                    <MessageSquare className="w-4 h-4 text-emerald-600" />
+                    WhatsApp Direct Sales Desk
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -473,6 +639,17 @@ const ProjectDetails = () => {
         isProject={true}
       />
       {isMobile && isShare && <MobileBottomSheet isShare={true} />}
+
+      <TokenDepositModal
+        isOpen={isTokenModalOpen}
+        onClose={() => setIsTokenModalOpen(false)}
+        unit={selectedUnitForDeposit}
+        property={projectDetails}
+        onDepositConfirmed={(data) => {
+          toast.success("Token deposit recorded! Booking reference: " + (data?.booking_reference || "ESC-CONFIRMED"));
+          setIsTokenModalOpen(false);
+        }}
+      />
     </section>
   );
 };

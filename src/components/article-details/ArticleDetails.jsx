@@ -3,8 +3,12 @@ import { useTranslation } from "../context/TranslationContext";
 import ArticleCategoryFilter from "../article-filter/ArticleCategoryFilter";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { useRouter } from "next/router";
-import { getArticlesApi } from "@/api/apiRoutes";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { articleDetailQueryDef } from "@/lib/articleDetailQueries";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 import RichTextContent from "../reusable-components/RichTextContent";
 import { toast } from "react-hot-toast";
 import { useSelector, useDispatch } from "react-redux";
@@ -22,7 +26,7 @@ import ArticleHorizontalCard from "../cards/ArticleHorizontalCard";
 import ShareDialog from "../reusable-components/ShareDialog";
 import { FaRegCalendarAlt, FaRegEye } from "react-icons/fa";
 import { LuShare2 } from "react-icons/lu";
-import { getFormattedDate, isRTL, timeAgo } from "@/utils/helperFunction";
+import { getFormattedDate } from "@/utils/helperFunction";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import NoDataFound from "../no-data-found/NoDataFound";
@@ -32,17 +36,23 @@ const ArticleDetails = () => {
   const router = useRouter();
   const { slug, lang } = router?.query;
   const dispatch = useDispatch();
-  const settings = useSelector((state) => {
-    if (!state || !state.WebSetting) {
-      return null;
-    }
-    return state.WebSetting;
-  });
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state?.WebSetting?.data);
+  const settings = { data: webSettingsQuery.data || webSettingsFromRedux };
+  const isRtl = useSSRSafeIsRTL();
+  const language = useActiveLocale();
+  const isLanguageLoaded = useSelector((state) => state.LanguageSettings?.isLanguageLoaded);
 
-  const [article, setArticle] = useState(null);
-  const [isArticleFound, setIsArticleFound] = useState(true);
-  const [similarArticles, setSimilarArticles] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const articleDetailQuery = useQuery({
+    ...articleDetailQueryDef(slug, language),
+    enabled: !!slug && isLanguageLoaded,
+  });
+  const [article, setArticle] = useState(() => articleDetailQuery.data?.data?.[0] || null);
+  const [isArticleFound, setIsArticleFound] = useState(
+    () => !articleDetailQuery.data || articleDetailQuery.data?.data?.length !== 0
+  );
+  const [similarArticles, setSimilarArticles] = useState(() => articleDetailQuery.data?.similar_articles || []);
+  const [loading, setLoading] = useState(() => !articleDetailQuery.data);
   const [categoryId, setCategoryId] = useState(null);
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const [totalArticles, setTotalArticles] = useState(0);
@@ -51,26 +61,6 @@ const ArticleDetails = () => {
   const isMobile = useIsMobile();
   const isShare = router?.query?.share === "true";
   const [api, setApi] = useState(null);
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
-  const fetchArticle = async () => {
-    setLoading(true);
-    try {
-      const response = await getArticlesApi({ slug_id: slug });
-      if (response?.data) {
-        if (response?.data?.length === 0) {
-          setIsArticleFound(false);
-        }
-        setArticle(response?.data[0]);
-        setSimilarArticles(response?.similar_articles);
-        setTotalArticles(response?.data?.length + 1);
-        setLoading(false);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCopyUrl = () => {
     navigator.clipboard.writeText(currentUrl);
@@ -78,13 +68,40 @@ const ArticleDetails = () => {
   };
 
   useEffect(() => {
-    fetchArticle();
-  }, [slug, language]);
+    if (!articleDetailQuery.data) return;
+    const response = articleDetailQuery.data;
+    setLoading(false);
+    if (response?.data) {
+      setIsArticleFound(response.data.length !== 0);
+      setArticle(response.data[0]);
+      setSimilarArticles(response.similar_articles);
+      setTotalArticles(response.data.length + 1);
+    }
+  }, [articleDetailQuery.data]);
+
+  useEffect(() => {
+    if (articleDetailQuery.isError) setLoading(false);
+  }, [articleDetailQuery.isError]);
+
+  // Effects run on mount too, not just dependency changes — skip the first run so this doesn't stomp the SSR-hydrated loading=false state the data-resync effect above just set.
+  const isFirstSlugRender = useRef(true);
+  useEffect(() => {
+    if (isFirstSlugRender.current) {
+      isFirstSlugRender.current = false;
+      return;
+    }
+    setLoading(true);
+    setIsArticleFound(true);
+  }, [slug]);
 
   const handleCategorySelect = (categoryId) => {
     setCategoryId(categoryId);
     dispatch(setArticleCategoryId({ data: categoryId }));
-    router.push(`/all/articles?lang=${lang}`);
+    router.push(
+      categoryId
+        ? `/all/articles?lang=${lang}&category_id=${categoryId}`
+        : `/all/articles?lang=${lang}`,
+    );
   };
 
   if (!article && !loading && !isArticleFound) {
@@ -157,7 +174,7 @@ const ArticleDetails = () => {
           </div>
           <div className="col-span-12 md:col-span-4 lg:col-span-3">
             <ArticleCategoryFilter
-              articles={similarArticles?.length > 0 ? [...similarArticles, article] : [article]}
+              categories={articleDetailQuery.data?.categories}
               onCategorySelect={handleCategorySelect}
               selectedCategory={categoryId}
             />
@@ -174,7 +191,7 @@ const ArticleDetails = () => {
               align: "start",
               dragFree: true,
               slidesPerView: 1,
-              direction: isRTL() ? "rtl" : "ltr",
+              direction: isRtl ? "rtl" : "ltr",
             }}
             setApi={setApi}
             className="w-full"
@@ -193,7 +210,7 @@ const ArticleDetails = () => {
 
             <div className="mt-6 flex justify-center gap-6">
               <CarouselPrevious className="relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 rtl:rotate-180" />
-              <CarouselDots />
+              <CarouselDots inactiveDotClassName="bg-[#181818]/[0.24]" />
               <CarouselNext className="relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 rtl:rotate-180" />
             </div>
           </Carousel>

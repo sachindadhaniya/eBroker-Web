@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/sidebar";
 import { LuPackage } from "react-icons/lu";
 import { MdOutlineBrandingWatermark } from "react-icons/md";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 /**
  * AgentSidebar Component
@@ -86,7 +87,8 @@ const AgentSidebar = ({ isMobile = false }) => {
   // Redux state for language management
   const languages = useSelector((state) => state.LanguageSettings?.languages);
   const activeLang = useSelector((state) => state.LanguageSettings?.active_language);
-  const currentLang = activeLang;
+  // Render-time label needs the SSR-safe value (stays "en"/resolvedLocale until mount) — activeLang stays raw below since its other uses (comparing a newly picked language, effect dep) are client-only logic, not part of the hydration diff.
+  const currentLang = useActiveLocale();
   const langFile = useSelector((state) => state.LanguageSettings?.current_language);
 
   const isAgent = userData?.is_agent === true && userData?.become_agent_status === "approved";
@@ -118,8 +120,7 @@ const AgentSidebar = ({ isMobile = false }) => {
         // Mark language as not loaded to trigger fetch in VerticleLayout
         dispatch(setIsLanguageLoaded({ data: false }));
 
-        // Update URL with new language query parameter
-        // This will trigger the useEffect in VerticleLayout to fetch language data
+        // Update URL with new language query parameter — triggers the useEffect in VerticleLayout to fetch language data
         const currentQuery = { ...router.query };
         currentQuery.lang = newLang;
 
@@ -323,10 +324,16 @@ const AgentSidebar = ({ isMobile = false }) => {
           url: "/agent/stories",
         },
         {
+          title: t("myFollowers"),
+          icon: BiUserPlus,
+          url: "/agent/followers",
+        },
+        {
           title: t("watermarkSettings"),
           icon: MdOutlineBrandingWatermark,
           url: "/agent/watermark-settings",
         }
+
       ].filter(Boolean)
     },
     {
@@ -634,7 +641,7 @@ const AgentSidebar = ({ isMobile = false }) => {
                     <span>{t("language")}</span>
                     <BiChevronRight
                       size={sidebarState === "collapsed" ? 18 : 16}
-                      className={`transition-transform duration-200 ${isLanguageSubmenuOpen ? 'rotate-90' : ''}`}
+                      className={`transition-transform duration-200 ${isLanguageSubmenuOpen ? 'rotate-90' : 'rotate-0 rtl:rotate-180'}`}
                     />
                   </SidebarMenuButton>
 

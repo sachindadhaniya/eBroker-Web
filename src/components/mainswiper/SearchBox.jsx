@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -8,7 +8,6 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Button } from '@/components/ui/button';
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
     Drawer,
@@ -18,14 +17,23 @@ import {
     DrawerTitle,
 } from "@/components/ui/drawer";
 import { useTranslation } from '../context/TranslationContext';
+<<<<<<< HEAD
 import { getAdvancedFilterDataApi, getCategoriesApi } from '@/api/apiRoutes';
+import { useRouter } from 'next/router';
+import { FaRegClock } from 'react-icons/fa';
+import { BiMapPin } from 'react-icons/bi';
+=======
+import { getCategoriesApi } from '@/api/apiRoutes';
+>>>>>>> stage/pre-merge-working-tree
 import { IoClose, IoFilterSharp } from 'react-icons/io5';
 import searchIcon from '@/assets/searchIcon.svg';
 import Image from 'next/image';
 import CustomLocationAutocomplete from '../location-search/CustomLocationAutocomplete';
-import { extractAddressComponents } from '@/utils/helperFunction';
-import { useSelector } from 'react-redux';
+import { extractAddressParts } from '@/utils/googlePlaces';
 import toast from 'react-hot-toast';
+import { useQuery } from '@tanstack/react-query';
+import { categoriesFilterQueryDef } from '@/lib/siteQueries';
+import { useActiveLocale } from '@/hooks/useActiveLocale';
 
 const SearchBox = ({
     // Props for external state management - using flat structure (new)
@@ -37,9 +45,6 @@ const SearchBox = ({
     country = '',
     minPrice = '',
     maxPrice = '',
-    postedSince = 'anytime',
-    amenities = [],
-    nearbyPlaces = [],
     showAdvancedFilters = false,
 
     // Handler functions for flat structure (new)
@@ -49,11 +54,6 @@ const SearchBox = ({
     onCityChange,
     onStateChange,
     onCountryChange,
-    onMinPriceChange,
-    onMaxPriceChange,
-    onPostedSinceChange,
-    onAmenitiesChange,
-    onNearbyPlacesChange,
     onShowAdvancedFiltersChange,
     onApplyFilters,
     onClearFilters,
@@ -64,29 +64,34 @@ const SearchBox = ({
     filters = { min_price: '', max_price: '', posted_since: 'anytime', amenities: [], nearbyPlaces: [] },
     onLocationInputChange,
     onLocationDataChange,
-    onFiltersChange,
 
     // Optional props for customization
     showSearchButton = true,
     showFiltersButton = true,
+    // When true, the Smart Filters control only reports the click through
+    // onShowAdvancedFiltersChange and the parent renders the filter panel itself
+    // (properties-on-map opens PropertySideFilter in a sheet). When false, the mobile
+    // filter icon opens this box's own drawer of sell/rent, category and location.
+    externalSmartFilters = false,
     className = ''
 }) => {
     const t = useTranslation();
+    const router = useRouter();
     const limit = 10;
 
+    // Same queryKey Layout.jsx's fetchCategories uses on mount/language change (categoriesFilterQueryDef, limit 10) — this component renders alongside Layout on the homepage and previously fired its own independent get_categories request every load; sharing the key lets react-query dedupe them into one network call.
+    const activeLocale = useActiveLocale();
+    const categoriesQuery = useQuery(categoriesFilterQueryDef(limit, activeLocale));
+
     // --- State for categories and facilities ---
-    const [categories, setCategories] = useState([]);
-    const [facilities, setFacilities] = useState([]);
-    const [nearByPlaces, setNearByPlaces] = useState([]);
+    const [categories, setCategories] = useState(() => categoriesQuery.data?.data || []);
     const [offset, setOffset] = useState(0);
     const [hasMoreCategories, setHasMoreCategories] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [isMobileView, setIsMobileView] = useState(false);
+    const [activeIntentTab, setActiveIntentTab] = useState(propertyType === 'Rent' ? 'rent' : 'buy');
 
     // Track data loading state
-    const [isCategoriesLoaded, setIsCategoriesLoaded] = useState(false);
-    const [isFacilitiesLoaded, setIsFacilitiesLoaded] = useState(false);
-    const dataFetchedRef = useRef(false);
 
     // Google Maps integration - removed, using custom autocomplete
     // const [mapsLoaded, setMapsLoaded] = useState(false);
@@ -94,49 +99,26 @@ const SearchBox = ({
     // const [loadingMaps, setLoadingMaps] = useState(true);
     // const autocompleteRef = useRef(null);
 
-    const language = useSelector((state) => state.LanguageSettings?.active_language);
-
-    // Get web settings for distance symbol
-    const webSettings = useSelector((state) => state.WebSetting?.data);
-    const distanceSymbol = webSettings?.distance_option;
-    const distanceSymbolMap = {
-        km: t('enterDistanceInKm'),
-        m: t('enterDistanceInMeters'),
-        mi: t('enterDistanceInMiles'),
-        yd: t('enterDistanceInYards')
-    };
-    const distancePlaceholder = distanceSymbolMap[distanceSymbol] || t('enterDistanceInkm');
-
     // Resolve values with backward compatibility - new flat structure takes precedence
     const resolvedCity = city || locationData?.city || '';
     const resolvedState = state || locationData?.state || '';
     const resolvedCountry = country || locationData?.country || '';
     const resolvedMinPrice = minPrice || filters?.min_price || '';
     const resolvedMaxPrice = maxPrice || filters?.max_price || '';
-    const resolvedPostedSince = postedSince || filters?.posted_since || 'anytime';
-    const resolvedAmenities = amenities?.length > 0 ? amenities : (filters?.amenities || []);
-    const resolvedNearbyPlaces = nearbyPlaces?.length > 0 ? nearbyPlaces : (filters?.nearbyPlaces || []);
     const resolvedLocationInput = locationInput || '';
 
     // Resolve handlers with backward compatibility
     const resolvedOnCityChange = onCityChange || ((value) => onLocationDataChange?.({ ...locationData, city: value }));
     const resolvedOnStateChange = onStateChange || ((value) => onLocationDataChange?.({ ...locationData, state: value }));
     const resolvedOnCountryChange = onCountryChange || ((value) => onLocationDataChange?.({ ...locationData, country: value }));
-    const resolvedOnMinPriceChange = onMinPriceChange || ((value) => onFiltersChange?.({ ...filters, min_price: value }));
-    const resolvedOnMaxPriceChange = onMaxPriceChange || ((value) => onFiltersChange?.({ ...filters, max_price: value }));
-    const resolvedOnPostedSinceChange = onPostedSinceChange || ((value) => onFiltersChange?.({ ...filters, posted_since: value }));
-    const resolvedOnAmenitiesChange = onAmenitiesChange || ((value) => onFiltersChange?.({ ...filters, amenities: value }));
-    const resolvedOnNearbyPlacesChange = onNearbyPlacesChange || ((value) => onFiltersChange?.({ ...filters, nearbyPlaces: value }));
     const resolvedOnLocationInputChange = onLocationInputChange || (() => { });
 
 
-    // Fetch categories function with pagination logic
+    // Page 1 (offset 0) is owned by categoriesQuery above, deduped with Layout.jsx's fetchQuery for the same key; this stays a plain imperative fetch appended to local state for further pages only, same "page 1 via useQuery, further pages imperative" pattern as PropertySideFilter/ProjectSideFilter and PropertyList.jsx's own "load more".
     const fetchCategories = useCallback(async (currentOffset) => {
-        // Skip if already loaded and not loading more
-        if (isCategoriesLoaded && currentOffset === 0) return;
+        if (currentOffset === 0) return;
 
-        if (currentOffset > 0) setIsLoadingMore(true);
-
+        setIsLoadingMore(true);
         try {
             const response = await getCategoriesApi({
                 limit: limit,
@@ -146,21 +128,13 @@ const SearchBox = ({
             const newCategories = response?.data || [];
             const totalFromServer = response?.total;
 
-            // Update categories state and calculate next state length simultaneously
             let nextCategoriesLength = 0;
-            if (currentOffset > 0) {
-                setCategories(prev => {
-                    const updated = [...prev, ...newCategories];
-                    nextCategoriesLength = updated.length;
-                    return updated;
-                });
-            } else {
-                setCategories(newCategories);
-                nextCategoriesLength = newCategories.length;
-                setIsCategoriesLoaded(true);
-            }
+            setCategories(prev => {
+                const updated = [...prev, ...newCategories];
+                nextCategoriesLength = updated.length;
+                return updated;
+            });
 
-            // Check if there are likely more categories based on total count
             if (typeof totalFromServer === 'number') {
                 setHasMoreCategories(nextCategoriesLength < totalFromServer);
             } else {
@@ -171,39 +145,18 @@ const SearchBox = ({
             console.error("Error fetching categories:", error);
             setHasMoreCategories(false);
         } finally {
-            if (currentOffset > 0) setIsLoadingMore(false);
+            setIsLoadingMore(false);
         }
-    }, [isCategoriesLoaded, limit]);
+    }, [limit]);
 
-    const fetchAdvancedData = useCallback(async () => {
-        // Skip if already loaded
-        if (isFacilitiesLoaded) return;
-
-        try {
-            const response = await getAdvancedFilterDataApi();
-            if (response?.data && !response?.error) {
-                const facilities = response?.data?.parameters || [];
-                const nearbyPlaces = response?.data?.nearby_facilities || [];
-
-                setFacilities(facilities);
-                setNearByPlaces(nearbyPlaces);
-                setIsFacilitiesLoaded(true);
-            }
-        } catch (error) {
-            console.error("Error fetching advanced filter data:", error);
-        }
-    }, [isFacilitiesLoaded]);
-
-    // Initial fetch on component mount
+    // Resyncs local state whenever categoriesQuery's data changes (a genuine language change/new queryKey, or a background refetch) — only while still on page 1, since once "load more" has appended further pages, a background refetch here would otherwise silently drop them.
     useEffect(() => {
-        // Prevent duplicate API calls
-        if (dataFetchedRef.current) return;
-        dataFetchedRef.current = true;
-
-        setOffset(0);
-        fetchCategories(0);
-        fetchAdvancedData();
-    }, [fetchCategories, fetchAdvancedData, language]);
+        if (offset > 0 || !categoriesQuery.data) return;
+        const data = categoriesQuery.data?.data || [];
+        const total = categoriesQuery.data?.total;
+        setCategories(data);
+        setHasMoreCategories(typeof total === 'number' ? data.length < total : data.length === limit);
+    }, [categoriesQuery.data, offset, limit]);
 
     useEffect(() => {
         const mediaQuery = window.matchMedia('(max-width: 767px)');
@@ -231,68 +184,20 @@ const SearchBox = ({
     // Handle place selection from custom autocomplete
     const handlePlaceSelect = (placeData, placeDetails) => {
         if (placeData) {
-            const address = extractAddressComponents(placeData);
+            const { city, state, country } = extractAddressParts(placeData.address_components);
             // Call the external handlers with flat structure
-            resolvedOnCityChange(address.city);
-            resolvedOnStateChange(address.state);
-            resolvedOnCountryChange(address.country);
+            resolvedOnCityChange(city);
+            resolvedOnStateChange(state);
+            resolvedOnCountryChange(country);
             // Also call legacy handler for backward compatibility
-            resolvedOnLocationInputChange(address.formattedAddress);
+            resolvedOnLocationInputChange(placeData.formatted_address);
         }
     };
 
     // --- Options --- 
     const propertyTypeOptions = ['All', 'Sell', 'Rent'];
-    const postedSinceOptions = ['anytime', 'yesterday', 'lastWeek', 'lastMonth', 'last3Months', 'last6Months'];
 
     // --- Handlers --- 
-    const handleAmenityChange = (amenityId) => {
-        const facility = facilities.find(f => f.id === amenityId);
-
-        if (!facility) return; // safeguard if not found
-
-        const facilityObj = {
-            id: amenityId,
-            value: facility.translated_name || facility.name,
-        };
-
-        const currentAmenities = resolvedAmenities || [];
-        const exists = currentAmenities.some(item => {
-            // Handle both object format {id, value} and simple ID format for backward compatibility
-            return typeof item === 'object' ? item.id === amenityId : item === amenityId;
-        });
-
-        let newAmenities;
-        if (exists) {
-            // Remove if already exists
-            newAmenities = currentAmenities.filter(item => {
-                return typeof item === 'object' ? item.id !== amenityId : item !== amenityId;
-            });
-        } else {
-            // Always add as objects with {id, value}
-            newAmenities = [...currentAmenities, facilityObj];
-        }
-
-        resolvedOnAmenitiesChange(newAmenities);
-    };
-
-    const handleNearbyPlaceChange = (e) => {
-        const { name, value, dataset } = e.target;
-        const placeId = Number(name);
-        const placeName = dataset.placename || "";
-
-        const currentNearbyPlaces = resolvedNearbyPlaces || [];
-        const withoutCurrent = currentNearbyPlaces.filter((p) => p.id !== placeId);
-
-        if (!value) {
-            resolvedOnNearbyPlacesChange(withoutCurrent);
-            return;
-        }
-
-        const newNearbyPlaces = [...withoutCurrent, { id: placeId, distance: parseInt(value), value: placeName }];
-        resolvedOnNearbyPlacesChange(newNearbyPlaces);
-    };
-
     const handleClearFiltersInternal = () => {
         // Call external clear handler
         onClearFilters?.();
@@ -306,107 +211,6 @@ const SearchBox = ({
         }
         onApplyFilters?.();
     };
-
-    const renderAdvancedFiltersContent = ({ showActions = true } = {}) => (
-        <>
-            {/* Property Budget & Posted Since Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div className="lg:col-span-1">
-                    <Label className="block text-sm font-medium text-gray-700 mb-1">{t('propertyBudget') || 'Property Budget'}</Label>
-                    <div className="grid grid-cols-2 gap-2">
-                        <Input
-                            type="number"
-                            placeholder={t('minPrice') || 'Min Price'}
-                            value={resolvedMinPrice}
-                            onChange={(e) => resolvedOnMinPriceChange(e.target.value)}
-                            className="w-full text-sm md:text-base bg-gray-100 newBorder h-11 rounded-md focus:ring-0 focus:border-none focus-visible:ring-0"
-                        />
-                        <Input
-                            type="number"
-                            placeholder={t('maxPrice') || 'Max Price'}
-                            value={resolvedMaxPrice}
-                            onChange={(e) => resolvedOnMaxPriceChange(e.target.value)}
-                            className=" w-full text-sm md:text-base bg-gray-100 newBorder h-11 rounded-md focus:ring-0 focus:border-none focus-visible:ring-0"
-                        />
-                    </div>
-                </div>
-                <div className="lg:col-span-1">
-                    <Label htmlFor="postedSince" className="block text-sm font-medium text-gray-700 mb-1">{t('postedSince') || 'Posted Since'}</Label>
-                    <Select
-                        value={resolvedPostedSince}
-                        onValueChange={resolvedOnPostedSinceChange}
-                    >
-                        <SelectTrigger
-                            id="postedSince"
-                            className="w-full text-sm md:text-base bg-gray-100 border-gray-200 rounded-md h-11 focus:ring-0 focus:border-none focus-visible:ring-0"
-                        >
-                            <SelectValue placeholder={t('anytime') || 'Anytime'} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {postedSinceOptions.map(option => (
-                                <SelectItem key={option} value={option}>{t(option) || option}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-            </div>
-
-            {/* Amenities Section */}
-            {facilities?.length > 0 &&
-                <div className="mb-6">
-                    <Label className="block text-sm font-medium text-gray-700 mb-2">{t('amenities')}</Label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-3">
-                        {facilities.map(amenity => {
-                            // Check if amenity is selected (handle both object and simple ID formats)
-                            const isChecked = resolvedAmenities?.some(item => {
-                                return typeof item === 'object' ? item.id === amenity.id : item === amenity.id;
-                            });
-
-
-                            return (
-                                <div key={amenity.id} className="flex items-center gap-2">
-                                    <Checkbox
-                                        id={amenity.id}
-                                        checked={isChecked}
-                                        onCheckedChange={() => handleAmenityChange(amenity.id)}
-                                        className="w-6 h-6 data-[state=checked]:primaryBg"
-                                    />
-                                    <Label htmlFor={amenity.id} className="text-sm font-normal text-gray-600 cursor-pointer">{amenity.translated_name || amenity.name}</Label>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>}
-
-            {/* Nearby Places Section */}
-            {nearByPlaces?.length > 0 && (
-                <div className="mb-6">
-                    <Label className="block text-sm font-medium text-gray-700 mb-2 capitalize">{t('nearbyPlaces')} {t('withInDistanceKm')}</Label>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        {nearByPlaces.map((place) => (
-                            <div key={place.id} className="flex flex-col gap-1">
-                                <Label className="text-xs text-gray-700 sm:text-sm">
-                                    {place.name}
-                                </Label>
-                                <Input
-                                    type="number"
-                                    name={place?.id}
-                                    id={place?.id}
-                                    data-placename={place.name}
-                                    className="w-full text-sm bg-gray-100 border-gray-200 rounded-md h-9 focus:ring-0 focus:border-none focus-visible:ring-0"
-                                    placeholder={distancePlaceholder}
-                                    onChange={handleNearbyPlaceChange}
-                                    value={resolvedNearbyPlaces?.find(p => p.id === place.id)?.distance || ''}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {showActions && renderFilterActions()}
-        </>
-    );
 
     const renderFilterActions = () => (
         <div className="flex justify-end gap-3">
@@ -488,8 +292,87 @@ const SearchBox = ({
         <div className="relative w-full container">
             {/* --- Top Row Filters Container --- */}
             <div
-                className={`bg-white ${className} p-3 md:p-6 w-full relative z-10 transition-all duration-300 ease-in-out ${showAdvancedFilters ? 'border-b' : ''}`}
+                className={`bg-white ${className} p-3 md:p-6 w-full relative z-10 transition-all duration-300 ease-in-out `}
             >
+                {/* 99acres-Style Intent Tabs Row */}
+                <div className="flex items-center overflow-x-auto no-scrollbar border-b border-gray-100 pb-2 mb-3 gap-1 sm:gap-2">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveIntentTab('buy');
+                            onPropertyTypeChange?.('Sell');
+                        }}
+                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${(activeIntentTab === 'buy' || propertyType === 'Sell' || propertyType === '0') ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                    >
+                        {t('buy') || 'Buy'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveIntentTab('rent');
+                            onPropertyTypeChange?.('Rent');
+                        }}
+                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${(activeIntentTab === 'rent' || propertyType === 'Rent' || propertyType === '1') ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                    >
+                        {t('rent') || 'Rent'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveIntentTab('newLaunch');
+                            onPostedSinceChange?.('lastMonth');
+                        }}
+                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${activeIntentTab === 'newLaunch' ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                    >
+                        <span>{t('newLaunch') || 'New Launch'}</span>
+                        <span className="ml-1 text-red-500 font-bold">*</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveIntentTab('commercial');
+                            const comm = categories.find(c => (c.category || c.translated_name || '').toLowerCase().includes('commercial'));
+                            if (comm) onCategoryChange?.(comm.id);
+                            else onKeywordsChange?.('Commercial');
+                        }}
+                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${activeIntentTab === 'commercial' ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                    >
+                        {t('commercial') || 'Commercial'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveIntentTab('plots');
+                            const plot = categories.find(c => (c.category || c.translated_name || '').toLowerCase().includes('plot') || (c.category || c.translated_name || '').toLowerCase().includes('land'));
+                            if (plot) onCategoryChange?.(plot.id);
+                            else onKeywordsChange?.('Plot');
+                        }}
+                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${activeIntentTab === 'plots' ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                    >
+                        {t('plotLand') || 'Plots/Land'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveIntentTab('projects');
+                            router.push('/projects');
+                        }}
+                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${activeIntentTab === 'projects' ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                    >
+                        {t('projects') || 'Projects'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => router.push('/post-property')}
+                        className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-full border border-emerald-400 shadow-sm transition-all whitespace-nowrap transform hover:scale-[1.02]"
+                    >
+                        <span>{t('postProperty') || 'Post Property'}</span>
+                        <span className="bg-emerald-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
+                            {t('free') || 'FREE'}
+                        </span>
+                    </button>
+                </div>
+
                 {/* Mobile compact search row */}
                 <div className="flex md:hidden items-center gap-2">
                     <Input
@@ -524,7 +407,9 @@ const SearchBox = ({
                     )}
                 </div>
                 {/* Grid for top row inputs/buttons */}
-                <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
+                {/* Column count tracks the field count so the row fills the width: sell/rent,
+                    category, location, keywords and search, plus Smart Filters when present. */}
+                <div className={`hidden md:grid md:grid-cols-3 gap-4 items-end ${externalSmartFilters ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}>
                     {renderBasicFilterFields()}
                     {/* Keywords Input */}
                     <div className="lg:col-span-1">
@@ -539,7 +424,7 @@ const SearchBox = ({
                         />
                     </div>
                     {/* Conditional Filters/Cancel Button */}
-                    {showFiltersButton && (
+                    {showFiltersButton && externalSmartFilters && (
                         <div className="lg:col-span-1">
                             <Button
                                 variant="outline"
@@ -568,18 +453,53 @@ const SearchBox = ({
                         </div>
                     )}
                 </div>
+
+                {/* 99acres-Style Recent Searches & Continue Browsing Section */}
+                <div className="mt-3 pt-3 border-t border-gray-100 hidden md:flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-gray-500 font-medium">{t('recentSearches') || 'Recent searches:'}</span>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                resolvedOnCityChange('Ahmedabad');
+                                onKeywordsChange?.('3 BHK');
+                                onPropertyTypeChange?.('Sell');
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors"
+                        >
+                            <FaRegClock className="text-gray-400" size={11} />
+                            <span>Buy in Ahmedabad, 3 BHK</span>
+                        </button>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-gray-500 font-medium">{t('continueBrowsing') || 'Continue browsing...'}</span>
+                        {['Rajkot', 'Ahmedabad', 'Mumbai', 'Surat'].map((c) => (
+                            <button
+                                key={c}
+                                type="button"
+                                onClick={() => {
+                                    resolvedOnCityChange(c);
+                                    onPropertyTypeChange?.('Sell');
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium transition-colors"
+                            >
+                                <BiMapPin size={11} />
+                                <span>Buy in {c}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
             </div>
 
-            <Drawer open={isMobileView && showAdvancedFilters} onOpenChange={onShowAdvancedFiltersChange}>
-                <DrawerContent className="h-[85vh] md:hidden">
+            <Drawer open={isMobileView && showAdvancedFilters && !externalSmartFilters} onOpenChange={onShowAdvancedFiltersChange}>
+                <DrawerContent className="h-[50vh] md:hidden">
                     <DrawerHeader className="shrink-0 border-b border-gray-100 pb-3">
                         <DrawerTitle>{t('smartFilters')}</DrawerTitle>
                     </DrawerHeader>
                     <div className="min-h-0 flex-1 overflow-y-auto px-2 py-4">
-                        <div className="grid grid-cols-1 gap-4 mb-5">
+                        <div className="grid grid-cols-1 gap-4">
                             {renderBasicFilterFields()}
                         </div>
-                        {renderAdvancedFiltersContent({ showActions: false })}
                     </div>
                     <DrawerFooter className="shrink-0 border-t border-gray-200 bg-white px-4 py-3">
                         {renderFilterActions()}
@@ -587,13 +507,6 @@ const SearchBox = ({
                 </DrawerContent>
             </Drawer>
 
-            {/* --- Advanced Filters Dropdown Section --- */}
-            {showAdvancedFilters && (
-                // Absolute positioning below the top row
-                <div className="absolute top-full left-0 right-0 hidden w-full bg-white shadow-lg border-0 border-gray-200 z-20 p-4 md:block md:p-6">
-                    {renderAdvancedFiltersContent()}
-                </div>
-            )}
         </div>
     );
 };

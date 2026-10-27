@@ -37,11 +37,11 @@ const UserFavourites = () => {
 
             return response;
         },
-        staleTime: 10 * 60 * 1000,
+        staleTime: 0,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
         refetchOnMount: true,
-        retry: 2,
+        retry: 1,
     });
 
     const isLoading = favouritesQuery.isLoading && !favouritesQuery.data;

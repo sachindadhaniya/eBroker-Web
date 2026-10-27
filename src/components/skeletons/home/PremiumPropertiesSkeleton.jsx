@@ -40,8 +40,8 @@ const PremiumCardSkeleton = ({ className = '' }) => {
 const PremiumPropertiesSkeleton = () => {
     return (
         <div className="bg-white h-auto">
-            <div className="container mx-auto px-4 md:px-0 py-6 md:py-10 lg:py-[60px]">
-                <div className="flex flex-col gap-6 md:gap-12">
+            <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
+                <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
                     {/* Section Title - centered */}
                     <div className="flex justify-center">
                         <Skeleton className="h-6 md:h-9 w-64 md:w-80" />

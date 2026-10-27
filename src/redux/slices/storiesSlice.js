@@ -25,16 +25,15 @@ export const storiesSlice = createSlice({
       const { agents, pagination, user_has_premium_properties_access, user_has_premium_projects_access } = action.payload;
       const newAgents = agents || [];
 
-      // The server response is the source of truth for is_seen. Drop any local
-      // viewedOverrides for stories included in this response so a stale local
-      // override can never keep overriding the freshly-fetched server state;
-      // is_seen from this payload alone now drives "unseen" (per-story and per-agent).
+      // Drop an override only once the server itself reports is_seen — then it's redundant, so the map can't grow forever and fresh server state still wins. Dropping them unconditionally lost views the server never received: StoryViewer records just ONE story per agent visit (the furthest reached) and nothing at all for guests, so every other watched story came back is_seen: false after a reload and the "unseen" ring reappeared.
       newAgents.forEach((agent) => {
         [
           ...(agent?.non_premium_stories || []),
           ...(agent?.premium_stories || []),
         ].forEach((story) => {
-          delete state.viewedOverrides[story?.story_id];
+          if (story?.is_seen) {
+            delete state.viewedOverrides[story?.story_id];
+          }
         });
       });
 

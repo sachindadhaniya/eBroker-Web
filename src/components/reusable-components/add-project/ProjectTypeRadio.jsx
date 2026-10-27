@@ -1,35 +1,42 @@
 import React from 'react'
 
-// Custom Radio Button component
 const ProjectTypeRadio = ({ value, checked, onChange, label, name }) => {
     const handleChange = (e) => {
-        // Create a custom event with the correct properties
         onChange(e, name, value);
     };
 
     return (
-        <div
-            className={`flex items-center gap-2 primaryBackgroundBg ${checked ? "primaryBorderColor" : ""} relative p-2 rounded-lg w-full`}
+        <label
+            htmlFor={`projectType_${value}`}
+            className={`flex items-center gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer flex-1 select-none ${
+                checked
+                    ? "primaryBgLight12 primaryBorderColor shadow-xs"
+                    : "bg-white newBorderColor hover:border-neutral-300"
+            }`}
         >
-            <label htmlFor={`projectType${value}`} className="flex items-center gap-2 w-full cursor-pointer">
-                <input
-                    id={`projectType${value}`}
-                    type="radio"
-                    name={name}
-                    value={value}
-                    checked={checked}
-                    onChange={handleChange}
-                    className="peer sr-only"
-                />
-                {/* Custom radio */}
-                <div className="w-5 h-5 rounded-full border bg-white peer-checked:primaryBg outline outline-1 outline-black peer-checked:border-white flex items-center justify-center">
-                    <div className="w-2 h-2 rounded-full primaryBg scale-0 peer-checked:scale-100 transition-transform"></div>
-                </div>
-                {/* Label text */}
-                <span>{label}</span>
-            </label>
-        </div>
-    )
-}
+            <input
+                id={`projectType_${value}`}
+                type="radio"
+                name={name}
+                value={value}
+                checked={checked}
+                onChange={handleChange}
+                className="sr-only"
+            />
+            <div
+                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                    checked ? "primaryBorderColor bg-white" : "newBorderColor bg-white"
+                }`}
+            >
+                {checked && <div className="w-2.5 h-2.5 rounded-full primaryBg"></div>}
+            </div>
+            <span className={`text-sm sm:text-base font-semibold leading-tight ${
+                checked ? "primaryColor" : "brandColor"
+            }`}>
+                {label}
+            </span>
+        </label>
+    );
+};
 
-export default ProjectTypeRadio; 
+export default ProjectTypeRadio;

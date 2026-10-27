@@ -1,4 +1,5 @@
 import React from "react";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import {
   Table,
   TableBody,
@@ -7,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { isRTL } from "@/utils/helperFunction";
 
 /**
  * A reusable table component that can render dynamic columns and data
@@ -60,7 +60,7 @@ const ReusableTable = ({
   onRowClick,
   parentclassname,
 }) => {
-  const isRtl = isRTL()
+  const isRtl = useSSRSafeIsRTL()
   // Default loading component if none provided
   const defaultLoadingComponent = (
     <div className="flex min-h-[400px] items-center justify-center py-6">

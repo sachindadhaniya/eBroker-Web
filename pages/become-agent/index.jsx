@@ -1,9 +1,12 @@
 import { GET_SEO_SETTINGS } from '@/api/apiEndpoints'
 import MetaData from '@/components/meta/MetaData'
 import axios from 'axios'
-import dynamic from 'next/dynamic'
-
-const BecomeAgentPage = dynamic(() => import('@/components/pagescomponents/BecomeAgentPage'), { ssr: false })
+import BecomeAgentPage from '@/components/pagescomponents/BecomeAgentPage'
+import { ssrPrefetch } from '@/lib/ssrPrefetch'
+import { createServerApiClient } from '@/api/serverApiClient'
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale'
+import { agentPackagesQueryDef } from '@/lib/subscriptionQueries'
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries'
 
 const fetchDataFromSeo = async () => {
     try {
@@ -38,14 +41,30 @@ const index = ({ seoData, pageName }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
-        const { query } = context;
-        const lang = query?.lang || 'en';
+        const { query, req } = context;
+
+        let lang = query?.lang || req.cookies?.lang;
+        if (!lang) {
+            lang = (await fetchDefaultLocale()) || "en";
+        }
+        const serverApi = createServerApiClient({ locale: lang });
         const pageName = `/become-agent/?lang=${lang}`;
+
         const seoData = await fetchDataFromSeo();
+
+        const dehydratedState = await ssrPrefetch([
+            agentPackagesQueryDef(serverApi),
+            resolvedLocaleQueryDef(lang),
+            webSettingsQueryDef(),
+            languageDataQueryDef(lang),
+        ]);
+
         return {
             props: {
                 seoData,
                 pageName,
+                dehydratedState,
+                lang,
             },
         };
     };

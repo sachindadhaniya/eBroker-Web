@@ -1,15 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic';
 import { Circle, GoogleMap, Marker } from '@react-google-maps/api';
-import { extractAddressComponents } from '@/utils/helperFunction';
 import { useSelector } from 'react-redux';
 import { useTranslation } from '@/components/context/TranslationContext';
 import { getMapDetailsApi } from '@/api/apiRoutes';
+import { parsePlaceDetails, extractAddressParts } from '@/utils/googlePlaces';
 import { isOpenStreetMapProvider } from '@/utils/mapProvider';
+import toast from 'react-hot-toast';
 
 const LeafletMapView = dynamic(() => import('../maps/LeafletMapView'), { ssr: false });
 
-const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDraggable = true, showOnlyRadius = false }) => {
+const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDraggable = true, showOnlyRadius = false, showRadius = true, showMarker = true, country_id }) => {
     const t = useTranslation()
     const webSettings = useSelector(state => state.WebSetting?.data)
     const useOpenStreetMaps = isOpenStreetMapProvider(webSettings);
@@ -33,14 +34,14 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
     });
 
     useEffect(() => {
-        // Update the location state when latitude or longitude changes
-        // Use !== null and !== undefined to allow 0 coordinates
+        // Update location on lat/lng change; use !== null/undefined checks (not truthy) so 0 coordinates are allowed
         if (latitude !== null && latitude !== undefined && longitude !== null && longitude !== undefined) {
             const newLat = parseFloat(latitude);
             const newLng = parseFloat(longitude);
 
             // Only update if the coordinates are valid numbers
             if (!isNaN(newLat) && !isNaN(newLng)) {
+                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setLocation(prev => {
                     return {
                         ...prev,
@@ -85,47 +86,55 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
         // Try to get reverse geocoding data
         const reverseGeocodedData = await performReverseGeocoding(newLat, newLng);
         if (reverseGeocodedData) {
-            const { city, country, state, formattedAddress } = reverseGeocodedData;
-            const fullLocationData = {
-                ...updatedLocation,
-                city: city,
-                country: country,
-                state: state,
+            const { city, country, state, formattedAddress, latitude, longitude, snapped, snappedCountryName } = reverseGeocodedData;
+
+            // When the backend snaps to the nearest admin-configured country, use its returned lat/lng — the clicked/dragged point may fall outside that country.
+            const resolvedLat = snapped && !isNaN(latitude) ? latitude : newLat;
+            const resolvedLng = snapped && !isNaN(longitude) ? longitude : newLng;
+
+            if (snapped) {
+                toast(`${t("locationSnappedToCountry")} ${snappedCountryName}`.trim());
+            }
+
+            const updatedLocationData = {
+                city,
+                state,
+                country,
                 formattedAddress,
+                lat: resolvedLat,
+                lng: resolvedLng,
+                latitude: resolvedLat,
+                longitude: resolvedLng
             };
+            setSelectedLocationAddress(updatedLocationData);
 
             // Update local state
-            setSelectedLocationAddress({
-                ...selectedLocationAddress,
-                city: city,
-                country: country,
-                state: state,
-                formattedAddress,
-                lat: newLat,
-                lng: newLng,
-            });
+            setLocation(prev => ({ ...prev, lat: resolvedLat, lng: resolvedLng }));
 
-            // Notify parent component
-            onSelectLocation(fullLocationData);
+            if (onSelectLocation) {
+                onSelectLocation(updatedLocationData);
+            }
         } else {
             // If reverse geocoding fails, still update coordinates
-            console.warn("Reverse geocoding failed, updating coordinates only");
+            console.warn("Using fallback coordinate data since reverse geocoding failed");
             const fallbackLocationData = {
-                ...updatedLocation,
-                city: "",
-                country: "",
-                state: "",
-            };
-
-            // Update local state
-            setSelectedLocationAddress({
-                ...selectedLocationAddress,
+                city: selectedLocationAddress.city || "",
+                state: selectedLocationAddress.state || "",
+                country: selectedLocationAddress.country || "",
+                formattedAddress: selectedLocationAddress.formattedAddress || `${newLat}, ${newLng}`,
                 lat: newLat,
                 lng: newLng,
-            });
+                latitude: newLat,
+                longitude: newLng
+            };
+            setSelectedLocationAddress(fallbackLocationData);
 
-            // Notify parent component
-            onSelectLocation(fallbackLocationData);
+            // Update local state
+            setLocation(prev => ({ ...prev, lat: newLat, lng: newLng }));
+
+            if (onSelectLocation) {
+                onSelectLocation(fallbackLocationData);
+            }
         }
     };
 
@@ -135,20 +144,24 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
             const response = await getMapDetailsApi({
                 latitude: lat.toString(),
                 longitude: lng.toString(),
-                place_id: ""
+                place_id: "",
+                country_id
             });
-            if (response?.error === false && response?.data) {
-                const placeDetails = response.data?.result;
+            if (response?.error === false) {
+                const parsedDetails = parsePlaceDetails(response?.data, useOpenStreetMaps);
 
-                if (placeDetails) {
-                    // Extract address components from the API response
-                    const addressData = extractAddressComponents(placeDetails);
+                if (parsedDetails) {
+                    const { city, state, country } = extractAddressParts(parsedDetails.addressComponents);
 
                     return {
-                        city: addressData.city || "",
-                        country: addressData.country || "",
-                        state: addressData.state || "",
-                        formattedAddress: addressData.formattedAddress || placeDetails.formatted_address || ""
+                        city: city || "",
+                        country: country || "",
+                        state: state || "",
+                        formattedAddress: parsedDetails.formattedAddress || "",
+                        latitude: parsedDetails.latitude,
+                        longitude: parsedDetails.longitude,
+                        snapped: parsedDetails.snapped,
+                        snappedCountryName: parsedDetails.snappedCountryName
                     };
                 } else {
                     console.error("No place details in API response");
@@ -180,11 +193,12 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
                             containerStyle={containerStyle}
                             center={location}
                             zoom={14}
-                            radiusKm={location?.radius}
+                            radiusKm={showRadius ? location?.radius : 0}
                             circleColor={webSettings?.system_color}
                             markerDraggable={isDraggable}
-                            showMarker={!showOnlyRadius}
-                            onMarkerDragEnd={handleMarkerDragEnd}
+                            showMarker={!showOnlyRadius && showMarker}
+                            onMarkerDragEnd={isDraggable ? handleMarkerDragEnd : undefined}
+                            onClick={isDraggable ? handleMarkerDragEnd : undefined}
                         />
                     ) : !isGoogleReady ? (
                         <div style={containerStyle} className="flex items-center justify-center bg-gray-100 text-sm text-gray-500">
@@ -208,19 +222,22 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
                             if (mapRef.current) {
                                 setMapType(mapRef.current.getMapTypeId());
                             }
-                        }}>
-                        <Circle
-                            center={{ lat: location.lat, lng: location.lng }}
-                            radius={location?.radius * 1000}
-                            options={{
-                                strokeColor: mapType === "hybrid" || mapType === "satellite" ? "#ffffff" : webSettings?.system_color,
-                                fillColor: mapType === "hybrid" || mapType === "satellite" ? "#ffffff" : webSettings?.system_color,
-                                strokeOpacity: 0.8,
-                                strokeWeight: 2,
-                                fillOpacity: 0.2,
-                            }} />
-                        {!showOnlyRadius && (
-                            <Marker position={location} draggable={isDraggable} onDragEnd={handleMarkerDragEnd} />
+                        }}
+                        onClick={isDraggable ? handleMarkerDragEnd : undefined}>
+                        {showRadius && (
+                            <Circle
+                                center={{ lat: location.lat, lng: location.lng }}
+                                radius={location?.radius * 1000}
+                                options={{
+                                    strokeColor: mapType === "hybrid" || mapType === "satellite" ? "#ffffff" : webSettings?.system_color,
+                                    fillColor: mapType === "hybrid" || mapType === "satellite" ? "#ffffff" : webSettings?.system_color,
+                                    strokeOpacity: 0.8,
+                                    strokeWeight: 2,
+                                    fillOpacity: 0.2,
+                                }} />
+                        )}
+                        {!showOnlyRadius && showMarker && (
+                            <Marker position={location} draggable={isDraggable} onDragEnd={isDraggable ? handleMarkerDragEnd : undefined} />
                         )}
                     </GoogleMap>
                     )}

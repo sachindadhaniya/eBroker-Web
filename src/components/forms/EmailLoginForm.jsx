@@ -3,8 +3,8 @@ import AuthButton from '../reusable-components/AuthButton';
 import { FcGoogle, FcPhoneAndroid } from 'react-icons/fc';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { useTranslation } from '../context/TranslationContext';
-import { isRTL } from '@/utils/helperFunction';
 import { useState } from 'react';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 
 // Email Login Form
@@ -25,7 +25,7 @@ const EmailLoginForm = ({
     showEmailContent
 }) => {
     const t = useTranslation();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
     const [showPassword, setShowPassword] = useState(false);
 
     return (

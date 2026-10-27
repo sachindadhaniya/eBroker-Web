@@ -1,12 +1,12 @@
 import { GET_SEO_SETTINGS } from "@/api/apiEndpoints";
 import MetaData from "@/components/meta/MetaData";
 import axios from "axios";
-import dynamic from "next/dynamic";
-
-const TermsAndConditionsPage = dynamic(
-  () => import("@/components/pagescomponents/TermsAndConditionsPage"),
-  { ssr: false },
-);
+import TermsAndConditionsPage from "@/components/pagescomponents/TermsAndConditionsPage";
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { termsAndConditionsQueryDef } from '@/lib/staticContentQueries';
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
 const fetchDataFromSeo = async () => {
   try {
@@ -42,15 +42,30 @@ const index = ({ seoData, pageName = "/terms-and-conditions/" }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
-    const { query } = context;
-    const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
+    const { query, req } = context;
+
+    let lang = query?.lang || req.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || "en";
+    }
+    const serverApi = createServerApiClient({ locale: lang });
     const pageName = `/terms-and-conditions/?lang=${lang}`;
+
     const seoData = await fetchDataFromSeo();
+
+    const dehydratedState = await ssrPrefetch([
+      termsAndConditionsQueryDef(lang, serverApi),
+      resolvedLocaleQueryDef(lang),
+      webSettingsQueryDef(),
+      languageDataQueryDef(lang),
+    ]);
 
     return {
       props: {
         seoData,
         pageName,
+        dehydratedState,
+        lang,
       },
     };
   };

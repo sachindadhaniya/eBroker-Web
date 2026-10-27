@@ -1,27 +1,32 @@
-import axios from "axios";
 import MetaData from "@/components/meta/MetaData";
 import HomePage from "@/components/pagescomponents/HomePage";
-import { GET_SEO_SETTINGS } from "@/api/apiEndpoints";
-
-const fetchDataFromSeo = async () => {
-  try {
-    const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}${GET_SEO_SETTINGS}`
-    );
-
-    const SEOData = response.data;
-
-    return SEOData;
-  } catch (error) {
-    console.error("Error fetching data:", error);
-    return null;
-  }
-};
+import GoogleOneTap from "@/components/auth/GoogleOneTap";
+import { fetchSeoMeta } from "@/api/fetchSeoMeta";
+import { fetchDefaultLocale } from "@/api/fetchDefaultLocale";
+import { createServerApiClient } from "@/api/serverApiClient";
+import { getValidAuthToken } from "@/utils/serverAuthToken";
+import { getLocationParamsFromCookie } from "@/utils/serverLocation";
+import { ssrPrefetch } from "@/lib/ssrPrefetch";
+import {
+  homepageSectionsQueryDef,
+  homepagePropertySectionsQueryDef,
+  homepageProjectSectionsQueryDef,
+  homepageOtherSectionsQueryDef,
+  homePageMapQueryDef,
+  homePageCitiesQueryDef,
+  homeAdBannersQueryDef,
+  ssrHomepageContextQueryDef,
+} from "@/lib/homepageQueries";
+import {
+  resolvedLocaleQueryDef,
+  webSettingsQueryDef,
+  languageDataQueryDef,
+} from "@/lib/siteQueries";
 
 /**
  * Root page that handles language redirection based on SEO settings
  */
-export default function Home({ seoData, pageName }) {
+export default function Home({ seoData, pageName, dehydratedState, lang }) {
   return (
     <>
       <MetaData
@@ -30,8 +35,10 @@ export default function Home({ seoData, pageName }) {
         keywords={seoData?.data?.[0]?.keywords}
         ogImage={seoData?.data?.[0]?.image}
         pageName={pageName}
+        language={lang}
         structuredData={seoData?.data?.[0]?.schema_markup}
       />
+      <GoogleOneTap />
       <HomePage />
     </>
   );
@@ -40,15 +47,50 @@ export default function Home({ seoData, pageName }) {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
-    const { query } = context;
-    const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
+    const { query, req } = context;
+
+    // Priority: URL param -> cookie (sticky prior selection) -> the site's own configured default language (multi-lingual sites are rarely English-first) -> "en" as a last resort if that lookup fails; a hardcoded "en" fallback would be wrong for any site whose admin-configured default is e.g. "pt"/"ar"/"fr".
+    let lang = query?.lang || req.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || "en";
+    }
     const pageName = `/?lang=${lang}`;
-    const seoData = await fetchDataFromSeo();
+    const activeCountryId = req.cookies?.country_id || "";
+    const authToken = getValidAuthToken(req);
+
+    const serverApi = createServerApiClient({ locale: lang, countryId: activeCountryId, authToken });
+
+    // Mirrors the user_location cookie (LocationCookieSync) if saved, else {} — matches Home.jsx's pre-geolocation default so the client recognizes a matching cache and skips refetch either way. isUserLoggedIn mirrors whether a valid auth_token cookie was present, so the backend can personalize this SSR response and the queryKey still matches the client's useAuthStatus() on hydration.
+    const homepageLocationParams = getLocationParamsFromCookie(req);
+    const isUserLoggedIn = Boolean(authToken);
+
+    const [seoData, dehydratedState] = await Promise.all([
+      fetchSeoMeta(serverApi),
+      ssrPrefetch([
+        ssrHomepageContextQueryDef({
+          homepageLocationParams,
+          isUserLoggedIn,
+          activeCountryId,
+        }),
+        homepageSectionsQueryDef({ activeLanguage: lang, activeCountryId }, serverApi),
+        homepagePropertySectionsQueryDef({ homepageLocationParams, isUserLoggedIn, activeLanguage: lang, activeCountryId }, serverApi),
+        homepageProjectSectionsQueryDef({ homepageLocationParams, activeLanguage: lang, activeCountryId }, serverApi),
+        homepageOtherSectionsQueryDef({ homepageLocationParams, isUserLoggedIn, activeLanguage: lang, activeCountryId }, serverApi),
+        homePageMapQueryDef({ activeLanguage: lang, activeCountryId }, serverApi),
+        homePageCitiesQueryDef({ activeLanguage: lang, activeCountryId }, serverApi),
+        homeAdBannersQueryDef({ activeCountryId }, serverApi),
+        resolvedLocaleQueryDef(lang),
+        webSettingsQueryDef(),
+        languageDataQueryDef(lang),
+      ]),
+    ]);
 
     return {
       props: {
         seoData,
         pageName,
+        dehydratedState,
+        lang,
       },
     };
   };

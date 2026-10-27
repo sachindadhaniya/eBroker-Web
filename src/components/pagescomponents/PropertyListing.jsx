@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from '@/components/context/TranslationContext';
 import PropertyHorizontalCard from '../cards/PropertyHorizontalCard';
 import PropertyVerticalCard from '../cards/PropertyVerticalCard';

@@ -1,34 +1,24 @@
-import React from 'react'
-
-// Custom Radio Button component
+// Custom Radio Button component for Listing Type (For Sale / For Rent)
 const PropertyTypeRadio = ({ value, checked, onChange, label, name }) => {
-    const handleChange = (e) => {
-        // Create a custom event with the correct properties
+    const handleClick = (e) => {
         onChange(e, name, value);
     };
 
     return (
-        <div
-            className={`flex items-center gap-2 primaryBackgroundBg ${checked ? "primaryBorderColor" : ""} relative p-2 rounded-lg w-full`}
+        <button
+            type="button"
+            onClick={handleClick}
+            className="flex-1 primaryBackgroundBg rounded-lg p-4 cursor-pointer flex items-center gap-3 transition-colors text-left hover:bg-neutral-100/80 border border-transparent"
         >
-            <label htmlFor={`propertyType${value}`} className="flex items-center gap-2 w-full cursor-pointer">
-                <input
-                    id={`propertyType${value}`}
-                    type="radio"
-                    name={name}
-                    value={value}
-                    checked={checked}
-                    onChange={handleChange}
-                    className="peer sr-only"
-                />
-                {/* Custom radio */}
-                <div className="w-5 h-5 rounded-full border bg-white peer-checked:primaryBg outline outline-1 outline-black peer-checked:border-white flex items-center justify-center">
-                    <div className="w-2 h-2 rounded-full primaryBg scale-0 peer-checked:scale-100 transition-transform"></div>
-                </div>
-                {/* Label text */}
-                <span>{label}</span>
-            </label>
-        </div>
+            <div className="w-5 h-5 rounded-full border-[1.5px] brandBorder flex items-center justify-center shrink-0">
+                {checked && (
+                    <div className="w-3 h-3 rounded-full primaryBg" />
+                )}
+            </div>
+            <span className="brandColor text-sm sm:text-base font-medium select-none">
+                {label}
+            </span>
+        </button>
     )
 }
 

@@ -1,10 +1,13 @@
 import axios from "axios";
 import { store } from "@/redux/store";
 import { logout } from "@/redux/slices/authSlice";
-import Router from "next/router";
 import Swal from "sweetalert2";
+<<<<<<< HEAD
+import Cookies from "js-cookie";
 const access_key_param = "x-access-key";
 const access_key = "903361";
+=======
+>>>>>>> stage/pre-merge-working-tree
 
 const url = process.env.NEXT_PUBLIC_API_URL;
 const subUrl = process.env.NEXT_PUBLIC_END_POINT;
@@ -19,7 +22,36 @@ const getStoredToken = async () => {
 
 const getStoredLocaleCode = async () => {
   const state = store.getState();
-  return state?.LanguageSettings?.current_language?.code;
+  // 1. Authoritative active language from Redux (updated synchronously on switch)
+  const activeCode = state?.LanguageSettings?.active_language;
+  if (activeCode && typeof activeCode === "string" && activeCode.trim()) {
+    return activeCode.trim().toLowerCase();
+  }
+
+  // 2. Currently loaded language code from Redux
+  const currentCode = state?.LanguageSettings?.current_language?.code;
+  if (currentCode && typeof currentCode === "string" && currentCode.trim()) {
+    return currentCode.trim().toLowerCase();
+  }
+
+  // 3. Persisted cookie fallback (client-side only, SSR-safe)
+  if (typeof window !== "undefined") {
+    const cookieLang = Cookies.get("language_code");
+    if (cookieLang && typeof cookieLang === "string") {
+      const sanitized = cookieLang.trim().toLowerCase();
+      if (/^[a-z]{2}(-[a-z]{2})?$/.test(sanitized)) {
+        return sanitized;
+      }
+    }
+  }
+
+  // 4. Default language from settings or 'en'
+  const defaultCode = state?.LanguageSettings?.default_language;
+  if (defaultCode && typeof defaultCode === "string" && defaultCode.trim()) {
+    return defaultCode.trim().toLowerCase();
+  }
+
+  return "en";
 };
 
 const getStoredLocaleFile = async () => {
@@ -30,7 +62,17 @@ const getStoredLocaleFile = async () => {
 const getUserActiveRole = async () => {
   const state = store.getState();
   return state?.User?.role ?? "user";
-}
+};
+
+const getActiveCountryId = async () => {
+  const state = store.getState();
+  return state?.CountrySettings?.active_country?.id;
+};
+
+const getActiveCountryId = async () => {
+  const state = store.getState();
+  return state?.CountrySettings?.active_country?.id;
+};
 
 api.interceptors.request.use(
   async (config) => {
@@ -38,17 +80,37 @@ api.interceptors.request.use(
       const authToken = await getStoredToken();
       const localeCode = await getStoredLocaleCode();
       const activeRole = await getUserActiveRole();
+      const activeCountryId = await getActiveCountryId();
 
       if (authToken) {
         config.headers.Authorization = `Bearer ${authToken}`;
       }
-      if (localeCode) {
+      // Attach Content-Language header only if caller has not explicitly supplied one
+      if (config.headers["Content-Language"] === undefined && localeCode) {
         config.headers["Content-Language"] = localeCode;
       }
       if (activeRole) {
         config.headers["X-Active-Role"] = activeRole;
       }
+<<<<<<< HEAD
+      // A caller-supplied X-Country-Id wins — only default to the session's active country when undefined.
+=======
+      // A caller-supplied X-Country-Id wins (e.g. a listing form's "list in" country, or explicitly null/empty for global/unscoped endpoints like user profile) — only default to the session's active country when undefined.
+>>>>>>> stage/pre-merge-working-tree
+      if (activeCountryId && config.headers["X-Country-Id"] === undefined) {
+        config.headers["X-Country-Id"] = activeCountryId;
+      }
+      if (
+        config.headers["X-Country-Id"] === "" ||
+        config.headers["X-Country-Id"] === null ||
+        config.headers["X-Country-Id"] === false ||
+        config.headers["X-Country-Id"] === "null" ||
+        config.headers["X-Country-Id"] === "undefined"
+      ) {
+        delete config.headers["X-Country-Id"];
+      }
       config.headers["Content-Type"] = "multipart/form-data";
+
       // config.headers["x-access-key"] = access_key
       return config;
     } catch (error) {
@@ -62,6 +124,8 @@ api.interceptors.request.use(
   },
 );
 
+let isHandlingAuthError = false;
+
 api.interceptors.response.use(
   (response) => {
     try {
@@ -73,31 +137,34 @@ api.interceptors.response.use(
   },
   async (error) => {
     console.error("Error while fetching data", error);
-    if (error?.response?.status === 401 && error?.response?.data?.key === "accountDeactivated") {
-      const fileName = await getStoredLocaleFile();
-      Swal.fire({
-        title: fileName["opps"],
-        text: fileName["accountDeactivatedByAdmin"],
-        icon: "warning",
-        showCancelButton: false,
-        customClass: {
-          confirmButton: "Swal-confirm-buttons",
-          cancelButton: "Swal-cancel-buttons",
-        },
-        confirmButtonText: fileName["ok"],
-      }).then((result) => {
-        if (result.isConfirmed) {
-          store.dispatch(logout());
-          Router.push(`/`);
-        }
-      });
-    }
-    if (error?.response?.status === 401) {
-      console.error("Unauthorized access - Logging out user");
-      store.dispatch(logout());
-      Router.push("/");
-      // Optionally, you can redirect to login page here
-      // window.location.href = '/login';
+    if (error?.response?.status === 401 && !isHandlingAuthError) {
+      isHandlingAuthError = true;
+
+      if (error?.response?.data?.key === "accountDeactivated") {
+        const fileName = (await getStoredLocaleFile()) || {};
+        Swal.fire({
+          title: fileName["opps"] || "Oops",
+          text: fileName["accountDeactivatedByAdmin"] || error?.response?.data?.message,
+          icon: "warning",
+          showCancelButton: false,
+          customClass: {
+            confirmButton: "Swal-confirm-buttons",
+            cancelButton: "Swal-cancel-buttons",
+          },
+          confirmButtonText: fileName["ok"] || "OK",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            store.dispatch(logout());
+            window.location.href = "/";
+          }
+          isHandlingAuthError = false;
+        });
+      } else {
+        console.error("Unauthorized access - Logging out user");
+        store.dispatch(logout());
+        window.location.href = "/";
+        isHandlingAuthError = false;
+      }
     }
     return Promise.reject(error?.response?.data);
   },

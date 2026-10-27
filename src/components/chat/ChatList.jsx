@@ -18,65 +18,72 @@ const ChatList = ({ conversations, activeChat, handleSelectChat, loading }) => {
   return (
     <>
       {conversations &&
-        conversations?.map((conversation) => (
-          <div
-            key={`${conversation?.property_id}-${conversation?.user_id}`}
-            onClick={() => handleSelectChat(conversation)}
-            className={`flex cursor-pointer items-center p-4 transition-colors hover:bg-gray-50 rtl:gap-2 ${activeChat?.property_id == conversation.property_id && activeChat?.user_id == conversation.user_id
-              ? "primaryBorderColor primaryBgLight border-l-4 bg-gray-100"
-              : "border-b"
-              } ${conversation?.is_blocked_by_me ? "opacity-75" : ""}`}
-          >
-            <div className="relative">
-              <div className="flex h-7 w-7 items-center overflow-hidden rounded-full bg-gray-200 md:h-12 md:w-12">
-                {conversation && conversation?.profile ? (
-                  <ImageWithPlaceholder
-                    src={conversation?.profile}
-                    alt={conversation?.name}
-                    className="h-7 w-7 object-cover md:h-12 md:w-12"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-gray-500">
-                    {conversation?.name?.charAt(0)}
-                  </div>
-                )}
+        conversations?.map((conversation) => {
+          const isActive =
+            String(activeChat?.property_id || "") === String(conversation?.property_id || "") &&
+            String(activeChat?.user_id || "") === String(conversation?.user_id || "");
+
+          return (
+            <div
+              key={`${conversation?.property_id ?? "none"}-${conversation?.user_id}`}
+              onClick={() => handleSelectChat(conversation)}
+              className={`flex cursor-pointer items-center p-4 transition-colors hover:bg-gray-50 rtl:gap-2 ${isActive
+                ? "primaryBorderColor primaryBgLight border-l-4 bg-gray-100"
+                : "border-b"
+                } ${conversation?.is_blocked_by_me ? "opacity-75" : ""}`}
+            >
+              <div className="relative shrink-0">
+                <div className="flex h-10 w-10 items-center overflow-hidden rounded-full bg-gray-200 md:h-12 md:w-12">
+                  {conversation?.profile ? (
+                    <ImageWithPlaceholder
+                      src={conversation?.profile}
+                      alt={conversation?.name}
+                      className="h-10 w-10 object-cover md:h-12 md:w-12"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-gray-500">
+                      {conversation?.name?.charAt(0)}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="ml-3 flex-1 overflow-hidden">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <h3 className="text-sm font-medium flex items-center gap-1">
+              <div className="ml-3 flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden">
+                <div className="flex items-center gap-1 min-w-0">
+                  <h3 className="min-w-0 flex-1 truncate text-sm font-medium">
                     {conversation?.name}
-                    {/* {isUserChat && conversation?.is_user_verified ? (
-                      <VerifiedUserBadge color={webSettings?.system_color} width={14} height={14} />
-                    ) : conversation?.is_agent_verified && (
-                      <VerifiedAgentBadge color={webSettings?.system_color} width={14} height={14} />
-                    )} */}
                   </h3>
                   {conversation?.is_blocked_by_me && (
-                    <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-600">
+                    <span className="shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-600">
                       {t("blocked")}
                     </span>
                   )}
                 </div>
-                <span className="text-xs text-gray-500 rtl:ltr-number">
-                  {formatTimeDifference(conversation?.date)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <p className="truncate text-sm text-gray-500">
-                  {conversation?.translated_title || conversation?.title}
-                </p>
-                {conversation?.unread_count > 0 && (
-                  <div className="primaryBg flex h-6 w-6 items-center justify-center rounded-full text-xs text-white">
-                    {conversation?.unread_count}
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  {conversation?.has_property !== false && (conversation?.translated_title || conversation?.title) ? (
+                    <p className="min-w-0 flex-1 truncate text-sm text-gray-500">
+                      {conversation?.translated_title || conversation?.title}
+                    </p>
+                  ) : (
+                    <p className="min-w-0 flex-1 truncate text-sm text-gray-400 italic">
+                      {t("directMessage") || "Direct Message"}
+                    </p>
+                  )}
+                  <div className="flex shrink-0 items-center gap-1">
+                    <span className="text-xs text-gray-500 rtl:ltr-number">
+                      {formatTimeDifference(conversation?.date)}
+                    </span>
+                    {conversation?.unread_count > 0 && (
+                      <div className="primaryBg flex h-5 w-5 items-center justify-center rounded-full text-[10px] text-white">
+                        {conversation?.unread_count}
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
     </>
   );
 };

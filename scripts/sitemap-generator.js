@@ -189,8 +189,7 @@ const fetchAllPages = async (endpoint, params = {}, limit = 100) => {
       const res = await axios.get(endpoint, {
         params: { ...params, limit, offset },
         timeout: 10000,
-        // Mirror the X-Active-Role header that axiosMiddleware.js sets for client requests.
-        // Required by endpoints like get-property-list and agent-list.
+        // Mirror the X-Active-Role header axiosMiddleware.js sets for client requests; required by endpoints like get-property-list and agent-list.
         headers: { 'X-Active-Role': 'user' },
       });
       const data = res.data?.data ?? res.data;

@@ -65,6 +65,7 @@ const AppointmentScheduleModal = ({
     const limit = 10;
     const [hasMore, setHasMore] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isFetchingTimeSlots, setIsFetchingTimeSlots] = useState(false);
 
     const handleFetchAgentProperties = async (searchQuery = "", currentOffset = 0) => {
         try {
@@ -322,6 +323,7 @@ const AppointmentScheduleModal = ({
 
     const fetchMonthlyTimeSlots = async () => {
         try {
+            setIsFetchingTimeSlots(true);
             const response = await getMonthWiseTimeSchedulesApi({
                 month: date.getMonth() + 1,
                 year: date.getFullYear(),
@@ -334,6 +336,8 @@ const AppointmentScheduleModal = ({
             }
         } catch (error) {
             console.error("Error fetching monthly time slots", error);
+        } finally {
+            setIsFetchingTimeSlots(false);
         }
     };
 
@@ -436,6 +440,7 @@ const AppointmentScheduleModal = ({
                             availableMeetingTypes: availableMeetingTypes
                         }}
                         timeSlots={timeSlots}
+                        isFetchingTimeSlots={isFetchingTimeSlots}
                         currentStep={currentStep}
                         displayProperties={displayProperties}
                         selectedProperty={selectedProperty}

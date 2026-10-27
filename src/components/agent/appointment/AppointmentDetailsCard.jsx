@@ -2,7 +2,9 @@ import React from 'react';
 import { BiPhoneCall, BiEnvelope, BiMap } from 'react-icons/bi';
 import ImageWithPlaceholder from '@/components/image-with-placeholder/ImageWithPlaceholder';
 import { useTranslation } from '@/components/context/TranslationContext';
-import { BadgeSvg, formatPriceAbbreviated, getDisplayValueForOption, VerifiedUserBadge, VerifiedAgentBadge } from '@/utils/helperFunction';
+import { BadgeSvg, getDisplayValueForOption, VerifiedUserBadge, VerifiedAgentBadge } from '@/utils/helperFunction';
+import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
+import { useFormatPrice } from '@/hooks/useFormatPrice';
 import { ReactSVG } from 'react-svg';
 import Link from 'next/link';
 import {
@@ -32,6 +34,7 @@ const AppointmentDetailsCard = ({
 }) => {
 
     const t = useTranslation();
+    const { formatPrice } = useFormatPrice();
     const webSettings = useSelector((state) => state.WebSetting?.data);
     const propertyData = appointmentData?.property || {};
     const agentData = appointmentData?.admin ? appointmentData?.admin : appointmentData?.agent;
@@ -146,7 +149,7 @@ const AppointmentDetailsCard = ({
                 <div className="flex items-center justify-between">
                     <div className="flex items-center justify-between w-full gap-4">
                         <span className="text-base font-bold brandColor">{t('price')}</span>
-                        <span className="text-xl font-bold primaryColor">{formatPriceAbbreviated(propertyData.price)} <span className="text-sm font-normal">{propertyData?.property_type === "rent" && propertyData?.rentduration ? "/ " + propertyData?.rentduration : ""}</span></span>
+                        <span className="text-xl font-bold primaryColor">{formatPrice(propertyData.price, getListingCurrencyCode(propertyData), getListingCurrencySymbol(propertyData))} <span className="text-sm font-normal">{propertyData?.property_type === "rent" && propertyData?.rentduration ? "/ " + propertyData?.rentduration : ""}</span></span>
                     </div>
                 </div>
             </div>

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { useTranslation } from "../context/TranslationContext";
 import {
@@ -12,12 +13,21 @@ import { VerifiedAgentBadge } from "@/utils/helperFunction";
 import Link from "next/link";
 import { FaXTwitter, FaLinkedin } from "react-icons/fa6";
 import { RiUserVoiceLine } from "react-icons/ri";
+<<<<<<< HEAD
+import { BiGroup } from "react-icons/bi";
+import { useSelector } from "react-redux";
+import { FiShare2 } from "react-icons/fi";
+import FollowAgentButton from "@/components/agent/FollowAgentButton";
+import LoginModal from "@/components/modal/LoginModal";
+
+=======
 import { useSelector, useDispatch } from "react-redux";
 import { FiShare2 } from "react-icons/fi";
 import { setActiveAgentId } from "@/redux/slices/storiesSlice";
 import StoryViewer from "@/components/stories/StoryViewer";
 import LoginModal from "@/components/modal/LoginModal";
 import { useState } from "react";
+>>>>>>> stage/pre-merge-working-tree
 
 const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShowAppointmentModule, setIsShareModalOpen }) => {
   const t = useTranslation();
@@ -51,8 +61,19 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
     instagram_id = agentDetails?.agent_profile?.instagram_id;
     linkedin_id = agentDetails?.agent_profile?.linkedin_id;
     country_code = agentDetails?.agent_profile?.agent_country_code;
-    email = agentDetails?.agent_profile?.agent_email
+    email = agentDetails?.agent_profile?.agent_email;
   }
+
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const initialFollowersCount = Number(agentDetails?.followers_count || 0);
+  const initialIsFollowing = Boolean(agentDetails?.is_following);
+  const [followersCount, setFollowersCount] = useState(initialFollowersCount);
+
+  useEffect(() => {
+    setFollowersCount(Number(agentDetails?.followers_count || 0));
+  }, [agentDetails?.followers_count]);
+
+
 
   if (country_code && phone && !phone.startsWith("+")) {
     phone = `+${country_code}${phone}`;
@@ -151,21 +172,41 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
         {/* Agent Details Section */}
         <div className="flex w-full flex-1 flex-col justify-between">
           <div className="w-full">
-            {/* Header Section: Name and Share Button */}
-            <div className="flex items-center justify-between gap-4 w-full pb-3">
-              <h2 className="brandColor text-xl sm:text-2xl font-bold flex items-center gap-2">
-                {name}
-                {isVerified && <VerifiedAgentBadge width={22} height={22} color={webSettings?.system_color} />}
-              </h2>
+            {/* Header Section: Name, Follower Pill, Follow Button and Share Button */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full pb-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="brandColor text-xl sm:text-2xl font-bold flex items-center gap-2">
+                  {name}
+                  {isVerified && <VerifiedAgentBadge width={22} height={22} color={webSettings?.system_color} />}
+                </h2>
+                <div className="primaryBgLight12 rounded-lg px-2.5 py-1 flex items-center gap-1 shrink-0">
+                  <BiGroup className="w-4 h-4 primaryColor flex-shrink-0" />
+                  <span className="text-xs font-semibold primaryColor leading-tight whitespace-nowrap">
+                    {followersCount} {followersCount === 1 ? t("follower") : t("followers")}
+                  </span>
+                </div>
+              </div>
 
-              <button
-                onClick={() => setIsShareModalOpen && setIsShareModalOpen(true)}
-                className="flex items-center gap-2 border border-gray-200 hover:bg-gray-50 px-3 py-1.5 rounded-lg text-sm leadColor transition-colors duration-200"
-              >
-                <FiShare2 className="h-4 w-4 text-gray-500" />
-                <span className="text-sm font-medium">{t("share")}</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <FollowAgentButton
+                  agentId={agentDetails?.is_admin ? 0 : id}
+                  currentUserId={userData?.id}
+                  initialIsFollowing={initialIsFollowing}
+                  initialFollowersCount={initialFollowersCount}
+                  onRequireLogin={() => setShowLoginModal(true)}
+                  onFollowersCountChange={setFollowersCount}
+                  className="px-3 py-1.5 text-xs sm:text-sm"
+                />
+                <button
+                  onClick={() => setIsShareModalOpen && setIsShareModalOpen(true)}
+                  className="flex items-center gap-2 border border-gray-200 hover:bg-gray-50 px-3 py-1.5 rounded-lg text-sm leadColor transition-colors duration-200"
+                >
+                  <FiShare2 className="h-4 w-4 text-gray-500" />
+                  <span className="text-sm font-medium">{t("share")}</span>
+                </button>
+              </div>
             </div>
+
 
             {/* Separator */}
             <div className="w-full border-b border-gray-100 mb-4" />
@@ -267,15 +308,19 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
         </div>
       </div>
 
+<<<<<<< HEAD
+=======
       {activeAgentId === id && (
         <StoryViewer onRequireLogin={() => setShowLoginModal(true)} />
       )}
 
+>>>>>>> stage/pre-merge-working-tree
       {showLoginModal && (
         <LoginModal showLogin={showLoginModal} setShowLogin={setShowLoginModal} />
       )}
     </div>
   );
 };
+
 
 export default AgentHorizontalCard;

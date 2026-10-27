@@ -16,7 +16,7 @@ import ProjectsIcon from '@/assets/dashboard-icons/projectsIcon.svg';
 import PropertyViewsIcon from '@/assets/dashboard-icons/propertyViews.svg';
 import AppointmentsIcon from '@/assets/dashboard-icons/appointments.svg';
 import { useTranslation } from '../context/TranslationContext';
-import { isRTL } from '@/utils/helperFunction';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 // Register Chart.js components
 ChartJS.register(
   CategoryScale,
@@ -52,7 +52,7 @@ const AdvancedDataCard = ({
   const t = useTranslation();
   const [hoveredBar, setHoveredBar] = useState(null);
   const [tooltipData, setTooltipData] = useState(null);
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   // Ensure we always have data to display
   const safeChartData = chartData || { values: [], labels: [] };

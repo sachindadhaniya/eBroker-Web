@@ -1,11 +1,12 @@
 import { GET_SEO_SETTINGS } from "@/api/apiEndpoints";
 import MetaData from "@/components/meta/MetaData";
 import axios from "axios";
-import dynamic from "next/dynamic";
-const SubscriptionPlanPage = dynamic(
-  () => import("@/components/pagescomponents/SubscriptionPlanPage"),
-  { ssr: false },
-);
+import SubscriptionPlanPage from "@/components/pagescomponents/SubscriptionPlanPage";
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { packagesQueryDef } from '@/lib/subscriptionQueries';
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
 const fetchDataFromSeo = async () => {
   try {
@@ -42,15 +43,30 @@ const index = ({ seoData, pageName = "/subscription-plan/" }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
-    const { query } = context; // Extract query and request object from context
-    const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
+    const { query, req } = context;
+
+    let lang = query?.lang || req.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || "en";
+    }
+    const serverApi = createServerApiClient({ locale: lang });
     const pageName = `/subscription-plan/?lang=${lang}`;
+
     const seoData = await fetchDataFromSeo();
-    // Pass the fetched data as props to the page component
+
+    const dehydratedState = await ssrPrefetch([
+      packagesQueryDef(serverApi),
+      resolvedLocaleQueryDef(lang),
+      webSettingsQueryDef(),
+      languageDataQueryDef(lang),
+    ]);
+
     return {
       props: {
         seoData,
         pageName,
+        dehydratedState,
+        lang,
       },
     };
   };

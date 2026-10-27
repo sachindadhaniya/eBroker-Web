@@ -13,12 +13,12 @@ import { useTranslation } from "../context/TranslationContext";
 import CustomLink from "../context/CustomLink";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Autoplay from "embla-carousel-autoplay";
-import { isRTL } from "@/utils/helperFunction";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
   const t = useTranslation();
   const isMobile = useIsMobile();
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
   const [api, setApi] = useState(null);
   const autoplayPlugin = useRef(
     Autoplay({
@@ -31,44 +31,45 @@ const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
   );
 
   return (
-    <div className="bg-white py-5 md:py-10 lg:py-[60px]">
-      <div className="primaryBgLight px-4 container mx-auto rounded-2xl">
-        <div className="w-full gap-6 py-12 md:py-[60px] md:px-[55px] lg:px-[75px] flex flex-col md:gap-12 relative">
-          <h2 className="mx-auto max-w-2xl text-xl text-center md:text-3xl font-bold text-gray-800">
-            {translated_title || title}
-          </h2>
-          <Carousel
-            opts={{
-              dragFree: true,
-              slidesToScroll: "auto",
-              ...(isMobile && data?.length > 1 ? { loop: true } : {}), // Enable loop for better autoplay experience only when data length > 1
-              direction: isRTL() ? "rtl" : "ltr",
-            }}
-            className="w-full relative"
-            plugins={isMobile && data?.length > 1 ? [autoplayPlugin.current] : []} // Only add autoplay plugin on mobile and when data length > 1
-            onMouseEnter={isMobile && data?.length > 1 ? autoplayPlugin.current.stop : undefined}
-            onMouseLeave={isMobile && data?.length > 1 ? autoplayPlugin.current.play : undefined}
-            onTouchStart={isMobile && data?.length > 1 ? autoplayPlugin.current.stop : undefined}
-            onTouchEnd={isMobile && data?.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play, 3000) : undefined}
-            setApi={setApi}
-          >
-            <CarouselContent>
-              {data.map((agent) => (
-                <CarouselItem
-                  key={agent?.id}
-                  className={`pl-6 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4 2xl:basis-1/5 ${isMobile ? "flex justify-center" : ""}`}
-                >
-                  <AgentProfileCard agent={agent} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
+    <div className="bg-white">
+      <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
+        <div className="primaryBgLight px-4 py-5 md:py-10 lg:py-[60px] md:px-[55px] lg:px-[75px] rounded-2xl">
+          <div className="w-full flex flex-col gap-4 md:gap-6 xl:gap-12 items-center relative">
+            <h2 className="mx-auto max-w-2xl text-xl md:text-2xl lg:text-3xl font-bold text-center text-gray-800">
+              {translated_title || title}
+            </h2>
+            <Carousel
+              opts={{
+                dragFree: true,
+                slidesToScroll: "auto",
+                ...(isMobile && data?.length > 1 ? { loop: true } : {}), // Enable loop for better autoplay experience only when data length > 1
+                direction: isRtl ? "rtl" : "ltr",
+              }}
+              className="w-full relative"
+              plugins={isMobile && data?.length > 1 ? [autoplayPlugin.current] : []} // Only add autoplay plugin on mobile and when data length > 1
+              onMouseEnter={isMobile && data?.length > 1 ? autoplayPlugin.current.stop : undefined}
+              onMouseLeave={isMobile && data?.length > 1 ? autoplayPlugin.current.play : undefined}
+              onTouchStart={isMobile && data?.length > 1 ? autoplayPlugin.current.stop : undefined}
+              onTouchEnd={isMobile && data?.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play, 3000) : undefined}
+              setApi={setApi}
+            >
+              <CarouselContent containerClassName={isMobile ? "py-4" : "md:!py-0"}>
+                {data.map((agent) => (
+                  <CarouselItem
+                    key={agent?.id}
+                    className={`pl-6 sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4 ${isMobile ? "flex justify-center" : ""}`}
+                  >
+                    <AgentProfileCard agent={agent} showChatAppointment={false} />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+            </Carousel>
 
           {data?.length > 1 && (
             <div className="flex justify-center">
               <CustomLink
                 href="/all/agents"
-                className="flex items-center gap-2 rounded-md bg-black px-4 py-3 font-medium text-white transition-colors hover:bg-gray-800"
+                className="flex items-center gap-2 rounded-md bg-black px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 text-sm sm:text-base md:text-lg font-medium text-white transition-colors hover:bg-gray-800"
               >
                 {t("findYourAgent")}
               <MdArrowForward className={`${isRtl ? "rotate-180" : ""}`} />
@@ -123,6 +124,7 @@ const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
           ) : null}
         </div>
 
+      </div>
       </div>
     </div>
   );

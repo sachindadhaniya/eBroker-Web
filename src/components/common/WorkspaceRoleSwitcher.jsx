@@ -1,0 +1,273 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/router";
+import { useDispatch, useSelector } from "react-redux";
+import { getWorkspaceContextApi, switchWorkspaceApi } from "@/api/apiRoutes";
+import { setRole, setActiveTenant } from "@/redux/slices/authSlice";
+import { useTranslation } from "../context/TranslationContext";
+import toast from "react-hot-toast";
+import { 
+  BiBriefcase, 
+  BiBuildingHouse, 
+  BiCheck, 
+  BiHomeAlt, 
+  BiShoppingBag, 
+  BiTransfer 
+} from "react-icons/bi";
+import { IoCaretDownSharp } from "react-icons/io5";
+
+const ROLE_CONFIG = {
+  BUYER: {
+    label: "Buyer Mode",
+    description: "Browse & buy properties",
+    icon: BiShoppingBag,
+    colorClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badgeClass: "bg-emerald-600",
+    landingRoute: "/",
+  },
+  OWNER: {
+    label: "Owner Dashboard",
+    description: "Manage your direct listings & leads",
+    icon: BiHomeAlt,
+    colorClass: "bg-blue-50 text-blue-700 border-blue-200",
+    badgeClass: "bg-blue-600",
+    landingRoute: "/owner/dashboard",
+  },
+  AGENT: {
+    label: "Agent CRM",
+    description: "Client leads, commission & marketing",
+    icon: BiBriefcase,
+    colorClass: "bg-purple-50 text-purple-700 border-purple-200",
+    badgeClass: "bg-purple-600",
+    landingRoute: "/agent/dashboard",
+  },
+  BUILDER_ADMIN: {
+    label: "Builder Portal",
+    description: "Projects, unit inventory & booking matrix",
+    icon: BiBuildingHouse,
+    colorClass: "bg-amber-50 text-amber-800 border-amber-300",
+    badgeClass: "bg-amber-600",
+    landingRoute: "/builder/dashboard",
+  },
+  BUILDER_SALES_MANAGER: {
+    label: "Builder Sales Desk",
+    description: "Leads, discounts & unit reservations",
+    icon: BiBuildingHouse,
+    colorClass: "bg-amber-50 text-amber-800 border-amber-300",
+    badgeClass: "bg-amber-600",
+    landingRoute: "/builder/dashboard",
+  },
+};
+
+export default function WorkspaceRoleSwitcher({ isMobile = false }) {
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const t = useTranslation();
+  const { lang } = router?.query;
+  const currentLang = typeof lang === "string" ? lang : "en";
+
+  const userData = useSelector((state) => state.User?.data);
+  const jwtToken = useSelector((state) => state.User?.jwtToken);
+  const activeRoleFromRedux = useSelector((state) => state.User?.role);
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [contextData, setContextData] = useState(null);
+  const dropdownRef = useRef(null);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Fetch workspace context when user is logged in
+  useEffect(() => {
+    let isMounted = true;
+    if (!jwtToken) return;
+
+    getWorkspaceContextApi()
+      .then((res) => {
+        if (!isMounted) return;
+        if (res && res.data) {
+          setContextData(res.data);
+          if (res.data.active_role) {
+            dispatch(setRole({ data: res.data.active_role.toLowerCase() }));
+          }
+        }
+      })
+      .catch((err) => {
+        // Fallback or ignore if unauthenticated
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [jwtToken, dispatch]);
+
+  if (!userData || !jwtToken) {
+    return null; // Only show for logged in personas
+  }
+
+  // Available roles list from API context or fallback based on user capabilities
+  const availableRoles = contextData?.available_roles || [
+    "BUYER",
+    "OWNER",
+    ...(userData?.is_agent ? ["AGENT"] : []),
+    ...(userData?.is_builder ? ["BUILDER_ADMIN"] : []),
+  ];
+
+  const currentRoleKey = (
+    contextData?.active_role ||
+    activeRoleFromRedux ||
+    "BUYER"
+  ).toUpperCase();
+
+  const currentConfig = ROLE_CONFIG[currentRoleKey] || ROLE_CONFIG.BUYER;
+  const CurrentIcon = currentConfig.icon;
+
+  const handleRoleSwitch = async (targetRole) => {
+    if (targetRole === currentRoleKey) {
+      setIsOpen(false);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await switchWorkspaceApi({ target_role: targetRole });
+      if (res && (res.error === false || res.status === 200 || res.data)) {
+        toast.success(`Switched to ${ROLE_CONFIG[targetRole]?.label || targetRole}`);
+        dispatch(setRole({ data: targetRole.toLowerCase() }));
+        if (res.data?.tenant) {
+          dispatch(setActiveTenant(res.data.tenant));
+        }
+
+        // Update local context
+        setContextData((prev) => ({
+          ...prev,
+          active_role: targetRole,
+        }));
+
+        setIsOpen(false);
+
+        // Redirect to target persona dashboard / landing page
+        const targetRoute = ROLE_CONFIG[targetRole]?.landingRoute || "/";
+        const redirectUrl = currentLang ? `${targetRoute}?lang=${currentLang}` : targetRoute;
+        router.push(redirectUrl);
+      } else {
+        toast.error(res?.message || "Failed to switch workspace");
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not switch workspace");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className={`relative ${isMobile ? "w-full my-2" : "inline-block"}`} ref={dropdownRef}>
+      {/* Trigger Pill */}
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        disabled={loading}
+        className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold shadow-xs transition-all duration-200 cursor-pointer ${
+          currentConfig.colorClass
+        } hover:shadow-sm ${isMobile ? "w-full justify-between" : ""}`}
+        title="Click to switch workspace role"
+      >
+        <span className="flex items-center gap-1.5">
+          <CurrentIcon className="w-4 h-4" />
+          <span className="truncate max-w-[120px] md:max-w-none">{currentConfig.label}</span>
+        </span>
+        <IoCaretDownSharp
+          className={`w-3 h-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {/* Dropdown Menu */}
+      {isOpen && (
+        <div
+          className={`absolute ${
+            isMobile ? "left-0 right-0 top-full" : "right-0 top-full mt-2"
+          } z-50 w-72 rounded-xl bg-white shadow-xl border border-gray-100 py-2 animate-in fade-in zoom-in-95 duration-150`}
+        >
+          {/* Header */}
+          <div className="px-3.5 py-2 border-b border-gray-100 flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              Select Workspace
+            </span>
+            <span className="flex items-center gap-1 text-[11px] text-gray-500">
+              <BiTransfer className="w-3.5 h-3.5" /> Multi-Role
+            </span>
+          </div>
+
+          {/* Options */}
+          <div className="py-1 max-h-80 overflow-y-auto">
+            {availableRoles.map((roleKey) => {
+              const config = ROLE_CONFIG[roleKey] || {
+                label: roleKey,
+                description: "Role workspace",
+                icon: BiBriefcase,
+                colorClass: "bg-gray-50 text-gray-700",
+              };
+              const RoleIcon = config.icon;
+              const isSelected = roleKey === currentRoleKey;
+
+              return (
+                <button
+                  key={roleKey}
+                  type="button"
+                  onClick={() => handleRoleSwitch(roleKey)}
+                  className={`w-full text-left px-3.5 py-2.5 flex items-start gap-3 hover:bg-gray-50 transition-colors ${
+                    isSelected ? "bg-emerald-50/50" : ""
+                  }`}
+                >
+                  <div
+                    className={`mt-0.5 p-1.5 rounded-lg border flex-shrink-0 ${
+                      isSelected
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : "bg-gray-100 text-gray-600 border-gray-200"
+                    }`}
+                  >
+                    <RoleIcon className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`text-xs font-semibold truncate ${
+                          isSelected ? "text-emerald-900" : "text-gray-900"
+                        }`}
+                      >
+                        {config.label}
+                      </span>
+                      {isSelected && (
+                        <BiCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-[11px] text-gray-500 line-clamp-1 mt-0.5">
+                      {config.description}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Context Footer */}
+          {contextData?.active_tenant && (
+            <div className="px-3.5 py-2 bg-gray-50/80 border-t border-gray-100 text-[11px] text-gray-500">
+              Tenant: <span className="font-semibold text-gray-700">{contextData.active_tenant.name}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

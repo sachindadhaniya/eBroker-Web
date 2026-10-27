@@ -12,12 +12,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { useTranslation } from "../context/TranslationContext";
 import CustomLocationAutocomplete from "../location-search/CustomLocationAutocomplete";
-import { extractAddressComponents } from "@/utils/helperFunction";
+import { parsePlaceDetails, extractAddressParts } from "@/utils/googlePlaces";
+import { isOpenStreetMapProvider } from "@/utils/mapProvider";
 import { getUserProfileApi, updateUserProfileApi, getMapDetailsApi } from "@/api/apiRoutes";
 import { updateUserProfile } from "@/redux/slices/authSlice";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { getPhoneInputConfig } from '@/utils/phoneUtils';
 import { BiSolidImageAdd } from "react-icons/bi";
@@ -86,19 +88,23 @@ const UserProfile = () => {
                 latitude: lat.toString(),
                 longitude: lng.toString(),
                 place_id: "",
+                country_id: null,
             });
 
-            if (response?.error === false && response?.data?.result) {
-                const firstResult = response.data.result;
-                const addressData = extractAddressComponents(firstResult);
-                const formattedAddress = addressData.formattedAddress || firstResult.formatted_address || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            const parsedDetails = response?.error === false
+                ? parsePlaceDetails(response?.data, isOpenStreetMapProvider(webSettings))
+                : null;
+
+            if (parsedDetails) {
+                const { city, state, country } = extractAddressParts(parsedDetails.addressComponents);
+                const formattedAddress = parsedDetails.formattedAddress || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
 
                 setFormData((previous) => ({
                     ...previous,
                     location: formattedAddress,
-                    city: addressData.city || previous.city,
-                    state: addressData.state || previous.state,
-                    country: addressData.country || previous.country,
+                    city: city || previous.city,
+                    state: state || previous.state,
+                    country: country || previous.country,
                 }));
             } else {
                 const coordString = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
@@ -143,6 +149,7 @@ const UserProfile = () => {
     useEffect(() => {
         if (!profileData) return;
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setFormData(buildFormData(profileData));
         setPreviewImage(profileData?.profile || "");
         if (profileData?.country_code) setPhoneCountry(getIsoFromDialCode(profileData.country_code));
@@ -150,6 +157,7 @@ const UserProfile = () => {
 
     useEffect(() => {
         if (profileData?.latitude && profileData?.longitude) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             fetchAddressFromCoordinates(profileData.latitude, profileData.longitude);
         }
     }, [profileData?.latitude, profileData?.longitude]);
@@ -174,8 +182,8 @@ const UserProfile = () => {
         try {
             if (!placeData) return;
 
-            const { city, state, country, formattedAddress } =
-                extractAddressComponents(placeData);
+            const { city, state, country } = extractAddressParts(placeData.address_components);
+            const formattedAddress = placeData.formatted_address;
 
             setFormData((previous) => ({
                 ...previous,
@@ -346,14 +354,14 @@ const UserProfile = () => {
                         </Label>
                         <div className="flex flex-col gap-4 rounded-lg border-2 border-dashed newBorderColor bg-white p-4 sm:flex-row sm:items-center sm:justify-between w-full">
                             <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-                                <div className="w-[72px] h-[72px] overflow-hidden rounded-xl primaryBackgroundBg">
+                                <div className="w-[72px] h-[72px] overflow-hidden rounded-full primaryBackgroundBg">
                                     {previewImage ? (
                                         <ImageWithPlaceholder
                                             src={previewImage}
                                             alt={profileData?.name || t("profilePicture")}
                                             width={72}
                                             height={72}
-                                            className="h-full w-full rounded-xl aspect-[72/72]"
+                                            className="h-full w-full rounded-full aspect-[72/72]"
                                         />
                                     ) : (
                                         <div className="flex h-full w-full items-center justify-center leadColor">
@@ -466,6 +474,7 @@ const UserProfile = () => {
                                     className="h-14 rounded-lg border newBorderColor primaryBackgroundBg px-4 text-base brandColor placeholder:text-gray-500 focus:outline-none focus:!primaryBorderColor"
                                     debounceMs={1000}
                                     maxResults={10}
+                                    country_id={null}
                                     inputProps={{ name: "location" }}
                                 />
                                 <Button
@@ -521,6 +530,7 @@ const UserProfile = () => {
                 isOpen={isLocationModalOpen}
                 onClose={() => setIsLocationModalOpen(false)}
                 onLocationSelect={handleLocationFromModal}
+                country_id={null}
                 initialLocation={{
                     location: formData.location,
                     latitude: formData.latitude,

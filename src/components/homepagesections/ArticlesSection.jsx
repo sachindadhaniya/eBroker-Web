@@ -1,6 +1,8 @@
 import { getFormattedDate, truncate } from '@/utils/helperFunction';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
+import { useQuery } from '@tanstack/react-query';
+import { webSettingsQueryDef } from '@/lib/siteQueries';
 import { useTranslation } from '../context/TranslationContext';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
 import CustomLink from '../context/CustomLink';
@@ -10,7 +12,10 @@ import { FaRegEye } from 'react-icons/fa';
 const ArticlesSection = ({ data }) => {
     const router = useRouter();
     const t = useTranslation();
-    const webSettings = useSelector((state) => state.WebSetting?.data);
+    // SSR-prefetched query first, persisted Redux only as fallback — a raw Redux read for the author name/avatar text would diverge between server and client's first render.
+    const webSettingsQuery = useQuery(webSettingsQueryDef());
+    const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+    const webSettings = webSettingsQuery.data || webSettingsFromRedux;
     // Early return if no data
     if (!data || data.length === 0) return null;
 
@@ -32,6 +37,8 @@ const ArticlesSection = ({ data }) => {
                         <ImageWithPlaceholder
                             src={article?.image}
                             alt={article?.translated_title || article?.title}
+                            width={280}
+                            height={200}
                             className="w-full h-[240px] lg:h-[200px] rounded-2xl object-cover"
                             loading='lazy'
                         />
@@ -71,6 +78,8 @@ const ArticlesSection = ({ data }) => {
                                     src={webSettings.admin_image}
                                     alt={webSettings.admin_name}
                                     className="w-8 h-8 rounded-full object-cover cardBorder shrink-0"
+                                    width={32}
+                                    height={32}
                                     loading='lazy'
                                 />
                             )}

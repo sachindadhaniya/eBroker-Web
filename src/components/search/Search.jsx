@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
+import { useSelector } from "react-redux";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import FilterTopBar from "../reusable-components/FilterTopBar";
 import PropertySideFilter from "../pagescomponents/PropertySideFilter";
-import { getAdBannerApi, getPropertyListApi } from "@/api/apiRoutes";
+import { getPropertyListApi } from "@/api/apiRoutes";
+import { propertyListQueryDef, propertyListAdBannersQueryDef } from "@/lib/propertyListQueries";
 import { useRouter } from "next/router";
 import PropertyVerticalCard from "../cards/PropertyVerticalCard";
 import PropertyHorizontalCard from "../cards/PropertyHorizontalCard";
@@ -13,162 +15,88 @@ import { useTranslation } from "../context/TranslationContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import NoDataFound from "../no-data-found/NoDataFound";
-import { isRTL, decodeBase64FilterUrl, generateBase64FilterUrl, getPostedSince, getPostedSinceString, buildPropertyApiParams } from "@/utils/helperFunction";
+import { generateBase64FilterUrl, buildPropertyApiParams } from "@/utils/helperFunction";
+import { buildPropertyListFilters } from "@/utils/propertyListFilters";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import StoriesRail from "../stories/StoriesRail";
 import { trackEvent } from "@/utils/analytics";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useActiveCountryId } from "@/hooks/useActiveCountryId";
 
 const Search = () => {
   const router = useRouter();
   const t = useTranslation();
   const lang = router?.query?.lang;
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
+  // SSR-safe snapshot for the listing query's queryKey — see useActiveCountryId.
+  const queryCountryId = useActiveCountryId();
+  const language = useActiveLocale();
 
-  // Set initial loading to true to show skeletons while router is hydrating.
-  const [loading, setLoading] = useState(true);
-  const [properties, setProperties] = useState([]);
-  const [totalItems, setTotalItems] = useState(0);
   const [viewType, setViewType] = useState("grid");
   const [sortBy, setSortBy] = useState("newest");
   const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const [offset, setOffset] = useState(0);
   const limit = 12;
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   // 1. DERIVE FILTERS FROM URL: The URL is the single source of truth.
-  // useMemo prevents re-calculating on every render, only when router.query changes.
+  // Shared with PropertyList.jsx/the SSR prefetch in pages/search/index.jsx so
+  // the query key computed here always matches what was prefetched server-side.
   const filterParams = useMemo(() => {
-    // router.isReady ensures we have the query parameters from the URL.
-    if (!router.isReady) {
-      return null;
-    }
-    const query = router.query;
-
-    // Check if we have a base64 encoded filters parameter (new format)
-    if (query.filters) {
-      try {
-        const decodedFilters = decodeBase64FilterUrl(decodeURIComponent(query.filters));
-        // Convert the decoded API format back to internal filter format
-        return {
-          property_type: decodedFilters.property_type === 0 ? "Sell" : decodedFilters.property_type === 1 ? "Rent" : "",
-          category_id: decodedFilters.category_id || "",
-          category_slug_id: decodedFilters.category_slug_id || "",
-          city: decodedFilters.location?.city || "",
-          state: decodedFilters.location?.state || "",
-          country: decodedFilters.location?.country || "",
-          min_price: decodedFilters.price?.min_price || "",
-          max_price: decodedFilters.price?.max_price || "",
-          posted_since: getPostedSinceString(decodedFilters.posted_since) || "",
-          promoted: decodedFilters.flags?.promoted === 1,
-          keywords: decodedFilters.search || "",
-          amenities: decodedFilters.parameters || [],
-          is_premium: decodedFilters.flags?.get_all_premium_properties === 1,
-          latitude: decodedFilters.location?.latitude || undefined,
-          longitude: decodedFilters.location?.longitude || undefined,
-          radius: decodedFilters.location?.radius || undefined,
-          nearbyPlaces: decodedFilters.nearby_places || decodedFilters.nearbyPlaces || []
-        };
-      } catch (error) {
-        console.error("Error decoding filters from URL:", error);
-        // Fall through to legacy format handling
-      }
-    }
-
-    // Legacy format: Handle individual query parameters for backward compatibility
-    // Helper function to process amenities properly
-    const processAmenities = (amenitiesParam) => {
-      if (!amenitiesParam) return [];
-
-      // If it's already an array, process each item
-      if (Array.isArray(amenitiesParam)) {
-        return amenitiesParam.map(id => typeof id === "string" ? parseInt(id) : id).filter(id => !isNaN(id));
-      }
-
-      // If it's a string, split and convert to integers
-      if (typeof amenitiesParam === "string") {
-        return amenitiesParam.split(",").map(id => parseInt(id.trim())).filter(id => !isNaN(id));
-      }
-
-      return [];
-    };
-
-    return {
-      property_type: query.property_type?.charAt(0).toUpperCase() + query.property_type?.slice(1) || "",
-      category_id: query.category_id || "",
-      category_slug_id: query.category_slug_id || "",
-      city: query.city || "",
-      state: query.state || "",
-      country: query.country || "",
-      min_price: query.min_price || "",
-      max_price: query.max_price || "",
-      posted_since: getPostedSinceString(query.posted_since) || "",
-      promoted: query.promoted === "true" || query.promoted === "1",
-      keywords: query.keywords || "",
-      amenities: processAmenities(query.amenities),
-      is_premium: query.is_premium === "true" || query.is_premium === "1",
-      latitude: undefined,
-      longitude: undefined,
-      radius: undefined,
-      nearbyPlaces: query?.nearby_places || query?.nearbyPlaces || []
-    };
-  }, [router.isReady, router.query]);
-
-
-  // 2. FETCH DATA ON FILTER CHANGE: This effect runs for initial load and when filters change.
-  useEffect(() => {
-    // Do not fetch until the router is ready and filterParams are available.
-    if (!filterParams) {
-      return;
-    }
-
-    setLoading(true);
-    setProperties([]); // Clear old results immediately for better UX
-
-    const apiParams = buildPropertyApiParams(filterParams, {
-      sortBy,
-      limit,
-      offset: 0,
+    return buildPropertyListFilters({
+      query: router?.query || {},
+      isCityPage: false,
+      isCategoryPage: false,
+      lockedFilter: null,
+      locationData: {},
     });
+  }, [router?.query]);
 
-    getPropertyListApi(apiParams)
-      .then((res) => {
-        if (!res?.error) {
-          setProperties(res.data);
-          setTotalItems(res.total);
-          const newOffset = res.data.length;
-          setOffset(newOffset);
-          setHasMore(res.total > newOffset);
-          trackEvent('search', {
-            search_term: filterParams?.keywords || undefined,
-            property_type: filterParams?.property_type || undefined,
-            city: filterParams?.city || undefined,
-            results_count: res.total,
-          });
-        } else {
-          setProperties([]);
-          setTotalItems(0);
-          setOffset(0);
-          setHasMore(false);
-        }
-      })
-      .catch((error) => {
-        console.error("Error fetching search data:", error);
-        setProperties([]);
-        setTotalItems(0);
-        setOffset(0);
-        setHasMore(false);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-    // Use JSON.stringify to ensure the effect re-runs only when filter values change.
-  }, [JSON.stringify(filterParams), sortBy]);
+  const pageOneApiParams = buildPropertyApiParams(filterParams, {
+    sortBy,
+    limit,
+    offset: 0,
+  });
 
-  // 3. LOAD MORE FUNCTIONALITY
+  const propertyListQuery = useQuery(propertyListQueryDef(pageOneApiParams, queryCountryId, language));
+
+  // Seeded directly from propertyListQuery.data (lazy initializer, runs on the
+  // very first render) rather than only via an effect — effects never run
+  // during SSR, so gating these behind one meant the SSR-rendered HTML always
+  // showed the empty/initial state regardless of what the SSR prefetch put in
+  // the query cache (same fix already applied to PropertyList.jsx).
+  const [properties, setProperties] = useState(() => propertyListQuery.data?.data || []);
+  const [totalItems, setTotalItems] = useState(() => propertyListQuery.data?.total || 0);
+  const [offset, setOffset] = useState(() => propertyListQuery.data?.data?.length || 0);
+  const [hasMore, setHasMore] = useState(
+    () => (propertyListQuery.data?.total || 0) > (propertyListQuery.data?.data?.length || 0)
+  );
+
+  // Resyncs local state whenever the query's data changes post-mount — a
+  // genuine filter/sort change (new queryKey) or a client-side refetch.
+  useEffect(() => {
+    if (!propertyListQuery.data || propertyListQuery.data?.error) return;
+    const newOffset = propertyListQuery.data?.data?.length || 0;
+    setProperties(propertyListQuery.data?.data || []);
+    setTotalItems(propertyListQuery.data?.total || 0);
+    setOffset(newOffset);
+    setHasMore(propertyListQuery.data?.total > newOffset);
+
+    trackEvent('search', {
+      search_term: filterParams?.keywords || undefined,
+      property_type: filterParams?.property_type || undefined,
+      city: filterParams?.city || undefined,
+      results_count: propertyListQuery.data?.total,
+    });
+  }, [propertyListQuery.data]);
+
+  // 3. LOAD MORE FUNCTIONALITY — fetches subsequent pages only; page 1 is
+  // owned by propertyListQuery above (react-query, SSR-prefetchable). This
+  // stays a plain imperative fetch appended to local state.
   const loadMore = useCallback(() => {
-    if (loadingMore || !hasMore || !filterParams) return;
+    if (loadingMore || !hasMore) return;
 
     setLoadingMore(true);
 
@@ -256,28 +184,11 @@ const Search = () => {
     }
   }, [router, lang, isFilterSheetOpen]);
 
-  const fetchSearchAdBanners = async () => {
-    try {
-      const response = await getAdBannerApi({
-        page: "property_listing",
-        platform: "web"
-      });
-      return response?.data || [];
-    } catch (error) {
-      console.error("Error fetching search ad banners:", error);
-      return [];
-    }
-  };
+  const adBannersQuery = useQuery(propertyListAdBannersQueryDef({ activeCountryId: queryCountryId }));
 
-  const searchAdBannersQuery = useQuery({
-    queryKey: ['searchAdBanners'],
-    queryFn: fetchSearchAdBanners,
-    staleTime: 0,
-  });
-
-  const belowBreadcrumbAdBanner = searchAdBannersQuery?.data?.find(banner => banner?.placement === 'below_breadcrumb');
-  const aboveFooterAdBanner = searchAdBannersQuery?.data?.find(banner => banner?.placement === 'above_footer');
-  const belowSidebarFilterAdBanner = searchAdBannersQuery?.data?.find(banner => banner?.placement === 'sidebar_below_filters');
+  const belowBreadcrumbAdBanner = adBannersQuery?.data?.find(banner => banner?.placement === 'below_breadcrumb');
+  const aboveFooterAdBanner = adBannersQuery?.data?.find(banner => banner?.placement === 'above_footer');
+  const belowSidebarFilterAdBanner = adBannersQuery?.data?.find(banner => banner?.placement === 'sidebar_below_filters');
 
   return (
     <div>
@@ -323,7 +234,7 @@ const Search = () => {
           {/* Mobile Filter Sheet */}
           <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
             <SheetContent
-              side={isRtl ? "left " : "right"}
+              side={isRtl ? "left" : "right"}
               className="flex h-full w-full flex-col place-content-center !p-0 [&>button]:hidden"
             >
               <div className="overflow-y-auto no-scrollbar h-full p-2 ">
@@ -336,6 +247,7 @@ const Search = () => {
                   hideFilterType={"search"}
                   isMobileSheet={isFilterSheetOpen}
                   setIsFilterSheetOpen={setIsFilterSheetOpen}
+                  popoverSide="top"
                 />
               </div>
             </SheetContent>
@@ -372,14 +284,14 @@ const Search = () => {
           </div>
           <div className="col-span-12 xl:col-span-9">
             {/* Initial loading skeletons */}
-            {loading && viewType === "grid" && (
+            {propertyListQuery.isLoading && viewType === "grid" && (
               <div className="grid grid-cols-1 gap-4 place-items-center md:grid-cols-2 lg:grid-cols-3">
                 {[...Array(12)].map((_, index) => (
                   <VerticlePropertyCardSkeleton key={index} />
                 ))}
               </div>
             )}
-            {loading && viewType !== "grid" && (
+            {propertyListQuery.isLoading && viewType !== "grid" && (
               <div className="flex flex-col gap-4">
                 {[...Array(6)].map((_, index) => (
                   <PropertyHorizontalCardSkeleton key={index} />
@@ -388,7 +300,7 @@ const Search = () => {
             )}
 
             {/* Property list */}
-            {!loading && (
+            {!propertyListQuery.isLoading && (
               viewType === "grid" ? (
                 <div className="grid grid-cols-1 w-full sm:grid-cols-2 place-items-center gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {properties.map((property) => (
@@ -404,7 +316,7 @@ const Search = () => {
               )
             )}
 
-            {!loading && properties.length === 0 && (
+            {!propertyListQuery.isLoading && properties.length === 0 && (
               <NoDataFound />
             )}
 
@@ -425,7 +337,7 @@ const Search = () => {
             )}
 
             {/* Load More Button */}
-            {hasMore && !loading && !loadingMore && (
+            {hasMore && !propertyListQuery.isLoading && !loadingMore && (
               <div className="mt-8 flex justify-center">
                 <Button
                   onClick={loadMore}

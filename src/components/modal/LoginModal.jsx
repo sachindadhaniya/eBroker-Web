@@ -16,12 +16,14 @@ import {
 } from "@/components/ui/dialog";
 import { setAuth, setJWTToken } from "@/redux/slices/authSlice";
 import FirebaseData from "@/utils/Firebase";
+import { completeGoogleSignup } from "@/utils/googleAuth";
 import { handleFirebaseAuthError } from "@/utils/helperFunction";
 import {
   GoogleAuthProvider,
   RecaptchaVerifier,
   signInWithPhoneNumber,
   signInWithPopup,
+  signInWithRedirect,
 } from "firebase/auth";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { useRouter } from "next/router";
@@ -201,6 +203,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
     password: "",
     confirmPassword: "",
     countryCode: "",
+    userType: "buyer",
   });
 
   const [signInFormData, setSignInFormData] = useState({
@@ -379,6 +382,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
       phone: "",
       password: "",
       confirmPassword: "",
+      userType: "buyer",
     });
 
     // Reset OTP related states
@@ -591,19 +595,13 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
     try {
       const response = await signInWithPopup(authentication, provider);
 
-      const res = await userSignup({
-        name: response?.user?.displayName,
-        email: response?.user?.email,
-        type: "0",
-        auth_id: response?.user?.uid,
-        profile: response?.user?.photoURL,
-        fcm_id: FcmToken,
+      const res = await completeGoogleSignup({
+        firebaseUser: response?.user,
+        fcmToken: FcmToken,
+        dispatch,
+        t,
       });
       if (!res.error) {
-        toast.success(t(res?.message));
-        dispatch(setAuth({ data: res?.data }));
-        dispatch(setJWTToken({ data: res?.token }));
-        trackEvent('login', { method: 'google' });
         onCloseLogin();
       } else if (
         res?.error &&
@@ -627,6 +625,14 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         });
       }
     } catch (error) {
+      if (
+        error?.code === "auth/popup-blocked" ||
+        error?.code === "auth/cancelled-popup-request"
+      ) {
+        // Popup blocked by browser/OS — fall back to a full-page redirect; GoogleRedirectHandler picks up the result on return (see pages/_app.js).
+        await signInWithRedirect(authentication, provider);
+        return;
+      }
       console.error(error);
       toast.error(t("popupCancel"));
     }
@@ -1168,6 +1174,10 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         firebase_id: firebaseId,
         fcm_id: FcmToken,
         country_code: countryCode,
+        user_type: registerFormData?.userType || "buyer",
+        is_agent: registerFormData?.userType === "agent" ? 1 : 0,
+        is_builder: registerFormData?.userType === "builder" ? 1 : 0,
+        role: registerFormData?.userType === "agent" ? "AGENT" : (registerFormData?.userType === "builder" ? "BUILDER" : "USER"),
       });
 
       if (registerResponse.error) {
@@ -1265,8 +1275,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
           const country_code = parsedPhone.getCountryCode();
           const firebase_id = result.user.uid;
 
-          // If this OTP flow was started for forgot-password via phone,
-          // show the create-password screen instead of signing up
+          // If this OTP flow was for forgot-password via phone, show create-password screen instead of signing up
           if (forgotPasswordViaPhone) {
             try {
               const parsed = phoneUtil.parseAndKeepRawInput(result.user.phoneNumber, "ZZ");
@@ -1491,8 +1500,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
       if (!res.error) {
         const auth_id = res.auth_id;
 
-        // If this OTP flow was started for forgot-password via phone,
-        // show the create-password screen instead of signing up
+        // If this OTP flow was for forgot-password via phone, show create-password screen instead of signing up
         if (forgotPasswordViaPhone) {
           setShowLoader(false);
           setFirebaseAuthId(auth_id); // Store auth_id for Twilio
@@ -2083,6 +2091,10 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         re_password: registerFormData?.confirmPassword,
         country_code: phoneNumber && phoneNumber?.getCountryCode(),
         type: "3", // Type 3 for email registration
+        user_type: registerFormData?.userType || "buyer",
+        is_agent: registerFormData?.userType === "agent" ? 1 : 0,
+        is_builder: registerFormData?.userType === "builder" ? 1 : 0,
+        role: registerFormData?.userType === "agent" ? "AGENT" : (registerFormData?.userType === "builder" ? "BUILDER" : "USER"),
       });
 
       if (!response.error) {

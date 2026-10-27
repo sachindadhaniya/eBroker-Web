@@ -6,7 +6,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+<<<<<<< HEAD
 import { formatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, truncate } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+=======
+import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, truncate } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
+>>>>>>> stage/pre-merge-working-tree
 import { useTranslation } from "../context/TranslationContext";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import PremiumIcon from "@/assets/premium.svg";
@@ -23,9 +30,11 @@ const PropertyHorizontalCard = ({
   property, handlePropertyLike = (propertyId, isLiked = false) => { },
 }) => {
   const t = useTranslation();
+  const formatPriceAbbreviated = useFormatPriceAbbreviated();
   const router = useRouter();
   const { lang } = router?.query;
   const userData = useSelector((state) => state.User?.data);
+  const { formatPrice } = useFormatPrice();
   const [isFavourite, setIsFavourite] = useState(property?.is_favourite);
 
   const isUserProperty = property?.added_by == userData?.id;
@@ -83,27 +92,17 @@ const PropertyHorizontalCard = ({
               loading="lazy"
             />
           </div>
-          <div className="absolute top-2 right-2 flex items-center gap-2">
-            {property?.certification_number && property?.certification_status === 'verified' && (
-              <span className="flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1.5 text-xs font-semibold text-white select-none shadow-sm shadow-emerald-950/20 backdrop-blur-sm">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                <span>RERA</span>
-              </span>
-            )}
-            <button
-              className="p-2 rounded-lg bg-black/50 text-white hover:scale-110 transition-transform duration-200"
-              aria-label="Add to favourites"
-              onClick={handleFavourite}
-            >
-              {isFavourite ?
-                <FaHeart />
-                :
-                <FaRegHeart />
-              }
-            </button>
-          </div>
+          <button
+            className="p-2 rounded-lg absolute top-2 right-2 bg-black/50 text-white"
+            aria-label="Add to favourites"
+            onClick={handleFavourite}
+          >
+            {isFavourite ?
+              <FaHeart />
+              :
+              <FaRegHeart />
+            }
+          </button>
           <figcaption className="sr-only">{property?.translated_title || property?.title} {t("in")} {property?.state}</figcaption>
           {property?.promoted && (
             <span className="primaryTextColor absolute left-3 top-3 rounded-md bg-black px-3 py-1 text-sm font-semibold">
@@ -144,9 +143,7 @@ const PropertyHorizontalCard = ({
                 {t(property?.property_type)}
               </span>
             </div>
-            <h2 className="mt-1 text-lg font-bold flex items-center gap-2 flex-wrap">
-              {property?.translated_title || property?.title}
-            </h2>
+            <h2 className="mt-1 text-lg font-bold line-clamp-1">{property?.translated_title || property?.title}</h2>
             <p className="text-sm" itemProp="addressLocality">
               {`${property?.city ? property?.city + ", " : ""} ${property?.state ? property?.state + ", " : ""} ${property?.country ? property?.country : ""}`}
             </p>
@@ -216,7 +213,11 @@ const PropertyHorizontalCard = ({
               itemProp="price"
               content={property?.price}
             >
-              {formatPriceAbbreviated(property?.price.toString())}
+<<<<<<< HEAD
+              {formatPriceAbbreviated(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
+=======
+              {formatPrice(property?.price.toString(), getListingCurrencyCode(property), getListingCurrencySymbol(property))}
+>>>>>>> stage/pre-merge-working-tree
             </span>
             {!property?.is_premium && (
               <div className="h-11" />

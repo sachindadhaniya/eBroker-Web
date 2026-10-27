@@ -2,6 +2,7 @@ import { PiVideoCamera } from 'react-icons/pi';
 import { useTranslation } from '../context/TranslationContext';
 import { BiPhoneCall, BiUserPlus } from 'react-icons/bi';
 import { MdOutlineMeetingRoom } from 'react-icons/md';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Icon mapping for meeting types
 const getIconComponent = (iconName) => {
@@ -24,7 +25,8 @@ const getIconComponent = (iconName) => {
 const MeetingTypeCard = ({
     meetingTypes = [],
     selectedType = '',
-    onSelectMeetingType = () => { }
+    onSelectMeetingType = () => { },
+    isLoading = false
 }) => {
     const t = useTranslation();
     return (
@@ -35,6 +37,13 @@ const MeetingTypeCard = ({
             </div>
 
             {/* Meeting Type Options */}
+            {isLoading ? (
+                <div className="p-4 flex flex-col gap-6" role="status" aria-label={t("loading")}>
+                    {Array.from({ length: 2 }).map((_, index) => (
+                        <Skeleton key={index} className="h-12 rounded-lg" />
+                    ))}
+                </div>
+            ) : (
             <div className="p-4 flex flex-col gap-6">
                 {meetingTypes.map((type, index) => {
                     const IconComponent = getIconComponent(type.icon);
@@ -70,6 +79,7 @@ const MeetingTypeCard = ({
                     );
                 })}
             </div>
+            )}
         </div>
     );
 };

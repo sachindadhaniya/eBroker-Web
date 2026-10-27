@@ -2,10 +2,10 @@ import React, { useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import { useSelector } from 'react-redux'
+import { useForegroundNotification } from '@/providers/FCMProvider'
 const Layout = dynamic(() => import('@/components/layout/Layout'), { ssr: false })
 const UserRoot = dynamic(() => import('@/components/user/UserRoot'), { ssr: false })
 const UserSideBar = dynamic(() => import('@/components/user/UserSideBar'), { ssr: false })
-const PushNotificationLayout = dynamic(() => import('@/components/wrapper/PushNotificationLayout'), { ssr: false })
 
 const UserDashboardPage = () => {
     const [notificationData, setNotificationData] = useState(null)
@@ -20,20 +20,16 @@ const UserDashboardPage = () => {
     const hideSidebar = mainSection === 'add-property' || mainSection === 'edit-property' || mainSection === 'add-project' || mainSection === 'edit-project' || mainSection === 'my-property' || mainSection === 'my-project' || mainSection === 'verification-form';
     const isLoading = userLoading || !router.isReady
 
-    const handleNotificationReceived = (data) => {
-        setNotificationData(data)
-    }
+    useForegroundNotification(setNotificationData)
 
     return (
         <Layout>
-            <PushNotificationLayout onNotificationReceived={handleNotificationReceived}>
-                <div className='primaryBackgroundBg'>
-                    <div className={`${hideSidebar ? "" : "xl:flex"} container mx-auto py-[60px] gap-3 2xl:gap-6 px-2`}>
-                        {!hideSidebar && <UserSideBar isLoading={isLoading} />}
-                        <UserRoot notificationData={notificationData} isLoading={isLoading} />
-                    </div>
+            <div className='primaryBackgroundBg'>
+                <div className={`${hideSidebar ? "" : "xl:flex"} container mx-auto py-4 sm:py-6 md:py-10 lg:py-12 xl:py-[60px] gap-3 2xl:gap-6 px-2`}>
+                    {!hideSidebar && <UserSideBar isLoading={isLoading} />}
+                    <UserRoot notificationData={notificationData} isLoading={isLoading} />
                 </div>
-            </PushNotificationLayout>
+            </div>
         </Layout>
     )
 }

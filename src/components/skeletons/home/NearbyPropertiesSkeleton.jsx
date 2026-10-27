@@ -63,8 +63,8 @@ const PropertyCardSkeleton = () => {
 const NearbyPropertiesSkeleton = () => {
     return (
         <div className="bg-white h-auto md:h-[1274px]">
-            <div className="container mx-auto px-2 md:px-0 py-5 md:py-10 lg:py-[60px]">
-                <div className="flex flex-col gap-6 md:gap-12 items-center">
+            <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
+                <div className="flex flex-col gap-4 md:gap-6 xl:gap-12 items-center">
                     {/* Section Title skeleton */}
                     <div className="flex flex-col items-center gap-2">
                         <Skeleton className="h-7 md:h-9 w-64 md:w-96" />

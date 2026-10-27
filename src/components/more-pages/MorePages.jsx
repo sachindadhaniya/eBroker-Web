@@ -1,7 +1,7 @@
 import { useTranslation } from '../context/TranslationContext';
-import { useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
-import { getCustomPagesApi } from '@/api/apiRoutes';
+import { morePagesQueryDef } from '@/lib/morePagesQueries';
+import { useResolvedLocale } from '@/hooks/useResolvedLocale';
 import RichTextContent from '../reusable-components/RichTextContent';
 import NewBreadcrumb from '../breadcrumb/NewBreadCrumb';
 import { Skeleton } from '../ui/skeleton';
@@ -11,22 +11,12 @@ import { useRouter } from 'next/router';
 const MorePages = () => {
     const t = useTranslation();
     const router = useRouter();
-    const langCode = router?.query?.lang;
     const pageName = router.query.slug[0];
+    // router.query.lang is only populated when the URL literally has ?lang=; falling back to useResolvedLocale() fixes visits with no lang param (previously langCode was always falsy, so the query never fired) and matches the SSR-resolved locale so the dehydrated cache entry is picked up on first render.
+    const ssrResolvedLocale = useResolvedLocale();
+    const langCode = router?.query?.lang || ssrResolvedLocale;
 
-    const morePagesQuery = useQuery({
-        queryKey: [pageName, langCode],
-        queryFn: async () => {
-            const response = await getCustomPagesApi({ slug_id: pageName });
-            return response.data?.[0];
-        },
-        enabled: !!langCode,
-        staleTime: 10 * 60_000,
-        gcTime: 0,
-        refetchOnWindowFocus: false,
-        refetchOnMount: false,
-        refetchOnReconnect: false,
-    })
+    const morePagesQuery = useQuery(morePagesQueryDef(pageName, langCode))
 
     return (
         <div>

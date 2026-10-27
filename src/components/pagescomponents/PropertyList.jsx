@@ -1,30 +1,44 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setLockedFilter } from "@/redux/slices/propertyListSlice";
+import { clearLocationAction } from "@/redux/slices/locationSlice";
 import Layout from "../layout/Layout";
 import PropertySideFilter from "./PropertySideFilter";
 import PropertyListing from "./PropertyListing";
 import { useTranslation } from "@/components/context/TranslationContext";
-import { getAdBannerApi, getCategoriesApi, getPropertyListApi } from "@/api/apiRoutes";
+import { getCategoriesApi, getPropertyListApi } from "@/api/apiRoutes";
+import { propertyListQueryDef, propertyListAdBannersQueryDef } from "@/lib/propertyListQueries";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { useRouter } from "next/router";
 import { VerticlePropertyCardSkeleton } from "../skeletons";
 import FilterTopBarSkeleton from "../skeletons/FilterTopBarSkeleton";
 import FilterTopBar from "../reusable-components/FilterTopBar";
+<<<<<<< HEAD
 import { isRTL, generateBase64FilterUrl, getPostedSinceString, buildPropertyApiParams } from "@/utils/helperFunction";
+import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+import StoriesRail from "../stories/StoriesRail";
+=======
+import { generateBase64FilterUrl, buildPropertyApiParams } from "@/utils/helperFunction";
+import { buildPropertyListFilters } from "@/utils/propertyListFilters";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import StoriesRail from "../stories/StoriesRail";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+>>>>>>> stage/pre-merge-working-tree
+import { useActiveCountryId } from "@/hooks/useActiveCountryId";
 
+// Module-level so it survives the Layout unmount/remount during a country's language switch.
+let lastCountryIdForActiveLocationFilter;
 
-const PropertyList = ({ isCategoryPage, isCityPage }) => {
+const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
   const t = useTranslation();
   const router = useRouter();
   const dispatch = useDispatch();
   const { lang, slug } = router?.query || {};
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   const lockedFilter = useSelector((state) => state.propertyListFilters?.lockedFilter);
   const determinedLock = lockedFilter || (isCityPage ? "location" : null);
@@ -37,32 +51,45 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
 
   // Get location data from Redux store
   const locationData = useSelector((state) => state.location);
+<<<<<<< HEAD
+  const activeCountryId = useActiveCountryId();
+=======
+  // Country switch re-scopes every listing API call via the X-Country-Id header.
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
+  // SSR-safe snapshot for the listing query's queryKey — see useActiveCountryId.
+  const queryCountryId = useActiveCountryId();
+  // Flips false during a country's language switch — wait for it before clearing/refetching.
+  const isLanguageLoaded = useSelector((state) => state.LanguageSettings?.isLanguageLoaded);
+  const language = useActiveLocale();
+>>>>>>> stage/pre-merge-working-tree
 
   const citySlug = slug;
   const categorySlug = slug;
   // --- Local State for Data & UI ---
-  const [filteredProperties, setFilteredProperties] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [totalCount, setTotalCount] = useState(0);
   const [offset, setOffset] = useState(0);
   const [viewType, setViewType] = useState("grid");
-  const [hasMore, setHasMore] = useState(true);
   const [sortBy, setSortBy] = useState("newest");
   const limit = 9;
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
-  const [prevFilters, setPrevFilters] = useState(null); // Track previous filters to prevent duplicate fetches
   const [adBanners, setAdBanners] = useState([]);
-  // null = not yet resolved (only relevant on category pages); "" = not applicable
-  const [categoryId, setCategoryId] = useState(isCategoryPage ? null : "");
+  // null = not yet resolved (only relevant on category pages); "" = not applicable. GSSP resolves the id server-side and seeds it as initialCategoryId so the client's first render matches SSR HTML instead of starting null — that mismatch (SSR StoriesRail with real data vs client skipping/skeletoning it) was a hydration bug.
+  const [categoryId, setCategoryId] = useState(
+    isCategoryPage ? (initialCategoryId !== undefined ? initialCategoryId : null) : ""
+  );
+  // Tracks which categorySlug initialCategoryId was seeded for, so the resolve effect below doesn't re-fetch an id the server already gave us.
+  const seededCategorySlugRef = useRef(
+    isCategoryPage && initialCategoryId !== undefined ? categorySlug : null
+  );
 
-  // Resolve the numeric category id from the category slug for the stories rail.
-  // StoriesRail is only rendered once this resolves, so it fires a single
-  // get-stories call with the correct category_id instead of once with "" and
-  // again once the id comes back.
+  // Resolve the numeric category id from the category slug for the stories rail; StoriesRail only renders once this resolves, firing a single get-stories call with the correct category_id instead of once with "" then again once resolved.
   useEffect(() => {
     if (!isCategoryPage || !categorySlug) {
       setCategoryId("");
+      return;
+    }
+
+    if (seededCategorySlugRef.current === categorySlug) {
       return;
     }
 
@@ -76,77 +103,25 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
         }
       } catch (error) {
         console.error("Error resolving category id:", error);
+      } finally {
+        seededCategorySlugRef.current = categorySlug;
       }
     };
 
     resolveCategoryId();
   }, [isCategoryPage, categorySlug]);
 
-  // Helper function to decode base64 filter URL
-  const decodeBase64FilterUrl = (string) => {
-    const decodedString = atob(string);
-    return JSON.parse(decodedString);
-  }
-
   // Helper function to initialize filters from router.query (replacing searchParams)
   const initializeFiltersFromQuery = useCallback(() => {
-    // Use router.query with fallbacks for when query params might be undefined
-    const query = router?.query || {};
-    const locked = lockedFilter || (isCityPage ? "location" : null);
-    // Check if we have a base64 encoded filters parameter
-    if (query.filters) {
-      try {
-        const decodedFilters = decodeBase64FilterUrl(decodeURIComponent(query.filters));
-        // Convert the decoded API format back to internal filter format
-        return {
-          property_type: decodedFilters.property_type === 0 ? "Sell" : decodedFilters.property_type === 1 ? "Rent" : "",
-          category_id: decodedFilters.category_id || "",
-          category_slug_id: decodedFilters.category_slug_id || (isCategoryPage ? categorySlug || "" : ""),
-          city: decodedFilters.location?.city || (isCityPage ? citySlug || "" : ""),
-          state: isCityPage ? "" : (decodedFilters.location?.state || ""),
-          country: isCityPage ? "" : (decodedFilters.location?.country || ""),
-          min_price: decodedFilters.price?.min_price || "",
-          max_price: decodedFilters.price?.max_price || "",
-          posted_since: getPostedSinceString(decodedFilters.posted_since),
-          promoted: decodedFilters.flags?.promoted === 1,
-          keywords: decodedFilters.search || "",
-          amenities: decodedFilters.parameters || [],
-          nearby_places: decodedFilters.nearby_places || [],
-          is_premium: decodedFilters.flags?.get_all_premium_properties === 1,
-          latitude: isCityPage ? undefined : (decodedFilters.location?.latitude || undefined),
-          longitude: isCityPage ? undefined : (decodedFilters.location?.longitude || undefined),
-          radius: isCityPage ? undefined : (decodedFilters.location?.radius || undefined),
-          most_viewed: decodedFilters.flags?.most_views === 1 ? "1" : "",
-          most_liked: decodedFilters.flags?.most_liked === 1 ? "1" : "",
-        };
-      } catch (error) {
-        console.error("Error decoding filters from URL:", error);
-        // Fall back to default filters if decoding fails
-      }
-    }
-
-    // Return default filters with context-based values
-    return {
-      property_type: "",
-      category_id: "",
-      category_slug_id: isCategoryPage ? categorySlug || "" : "",
-      city: isCityPage ? (citySlug || "") : (locked === "location" && locationData?.city ? locationData.city : ""),
-      state: isCityPage ? "" : (locked === "location" && locationData?.state ? locationData.state : ""),
-      country: isCityPage ? "" : (locked === "location" && locationData?.country ? locationData.country : ""),
-      min_price: "",
-      max_price: "",
-      posted_since: "",
-      promoted: locked === "featured",
-      keywords: "",
-      amenities: [],
-      nearby_places: [],
-      is_premium: locked === "premium",
-      latitude: (isCityPage || locked !== "location") ? undefined : locationData?.latitude,
-      longitude: (isCityPage || locked !== "location") ? undefined : locationData?.longitude,
-      radius: (isCityPage || locked !== "location") ? undefined : (locationData?.radius ? parseInt(locationData.radius) : undefined),
-      most_viewed: locked === "most_viewed" ? "1" : "",
-      most_liked: locked === "most_liked" ? "1" : "",
-    };
+    return buildPropertyListFilters({
+      query: router?.query || {},
+      isCityPage,
+      citySlug,
+      isCategoryPage,
+      categorySlug,
+      lockedFilter,
+      locationData,
+    });
   }, [router?.query, citySlug, categorySlug, isCityPage, isCategoryPage, locationData, lockedFilter]);
 
   const [filters, setFilters] = useState(initializeFiltersFromQuery);
@@ -158,6 +133,95 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       setOffset(0); // Reset offset when filters change from URL
     }
   }, [router?.isReady, initializeFiltersFromQuery]);
+
+  useEffect(() => {
+    // Wait for language to finish loading — racing router.replace against Header's own navigation corrupts the URL.
+    if (!router?.isReady || !isLanguageLoaded) return;
+
+    const isFirstSighting = lastCountryIdForActiveLocationFilter === undefined;
+    const countryChanged = !isFirstSighting && lastCountryIdForActiveLocationFilter !== activeCountryId;
+    lastCountryIdForActiveLocationFilter = activeCountryId;
+
+    if (!countryChanged) return;
+
+    // Full reset on country change — city stays (route-derived), everything else clears.
+    const clearedFilters = {
+      property_type: "",
+      category_id: "",
+      category_slug_id: isCategoryPage ? (categorySlug || "") : "",
+      city: isCityPage ? (citySlug || "") : "",
+      state: "",
+      country: "",
+      min_price: "",
+      max_price: "",
+      posted_since: "",
+      promoted: false,
+      keywords: "",
+      amenities: [],
+      nearby_places: [],
+      is_premium: false,
+      latitude: undefined,
+      longitude: undefined,
+      radius: undefined,
+      most_viewed: "",
+      most_liked: "",
+    };
+
+    dispatch(clearLocationAction());
+    dispatch(setLockedFilter(null));
+    setFilters(clearedFilters);
+    setOffset(0);
+
+    try {
+      // Spread current query so we never clobber the `lang` Header's navigation already settled on.
+      const query = { ...router.query };
+      delete query.filters;
+      const base64Filters = generateBase64FilterUrl(clearedFilters, {
+        isCityPage,
+        citySlug,
+        sortBy,
+        isCategoryPage,
+        categorySlug,
+      });
+      if (base64Filters) query.filters = base64Filters;
+
+      router.replace(
+        { pathname: `/properties/`, query },
+        `/properties/?${new URLSearchParams(query).toString()}`,
+        { shallow: true }
+      );
+    } catch (error) {
+      console.error("Error clearing location filter after country change:", error);
+    }
+  }, [activeCountryId, router?.isReady, isLanguageLoaded, determinedLock, filters.city, filters.state, filters.country, filters.latitude, filters.longitude]);
+
+  const pageOneApiParams = buildPropertyApiParams(filters, {
+    isCityPage,
+    citySlug,
+    isCategoryPage,
+    categorySlug,
+    sortBy,
+    limit,
+    offset: 0,
+  });
+
+  const propertyListQuery = useQuery(propertyListQueryDef(pageOneApiParams, queryCountryId, language));
+
+  // Seeded directly from propertyListQuery.data (lazy initializer, first render) rather than only via an effect — effects never run during SSR, so gating this behind one meant SSR HTML always showed the empty state regardless of the SSR prefetch. setFilteredProperties is also used by PropertyListing for optimistic favorite-toggle updates, so it must stay real state, not derived fresh each render.
+  const [filteredProperties, setFilteredProperties] = useState(() => propertyListQuery.data?.data || []);
+  const [totalCount, setTotalCount] = useState(() => propertyListQuery.data?.total || 0);
+  const [hasMore, setHasMore] = useState(
+    () => (propertyListQuery.data?.total || 0) > (propertyListQuery.data?.data?.length || 0)
+  );
+
+  // Resyncs local state whenever the query's data changes post-mount — a genuine filter/sort change (new queryKey) or a client-side refetch.
+  useEffect(() => {
+    if (!propertyListQuery.data || propertyListQuery.data?.error) return;
+    setFilteredProperties(propertyListQuery.data?.data || []);
+    setTotalCount(propertyListQuery.data?.total || 0);
+    setOffset(0);
+    setHasMore(propertyListQuery.data?.total > (propertyListQuery.data?.data?.length || 0));
+  }, [propertyListQuery.data]);
 
   // --- Breadcrumb Title State (Derived from props) ---
   const [breadcrumbTitle, setBreadcrumbTitle] = useState(() => {
@@ -204,11 +268,10 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
     );
   })();
 
-  // Helper function to check if two filter objects are equivalent
+  // Helper function to check if two filter objects are equivalent (still used by handleClearFilter below to skip a no-op clear)
   const areFiltersEqual = (filters1, filters2) => {
     if (!filters1 || !filters2) return false;
 
-    // Compare basic properties
     const basicProps = [
       'property_type', 'category_id', 'category_slug_id', 'city',
       'state', 'country', 'min_price', 'max_price', 'posted_since',
@@ -220,13 +283,11 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       if (filters1[prop] !== filters2[prop]) return false;
     }
 
-    // Compare amenities arrays
     const amenities1 = filters1.amenities || [];
     const amenities2 = filters2.amenities || [];
 
     if (amenities1.length !== amenities2.length) return false;
 
-    // Check if arrays contain the same elements (order doesn't matter)
     const sortedAmenities1 = [...amenities1].sort();
     const sortedAmenities2 = [...amenities2].sort();
 
@@ -237,90 +298,34 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
     return true;
   };
 
-  // Fetch data function
-  const fetchData = useCallback(
-    async (isLoadMore = false, isFilterChange = false) => {
-      try {
-        // Skip fetch if filters haven't changed and it's not a load more request
-        if (!isLoadMore && !isFilterChange && areFiltersEqual(filters, prevFilters)) {
-          return;
-        }
+  // Fetches subsequent pages only — page 1 is owned by propertyListQuery above (react-query, SSR-prefetchable); this stays a plain imperative fetch appended to local state, matching the pre-existing "load more" behavior exactly.
+  const loadMoreData = useCallback(async () => {
+    try {
+      setLoadingMore(true);
+      const currentOffset = offset + limit;
+      const apiParams = buildPropertyApiParams(filters, {
+        isCityPage,
+        citySlug,
+        isCategoryPage,
+        categorySlug,
+        sortBy,
+        limit,
+        offset: currentOffset,
+      });
 
-        isLoadMore ? setLoadingMore(true) : setLoading(true);
+      const res = await getPropertyListApi(apiParams);
 
-        // If it's a filter change, reset the offset
-        if (isFilterChange && !isLoadMore) {
-          setOffset(0);
-        }
-
-        // Use the current offset value from state for API call
-        const currentOffset = isLoadMore ? offset + limit : offset;
-
-        /**
-         * NEW API FORMAT - Structured object approach
-         * {
-         *   property_type: 0|1, // 0 = Sell, 1 = Rent
-         *   category_id: number,
-         *   category_slug_id: string,
-         *   parameters: [{ id: number, value: string }],
-         *   nearby_places: [{ id: number, value: number }],
-         *   location: { country, state, city, place_id, latitude, longitude, range },
-         *   price: { min_price: number, max_price: number },
-         *   posted_since: 0|1|2|3|4,
-         *   search: string,
-         *   flags: { promoted: 0|1, get_all_premium_properties: 0|1, most_views: 0|1, most_liked: 0|1 }
-         * }
-         */
-
-        const apiParams = buildPropertyApiParams(filters, {
-          isCityPage,
-          citySlug,
-          isCategoryPage,
-          categorySlug,
-          sortBy,
-          limit,
-          offset: currentOffset,
-        });
-
-        const res = await getPropertyListApi(apiParams);
-
-        if (!res?.error) {
-          if (isLoadMore) {
-            setFilteredProperties((prevProperties) => [
-              ...prevProperties,
-              ...res?.data,
-            ]);
-            // Only update offset after successful load more
-            setOffset(currentOffset);
-          } else {
-            setFilteredProperties(res?.data || []);
-            // When filter changes, reset offset
-            if (isFilterChange) {
-              setOffset(0);
-            }
-          }
-
-          setTotalCount(res?.total || 0);
-          setHasMore(res?.total > currentOffset + (res?.data?.length || 0));
-
-          // Store current filters to prevent duplicate fetches
-          setPrevFilters({ ...filters });
-        } else {
-          console.error("API returned an error:", res?.error);
-        }
-      } catch (error) {
-        console.error("Error fetching property data:", error);
-        // Set empty data to avoid UI issues when error occurs
-        if (!isLoadMore) {
-          setFilteredProperties([]);
-          setTotalCount(0);
-          setHasMore(false);
-        }
-      } finally {
-        isLoadMore ? setLoadingMore(false) : setLoading(false);
+      if (!res?.error) {
+        setFilteredProperties((prevProperties) => [...prevProperties, ...(res?.data || [])]);
+        setOffset(currentOffset);
+        setTotalCount(res?.total || 0);
+        setHasMore(res?.total > currentOffset + (res?.data?.length || 0));
+      } else {
+        console.error("API returned an error:", res?.error);
       }
+<<<<<<< HEAD
     },
-    [filters, offset, categorySlug, citySlug, sortBy, limit, prevFilters],
+    [filters, offset, categorySlug, citySlug, sortBy, limit, prevFilters, activeCountryId],
   );
 
   useEffect(() => {
@@ -330,7 +335,15 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       fetchData(false, true);
     }
 
-  }, [filters, router?.isReady, sortBy]);
+  }, [filters, router?.isReady, sortBy, activeCountryId]);
+=======
+    } catch (error) {
+      console.error("Error fetching more property data:", error);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [filters, offset, limit, isCityPage, citySlug, isCategoryPage, categorySlug, sortBy]);
+>>>>>>> stage/pre-merge-working-tree
 
 
 
@@ -355,7 +368,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
     );
   };
 
-  // Handle filter apply
+  // Handle filter apply. Only updates the URL (router.push below) — filters state is derived solely from router.query by the effect above. Calling setFilters here too used to fire propertyListQuery's refetch immediately, then a second time once router.push landed and the effect re-derived (a new object reference) filters from the URL — two real requests for one filter change. Matches src/components/search/Search.jsx's handleFilterApply, which never had this bug.
   const handleFilterApply = (newFilters) => {
     // If it's a city page, do not pass/preserve latitude, longitude, and range
     const updatedFilters = {
@@ -366,9 +379,6 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
         radius: undefined,
       } : {})
     };
-
-    // Set the filters state with the actual filter object
-    setFilters(updatedFilters);
 
     if (isFilterSheetOpen) {
       setIsFilterSheetOpen(false);
@@ -403,6 +413,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
     }
   };
 
+  // Same "URL only" rule as handleFilterApply above — see that comment for why the local setFilters call was removed.
   const handleClearFilter = useCallback(() => {
     const locked = lockedFilter || (isCityPage ? "location" : null);
 
@@ -433,10 +444,9 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
       return;
     }
 
-    setFilters(clearedFilters);
     setIsFilterSheetOpen(false);
 
-    // Navigate to clean URL but keep locked parameters and re-encoded filters
+    // Navigate to clean URL but keep locked parameters and re-encoded filters; filters state itself is left to the router.query-driven effect above, same reasoning as handleFilterApply.
     try {
       const query = { lang: lang || 'en' };
 
@@ -466,7 +476,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
 
   const loadMore = () => {
     if (loadingMore || !hasMore) return;
-    fetchData(true);
+    loadMoreData();
   };
 
   const handleLoadMore = () => {
@@ -477,23 +487,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
     setViewType(newViewType);
   };
 
-  const fetchPropertyListAdBanners = async () => {
-    try {
-      const response = await getAdBannerApi({
-        page: "property_listing",
-        platform: "web"
-      })
-      return response?.data ?? [];
-    } catch (error) {
-      console.error("Error fetching Property List Ad Banners:", error);
-    }
-  }
-
-  const adBannersQuery = useQuery({
-    queryKey: ['propertyListAdBanners'],
-    queryFn: fetchPropertyListAdBanners,
-    staleTime: 0,
-  })
+  const adBannersQuery = useQuery(propertyListAdBannersQueryDef({ activeCountryId: queryCountryId }));
 
   const belowBreadcrumbAdBanner = adBannersQuery?.data?.find(banner => banner?.placement === 'below_breadcrumb');
   const aboveFooterAdBanner = adBannersQuery?.data?.find(banner => banner?.placement === 'above_footer');
@@ -534,9 +528,13 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
         )}
         {/* <NewBreadcrumb title={breadcrumbTitle} /> */}
 
+<<<<<<< HEAD
+        <StoriesRail />
+=======
         {(!isCategoryPage || categoryId !== null) && (
           <StoriesRail category_id={isCategoryPage ? categoryId : ""} />
         )}
+>>>>>>> stage/pre-merge-working-tree
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
           {/* Mobile Filter Button - Only visible on mobile */}
@@ -555,6 +553,8 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
                   setIsFilterSheetOpen={setIsFilterSheetOpen}
                   locked={determinedLock}
                   citySlug={isCityPage ? citySlug : null}
+                  // This sheet fills most of a phone screen, leaving no room to either side.
+                  popoverSide="top"
                 />
               </div>
             </SheetContent>
@@ -595,7 +595,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
           {/* Main Content Area */}
           <div className="col-span-12 xl:col-span-9">
             {/* Filter Top Bar */}
-            {loading ? (
+            {propertyListQuery.isLoading ? (
               <FilterTopBarSkeleton />
             ) : (
               <FilterTopBar
@@ -612,7 +612,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
             )}
 
             {/* Property Listings */}
-            {loading ? (
+            {propertyListQuery.isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 {[...Array(9)].map((_, index) => (
                   <VerticlePropertyCardSkeleton key={index} />
@@ -631,7 +631,7 @@ const PropertyList = ({ isCategoryPage, isCityPage }) => {
             )}
 
             {/* Load More Button */}
-            {hasMore && !loading && (
+            {hasMore && !propertyListQuery.isLoading && (
               <div className="flex justify-center mt-8">
                 <button
                   onClick={handleLoadMore}

@@ -16,8 +16,13 @@ import AddProject from '../agent/project/AddProject'
 import EditProject from '../agent/project/EditProject'
 import UserVerificationForm from './UserVerificationForm'
 import UserFavourites from './UserFavourites'
+import UserFollowings from './UserFollowings'
 import UserInterested from './UserInterested'
+<<<<<<< HEAD
+
 import UserImport from './UserImport'
+=======
+>>>>>>> stage/pre-merge-working-tree
 
 const UserRootSkeleton = () => (
     <div className="flex w-full flex-1 flex-col gap-4 rounded-2xl border newBorderColor bg-white p-4 sm:p-6">
@@ -73,8 +78,7 @@ const UserRoot = ({ notificationData, isLoading }) => {
         mainSection = "listings";
     }
 
-    // For dynamic routes like edit-property/[propertySlug]
-    // we pass the additional parameters to the component
+    // For dynamic routes like edit-property/[propertySlug], pass the additional params to the component
     const params = slugArray.slice(1);
 
     // Component mapping object for more efficient routing
@@ -94,8 +98,13 @@ const UserRoot = ({ notificationData, isLoading }) => {
         "edit-project": EditProject,
         "verification-form": UserVerificationForm,
         "favourites": UserFavourites,
+        "followings": UserFollowings,
         "interested": UserInterested,
+<<<<<<< HEAD
+
         "import": UserImport,
+=======
+>>>>>>> stage/pre-merge-working-tree
     }
 
     // Get the Component to render based on the main section

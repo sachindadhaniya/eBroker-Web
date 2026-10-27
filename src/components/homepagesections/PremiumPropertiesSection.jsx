@@ -9,7 +9,10 @@ import { useTranslation } from '../context/TranslationContext';
 import PremiumPropertyCard from '../cards/PremiumPropertyCard';
 import CustomLink from '../context/CustomLink';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, CarouselDots } from '../ui/carousel';
-import { getBgColorConfig, getLocationLatLngFilter, isRTL } from '@/utils/helperFunction';
+import { getBgColorConfig, getLocationLatLngFilter, withLocale } from '@/utils/helperFunction';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
+import { useSSRSafeLocation } from '@/hooks/useSSRSafeLocation';
+import { useActiveLocale } from '@/hooks/useActiveLocale';
 import { useIsMobile } from '@/hooks/use-mobile';
 import Autoplay from 'embla-carousel-autoplay';
 
@@ -26,7 +29,10 @@ const PremiumPropertiesSection = ({
     const dispatch = useDispatch();
 
     const isMobile = useIsMobile();
-    const isRtl = isRTL();
+    // isRTL() reads the persisted LanguageSettings slice during render — same SSR hazard the other sections were converted for.
+    const isRtl = useSSRSafeIsRTL();
+    const locationData = useSSRSafeLocation();
+    const activeLocale = useActiveLocale();
 
     const getSectionConfig = () => {
         switch (type) {
@@ -35,7 +41,7 @@ const PremiumPropertiesSection = ({
                     lock: "featured",
                     defaultLink: "/properties/",
                     filterQuery: "?filters=" + btoa(JSON.stringify({ flags: { promoted: 1 } })),
-                    locationFilter: getLocationLatLngFilter("", "1")
+                    locationFilter: getLocationLatLngFilter("", "1", activeLocale, locationData)
                 };
             case "premium_projects_section":
                 return {
@@ -57,15 +63,19 @@ const PremiumPropertiesSection = ({
                     lock: "premium",
                     defaultLink: "/properties/",
                     filterQuery: "?filters=" + btoa(JSON.stringify({ flags: { get_all_premium_properties: 1 } })),
-                    locationFilter: getLocationLatLngFilter("1", "")
+                    locationFilter: getLocationLatLngFilter("1", "", activeLocale, locationData)
                 };
         }
     };
 
     const config = getSectionConfig();
-    const finalLink = buttonLink && buttonLink.includes('?') 
-        ? buttonLink 
-        : ((buttonLink || config.defaultLink) + (passLocationFilter && config.locationFilter ? config.locationFilter : config.filterQuery));
+    // withLocale: the defaultLink + filterQuery branch produces an href with no lang (renders through a plain next/link); the buttonLink branch already carries one from Home.jsx, which withLocale leaves alone.
+    const finalLink = withLocale(
+        buttonLink && buttonLink.includes('?')
+            ? buttonLink
+            : ((buttonLink || config.defaultLink) + (passLocationFilter && config.locationFilter ? config.locationFilter : config.filterQuery)),
+        activeLocale
+    );
     const autoplayPlugin = useRef(
         Autoplay({
             delay: 3000, // 3 seconds delay between slides
@@ -90,10 +100,10 @@ const PremiumPropertiesSection = ({
 
     return (
         <div className={`${bgColor}`}>
-            <div className="container mx-auto px-4 md:px-0 py-6 md:py-10 lg:py-[60px]">
-                <div className="flex flex-col gap-6 md:gap-12">
+            <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
+                <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
                     {/* Section Title */}
-                    <h2 className="text-xl md:text-3xl font-bold text-center text-gray-800">{translated_title || title}</h2>
+                    <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-center text-gray-800">{translated_title || title}</h2>
                     {/* Mobile Carousel (visible only up to md breakpoint) */}
                     <div className="lg:hidden relative">
                         <Carousel
@@ -109,7 +119,7 @@ const PremiumPropertiesSection = ({
                                 ...(displayData.length > 1 ? { loop: true } : {}), // Enable loop only when data length > 1
                             }}
                         >
-                            <CarouselContent>
+                            <CarouselContent containerClassName={isMobile ? "py-4" : "md:!py-0"}>
                                 {displayData.map((property, index) => (
                                     <CarouselItem key={property?.id || index} className="basis-full sm:basis-1/2">
                                         <div className="h-full">
@@ -119,7 +129,7 @@ const PremiumPropertiesSection = ({
                                 ))}
                             </CarouselContent>
                             {buttonText && buttonLink && data.length > displayData.length && (
-                                <div className="mt-10 md:hidden text-center">
+                                <div className="mt-6 md:mt-8 xl:mt-12 md:hidden text-center">
                                     <Link
                                         href={finalLink}
                                         onClick={() => {
@@ -127,7 +137,7 @@ const PremiumPropertiesSection = ({
                                                 dispatch(setLockedFilter(config.lock));
                                             }
                                         }}
-                                        className="inline-flex items-center gap-2 px-4 py-2 md:px-4 md:py-3 border border-black rounded-md text-black font-medium hover:brandBg hover:text-white transition-colors duration-200"
+                                        className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 border border-black rounded-md text-black text-sm sm:text-base font-medium hover:brandBg hover:text-white transition-colors duration-200"
                                     >
                                         {t(buttonText)}
                                         <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />
@@ -135,10 +145,10 @@ const PremiumPropertiesSection = ({
                                 </div>
                             )}
                             {data?.length > 1 && (
-                                <div className="flex justify-center gap-6 mt-4">
-                                    <CarouselPrevious className={`relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
-                                    <CarouselDots />
-                                    <CarouselNext className={`relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
+                                <div className="flex justify-center gap-6 mt-6 md:mt-8 xl:mt-12">
+                                    <CarouselPrevious className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
+                                    <CarouselDots inactiveDotClassName="bg-[#181818]/[0.24]" />
+                                    <CarouselNext className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
                                 </div>
                             )}
                         </Carousel>
@@ -155,14 +165,14 @@ const PremiumPropertiesSection = ({
                     {buttonText && buttonLink && data?.length > displayData.length && (
                         <div className="hidden md:block text-center">
                             <Link
-                                                                href={finalLink}
-                                                                onClick={() => {
-                                                                    if (config.lock) {
-                                                                        dispatch(setLockedFilter(config.lock));
-                                                                    }
-                                                                }}
-                                                                className="inline-flex items-center gap-2 px-4 py-2 md:px-4 md:py-3 border border-black rounded-md text-black font-medium hover:brandBg hover:text-white transition-colors duration-200"
-                                                            >
+                                href={finalLink}
+                                onClick={() => {
+                                    if (config.lock) {
+                                        dispatch(setLockedFilter(config.lock));
+                                    }
+                                }}
+                                className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 border border-black rounded-md text-black text-sm sm:text-base md:text-lg font-medium hover:brandBg hover:text-white transition-colors duration-200"
+                            >
                                 {t(buttonText)}
                                 <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />
                             </Link>

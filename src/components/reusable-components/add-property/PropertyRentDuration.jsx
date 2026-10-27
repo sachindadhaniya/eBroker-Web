@@ -1,26 +1,40 @@
-import React from 'react'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useTranslation } from '@/components/context/TranslationContext'
 
 // Property Rent Duration Component
-const PropertyRentDuration = ({ value, onChange, name }) => {
+const PropertyRentDuration = ({ value, onChange, name = "rentDuration" }) => {
     const t = useTranslation()
 
+    const durations = [
+        { value: "Daily", label: t("daily") },
+        { value: "Monthly", label: t("monthly") },
+        { value: "Yearly", label: t("yearly") },
+        { value: "Quarterly", label: t("quarterly") },
+    ]
+
     return (
-        <div className="w-full min-w-[170px] max-w-[250px] space-y-2">
-            <Select defaultValue={value} onValueChange={(value) => onChange(value, name)} className="primaryBackgroundBg ">
-                <SelectTrigger className="!py-5 border-none focus:ring-0 primaryBackgroundBg text-gray-500">
-                    <SelectValue placeholder={t("selectRentDuration") || "Select Rent Duration"} />
-                </SelectTrigger>
-                <SelectContent className="primaryBackgroundBg text-gray-500">
-                    <SelectItem className="hover:cursor-pointer" value="none">{t("selectRentDuration") || "Select Rent Duration"}</SelectItem>
-                    <SelectItem className="hover:cursor-pointer" value="Daily">{t("daily") || "Daily"}</SelectItem>
-                    <SelectItem className="hover:cursor-pointer" value="Monthly">{t("monthly") || "Monthly"}</SelectItem>
-                    <SelectItem className="hover:cursor-pointer" value="Yearly">{t("yearly") || "Yearly"}</SelectItem>
-                    <SelectItem className="hover:cursor-pointer" value="Quarterly">{t("quarterly") || "Quarterly"}</SelectItem>
-                </SelectContent>
-            </Select>
+        <div className="w-full primaryBackgroundBg border newBorderColor rounded-lg p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            {durations.map((duration) => {
+                const isSelected = (value || "").toLowerCase() === duration.value.toLowerCase()
+                return (
+                    <button
+                        key={duration.value}
+                        type="button"
+                        onClick={() => onChange(duration.value, name)}
+                        className="bg-white rounded-lg p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer select-none transition-all hover:bg-neutral-50/90 text-left w-full border border-transparent"
+                    >
+                        <div className="w-5 h-5 rounded-full border-[1.5px] brandBorder flex items-center justify-center shrink-0">
+                            {isSelected && (
+                                <div className="w-3 h-3 rounded-full primaryBg" />
+                            )}
+                        </div>
+                        <span className="brandColor text-sm sm:text-base font-medium">
+                            {duration.label}
+                        </span>
+                    </button>
+                )
+            })}
         </div>
     )
 }
+
 export default PropertyRentDuration

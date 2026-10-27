@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { FaMinus, FaPlus } from "react-icons/fa";
-import { formatPriceAbbreviated } from "@/utils/helperFunction";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useTranslation } from "../context/TranslationContext";
 import {
   Table,
@@ -13,6 +13,7 @@ import {
 
 const CollapsibleTable = ({ data }) => {
   const t = useTranslation();
+  const { formatPrice } = useFormatPrice();
   const [expandedRows, setExpandedRows] = useState({});
   const toggleRow = (rowId) => {
     setExpandedRows((prev) => ({
@@ -125,17 +126,17 @@ const CollapsibleTable = ({ data }) => {
                 <TableCell
                   className={`secondryTextColor text-base font-medium ${getAlignmentClass("left")} ${columns[2].className || ""}`}
                 >
-                  {formatPriceAbbreviated(row.principal_amount)}
+                  {formatPrice(row.principal_amount)}
                 </TableCell>
                 <TableCell
                   className={`secondryTextColor text-base font-medium ${getAlignmentClass("left")} ${columns[3].className || ""}`}
                 >
-                  {formatPriceAbbreviated(row.interest_paid)}
+                  {formatPrice(row.interest_paid)}
                 </TableCell>
                 <TableCell
                   className={`secondryTextColor text-base font-medium ${getAlignmentClass("left")} ${columns[4].className || ""}`}
                 >
-                  {formatPriceAbbreviated(row.remaining_balance)}
+                  {formatPrice(row.remaining_balance)}
                 </TableCell>
               </TableRow>
 
@@ -159,17 +160,17 @@ const CollapsibleTable = ({ data }) => {
                                 {t(monthData?.month?.toString().toLowerCase())}
                               </td>
                               <td className="secondryTextColor w-[25%] py-2 text-center text-base font-medium">
-                                {formatPriceAbbreviated(
+                                {formatPrice(
                                   monthData?.principal_amount,
                                 )}
                               </td>
                               <td className="secondryTextColor w-[25%] py-2 text-center text-base font-medium">
-                                {formatPriceAbbreviated(
+                                {formatPrice(
                                   monthData?.payable_interest,
                                 )}
                               </td>
                               <td className="secondryTextColor w-[20%] py-2 text-center text-base font-medium">
-                                {formatPriceAbbreviated(
+                                {formatPrice(
                                   monthData?.remaining_balance,
                                 )}
                               </td>

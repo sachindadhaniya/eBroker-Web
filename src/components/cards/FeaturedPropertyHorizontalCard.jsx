@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from '../context/TranslationContext';
+<<<<<<< HEAD
 import { formatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, isRTL } from '@/utils/helperFunction';
+import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
+=======
+import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck } from '@/utils/helperFunction';
+import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
+import { useFormatPrice } from '@/hooks/useFormatPrice';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
+>>>>>>> stage/pre-merge-working-tree
 import Swal from 'sweetalert2';
 import { addFavouritePropertyApi } from '@/api/apiRoutes';
 import toast from 'react-hot-toast';
@@ -23,12 +31,14 @@ import { ReactSVG } from 'react-svg';
 
 const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
     const t = useTranslation();
+    const formatPriceAbbreviated = useFormatPriceAbbreviated();
     const router = useRouter();
     const { lang } = router?.query;
     const userData = useSelector((state) => state.User?.data);
+    const { formatPrice } = useFormatPrice();
     const isUserProperty = property?.added_by == userData?.id;
     const isUserLoggedIn = useAuthStatus();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
     const validParameters = property?.parameters
         ?.filter((elem) => elem?.value !== "" && elem?.value !== "0")
         .slice(0, 4);
@@ -199,28 +209,18 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                     />
                     {property?.category?.translated_name || property?.category?.category}
                 </div>
-                <div className="absolute top-3 right-3 flex items-center gap-2">
-                    {property?.certification_number && property?.certification_status === 'verified' && (
-                        <span className="flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1.5 text-xs font-semibold text-white select-none shadow-sm shadow-emerald-950/20 backdrop-blur-sm">
-                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                            </svg>
-                            <span>RERA</span>
-                        </span>
+                <button
+                    onClick={isLiked ? handleDislike : handleLike}
+                    disabled={isLoading}
+                    aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
+                    className={`absolute top-3 right-3 bg-[#00000080] hover:bg-[#00000090] text-white p-1.5 rounded-md transition-colors duration-200 backdrop-blur-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-110'}`}
+                >
+                    {isLiked ? (
+                        <FaHeart className="text-lg text-white" />
+                    ) : (
+                        <FiHeart className="text-lg text-white" />
                     )}
-                    <button
-                        onClick={isLiked ? handleDislike : handleLike}
-                        disabled={isLoading}
-                        aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
-                        className={`bg-[#00000080] hover:bg-[#00000090] text-white p-1.5 rounded-md transition-colors duration-200 backdrop-blur-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-110'}`}
-                    >
-                        {isLiked ? (
-                            <FaHeart className="text-lg text-white" />
-                        ) : (
-                            <FiHeart className="text-lg text-white" />
-                        )}
-                    </button>
-                </div>
+                </button>
             </div>
 
             <div className="p-2 sm:p-3 md:p-4 lg:p-2 xl:p-3 2xl:p-4 flex flex-col flex-grow">
@@ -238,9 +238,9 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                         <div></div>
                     )}
 
-                    {property?.propery_type && (
-                        <span className={`shrink-0 text-xs font-semibold px-3 py-1 rounded-full ${property?.propery_type === 'sell' ? 'primarySellBg primarySellText' : 'primaryRentBg primaryRentText'}`}>
-                            {t(property?.propery_type)}
+                    {property?.property_type && (
+                        <span className={`shrink-0 text-xs font-semibold px-3 py-1 rounded-full ${property?.property_type === 'sell' ? 'primarySellBg primarySellText' : 'primaryRentBg primaryRentText'}`}>
+                            {t(property?.property_type)}
                         </span>
                     )}
                 </div>
@@ -306,7 +306,11 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                 <div className="flex items-center justify-between mt-auto pt-3 sm:pt-4">
                     <div>
                         <p className="text-sm text-gray-500 mb-0.5">{t('price')}</p>
-                        <span className="text-xl font-bold text-white">{formatPriceAbbreviated(property?.price)}</span>
+<<<<<<< HEAD
+                        <span className="text-xl font-bold text-white">{formatPriceAbbreviated(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}</span>
+=======
+                        <span className="text-xl font-bold text-white">{formatPrice(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}</span>
+>>>>>>> stage/pre-merge-working-tree
                     </div>
                     <CustomLink
                         href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`}
@@ -314,7 +318,7 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                         aria-label={t('viewPropertyDetails')}
                         onClick={handlePropertyClick}
                     >
-                        <ArrowRight size={16} className={`flex-shrink-0 lg:w-3.5 lg:h-3.5 xl:w-4 xl:h-4 2xl:w-[18px] 2xl:h-[18px] ${isRtl ? "rotate-180" : ""}`} />
+                        <ArrowRight size={16} className="flex-shrink-0 lg:w-3.5 lg:h-3.5 xl:w-4 xl:h-4 2xl:w-[18px] 2xl:h-[18px] rtl:rotate-180" />
                         <span className="sr-only">{t('viewPropertyDetails')}</span>
                     </CustomLink>
                 </div>

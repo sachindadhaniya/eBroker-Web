@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 import { BiCloudUpload } from "react-icons/bi";
 import { FiCheck } from "react-icons/fi";
 import { FaTimes } from 'react-icons/fa';
@@ -16,6 +17,8 @@ import { getPhoneInputConfig } from '@/utils/phoneUtils';
 import { useTranslation } from '../context/TranslationContext';
 import toast from "react-hot-toast";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+import TagInput from "../reusable-components/add-property/TagInput";
+import { TimePicker } from "@/components/ui/time-picker";
 
 const DropzoneField = ({ field, value, onChange, t }) => {
     const [previewUrl, setPreviewUrl] = useState(null);
@@ -48,7 +51,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
             if (acceptedFiles?.length > 0) {
                 onChange({
                     target: {
-                        name: field.name,
+                        name: field.formKey,
                         files: acceptedFiles
                     }
                 });
@@ -62,7 +65,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
     const isPdf = previewUrl?.toLowerCase().endsWith('.pdf') || (value instanceof File && value.type === 'application/pdf');
 
     return (
-        <div className="flex flex-col gap-2 w-full " key={field.name}>
+        <div className="flex flex-col gap-2 w-full " key={field.formKey}>
             <label className="text-md font-medium leadColor">
                 {field.label} <span className="text-red-500">*</span>
             </label>
@@ -84,7 +87,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
                                 onClick={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    onChange({ target: { name: field.name, files: [] } });
+                                    onChange({ target: { name: field.formKey, files: [] } });
                                 }}
                             >
                                 <FaTimes size={14} />
@@ -98,7 +101,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
                                 onClick={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    onChange({ target: { name: field.name, files: [] } });
+                                    onChange({ target: { name: field.formKey, files: [] } });
                                 }}
                             >
                                 <FaTimes size={14} />
@@ -134,7 +137,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
 const ErrorMessage = ({ error }) =>
     error ? <p className="text-red-500 text-xs mt-1">{error}</p> : null;
 
-const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, handlePhoneChange, handleFileChange, handleToggleChange }) => {
+const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, handlePhoneChange, handleFileChange, handleToggleChange, handleArrayChange }) => {
 
     const t = useTranslation();
     const [phoneCountries, setPhoneCountries] = useState({});
@@ -144,31 +147,31 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'text':
             case 'email':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
                             {field.label} <span className="text-red-500">*</span>
                         </label>
                         <input
                             type={field.type}
-                            name={field.name}
-                            value={formData[field.name] || ''}
+                            name={field.formKey}
+                            value={formData[field.formKey] || ''}
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
-                            className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
+                            className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[field.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}
                         />
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[field.formKey]} />
                     </div>
                 );
             case 'number':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
                             {field.label} <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="number"
-                            name={field.name}
-                            value={formData[field.name] || ''}
+                            name={field.formKey}
+                            value={formData[field.formKey] || ''}
                             onChange={handleInputChange}
                             onKeyDown={(e) => {
                                 if (['e', 'E', '+', '-'].includes(e.key)) {
@@ -177,70 +180,70 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                             }}
                             onWheel={(e) => e.target.blur()}
                             placeholder={field.placeholder}
-                            className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-[56px] ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
+                            className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-[56px] ${errors[field.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}
                         />
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[field.formKey]} />
                     </div>
                 );
             case 'textarea':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
                             {field.label} <span className="text-red-500">*</span>
                         </label>
                         <textarea
-                            name={field.name}
-                            value={formData[field.name] || ''}
+                            name={field.formKey}
+                            value={formData[field.formKey] || ''}
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
                             rows={4}
-                            className={`w-full primaryBackgroundBg outline-none rounded-lg p-4 text-md resize-none h-32 ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
+                            className={`w-full primaryBackgroundBg outline-none rounded-lg p-4 text-md resize-none h-32 ${errors[field.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}
                         />
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[field.formKey]} />
                     </div>
                 );
             case 'phone': {
-                const phoneConfig = getPhoneInputConfig(phoneCountries[field.name] || process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase());
+                const phoneConfig = getPhoneInputConfig(phoneCountries[field.formKey] || process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase());
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
                             {field.label} <span className="text-red-500">*</span>
                         </label>
                         <PhoneInput
                             country={process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase()}
                             enableAreaCodes={true}
-                            inputProps={{ name: field.name, maxLength: phoneConfig.maxLength }}
+                            inputProps={{ name: field.formKey, maxLength: phoneConfig.maxLength }}
                             enableSearch={true}
                             enableLongNumbers={phoneConfig.enableLongNumbers}
                             searchPlaceholder={t("search")}
-                            value={formData[field.name]}
+                            value={formData[field.formKey]}
                             onChange={(val, data) => {
-                                handlePhoneChange(field.name, val);
-                                if (data?.countryCode) setPhoneCountries(prev => ({ ...prev, [field.name]: data.countryCode }));
+                                handlePhoneChange(field.formKey, val);
+                                if (data?.countryCode) setPhoneCountries(prev => ({ ...prev, [field.formKey]: data.countryCode }));
                             }}
                             containerClass="w-full"
-                            inputClass={`!primaryBackgroundBg !w-full !rounded-lg !h-14 !border-2 !outline-none !pl-14 !pr-4 !text-sm ${errors[field.name] ? '!border-red-500' : '!newBorderColor'}`}
+                            inputClass={`!primaryBackgroundBg !w-full !rounded-lg !h-14 !border-2 !outline-none !pl-14 !pr-4 !text-sm ${errors[field.formKey] ? '!border-red-500' : '!newBorderColor'}`}
                             dropdownClass="!bg-white"
                             buttonClass="!bg-transparent !w-12 !h-14 !rounded-tl-lg !rounded-bl-lg !border-none"
                         />
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[field.formKey]} />
                     </div>
                 );
             }
             case 'location':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
                             {field.label} <span className="text-red-500">*</span>
                         </label>
                         <div className="flex items-center gap-2 w-full">
                             <input
                                 type="text"
-                                name={field.name}
-                                value={formData[field.name] || ''}
+                                name={field.formKey}
+                                value={formData[field.formKey] || ''}
                                 onChange={handleInputChange}
                                 placeholder={field.placeholder}
-                                className={`flex-1 primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
+                                className={`flex-1 primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[field.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}
                             />
                             <button type="button" className="w-14 h-14 flex items-center justify-center rounded-lg newBorder primaryBackgroundBg hover:bg-gray-100 transition">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-gray-500">
@@ -249,21 +252,21 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                 </svg>
                             </button>
                         </div>
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[field.formKey]} />
                     </div>
                 );
             case 'dropdown':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
                             {field.label} <span className="text-red-500">*</span>
                         </label>
                         <Select
-                            value={field.form_fields_values?.find((opt) => opt.value == formData[field.name])?.translated_value || ""}
+                            value={field.form_fields_values?.find((opt) => opt.value == formData[field.formKey])?.translated_value || ""}
                             onValueChange={(value) => {
                                 const syntheticEvent = {
                                     target: {
-                                        name: field.name,
+                                        name: field.formKey,
                                         value: field.form_fields_values?.find((opt) => opt.translated_value == value)?.value,
                                         type: 'select'
                                     }
@@ -271,7 +274,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                 handleInputChange(syntheticEvent);
                             }}
                         >
-                            <SelectTrigger className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 focus:outline-0 focus:ring-0 ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}>
+                            <SelectTrigger className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 focus:outline-0 focus:ring-0 ${errors[field.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}>
                                 <SelectValue
                                     placeholder={
                                         <span className="max-w-md overflow-hidden text-ellipsis whitespace-nowrap">
@@ -279,9 +282,9 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                         </span>
                                     }
                                 >
-                                    {formData[field.name] ? (
+                                    {formData[field.formKey] ? (
                                         <span className="max-w-md overflow-hidden text-ellipsis whitespace-nowrap">
-                                            {truncate(field.form_fields_values?.find((opt) => opt.value == formData[field.name])?.translated_value || "", 30)}
+                                            {truncate(field.form_fields_values?.find((opt) => opt.value == formData[field.formKey])?.translated_value || "", 30)}
                                         </span>
                                     ) : null}
                                 </SelectValue>
@@ -302,25 +305,25 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                     ))}
                             </SelectContent>
                         </Select>
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[field.formKey]} />
                     </div>
                 );
             case 'radio':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
                             {field.label} <span className="text-red-500">*</span>
                         </label>
-                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.name] ? 'p-2 border-2 border-red-500 rounded-lg' : ''}`}>
+                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.formKey] ? 'p-2 border-2 border-red-500 rounded-lg' : ''}`}>
                             {field.form_fields_values &&
                                 field.form_fields_values.map((option, optionIndex) => {
-                                    const isChecked = formData[field.name] === option.value;
+                                    const isChecked = formData[field.formKey] === option.value;
                                     return (
                                         <div key={`radio_${option?.id}_${optionIndex}`} className='flex items-center max-w-full'>
                                             <input
                                                 type="radio"
                                                 id={`radio_${option?.id}_${optionIndex}`}
-                                                name={field.name}
+                                                name={field.formKey}
                                                 className="hidden"
                                                 value={option.value}
                                                 checked={isChecked}
@@ -339,32 +342,32 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                     );
                                 })}
                         </div>
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[field.formKey]} />
                     </div>
                 );
             case 'checkbox':
                 return (
-                    <div className="flex flex-col gap-2 w-full mt-2" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full mt-2" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
                             {field.label} <span className="text-red-500">*</span>
                         </label>
-                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.name] ? 'p-2 border-2 border-red-500 rounded-lg' : ''}`}>
+                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.formKey] ? 'p-2 border-2 border-red-500 rounded-lg' : ''}`}>
                             {field.form_fields_values &&
                                 field.form_fields_values.map((option, optionIndex) => {
-                                    const isChecked = (formData[field.name] || []).includes(option.value);
+                                    const isChecked = (formData[field.formKey] || []).includes(option.value);
                                     return (
                                         <div key={`checkbox_${option?.id}_${optionIndex}`} className='flex items-center max-w-full'>
                                             <input
                                                 type="checkbox"
                                                 id={`checkbox_${option?.id}_${optionIndex}`}
-                                                name={field.name}
+                                                name={field.formKey}
                                                 className="hidden"
                                                 value={option.value}
                                                 checked={isChecked}
                                                 onChange={(e) => {
                                                     const syntheticEvent = {
                                                         target: {
-                                                            name: field.name,
+                                                            name: field.formKey,
                                                             type: 'checkbox',
                                                             checked: e.target.checked,
                                                             value: option.value
@@ -386,29 +389,81 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                     );
                                 })}
                         </div>
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[field.formKey]} />
+                    </div>
+                );
+            case 'chips':
+                return (
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
+                        <label className="text-md font-medium leadColor">
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                        </label>
+                        <TagInput
+                            tags={Array.isArray(formData[field.formKey]) ? formData[field.formKey] : []}
+                            setTags={(newTags) => handleArrayChange(field.formKey, newTags)}
+                            placeholder={field.placeholder}
+                        />
+                        <ErrorMessage error={errors[field.formKey]} />
+                    </div>
+                );
+            case 'time':
+                return (
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
+                        <label className="text-md font-medium leadColor">
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                        </label>
+                        <TimePicker
+                            value={formData[field.formKey] || ''}
+                            onChange={(value) => handleInputChange({ target: { name: field.formKey, value } })}
+                            placeholder={field.placeholder}
+                            aria-label={field.label}
+                            className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[field.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}
+                        />
+                        <ErrorMessage error={errors[field.formKey]} />
+                    </div>
+                );
+            case 'social_link':
+                return (
+                    <div className="flex flex-col gap-2 w-full" key={field.formKey}>
+                        <label className="text-md font-medium leadColor">
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                        </label>
+                        <div className={`flex items-center gap-3 w-full primaryBackgroundBg rounded-lg px-4 h-14 ${errors[field.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}>
+                            {field.icon && (
+                                <ImageWithPlaceholder src={field.icon} alt={field.label} className="w-5 h-5 flex-shrink-0" />
+                            )}
+                            <input
+                                type="url"
+                                name={field.formKey}
+                                value={formData[field.formKey] || ''}
+                                onChange={handleInputChange}
+                                placeholder={field.placeholder}
+                                className="w-full h-full outline-none bg-transparent text-md"
+                            />
+                        </div>
+                        <ErrorMessage error={errors[field.formKey]} />
                     </div>
                 );
             case 'file':
                 return (
                     <DropzoneField
-                        key={field.name}
+                        key={field.formKey}
                         field={field}
-                        value={formData[field.name]}
+                        value={formData[field.formKey]}
                         onChange={handleFileChange}
                         t={t}
                     />
                 );
             case 'toggle':
                 return (
-                    <div className="flex flex-col w-full" key={field.name}>
+                    <div className="flex flex-col w-full" key={field.formKey}>
                         <div className="flex items-center justify-between w-full h-16 primaryBackgroundBg rounded-lg px-4 border border-gray-200">
                             <span className="text-md font-medium leadColor">{field.label}</span>
                             <label className="relative inline-flex items-center cursor-pointer">
                                 <input
                                     type="checkbox"
-                                    name={field.name}
-                                    checked={formData[field.name] || false}
+                                    name={field.formKey}
+                                    checked={formData[field.formKey] || false}
                                     onChange={handleToggleChange}
                                     className="sr-only peer"
                                     required
@@ -423,16 +478,61 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
         }
     };
 
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 w-full p-3 md:p-6">
-            {stepData.fields.map((field) => (
+    // Two consecutive 'time' fields (e.g. Start Time / End Time) render as one labeled grid-cols-2 row
+    const renderFields = () => {
+        const items = [];
+        const fields = stepData.fields;
+        for (let i = 0; i < fields.length; i++) {
+            const field = fields[i];
+            const next = fields[i + 1];
+            if (field.type === 'time' && next?.type === 'time') {
+                const stripStartEnd = (label) => label.replace(/\s*-?\s*(start|end)\s*$/i, '').trim();
+                const baseLabel = stripStartEnd(field.label) === stripStartEnd(next.label)
+                    ? stripStartEnd(field.label)
+                    : field.label;
+                const isRequired = field.required || next.required;
+                items.push(
+                    <div key={`${field.formKey}_${next.formKey}`} className="col-span-1 md:col-span-2 flex flex-col gap-2 w-full">
+                        <label className="text-md font-medium leadColor">
+                            {baseLabel} {isRequired ? <span className="text-red-500">*</span> : '(Optional)'}
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <TimePicker
+                                value={formData[field.formKey] || ''}
+                                onChange={(value) => handleInputChange({ target: { name: field.formKey, value } })}
+                                placeholder="Start Time"
+                                aria-label="Start Time"
+                                className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[field.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}
+                            />
+                            <TimePicker
+                                value={formData[next.formKey] || ''}
+                                onChange={(value) => handleInputChange({ target: { name: next.formKey, value } })}
+                                placeholder="End Time"
+                                aria-label="End Time"
+                                className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[next.formKey] ? 'border-2 border-red-500' : 'newBorder'}`}
+                            />
+                        </div>
+                        <ErrorMessage error={errors[field.formKey] || errors[next.formKey]} />
+                    </div>
+                );
+                i++;
+                continue;
+            }
+            items.push(
                 <div
-                    key={field.name}
-                    className={`${field.type === 'toggle' || field.type === 'textarea' ? 'col-span-1 md:col-span-2' : ''} ${field.type === 'radio' || field.type === 'checkbox' ? 'col-span-1 ' : ''}`}
+                    key={field.formKey}
+                    className={`${field.type === 'toggle' || field.type === 'textarea' ? 'col-span-1 md:col-span-2' : ''} ${field.type === 'radio' || field.type === 'checkbox' || field.type === 'chips' ? 'col-span-1 ' : ''}`}
                 >
                     {renderField(field)}
                 </div>
-            ))}
+            );
+        }
+        return items;
+    };
+
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 w-full p-3 md:p-6">
+            {renderFields()}
 
             {/* Conditional Rendering for nested data structures (like social media links when toggled) */}
             {stepData.socialMedia && formData['socialLinksToggle'] && (

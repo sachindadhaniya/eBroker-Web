@@ -1,42 +1,84 @@
 "use client";
 
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
+import dynamic from "next/dynamic";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { useTranslation } from "../context/TranslationContext";
 import SearchBox from "../mainswiper/SearchBox";
-import PropertyOnMapView from "../google-maps/PropertyOnMapView";
+import PropertySideFilter from "../pagescomponents/PropertySideFilter";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+// Depends on window.google / the Maps script loader — stays client-only; the rest of this component (data fetching, list rendering) touches no browser globals and can render server-side.
+const PropertyOnMapView = dynamic(() => import("../google-maps/PropertyOnMapView"), { ssr: false });
 import mapIcon from "@/assets/mapIcon.svg";
 import { useSelector } from "react-redux";
-import { getPropertyOnMapApi } from "@/api/apiRoutes";
 import { getPostedSinceString, generateBase64FilterUrl, decodeBase64FilterUrl } from "@/utils/helperFunction";
 import { PropertyCardSkeleton } from "../skeletons";
 import MapPropertyCard from "../cards/MapPropertyCard";
+import { useQuery } from "@tanstack/react-query";
+import { propertyOnMapQueryDef } from "@/lib/propertyMapQueries";
+import { useSSRSafeLocation } from "@/hooks/useSSRSafeLocation";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const PropertiesOnMap = () => {
   const t = useTranslation();
   const router = useRouter();
   const { lang } = router?.query || {};
   const webSettings = useSelector((state) => state.WebSetting?.data);
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const language = useActiveLocale();
+  const activeCountry = useSelector((state) => state.CountrySettings?.active_country);
+  const activeCountryId = activeCountry?.id;
+  const location = useSSRSafeLocation();
+  const isRtl = useSSRSafeIsRTL();
+  const isMobile = useIsMobile();
+
+  // Country "All" + user has a set location — focus map on that location.
+  const hasUserLocation = !activeCountryId
+    && location?.isLocationSet
+    && Number(location.latitude)
+    && Number(location.longitude);
+  // Specific country selected — focus map on that country instead of the world-view default, so only that area's properties are fetched.
+  const hasCountryFocus = Boolean(activeCountryId)
+    && Number(activeCountry?.latitude)
+    && Number(activeCountry?.longitude);
+
+  // Map focus target: user location under "All", else selected country, else default.
+  const focusCenter = useMemo(() => {
+    if (hasUserLocation) return { lat: Number(location.latitude), lng: Number(location.longitude) };
+    if (hasCountryFocus) return { lat: Number(activeCountry.latitude), lng: Number(activeCountry.longitude) };
+    return null;
+  }, [hasUserLocation, hasCountryFocus, location?.latitude, location?.longitude, activeCountry?.latitude, activeCountry?.longitude]);
+
+  const focusZoom = hasUserLocation ? 12 : hasCountryFocus ? 7 : 6;
+  // No real country bounding box available — approximate with a fixed radius.
+  const focusRadiusKm = hasUserLocation ? (Number(location.radius) || 1) : hasCountryFocus ? 300 : null;
 
   // Map states
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [map, setMap] = useState(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
+  const [bounds, setBounds] = useState(null);
+  // Skip the first `bounds_changed` event — already covered by the mount fetch.
+  const hasMapIdledOnceRef = useRef(false);
+  const boundsDebounceRef = useRef(null);
+  const abortControllerRef = useRef(null);
+  // Marker click opens an InfoWindow/Popup, which auto-pans the map to fit it — that pan fires bounds_changed/moveend same as a user drag. The InfoWindow/Popup content (MapPropertyCard) also loads an image async, and Google/Leaflet re-pan a SECOND time once it resizes — so a single "clear after one idle/moveend" guard gets caught out by that second pan. Instead this is a sliding window: every skipped pan event pushes the clear-timeout out further, so it only clears once no more programmatic pans have fired for a full second.
+  const isProgrammaticMoveRef = useRef(false);
+  const programmaticMoveTimeoutRef = useRef(null);
+  const scheduleProgrammaticMoveClear = () => {
+    if (programmaticMoveTimeoutRef.current) clearTimeout(programmaticMoveTimeoutRef.current);
+    programmaticMoveTimeoutRef.current = setTimeout(() => {
+      isProgrammaticMoveRef.current = false;
+      programmaticMoveTimeoutRef.current = null;
+    }, 1000);
+  };
 
   // Property list states
-  const [properties, setProperties] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [sortBy, setSortBy] = useState("default");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [hasMoreData, setHasMoreData] = useState(true);
-  const PROPERTIES_PER_PAGE = 6;
 
-  // Helper function to initialize filters from the base64-encoded `filters` URL
-  // param — same encode/decode scheme as PropertyList.jsx, so a shared link
-  // format works across both pages.
+  // Initializes filters from the base64-encoded `filters` URL param — same encode/decode scheme as Search.jsx and PropertyList.jsx.
   const initializeFiltersFromURL = useCallback(() => {
     const query = router?.query || {};
 
@@ -55,6 +97,8 @@ const PropertiesOnMap = () => {
           postedSince: getPostedSinceString(decodedFilters.posted_since) || 'anytime',
           amenities: Array.isArray(decodedFilters.parameters) ? decodedFilters.parameters : [],
           nearbyPlaces: Array.isArray(decodedFilters.nearby_places) ? decodedFilters.nearby_places : [],
+          isFeatured: decodedFilters.flags?.promoted === 1,
+          isPremium: decodedFilters.flags?.get_all_premium_properties === 1,
           showAdvancedFilters: false,
         };
       } catch (error) {
@@ -64,20 +108,22 @@ const PropertiesOnMap = () => {
     }
 
     return {
-      propertyType: 'All',
-      selectedCategory: '',
-      keywords: '',
-      city: '',
-      state: '',
-      country: '',
-      minPrice: '',
-      maxPrice: '',
-      postedSince: 'anytime',
+      propertyType: query.property_type?.charAt(0).toUpperCase() + query.property_type?.slice(1) || 'All',
+      selectedCategory: query.category_id || '',
+      keywords: query.keywords || '',
+      city: query.city || '',
+      state: query.state || '',
+      country: query.country || '',
+      minPrice: query.min_price || '',
+      maxPrice: query.max_price || '',
+      postedSince: getPostedSinceString(query.posted_since) || 'anytime',
       amenities: [],
       nearbyPlaces: [],
+      isFeatured: query.promoted === "true" || query.promoted === "1" || false,
+      isPremium: query.is_premium === "true" || query.is_premium === "1" || false,
       showAdvancedFilters: false
     };
-  }, [router?.query]);
+  }, [router.query]);
 
   // SearchBox state management - initialize from URL
   const [propertyType, setPropertyType] = useState('All');
@@ -91,7 +137,12 @@ const PropertiesOnMap = () => {
   const [postedSince, setPostedSince] = useState('anytime');
   const [amenities, setAmenities] = useState([]);
   const [nearbyPlaces, setNearbyPlaces] = useState([]);
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+
+  // Filters actually sent to the API — a snapshot taken only on mount/URL change and on Search/Clear, never on every keystroke. The fields above (city, keywords, ...) are live "draft" state bound to the SearchBox inputs; apiParams reads from this instead, so typing no longer fires a request per character — only Search, Clear, or the URL changing does.
+  const [appliedFilters, setAppliedFilters] = useState(initializeFiltersFromURL);
 
   // Initialize filters from URL parameters when component mounts or URL changes
   useEffect(() => {
@@ -108,9 +159,12 @@ const PropertiesOnMap = () => {
       setPostedSince(urlFilters.postedSince);
       setAmenities(urlFilters.amenities);
       setNearbyPlaces(urlFilters.nearbyPlaces);
+      setIsFeatured(Boolean(urlFilters.isFeatured));
+      setIsPremium(Boolean(urlFilters.isPremium));
       setShowAdvancedFilters(urlFilters.showAdvancedFilters);
+      setAppliedFilters(urlFilters);
     }
-  }, [router?.isReady, initializeFiltersFromURL]);
+  }, [router?.isReady, router?.query?.filters, initializeFiltersFromURL]);
 
   // Container style for the map
   const containerStyle = {
@@ -119,14 +173,25 @@ const PropertiesOnMap = () => {
     borderRadius: "0.5rem",
   };
 
-  // Default map center from web settings
-  const defaultCenter = useMemo(
-    () => ({
+  // Map center — focused location/country, else web-settings default.
+  const defaultCenter = useMemo(() => {
+    if (focusCenter) return focusCenter;
+    return {
       lat: Number(webSettings?.latitude) || 23.2532,
       lng: Number(webSettings?.longitude) || 69.6695,
-    }),
-    [webSettings],
-  );
+    };
+  }, [focusCenter, webSettings]);
+
+  // Analytic ne/sw bounds for the focus, until the live map viewport replaces it.
+  const locationBounds = useMemo(() => {
+    if (!focusCenter || !focusRadiusKm) return null;
+    const latDelta = focusRadiusKm / 111;
+    const lngDelta = focusRadiusKm / (111 * Math.max(Math.cos((focusCenter.lat * Math.PI) / 180), 0.000001));
+    return {
+      north_east: { lat: focusCenter.lat + latDelta, lng: focusCenter.lng + lngDelta },
+      south_west: { lat: focusCenter.lat - latDelta, lng: focusCenter.lng - lngDelta },
+    };
+  }, [focusCenter, focusRadiusKm]);
 
   // Map icon configuration
   const iconConfig = useMemo(() => {
@@ -138,10 +203,23 @@ const PropertiesOnMap = () => {
     };
   }, [mapIcon?.src]);
 
+  // Leaflet has no `bounds_changed`/`addListener` API (Google-only), so LeafletPropertyOnMapView reports viewport changes through this callback instead — same normalized {north_east, south_west} shape as the Google effect below, so fetchProperties doesn't care which provider is active.
+  const handleBoundsChange = useCallback((newBounds) => {
+    setBounds(newBounds);
+  }, []);
+
   // Handle marker click on map
   const handleMarkerClick = (property) => {
+    isProgrammaticMoveRef.current = true;
+    scheduleProgrammaticMoveClear();
     setSelectedProperty(property);
   };
+
+  useEffect(() => {
+    return () => {
+      if (programmaticMoveTimeoutRef.current) clearTimeout(programmaticMoveTimeoutRef.current);
+    };
+  }, []);
 
   // Handle info window close
   const handleInfoWindowClose = () => {
@@ -160,11 +238,59 @@ const PropertiesOnMap = () => {
     setIsMapLoaded(false);
   }, []);
 
-  // Shared filter encoder — same base64 shape PropertyList.jsx produces, used
-  // both for the address-bar URL and for the `filters` param sent to the API,
-  // so there's a single source of truth instead of two separate manual builders.
+  // GoogleMap `center`/`zoom` only set the initial view — pan/zoom live on focus change.
+  useEffect(() => {
+    if (!map || !focusCenter) return;
+    if (typeof map.panTo === 'function') map.panTo(defaultCenter);
+    if (typeof map.setZoom === 'function') map.setZoom(focusZoom);
+  }, [map, focusCenter, defaultCenter, focusZoom]);
+
+  // Track the visible map viewport (area-bound search). `bounds_changed` fires continuously while dragging/zooming, so the bounds read is debounced 800ms after the last change — fires once interaction stops, not per frame.
+  useEffect(() => {
+    if (!map) return;
+
+    hasMapIdledOnceRef.current = false;
+    const listener = map.addListener("bounds_changed", () => {
+      // Skip the initial `bounds_changed` fired right after load/center — already covered by the mount-triggered fetch below.
+      if (!hasMapIdledOnceRef.current) {
+        hasMapIdledOnceRef.current = true;
+        return;
+      }
+
+      // Skip the auto-pan Google fires from opening a marker's InfoWindow — not a user-driven viewport change. Extend the ignore window, since this pan may still be settling (e.g. a second re-pan once the InfoWindow's image loads and resizes it).
+      if (isProgrammaticMoveRef.current) {
+        scheduleProgrammaticMoveClear();
+        return;
+      }
+
+      if (boundsDebounceRef.current) {
+        clearTimeout(boundsDebounceRef.current);
+      }
+      boundsDebounceRef.current = setTimeout(() => {
+        const mapBounds = map.getBounds();
+        if (!mapBounds) return;
+        const northEast = mapBounds.getNorthEast();
+        const southWest = mapBounds.getSouthWest();
+        setBounds({
+          north_east: { lat: northEast.lat(), lng: northEast.lng() },
+          south_west: { lat: southWest.lat(), lng: southWest.lng() },
+        });
+      }, 800);
+    });
+
+    return () => {
+      if (window.google?.maps?.event) {
+        window.google.maps.event.removeListener(listener);
+      }
+      if (boundsDebounceRef.current) {
+        clearTimeout(boundsDebounceRef.current);
+      }
+    };
+  }, [map]);
+
+  // Shared filter encoder — same base64 shape PropertyList.jsx produces, used both for the address-bar URL and the API `filters` param, so there's one source of truth instead of two manual builders.
   const encodeFilters = useCallback((f) => generateBase64FilterUrl({
-    property_type: f.propertyType,
+    property_type: f.propertyType === 'All' ? '' : f.propertyType,
     category_id: f.selectedCategory,
     city: f.city,
     state: f.state,
@@ -175,92 +301,50 @@ const PropertiesOnMap = () => {
     keywords: f.keywords,
     amenities: f.amenities,
     nearbyPlaces: f.nearbyPlaces,
+    promoted: f.isFeatured ?? f.promoted,
+    is_premium: f.isPremium ?? f.is_premium,
+    bounds: f.bounds,
   }), []);
 
-  // Function to update URL with current filter state, base64-encoded the same
-  // way PropertyList.jsx does (generateBase64FilterUrl already drops falsy /
-  // empty values, so no manual per-field filtering is needed here).
+  // Updates URL with current filter state, base64-encoded the same way Search.jsx does.
   const updateURLWithFilters = useCallback((newFilters) => {
     if (!router?.isReady) return;
 
     const base64Filters = encodeFilters(newFilters);
 
-    const query = { lang };
-    if (base64Filters) {
-      query.filters = base64Filters;
-    }
-
-    router.push(
-      {
-        pathname: `/properties-on-map/`,
-        query,
-      },
-      `/properties-on-map/?${new URLSearchParams(query).toString()}`
-    );
-  }, [router, lang, encodeFilters]);
-
-  // Fetch properties using the properties on map API
-  const fetchProperties = async (isReset = false, loadMore = false) => {
     try {
-      if (loadMore) {
-        setIsLoadingMore(true);
+      if (base64Filters) {
+        const encodedFilters = encodeURIComponent(base64Filters);
+        router.push(
+          {
+            pathname: `/properties-on-map/`,
+            query: { filters: encodedFilters, lang },
+          },
+          `/properties-on-map/?filters=${encodedFilters}&lang=${lang}`
+        );
       } else {
-        setIsLoading(true);
-        if (isReset) {
-          setCurrentPage(1);
-          setHasMoreData(true);
-        }
-      }
-
-      // Prepare API parameters — only the base64-encoded filters blob is sent,
-      // same shape as the URL's `filters` param, no separate per-field params.
-      const apiParams = {
-        filters: encodeFilters({
-          propertyType, selectedCategory, keywords, city, state, country,
-          minPrice, maxPrice, postedSince, amenities, nearbyPlaces,
-        }),
-      };
-
-      const response = await getPropertyOnMapApi(isReset ? {} : apiParams);
-
-      if (!response.error) {
-        const allProperties = response?.data || [];
-
-        // Simulate pagination with client-side slicing
-        const pageToFetch = loadMore ? currentPage + 1 : (isReset ? 1 : currentPage);
-        const startIndex = (pageToFetch - 1) * PROPERTIES_PER_PAGE;
-        const endIndex = startIndex + PROPERTIES_PER_PAGE;
-        const paginatedProperties = allProperties.slice(startIndex, endIndex);
-
-        // Check if there's more data available
-        const hasMore = endIndex < allProperties.length;
-        setHasMoreData(hasMore);
-
-        if (loadMore) {
-          // Append new properties to existing ones
-          setProperties(prevProperties => [...prevProperties, ...paginatedProperties]);
-          setCurrentPage(pageToFetch);
-        } else {
-          // Replace properties (for new search or reset)
-          const initialProperties = allProperties.slice(0, PROPERTIES_PER_PAGE);
-          setProperties(initialProperties);
-          setCurrentPage(1);
-          setHasMoreData(PROPERTIES_PER_PAGE < allProperties.length);
-        }
-      } else {
-        console.error("API returned an error:", response.error);
-        setProperties([]);
-        setHasMoreData(false);
+        router.push(
+          {
+            pathname: `/properties-on-map/`,
+            query: { lang },
+          },
+          `/properties-on-map/?lang=${lang}`
+        );
       }
     } catch (error) {
-      console.error("Error fetching properties:", error);
-      setProperties([]);
-      setHasMoreData(false);
-    } finally {
-      setIsLoading(false);
-      setIsLoadingMore(false);
+      console.error("Error updating URL with filters:", error);
     }
+  }, [router, lang, encodeFilters]);
+
+  // Built from appliedFilters (not live SearchBox state) + bounds, so filter apply or map pan reactively refetches via queryKey change.
+  const apiParams = {
+    filters: encodeFilters({ ...appliedFilters, bounds: bounds || locationBounds }),
   };
+
+  const propertyOnMapQuery = useQuery(propertyOnMapQueryDef(apiParams, { activeLanguage: language, activeCountryId }));
+
+  // Backend returns every property within the current bounds in one response — no offset/limit pagination to slice client-side. Slicing here previously fed the map a partial list, hiding markers (e.g. rent properties) that fell outside the first page.
+  const properties = propertyOnMapQuery.data?.data || [];
 
   // Sort properties
   const handleSortChange = (value) => {
@@ -293,26 +377,6 @@ const PropertiesOnMap = () => {
     setCountry(value);
   };
 
-  const handleMinPriceChange = (value) => {
-    setMinPrice(value);
-  };
-
-  const handleMaxPriceChange = (value) => {
-    setMaxPrice(value);
-  };
-
-  const handlePostedSinceChange = (value) => {
-    setPostedSince(value);
-  };
-
-  const handleAmenitiesChange = (value) => {
-    setAmenities(value);
-  };
-
-  const handleNearbyPlacesChange = (value) => {
-    setNearbyPlaces(value);
-  };
-
   const handleShowAdvancedFiltersChange = (value) => {
     setShowAdvancedFilters(value);
   };
@@ -321,12 +385,7 @@ const PropertiesOnMap = () => {
     // Prevent default form submission behavior
     setShowAdvancedFilters(false);
 
-    // Reset pagination when applying new filters
-    setCurrentPage(1);
-    setHasMoreData(true);
-
-    // Update URL first with shallow routing
-    updateURLWithFilters({
+    const filtersToApply = {
       propertyType,
       selectedCategory,
       keywords,
@@ -338,11 +397,71 @@ const PropertiesOnMap = () => {
       postedSince,
       amenities,
       nearbyPlaces,
+      isFeatured,
+      isPremium,
+    };
+
+    // Deliberately does NOT setAppliedFilters here — the URL-driven effect above is the only thing that sets appliedFilters. Doing it here too would double-fetch (once immediately, once when router.push lands) — same bug already fixed in PropertyList.jsx/ProjectListing.jsx/ViewAllPropertyListing.jsx/ViewAllProjectListing.jsx.
+    updateURLWithFilters({
+      ...filtersToApply,
       showAdvancedFilters: false
     });
+  };
 
-    // Then fetch properties without causing page reload
-    fetchProperties();
+  // PropertySideFilter seeds its own state from this and resets whenever the object identity
+  // changes, so it has to stay memoized or every keystroke elsewhere would wipe the sheet.
+  // Shape matches what that component reads, including the "1"/"" promoted/is_premium strings.
+  const sideFilterCurrentFilters = useMemo(() => ({
+    keywords,
+    property_type: propertyType === 'All' ? '' : propertyType,
+    category_id: selectedCategory || '',
+    city,
+    state,
+    country,
+    min_price: minPrice,
+    max_price: maxPrice,
+    posted_since: postedSince === 'anytime' ? '' : postedSince,
+    amenities,
+    nearbyPlaces,
+    promoted: isFeatured ? "1" : "",
+    is_premium: isPremium ? "1" : "",
+  }), [keywords, propertyType, selectedCategory, city, state, country, minPrice, maxPrice, postedSince, amenities, nearbyPlaces, isFeatured, isPremium]);
+
+  // PropertySideFilter strips empty values from its payload, so every field needs a fallback.
+  const handleSideFilterApply = (filters) => {
+    const next = {
+      propertyType: filters.property_type || 'All',
+      selectedCategory: filters.category_id || '',
+      keywords: filters.keywords || '',
+      city: filters.city || '',
+      state: filters.state || '',
+      country: filters.country || '',
+      minPrice: filters.min_price || '',
+      maxPrice: filters.max_price || '',
+      postedSince: filters.posted_since || 'anytime',
+      amenities: filters.amenities || [],
+      nearbyPlaces: filters.nearbyPlaces || [],
+      isFeatured: Boolean(filters.promoted),
+      isPremium: filters.is_premium === "1",
+    };
+
+    setPropertyType(next.propertyType);
+    setSelectedCategory(next.selectedCategory);
+    setKeywords(next.keywords);
+    setCity(next.city);
+    setState(next.state);
+    setCountry(next.country);
+    setMinPrice(next.minPrice);
+    setMaxPrice(next.maxPrice);
+    setPostedSince(next.postedSince);
+    setAmenities(next.amenities);
+    setNearbyPlaces(next.nearbyPlaces);
+    setIsFeatured(next.isFeatured);
+    setIsPremium(next.isPremium);
+    setShowAdvancedFilters(false);
+
+    // Same as handleApplyFilters: the URL-driven effect owns appliedFilters, so don't set it here.
+    updateURLWithFilters({ ...next, showAdvancedFilters: false });
   };
 
   const handleClearFilters = () => {
@@ -358,6 +477,8 @@ const PropertiesOnMap = () => {
       postedSince: 'anytime',
       amenities: [],
       nearbyPlaces: [],
+      isFeatured: false,
+      isPremium: false,
       showAdvancedFilters: false
     };
     setPropertyType(clearedFilters.propertyType);
@@ -371,11 +492,10 @@ const PropertiesOnMap = () => {
     setPostedSince(clearedFilters.postedSince);
     setAmenities(clearedFilters.amenities);
     setNearbyPlaces(clearedFilters.nearbyPlaces);
+    setIsFeatured(false);
+    setIsPremium(false);
     setShowAdvancedFilters(clearedFilters.showAdvancedFilters);
-
-    // Reset pagination when clearing filters
-    setCurrentPage(1);
-    setHasMoreData(true);
+    // Deliberately does NOT setAppliedFilters — same reasoning as handleApplyFilters above.
 
     router.push(
       {
@@ -384,23 +504,7 @@ const PropertiesOnMap = () => {
       },
       `/properties-on-map/?lang=${lang}`
     );
-
-    // Fetch properties after clearing filters to show updated results
-    fetchProperties(true);
   };
-
-  // Handle load more functionality
-  const handleLoadMore = () => {
-    if (!isLoadingMore && hasMoreData) {
-      fetchProperties(false, true);
-    }
-  };
-
-  // Initial fetch
-  useEffect(() => {
-    fetchProperties();
-  }, [language]);
-
   return (
     <div className="min-h-screen">
       <NewBreadcrumb
@@ -411,6 +515,7 @@ const PropertiesOnMap = () => {
       {/* Search Box with props */}
       <div className="shadow-[0px_36px_36px_3px_#ADB3B829]">
         <SearchBox
+          externalSmartFilters
           propertyType={propertyType}
           selectedCategory={selectedCategory}
           keywords={keywords}
@@ -419,9 +524,6 @@ const PropertiesOnMap = () => {
           country={country}
           minPrice={minPrice}
           maxPrice={maxPrice}
-          postedSince={postedSince}
-          amenities={amenities}
-          nearbyPlaces={nearbyPlaces}
           showAdvancedFilters={showAdvancedFilters}
           onPropertyTypeChange={handlePropertyTypeChange}
           onCategoryChange={handleCategoryChange}
@@ -429,11 +531,6 @@ const PropertiesOnMap = () => {
           onCityChange={handleCityChange}
           onStateChange={handleStateChange}
           onCountryChange={handleCountryChange}
-          onMinPriceChange={handleMinPriceChange}
-          onMaxPriceChange={handleMaxPriceChange}
-          onPostedSinceChange={handlePostedSinceChange}
-          onAmenitiesChange={handleAmenitiesChange}
-          onNearbyPlacesChange={handleNearbyPlacesChange}
           onShowAdvancedFiltersChange={handleShowAdvancedFiltersChange}
           onApplyFilters={handleApplyFilters}
           onClearFilters={handleClearFilters}
@@ -441,14 +538,39 @@ const PropertiesOnMap = () => {
         />
       </div>
 
+      {/* Smart Filters opens the full side filter — a bottom sheet on phones, a sidebar above that */}
+      <Sheet open={showAdvancedFilters} onOpenChange={setShowAdvancedFilters}>
+        <SheetContent
+          side={isMobile ? "bottom" : (isRtl ? "left" : "right")}
+          className={`flex flex-col !p-0 [&>button]:hidden ${isMobile ? "h-[85vh] w-full rounded-t-lg" : "h-full w-full"}`}
+        >
+          <div className="h-full overflow-y-auto no-scrollbar p-2">
+            <PropertySideFilter
+              showBorder={false}
+              onFilterApply={handleSideFilterApply}
+              handleClearFilter={handleClearFilters}
+              currentFilters={sideFilterCurrentFilters}
+              isMobileSheet={showAdvancedFilters}
+              setIsFilterSheetOpen={setShowAdvancedFilters}
+              // Bottom sheet has no side room; the sidebar opens from the right, so pickers go left.
+              popoverSide={isMobile ? "top" : "left"}
+              // The Smart Filters button opened this, so skip the duplicate search-row fields
+              // and the second Smart Filters toggle inside.
+              smartFiltersOnly
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
+
       {/* Main Content - Map and Property Listings */}
       <div className="">
         <div className="flex flex-col gap-6 xl:flex-row">
           {/* Map Section - Left side on desktop */}
-          <div className="h-[500px] xl:h-[1318px] w-full overflow-hidden !rounded-none border shadow-md xl:min-w-[52%] 2xl:min-w-[57%]">
+          <div className="h-[500px] xl:h-[1318px] w-full overflow-hidden !rounded-none border shadow-md xl:min-w-[52%] 2xl:min-w-[57%] relative">
             <PropertyOnMapView
               containerStyle={containerStyle}
               defaultCenter={defaultCenter}
+              zoom={focusZoom}
               onLoad={onLoad}
               onUnload={onUnload}
               isMapLoaded={isMapLoaded}
@@ -458,18 +580,22 @@ const PropertiesOnMap = () => {
               iconConfig={iconConfig}
               data={properties}
               isInteractive={true}
+              onBoundsChange={handleBoundsChange}
+              programmaticMoveRef={isProgrammaticMoveRef}
+              extendProgrammaticMove={scheduleProgrammaticMoveClear}
             />
           </div>
 
           {/* Property Listings - Right side on desktop */}
-          <div className="container px-3 md:px-0 mt-10">
+          <div className="container px-3  mt-10">
             {/* Heading and Sort */}
             <div className="h-full w-full">
 
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-xl md:text-2xl font-semibold">
                   {t("propertylisting")}
                 </h2>
+              </div>
                 {/* <div className="flex items-center">
                 <span className="mr-2 text-sm">{t("sortBy")}:</span>
                 <Select value={sortBy} onValueChange={handleSortChange}>
@@ -488,11 +614,10 @@ const PropertiesOnMap = () => {
                     </SelectContent>
                     </Select>
               </div> */}
-              </div>
 
               {/* Property Cards */}
-              <div className="md:max-h-[1260px] w-full xl:max-w-[620px] items-center justify-center md:justify-normal overflow-y-auto lg:mr-[50px] xl:mr-[140px]">
-                {isLoading ? (
+              <div className="md:max-h-[1260px] w-full xl:max-w-[620px] items-center justify-center md:justify-normal overflow-y-auto ltr:lg:mr-[50px] rtl:lg:ml-[50px] ltr:xl:mr-[140px] rtl:xl:ml-[140px] ">
+                {propertyOnMapQuery.isLoading ? (
                   // Loading skeletons
                   <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-2">
                     {Array.from({ length: 4 }).map((_, index) => (
@@ -514,19 +639,6 @@ const PropertiesOnMap = () => {
                 ) : (
                   <div className="py-12 text-center">
                     <p className="text-gray-500">{t("noPropertiesFound")}</p>
-                  </div>
-                )}
-
-                {/* Load More Button */}
-                {!isLoading && properties.length > 0 && hasMoreData && (
-                  <div className="flex justify-center py-3">
-                    <button
-                      onClick={handleLoadMore}
-                      disabled={isLoadingMore}
-                      className="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                    >
-                      {isLoadingMore ? t("loading") : t("loadMore")}
-                    </button>
                   </div>
                 )}
               </div>

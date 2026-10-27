@@ -33,7 +33,7 @@ import flutterwaveIcon from "@/assets/paymentIcons/flutterwave.png";
 import cashfreeIcon from "@/assets/paymentIcons/cashfree.png";
 import phonepeIcon from "@/assets/paymentIcons/phonepe.png";
 import midtransIcon from "@/assets/paymentIcons/midtrans.png";
-import { isRTL } from "@/utils/helperFunction";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const PaymentSelectionModal = ({
   isOpen,
@@ -60,7 +60,7 @@ const PaymentSelectionModal = ({
   const t = useTranslation();
   const lang = router?.query?.lang;
 
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   const [showBankDetails, setShowBankDetails] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -75,6 +75,7 @@ const PaymentSelectionModal = ({
   // Auto-show bank details if only bank transfer is active
   useEffect(() => {
     if (isOpen && bankTransferActive && !hasOnlinePayment) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowBankDetails(true);
       setSelectedPaymentMethod("bank");
       setSelectedPaymentType("offline");
@@ -84,6 +85,7 @@ const PaymentSelectionModal = ({
   // Reset states when modal closes
   useEffect(() => {
     if (!isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowBankDetails(false);
       setError(null);
       setTransactionId(null);
@@ -374,12 +376,12 @@ const PaymentSelectionModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClosePaymentSelectionModal}>
-      <DialogContent className="mx-auto max-w-2xl rounded-2xl bg-white p-0 shadow-lg [&>button]:hidden max-h-[85vh] overflow-y-auto">
+      <DialogContent className="mx-auto max-w-2xl rounded-2xl bg-white p-0 shadow-lg [&>button]:hidden max-h-[85vh] overflow-hidden flex flex-col">
         {!showBankDetails ? (
           // Payment Method Selection View
-          <div className="flex flex-col bg-white overflow-hidden relative rounded-2xl size-full">
+          <div className="flex flex-col bg-white overflow-hidden relative rounded-2xl size-full max-h-[85vh]">
             {/* Header */}
-            <div className="newBorderColor border-b border-solid flex gap-4 items-center px-6 py-4 relative rounded-t-[16px] shrink-0 w-full">
+            <div className="newBorderColor border-b border-solid flex gap-4 items-center px-6 py-4 relative rounded-t-2xl shrink-0 w-full bg-white z-10">
               <div className="flex flex-1 flex-col items-start justify-center relative min-w-px">
                 <div className="flex items-center justify-center relative shrink-0">
                   <div className="flex flex-col font-bold justify-center relative shrink-0 brandColor text-base whitespace-nowrap">
@@ -392,121 +394,119 @@ const PaymentSelectionModal = ({
               </button>
             </div>
 
-            {/* Body */}
-            <div className="flex flex-col gap-8 items-end p-6 relative shrink-0 w-full">
-              <div className="flex flex-col gap-6 items-center justify-center relative rounded-lg shrink-0 w-full">
+            {/* Scrollable Content Body */}
+            <div className="flex-1 overflow-y-auto p-6 relative w-full space-y-6 scrollbar-thin">
+              {/* Order Summary */}
+              {priceData && (
+                <div className="primaryBackgroundBg newBorder border-solid flex flex-col items-start relative rounded-lg shrink-0 w-full">
+                  <div className="flex flex-col items-start justify-center p-4 relative shrink-0 w-full gap-4">
+                    <div className="flex flex-col md:flex-row font-bold items-center justify-between relative shrink-0 brandColor text-base w-full whitespace-pre-wrap">
+                      <p className="relative shrink-0">{t("subscriptionPlan")}</p>
+                      <p className="relative shrink-0 text-right">
+                        {priceData?.translated_name || priceData?.name} {priceData?.duration > 0 ? `(${Math.ceil(priceData.duration / 24)} ${t("days")})` : ""}
+                      </p>
+                    </div>
 
-                {/* Order Summary */}
-                {priceData && (
-                  <div className="primaryBackgroundBg newBorder border-solid flex flex-col items-start relative rounded-lg shrink-0 w-full">
-                    <div className="flex flex-col items-start justify-center p-4 relative shrink-0 w-full gap-4">
-                      <div className="flex flex-col md:flex-row font-bold items-center justify-between relative shrink-0 brandColor text-base w-full whitespace-pre-wrap">
-                        <p className="relative shrink-0">{t("subscriptionPlan")}</p>
-                        <p className="relative shrink-0 text-right">
-                          {priceData?.translated_name || priceData?.name} {priceData?.duration > 0 ? `(${Math.ceil(priceData.duration / 24)} ${t("days")})` : ""}
+                    {/* Divider */}
+                    <div className="h-0 relative shrink-0 w-full border-t border-dashed newBorderColor"></div>
+
+                    <div className="bg-white flex flex-col items-start p-3 relative rounded-lg shrink-0 w-full">
+                      <div className="flex items-center justify-between relative shrink-0 w-full">
+                        <p className="font-bold relative brandColor text-base">
+                          {t("totalAmount")}
                         </p>
-                      </div>
-
-                      {/* Divider */}
-                      <div className="h-0 relative shrink-0 w-full border-t border-dashed newBorderColor"></div>
-
-                      <div className="bg-white flex flex-col items-start p-3 relative rounded-lg shrink-0 w-full">
-                        <div className="flex items-center justify-between relative shrink-0 w-full">
-                          <p className="font-bold relative brandColor text-base">
-                            {t("totalAmount")}
+                        <div className="flex gap-2 items-center justify-end relative shrink-0 brandColor whitespace-nowrap">
+                          <p className="font-bold relative shrink-0 text-xl">
+                            {CurrencySymbol}{priceData?.price}
                           </p>
-                          <div className="flex gap-2 items-center justify-end relative shrink-0 brandColor whitespace-nowrap">
-                            <p className="font-bold relative shrink-0 text-xl">
-                              {CurrencySymbol}{priceData?.price}
-                            </p>
-                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                )}
-
-                {/* Payment Methods */}
-                <div className="flex flex-col items-start relative shrink-0 w-full">
-                  <div className="flex flex-col gap-3 items-start relative shrink-0 w-full">
-                    <p className="font-bold relative brandColor text-base mb-1">
-                      {t("choosePaymentMethod")}
-                    </p>
-
-                    {availableOfflinePayments.map((method) => (
-                      <button
-                        key={method.id}
-                        onClick={() => handlePaymentSelection(method.id, "offline")}
-                        className={cn(
-                          "border border-solid cursor-pointer flex gap-4 items-center p-4 relative rounded-lg shrink-0 w-full transition-colors",
-                          selectedPaymentMethod === method.id && selectedPaymentType === "offline"
-                            ? "primaryBorderColor"
-                            : "newBorderColor"
-                        )}
-                      >
-                        <div className="flex items-center justify-center shrink-0 w-6 h-6 [&>svg]:size-6 [&>svg]:brandColor">
-                          {method.icon}
-                        </div>
-                        <div className="flex flex-1 items-center min-w-px relative">
-                          <p className="font-medium relative shrink-0 brandColor text-base text-left whitespace-nowrap">
-                            {method.name}
-                          </p>
-                        </div>
-
-                        {/* Radio selection indicator */}
-                        <div className={cn(
-                          "border border-solid flex items-center p-1 relative rounded-2xl shrink-0 size-5 transition-colors",
-                          selectedPaymentMethod === method.id && selectedPaymentType === "offline" ? "primaryBorderColor" : "brandBorder"
-                        )}>
-                          {selectedPaymentMethod === method.id && selectedPaymentType === "offline" && (
-                            <div className="primaryBg rounded-full size-full border-2 border-white box-content -m-0.5"></div>
-                          )}
-                        </div>
-                      </button>
-                    ))}
-
-                    {availableOnlinePayments.map((method) => (
-                      <button
-                        key={method.id}
-                        onClick={() => handlePaymentSelection(method.id, "online")}
-                        className={cn(
-                          "border border-solid cursor-pointer flex gap-4 items-center p-4 relative rounded-lg shrink-0 w-full transition-colors",
-                          selectedPaymentMethod === method.id && selectedPaymentType === "online"
-                            ? "primaryBorderColor"
-                            : "newBorderColor"
-                        )}
-                      >
-                        <div className="flex items-center justify-center shrink-0 w-6 h-6 relative overflow-hidden">
-                          <Image
-                            src={method.icon}
-                            alt={method.name}
-                            fill
-                            className="object-contain"
-                          />
-                        </div>
-                        <div className="flex flex-1 items-center min-w-px relative">
-                          <p className="font-medium relative shrink-0 brandColor text-base text-left whitespace-nowrap">
-                            {method.name}
-                          </p>
-                        </div>
-
-                        {/* Radio selection indicator */}
-                        <div className={cn(
-                          "border border-solid flex items-center p-1 relative rounded-2xl shrink-0 size-5 transition-colors",
-                          selectedPaymentMethod === method.id && selectedPaymentType === "online" ? "primaryBorderColor" : "brandBorder"
-                        )}>
-                          {selectedPaymentMethod === method.id && selectedPaymentType === "online" && (
-                            <div className="primaryBg rounded-full size-full border-2 border-white box-content -m-0.5"></div>
-                          )}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
                 </div>
+              )}
 
+              {/* Payment Methods */}
+              <div className="flex flex-col items-start relative shrink-0 w-full">
+                <div className="flex flex-col gap-3 items-start relative shrink-0 w-full">
+                  <p className="font-bold relative brandColor text-base mb-1">
+                    {t("choosePaymentMethod")}
+                  </p>
+
+                  {availableOfflinePayments.map((method) => (
+                    <button
+                      key={method.id}
+                      onClick={() => handlePaymentSelection(method.id, "offline")}
+                      className={cn(
+                        "border border-solid cursor-pointer flex gap-4 items-center p-4 relative rounded-lg shrink-0 w-full transition-colors",
+                        selectedPaymentMethod === method.id && selectedPaymentType === "offline"
+                          ? "primaryBorderColor"
+                          : "newBorderColor"
+                      )}
+                    >
+                      <div className="flex items-center justify-center shrink-0 w-6 h-6 [&>svg]:size-6 [&>svg]:brandColor">
+                        {method.icon}
+                      </div>
+                      <div className="flex flex-1 items-center min-w-px relative">
+                        <p className="font-medium relative shrink-0 brandColor text-base text-left whitespace-nowrap">
+                          {method.name}
+                        </p>
+                      </div>
+
+                      {/* Radio selection indicator */}
+                      <div className={cn(
+                        "border border-solid flex items-center p-1 relative rounded-2xl shrink-0 size-5 transition-colors",
+                        selectedPaymentMethod === method.id && selectedPaymentType === "offline" ? "primaryBorderColor" : "brandBorder"
+                      )}>
+                        {selectedPaymentMethod === method.id && selectedPaymentType === "offline" && (
+                          <div className="primaryBg rounded-full size-full border-2 border-white box-content -m-0.5"></div>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+
+                  {availableOnlinePayments.map((method) => (
+                    <button
+                      key={method.id}
+                      onClick={() => handlePaymentSelection(method.id, "online")}
+                      className={cn(
+                        "border border-solid cursor-pointer flex gap-4 items-center p-4 relative rounded-lg shrink-0 w-full transition-colors",
+                        selectedPaymentMethod === method.id && selectedPaymentType === "online"
+                          ? "primaryBorderColor"
+                          : "newBorderColor"
+                      )}
+                    >
+                      <div className="flex items-center justify-center shrink-0 w-6 h-6 relative overflow-hidden">
+                        <Image
+                          src={method.icon}
+                          alt={method.name}
+                          fill
+                          className="object-contain"
+                        />
+                      </div>
+                      <div className="flex flex-1 items-center min-w-px relative">
+                        <p className="font-medium relative shrink-0 brandColor text-base text-left whitespace-nowrap">
+                          {method.name}
+                        </p>
+                      </div>
+
+                      {/* Radio selection indicator */}
+                      <div className={cn(
+                        "border border-solid flex items-center p-1 relative rounded-2xl shrink-0 size-5 transition-colors",
+                        selectedPaymentMethod === method.id && selectedPaymentType === "online" ? "primaryBorderColor" : "brandBorder"
+                      )}>
+                        {selectedPaymentMethod === method.id && selectedPaymentType === "online" && (
+                          <div className="primaryBg rounded-full size-full border-2 border-white box-content -m-0.5"></div>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
+            </div>
 
-              {/* Action Button */}
+            {/* Sticky Bottom Action Button / Footer */}
+            <div className="p-4 md:px-6 md:py-4 bg-white border-t newBorderColor shrink-0 w-full z-10">
               <button
                 onClick={handleContinue}
                 disabled={!selectedPaymentMethod}
@@ -520,8 +520,8 @@ const PaymentSelectionModal = ({
           </div>
         ) : (
           // Bank Transfer Details View
-          <div className="max-h-[600px] space-y-6 overflow-y-auto p-6 scrollbar-thin">
-            <DialogHeader className="space-y-2">
+          <div className="flex flex-col bg-white overflow-hidden relative rounded-2xl size-full max-h-[85vh]">
+            <DialogHeader className="space-y-2 px-6 py-4 border-b newBorderColor shrink-0">
               <div className="flex items-center gap-3">
                 {hasOnlinePayment && (
                   <button
@@ -538,67 +538,72 @@ const PaymentSelectionModal = ({
               </div>
             </DialogHeader>
 
-            {/* Bank Details Fields */}
-            <div className="space-y-4">
-              {bankDetails &&
-                bankDetails.map((detail, index) => (
-                  <div key={index} className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      {detail.translated_title || detail.title}
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        value={detail.value}
-                        readOnly
-                        className="w-full rounded-lg border border-gray-300 bg-gray-50 p-3 font-mono text-sm text-gray-800"
-                      />
-                      <button
-                        onClick={() => copyToClipboard(detail.value)}
-                        className={`absolute top-1/2 -translate-y-1/2 transform rounded p-1 transition-colors hover:bg-gray-200
-                        ${isRtl ? "left-3 right-auto rotate-180" : "left-auto right-3"}
-                        `}
-                        aria-label="Copy to clipboard"
-                      >
-                        <FaCopy className="h-4 w-4 text-gray-600" />
-                      </button>
+            {/* Scrollable Bank Details Body */}
+            <div className="flex-1 space-y-6 overflow-y-auto p-6 scrollbar-thin">
+              {/* Bank Details Fields */}
+              <div className="space-y-4">
+                {bankDetails &&
+                  bankDetails.map((detail, index) => (
+                    <div key={index} className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        {detail.translated_title || detail.title}
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={detail.value}
+                          readOnly
+                          className="w-full rounded-lg border border-gray-300 bg-gray-50 p-3 font-mono text-sm text-gray-800"
+                        />
+                        <button
+                          onClick={() => copyToClipboard(detail.value)}
+                          className={`absolute top-1/2 -translate-y-1/2 transform rounded p-1 transition-colors hover:bg-gray-200
+                          ${isRtl ? "left-3 right-auto rotate-180" : "left-auto right-3"}
+                          `}
+                          aria-label="Copy to clipboard"
+                        >
+                          <FaCopy className="h-4 w-4 text-gray-600" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-            </div>
-
-            {/* Upload Section */}
-            {renderUploadSection()}
-
-            {/* Info Note */}
-            <div className="blueBgLight flex items-start gap-3 rounded-lg border p-4">
-              <FaInfoCircle className="blueTextColor mt-0.5 h-5 w-5 flex-shrink-0" />
-              <p className="blueTextColor text-sm">{t("bankTransferNote")}</p>
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
-                {error}
+                  ))}
               </div>
-            )}
 
-            {/* Action Button - Only show Complete Payment when file is uploaded */}
+              {/* Upload Section */}
+              {renderUploadSection()}
+
+              {/* Info Note */}
+              <div className="blueBgLight flex items-start gap-3 rounded-lg border p-4">
+                <FaInfoCircle className="blueTextColor mt-0.5 h-5 w-5 flex-shrink-0" />
+                <p className="blueTextColor text-sm">{t("bankTransferNote")}</p>
+              </div>
+
+              {/* Error Message */}
+              {error && (
+                <div className="rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
+                  {error}
+                </div>
+              )}
+            </div>
+
+            {/* Action Button - Sticky footer when file is uploaded */}
             {file && (
-              <Button
-                className="primaryBg w-full rounded-lg py-3 font-medium text-white transition-colors hover:opacity-80 disabled:opacity-50"
-                onClick={handleInitiateBankTransfer}
-                disabled={isUploading}
-              >
-                {isUploading ? (
-                  <div className="flex items-center justify-center space-x-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                    <span>{t("uploadingReceipt")}</span>
-                  </div>
-                ) : (
-                  t("confirmPayment")
-                )}
-              </Button>
+              <div className="p-4 md:px-6 md:py-4 bg-white border-t newBorderColor shrink-0 w-full">
+                <Button
+                  className="primaryBg w-full rounded-lg py-3 font-medium text-white transition-colors hover:opacity-80 disabled:opacity-50"
+                  onClick={handleInitiateBankTransfer}
+                  disabled={isUploading}
+                >
+                  {isUploading ? (
+                    <div className="flex items-center justify-center space-x-2">
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                      <span>{t("uploadingReceipt")}</span>
+                    </div>
+                  ) : (
+                    t("confirmPayment")
+                  )}
+                </Button>
+              </div>
             )}
           </div>
         )}

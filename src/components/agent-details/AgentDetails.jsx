@@ -10,75 +10,93 @@ import AgentHorizontalCardSkeleton from "../skeletons/AgentHorizontalCardSkeleto
 import UnlockPremiumPropertyCardSkeleton from "../skeletons/UnlockPremiumPropertyCardSkeleton";
 import AboutAgentSkeleton from "../skeletons/AboutAgentSkeleton";
 import ProjectCardWithSwiper from "../cards/ProjectCardWithSwiper";
-import AgentHorizontalCard from "../cards/AgentHorizontalCard";
+import AgentVerticleCard from "../cards/AgentVerticleCard";
 import UnlockPremiumPropertyCard from "../cards/UnlockPremiumPropertyCard";
 import ShareDialog from "../reusable-components/ShareDialog";
-import AgentStats from "./AgentStats";
 import { useSelector, useDispatch } from "react-redux";
 import { setStoriesData } from "@/redux/slices/storiesSlice";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { AppointmentScheduleModal } from "../appointment-modal";
-import { isRTL, showLoginSwal, generateBase64FilterUrl, decodeBase64FilterUrl, buildProjectFilters, getPostedSinceString } from "@/utils/helperFunction";
+import { showLoginSwal, generateBase64FilterUrl, decodeBase64FilterUrl, buildProjectFilters, getPostedSinceString } from "@/utils/helperFunction";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import LoginModal from "../modal/LoginModal";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import PropertySideFilter from "../pagescomponents/PropertySideFilter";
 import ProjectSideFilter from "../pagescomponents/ProjectSideFilter";
 import { IoFilterSharp } from "react-icons/io5";
-import AgentBannerAlt from "@/assets/AgentBannerAlt.svg";
-import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
+import { useQuery } from "@tanstack/react-query";
+import { agentDetailQueryDef, agentProjectsQueryDef } from "@/lib/agentDetailQueries";
 import { trackEvent } from "@/utils/analytics";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 const AgentDetails = () => {
   const t = useTranslation();
   const router = useRouter();
   const { slug, lang } = router?.query;
 
-  const isRtl = isRTL()
+  const isRtl = useSSRSafeIsRTL()
 
-  // Tab state management - default to about agent
-  const [selectedTab, setSelectedTab] = useState(
-    router?.query?.is_admin === "true" ? "properties" : "about",
-  );
+  // Tab state management - default to properties
+  const [selectedTab, setSelectedTab] = useState("properties");
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const [propertyFilters, setPropertyFilters] = useState({});
   const [projectFilters, setProjectFilters] = useState({});
   const userData = useSelector((state) => state?.User?.data);
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const language = useActiveLocale();
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
   const dispatch = useDispatch();
-
-  // Agent data state
-  const [agentDetails, setAgentDetails] = useState(null);
-  const [isAgentLoading, setIsAgentLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  // Properties state
-  const [properties, setProperties] = useState([]);
-  const [isPropertiesLoading, setIsPropertiesLoading] = useState(false);
-  const [propertiesOffset, setPropertiesOffset] = useState(0);
-  const [propertiesTotal, setPropertiesTotal] = useState(0);
-  const [loadingMoreProperties, setLoadingMoreProperties] = useState(false);
-
-  // Projects state
-  const [projects, setProjects] = useState([]);
-  const [isProjectsLoading, setIsProjectsLoading] = useState(false);
-  const [projectsOffset, setProjectsOffset] = useState(0);
-  const [projectsTotal, setProjectsTotal] = useState(0);
-  const [loadingMoreProjects, setLoadingMoreProjects] = useState(false);
-
-  const [isFeatureAvailable, setIsFeatureAvailable] = useState(false);
-  const [premiumPropertiesCount, setPremiumPropertiesCount] = useState(0);
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
   // Configuration - Separate limits for properties and projects
   const propertiesLimit = 8; // Limit for properties tab
+  const isAdminView = router?.query?.is_admin === "true";
+  const agentDetailQuery = useQuery(
+    agentDetailQueryDef({ slug, isAdmin: isAdminView, limit: propertiesLimit })
+  );
+  const agentProjectsQuery = useQuery(
+    agentProjectsQueryDef({ slug, isAdmin: isAdminView, limit: 6 })
+  );
+
+  // Agent data state
+  const [agentDetails, setAgentDetails] = useState(() => {
+    const customerData = agentDetailQuery.data?.data?.customer_data;
+    return customerData ? { ...customerData, is_admin: isAdminView } : null;
+  });
+  const [isAgentLoading, setIsAgentLoading] = useState(() => !agentDetailQuery.data);
+  const [error, setError] = useState(null);
+
+  // Properties state — seeded from the SSR-prefetched page-1 agentDetailQuery so the properties tab has real content in the initial HTML instead of waiting for the client-only filter-sync effect (gated on router.isReady).
+  const [properties, setProperties] = useState(() => agentDetailQuery.data?.data?.properties_data || []);
+  const [isPropertiesLoading, setIsPropertiesLoading] = useState(() => !agentDetailQuery.data);
+  const [propertiesOffset, setPropertiesOffset] = useState(0);
+  const [propertiesTotal, setPropertiesTotal] = useState(() => agentDetailQuery.data?.total || 0);
+  const [loadingMoreProperties, setLoadingMoreProperties] = useState(false);
+  // Backend's `total` can be inflated relative to what properties_data actually returns
+  // (e.g. a property counted in the stat but excluded from the listing) — once a page
+  // comes back empty, stop offering Load More regardless of what `total` still claims.
+  const [propertiesExhausted, setPropertiesExhausted] = useState(false);
+
+  // Projects state — same SSR-seeding via agentProjectsQuery.
+  const [projects, setProjects] = useState(() => agentProjectsQuery.data?.data?.projects_data || []);
+  const [isProjectsLoading, setIsProjectsLoading] = useState(() => !agentProjectsQuery.data);
+  const [projectsOffset, setProjectsOffset] = useState(0);
+  const [projectsTotal, setProjectsTotal] = useState(() => agentProjectsQuery.data?.total || 0);
+  const [loadingMoreProjects, setLoadingMoreProjects] = useState(false);
+  const [projectsExhausted, setProjectsExhausted] = useState(false);
+
+  const [isFeatureAvailable, setIsFeatureAvailable] = useState(() => agentDetailQuery.data?.data?.feature_available || false);
+  const [premiumPropertiesCount, setPremiumPropertiesCount] = useState(() => agentDetailQuery.data?.data?.premium_properties_count || 0);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+
   const projectsLimit = 6;   // Limit for projects tab
   const [isExpanded, setIsExpanded] = useState(false);
   const [showAppointmentModule, setShowAppointmentModule] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const trackedAgentIdRef = useRef(null);
+  const isFirstPropertiesFilterSyncRef = useRef(true);
 
   const isBookingFromProperty = false;
 
@@ -88,11 +106,14 @@ const AgentDetails = () => {
   const isMobile = useIsMobile();
   const isShare = router?.query?.share === "true";
   // Fetch agent basic data on component mount
-  const fetchAgentBasicData = async () => {
+  const fetchAgentBasicData = async ({ silent = false } = {}) => {
     try {
       if (!slug) return;
 
-      setIsAgentLoading(true);
+      if (!silent) {
+        setIsAgentLoading(true);
+        setIsPropertiesLoading(true);
+      }
       const res = await getAgentPropertiesApi({
         slug_id: slug,
         is_projects: "",
@@ -106,6 +127,8 @@ const AgentDetails = () => {
         setAgentDetails(agent);
         setIsFeatureAvailable(res.data.feature_available);
         setPremiumPropertiesCount(res.data.premium_properties_count);
+        setProperties(res.data?.properties_data || []);
+        setPropertiesTotal(res.total || 0);
         if (agent.id) {
           fetchAgentStories(agent.id);
           if (trackedAgentIdRef.current !== agent.id) {
@@ -123,7 +146,8 @@ const AgentDetails = () => {
       console.error("Error fetching agent basic data:", error);
       setError("Failed to load agent data");
     } finally {
-      setIsAgentLoading(false);
+      if (!silent) setIsAgentLoading(false);
+      setIsPropertiesLoading(false);
     }
   };
 
@@ -144,12 +168,13 @@ const AgentDetails = () => {
     isLoadMore = false,
     offsetOverride = null,
     filtersOverride = null,
+    { silent = false } = {},
   ) => {
     try {
       if (!slug) return;
 
       if (!isLoadMore) {
-        setIsPropertiesLoading(true);
+        if (!silent) setIsPropertiesLoading(true);
         if (offsetOverride === null) setPropertiesOffset(0);
       } else {
         setLoadingMoreProperties(true);
@@ -185,8 +210,10 @@ const AgentDetails = () => {
 
         if (isLoadMore) {
           setProperties((prev) => [...prev, ...newProperties]);
+          if (newProperties.length === 0) setPropertiesExhausted(true);
         } else {
           setProperties(newProperties);
+          setPropertiesExhausted(false);
         }
 
         setPropertiesTotal(res.total || 0);
@@ -203,7 +230,7 @@ const AgentDetails = () => {
       console.error("Error fetching properties:", error);
       setError("Failed to load properties");
     } finally {
-      setIsPropertiesLoading(false);
+      if (!silent) setIsPropertiesLoading(false);
       setLoadingMoreProperties(false);
     }
   };
@@ -213,12 +240,13 @@ const AgentDetails = () => {
     isLoadMore = false,
     offsetOverride = null,
     filtersOverride = null,
+    { silent = false } = {},
   ) => {
     try {
       if (!slug) return;
 
       if (!isLoadMore) {
-        setIsProjectsLoading(true);
+        if (!silent) setIsProjectsLoading(true);
         if (offsetOverride === null) setProjectsOffset(0);
       } else {
         setLoadingMoreProjects(true);
@@ -254,8 +282,10 @@ const AgentDetails = () => {
 
         if (isLoadMore) {
           setProjects((prev) => [...prev, ...newProjects]);
+          if (newProjects.length === 0) setProjectsExhausted(true);
         } else {
           setProjects(newProjects);
+          setProjectsExhausted(false);
         }
 
         setProjectsTotal(res.total || 0);
@@ -272,36 +302,52 @@ const AgentDetails = () => {
       console.error("Error fetching projects:", error);
       setError("Failed to load projects");
     } finally {
-      setIsProjectsLoading(false);
+      if (!silent) setIsProjectsLoading(false);
       setLoadingMoreProjects(false);
     }
   };
 
-  // Initial data fetch
+  // A country switch also drives a language change (see Header's handleCountryChange), so this effect fires twice for one switch (activeCountryId, then language), duplicating fetchAgentBasicData/fetchAgentStories. Debounce every run after mount so the cascade coalesces into one fetch.
+  const hasMountedSlugLocaleRef = useRef(false);
   useEffect(() => {
-    if (router?.query?.is_admin === "true") {
+    if (!slug) return;
+
+    if (!hasMountedSlugLocaleRef.current) {
+      hasMountedSlugLocaleRef.current = true;
       fetchAgentBasicData();
-      fetchPropertiesData();
+      if (selectedTab === "projects") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        fetchProjectsData(false, 0, projectFilters);
+      }
       return;
     }
-    if (slug) {
-      fetchAgentBasicData();
-    }
-    return () => {
-      fetchPropertiesData();
-      fetchProjectsData();
-    };
-  }, [slug, userData, language]);
 
-  // Handle tab change with data fetching
+    const timeoutId = setTimeout(() => {
+      fetchAgentBasicData();
+      if (selectedTab === "projects") {
+        fetchProjectsData(false, 0, projectFilters);
+      }
+    }, 300);
+    return () => clearTimeout(timeoutId);
+  }, [slug, language, activeCountryId]);
+
+  // Silent refetch on login/logout so agent-scoped fields stay in sync
+  const hasMountedAuthRef = useRef(false);
+  const isUserLoggedIn = useAuthStatus();
+  useEffect(() => {
+    if (!hasMountedAuthRef.current) {
+      hasMountedAuthRef.current = true;
+      return;
+    }
+    if (!slug) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchAgentBasicData({ silent: true });
+    if (selectedTab === "properties") fetchPropertiesData(false, 0, propertyFilters, { silent: true });
+    if (selectedTab === "projects") fetchProjectsData(false, 0, projectFilters, { silent: true });
+  }, [isUserLoggedIn]);
+
   const handleTabChange = (value) => {
     setSelectedTab(value);
-
-    if (value === "properties" && properties.length === 0) {
-      fetchPropertiesData();
-    } else if (value === "projects" && projects.length === 0) {
-      fetchProjectsData();
-    }
   };
 
   const initializePropertyFiltersFromQuery = useCallback(() => {
@@ -386,9 +432,14 @@ const AgentDetails = () => {
   useEffect(() => {
     if (router?.isReady && selectedTab === "properties") {
       const newFilters = initializePropertyFiltersFromQuery();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPropertyFilters(newFilters);
       setPropertiesOffset(0);
-      fetchPropertiesData(false, 0, newFilters);
+
+      const skipInitialFetch = isFirstPropertiesFilterSyncRef.current && !router?.query?.filters;
+      isFirstPropertiesFilterSyncRef.current = false;
+
+      if (!skipInitialFetch) fetchPropertiesData(false, 0, newFilters);
     }
   }, [router?.isReady, router?.query?.filters, selectedTab]);
 
@@ -396,6 +447,7 @@ const AgentDetails = () => {
   useEffect(() => {
     if (router?.isReady && selectedTab === "projects") {
       const newFilters = initializeProjectFiltersFromQuery();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setProjectFilters(newFilters);
       setProjectsOffset(0);
       fetchProjectsData(false, 0, newFilters);
@@ -522,10 +574,14 @@ const AgentDetails = () => {
   };
 
   // Calculate if more data is available
-  const hasMoreProperties = properties.length < propertiesTotal;
-  const hasMoreProjects = projects.length < projectsTotal;
-  const PropertiesSoldCount = agentDetails?.properties_sold_count;
-  const PropertiesRentCount = agentDetails?.properties_rented_count;
+  // `propertiesTotal` counts premium-locked properties too, but those never come back in
+  // properties_data without a package (feature_available) — so length can never catch up to
+  // the raw total and Load More would show forever. Subtract the locked premium count first.
+  const visiblePropertiesTotal = !isFeatureAvailable
+    ? Math.max(propertiesTotal - premiumPropertiesCount, 0)
+    : propertiesTotal;
+  const hasMoreProperties = properties.length < visiblePropertiesTotal && !propertiesExhausted;
+  const hasMoreProjects = projects.length < projectsTotal && !projectsExhausted;
 
 
   const handleNextStep = (selectedProperty = null) => {
@@ -567,7 +623,7 @@ const AgentDetails = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="primaryBackgroundBg">
-        <div className="container mx-auto">
+        <div className="container mx-auto px-3 sm:px-4">
           <NewBreadcrumb
             title={t("agentDetails")}
             items={[
@@ -578,71 +634,34 @@ const AgentDetails = () => {
             setIsShareModalOpen={setIsShareModalOpen}
           />
         </div>
-
-        {/* Banner container - occupy the whole screen */}
-        <div className="relative w-full">
-          <div className="w-full aspect-[1920/400] h-full overflow-hidden">
-            <ImageWithPlaceholder
-              src={agentDetails?.agent_profile?.agent_banner ?? AgentBannerAlt}
-              alt={`${agentDetails?.agent_profile?.agent_name} - Real Estate Agent`}
-              height={400}
-              width={1920}
-              className="h-full w-full aspect-[1920/400]"
-              loading="lazy"
-            />
-          </div>
-
-          {/* Card overlay - centered inside container mx-auto, overlapping the banner */}
-          <div className="relative z-10 -mt-8 md:-mt-20 lg:-mt-24 xl:-mt-[100px] px-4 pb-6">
-            <div className="container mx-auto space-y-6">
-              <div className="grid grid-cols-12 gap-3">
-                <div className="col-span-12 mx-auto w-full">
-                  {isAgentLoading ? (
-                    <AgentHorizontalCardSkeleton />
-                  ) : agentDetails ? (
-                    <AgentHorizontalCard
-                      agentDetails={agentDetails}
-                      setShowAppointmentModule={handleOpenAppointmentModal}
-                      isFeatureAvailable={isFeatureAvailable}
-                      setIsShareModalOpen={setIsShareModalOpen}
-                    />
-                  ) : (
-                    <div className="rounded-lg border bg-white p-6 text-center">
-                      <p className="text-gray-500">{t("agentNotFound")}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Agent Overview Stats & Unlock Premium Properties Card */}
-              <div className="grid grid-cols-12 gap-6 items-stretch">
-                <div className={`col-span-12 ${premiumPropertiesCount > 0 && !isFeatureAvailable ? "lg:col-span-9" : "lg:col-span-12"}`}>
-                  {agentDetails && (
-                    <AgentStats
-                      agentDetails={agentDetails}
-                      projectsCount={projectsTotal}
-                      propertiesCount={propertiesTotal || agentDetails?.property_count || 0}
-                    />
-                  )}
-                </div>
-
-                {premiumPropertiesCount > 0 && !isFeatureAvailable && (
-                  <div className="col-span-12 lg:col-span-3">
-                    {isAgentLoading ? (
-                      <UnlockPremiumPropertyCardSkeleton />
-                    ) : (
-                      <UnlockPremiumPropertyCard count={premiumPropertiesCount} />
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
       <div className="container mx-auto px-3 py-5 sm:px-4 sm:py-8">
-        <div className="grid grid-cols-12 gap-6 items-start">
-          <div className="col-span-12">
+        <div className="flex flex-col lg:flex-row items-start gap-6">
+          <div className="w-full lg:w-[300px] xl:w-[386px] lg:shrink-0 flex flex-col gap-6 lg:sticky lg:top-[calc(66px+1rem)] lg:self-start">
+            {isAgentLoading ? (
+              <AgentHorizontalCardSkeleton />
+            ) : agentDetails ? (
+              <AgentVerticleCard
+                agentDetails={agentDetails}
+                setShowAppointmentModule={handleOpenAppointmentModal}
+                setIsShareModalOpen={setIsShareModalOpen}
+              />
+            ) : (
+              <div className="rounded-lg border bg-white p-6 text-center">
+                <p className="text-gray-500">{t("agentNotFound")}</p>
+              </div>
+            )}
+
+            {premiumPropertiesCount > 0 && !isFeatureAvailable && (
+              isAgentLoading ? (
+                <UnlockPremiumPropertyCardSkeleton />
+              ) : (
+                <UnlockPremiumPropertyCard count={premiumPropertiesCount} />
+              )
+            )}
+          </div>
+
+          <div className="w-full flex-1 min-w-0">
             {/* Main Content - Tabs */}
             <Tabs
               value={selectedTab}
@@ -651,59 +670,41 @@ const AgentDetails = () => {
               dir={isRtl ? "rtl" : "ltr"}
             >
               {/* Tab Header */}
-              <div className="mb-6 flex flex-col md:flex-row h-fit items-center gap-3 justify-between rounded-lg border bg-white p-2 md:p-4 xl:items-center">
+              <div className="sticky top-[calc(66px+1rem)] z-30 mb-6 flex flex-col md:flex-row h-fit items-center gap-3 justify-between newBorder bg-white rounded-lg p-3 sm:p-4 shadow-sm">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full justify-between">
-                  <TabsList className="grid h-full grid-cols-2 items-center rounded-lg bg-muted/50 bg-white xl:flex xl:w-auto">
+                  <TabsList className="flex flex-col sm:flex-row w-full sm:w-auto h-full items-stretch sm:items-center gap-2 sm:gap-4 bg-white xl:w-auto">
+                    <TabsTrigger
+                      value="properties"
+                      className="data-[state=active]:bg-[#181818] data-[state=active]:text-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 brandColor xl:flex-none"
+                    >
+                      {t("properties")} ({agentDetails?.total_properties || 0})
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="projects"
+                      className="data-[state=active]:bg-[#181818] data-[state=active]:text-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 brandColor xl:flex-none"
+                    >
+                      {t("projects")} ({agentDetails?.total_projects || 0})
+                    </TabsTrigger>
                     {router?.query?.is_admin !== "true" && (
                       <TabsTrigger
                         value="about"
-                        className="data-[state=active]:brandBg data-[state=active]:primaryTextColor bg-white p-3 text-base text-wrap font-medium transition-all duration-200 hover:text-foreground xl:flex-none"
+                        className="data-[state=active]:bg-[#181818] data-[state=active]:text-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 brandColor xl:flex-none"
                       >
                         {t("about")} {t("agent")}
                       </TabsTrigger>
                     )}
-                    <TabsTrigger
-                      value="properties"
-                      className="data-[state=active]:brandBg data-[state=active]:primaryTextColor bg-white p-3 text-base text-wrap font-medium transition-all duration-200 hover:text-foreground xl:flex-none"
-                    >
-                      {t("properties")}
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="projects"
-                      className="data-[state=active]:brandBg data-[state=active]:primaryTextColor bg-white p-3 text-base text-wrap font-medium col-span-2 transition-all duration-200 hover:text-foreground xl:flex-none"
-                    >
-                      {t("projects")}
-                    </TabsTrigger>
                   </TabsList>
 
                   {(selectedTab === "properties" || selectedTab === "projects") && (
                     <button
                       onClick={() => setIsFilterSheetOpen(true)}
-                      className="brandColor brandBorder hover:primaryBg hover:primaryTextColor hover:text-white hover:border-transparent flex items-center justify-center gap-2 rounded-lg border bg-white px-5 py-3 text-base font-medium transition-all duration-200 focus:outline-none"
+                      className="brandColor brandBorder hover:primaryBg hover:primaryTextColor hover:text-white hover:border-transparent flex items-center justify-center gap-2 rounded-lg border bg-white px-4 py-2 sm:px-5 sm:py-3 text-sm sm:text-base font-medium transition-all duration-200 focus:outline-none shrink-0"
                     >
                       <IoFilterSharp size={18} />
                       {t("filter")}
                     </button>
                   )}
                 </div>
-
-                {(PropertiesSoldCount > 0 || PropertiesRentCount > 0) && (
-                  <div className="primaryBackgroundBg secondryTextColor flex flex-wrap md:flex-nowrap text-sm items-center justify-center gap-2 text-justify font-semibold sm:text-base xl:text-right px-3 py-2 md:px-3 md:py-2 lg:px-4 lg:py-3 rounded-lg">
-                    {PropertiesSoldCount > 0 && (
-                      <span className=" text-nowrap font-medium text-sm md:text-base leadColor">
-                        {t("propertySold")} : <span className="font-bold brandColor">{PropertiesSoldCount}</span>
-                      </span>
-                    )}
-                    {PropertiesRentCount > 0 && (
-                      <span className="h-6 w-[1.5px] rounded-full newBorder xl:block" />
-                    )}
-                    {PropertiesRentCount > 0 && (
-                      <span className=" text-nowrap font-medium text-sm md:text-base leadColor">
-                        {t("propertyRented")} : <span className="font-bold brandColor">{PropertiesRentCount}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
               </div>
               {/* About Agent Tab Content */}
               {router?.query?.is_admin !== "true" && (
@@ -739,14 +740,14 @@ const AgentDetails = () => {
               {/* Properties Tab Content */}
               <TabsContent value="properties" className="mt-0 space-y-6">
                 {isPropertiesLoading ? (
-                  <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
                     {[...Array(6)].map((_, index) => (
                       <PropertyCardSkeleton key={index} />
                     ))}
                   </div>
                 ) : properties && properties.length > 0 ? (
                   <>
-                    <div className="grid grid-cols-1 place-items-center gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
                       {properties.map((property) => (
                         <PropertyVerticalCard
                           key={property.id}
@@ -809,7 +810,7 @@ const AgentDetails = () => {
                         ) : (
                           <button
                             onClick={handleLoadMoreProjects}
-                            className="primaryColor primaryBorderColor hover:primaryBg hover:primaryTextColor rounded-lg border bg-transparent px-6 py-3 text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-base"
+                            className="brandColor brandBorder hover:primaryBg hover:primaryTextColor hover:text-white hover:border-transparent rounded-lg border bg-transparent px-6 py-3 text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-base"
                           >
                             {t("loadMore")} {t("projects")}
                           </button>
@@ -894,6 +895,9 @@ const AgentDetails = () => {
                 currentFilters={propertyFilters}
                 isMobileSheet={isFilterSheetOpen}
                 setIsFilterSheetOpen={setIsFilterSheetOpen}
+                // The sheet slides in from the right, so the pickers open into the space on its
+                // left — except on phones, where it leaves no room to either side.
+                popoverSide={isMobile ? "top" : "left"}
               />
             ) : selectedTab === "projects" ? (
               <ProjectSideFilter

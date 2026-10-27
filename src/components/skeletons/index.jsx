@@ -30,6 +30,7 @@ export { default as OwnerDetailsCardSkeleton } from "./OwnerDetailsCardSkeleton"
 export { default as ProjectCardSkeleton } from "./ProjectCardSkeleton";
 export { default as PropertyCardSkeleton } from "./PropertyCardSkeleton";
 export { default as PropertyHorizontalCardSkeleton } from "./PropertyHorizontalCardSkeleton";
+export { default as PropertyCategoryCardSkeleton } from "./PropertyCategoryCardSkeleton";
 export { default as SubscriptionCardSkeleton } from "./SubscriptionCardSkeleton";
 export { default as UnlockPremiumPropertyCardSkeleton } from "./UnlockPremiumPropertyCardSkeleton";
 export { default as VerticlePropertyCardSkeleton } from "./VerticlePropertyCardSkeleton";

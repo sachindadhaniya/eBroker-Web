@@ -33,10 +33,7 @@ const AgentVerificationForm = () => {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isDataLoaded, setIsDataLoaded] = useState(false);
 	const [isRedirecting, setIsRedirecting] = useState(false);
-	// Skips the stale-status toast/redirect below when the redux user data
-	// refreshes as a direct result of just submitting this form, avoiding a
-	// race where both the submit-result toast and the status-effect toast
-	// fire together for the same status transition.
+	// Skips the stale-status toast/redirect below when redux refreshes right after this form's own submit, avoiding a race where both toasts fire for the same status transition.
 	const justSubmittedRef = useRef(false);
 
 	// Fetch form field sections
@@ -362,7 +359,7 @@ const AgentVerificationForm = () => {
 	if (formQuery.isLoading) {
 		return (
 			<div className="mx-auto bg-white">
-				<div className="py-8 px-4 md:px-0">
+				<div className="py-8 px-4 ">
 					<div className="flex items-center justify-between w-full pb-10 relative">
 						<Skeleton className="h-8 w-40" />
 						<Skeleton className="h-0.5 flex-grow mx-4" />
@@ -388,7 +385,7 @@ const AgentVerificationForm = () => {
 	if (formQuery.isError) {
 		return (
 			<div className="mx-auto bg-white">
-				<div className="py-8 px-4 md:px-0">
+				<div className="py-8 px-4 ">
 					<div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
 						<p className="text-red-600 font-medium">
 							{t("failedToLoadForm")}
@@ -421,7 +418,7 @@ const AgentVerificationForm = () => {
 	// ── Main render ──────────────────────────────────────────────────────────
 	return (
 		<div className="mx-auto bg-white newBorder rounded-xl">
-			<div className="py-8 px-4 md:px-0">
+			<div className="py-8 px-4">
 				{/* Stepper Header */}
 				<div className="flex flex-col gap-4 md:flex-row items-center justify-between w-full pb-10 relative">
 					<div className="flex-grow h-0.5 bg-[#E7E7E7] mx-2 md:mx-4" />
@@ -480,7 +477,7 @@ const AgentVerificationForm = () => {
 							onClick={handlePrev}
 							className="flex items-center gap-2 px-6 py-3 h-12 rounded-lg newBorder brandColor font-bold text-sm hover:bg-gray-50 transition-colors"
 						>
-							<FiArrowLeft className="w-4 h-4" />
+							<FiArrowLeft className="w-4 h-4 rtl:rotate-180" />
 							{t("previous")}
 						</button>
 					)}
@@ -497,7 +494,7 @@ const AgentVerificationForm = () => {
 							: isLastStep
 								? t("submit")
 								: t("next")}
-						{!isLastStep && <FiArrowRight className="w-4 h-4" />}
+						{!isLastStep && <FiArrowRight className="w-4 h-4 rtl:rotate-180" />}
 					</button>
 				</div>
 			</div>

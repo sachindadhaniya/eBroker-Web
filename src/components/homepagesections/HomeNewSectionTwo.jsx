@@ -1,10 +1,9 @@
 import { useRef, useState } from "react";
-import dynamic from "next/dynamic";
-
-const PropertyVerticalCard = dynamic(() => import("@/components/cards/PropertyVerticalCard"));
-const PropertyCityCard = dynamic(() => import("../cards/PropertyCityCard"));
-const ProjectCardWithSwiper = dynamic(() => import("../cards/ProjectCardWithSwiper"));
-const CityCard = dynamic(() => import("../cards/CityCard"));
+// Always part of the homepage's initial SSR-rendered content (not optional/heavy like the Leaflet map), so imported statically rather than via next/dynamic() — dynamic import with no loading fallback rendered null instead of the card if the chunk hadn't loaded by hydration, causing a hydration mismatch against the server's HTML (most visible in dev, possible on slow networks in prod).
+import PropertyVerticalCard from "@/components/cards/PropertyVerticalCard";
+import PropertyCityCard from "../cards/PropertyCityCard";
+import ProjectCardWithSwiper from "../cards/ProjectCardWithSwiper";
+import CityCard from "../cards/CityCard";
 
 import Autoplay from "embla-carousel-autoplay";
 
@@ -18,12 +17,14 @@ import {
 } from "@/components/ui/carousel";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { MdArrowForward } from "react-icons/md";
-import { getBgColorConfig, getLocationLatLngFilter, getProjectFilters, isRTL } from "@/utils/helperFunction";
+import { getBgColorConfig, getLocationLatLngFilter, getProjectFilters } from "@/utils/helperFunction";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useRouter } from "next/router";
 import Link from "next/link";
 import { useDispatch } from "react-redux";
 import { setLockedFilter } from "@/redux/slices/propertyListSlice";
+import { useSSRSafeLocation } from "@/hooks/useSSRSafeLocation";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 
 const HomeNewSectionTwo = ({
@@ -39,8 +40,7 @@ const HomeNewSectionTwo = ({
   const t = useTranslation();
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
-  const isRtl = isRTL();
-  const router = useRouter();
+  const isRtl = useSSRSafeIsRTL();
   const autoplayPlugin = useRef(
     Autoplay({
       delay: 3000, // 3 seconds delay between slides
@@ -52,6 +52,10 @@ const HomeNewSectionTwo = ({
   );
   const [api, setApi] = useState(null);
   const bgColor = getBgColorConfig(type);
+  // SSR-safe: {} (no location filter) until mounted, matching what SSR always produces — see useSSRSafeLocation's comment.
+  const locationData = useSSRSafeLocation();
+  // Not router.query.lang: a bare "/" request has no ?lang=, so every link below rendered as "?lang=undefined" in the SSR HTML. See the hook.
+  const activeLocale = useActiveLocale();
 
   const getLockValue = () => {
     switch (type) {
@@ -69,17 +73,17 @@ const HomeNewSectionTwo = ({
   const handleLink = () => {
     switch (type) {
       case "nearby_properties_section":
-        return `/properties/properties-nearby-city?lang=${router?.query?.lang}`;
+        return `/properties/properties-nearby-city?lang=${activeLocale}`;
       case "properties_by_cities_section":
-        return `/properties/properties-nearby-city?lang=${router?.query?.lang}`;
+        return `/properties/properties-nearby-city?lang=${activeLocale}`;
       case "projects_section":
-        return `/projects` + (passLocationFilter ? getProjectFilters(router?.query?.lang) : `?lang=${router?.query?.lang}`);
+        return `/projects` + (passLocationFilter ? getProjectFilters(activeLocale, {}, locationData) : `?lang=${activeLocale}`);
       case "most_viewed_properties_section":
-        return `/properties/most-viewed-properties` + (passLocationFilter ? getLocationLatLngFilter("", "", router?.query?.lang) : `?lang=${router?.query?.lang}`);
+        return `/properties/most-viewed-properties` + (passLocationFilter ? getLocationLatLngFilter("", "", activeLocale, locationData) : `?lang=${activeLocale}`);
       case "most_liked_properties_section":
-        return `/properties/most-favourite-properties` + (passLocationFilter ? getLocationLatLngFilter("", "", router?.query?.lang) : `?lang=${router?.query?.lang}`);
+        return `/properties/most-favourite-properties` + (passLocationFilter ? getLocationLatLngFilter("", "", activeLocale, locationData) : `?lang=${activeLocale}`);
       default:
-        return `/properties` + (passLocationFilter ? getLocationLatLngFilter("", "", router?.query?.lang) : `?lang=${router?.query?.lang}`);
+        return `/properties` + (passLocationFilter ? getLocationLatLngFilter("", "", activeLocale, locationData) : `?lang=${activeLocale}`);
     }
   };
   const getCarouselClassname = () => {
@@ -94,10 +98,10 @@ const HomeNewSectionTwo = ({
   }
   return (
     <div className={`${bgColor}`}>
-      <div className="container mx-auto px-4 md:px-0 py-5 sm:py-6 md:py-10 lg:pt-[60px] pb-3">
-        <div className="flex flex-col gap-6 md:gap-12 xl:gap-8">
+      <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
+        <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
           <div className="flex items-center justify-center md:justify-between gap-4 md:gap-12">
-            <h2 className="max-w-2xl text-xl text-center md:text-start md:text-3xl font-bold">{translated_title || title}</h2>
+            <h2 className="max-w-2xl text-xl md:text-2xl lg:text-3xl font-bold text-center md:text-start">{translated_title || title}</h2>
             {label && data?.length > 1 && (
               <Link
                 href={handleLink()}
@@ -107,10 +111,10 @@ const HomeNewSectionTwo = ({
                     dispatch(setLockedFilter(lock));
                   }
                 }}
-                className="hidden brandColor brandBorder md:flex items-center justify-center gap-2 rounded-lg border bg-white px-4 py-3 text-xl font-normal transition-colors duration-300 hover:bg-gray-50"
+                className="hidden brandColor brandBorder md:flex items-center justify-center gap-2 rounded-lg border bg-white px-3.5 py-2 md:px-4 md:py-3 lg:px-4 lg:py-3 text-sm sm:text-base md:text-lg font-medium transition-colors duration-300 hover:bg-gray-50"
               >
                 {t(label)}
-                <MdArrowForward className={`${isRtl ? "rotate-180" : ""}`} />
+                <MdArrowForward className="rtl:rotate-180" />
               </Link>
             )}
           </div>
@@ -131,7 +135,7 @@ const HomeNewSectionTwo = ({
               onTouchStart={isMobile && data.length > 1 ? autoplayPlugin.current.stop : undefined}
               onTouchEnd={isMobile && data.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play, 3000) : undefined}
             >
-              <CarouselContent className={"2xl:py-4"}>
+              <CarouselContent containerClassName={isMobile ? "py-4" : "md:!py-0"}>
                 {data.map((property) => {
                   return (
                     <CarouselItem
@@ -167,22 +171,22 @@ const HomeNewSectionTwo = ({
                       dispatch(setLockedFilter(lock));
                     }
                   }}
-                  className="md:hidden mt-4 w-fit mx-auto brandColor mb-4 brandBorder flex items-center justify-center gap-2 rounded-lg border bg-white px-3 py-2 text-lg md:px-4 md:py-3 md:text-xl text-nowrap font-normal transition-colors duration-300 hover:brandBg hover:text-white"
+                  className="md:hidden mt-6 md:mt-8 xl:mt-12 w-fit mx-auto brandColor mb-4 brandBorder flex items-center justify-center gap-2 rounded-lg border bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base text-nowrap font-medium transition-colors duration-300 hover:brandBg hover:text-white"
                 >
                   {t(label)}
-                  <MdArrowForward className={`${isRtl ? "rotate-180" : ""}`} />
+                  <MdArrowForward className="rtl:rotate-180" />
                 </Link>
               )}
               {isMobile && data?.length > 1 ? (
-                <div className="flex justify-center mt-6 mb-10 gap-4">
+                <div className="flex justify-center mt-6 md:mt-8 xl:mt-12 gap-4">
                   <CarouselPrevious className={`shrink-0 relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
-                  <CarouselDots />
+                  <CarouselDots inactiveDotClassName="bg-[#181818]/[0.24]" />
                   <CarouselNext className={`shrink-0 relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
                 </div>
               ) : data?.length > 4 ? (
-                <div className="flex justify-center mt-12 gap-6">
+                <div className="flex justify-center mt-6 md:mt-8 xl:mt-12 gap-6">
                   <CarouselPrevious className={`relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
-                  <CarouselDots />
+                  <CarouselDots inactiveDotClassName="bg-[#181818]/[0.24]" />
                   <CarouselNext className={`relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
                 </div>
               ) : null}

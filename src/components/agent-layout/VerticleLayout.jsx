@@ -6,7 +6,9 @@ import { useRouter } from "next/router";
 import AgentHeader from "./AgentHeader";
 import AgentFooter from "./AgentFooter";
 import AgentSidebar from "./AgentSidebar";
-import { getWebSetting, getLanguageData, updateNotificationLanguageApi, getUserProfileApi } from "@/api/apiRoutes";
+import { getLanguageData, updateNotificationLanguageApi, getUserProfileApi } from "@/api/apiRoutes";
+import { useQueryClient } from "@tanstack/react-query";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { setWebSettings } from "@/redux/slices/webSettingSlice";
 import { logout, setRole, updateUserProfile } from "@/redux/slices/authSlice";
 import {
@@ -26,6 +28,7 @@ const VerticleLayout = ({ children }) => {
     const t = useTranslation();
     const router = useRouter();
     const dispatch = useDispatch();
+    const queryClient = useQueryClient();
     const currentRole = useSelector((state) => state.User?.role);
     const userData = useSelector((state) => state.User?.data);
 
@@ -118,18 +121,18 @@ const VerticleLayout = ({ children }) => {
         }
     };
 
-    // Fetch web settings and apply theme
+    // Fetch web settings and apply theme via the same shared ["webSettings"] react-query cache other components on this page read via webSettingsQueryDef (ImageWithPlaceholder, useFormatPrice, ...), instead of a raw getWebSetting() call that duplicated the request whenever both fired around the same time.
     const fetchWebSettings = async () => {
         try {
-            const res = await getWebSetting();
-            if (res?.error) return;
+            const data = await queryClient.fetchQuery(webSettingsQueryDef());
+            if (!data) return;
 
-            dispatch(setWebSettings({ data: res.data }));
+            dispatch(setWebSettings({ data }));
 
             // Apply CSS custom properties
             const root = document.documentElement;
-            root.style.setProperty("--primary-color", res.data?.system_color);
-            root.style.setProperty("--primary-category-background", res.data?.category_background);
+            root.style.setProperty("--primary-color", data?.system_color);
+            root.style.setProperty("--primary-category-background", data?.category_background);
         } catch (error) {
             console.error("Failed to fetch web settings:", error);
         }
@@ -207,8 +210,9 @@ const VerticleLayout = ({ children }) => {
             setIsUserDataRefreshing(true);
 
             try {
+                const isPackagesPage = getCurrentPath() === "/agent/packages";
                 await Promise.all([
-                    fetchWebSettings(),
+                    ...(isPackagesPage ? [] : [fetchWebSettings()]),
                     fetchUserData(),
                 ]);
             } finally {

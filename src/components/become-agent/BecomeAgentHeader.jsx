@@ -9,7 +9,7 @@ const BecomeAgentHeader = () => {
 
     return (
         <div className='primaryBackgroundBg'>
-            <div className="w-full py-8 px-4 md:px-0 flex flex-col gap-6 container">
+            <div className="w-full py-8 px-4  flex flex-col gap-6 container">
                 <div className="flex justify-between items-start w-full gap-2">
                     <div className="flex flex-col sm:flex-row items-start gap-4">
                         <div className="w-14 h-14 md:w-[72px] md:h-[72px] shrink-0 rounded-xl primaryBg flex items-center justify-center text-white">

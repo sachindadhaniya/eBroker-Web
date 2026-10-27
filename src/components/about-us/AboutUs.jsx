@@ -1,25 +1,19 @@
 "use client";
 import { useTranslation } from "../context/TranslationContext";
-import { useSelector } from "react-redux";
 import RichTextContent from "../reusable-components/RichTextContent";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import NoDataFound from "../no-data-found/NoDataFound";
 import { useQuery } from "@tanstack/react-query";
-import { getAboutUsApi } from "@/api/apiRoutes";
+import { aboutUsQueryDef } from "@/lib/staticContentQueries";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 import { Skeleton } from "../ui/skeleton";
 
 const AboutUs = () => {
   const t = useTranslation();
-  const langCode = useSelector((state) => state.LanguageSettings?.active_language);
+  // `reduxActiveLanguage || ssrResolvedLocale` wasn't SSR-safe: redux-persist rehydrates synchronously on the client, so a stale active_language won the || before the server's value applied (same trap as Header.jsx's currentLang). useActiveLocale gates that read behind mount.
+  const langCode = useActiveLocale();
 
-  const aboutUsQuery = useQuery({
-    queryKey: ["aboutUs", langCode],
-    queryFn: async () => {
-      const response = await getAboutUsApi();
-      return response.data.data;
-    },
-    enabled: !!langCode,
-  })
+  const aboutUsQuery = useQuery(aboutUsQueryDef(langCode));
   return (
     <div>
       <NewBreadcrumb

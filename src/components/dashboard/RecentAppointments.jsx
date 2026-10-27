@@ -12,8 +12,7 @@ const RecentAppointments = ({
   const t = useTranslation();
   const itemsPerPage = 5;
 
-  // Get current appointments based on selectedTimeframe
-  // If appointmentData is an array, use it directly, otherwise get from timeframe key
+  // Current appointments: use appointmentData directly if it's an array, otherwise pull from the selectedTimeframe key
   const currentAppointments = Array.isArray(appointmentData) ? appointmentData : appointmentData[selectedTimeframe];
   const totalPages = Math.ceil(currentAppointments?.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -106,6 +105,8 @@ const RecentAppointments = ({
                         <ImageWithPlaceholder
                           src={appointment.property?.title_image}
                           alt={propertyTitle}
+                          width={48}
+                          height={48}
                           className="w-full h-full object-cover"
                         />
                       </div>

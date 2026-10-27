@@ -59,7 +59,7 @@ const FeaturedCardSkeleton = () => {
 const FeaturedPropertiesSkeleton = () => {
     return (
         <div className="bg-black text-white h-auto md:h-[2216px]">
-            <div className="container mx-auto px-4 md:px-0 py-5 md:py-10 lg:py-[60px]">
+            <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
                 <div className="grid grid-cols-1 items-start gap-6 md:gap-12 lg:grid-cols-3">
                     {/* Left column - sticky header */}
                     <div className="flex items-start flex-col lg:sticky lg:top-[180px] lg:col-span-1">

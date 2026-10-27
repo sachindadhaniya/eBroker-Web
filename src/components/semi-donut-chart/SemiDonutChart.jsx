@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { formatPriceAbbreviated } from "@/utils/helperFunction";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useTranslation } from "../context/TranslationContext";
 
 const SemiDonutChart = ({ data, colors, totalEmiData, stroke }) => {
   const t = useTranslation();
+  const { formatPrice } = useFormatPrice();
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
   const [hoveredData, setHoveredData] = useState(null);
@@ -152,11 +153,11 @@ const SemiDonutChart = ({ data, colors, totalEmiData, stroke }) => {
       canvas.removeEventListener("mouseleave", handleMouseLeave);
       window.removeEventListener("resize", handleResize);
     };
-  }, [data, colors, stroke]);
+  }, [data, colors, stroke, formatPriceAbbreviated]);
 
   // Format the total amount with proper currency symbol
   const formattedAmount = totalEmiData?.total_amount
-    ? `${formatPriceAbbreviated(totalEmiData.total_amount)}`
+    ? `${formatPrice(totalEmiData.total_amount)}`
     : "$0.00";
 
   return (
@@ -191,7 +192,7 @@ const SemiDonutChart = ({ data, colors, totalEmiData, stroke }) => {
             <p className="text-nowrap font-semibold">{hoveredData.label}</p>
           </div>
           <p className="font-medium">
-            {formatPriceAbbreviated(hoveredData.value)}
+            {formatPrice(hoveredData.value)}
           </p>
         </div>
       )}

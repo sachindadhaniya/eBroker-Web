@@ -4,8 +4,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Skeleton for property card sections (Most viewed, nearby, featured properties)
 const PropertySectionSkeleton = ({ title }) => {
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="mb-6 flex justify-between items-center">
+    <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
+      <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
+        <div className="flex justify-between items-center">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-10 w-32" />
       </div>
@@ -36,6 +37,7 @@ const PropertySectionSkeleton = ({ title }) => {
         ))}
       </div>
     </div>
+  </div>
   );
 };
 

@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+import { useSelector } from "react-redux";
 import { store } from "@/redux/store";
 import { getTranslationByLocale } from "./translation";
 import toast from "react-hot-toast";
@@ -5,6 +7,8 @@ import Swal from "sweetalert2";
 import { PackageTypes } from "./checkPackages/packageTypes";
 import { checkPackageAvailable } from "./checkPackages/checkPackage";
 import { featurePropertyApi, getMapDetailsApi } from "@/api/apiRoutes";
+import { parsePlaceDetails, extractAddressParts } from "@/utils/googlePlaces";
+import { isOpenStreetMapProvider } from "@/utils/mapProvider";
 import {
   Tooltip,
   TooltipContent,
@@ -123,179 +127,213 @@ export const formatExpiryDateLabel = (expiryDate, translate = t) => {
 // };
 
 const currencyLocaleMap = {
-  // North America
-  USD: "en-US",
-  CAD: "en-CA",
-  MXN: "es-MX",
-
-  // Europe
-  EUR: "de-DE", // good generic Euro formatting
-  GBP: "en-GB",
-  CHF: "de-CH",
-  SEK: "sv-SE",
-  NOK: "nb-NO",
-  DKK: "da-DK",
-  PLN: "pl-PL",
-  CZK: "cs-CZ",
-  HUF: "hu-HU",
-  RON: "ro-RO",
-  BGN: "bg-BG",
-  HRK: "hr-HR",
-  RUB: "ru-RU",
-  UAH: "uk-UA",
-
-  // Middle East
-  AED: "ar-AE",
-  SAR: "ar-SA",
-  QAR: "ar-QA",
-  KWD: "ar-KW",
-  BHD: "ar-BH",
-  OMR: "ar-OM",
-  JOD: "ar-JO",
-  ILS: "he-IL",
-  IRR: "fa-IR",
-  IQD: "ar-IQ",
-  YER: "ar-YE",
-
-  // South Asia
-  INR: "en-IN",
-  PKR: "ur-PK",
-  BDT: "bn-BD",
-  NPR: "ne-NP",
-  LKR: "si-LK",
-  BTN: "dz-BT",
-  AFN: "fa-AF",
-
-  // East Asia
-  CNY: "zh-CN",
-  JPY: "ja-JP",
-  KRW: "ko-KR",
-  HKD: "zh-HK",
-  TWD: "zh-TW",
-  MNT: "mn-MN",
-  KPW: "ko-KP",
-
-  // Southeast Asia
-  SGD: "en-SG",
-  MYR: "ms-MY",
-  IDR: "id-ID",
-  THB: "th-TH",
-  PHP: "en-PH",
-  VND: "vi-VN",
-  MMK: "my-MM",
-  KHR: "km-KH",
-  LAK: "lo-LA",
-  BND: "ms-BN",
-
-  // Oceania
-  AUD: "en-AU",
-  NZD: "en-NZ",
-  FJD: "en-FJ",
-  PGK: "en-PG",
-  TOP: "to-TO",
-  VUV: "bi-VU",
-
-  // Africa
-  ZAR: "en-ZA",
-  NGN: "en-NG",
-  KES: "sw-KE",
-  GHS: "en-GH",
-  ETB: "am-ET",
-  TZS: "sw-TZ",
-  UGX: "en-UG",
-  RWF: "rw-RW",
-  BWP: "en-BW",
-  NAD: "en-NA",
-  ZMW: "en-ZM",
-  MAD: "ar-MA",
-  DZD: "ar-DZ",
-  TND: "ar-TN",
-  EGP: "ar-EG",
-  SDG: "ar-SD",
-  SOS: "so-SO",
-  XOF: "fr-SN",
-  XAF: "fr-CM",
-
-  // Latin America
-  ARS: "es-AR",
-  BRL: "pt-BR",
-  CLP: "es-CL",
-  COP: "es-CO",
-  PEN: "es-PE",
-  UYU: "es-UY",
-  PYG: "es-PY",
-  BOB: "es-BO",
-  VES: "es-VE",
-  GTQ: "es-GT",
-  CRC: "es-CR",
-  HNL: "es-HN",
-  NIO: "es-NI",
-  DOP: "es-DO",
-  CUP: "es-CU",
-  JMD: "en-JM",
-  TTD: "en-TT",
-
-  // Others
-  TRY: "tr-TR",
-  GEL: "ka-GE",
-  AMD: "hy-AM",
-  AZN: "az-AZ",
-  KZT: "kk-KZ",
-  UZS: "uz-UZ",
-  TJS: "tg-TJ",
-  KGS: "ky-KG",
-  MDL: "ro-MD",
-  BYN: "be-BY",
+  USD: "en-US", CAD: "en-CA", MXN: "es-MX",
+  EUR: "de-DE", GBP: "en-GB", CHF: "de-CH", SEK: "sv-SE", NOK: "nb-NO", DKK: "da-DK", PLN: "pl-PL", CZK: "cs-CZ", HUF: "hu-HU", RON: "ro-RO", BGN: "bg-BG", RUB: "ru-RU", UAH: "uk-UA", TRY: "tr-TR",
+  SAR: "en-SA", QAR: "en-QA", KWD: "en-KW", BHD: "en-BH", OMR: "en-OM", JOD: "en-JO", AED: "en-AE", ILS: "he-IL", IRR: "fa-IR", IQD: "en-IQ", YER: "en-YE",
+  INR: "en-IN", PKR: "ur-PK", BDT: "bn-BD", NPR: "ne-NP", LKR: "si-LK", BTN: "dz-BT", AFN: "fa-AF",
+  CNY: "zh-CN", JPY: "ja-JP", KRW: "ko-KR", HKD: "zh-HK", TWD: "zh-TW", MNT: "mn-MN",
+  SGD: "en-SG", MYR: "ms-MY", IDR: "id-ID", THB: "th-TH", PHP: "en-PH", VND: "vi-VN", MMK: "my-MM", KHR: "km-KH", LAK: "lo-LA", BND: "ms-BN",
+  AUD: "en-AU", NZD: "en-NZ", FJD: "en-FJ",
+  ZAR: "en-ZA", NGN: "en-NG", KES: "sw-KE", GHS: "en-GH", ETB: "am-ET", TZS: "sw-TZ", UGX: "en-UG", RWF: "rw-RW", NAD: "en-NA", ZMW: "en-ZM", MAD: "en-MA", DZD: "en-DZ", TND: "en-TN", EGP: "en-EG", SOS: "so-SO", XOF: "fr-SN", XAF: "fr-CM",
+  ARS: "es-AR", BRL: "pt-BR", CLP: "es-CL", COP: "es-CO", PEN: "es-PE", UYU: "es-UY", BOB: "es-BO", VES: "es-VE", GTQ: "es-GT", CRC: "es-CR", DOP: "es-DO", JMD: "en-JM",
+  GEL: "ka-GE", AMD: "hy-AM", AZN: "az-AZ", KZT: "kk-KZ", UZS: "uz-UZ", BYN: "be-BY",
 };
 
-export const formatPriceAbbreviated = (price) => {
-  try {
-    const WebSetting = store?.getState()?.WebSetting;
-    const systemSettingsData = WebSetting?.data;
+// Currencies using the Indian numbering system (Lakh/Crore) instead of Thousand/Million/Billion — the whole South Asian currencyLocaleMap block.
+const INDIAN_NUMBERING_CURRENCIES = new Set([
+  "INR", "PKR", "BDT", "NPR", "LKR", "BTN", "AFN",
+]);
 
-    const currencySymbol = systemSettingsData?.currency_symbol || "";
-    const currencyCode =
+// Deterministic (ICU-independent) magnitude abbreviation: Indian-numbering currencies get L/Cr, everything else K/M/B/T; trailing zeros/decimal point stripped so 7800000 -> "78L", not "78.00L".
+const formatCompactMagnitude = (numericPrice, currencyCode) => {
+  const strip = (n) => n.toFixed(2).replace(/\.?0+$/, "");
+  if (INDIAN_NUMBERING_CURRENCIES.has(currencyCode)) {
+    if (numericPrice >= 10000000) return strip(numericPrice / 10000000) + "Cr";
+    if (numericPrice >= 100000) return strip(numericPrice / 100000) + "L";
+    if (numericPrice >= 1000) return strip(numericPrice / 1000) + "K";
+    return String(numericPrice);
+  }
+  if (numericPrice >= 1e12) return strip(numericPrice / 1e12) + "T";
+  if (numericPrice >= 1e9) return strip(numericPrice / 1e9) + "B";
+  if (numericPrice >= 1e6) return strip(numericPrice / 1e6) + "M";
+  if (numericPrice >= 1e3) return strip(numericPrice / 1e3) + "K";
+  return String(numericPrice);
+};
+
+<<<<<<< HEAD
+=======
+// overrideSettings, when passed, wins over store.getState() — reading Redux directly here caused a hydration mismatch (number_with_suffix empty server-side, so full price rendered vs. abbreviated once Redux populated client-side) on SSR-active pages; see formatPriceAbbreviatedIndian below for the same issue. Existing call sites without it keep the old (still mismatched) Redux-read behavior.
+>>>>>>> stage/pre-merge-working-tree
+export const formatPriceAbbreviated = (price, currencyCode, currencySymbol, overrideSettings) => {
+  try {
+    const systemSettingsData = overrideSettings ?? store?.getState()?.WebSetting?.data;
+
+    const resolvedCurrencyCode =
+      currencyCode ||
+      systemSettingsData?.selected_currency_data?.code ||
+      "INR";
+
+    // Suffix grouping (K/M/B vs L/Cr) follows active country's locale (currency/symbol stays the listing's own); with no active country, falls back to the system default currency's locale, not the listing's own.
+    const activeCountry = store?.getState()?.CountrySettings?.active_country;
+    const suffixCurrencyCode = activeCountry?.currency_code || resolvedCurrencyCode;
+    const systemDefaultCurrencyCode =
       systemSettingsData?.selected_currency_data?.code || "INR";
+    const suffixLocale = activeCountry?.currency_code
+      ? currencyLocaleMap[activeCountry.currency_code]
+      : currencyLocaleMap[systemDefaultCurrencyCode];
 
     const fullPriceShow = systemSettingsData?.number_with_suffix === "1";
 
-    if (!price || isNaN(price)) return "";
+    if (price === null || price === undefined || price === "") {
+      return "";
+    }
 
     const numericPrice = Number(price);
+    if (!Number.isFinite(numericPrice)) {
+      return "";
+    }
 
-    // Detect locale from currency if backend doesn't provide locale
-
-
-    const locale = currencyLocaleMap[currencyCode] || "en-IN";
-
-    // Abbreviated format
+    // Intl compact notation renders L/Cr inconsistently between server and browser ICU — use the deterministic helper instead.
     if (fullPriceShow) {
-      return new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: currencyCode,
-        notation: "compact",
-        maximumFractionDigits: 2,
-      }).format(numericPrice);
+      const resolvedSymbol =
+        currencySymbol ||
+        systemSettingsData?.selected_currency_data?.symbol ||
+        systemSettingsData?.currency_symbol ||
+        "";
+      return `${resolvedSymbol}${formatCompactMagnitude(numericPrice, suffixCurrencyCode)}`;
     }
 
     // Full format
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(suffixLocale || "en-IN", {
       style: "currency",
-      currency: currencyCode,
+      currency: resolvedCurrencyCode,
+      notation: "standard",
+      minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     }).format(numericPrice);
   } catch (error) {
     console.error("Error in formatPriceAbbreviated:", error);
-    // Safe fallback
-    const WebSetting = store?.getState()?.WebSetting;
-    const currencySymbol = WebSetting?.data?.currency_symbol || "";
 
-    return currencySymbol + Number(price || 0).toLocaleString();
+    const WebSetting = store?.getState()?.WebSetting;
+    const currencySymbolFallback =
+      currencySymbol || WebSetting?.data?.currency_symbol || "";
+
+    return `${currencySymbolFallback}${Number(price || 0).toLocaleString("en-IN")}`;
   }
 };
 
-export const formatPriceAbbreviatedIndian = (price) => {
-  const systemSettingsData = store.getState()?.WebSetting?.data;
+<<<<<<< HEAD
+export const formatPriceAbbreviatedIndian = (price, currencySymbol, overrideSettings) => {
+  try {
+    const systemSettingsData = overrideSettings ?? store?.getState()?.WebSetting?.data;
+    const fullPriceShow = systemSettingsData?.number_with_suffix === "1";
+    if (price === null || price === undefined || price === "") return "";
+    const numericPrice = Number(price);
+    if (!Number.isFinite(numericPrice)) return "";
+    const symbol =
+      currencySymbol ||
+      systemSettingsData?.selected_currency_data?.symbol ||
+      systemSettingsData?.currency_symbol ||
+      "";
+    if (fullPriceShow) {
+      return `${symbol}${formatCompactMagnitude(numericPrice, "INR")}`;
+=======
+// Caps Indian-locale compact suffixes at Cr (no chained "KCr"/"LCr" past 1 crore).
+const formatIndianCompactCurrency = (numericPrice, currencyCode) => {
+  const sign = numericPrice < 0 ? "-" : "";
+  const abs = Math.abs(numericPrice);
+
+  let value = abs;
+  let suffix = "";
+  if (abs >= 10000000) {
+    value = abs / 10000000;
+    suffix = "Cr";
+  } else if (abs >= 100000) {
+    value = abs / 100000;
+    suffix = "L";
+  } else if (abs >= 1000) {
+    value = abs / 1000;
+    suffix = "K";
+  }
+
+  const numberPart = parseFloat(value.toFixed(2)).toString();
+
+  const symbol =
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: currencyCode,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })
+      .formatToParts(0)
+      .find((part) => part.type === "currency")?.value || "";
+
+  return `${sign}${symbol}${numberPart}${suffix}`;
+};
+
+// Same formatting as formatPriceAbbreviated, but subscribed via useSelector so price displays re-render when the active country changes (formatPriceAbbreviated reads the store imperatively and misses updates otherwise).
+export const useFormatPriceAbbreviated = () => {
+  const systemSettingsData = useSelector((state) => state?.WebSetting?.data);
+  const activeCountry = useSelector((state) => state?.CountrySettings?.active_country);
+
+  return useCallback(
+    (price, currencyCode, currencySymbol) => {
+      try {
+        const resolvedCurrencyCode =
+          currencyCode ||
+          systemSettingsData?.selected_currency_data?.code ||
+          "INR";
+
+        const systemDefaultCurrencyCode =
+          systemSettingsData?.selected_currency_data?.code || "INR";
+        const suffixLocale = activeCountry?.currency_code
+          ? currencyLocaleMap[activeCountry.currency_code]
+          : currencyLocaleMap[systemDefaultCurrencyCode];
+
+        const useCompactNotation =
+          systemSettingsData?.number_with_suffix === "1";
+
+        if (price === null || price === undefined || price === "") {
+          return "";
+        }
+
+        const numericPrice = Number(price);
+
+        if (!Number.isFinite(numericPrice)) {
+          return "";
+        }
+
+        const resolvedLocale =
+          suffixLocale || currencyLocaleMap[resolvedCurrencyCode];
+
+        // Intl's en-IN compact notation chains K/L on top of Cr past 1 crore (e.g. "5.49KCr" for 54,90,00,000) instead of stopping at Cr, so Indian-locale compacting is done manually and capped at Cr.
+        if (useCompactNotation && resolvedLocale === "en-IN") {
+          return formatIndianCompactCurrency(numericPrice, resolvedCurrencyCode);
+        }
+
+        return new Intl.NumberFormat(resolvedLocale, {
+          style: "currency",
+          currency: resolvedCurrencyCode,
+          notation: useCompactNotation ? "compact" : "standard",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        }).format(numericPrice);
+      } catch (error) {
+        console.error("Error in formatPriceAbbreviated:", error);
+
+        const currencySymbolFallback =
+          currencySymbol || systemSettingsData?.currency_symbol || "";
+
+        return `${currencySymbolFallback}${Number(price || 0).toLocaleString()}`;
+      }
+    },
+    [activeCountry, systemSettingsData]
+  );
+};
+
+// overrideSettings, when passed, wins over store.getState(). SSR-active pages should pass the SSR-consistent webSettings value (e.g. via useFormatPrice()) instead of relying on this reading Redux directly — Redux's WebSetting slice is empty server-side and only populated post-mount, so number_with_suffix (and abbreviated-vs-full format) differed between server and client's first render, a real hydration mismatch.
+export const formatPriceAbbreviatedIndian = (price, currencySymbol, overrideSettings) => {
+  const systemSettingsData = overrideSettings ?? store.getState()?.WebSetting?.data;
   const FullPriceShow = systemSettingsData?.number_with_suffix === "1";
   if (FullPriceShow) {
     if (price >= 1000000000) {
@@ -308,8 +346,25 @@ export const formatPriceAbbreviatedIndian = (price) => {
       return (price / 1000).toFixed(1) + "K";
     } else {
       return price ? price?.toString() : "";
+>>>>>>> stage/pre-merge-working-tree
     }
+    return `${symbol}${numericPrice.toLocaleString("en-IN")}`;
+  } catch (e) {
+    return `${price}`;
   }
+};
+
+// Same formatting as formatPriceAbbreviated, but subscribed via useSelector so price displays re-render when the active country changes
+export const useFormatPriceAbbreviated = () => {
+  const systemSettingsData = useSelector((state) => state?.WebSetting?.data);
+  const activeCountry = useSelector((state) => state?.CountrySettings?.active_country);
+
+  return useCallback(
+    (price, currencyCode, currencySymbol) => {
+      return formatPriceAbbreviated(price, currencyCode, currencySymbol, systemSettingsData);
+    },
+    [systemSettingsData, activeCountry]
+  );
 };
 
 export const timeAgo = (dateString) => {
@@ -337,29 +392,30 @@ export const timeAgo = (dateString) => {
   return "just now";
 };
 
-// Compact "posted since" label (e.g. "8m", "2h", "3d") for story-style time badges,
-// as opposed to timeAgo()'s verbose "8 minutes ago" form.
-export const getShortTimeAgo = (dateString) => {
+// Compact "posted since" label (e.g. "8m", "2h", "3d") for story badges, vs. timeAgo()'s verbose "8 minutes ago"; only used for stories (24h max) so hours/minutes cover the range. `long: true` spells out the unit (e.g. "2 Minutes ago") for places with room like table cells; pass `t` (from useTranslation) to translate the long form, otherwise English keys are returned as-is.
+export const getShortTimeAgo = (dateString, long = false, t) => {
   if (!dateString) return "";
   const date = new Date(dateString);
   const secondsAgo = Math.floor((new Date() - date) / 1000);
   if (Number.isNaN(secondsAgo)) return "";
 
+  const translate = typeof t === "function" ? t : (key) => key;
+
   const intervals = [
-    { label: "y", seconds: 31536000 },
-    { label: "mo", seconds: 2592000 },
-    { label: "w", seconds: 604800 },
-    { label: "d", seconds: 86400 },
-    { label: "h", seconds: 3600 },
-    { label: "m", seconds: 60 },
+    { label: "h", seconds: 3600, singularKey: "hour", pluralKey: "hours" },
+    { label: "m", seconds: 60, singularKey: "minute", pluralKey: "minutes" },
   ];
 
   for (const interval of intervals) {
     const count = Math.floor(secondsAgo / interval.seconds);
-    if (count >= 1) return `${count}${interval.label}`;
+    if (count >= 1) {
+      if (!long) return `${count}${interval.label}`;
+      const unitKey = count === 1 ? interval.singularKey : interval.pluralKey;
+      return `${count} ${translate(unitKey)} ${translate("ago")}`;
+    }
   }
 
-  return "now";
+  return long ? translate("justNow") : "now";
 };
 
 export const BadgeSvg = ({
@@ -385,6 +441,7 @@ export const VerifiedAgentBadge = ({ color = "#363636", width = 12, height = 14,
       fill={color} />
   </svg>
 );
+
 
 export const VerifiedUserBadge = ({ color = "#087c7c", width = 18, height = 18 }) => (
   <svg width={width} height={height} viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -620,8 +677,6 @@ export const handleFirebaseAuthError = (errorCode, t) => {
     // If the error code is not found, log a generic error message
     toast.error(`${t("errorOccurred")}:${errorCode}`);
   }
-  // Optionally, you can add additional logic here to handle the error
-  // For example, display an error message to the user, redirect to an error page, etc.
 };
 
 export const formatDuration = (hours, t) => {
@@ -863,7 +918,9 @@ export const handlePackageCheck = async (
           project_id: id,
         });
         toast.success(t(res.message));
-        router.push(`/${isUser ? "user" : "agent"}/advertisement?tab=projects&lang=${locale}`);
+        // User and agent advertisement pages use different tab param spellings
+        // for the projects tab ("projects" vs "project") — keep both working.
+        router.push(`/${isUser ? "user" : "agent"}/advertisement?tab=${isUser ? "projects" : "project"}&lang=${locale}`);
       } catch (err) {
         toast.error(t(err.message));
       }
@@ -1061,36 +1118,6 @@ export const isDemoMode = () => {
 };
 
 /**
- * Extracts address components from a Google Place object
- * @param {Object} place - Google Place object
- * @returns {Object} Object containing city, state, country and formatted address
- */
-export const extractAddressComponents = (place) => {
-  let addressData = {
-    city: "",
-    state: "",
-    country: "",
-    formattedAddress: place.formatted_address || "",
-  };
-
-  if (place.address_components) {
-    for (const component of place.address_components) {
-      const types = component.types;
-
-      if (types.includes("locality")) {
-        addressData.city = component.long_name;
-      } else if (types.includes("administrative_area_level_1")) {
-        addressData.state = component.long_name;
-      } else if (types.includes("country")) {
-        addressData.country = component.long_name;
-      }
-    }
-  }
-
-  return addressData;
-};
-
-/**
  * Creates a standardized rejection tooltip for displaying rejection reasons
  * @param {string} reason - The rejection reason text
  * @param {string} title - The title of the tooltip (defaults to "Rejection Reason")
@@ -1169,7 +1196,7 @@ export const renderStatusBadge = (status, t) => {
     default:
       return (
         <div className="rounded-md bg-[#808080] px-4 py-2 font-medium capitalize text-white">
-          {status || "-"}
+          {t(status) || "-"}
         </div>
       );
   }
@@ -1197,11 +1224,16 @@ export const generateSlug = (text) => {
 };
 
 
+const MONTH_NAMES = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+];
+
 export const getFormattedDate = (date, t) => {
   const dateObj = new Date(date);
-  const day = dateObj.getDate();
-  const month = dateObj.toLocaleString("en-US", { month: "long" });
-  return `${t(month?.toLowerCase())} ${day}, ${dateObj.getFullYear()}`; // e.g., January 1, 2025
+  const day = dateObj.getUTCDate();
+  const month = MONTH_NAMES[dateObj.getUTCMonth()];
+  return `${t(month)} ${day}, ${dateObj.getUTCFullYear()}`; // e.g., January 1, 2025
 };
 
 export const getBgColorConfig = (type) => {
@@ -1239,6 +1271,9 @@ export const formatTimeDifference = (timestamp) => {
   }
 };
 
+// Module-level in-flight guard: overlapping callers (e.g. an effect re-running across router.isReady/pathname transitions before Redux's location state is set) share one in-progress request instead of each firing its own geolocation prompt + reverse-geocode call.
+let inFlightLocationRequest = null;
+
 /**
  * Fetches current location data using browser geolocation API
  * Checks stored location first, then requests new geolocation if needed
@@ -1254,6 +1289,18 @@ export const formatTimeDifference = (timestamp) => {
  * @throws {Error} Throws error if geolocation not supported, permission denied, or API fails
  */
 export const getCurrentLocationData = async () => {
+  if (inFlightLocationRequest) {
+    return inFlightLocationRequest;
+  }
+
+  inFlightLocationRequest = fetchCurrentLocationData().finally(() => {
+    inFlightLocationRequest = null;
+  });
+
+  return inFlightLocationRequest;
+};
+
+const fetchCurrentLocationData = async () => {
 
   const isDemo = isDemoMode();
   const webSettings = store?.getState()?.WebSetting?.data;
@@ -1298,13 +1345,15 @@ export const getCurrentLocationData = async () => {
     place_id: "",
   });
 
-  if (response?.error || !response?.data?.result) {
+  const isOSM = isOpenStreetMapProvider(webSettings);
+  const parsedDetails = parsePlaceDetails(response?.data, isOSM);
+
+  if (response?.error || !parsedDetails) {
     throw new Error(t("locationNotFound"));
   }
 
-  const data = response.data.result;
-  const { city, state, country, formattedAddress } =
-    extractAddressComponents(data);
+  const { city, state, country } = extractAddressParts(parsedDetails.addressComponents);
+  const formattedAddress = parsedDetails.formattedAddress;
 
   const locationData = {
     latitude,
@@ -1313,7 +1362,7 @@ export const getCurrentLocationData = async () => {
     city,
     state,
     country,
-    radius: isDemo ? (Number(webSettings?.min_radius) + 10) : Number(webSettings?.min_radius) ?? 1,
+    radius: isDemo ? (Number(webSettings?.min_radius) + 10) : Number(webSettings?.min_radius) ?? 0,
   };
 
   // 6️⃣ Store once — single source of truth
@@ -1491,20 +1540,25 @@ export const validateSocialMediaUrl = (url, platform) => {
  * @param {Object} formData - Object containing social media URLs
  * @returns {Object} Object containing validation results for each platform
  */
-export const validateAllSocialMediaUrls = (formData) => {
-  const platformMappings = [
-    { key: 'facebook_id', platform: 'facebook' },
-    { key: 'instagram_id', platform: 'instagram' },
-    { key: 'youtube_id', platform: 'youtube' },
-    { key: 'linkedin_id', platform: 'linkedin' },
-    { key: 'twiiter_id', platform: 'twitter' } // Note: handling the typo in field name
-  ];
+const PLATFORM_KEYWORDS = [
+  ['facebook', 'facebook'],
+  ['instagram', 'instagram'],
+  ['youtube', 'youtube'],
+  ['linkedin', 'linkedin'],
+  ['pinterest', 'pinterest'],
+  ['twitter', 'twitter'],
+];
 
-  const hasErrors = platformMappings.some(({ key, platform }) => {
-    if (formData[key]) {
-      return !isValidUrl(formData[key], platform);
-    }
-    return false;
+const detectPlatform = (name = '') => {
+  const lower = name.toLowerCase();
+  return PLATFORM_KEYWORDS.find(([keyword]) => lower.includes(keyword))?.[1];
+};
+
+// Validates a dynamic list of { name, url } social media links (e.g. agent profile's social_media_links)
+export const validateAllSocialMediaUrls = (socialMediaLinks = []) => {
+  const hasErrors = socialMediaLinks.some(({ name, url }) => {
+    if (!url) return false;
+    return !isValidUrl(url, detectPlatform(name));
   });
 
   return {
@@ -1513,26 +1567,27 @@ export const validateAllSocialMediaUrls = (formData) => {
 };
 
 
-// Utility function to validate URLs for specific platforms
-// Returns true if the URL is valid for the specified platform, false otherwise
+// True when hostname is exactly `domain` or any subdomain of it (e.g. "in.linkedin.com" matches "linkedin.com")
+const hostnameMatchesDomain = (hostname, domain) =>
+  hostname === domain || hostname.endsWith(`.${domain}`);
+
+const PLATFORM_DOMAINS = {
+  facebook: ["facebook.com"],
+  instagram: ["instagram.com"],
+  youtube: ["youtube.com", "youtu.be"],
+  twitter: ["twitter.com", "x.com"],
+  linkedin: ["linkedin.com"],
+  pinterest: ["pinterest.com"],
+};
+
 export const isValidUrl = (url, platform) => {
   if (!url) return true; // Allow empty (optional)
   try {
     const parsed = new URL(url);
-    switch (platform) {
-      case "facebook":
-        return /^(www\.)?facebook\.com/.test(parsed.hostname);
-      case "instagram":
-        return /^(www\.)?instagram\.com/.test(parsed.hostname);
-      case "youtube":
-        return /^(www\.)?youtube\.com|youtu\.be/.test(parsed.hostname);
-      case "twitter":
-        return /^(www\.)?twitter\.com|x\.com/.test(parsed.hostname);
-      case "linkedin":
-        return /^(www\.)?linkedin\.com/.test(parsed.hostname);
-      default:
-        return false;
-    }
+    const domains = PLATFORM_DOMAINS[platform];
+    // Unknown/dynamically-added platform: accept any syntactically valid URL
+    if (!domains) return true;
+    return domains.some((domain) => hostnameMatchesDomain(parsed.hostname, domain));
   } catch {
     return false;
   }
@@ -1547,6 +1602,42 @@ export const isValidUrl = (url, platform) => {
  * @param { Object } options - Additional options object containing context variables
  * @returns { string } Base64-encoded URL parameter string, or "" when no filters are active
 **/
+// GET /agent-list's `filters` contract is a flat object ({ search, service_area, language,
+// is_verified, min_experience, property_type, category_id }), unlike the property/project
+// filters' `parameters[]` wrapper above — so it gets its own, much simpler encoder.
+export const generateAgentFiltersBase64 = (filters = {}) => {
+  const cleaned = Object.fromEntries(
+    Object.entries(filters).filter(([, v]) => {
+      if (v === null || v === undefined || v === '') return false;
+      if (Array.isArray(v)) return v.length > 0;
+      return true;
+    })
+  );
+
+  if (Object.keys(cleaned).length === 0) return '';
+
+  // btoa is Latin1-only — escape/encodeURIComponent first so non-Latin1 search text
+  // (Arabic/etc.) doesn't throw.
+  return btoa(unescape(encodeURIComponent(JSON.stringify(cleaned))));
+};
+
+/**
+ * Decodes a base64 string produced by generateAgentFiltersBase64 back into
+ * the flat filters object ({ search, service_area, language, is_verified,
+ * min_experience, property_type, category_id }). Returns {} for an empty,
+ * missing, or malformed string so callers can spread the result safely.
+ * @param { string } encoded - Base64-encoded filters string (already URL-decoded)
+ * @returns { Object } Decoded filters object, or {} on any failure
+**/
+export const decodeAgentFiltersBase64 = (encoded) => {
+  if (!encoded) return {};
+  try {
+    return JSON.parse(decodeURIComponent(escape(atob(encoded))));
+  } catch {
+    return {};
+  }
+};
+
 export const generateBase64FilterUrl = (filters, options = {}) => {
   const {
     isCityPage = false,
@@ -1589,7 +1680,10 @@ export const generateBase64FilterUrl = (filters, options = {}) => {
     city: isCityPage ? (citySlug || filters.city || undefined) : (filters.city || undefined),
     latitude: isCityPage ? undefined : (filters.latitude || undefined),
     longitude: isCityPage ? undefined : (filters.longitude || undefined),
-    radius: isCityPage ? undefined : (filters.radius || undefined)
+    // radius is meaningless without an anchor point — only attach when both lat/lng are present, otherwise a stale radius (e.g. left over after a country switch clears lat/lng but resets radius to 1) leaks through as a malformed { radius } location object.
+    radius: (!isCityPage && filters.latitude && filters.longitude) ? (filters.radius || undefined) : undefined,
+    // Map viewport bounds (area-bound search) — sibling to lat/lng/radius, takes priority over radius search server-side when both are present.
+    bounds: isCityPage ? undefined : (filters.bounds || undefined),
   };
   const cleanLocation = omitFalsy(rawLocation);
 
@@ -1602,15 +1696,15 @@ export const generateBase64FilterUrl = (filters, options = {}) => {
 
   // Build and clean flags object
   const rawFlags = {
-    promoted: (filters.promoted === "1" || filters.promoted === true) ? 1 : undefined,
-    get_all_premium_properties: (filters.is_premium === "1" || filters.is_premium === true) ? 1 : undefined,
+    promoted: (filters.promoted === "1" || filters.promoted === true || filters.isFeatured === true || filters.is_featured === true || filters.is_featured === "1") ? 1 : undefined,
+    get_all_premium_properties: (filters.is_premium === "1" || filters.is_premium === true || filters.isPremium === true) ? 1 : undefined,
     most_views: filters?.most_viewed === "1" ? 1 : undefined,
-    most_liked: filters?.most_liked === "1" ? 1 : undefined
+    most_liked: filters?.most_liked === "1" ? 1 : undefined,
+    admin_curated: (filters?.admin_curated === "1" || filters?.admin_curated === true) ? 1 : undefined
   };
   const cleanFlags = omitFalsy(rawFlags);
 
-  // Build and clean parameters (amenities) — normalize both raw-ID
-  // primitives and full { id, value, name } objects to { id, value }.
+  // Build and clean parameters (amenities) — normalize both raw-ID primitives and full { id, value, name } objects to { id, value }.
   const rawParameters = Array.isArray(filters?.amenities) ? filters.amenities : [];
   const cleanParameters = rawParameters
     .map((amenity) => ({
@@ -1619,12 +1713,7 @@ export const generateBase64FilterUrl = (filters, options = {}) => {
     }))
     .filter((p) => p.id && !isNaN(p.id));
 
-  // Build and clean nearby_places. Two shapes exist across the codebase:
-  // SearchBox.jsx stores the numeric distance under `distance` (its own
-  // `value` holds the place's display name, a string), while
-  // PropertySideFilter.jsx stores the numeric distance under `value`
-  // directly. Prefer `distance` first so a non-null name string never gets
-  // parsed as the distance.
+  // Build and clean nearby_places. Two shapes exist: SearchBox.jsx stores the numeric distance under `distance` (its `value` holds the place's display name string), while PropertySideFilter.jsx stores it under `value` directly — prefer `distance` first so a name string never gets parsed as the distance.
   const rawNearbyPlaces = Array.isArray(filters?.nearbyPlaces) ? filters.nearbyPlaces : [];
   const cleanNearbyPlaces = rawNearbyPlaces
     .map((place) => ({
@@ -1673,7 +1762,7 @@ export const generateBase64FilterUrl = (filters, options = {}) => {
 **/
 export const decodeBase64FilterUrl = (encodedString) => {
   try {
-    const decodedString = atob(encodedString);
+    const decodedString = decodeURIComponent(escape(atob(encodedString)));
     return JSON.parse(decodedString);
   } catch (error) {
     console.error("Error decoding base64 filter string:", error);
@@ -1727,8 +1816,7 @@ export const buildPropertyApiParams = (filters, options = {}) => {
     offset = 0,
   } = options;
 
-  // --- amenities → parameters array ---
-  // Handles both raw-ID primitives and full { id, value, name } objects.
+  // --- amenities → parameters array --- handles both raw-ID primitives and full { id, value, name } objects.
   const parameters = (Array.isArray(filters?.amenities) ? filters.amenities : [])
     .map((amenity) => ({
       id: parseInt(amenity?.id ?? amenity),
@@ -1736,12 +1824,7 @@ export const buildPropertyApiParams = (filters, options = {}) => {
     }))
     .filter((p) => p.id && !isNaN(p.id));
 
-  // --- nearby_places array ---
-  // Two shapes exist across the codebase: SearchBox.jsx stores the numeric
-  // distance under `distance` (its own `value` holds the place's display
-  // name, a string), while PropertySideFilter.jsx stores the numeric
-  // distance under `value` directly. Prefer `distance` first so a non-null
-  // name string never gets parsed as the distance.
+  // --- nearby_places array --- two shapes exist: SearchBox.jsx stores the numeric distance under `distance` (its `value` holds the place's display name string), while PropertySideFilter.jsx stores it under `value` directly — prefer `distance` first so a name string never gets parsed as the distance.
   const rawNearby = filters?.nearbyPlaces ?? filters?.nearby_places ?? [];
   const nearby_places = (Array.isArray(rawNearby) ? rawNearby : [])
     .map((place) => ({
@@ -1759,7 +1842,8 @@ export const buildPropertyApiParams = (filters, options = {}) => {
       : (filters?.city || undefined),
     latitude: isCityPage ? undefined : (filters?.latitude || undefined),
     longitude: isCityPage ? undefined : (filters?.longitude || undefined),
-    radius: isCityPage ? undefined : (filters?.radius || undefined),
+    // radius without lat/lng is meaningless — only attach when both present.
+    radius: (!isCityPage && filters?.latitude && filters?.longitude) ? (filters?.radius || undefined) : undefined,
   });
 
   // --- price --- (omit zeros)
@@ -1768,14 +1852,13 @@ export const buildPropertyApiParams = (filters, options = {}) => {
     max_price: filters?.max_price ? parseInt(filters.max_price) : undefined,
   });
 
-  // --- flags --- (omit zeros)
-  // most_views / most_liked can come from sortBy (Search/PropertyList)
-  // OR from filter flags directly (ViewAllPropertyListing).
+  // --- flags --- (omit zeros); most_views / most_liked can come from sortBy (Search/PropertyList) OR from filter flags directly (ViewAllPropertyListing).
   const cleanFlags = omitFalsy({
     promoted: (filters?.promoted === '1' || filters?.promoted === true) ? 1 : undefined,
     get_all_premium_properties: (filters?.is_premium === '1' || filters?.is_premium === true) ? 1 : undefined,
     most_views: (sortBy === 'most_viewed' || filters?.most_viewed === '1') ? 1 : undefined,
     most_liked: (sortBy === 'most_liked' || filters?.most_liked === '1') ? 1 : undefined,
+    admin_curated: (filters?.admin_curated === '1' || filters?.admin_curated === true) ? 1 : undefined,
   });
 
   // --- Assemble final params — only include keys with real values ---
@@ -1816,8 +1899,13 @@ export const buildPropertyApiParams = (filters, options = {}) => {
   return apiParams;
 };
 
-export const getLocationLatLngFilter = (is_premium = "", promoted = "", lang = "") => {
-  const locationData = store.getState()?.location || {};
+// locationData defaults to {} (matching what SSR always produces, since the caller's location comes from browser geolocation/Redux state with no SSR equivalent) — reading store.getState() directly here used to cause a hydration mismatch (Redux's location slice is empty server-side but may be populated client-side), so callers now pass an explicit SSR-safe locationData (see useSSRSafeLocation). Appends the locale to an href unless it already has one; only for plain next/link hrefs — CustomLink appends the locale itself, so links through it must not use this or lang ends up doubled.
+export const withLocale = (href, locale) => {
+  if (!href || /[?&]lang=/.test(href)) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}lang=${locale}`;
+};
+
+export const getLocationLatLngFilter = (is_premium = "", promoted = "", lang = "", locationData = {}) => {
   const filters = {};
 
   if (locationData?.latitude && locationData?.longitude) {
@@ -1837,11 +1925,12 @@ export const getLocationLatLngFilter = (is_premium = "", promoted = "", lang = "
     };
   }
 
-  return `?filters=${btoa(JSON.stringify(filters))}&lang=${lang}`;
+  // Omit the param entirely when no lang was passed — callers through CustomLink already get the locale appended, so emitting an empty "&lang=" here produced hrefs like "...&lang=&lang=en".
+  return `?filters=${btoa(JSON.stringify(filters))}${lang ? `&lang=${lang}` : ""}`;
 }
 
-export const getProjectFilters = (lang = "", extra = {}) => {
-  const locationData = store.getState()?.location || {};
+// See getLocationLatLngFilter's comment above — same fix, same reason.
+export const getProjectFilters = (lang = "", extra = {}, locationData = {}) => {
   const filters = {};
 
   if (locationData?.latitude && locationData?.longitude) {
@@ -1853,18 +1942,19 @@ export const getProjectFilters = (lang = "", extra = {}) => {
   }
 
   Object.assign(filters, extra);
-  return `?filters=${encodeURIComponent(btoa(JSON.stringify(filters)))}&lang=${lang}`;
+  // See getLocationLatLngFilter above — same reason for the conditional.
+  return `?filters=${encodeURIComponent(btoa(JSON.stringify(filters)))}${lang ? `&lang=${lang}` : ""}`;
 }
 
-export const getCategoryLink = (category, lang) => {
-  const location = store.getState()?.location || {};
+// See getLocationLatLngFilter's comment above — same fix, same reason.
+export const getCategoryLink = (category, lang, locationData = {}) => {
   const filters = {};
 
-  if (location?.latitude && location?.longitude) {
+  if (locationData?.latitude && locationData?.longitude) {
     filters.location = {
-      ...(location.latitude && { latitude: location.latitude }),
-      ...(location.longitude && { longitude: location.longitude }),
-      ...(location.radius && { radius: location.radius }),
+      ...(locationData.latitude && { latitude: locationData.latitude }),
+      ...(locationData.longitude && { longitude: locationData.longitude }),
+      ...(locationData.radius && { radius: locationData.radius }),
     };
   }
 
@@ -1886,7 +1976,7 @@ export const buildProjectFilters = (inputFilters, options = {}) => {
     latitude = "",
     longitude = "",
     radius = "",
-    slugFlags = { promoted: 0, most_viewed: 0, most_liked: 0 }
+    slugFlags = { promoted: 0, most_viewed: 0, most_liked: 0, admin_curated: 0 }
   } = options;
 
   const filtersObj = {};
@@ -1908,7 +1998,8 @@ export const buildProjectFilters = (inputFilters, options = {}) => {
   if (inputFilters?.country) locationObj.country = inputFilters.country;
   if (latitude) locationObj.latitude = latitude;
   if (longitude) locationObj.longitude = longitude;
-  if (radius) locationObj.radius = radius;
+  // radius without lat/lng is meaningless — only attach when both present.
+  if (latitude && longitude && radius) locationObj.radius = radius;
 
   if (Object.keys(locationObj).length > 0) {
     filtersObj.location = locationObj;
@@ -1937,12 +2028,16 @@ export const buildProjectFilters = (inputFilters, options = {}) => {
   const mostLikedFlag = slugFlags.most_liked || (inputFilters?.most_liked === "1" ? 1 : 0) || (inputFilters?.most_liked ? 1 : 0);
   if (mostLikedFlag) flagsObj.most_liked = 1;
 
+  const adminCuratedFlag = slugFlags.admin_curated || (inputFilters?.admin_curated === "1" ? 1 : 0) || (inputFilters?.admin_curated ? 1 : 0);
+  if (adminCuratedFlag) flagsObj.admin_curated = 1;
+
   if (Object.keys(flagsObj).length > 0) {
     filtersObj.flags = flagsObj;
   }
 
+  // btoa is Latin1-only — escape/encodeURIComponent first so non-Latin1 text (Arabic city/state/country names, search keywords) doesn't throw.
   const encodedFilters = Object.keys(filtersObj).length > 0
-    ? btoa(JSON.stringify(filtersObj))
+    ? btoa(unescape(encodeURIComponent(JSON.stringify(filtersObj))))
     : "";
 
   const encodedUrlFilters = Object.keys(filtersObj).length > 0
@@ -1950,4 +2045,14 @@ export const buildProjectFilters = (inputFilters, options = {}) => {
     : "";
 
   return { filtersObj, encodedFilters, encodedUrlFilters };
+};
+
+export const isGeminiAiEnabled = (webSettings) => {
+  const val = webSettings?.gemini_ai_enabled;
+  return val === true || val === 1 || val === "1" || val === "true";
+};
+
+export const isRentProperty = (property) => {
+  const propType = (property?.property_type ?? "")?.toString().toLowerCase();
+  return propType === "rent" || propType === "1";
 };

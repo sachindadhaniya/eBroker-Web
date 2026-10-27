@@ -1,11 +1,12 @@
 import { GET_SEO_SETTINGS } from "@/api/apiEndpoints";
 import MetaData from "@/components/meta/MetaData";
 import axios from "axios";
-import dynamic from "next/dynamic";
-const PrivacyPolicyPage = dynamic(
-  () => import("@/components/pagescomponents/PrivacyPolicyPage"),
-  { ssr: false },
-);
+import PrivacyPolicyPage from "@/components/pagescomponents/PrivacyPolicyPage";
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { privacyPolicyQueryDef } from '@/lib/staticContentQueries';
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 const fetchDataFromSeo = async () => {
   try {
     const response = await axios.get(
@@ -41,14 +42,30 @@ const index = ({ seoData, pageName = "/privacy-policy/" }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
-    const { query } = context; // Extract query and request object from context
-    const pageName = `/privacy-policy/?lang=${query?.lang || 'en'}`;
+    const { query, req } = context;
+
+    let lang = query?.lang || req.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || "en";
+    }
+    const serverApi = createServerApiClient({ locale: lang });
+    const pageName = `/privacy-policy/?lang=${lang}`;
+
     const seoData = await fetchDataFromSeo();
-    // Pass the fetched data as props to the page component
+
+    const dehydratedState = await ssrPrefetch([
+      privacyPolicyQueryDef(lang, serverApi),
+      resolvedLocaleQueryDef(lang),
+      webSettingsQueryDef(),
+      languageDataQueryDef(lang),
+    ]);
+
     return {
       props: {
         seoData,
         pageName,
+        dehydratedState,
+        lang,
       },
     };
   };

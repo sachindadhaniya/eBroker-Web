@@ -1,11 +1,12 @@
 import { GET_SEO_SETTINGS } from "@/api/apiEndpoints";
 import MetaData from "@/components/meta/MetaData";
 import axios from "axios";
-import dynamic from "next/dynamic";
-const FAQsPage = dynamic(
-  () => import("@/components/pagescomponents/FAQsPage"),
-  { ssr: false },
-);
+import FAQsPage from "@/components/pagescomponents/FAQsPage";
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { faqListQueryDef } from '@/lib/faqQueries';
+import { resolvedLocaleQueryDef, resolvedCountryIdQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 const fetchDataFromSeo = async () => {
   try {
     const response = await axios.get(
@@ -39,15 +40,32 @@ const index = ({ seoData, pageName = "/faqs/" }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
-    const { query } = context; // Extract query and request object from context
-    const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
+    const { query, req } = context;
+
+    let lang = query?.lang || req.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || "en";
+    }
+    const activeCountryId = req.cookies?.country_id || "";
+    const serverApi = createServerApiClient({ locale: lang, countryId: activeCountryId });
     const pageName = `/faqs/?lang=${lang}`;
+
     const seoData = await fetchDataFromSeo();
-    // Pass the fetched data as props to the page component
+
+    const dehydratedState = await ssrPrefetch([
+      faqListQueryDef({ activeLanguage: lang, activeCountryId }, serverApi),
+      resolvedLocaleQueryDef(lang),
+      resolvedCountryIdQueryDef(activeCountryId),
+      webSettingsQueryDef(),
+      languageDataQueryDef(lang),
+    ]);
+
     return {
       props: {
         seoData,
         pageName,
+        dehydratedState,
+        lang,
       },
     };
   };

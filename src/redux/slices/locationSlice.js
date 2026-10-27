@@ -6,7 +6,7 @@ const initialState = {
   latitude: 0,
   longitude: 0,
   formatted_address: "",
-  radius: 1,
+  radius: 0,
   city: "",
   state: "",
   country: "",
@@ -33,7 +33,7 @@ const locationSlice = createSlice({
       state.latitude = 0;
       state.longitude = 0;
       state.formatted_address = "";
-      state.radius = 1;
+      state.radius = 0;
       state.city = "";
       state.state = "";
       state.country = "";

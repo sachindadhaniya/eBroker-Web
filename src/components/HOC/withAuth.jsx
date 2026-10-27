@@ -8,11 +8,25 @@ import { useAuthStatus } from '@/hooks/useAuthStatus';
 import { useSelector } from 'react-redux';
 import toast from "react-hot-toast";
 
+// Base private routes without dynamic slugs
+const PRIVATE_ROUTES = [
+    "/user",
+    "/agent",
+    "/my-property",
+    "/my-project",
+    "/all-personalized-feeds",
+    "/become-agent-form",
+    "/become-agent"
+];
+
+const isPrivateRoute = (currentPath) =>
+    PRIVATE_ROUTES.some((route) => currentPath === route || currentPath.startsWith(`${route}/`));
+
 const withAuth = (WrappedComponent) => {
     const Wrapper = (props) => {
         const t = useTranslation()
         const router = useRouter();
-        const { lang } = router?.query;
+        const { lang } = router?.query ?? {};
 
         const isUserLoggedIn = useAuthStatus();
 
@@ -21,8 +35,13 @@ const withAuth = (WrappedComponent) => {
         const hasSubscription = useSelector(state => state?.WebSetting?.data?.subscription);
         const isPremiumUser = useSelector(state => state?.WebSetting?.data?.is_premium);
 
-        const [isAuthorized, setIsAuthorized] = useState(false);
-        const [authChecked, setAuthChecked] = useState(false);
+        // router.asPath is valid during SSR too (unlike router.isReady), so public routes can start already-authorized synchronously, keeping them server-renderable/crawlable instead of showing the Loader. Gated behind NEXT_PUBLIC_SEO==="true" (VPS/SSR builds only) — the static-export build prerenders with no request context and must keep its original always-gated behavior unchanged.
+        const isSsrBuild = process.env.NEXT_PUBLIC_SEO === "true";
+        const currentPath = router?.asPath?.split("?")?.[0] || "";
+        const skipInitialGate = isSsrBuild && !isPrivateRoute(currentPath);
+
+        const [isAuthorized, setIsAuthorized] = useState(skipInitialGate);
+        const [authChecked, setAuthChecked] = useState(skipInitialGate);
         const wasLoggedInRef = useRef(isUserLoggedIn);
         const loginToastShownRef = useRef(false);
 
@@ -33,19 +52,6 @@ const withAuth = (WrappedComponent) => {
 
             const currentPath = router.asPath?.split("?")?.[0] || "";
 
-            // Base private routes without dynamic slugs
-            const privateRoutes = [
-                "/user",
-                "/agent",
-                "/my-property",
-                "/my-project",
-                "/all-personalized-feeds",
-                "/become-agent-form",
-                "/become-agent",
-                "/become-builder-form",
-                "/become-builder"
-            ];
-
             // Updated subscription routes to support dynamic slugs
             const subscriptionRoutes = ["/user/properties", "/user/add-project"];
 
@@ -55,15 +61,13 @@ const withAuth = (WrappedComponent) => {
             ];
 
             // Check if current path exactly matches one of the private routes
-            const isPrivateRoute = privateRoutes.some((route) =>
-                currentPath === route || currentPath.startsWith(`${route}/`)
-            );
+            const isPrivateRouteMatch = isPrivateRoute(currentPath);
 
             // const isPremiumUserRoute = premiumUserRoutes.some((route) =>
             //     currentPath === route || currentPath.startsWith(`${route}/`)
             // );
 
-            if (isPrivateRoute && !isUserLoggedIn) {
+            if (isPrivateRouteMatch && !isUserLoggedIn) {
                 const lostAuthAfterBeingLoggedIn = wasLoggedInRef.current;
 
                 if (!lostAuthAfterBeingLoggedIn && !loginToastShownRef.current) {

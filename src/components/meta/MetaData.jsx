@@ -4,20 +4,17 @@ import { useRouter } from 'next/router';
 import { getDefaultSchemaMarkup } from '@/utils/helperFunction';
 import { store } from '@/redux/store';
 
-// Map language codes to Open Graph locale codes
-// This ensures social media platforms display the correct language
-// Note: Open Graph requires specific locale formats (e.g., hi_IN, ur_PK)
-// This mapping can be extended as new languages are added
+// Maps language codes to Open Graph locale codes (e.g., hi_IN, ur_PK) so social platforms show the correct language; extendable as languages are added.
 const getLocaleFromLangCode = (langCode) => {
   if (!langCode) return 'en_US';
 
   const langLower = langCode.toLowerCase();
 
-  // Common locale mappings for Open Graph
-  // These follow the pattern: languageCode_COUNTRYCODE
+  // Common locale mappings for Open Graph, following languageCode_COUNTRYCODE
   const localeMap = {
     'en': 'en_US',
     'hi': 'hi_IN',
+    'gu': 'gu_IN',
     'ur': 'ur_PK',
     'ky': 'ky_KG',
     'ru': 'ru_RU',
@@ -30,9 +27,7 @@ const getLocaleFromLangCode = (langCode) => {
     return localeMap[langLower];
   }
 
-  // For unknown languages, try to create a locale code
-  // Default pattern: langCode + '_US' (can be customized per language)
-  // This makes it flexible for new languages without hardcoding
+  // For unknown languages, default to langCode + '_US' so new languages work without hardcoding
   return `${langLower}_US`;
 };
 
@@ -73,21 +68,17 @@ const MetaData = ({
   appleTouchIcon = '/apple-touch-icon.png',
   favicon = null, // Custom favicon from SEO settings
 }) => {
-  // Get router to access language parameter from URL
-  // This works on both client and server side in Next.js
+  // Router works on both client and server in Next.js
   const router = useRouter();
 
-  // Detect language from URL parameter (?lang=) or use provided language prop
-  // This ensures social media crawlers see the correct language
+  // Detect language from the URL (?lang=) or the language prop, so social crawlers see the correct language
   const detectedLang = router?.query?.lang || language || 'en';
   const langCode = typeof detectedLang === 'string' ? detectedLang.toLowerCase() : 'en';
 
-  // Get Open Graph locale based on detected language
-  // This tells social media platforms what language the content is in
+  // Open Graph locale tells social platforms what language the content is in
   const ogLocale = getLocaleFromLangCode(langCode);
 
-  // Ensure all values are strings and not undefined/null for proper SSR
-  // Use favicon from props (server-side) or fallback to default
+  // Ensure all values are strings, not undefined/null, for proper SSR; favicon from props (server-side) or fallback to default
   const state = store.getState()?.WebSetting;
   const serverFavicon = state.data?.web_favicon;
   const webFavicon = serverFavicon || '/favicon.ico';
@@ -98,23 +89,19 @@ const MetaData = ({
   const safeKeywords = keywords || process.env.NEXT_PUBLIC_META_KEYWORD || '';
   const safeAuthor = author || process.env.NEXT_PUBLIC_APP_NAME || 'eBroker';
 
-  // For Open Graph and Twitter: Use translated title/description if ogTitle/ogDescription not explicitly provided
-  // This ensures social media previews show the translated content
-  // If ogTitle/ogDescription are explicitly provided, use those (for cases where they differ from title/description)
+  // For Open Graph/Twitter: use translated title/description if ogTitle/ogDescription aren't explicitly provided, so previews show translated content; explicit values (when they differ from title/description) still win.
   const safeOgTitle = ogTitle !== null ? (ogTitle || safeTitle) : safeTitle;
   const safeOgDescription = ogDescription !== null ? (ogDescription || safeDescription) : safeDescription;
   const safeOgImage = ogImage || '/favicon.ico';
 
-  // Build URL with language parameter for proper social media sharing
-  // This ensures shared links maintain the language context
+  // Build URL with language parameter so shared links maintain the language context
   const baseUrl = process.env.NEXT_PUBLIC_WEB_URL || '';
   let urlWithLang;
   if (ogUrl) {
     // If ogUrl is explicitly provided, use it as-is (it should already include lang param if needed)
     urlWithLang = ogUrl;
   } else {
-    // Construct URL with language parameter
-    // Check if pageName already has query parameters
+    // Construct URL with language parameter, accounting for pageName already having query params
     const hasQueryParams = pageName && pageName.includes('?');
     const separator = hasQueryParams ? '&' : '?';
     urlWithLang = `${baseUrl}${pageName}${separator}lang=${langCode}`;
@@ -123,8 +110,7 @@ const MetaData = ({
 
   const safeSiteName = siteName || process.env.NEXT_PUBLIC_META_TITLE || 'eBroker';
 
-  // Twitter tags should match Open Graph tags for consistency
-  // Use translated values to ensure social media previews are in the correct language
+  // Twitter tags mirror Open Graph tags (translated values) so previews stay consistent and in the correct language
   const safeTwitterTitle = twitterTitle !== null ? (twitterTitle || safeOgTitle) : safeOgTitle;
   const safeTwitterDescription = twitterDescription !== null ? (twitterDescription || safeOgDescription) : safeOgDescription;
   const safeTwitterImage = twitterImage || safeOgImage;
@@ -132,14 +118,20 @@ const MetaData = ({
   // Canonical URL should also include language parameter
   const safeCanonicalUrl = canonicalUrl || safeOgUrl;
 
-  // Parse structured data if it's a string
-  // Handle both server-side (object) and client-side (string) cases
+  // Parse structured data if it's a string, handling both server-side (object) and client-side (string) cases
   let parsedStructuredData = structuredData;
   if (typeof structuredData === 'string') {
-    try {
-      parsedStructuredData = JSON.parse(structuredData);
-    } catch (error) {
-      console.error('Error parsing structured data:', error);
+    const trimmedStructuredData = structuredData.trim();
+    const looksLikeJson = trimmedStructuredData.startsWith('{') || trimmedStructuredData.startsWith('[');
+    if (looksLikeJson) {
+      try {
+        parsedStructuredData = JSON.parse(trimmedStructuredData);
+      } catch (error) {
+        console.error('Error parsing structured data:', error);
+        parsedStructuredData = getDefaultSchemaMarkup();
+      }
+    } else {
+      // API sometimes sends non-JSON placeholder strings (e.g. "test") in schema_markup; skip parsing and fall back silently
       parsedStructuredData = getDefaultSchemaMarkup();
     }
   }

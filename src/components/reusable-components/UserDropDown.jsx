@@ -1,5 +1,5 @@
 import { BiHeart, BiLogIn } from "react-icons/bi";
-import { BiBuildingHouse, BiMessageSquareDetail, BiBell, BiDollarCircle, BiUserX, BiCreditCard, BiNews, BiTachometer } from "react-icons/bi";
+import { BiBuildingHouse, BiMessageSquareDetail, BiBell, BiDollarCircle, BiUserX, BiCreditCard, BiNews, BiTachometer, BiUserCheck } from "react-icons/bi";
 import { FaRegCircleUser } from "react-icons/fa6";
 import { RiAdvertisementLine } from "react-icons/ri";
 import { FaExclamation, FaRegCalendarAlt } from "react-icons/fa";
@@ -17,6 +17,7 @@ import { deleteUserAccountApi } from "@/api/apiRoutes";
 import FirebaseData from "@/utils/Firebase";
 import { VerifiedUserBadge } from "@/utils/helperFunction";
 import { MdOutlineVerifiedUser } from "react-icons/md";
+import WorkspaceRoleSwitcher from "../common/WorkspaceRoleSwitcher";
 
 export default function UserDropDown({ user, handleLogout, onClose }) {
     const t = useTranslation();
@@ -36,7 +37,6 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
     const isAgentVerificationNotApplied = userData?.become_agent_status === "not_applied"
     const isBecomeAgentPage = router?.pathname === "/become-agent";
     const isUserDashboardPages = router?.asPath?.startsWith("/user/");
-
 
     const clearDeletedAccountSession = () => {
         dispatch(logout());
@@ -121,6 +121,9 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
 
     const menuItems = [
+        ...(isUserDashboardPages ? [{ icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` }] : []),
+        ...(isUserDashboardPages ? [{ icon: <BiUserCheck className="size-4 md:size-5" />, label: t("followings"), route: `/user/followings?lang=${lang}` }] : []),
+        { icon: <FaRegCircleUser className="size-4 md:size-5" />, label: t("myProfile"), route: `/user/profile?lang=${lang}` },
         { icon: <BiBuildingHouse className="size-4 md:size-5" />, label: t("myListing"), route: `/user/listings?tab=properties&lang=${lang}` },
         ...(isMobileAndTabletScreen ? [{ icon: <RiAdvertisementLine className="size-4 md:size-5" />, label: t("myAdvertisements"), route: `/user/advertisement?lang=${lang}&tab=properties` }] : []),
         ...(isMobileAndTabletScreen ? [{ icon: <FaRegCalendarAlt className="size-4 md:size-5" />, label: t("myAppointments"), route: `/user/appointments?lang=${lang}` }] : []),
@@ -129,8 +132,6 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
         ...(isMobileAndTabletScreen ? [{ icon: <BiNews className="size-4 md:size-5" />, label: t("personalizedFeeds"), route: `/user/personalized-feeds?lang=${lang}` }] : []),
         { icon: <BiCreditCard className="size-4 md:size-5" />, label: t("mySubscriptions"), route: `/user/my-subscriptions?lang=${lang}` },
         ...(isMobileAndTabletScreen ? [{ icon: <BiDollarCircle className="size-4 md:size-5" />, label: t("transactionHistory"), route: `/user/transaction-history?lang=${lang}` }] : []),
-        { icon: <FaRegCircleUser className="size-4 md:size-5" />, label: t("myProfile"), route: `/user/profile?lang=${lang}` },
-        ...(isUserDashboardPages ? [{ icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` }] : []),
         ...(isUserDashboardPages ? [{ icon: <BiUserX className="size-4 md:size-5" />, label: t("deleteAccount"), route: `/user/delete-account?lang=${lang}`, onClick: handleDeleteAccount }] : []),
     ];
 
@@ -164,14 +165,16 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
 
     return (
-        <div className="dropdown-content absolute right-[-30px] md:right-0 rtl:-right-[150px] md:rtl:-right-[220px] xl:rtl:-right-[120px] top-full z-50 mt-3 min-w-[250px] w-full md:min-w-[300px] rounded-b-2xl bg-white shadow-[0_10px_40px_rgba(0,0,0,0.1)] border border-gray-100 overflow-hidden">
+        <div className="dropdown-content absolute right-[-30px] md:right-0 rtl:-right-[150px] md:rtl:-right-[220px] xl:rtl:-right-[120px] top-full z-50 mt-1 md:mt-3 min-w-[250px] w-full md:min-w-[300px] max-h-[calc(100vh-100px)] md:max-h-[calc(100vh-120px)] flex flex-col rounded-b-2xl bg-white shadow-[0_10px_40px_rgba(0,0,0,0.1)] border border-gray-100 overflow-hidden">
             {/* User Info Section */}
-            <div className={`flex items-center gap-3 p-3 md:p-4 ${!isMobileAndTabletScreen && !showSwitchToAgentButton ? "border-b" : "border-b-0"} newBorderColor`}>
+            <div className={`flex items-center gap-3 p-3 md:p-4 flex-shrink-0 ${!isMobileAndTabletScreen && !showSwitchToAgentButton ? "border-b" : "border-b-0"} newBorderColor`}>
                 <div className=" border border-leadBorder p-0.5 flex-shrink-0 rounded-full">
                     {user?.profile ? (
                         <ImageWithPlaceholder
                             src={user?.profile}
                             alt={user?.name}
+                            width={56}
+                            height={56}
                             className="rounded-full border aspect-[44/44] md:aspect-[56/56] h-11 w-11 md:h-14 md:w-14"
                         />
                     ) : (
@@ -191,16 +194,20 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                 </div>
             </div>
 
+            {/* Multi-Role Workspace Switcher */}
+            <div className="px-3 md:px-4 py-2 bg-gray-50/70 border-b newBorderColor">
+                <WorkspaceRoleSwitcher isMobile={true} />
+            </div>
 
             {showSwitchToAgentButton ? (
-                <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor">
+                <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor flex-shrink-0">
                     <button className="w-full border leadBorder rounded-lg py-1 md:py-2 font-bold secondryTextColor" onClick={handleSwitchToAgentClick}>
                         {t("switchToAgent")}
                     </button>
                 </div>) : null}
 
             {isMobileAndTabletScreen && isAgentVerificationNotApplied && !isBecomeAgentPage ? (
-                <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor">
+                <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor flex-shrink-0">
                     <button className="w-full flex justify-center items-center gap-2 border leadBorder rounded-lg py-2 md:py-2 font-bold secondryTextColor hover:brandBg hover:text-white" onClick={handleSwitchToAgentClick}>
                         <MdOutlineVerifiedUser className="w-5 h-5" />
                         {t("becomeAgent")}
@@ -208,7 +215,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                 </div>
             ) : isMobileAndTabletScreen && isAgentVerificationRejected && !isBecomeAgentPage ?
                 (
-                    <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor">
+                    <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor flex-shrink-0">
                         <button className="w-full flex justify-center items-center gap-2 border leadBorder rounded-lg py-2 md:py-2 font-bold secondryTextColor hover:brandBg hover:text-white" onClick={() => router?.push(`/become-agent/?lang=${lang}`)}>
                             <FaExclamation className="w-5 h-5" />
                             {t("requestRejected")}
@@ -216,7 +223,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                     </div>
                 ) : null}
 
-            <div className={`px-4 py-2 max-h-[400px] overflow-y-auto ${isMobileAndTabletScreen && !isAgent && isBecomeAgentPage ? "border-t" : ""} newBorderColor`}>
+            <div className={`px-4 py-2 flex-1 min-h-0 overflow-y-auto ${isMobileAndTabletScreen && !isAgent && isBecomeAgentPage ? "border-t" : ""} newBorderColor`}>
                 {activeMenuItems.map((item, index) => (
                     <button
                         key={index}
@@ -239,7 +246,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
 
             {!showAgentOwnListingMenu ? (
-                <div className="p-4 pt-2 border-t newBorderColor">
+                <div className="p-4 pt-2 border-t newBorderColor flex-shrink-0">
                     <button className="w-full flex items-center text-white gap-2 rounded-lg p-2 md:p-3 bgRed font-bold" onClick={() => {
                         onClose?.();
                         handleLogout();

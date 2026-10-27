@@ -1,5 +1,9 @@
 import { useState, useRef, useCallback } from "react";
 import { getMapPlacesListApi, getMapDetailsApi } from "@/api/apiRoutes";
+import { parsePlaceSuggestions, parsePlaceDetails } from "@/utils/googlePlaces";
+import { getActiveMapServiceProvider, MAP_SERVICE_PROVIDERS } from "@/utils/mapProvider";
+
+const isOSMProvider = () => getActiveMapServiceProvider() === MAP_SERVICE_PROVIDERS.OPEN_STREET_MAPS;
 
 export const useLocationSearch = ({
     debounceMs = 300,
@@ -37,8 +41,8 @@ export const useLocationSearch = ({
                         input: input.trim()
                     });
 
-                    if (response?.error === false && response?.data?.predictions) {
-                        let results = Array.isArray(response.data.predictions) ? response.data.predictions : [];
+                    if (response?.error === false) {
+                        let results = parsePlaceSuggestions(response?.data, isOSMProvider());
 
                         // Limit results if specified
                         if (maxResults > 0) {
@@ -74,8 +78,12 @@ export const useLocationSearch = ({
                 longitude
             });
 
-            if (response?.error === false && response?.data) {
-                return response.data;
+            if (response?.error === false) {
+                const parsed = parsePlaceDetails(response?.data, isOSMProvider());
+                if (!parsed) {
+                    throw new Error(response?.message || "Failed to fetch place details");
+                }
+                return parsed;
             } else {
                 throw new Error(response?.message || "Failed to fetch place details");
             }

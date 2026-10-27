@@ -7,29 +7,33 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import Autoplay from "embla-carousel-autoplay";
-import { formatPriceAbbreviated, isRTL, generateBase64FilterUrl, truncate } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, generateBase64FilterUrl, truncate } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useRouter } from "next/router";
 import { useTranslation } from "../context/TranslationContext";
 import { FaArrowRight } from "react-icons/fa";
 import CustomLink from "../context/CustomLink";
 import SearchBox from "./SearchBox";
 import { ReactSVG } from "react-svg";
-import { premiumIcon } from "@/assets/svg";
 import { useDispatch, useSelector } from "react-redux";
 import { setRole } from "@/redux/slices/authSlice";
 import Swal from "sweetalert2";
+import Autoplay from "embla-carousel-autoplay";
 
 const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
   const router = useRouter();
   const t = useTranslation();
+  const formatPriceAbbreviated = useFormatPriceAbbreviated();
   const lang = router?.query?.lang;
   const dispatch = useDispatch()
 
   const images = slides;
   const hasSlides = Array.isArray(images) && images.length > 0;
 
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
+  const { formatPrice } = useFormatPrice();
 
   // SearchBox state management for home page - using flat structure
   const [propertyType, setPropertyType] = useState('All');
@@ -43,6 +47,8 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
   const [postedSince, setPostedSince] = useState('anytime');
   const [amenities, setAmenities] = useState([]);
   const [nearbyPlaces, setNearbyPlaces] = useState([]);
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const userData = useSelector((state) => state.User?.data);
@@ -131,6 +137,14 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
     setNearbyPlaces(value);
   };
 
+  const handleFeaturedChange = (value) => {
+    setIsFeatured(value);
+  };
+
+  const handlePremiumChange = (value) => {
+    setIsPremium(value);
+  };
+
   const handleShowAdvancedFiltersChange = (value) => {
     setShowAdvancedFilters(value);
   };
@@ -147,8 +161,8 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
       min_price: minPrice || '',
       max_price: maxPrice || '',
       posted_since: postedSince === 'anytime' ? '' : postedSince,
-      promoted: false,
-      is_premium: false,
+      promoted: isFeatured,
+      is_premium: isPremium,
       amenities: amenities || [],
       nearbyPlaces: nearbyPlaces || [],
       latitude: undefined,
@@ -188,6 +202,8 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
     setPostedSince('anytime');
     setAmenities([]);
     setNearbyPlaces([]);
+    setIsFeatured(false);
+    setIsPremium(false);
     setShowAdvancedFilters(false);
   };
 
@@ -201,214 +217,186 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
   }
 
 
+  // SearchBox renders once below, as a sibling of the carousel, not nested inside the showSwiper/hasSlides branch — hasSlides can flip after mount (otherSectionsQuery refetching once auth state rehydrates), and two separate <SearchBox> instances in mutually-exclusive branches made React unmount/remount it on every flip, resetting its fetch guard and causing a visible layout flicker.
+  const searchBoxWrapperClassName = showSwiper && hasSlides
+    ? "absolute -bottom-2 md:-bottom-6 left-0 right-0 z-20 px-4"
+    : "px-4";
+
   return (
     <div className={showSwiper && showSearchBox ? "relative w-full h-full pb-6 sm:pb-0" : showSearchBox ? "relative w-full pt-4" : "w-full h-full"}>
-      {showSwiper && hasSlides ? (
-        <>
-          <Carousel
-            plugins={images.length > 1 ? [autoplayPlugin] : []}
-            opts={{
-              loop: images.length > 1,
-              direction: isRtl ? "rtl" : "ltr",
-            }}
-            onMouseEnter={images.length > 1 ? autoplayPlugin.stop : undefined}
-            onMouseLeave={images.length > 1 ? autoplayPlugin.play : undefined}
-            onTouchStart={images.length > 1 ? autoplayPlugin.stop : undefined}
-            onTouchEnd={images.length > 1 ? () => setTimeout(() => autoplayPlugin.play, 3000) : undefined}
-            className="w-full h-full relative [&>div]:!py-0"
-          >
-            <CarouselContent>
-              {images.map((image, index) => (
-                <CarouselItem key={index} className="xl:pl-2">
-                  <div className={`relative w-full h-full ${image?.slider_type === "4" || image?.slider_type === "2" ? "cursor-pointer" : ""}`} onClick={() => handleImageClick(image)} >
-                    <ImageWithPlaceholder
-                      width={1920}
-                      height={700}
-                      src={image?.web_image}
-                      alt={`Property ${index + 1}`}
-                      className="w-full h-full aspect-[1920/1080] lg:aspect-[1920/700] xl:aspect-[auto/700] object-cover"
-                      priority={true}
-                    />
-                    {image?.property && image?.show_property_details && (
-                      <div className="absolute inset-0 pointer-events-none">
-                        <div className="container mx-auto h-full relative">
-                          <div className="absolute top-1/2 left-0 transform -translate-y-1/2 z-10 pl-9 lg:pl-9 xl:pl-0">
-                            <div className="flex flex-col items-start p-2 sm:p-4 md:p-5 bg-white w-[214px] md:w-[400px] lg:w-[550px] shadow-lg pointer-events-auto gap-1 md:gap-2">
-                              <div className="flex w-full justify-between">
-                                <h2 className="text-base line-clamp-2 sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900 leading-tight">
-                                  {image.property.translated_title || image.property.title}
-                                </h2>
-                                <div className="flex items-center gap-1">
-                                  {image.property.property_type && (
-                                    <span
-                                      className={`mt-0.5 shrink-0 flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold ${image.property.property_type === "sell" ? "primarySellBg primarySellText" : "primaryRentBg primaryRentText"}`}
-                                    >
-                                      {t(image.property.property_type)}
-                                    </span>
-                                  )}
-                                  {image.property.is_premium == 1 ? (
-                                    <span className="flex items-center gap-1 rounded-full bg-[#F9EDD7] py-1 px-2 text-sm font-semibold capitalize">
-                                      {premiumIcon()}
-                                      <span className="hidden md:block">{t("premium")}</span>
-                                    </span>
-                                  ) : null}
-                                </div>
+      {showSwiper && hasSlides && (
+        <Carousel
+          plugins={images.length > 1 ? [autoplayPlugin] : []}
+          opts={{
+            loop: images.length > 1,
+            direction: isRtl ? "rtl" : "ltr",
+          }}
+          onMouseEnter={images.length > 1 ? autoplayPlugin.stop : undefined}
+          onMouseLeave={images.length > 1 ? autoplayPlugin.play : undefined}
+          onTouchStart={images.length > 1 ? autoplayPlugin.stop : undefined}
+          onTouchEnd={images.length > 1 ? () => setTimeout(() => autoplayPlugin.play, 3000) : undefined}
+          className="w-full h-full relative [&>div]:!py-0"
+        >
+          <CarouselContent>
+            {images.map((image, index) => (
+              <CarouselItem key={index} className="xl:pl-2">
+                <div className={`relative w-full h-full ${image?.slider_type === "4" || image?.slider_type === "2" ? "cursor-pointer" : ""}`} onClick={() => handleImageClick(image)} >
+                  <ImageWithPlaceholder
+                    width={1920}
+                    height={700}
+                    src={image?.web_image}
+                    alt={`Property ${index + 1}`}
+                    className="w-full h-full aspect-[1920/1080] lg:aspect-[1920/700] xl:aspect-[auto/700] object-cover"
+                    priority={true}
+                  />
+                  {image?.property && image?.show_property_details && (
+                    <div className="absolute inset-0 pointer-events-none">
+                      <div className="container mx-auto h-full relative">
+                        <div className="absolute top-1/2 left-0 transform -translate-y-1/2 z-10 pl-9 lg:pl-9 xl:pl-0">
+                          <div className="flex flex-col items-start p-2 sm:p-4 md:p-5 bg-white w-[214px] md:w-[400px] lg:w-[550px] shadow-lg pointer-events-auto gap-1 md:gap-2">
+                            <div className="flex w-full justify-between">
+                              <h2 className="text-base line-clamp-2 sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900 leading-tight">
+                                {image.property.translated_title || image.property.title}
+                              </h2>
+                              <div className="flex items-center gap-1">
+                                {image.property.property_type && (
+                                  <span
+                                    className={`mt-0.5 shrink-0 flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold ${image.property.property_type === "sell" ? "primarySellBg primarySellText" : "primaryRentBg primaryRentText"}`}
+                                  >
+                                    {t(image.property.property_type)}
+                                  </span>
+                                )}
+                                {image.property.is_premium == 1 ? (
+                                  <span className="flex items-center gap-1 rounded-full bg-[#F9EDD7] py-1 px-2 text-sm font-semibold capitalize">
+                                    {premiumIcon()}
+                                    <span className="hidden md:block">{t("premium")}</span>
+                                  </span>
+                                ) : null}
                               </div>
-                              <div className="flex items-center gap-3">
-                                <ReactSVG
-                                  src={image?.category?.image}
-                                  beforeInjection={(svg) => {
-                                    svg.setAttribute(
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <ReactSVG
+                                src={image?.category?.image}
+                                beforeInjection={(svg) => {
+                                  svg.setAttribute(
+                                    "style",
+                                    `height: 100%; width: 100%;`,
+                                  );
+                                  svg.querySelectorAll("path").forEach((path) => {
+                                    path.setAttribute(
                                       "style",
-                                      `height: 100%; width: 100%;`,
+                                      `fill: var(--facilities-icon-color);`,
                                     );
-                                    svg.querySelectorAll("path").forEach((path) => {
-                                      path.setAttribute(
+                                  });
+                                }}
+                                className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
+                                alt={image?.category?.translated_name || image?.category?.category || 'parameter icon'}
+                              />
+                              <span className="text-gray-500">{image?.category?.translated_name || image?.category?.category}</span>
+                            </div>
+                            <div className="p-1 md:p-2 text-sm text-gray-500 font-medium">
+                              {image?.property?.city ? `${image?.property?.city}, ` : ""}{image?.property?.state ? `${image?.property?.state}, ` : ""}{image?.property?.country}
+                            </div>
+
+                            {/* Display parameters */}
+                            <div className="flex flex-wrap gap-1 md:gap-3 border-y p-1 md:p-2 w-full text-sm text-gray-500 font-medium">
+                              {image?.property?.parameters?.slice(0, 4).map((p) => (
+                                <div key={p.id} className="flex flex-row items-center justify-center gap-1 border-r last:border-r-0 pr-2 ">
+                                  <ReactSVG
+                                    src={p.image}
+                                    beforeInjection={(svg) => {
+                                      svg.setAttribute(
                                         "style",
-                                        `fill: var(--facilities-icon-color);`,
+                                        `height: 100%; width: 100%;`,
                                       );
-                                    });
-                                  }}
-                                  className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
-                                  alt={image?.category?.translated_name || image?.category?.category || 'parameter icon'}
-                                />
-                                <span className="text-gray-500">{image?.category?.translated_name || image?.category?.category}</span>
-                              </div>
-                              <div className="p-1 md:p-2 text-sm text-gray-500 font-medium">
-                                {image?.property?.city ? `${image?.property?.city}, ` : ""}{image?.property?.state ? `${image?.property?.state}, ` : ""}{image?.property?.country}
-                              </div>
-
-                              {/* Display parameters */}
-                              <div className="flex flex-wrap gap-1 md:gap-3 border-y p-1 md:p-2 w-full text-sm text-gray-500 font-medium">
-                                {image?.property?.parameters?.slice(0, 4).map((p) => (
-                                  <div key={p.id} className="flex flex-row items-center justify-center gap-1 border-r last:border-r-0 pr-2 ">
-                                    <ReactSVG
-                                      src={p.image}
-                                      beforeInjection={(svg) => {
-                                        svg.setAttribute(
+                                      svg.querySelectorAll("path").forEach((path) => {
+                                        path.setAttribute(
                                           "style",
-                                          `height: 100%; width: 100%;`,
+                                          `fill: var(--facilities-icon-color);`,
                                         );
-                                        svg.querySelectorAll("path").forEach((path) => {
-                                          path.setAttribute(
-                                            "style",
-                                            `fill: var(--facilities-icon-color);`,
-                                          );
-                                        });
-                                      }}
-                                      className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
-                                      alt={p.translated_name || p.name || 'parameter icon'}
-                                    />
-                                    {`${truncate(p.translated_name || p.name, 6)}: ${truncate(p.value, 6)}`}
-                                  </div>
-                                ))}
-                              </div>
-
-
-                              {/* <hr className="w-full border-t border-gray-200 my-3 sm:my-4 md:my-6" /> */}
-
-                              <div className="flex items-center justify-between w-full">
-                                <div className="text-lg md:text-xl font-bold primaryColor">
-                                  {formatPriceAbbreviated(image.property.price)} <span className="text-sm font-normal">{image?.property?.property_type === "rent" && image?.property?.rentduration ? "/ " + image?.property?.rentduration : ""}</span>
+                                      });
+                                    }}
+                                    className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
+                                    alt={p.translated_name || p.name || 'parameter icon'}
+                                  />
+                                  {`${truncate(p.translated_name || p.name, 6)}: ${truncate(p.value, 6)}`}
                                 </div>
-                                <CustomLink
-                                  // href={`/property-details/${image.property.slug_id}`}
-                                  onClick={() => handleImageClick(image)}
+                              ))}
+                            </div>
 
-                                  className="bg-gray-900 text-white px-2 py-1 md:px-3 md:py-2 rounded-md text-sm font-normal h-auto pointer-events-auto flex items-center gap-1"
-                                >
-                                  <span className="hidden md:block">{t("viewDetails")}</span>
-                                  <FaArrowRight size={14} className={`flex-shrink-0 ${isRtl ? "rotate-180" : ""}`} />
-                                </CustomLink>
+
+                            {/* <hr className="w-full border-t border-gray-200 my-3 sm:my-4 md:my-6" /> */}
+
+                            <div className="flex items-center justify-between w-full">
+                              <div className="text-lg md:text-xl font-bold primaryColor">
+                                {formatPrice(image.property.price, getListingCurrencyCode(image?.property), getListingCurrencySymbol(image?.property))} <span className="text-sm font-normal">{image?.property?.property_type === "rent" && image?.property?.rentduration ? "/ " + image?.property?.rentduration : ""}</span>
                               </div>
+                              <CustomLink
+                                // href={`/property-details/${image.property.slug_id}`}
+                                onClick={() => handleImageClick(image)}
+
+                                className="bg-gray-900 text-white px-2 py-1 md:px-3 md:py-2 rounded-md text-sm font-normal h-auto pointer-events-auto flex items-center gap-1"
+                              >
+                                <span className="hidden md:block">{t("viewDetails")}</span>
+                                <FaArrowRight size={14} className="flex-shrink-0 rtl:rotate-180" />
+                              </CustomLink>
                             </div>
                           </div>
                         </div>
                       </div>
-                    )}
-                  </div>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
+                    </div>
+                  )}
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
 
-            {images && images.length > 1 && (
-              <>
-                <CarouselPrevious className={"hidden md:absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-800 border-0 w-8 h-10 md:w-10 md:h-16 rounded-none"} />
-                <CarouselNext className="hidden md:absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-800 border-0 w-8 h-10 md:w-10 md:h-16 rounded-none" />
-              </>
-            )}
-          </Carousel>
-
-          {showSearchBox && (
-            <div className="absolute -bottom-2 md:-bottom-6 left-0 right-0 z-20 px-4">
-              <div className="container mx-auto shadow-[0px_14px_36px_3px_#ADB3B852]">
-                <SearchBox
-                  propertyType={propertyType}
-                  selectedCategory={selectedCategory}
-                  keywords={keywords}
-                  city={city}
-                  state={state}
-                  country={country}
-                  minPrice={minPrice}
-                  maxPrice={maxPrice}
-                  postedSince={postedSince}
-                  amenities={amenities}
-                  nearbyPlaces={nearbyPlaces}
-                  showAdvancedFilters={showAdvancedFilters}
-                  onPropertyTypeChange={handlePropertyTypeChange}
-                  onCategoryChange={handleCategoryChange}
-                  onKeywordsChange={handleKeywordsChange}
-                  onCityChange={handleCityChange}
-                  onStateChange={handleStateChange}
-                  onCountryChange={handleCountryChange}
-                  onMinPriceChange={handleMinPriceChange}
-                  onMaxPriceChange={handleMaxPriceChange}
-                  onPostedSinceChange={handlePostedSinceChange}
-                  onAmenitiesChange={handleAmenitiesChange}
-                  onNearbyPlacesChange={handleNearbyPlacesChange}
-                  onShowAdvancedFiltersChange={handleShowAdvancedFiltersChange}
-                  onApplyFilters={handleApplyFilters}
-                  onClearFilters={handleClearFilters}
-                />
-              </div>
-            </div>
+          {images && images.length > 1 && (
+            <>
+              <CarouselPrevious className={"hidden md:absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-800 border-0 w-8 h-10 md:w-10 md:h-16 rounded-none"} />
+              <CarouselNext className="hidden md:absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-800 border-0 w-8 h-10 md:w-10 md:h-16 rounded-none" />
+            </>
           )}
-        </>
-      ) : (
-        showSearchBox && (
-          <div className="px-4">
-            <div className="container mx-auto shadow-[0px_14px_36px_3px_#ADB3B852]">
-              <SearchBox
-                propertyType={propertyType}
-                selectedCategory={selectedCategory}
-                keywords={keywords}
-                city={city}
-                state={state}
-                country={country}
-                minPrice={minPrice}
-                maxPrice={maxPrice}
-                postedSince={postedSince}
-                amenities={amenities}
-                nearbyPlaces={nearbyPlaces}
-                showAdvancedFilters={showAdvancedFilters}
-                onPropertyTypeChange={handlePropertyTypeChange}
-                onCategoryChange={handleCategoryChange}
-                onKeywordsChange={handleKeywordsChange}
-                onCityChange={handleCityChange}
-                onStateChange={handleStateChange}
-                onCountryChange={handleCountryChange}
-                onMinPriceChange={handleMinPriceChange}
-                onMaxPriceChange={handleMaxPriceChange}
-                onPostedSinceChange={handlePostedSinceChange}
-                onAmenitiesChange={handleAmenitiesChange}
-                onNearbyPlacesChange={handleNearbyPlacesChange}
-                onShowAdvancedFiltersChange={handleShowAdvancedFiltersChange}
-                onApplyFilters={handleApplyFilters}
-                onClearFilters={handleClearFilters}
-              />
-            </div>
+        </Carousel>
+      )}
+
+      {showSearchBox && (
+        <div className={searchBoxWrapperClassName}>
+          <div className="container mx-auto shadow-[0px_14px_36px_3px_#ADB3B852]">
+            <SearchBox
+              propertyType={propertyType}
+              selectedCategory={selectedCategory}
+              keywords={keywords}
+              city={city}
+              state={state}
+              country={country}
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+              postedSince={postedSince}
+              amenities={amenities}
+              nearbyPlaces={nearbyPlaces}
+              isFeatured={isFeatured}
+              isPremium={isPremium}
+              showAdvancedFilters={showAdvancedFilters}
+              onPropertyTypeChange={handlePropertyTypeChange}
+              onCategoryChange={handleCategoryChange}
+              onKeywordsChange={handleKeywordsChange}
+              onCityChange={handleCityChange}
+              onStateChange={handleStateChange}
+              onCountryChange={handleCountryChange}
+              onMinPriceChange={handleMinPriceChange}
+              onMaxPriceChange={handleMaxPriceChange}
+              onPostedSinceChange={handlePostedSinceChange}
+              onAmenitiesChange={handleAmenitiesChange}
+              onNearbyPlacesChange={handleNearbyPlacesChange}
+              onFeaturedChange={handleFeaturedChange}
+              onPremiumChange={handlePremiumChange}
+              onShowAdvancedFiltersChange={handleShowAdvancedFiltersChange}
+              onApplyFilters={handleApplyFilters}
+              onClearFilters={handleClearFilters}
+            />
           </div>
-        )
+        </div>
       )}
     </div>
   );

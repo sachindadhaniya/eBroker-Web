@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "../context/TranslationContext";
 import { getAllProjectsApi } from "@/api/apiRoutes";
 import ProjectCardWithSwiper from "../cards/ProjectCardWithSwiper";
@@ -9,29 +9,62 @@ import { NewBreadcrumbSkeleton, ProjectCardSkeleton } from "../skeletons";
 import NoDataFound from "../no-data-found/NoDataFound";
 import { useSelector, useDispatch } from "react-redux";
 import { setLockedFilter } from "@/redux/slices/propertyListSlice";
-import { decodeBase64FilterUrl, getCamelCaseSlug, isRTL, buildProjectFilters, getPostedSinceString } from "@/utils/helperFunction";
+import { decodeBase64FilterUrl, getCamelCaseSlug, buildProjectFilters, getPostedSinceString } from "@/utils/helperFunction";
 import ProjectSideFilter from "../pagescomponents/ProjectSideFilter";
 import PropertySideFilterSkeleton from "../skeletons/PropertySideFilterSkeleton";
 import { Sheet, SheetContent } from "../ui/sheet";
 import FilterTopBarSkeleton from "../skeletons/FilterTopBarSkeleton";
 import FilterTopBar from "../reusable-components/FilterTopBar";
+import StoriesRail from "../stories/StoriesRail";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useQuery } from "@tanstack/react-query";
+import { projectListingQueryDef } from "@/lib/projectListingQueries";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useActiveCountryId } from "@/hooks/useActiveCountryId";
+
+// Module-level so it survives the Layout unmount/remount during a country's language switch.
+let lastCountryIdForActiveLocationFilter;
+
+// Get slug-specific flags — same mapping pages/projects/[slug]'s getServerSideProps uses, so the queryKey here matches the one prefetched server-side.
+const getSlugFlags = (currentSlug) => {
+  switch (currentSlug) {
+    case "featured-projects":
+      return { promoted: 1, most_viewed: 0, most_liked: 0, admin_curated: 0 };
+    case "most-viewed-projects":
+      return { promoted: 0, most_viewed: 1, most_liked: 0, admin_curated: 0 };
+    case "most-favourite-projects":
+      return { promoted: 0, most_viewed: 0, most_liked: 1, admin_curated: 0 };
+    case "curated-projects":
+      return { promoted: 0, most_viewed: 0, most_liked: 0, admin_curated: 1 };
+    default:
+      return { promoted: 0, most_viewed: 0, most_liked: 0, admin_curated: 0 };
+  }
+};
 
 const ViewAllProjectListing = () => {
   const router = useRouter();
   const t = useTranslation();
   const dispatch = useDispatch();
   const { lang } = router?.query || {};
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   const slug = router?.query?.slug;
 
   const reduxLocked = useSelector((state) => state.propertyListFilters?.lockedFilter);
+  // Country switch re-scopes every listing API call via the X-Country-Id header.
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
+  // SSR-safe snapshot for the listing query's queryKey — see useActiveCountryId.
+  const queryCountryId = useActiveCountryId();
+  // Flips false during a country's language switch — wait for it before clearing/refetching.
+  const isLanguageLoaded = useSelector((state) => state.LanguageSettings?.isLanguageLoaded);
+  const language = useActiveLocale();
   let locked = reduxLocked;
   if (!locked) {
     if (slug === "featured-projects") locked = "featured";
     else if (slug === "most-viewed-projects") locked = "most_viewed";
     else if (slug === "most-favourite-projects") locked = "most_liked";
     else if (slug === "projects-nearby-city") locked = "location";
+    else if (slug === "curated-projects") locked = "curated";
   }
 
   useEffect(() => {
@@ -42,6 +75,8 @@ const ViewAllProjectListing = () => {
 
   const initializeFiltersFromQuery = useCallback(() => {
     const query = router?.query || {};
+    const slugFlags = getSlugFlags(slug);
+
     if (query.filters) {
       try {
         const decodedFilters = decodeBase64FilterUrl(decodeURIComponent(query.filters));
@@ -55,10 +90,12 @@ const ViewAllProjectListing = () => {
           latitude: decodedFilters.location?.latitude || "",
           longitude: decodedFilters.location?.longitude || "",
           radius: decodedFilters.location?.radius || "",
-          promoted: decodedFilters.flags?.promoted || 0,
+          // most_viewed/most_liked/admin_curated: exclusively slug-controlled. promoted: slug on featured-projects, else URL.
+          promoted: slug === "featured-projects" ? 1 : (decodedFilters.flags?.promoted || 0),
           is_premium: decodedFilters.flags?.get_all_premium_properties || 0,
-          most_viewed: decodedFilters.flags?.most_views || 0,
-          most_liked: decodedFilters.flags?.most_liked || 0,
+          most_viewed: slugFlags.most_viewed,
+          most_liked: slugFlags.most_liked,
+          admin_curated: slugFlags.admin_curated,
           project_type: decodedFilters.project_type !== undefined ? decodedFilters.project_type : "",
         };
       } catch (error) {
@@ -76,191 +113,131 @@ const ViewAllProjectListing = () => {
       latitude: "",
       longitude: "",
       radius: "",
-      promoted: locked === "featured" ? 1 : 0,
+      promoted: slugFlags.promoted,
       is_premium: locked === "premium" ? 1 : 0,
-      most_viewed: locked === "most_viewed" ? 1 : 0,
-      most_liked: locked === "most_liked" ? 1 : 0,
+      most_viewed: slugFlags.most_viewed,
+      most_liked: slugFlags.most_liked,
+      admin_curated: slugFlags.admin_curated,
       project_type: "",
     };
-  }, [router?.query, locked]);
+  }, [router?.query, slug, locked]);
 
-  const [projectData, setProjectData] = useState([]);
+  const [filters, setFilters] = useState(initializeFiltersFromQuery);
   const [offset, setOffset] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [hasMoreData, setHasMoreData] = useState(false);
-  const [totalItems, setTotalItems] = useState(0);
-  const [initialLoading, setInitialLoading] = useState(true);
-  const [filters, setFilters] = useState(initializeFiltersFromQuery());
+  const [loadingMore, setLoadingMore] = useState(false);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
-
-  const language = useSelector((state) => state?.LanguageSettings?.current_language);
-  const userData = useSelector((state)=> state.User?.data);
-  const hasInitialFetched = useRef(false);
-  const prevFiltersRef = useRef();
-  const prevSlugRef = useRef();
-  const isFetchingRef = useRef(false);
 
   const limit = 12;
 
-  // Get slug-specific flags
-  const getSlugFlags = (currentSlug) => {
-    switch (currentSlug) {
-      case "featured-projects":
-        return { promoted: 1, most_viewed: 0, most_liked: 0 };
-      case "most-viewed-projects":
-        return { promoted: 0, most_viewed: 1, most_liked: 0 };
-      case "most-favourite-projects":
-        return { promoted: 0, most_viewed: 0, most_liked: 1 };
-      default:
-        return { promoted: 0, most_viewed: 0, most_liked: 0 };
-    }
-  };
-
-  // Handle slug changes — only reset data/state, don't set filters here
-  // Filters are set exclusively by the "Initialize filters" useEffect below
+  // Sync filters (and reset pagination) whenever the URL changes — covers initial mount and client-side slug/filter navigation, matching PropertyList.jsx/ViewAllPropertyListing.jsx's equivalent effect.
   useEffect(() => {
-    if (!slug) return;
-    if (prevSlugRef.current === slug) return;
+    if (router.isReady) {
+      setFilters(initializeFiltersFromQuery());
+      setOffset(0);
+    }
+  }, [router.isReady, initializeFiltersFromQuery]);
 
-    setProjectData([]);
-    setOffset(0);
-    setHasMoreData(false);
-    setTotalItems(0);
-    setInitialLoading(true);
-
-    hasInitialFetched.current = false;
-    isFetchingRef.current = false;
-
-    prevSlugRef.current = slug;
-  }, [slug]);
-
-  // Handle pagination (load more)
+  // Full reset on country change — filters clear, lock releases, effect above re-derives slug defaults once URL settles.
   useEffect(() => {
-    if (offset > 0 && slug) {
-      handleFetchData(filters, offset);
-    }
-  }, [offset]);
+    // Wait for language to finish loading — racing router.replace against Header's own navigation corrupts the URL.
+    if (!router.isReady || !isLanguageLoaded) return;
 
-  const handleLoadMore = () => {
-    if (hasMoreData) {
-      setOffset((prev) => prev + limit);
-    }
-  };
+    const isFirstSighting = lastCountryIdForActiveLocationFilter === undefined;
+    const countryChanged = !isFirstSighting && lastCountryIdForActiveLocationFilter !== activeCountryId;
+    lastCountryIdForActiveLocationFilter = activeCountryId;
 
-  const handleFetchData = async (params, currentOffset) => {
-    if (isFetchingRef.current && currentOffset === 0) {
-      return;
-    }
+    if (!countryChanged) return;
+
+    dispatch(setLockedFilter(null));
 
     try {
-      isFetchingRef.current = true;
-      setIsLoading(true);
+      const queryObj = { lang: lang };
+      router.replace(
+        { pathname: `/projects/${slug}`, query: queryObj },
+        `/projects/${slug}?${new URLSearchParams(queryObj).toString()}`,
+        { shallow: true }
+      );
+    } catch (error) {
+      console.error("Error clearing filters after country change:", error);
+    }
+  }, [activeCountryId, router.isReady, isLanguageLoaded, slug, lang]);
 
-      // Always enforce slug-specific flags
-      const slugFlags = getSlugFlags(slug);
+  const slugFlags = getSlugFlags(slug);
+  const pageOneOptions = {
+    latitude: filters.latitude,
+    longitude: filters.longitude,
+    radius: filters.radius,
+    limit,
+    offset: 0,
+    slugFlags,
+  };
 
-      // Build structured API params matching property API format
-      const { encodedFilters } = buildProjectFilters(params, {
-        latitude: params?.latitude,
-        longitude: params?.longitude,
-        radius: params?.radius,
-        slugFlags
+  // Page 1 is owned by react-query — SSR-prefetched by pages/projects/[slug]'s getServerSideProps, so the first paint already has full listing HTML.
+  const projectListingQuery = useQuery(projectListingQueryDef(filters, pageOneOptions, queryCountryId, language));
+
+  // Seeded from the query's data via lazy initializer (runs on first render) so SSR-hydrated data shows up immediately.
+  const [projectData, setProjectData] = useState(() => projectListingQuery.data?.data || []);
+  const [totalItems, setTotalItems] = useState(() => projectListingQuery.data?.total || 0);
+  const [hasMoreData, setHasMoreData] = useState(
+    () => (projectListingQuery.data?.total || 0) > (projectListingQuery.data?.data?.length || 0)
+  );
+
+  // Resyncs local state whenever the query's data changes — a genuine filter/slug change (new queryKey) or a client-side refetch.
+  useEffect(() => {
+    if (!projectListingQuery.data || projectListingQuery.data?.error) return;
+    setProjectData(projectListingQuery.data?.data || []);
+    setTotalItems(projectListingQuery.data?.total || 0);
+    setOffset(0);
+    setHasMoreData((projectListingQuery.data?.total || 0) > (projectListingQuery.data?.data?.length || 0));
+  }, [projectListingQuery.data]);
+
+  // Fetches subsequent pages only — page 1 is owned by the query above (react-query, SSR-prefetchable); this stays a plain imperative fetch appended to local state, matching the pre-existing "load more" behavior.
+  const loadMoreData = useCallback(async () => {
+    try {
+      setLoadingMore(true);
+      const currentOffset = offset + limit;
+
+      const { encodedFilters } = buildProjectFilters(filters, {
+        latitude: filters?.latitude,
+        longitude: filters?.longitude,
+        radius: filters?.radius,
+        slugFlags,
       });
 
       const apiParams = {
         limit: limit.toString(),
         offset: currentOffset.toString(),
       };
-
       if (encodedFilters) {
         apiParams.filters = encodedFilters;
       }
 
       const res = await getAllProjectsApi(apiParams);
       if (!res?.error) {
-        if (currentOffset === 0) {
-          setProjectData(res?.data || []);
-        } else {
-          setProjectData((prev) => [...prev, ...(res?.data || [])]);
-        }
-        evaluateMoreData(
-          res?.total || 0,
-          currentOffset,
-          res?.data?.length || 0,
-        );
+        setProjectData((prev) => [...prev, ...(res?.data || [])]);
+        setOffset(currentOffset);
+        setTotalItems(res?.total || 0);
+        setHasMoreData((res?.total || 0) > currentOffset + (res?.data?.length || 0));
       }
-      setIsLoading(false);
-      setInitialLoading(false);
-      isFetchingRef.current = false;
     } catch (err) {
-      console.error("Error fetching project data:", err);
-      setIsLoading(false);
-      setInitialLoading(false);
-      setHasMoreData(false);
-      isFetchingRef.current = false;
+      console.error("Error fetching more project data:", err);
+    } finally {
+      setLoadingMore(false);
     }
+  }, [filters, offset, limit, slugFlags]);
+
+  const handleLoadMore = () => {
+    if (loadingMore || !hasMoreData) return;
+    loadMoreData();
   };
 
-  const evaluateMoreData = (total, currentOffset, loadedItems) => {
-    setTotalItems(total);
-    const hasMore = currentOffset + loadedItems < total;
-    setHasMoreData(hasMore);
-    return hasMore;
-  };
-
-  // Single effect: compute filters from URL + slug, update state, and fetch
-  useEffect(() => {
-    if (!router.isReady || !slug) return;
-
-    const initialFilters = initializeFiltersFromQuery();
-    const slugFlags = getSlugFlags(slug);
-    // most_viewed/most_liked: exclusively controlled by slug
-    // promoted: controlled by slug on featured-projects, otherwise from URL/side filter
-    const newFilters = {
-      ...initialFilters,
-      most_viewed: slugFlags.most_viewed,
-      most_liked: slugFlags.most_liked,
-      promoted: slug === "featured-projects" ? 1 : (initialFilters.promoted || 0),
-    };
-
-    const filtersChanged = prevFiltersRef.current &&
-      JSON.stringify(prevFiltersRef.current) !== JSON.stringify(newFilters);
-
-    // Update filter state for the side filter UI
-    setFilters(newFilters);
-    prevFiltersRef.current = newFilters;
-
-    if (!hasInitialFetched.current || filtersChanged) {
-      hasInitialFetched.current = true;
-
-      if (filtersChanged) {
-        setProjectData([]);
-        setOffset(0);
-        setHasMoreData(false);
-        setTotalItems(0);
-      }
-
-      // Fetch directly with computed filters — no stale state
-      handleFetchData(newFilters, 0);
-    }
-  }, [router.isReady, slug, language, initializeFiltersFromQuery,userData?.id]);
-
-  // Handle filter apply from side filter
+  // Not a direct setFilters: ProjectSideFilter's newFilters omits slug flags, so URL push + initializeFiltersFromQuery is the sole source of truth that re-overlays them.
   const handleFilterApply = (newFilters) => {
-    // Reset state for fresh fetch
-    setProjectData([]);
-    setOffset(0);
-    setHasMoreData(false);
-    setTotalItems(0);
-    hasInitialFetched.current = false;
-    isFetchingRef.current = false;
-
     if (isFilterSheetOpen) {
       setIsFilterSheetOpen(false);
     }
 
-    // Build URL filters — the URL change will trigger initializeFiltersFromQuery → setFilters → fetch
-    const slugFlags = getSlugFlags(slug);
+    // Build URL filters — the URL change will trigger initializeFiltersFromQuery → setFilters → refetch
     const { encodedUrlFilters } = buildProjectFilters(newFilters, {
       latitude: filters.latitude,
       longitude: filters.longitude,
@@ -286,13 +263,6 @@ const ViewAllProjectListing = () => {
 
   // Handle clear filter
   const handleClearFilter = () => {
-    setProjectData([]);
-    setOffset(0);
-    setHasMoreData(false);
-    setTotalItems(0);
-    hasInitialFetched.current = false;
-    isFetchingRef.current = false;
-
     if (isFilterSheetOpen) {
       setIsFilterSheetOpen(false);
     }
@@ -308,17 +278,17 @@ const ViewAllProjectListing = () => {
       latitude: locked === "location" ? filters.latitude : "",
       longitude: locked === "location" ? filters.longitude : "",
       radius: locked === "location" ? filters.radius : "",
-      promoted: locked === "featured" ? filters.promoted : (slug === "featured-projects" ? 1 : 0),
+      promoted: locked === "featured" ? filters.promoted : slugFlags.promoted,
       is_premium: locked === "premium" ? filters.is_premium : 0,
-      most_viewed: locked === "most_viewed" ? filters.most_viewed : (slug === "most-viewed-projects" ? 1 : 0),
-      most_liked: locked === "most_liked" ? filters.most_liked : (slug === "most-favourite-projects" ? 1 : 0),
+      most_viewed: slugFlags.most_viewed,
+      most_liked: slugFlags.most_liked,
+      admin_curated: slugFlags.admin_curated,
       project_type: "",
     };
 
-    setFilters(clearedFilters);
+    // Deliberately does NOT setFilters — same reasoning as handleFilterApply above: the URL change below triggers initializeFiltersFromQuery → setFilters → refetch on its own.
+    setOffset(0);
 
-    // Build URL filters
-    const slugFlags = getSlugFlags(slug);
     const { encodedUrlFilters } = buildProjectFilters(clearedFilters, {
       latitude: clearedFilters.latitude,
       longitude: clearedFilters.longitude,
@@ -338,6 +308,9 @@ const ViewAllProjectListing = () => {
     );
   };
 
+  const initialLoading = projectListingQuery.isLoading;
+  const isLoading = initialLoading || loadingMore;
+
   return (
     <main>
       {initialLoading ? (
@@ -347,6 +320,8 @@ const ViewAllProjectListing = () => {
       )}
 
       <div className="container mx-auto py-10 md:py-[60px] px-4 md:px-2">
+        <StoriesRail />
+
         <div className="grid grid-cols-12 gap-4">
           {/* Mobile Filter Sheet */}
           <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
@@ -371,7 +346,7 @@ const ViewAllProjectListing = () => {
           </Sheet>
 
           {/* Desktop Side Filter */}
-          <div className="col-span-12 xl:col-span-3 sticky xl:top-[15vh] xl:self-start">
+          <div className="col-span-12 xl:col-span-3 sticky xl:top-[5vh] xl:self-start">
             <div className="hidden xl:block">
               {initialLoading ? (
                 <PropertySideFilterSkeleton />

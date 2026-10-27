@@ -11,10 +11,14 @@ import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { LuPhoneCall } from "react-icons/lu";
 import { BiListCheck, BiMailSend, BiMessageEdit } from "react-icons/bi";
 import { trackEvent } from "@/utils/analytics";
+import { useQuery } from "@tanstack/react-query";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
 
 const ContactUs = () => {
   const t = useTranslation();
-  const webSettings = useSelector((state) => state.WebSetting?.data);
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+  const webSettings = webSettingsQuery.data || webSettingsFromRedux;
 
   // Form state
   const [formData, setFormData] = useState({

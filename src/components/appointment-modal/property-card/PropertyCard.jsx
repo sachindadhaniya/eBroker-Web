@@ -1,5 +1,7 @@
 import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithPlaceholder";
-import { formatPriceAbbreviated, getDisplayValueForOption } from "@/utils/helperFunction";
+import { getDisplayValueForOption } from "@/utils/helperFunction";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { BsGeoAlt, BsCheck } from "react-icons/bs";
 import { ReactSVG } from "react-svg";
 
@@ -10,6 +12,7 @@ const PropertyCard = ({
     showPrice = true,
     className = ""
 }) => {
+    const { formatPrice } = useFormatPrice();
 
     const handleCardClick = () => {
         onSelect && onSelect(property);
@@ -97,7 +100,7 @@ const PropertyCard = ({
                     {/* Price */}
                     {showPrice && (
                         <div className="">
-                            <span className="brandColor font-bold text-lg">{formatPriceAbbreviated(property?.price)}</span>
+                            <span className="brandColor font-bold text-lg">{formatPrice(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}</span>
                         </div>
                     )}
                 </div>

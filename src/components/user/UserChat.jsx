@@ -8,6 +8,8 @@ const UserChat = ({ notificationData, setNotification, showHeader, showRoundedBo
             routeBase="/user/chat"
             showHeader={showHeader}
             showRoundedBorders={showRoundedBorders}
+            allowedChatTabs={["sent", "received"]}
+            defaultChatTab="sent"
         />
     );
 };

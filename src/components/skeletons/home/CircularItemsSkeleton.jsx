@@ -1,8 +1,7 @@
 import React from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Category card skeleton - matches CategoryCard layout
-// Mobile: vertical centered layout | Desktop: horizontal layout
+// Category card skeleton - matches CategoryCard layout (mobile: vertical centered, desktop: horizontal)
 const CategoryCardSkeleton = () => {
   return (
     <div className="bg-white rounded-2xl p-4 border border-gray-200 flex flex-col lg:flex-row justify-center items-center gap-4 lg:gap-6 min-h-[180px] lg:min-h-0">
@@ -24,8 +23,8 @@ const CategoryCardSkeleton = () => {
 const CircularItemsSkeleton = () => {
   return (
     <div className="primaryBgLight h-[427px] md:h-[572px]">
-      <div className="container mx-auto px-2 md:px-0 py-5 md:py-10 lg:py-[60px]">
-        <div className="flex flex-col gap-6 md:gap-12 items-center">
+      <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
+        <div className="flex flex-col gap-4 md:gap-6 xl:gap-12 items-center">
           {/* Section Title skeleton - centered, multi-line on mobile */}
           <div className="flex flex-col items-center gap-2 px-4">
             <Skeleton className="h-6 md:h-8 w-64 md:w-[500px]" />

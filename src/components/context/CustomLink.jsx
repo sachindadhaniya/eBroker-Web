@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useSelector } from "react-redux";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 /**
  * CustomLink Component
@@ -20,9 +20,8 @@ export default function CustomLink({
   const router = useRouter();
   const { lang } = router?.query;
 
-  // Get language settings from Redux
-  const activeLanguage = useSelector((state) => state.LanguageSettings?.active_language);
-  const defaultLanguage = useSelector((state) => state.LanguageSettings?.default_language);
+  // SSR-safe: stays "en"/resolvedLocale until mount, then the real Redux value — a raw active_language read can already be truthy (a returning visitor's persisted language) on the client's first render while the server has none, causing a hydration mismatch on every link's href.
+  const activeLanguage = useActiveLocale();
 
   // Helper to extract language code if it is an object
   const getLanguageCode = (val) => {
@@ -31,7 +30,7 @@ export default function CustomLink({
     return val;
   };
 
-  const activeLangCode = getLanguageCode(lang) || getLanguageCode(activeLanguage) || getLanguageCode(defaultLanguage) || "en";
+  const activeLangCode = getLanguageCode(lang) || getLanguageCode(activeLanguage) || "en";
 
   return (
     <Link

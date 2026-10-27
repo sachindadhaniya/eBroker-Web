@@ -3,7 +3,9 @@ import { useTranslation } from '../context/TranslationContext';
 import ProfileCard from '../dashboard/ProfileCard';
 import DataCards from '../dashboard/DataCards';
 import VerifiedAgent from '../dashboard/VerifiedAgent';
+import AgentFollowersCard from '../dashboard/AgentFollowersCard';
 import PropertyProjectChart from '../dashboard/PropertyProjectChart';
+
 import CategoryViewChart from '../dashboard/CategoryViewChart';
 import ActiveSubscriptions from '../dashboard/ActiveSubscriptions';
 import MostViewedListings from '../dashboard/MostViewedListings';
@@ -14,7 +16,11 @@ import RecentlyAddedProperties from '../dashboard/RecentlyAddedProperties';
 import RecentlyAddedProjects from '../dashboard/RecentlyAddedProjects';
 import { Skeleton } from '@/components/ui/skeleton';
 import { store } from '@/redux/store';
-import { getAgentDashboardActivePackagesApi, getAgentDashboardListingsApi, getAgentDashboardMostViewedCategoryApi, getAgentDashboardMostViewedListingApi, getAgentDashboardSummaryApi, getAgentDashboardAppointmentsApi } from '@/api/apiRoutes';
+import { getAgentDashboardActivePackagesApi, getAgentDashboardListingsApi, getAgentDashboardMostViewedCategoryApi, getAgentDashboardMostViewedListingApi, getAgentDashboardSummaryApi, getAgentDashboardAppointmentsApi, getAgentFollowersApi } from '@/api/apiRoutes';
+<<<<<<< HEAD
+
+=======
+>>>>>>> stage/pre-merge-working-tree
 import { FaHome, FaFileAlt, FaExclamation } from 'react-icons/fa';
 import { useRouter } from 'next/router';
 import { MdOutlineAssignment } from 'react-icons/md';
@@ -35,8 +41,10 @@ const NewAgentDashboard = () => {
         chatData: null
     });
 
+    const [followersCount, setFollowersCount] = useState(userData?.followers_count || 0);
     const [activePackageList, setActivePackageList] = useState([]);
     const [activeSubscriptionsData, setActiveSubscriptionsData] = useState(null);
+    const [followersCount, setFollowersCount] = useState(userData?.followers_count || 0);
 
     const [loading, setLoading] = useState({
         summary: true,
@@ -45,8 +53,10 @@ const NewAgentDashboard = () => {
         mostViewed: true,
         appointments: true,
         chats: true,
-        activeSubscriptions: true
+        activeSubscriptions: true,
+        followers: true
     });
+
 
     // ✅ Common Defaults
     const defaultTimeFilter = 'yearly';
@@ -72,21 +82,45 @@ const NewAgentDashboard = () => {
 
     const fetchDashboardSummery = async () => {
         try {
-            setLoading(prev => ({ ...prev, summary: true, chats: true }));
-            const res = await getAgentDashboardSummaryApi();
-            if (res?.data) {
+            setLoading(prev => ({ ...prev, summary: true, chats: true, followers: true }));
+            const [summaryRes, followersRes] = await Promise.allSettled([
+                getAgentDashboardSummaryApi(),
+<<<<<<< HEAD
+                getAgentFollowersApi({ limit: "1", offset: "0" }),
+            ]);
+=======
+                getAgentFollowersApi({ limit: "1", offset: "0" })
+            ]);
+
+>>>>>>> stage/pre-merge-working-tree
+            if (summaryRes.status === "fulfilled" && summaryRes.value?.data) {
+                const summary = summaryRes.value.data;
                 setDashboardApiData(prev => ({
                     ...prev,
-                    summeryData: res.data,
-                    chatData: res?.data?.chats
+                    summeryData: summary,
+                    chatData: summary?.chats
                 }));
+                if (summary?.total_followers !== undefined && summary?.total_followers !== null) {
+                    setFollowersCount(Number(summary.total_followers) || 0);
+                }
+            }
+<<<<<<< HEAD
+=======
+
+>>>>>>> stage/pre-merge-working-tree
+            if (followersRes.status === "fulfilled" && !followersRes.value?.error) {
+                const total = followersRes.value?.total ?? followersRes.value?.meta?.total;
+                if (total !== undefined && total !== null) {
+                    setFollowersCount(Number(total) || 0);
+                }
             }
         } catch (error) {
             console.error(t("errorFetchingDashboardData"), error);
         } finally {
-            setLoading(prev => ({ ...prev, summary: false, chats: false }));
+            setLoading(prev => ({ ...prev, summary: false, chats: false, followers: false }));
         }
     };
+
 
     const fetchDashboardListings = async () => {
         try {
@@ -190,34 +224,38 @@ const NewAgentDashboard = () => {
         }
     };
 
-    // =================== EFFECTS ===================
-    // Skip all API calls when agent application is still pending review
+    // =================== EFFECTS === Skip all API calls while agent application is pending/rejected review ===
     const isPending = userData?.become_agent_status === 'pending';
     const isRejected = userData?.become_agent_status === 'rejected';
 
     useEffect(() => {
         if (isPending || isRejected) return;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardSummery();
         fetchDashboardActivePackages();
     }, [lang, isPending, isRejected]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardListings();
     }, [filters.propertyProject, filters.propertyProjectTab, lang, isPending, isRejected]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardMostViewedCategory();
     }, [filters.categoryView, lang, isPending, isRejected]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardMostViewedListing();
     }, [filters.mostViewed, filters.mostViewedTab, lang, isPending, isRejected]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardAppointments();
     }, [filters.appointments, appointmentCurrentPage, lang, isPending, isRejected]);
 
@@ -228,6 +266,7 @@ const NewAgentDashboard = () => {
 
     // Reset appointment page when filter changes
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setAppointmentCurrentPage(1);
     }, [filters.appointments, lang]);
 
@@ -344,10 +383,15 @@ const NewAgentDashboard = () => {
                 </div>
             </div>
 
-            {/* Verified Agent */}
-            <div className="grid-cols-1">
+            {/* Verified Agent & Followers CTA Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                 <VerifiedAgent />
+                <AgentFollowersCard
+                    followersCount={followersCount}
+                    isLoading={loading.followers}
+                />
             </div>
+
 
             {/* Property Project Analytics */}
             <div className="w-full">

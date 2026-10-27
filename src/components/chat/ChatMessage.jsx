@@ -10,13 +10,13 @@ import {
 } from "../ui/dropdown-menu";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import toast from "react-hot-toast";
-import { isRTL } from "@/utils/helperFunction";
 import LightBox from "../property-detail/LightBox";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { ChatMessageSkeleton } from "@/components/skeletons";
 import { useSelector } from "react-redux";
 import NoChatFoundPlaceholder from "../reusable-components/icons/NoChatFoundPlaceholder";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const ChatMessage = ({
   messages,
@@ -28,7 +28,7 @@ const ChatMessage = ({
   handleDeleteMessage,
 }) => {
   const t = useTranslation();
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
   const webSettings = useSelector((state) => state.WebSetting?.data);
 
   // Lightbox states

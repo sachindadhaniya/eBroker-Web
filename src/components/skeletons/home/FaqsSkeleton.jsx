@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 const FaqsSkeleton = () => {
     return (
         <section className="cardBg">
-            <div className="container py-5 px-5 md:py-12 lg:py-[60px]">
+            <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     {/* Left Column - Title, Description, Button */}
                     <div className="flex flex-col col-span-6 gap-8">

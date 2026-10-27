@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Carousel,
   CarouselContent,
@@ -15,44 +15,96 @@ import SubscriptionSkeletonCard from "./SubscriptionSkeletonCard";
 import {
   assignFreePackageApi, getPackagesApi,
   getAgentPackagesApi,
-  getPaymentSettingsApi,
-  getWebSetting
 } from "@/api/apiRoutes";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import LoginModal from "../modal/LoginModal";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import PaymentHandlers from "./PaymentHandlers";
 import PaymentSelectionModal from "./PaymentSelectionModal";
-import { isRTL } from "@/utils/helperFunction";
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import NoDataFound from "../no-data-found/NoDataFound";
-import { setWebSettings } from "@/redux/slices/webSettingSlice";
-import { setLanguages } from "@/redux/slices/languageSlice";
 import SubscriptionBenefits from "./SubscriptionBenefits";
+<<<<<<< HEAD
+import {
+  FaStore,
+  FaBuilding,
+  FaKey,
+  FaBullhorn,
+  FaAward,
+  FaStar,
+  FaGem,
+  FaImages,
+  FaArrowRight,
+} from "react-icons/fa";
+=======
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { packagesQueryDef, agentPackagesQueryDef, paymentSettingsQueryDef } from "@/lib/subscriptionQueries";
 import { trackEvent } from "@/utils/analytics";
+
+// Combines active + regular packages and sorts active-first, matching /subscription-plan's existing priority rules. Not used for /become-agent, whose getAgentPackagesApi() response has no separate active_packages list.
+const sortSubscriptionPackages = (packageData, activePackages) => {
+  const combined = [...(activePackages || []), ...(packageData || [])];
+  return combined.sort((a, b) => {
+    const getPriority = (pkg) => {
+      if (pkg.is_active) return 3;
+      if (pkg.package_status === "review") return 2;
+      if (pkg.package_status === "rejected") return 1;
+      return 0;
+    };
+    return getPriority(b) - getPriority(a);
+  });
+};
+>>>>>>> stage/pre-merge-working-tree
 
 const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) => {
   const t = useTranslation();
   const router = useRouter();
-  const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const lang = router?.query?.lang;
+  const isRtl = useSSRSafeIsRTL();
 
-  const [packagedata, setPackageData] = useState([]);
-  const [allFeatures, setAllFeatures] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [paymentSettingsdata, setPaymentSettingsData] = useState([]);
+  const packagesQuery = useQuery(
+    page === "become-agent" ? agentPackagesQueryDef() : packagesQueryDef()
+  );
+
+  // Seeded via lazy initializers so SSR-prefetched data renders on first paint instead of the skeleton — same reasoning as PropertyList.jsx (src/components/pagescomponents/PropertyList.jsx:111-122).
+  const [packagedata, setPackageData] = useState(() => {
+    if (!packagesQuery.data) return [];
+    if (page === "become-agent") return packagesQuery.data?.data || [];
+    return sortSubscriptionPackages(packagesQuery.data?.data, packagesQuery.data?.active_packages);
+  });
+  const [allFeatures, setAllFeatures] = useState(() => packagesQuery.data?.all_features || []);
+  const [loading, setLoading] = useState(() => !packagesQuery.data);
   const [priceData, setPriceData] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [showPaymentSelection, setShowPaymentSelection] = useState(false);
+  const [activePlanTab, setActivePlanTab] = useState(router?.query?.tab === "builder" ? "builder" : "dealer");
 
   const user = useSelector((state) => state.User?.data);
   const webSettings = useSelector((state) => state.WebSetting?.data);
   const token = useSelector((state) => state.User?.jwtToken);
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
-  const currentLanguage = useSelector((state) => state.LanguageSettings?.current_language);
-
   const isUserLoggedIn = token ? true : false;
+
+  // Auth-gated, deduped via react-query instead of a raw useEffect+fetch — previously this fired its own independent getPaymentSettingsApi() call keyed on isUserLoggedIn with no request-level dedup, so any re-render that toggled isUserLoggedIn more than once (e.g. during redux-persist rehydration) fired it again; fixed queryFn/queryKey let react-query collapse concurrent/rapid calls into one cached result.
+  const paymentSettingsQuery = useQuery({
+    ...paymentSettingsQueryDef(),
+    enabled: isUserLoggedIn,
+  });
+  const paymentSettingsdata = paymentSettingsQuery.data?.data || [];
+
+  // Web settings can differ by auth state (e.g. demo_mode/bank_details), so login/logout invalidates the shared "webSettings" react-query cache (instead of a duplicate raw getWebSetting() call) to refetch it once for every consumer. packagesQuery's response also carries active_packages (the logged-in user's subscription state) under a fixed queryKey with a 10-minute staleTime and refetchOnMount:false, so without this it showed the previous user's active package for up to 10 minutes after logout, or none for a newly logged-in user until it went stale — invalidating both possible keys ("become-agent" or default) covers whichever packagesQuery is actually using. Skipped on first mount since Layout/Header/packagesQuery's own initial fetch already loads fresh data; only real login/logout toggles should trigger a refetch here.
+  const isFirstAuthCheck = useRef(true);
+  useEffect(() => {
+    if (isFirstAuthCheck.current) {
+      isFirstAuthCheck.current = false;
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: ["webSettings"] });
+    queryClient.invalidateQueries({ queryKey: ["subscriptionPackages"] });
+    queryClient.invalidateQueries({ queryKey: ["agentPackages"] });
+  }, [isUserLoggedIn, queryClient]);
 
   // Check if Stripe gateway is active
   const stripeActive = paymentSettingsdata.some(
@@ -107,92 +159,86 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
     dragFree: true,
     loop: false,
     slidesToScroll: "auto",
-    direction: isRTL() ? "rtl" : "ltr",
+    direction: isRtl ? "rtl" : "ltr",
   };
 
-  const fetchWebSettings = async () => {
-    try {
-      const res = await getWebSetting();
-      if (!res?.error) {
-        dispatch(setWebSettings({ data: res.data }));
-        dispatch(setLanguages({ data: res.data.languages }));
-        document.documentElement.lang = currentLanguage?.code;
-        document.dir = currentLanguage?.rtl === 1 ? "rtl" : "ltr";
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  // Fetch packages data
+  // Resyncs local state whenever the packages query's data changes post-mount (a genuine client-side refetch, since page/queryKey is fixed per mount).
   useEffect(() => {
-    fetchPackages();
+<<<<<<< HEAD
+    fetchPackages(activePlanTab);
     fetchWebSettings();
-  }, [isUserLoggedIn, language]);
+  }, [isUserLoggedIn, language, activePlanTab]);
+=======
+    if (!packagesQuery.data) return;
+    const res = packagesQuery.data;
+    if (res.error) return;
+    if (page === "become-agent") {
+      setPackageData(res?.data || []);
+    } else {
+      setPackageData(sortSubscriptionPackages(res?.data, res?.active_packages));
+    }
+    setAllFeatures(res?.all_features || []);
+    setLoading(false);
+  }, [packagesQuery.data, page]);
+>>>>>>> stage/pre-merge-working-tree
 
-  // Fetch payment settings data
   useEffect(() => {
-    if (isUserLoggedIn) {
-      fetchPaymentSettings();
-    }
-  }, [isUserLoggedIn]);
+    if (packagesQuery.isError) setLoading(false);
+  }, [packagesQuery.isError]);
 
-  const fetchPaymentSettings = async () => {
-    try {
-      const res = await getPaymentSettingsApi();
-      if (!res?.error) {
-        setPaymentSettingsData(res?.data);
-      } else {
-        console.error("Error fetching payment settings:", res?.message);
-      }
-    } catch (err) {
-      console.error("Error fetching payment settings:", err);
-    }
-  };
-
-  const fetchPackages = async () => {
+  const fetchPackages = async (selectedTab = activePlanTab) => {
     try {
       setLoading(true);
 
       if (page === "become-agent") {
-        // Use the dedicated agent packages endpoint for the become-agent page
         const res = await getAgentPackagesApi({});
         if (!res.error) {
-          const packageData = res?.data || [];
-          const allFeatures = res?.all_features || [];
-          setPackageData(packageData);
-          setAllFeatures(allFeatures);
+          setPackageData(res?.data || []);
+          setAllFeatures(res?.all_features || []);
         } else {
           console.error("Error fetching agent packages:", res.message);
         }
       } else {
-        // const requestedUserType = isAgentSubscriptionSwiper ? "agent" : "user";
+<<<<<<< HEAD
+        const roleTarget = selectedTab === "builder" ? "builder" : "agent";
+        let res = await getPackagesApi({ user_type: roleTarget });
+        let packageData = res?.data || [];
+        let allFeatures = res?.all_features || [];
+        let allActivePackages = res?.active_packages || [];
+
+        // If no packages specifically for that role, fallback to general packages
+        if (packageData.length === 0 && allActivePackages.length === 0) {
+          res = await getPackagesApi();
+          packageData = res?.data || [];
+          allFeatures = res?.all_features || [];
+          allActivePackages = res?.active_packages || [];
+=======
         const res = await getPackagesApi();
         if (!res.error) {
-          const packageData = res?.data || [];
-          const allFeatures = res?.all_features || [];
-          const allActivePackages = res?.active_packages || [];
-
-          // Combine both lists (active packages + all packages)
-          const combinedPackages = [...allActivePackages, ...packageData];
-
-          // Sort to ensure active packages (is_active === 1) appear first
-          const sortedPackages = combinedPackages.sort((a, b) => {
-            const getPriority = (pkg) => {
-              if (pkg.is_active) return 3;
-              if (pkg.package_status === "review") return 2;
-              if (pkg.package_status === "rejected") return 1;
-              return 0;
-            };
-            return getPriority(b) - getPriority(a);
-          });
-
-          // Set final sorted data
-          setPackageData(sortedPackages);
-          setAllFeatures(allFeatures);
+          setPackageData(sortSubscriptionPackages(res?.data, res?.active_packages));
+          setAllFeatures(res?.all_features || []);
         } else {
           console.error("Error fetching packages:", res.message);
+>>>>>>> stage/pre-merge-working-tree
         }
+
+        // Combine both lists (active packages + all packages)
+        const combinedPackages = [...allActivePackages, ...packageData];
+
+        // Sort to ensure active packages (is_active === 1) appear first
+        const sortedPackages = combinedPackages.sort((a, b) => {
+          const getPriority = (pkg) => {
+            if (pkg.is_active) return 3;
+            if (pkg.package_status === "review") return 2;
+            if (pkg.package_status === "rejected") return 1;
+            return 0;
+          };
+          return getPriority(b) - getPriority(a);
+        });
+
+        // Set final sorted data
+        setPackageData(sortedPackages);
+        setAllFeatures(allFeatures);
       }
 
       setLoading(false);
@@ -200,6 +246,11 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
       console.error("Error fetching packages:", err);
       setLoading(false);
     }
+  };
+
+  const handleTabChange = (tab) => {
+    setActivePlanTab(tab);
+    fetchPackages(tab);
   };
 
   // Handle Payment Modal
@@ -445,16 +496,60 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
   }
 
   return (
-    <div>
+    <div className="min-h-screen bg-slate-50/50 dark:bg-gray-950">
       {!isAgentSubscriptionSwiper && (
         <NewBreadcrumb
           title={t("subscriptionPlan")}
           items={[{ href: "/subscription-plan", label: t("subscriptionPlan") }]}
         />
       )}
-      <section id="subscription" className={`${page === "become-agent" || page === "subscription-plan" ? "px-4 py-6 sm:py-8 md:py-10 lg:py-12 xl:py-[60px]" : ""} ${isAgentSubscriptionSwiper ? "primaryBackgroundBg" : ""}`}>
-        <div className="container mx-auto">
 
+      {/* 99acres-style Alert Banner */}
+      {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
+        <div className="w-full bg-[#fff9ea] border-b border-[#ffe8b2] py-2.5 px-4 text-xs sm:text-sm text-[#8a5b00]">
+          <div className="container mx-auto flex items-center gap-2">
+            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#f59e0b] text-white text-[10px] font-bold">i</span>
+            <span>{t("viewingFinalPricesNotice")}</span>
+          </div>
+        </div>
+      )}
+
+      {/* 99acres-style Tabs (Dealer Plans vs Builder Plans) */}
+      {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
+        <div className="container mx-auto pt-6 px-4">
+          <div className="flex items-center justify-center sm:justify-start">
+            <div className="inline-flex bg-gray-100 dark:bg-gray-800 p-1.5 rounded-2xl shadow-inner border border-gray-200/80 dark:border-gray-700">
+              <button
+                type="button"
+                onClick={() => handleTabChange("dealer")}
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                  activePlanTab === "dealer"
+                    ? "bg-white dark:bg-gray-900 text-[#087c7c] shadow-sm border border-gray-200/60 dark:border-gray-700"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                <FaStore className={`w-4 h-4 ${activePlanTab === "dealer" ? "text-[#087c7c]" : "text-gray-400"}`} />
+                <span>{t("dealerPlans")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("builder")}
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                  activePlanTab === "builder"
+                    ? "bg-white dark:bg-gray-900 text-[#087c7c] shadow-sm border border-gray-200/60 dark:border-gray-700"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                <FaBuilding className={`w-4 h-4 ${activePlanTab === "builder" ? "text-[#087c7c]" : "text-gray-400"}`} />
+                <span>{t("builderPlans")}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <section id="subscription" className={`${page === "become-agent" || page === "subscription-plan" ? "px-4 py-6 sm:py-8 md:py-10 lg:py-12" : ""} ${isAgentSubscriptionSwiper ? "primaryBackgroundBg" : ""}`}>
+        <div className="container mx-auto">
           <div className={`flex flex-col gap-6 sm:gap-8 md:gap-10 lg:gap-12 ${isAgentSubscriptionSwiper ? "items-center " : "items-start"} `}>
 
             {page === "become-agent" && (
@@ -469,6 +564,20 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
                 {t("subscriptionSectionDescription")}
               </div>
             </div>
+            )}
+
+            {/* 99acres Header Info */}
+            {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
+              <div className="flex flex-col gap-1 sm:gap-2">
+                <span className="text-xs uppercase tracking-wider font-extrabold text-[#087c7c]">
+                  {activePlanTab === "dealer" ? t("dealerPlans") : t("builderPlans")}
+                </span>
+                <h1 className="text-2xl font-bold brandColor md:text-3xl lg:text-4xl">
+                  {activePlanTab === "dealer"
+                    ? t("dealerPlansHeadline")
+                    : t("builderPlansHeadline")}
+                </h1>
+              </div>
             )}
 
             {loading ? (
@@ -507,6 +616,289 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
                 currencySymbol={webSettings?.currency_symbol}
               />
             )}
+
+            {/* Dealer Specific Sections (BOSS Banner & Services & Benefits) */}
+            {!isAgentSubscriptionSwiper && page === "subscription-plan" && activePlanTab === "dealer" && (
+              <>
+                {/* BOSS Promotion Banner (Broker Owner Supply Solution) */}
+                <div className="w-full rounded-2xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 border border-blue-200/80 p-5 sm:p-7 dark:from-sky-950/40 dark:to-blue-950/40 dark:border-blue-900/40 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#087c7c] to-teal-600 text-white shadow-md">
+                      <FaKey className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-lg sm:text-xl text-gray-900 dark:text-white">
+                          {t("bossTitle")}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider bg-sky-200/80 text-sky-800 px-2 py-0.5 rounded-full">New</span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 max-w-2xl">
+                        {t("bossSubtitle")}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const bossPkg = packagedata.find(p => p.name?.toLowerCase().includes("boss"));
+                      if (bossPkg) {
+                        subscribePayment(new Event("click"), bossPkg);
+                      } else {
+                        toast.success("BOSS Plan details: 50 owner leads/month at ₹999/mo");
+                      }
+                    }}
+                    className="shrink-0 bg-[#087c7c] hover:bg-[#076868] text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow hover:shadow-md"
+                  >
+                    {t("viewPlans")}
+                  </button>
+                </div>
+
+                {/* Other Services for Dealers */}
+                <div className="w-full flex flex-col gap-5 pt-4">
+                  <div>
+                    <h3 className="text-xl md:text-2xl font-bold brandColor">
+                      {t("otherServicesForDealers")}
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {/* 1. Banners */}
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-amber-500">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 mb-2">
+                          <FaBullhorn className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceBannersTitle")}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceBannersDesc")}</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 2. Featured Listing */}
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-blue-500">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 mb-2">
+                          <FaAward className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceFeaturedListingTitle")}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedListingDesc")}</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 3. Featured Project */}
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-teal-500">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 mb-2">
+                          <FaStar className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceFeaturedProjectTitle")}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedProjectDesc")}</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 4. Premium Plan */}
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-indigo-500">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 mb-2">
+                          <FaGem className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("servicePremiumPlanTitle")}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("servicePremiumPlanDesc")}</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Why Upgrade My Posting Benefits (Screenshot 4) */}
+                <div className="w-full flex flex-col gap-5 pt-6">
+                  <div>
+                    <span className="text-xs uppercase tracking-wider font-bold text-gray-500">WHY UPGRADE MY POSTING?</span>
+                    <h3 className="text-xl md:text-2xl font-bold brandColor mt-1">
+                      {t("whyUpgradeMyPosting")}
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 flex items-start gap-4 shadow-sm">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#087c7c] font-black text-lg">
+                        01
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("appearHigherInSearches")}</h4>
+                        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                          {t("appearHigherDesc")}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 flex items-start gap-4 shadow-sm">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#087c7c] font-black text-lg">
+                        02
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("hassleFreeSelling")}</h4>
+                        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                          {t("hassleFreeDesc")}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Builder Specific Sections (Curated Builder Services & Showcase) */}
+            {!isAgentSubscriptionSwiper && page === "subscription-plan" && activePlanTab === "builder" && (
+              <>
+                {/* Other Services for Builders (Screenshot 5) */}
+                <div className="w-full flex flex-col gap-5 pt-4">
+                  <div>
+                    <h3 className="text-xl md:text-2xl font-bold brandColor">
+                      {t("otherServicesForBuilders")}
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {/* 1. Banners */}
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-amber-500">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 mb-2">
+                          <FaBullhorn className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceBannersTitle")}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceBannersDesc")}</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 2. Featured Project */}
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-teal-500">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 mb-2">
+                          <FaStar className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceFeaturedProjectTitle")}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedProjectDesc")}</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 3. New Project */}
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-orange-500">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 mb-2">
+                          <FaBuilding className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceNewProjectTitle")}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceNewProjectDesc")}</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 4. Project Gallery */}
+                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-purple-500">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 mb-2">
+                          <FaImages className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceProjectGalleryTitle")}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceProjectGalleryDesc")}</p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Testimonials snippet for both tabs */}
+            {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
+              <div className="w-full flex flex-col gap-4 pt-6">
+                <div>
+                  <span className="text-xs uppercase tracking-wider font-bold text-gray-500">TESTIMONIALS</span>
+                  <h3 className="text-xl md:text-2xl font-bold brandColor mt-1">
+                    {t("whatHappyCustomersSay")}
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col justify-between">
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 italic">
+                      &quot;Upgrading to Dealer Sachet Pack tripled our verified buyer inquiries within the first week. The dedicated relationship manager support is outstanding.&quot;
+                    </p>
+                    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-full bg-[#087c7c]/10 text-[#087c7c] flex items-center justify-center font-bold text-xs">
+                        VS
+                      </div>
+                      <div>
+                        <h5 className="text-xs font-bold text-gray-900 dark:text-white">Vikramaditya S.</h5>
+                        <p className="text-[10px] text-gray-500">Principal Broker, Apex Realty</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col justify-between">
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 italic">
+                      &quot;BOSS lead subscriptions give us direct owner connects without intermediary delay. Our closing cycle decreased by 40%.&quot;
+                    </p>
+                    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">
+                        RM
+                      </div>
+                      <div>
+                        <h5 className="text-xs font-bold text-gray-900 dark:text-white">Rajesh Mehta</h5>
+                        <p className="text-[10px] text-gray-500">Managing Director, Mehta Estates</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col justify-between">
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 italic">
+                      &quot;The Builder Enterprise Showcase provided exceptional high-intent buyer footfall for our Sobha Renaissance project.&quot;
+                    </p>
+                    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-xs">
+                        PG
+                      </div>
+                      <div>
+                        <h5 className="text-xs font-bold text-gray-900 dark:text-white">Pirojsha Godrej</h5>
+                        <p className="text-[10px] text-gray-500">Executive Director, Godrej Properties</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
           </div>
         </div>
       </section>

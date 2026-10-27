@@ -2,6 +2,7 @@
 
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
 
@@ -19,8 +20,7 @@ const ChangeView = ({ center, zoom = DEFAULT_ZOOM }) => {
       map.setView(center, zoom);
       initializedRef.current = true;
     } else {
-      // Subsequent center changes (e.g. location update) — only pan,
-      // never touch zoom so user-initiated zooming is preserved.
+      // Subsequent center changes (e.g. location update) — only pan, never touch zoom, to preserve user-initiated zoom
       map.panTo(center);
     }
   }, [center, map, zoom]);
@@ -31,9 +31,7 @@ const ChangeView = ({ center, zoom = DEFAULT_ZOOM }) => {
 const MapEvents = ({ onClick }) => {
   useMapEvents({
     click: (event) => {
-      // Don't fire the map-level onClick when a marker was clicked.
-      // Marker clicks stop DOM propagation but Leaflet still fires a map
-      // click — guard against it by checking the original target element.
+      // Don't fire map-level onClick when a marker was clicked — marker clicks stop DOM propagation but Leaflet still fires a map click, so guard by checking the original target element
       const target = event.originalEvent?.target;
       if (target && (
         target.closest?.(".leaflet-interactive") ||
@@ -53,10 +51,7 @@ const MapEvents = ({ onClick }) => {
   return null;
 };
 
-// Inline SVG divIcon used as the default marker.
-// This avoids the classic Next.js/webpack "createIcon" crash where
-// L.Icon.Default.prototype._getIconUrl gets stripped and Leaflet cannot
-// resolve the bundled marker PNG paths at runtime.
+// Inline SVG divIcon used as the default marker — avoids the Next.js/webpack "createIcon" crash where L.Icon.Default.prototype._getIconUrl gets stripped and Leaflet can't resolve bundled marker PNG paths at runtime
 const createDefaultIcon = ({ color = "#087c7c" }) =>
   L.divIcon({
     className: "",
@@ -107,6 +102,9 @@ const LeafletMapView = ({
     <MapContainer
       center={safeCenter}
       zoom={zoom}
+      minZoom={3}
+      maxBounds={[[-85, -180], [85, 180]]}
+      maxBoundsViscosity={1.0}
       scrollWheelZoom
       style={containerStyle}
       className={className}

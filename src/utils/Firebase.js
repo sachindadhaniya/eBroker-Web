@@ -14,7 +14,7 @@
  *   - src/firebase/firebase.config.js  → app initialization
  *   - src/firebase/messaging.js         → SW, token, permission, listener
  *   - src/services/notification.service.js → orchestration
- *   - src/providers/NotificationProvider.jsx → global listener setup
+ *   - src/providers/FCMProvider.jsx → global listener setup
  */
 
 import { authentication, firebaseApp } from "@/firebase/firebase.config";

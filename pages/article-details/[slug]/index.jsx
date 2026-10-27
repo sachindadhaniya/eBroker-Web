@@ -2,6 +2,11 @@ import { GET_ARTICLES } from '@/api/apiEndpoints';
 import MetaData from '@/components/meta/MetaData';
 import ArticleDetailsPage from '@/components/pagescomponents/ArticleDetailsPage';
 import axios from 'axios';
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { articleDetailQueryDef } from '@/lib/articleDetailQueries';
+import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
 const fetchDataFromSeo = async (slug) => {
     try {
@@ -23,10 +28,10 @@ const index = ({ seoData, pageName }) => {
     return (
         <div>
             <MetaData
-                title={seoData?.data?.[0]?.title}
-                description={seoData?.data?.[0]?.description}
-                keywords={seoData?.data?.[0]?.keywords}
-                ogImage={seoData?.data?.[0]?.image}
+                title={seoData?.data?.[0]?.meta_title}
+                description={seoData?.data?.[0]?.meta_description}
+                keywords={seoData?.data?.[0]?.meta_keywords}
+                ogImage={seoData?.data?.[0]?.meta_image}
                 pageName={pageName}
                 structuredData={seoData?.data?.[0]?.schema_markup}
             />
@@ -38,17 +43,31 @@ const index = ({ seoData, pageName }) => {
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
-        const { params, query } = context; // Extract query and request object from context
-        // Accessing the slug property
+        const { params, query, req } = context;
         const slugValue = params?.slug;
-        const lang = query?.lang || 'en'; // Get lang from query params, default to 'en'
+
+        let lang = query?.lang || req.cookies?.lang;
+        if (!lang) {
+            lang = (await fetchDefaultLocale()) || "en";
+        }
+        const serverApi = createServerApiClient({ locale: lang });
         const pageName = `/article-details/${slugValue}/?lang=${lang}`;
+
         const seoData = await fetchDataFromSeo(slugValue);
+
+        const dehydratedState = await ssrPrefetch([
+            articleDetailQueryDef(slugValue, lang, serverApi),
+            resolvedLocaleQueryDef(lang),
+            webSettingsQueryDef(),
+            languageDataQueryDef(lang),
+        ]);
 
         return {
             props: {
                 seoData,
                 pageName,
+                dehydratedState,
+                lang,
             },
         };
     };

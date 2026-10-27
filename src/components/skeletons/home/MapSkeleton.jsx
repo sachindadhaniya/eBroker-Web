@@ -5,9 +5,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 const MapSkeleton = () => {
     return (
         <div className="relative bg-black text-white h-[878px] md:h-[844px]">
-            <div className="container mx-auto px-4 py-6 sm:py-6 md:py-12 lg:py-[60px]">
+            <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
                 {/* Header section */}
-                <div className="flex flex-col gap-6 md:gap-12">
+                <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center h-full">
                         <div className="flex items-center justify-between w-full">
                             {/* Title skeleton - matches "Find Homes, Apartments & More..." */}

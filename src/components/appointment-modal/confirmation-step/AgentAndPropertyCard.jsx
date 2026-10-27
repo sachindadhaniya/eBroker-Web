@@ -10,6 +10,12 @@ const AgentAndPropertyCard = ({
     agentDetails = {}
 }) => {
     const t = useTranslation();
+    // Callers pass differently-shaped objects: raw agent-list/profile records use
+    // is_agent_verified/is_admin (see AgentProfileCard.jsx isVerified calc), while chat and
+    // property-derived flows set is_verified directly. Check all three.
+    const isVerified = Boolean(
+        agentDetails?.is_verified || agentDetails?.is_agent_verified || agentDetails?.is_admin
+    );
 
     return (
         <div className="newBorder rounded-2xl bg-white">
@@ -28,19 +34,21 @@ const AgentAndPropertyCard = ({
                         />
                         <div className="flex flex-col gap-1 md:gap-2 min-w-0">
                             <div className='text-base md:text-xl font-bold brandColor truncate'>{agentDetails?.name}</div>
-                            <div className="flex items-center gap-2 min-w-0">
-                                <BiSolidEnvelope className='w-4 h-4 md:w-5 md:h-5 leadColor flex-shrink-0' />
-                                <Link
-                                    className='leadColor text-sm md:text-base truncate'
-                                    href={`mailto:${agentDetails?.email || ""}`}
-                                    title={agentDetails?.email}
-                                >
-                                    {agentDetails?.email}
-                                </Link>
-                            </div>
+                            {agentDetails?.email && (
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <BiSolidEnvelope className='w-4 h-4 md:w-5 md:h-5 leadColor flex-shrink-0' />
+                                    <Link
+                                        className='leadColor text-sm md:text-base truncate'
+                                        href={`mailto:${agentDetails.email}`}
+                                        title={agentDetails.email}
+                                    >
+                                        {agentDetails.email}
+                                    </Link>
+                                </div>
+                            )}
                         </div>
                     </div>
-                    {agentDetails?.is_verified && (
+                    {isVerified && (
                         <div className='flex items-start md:items-center flex-shrink-0'>
                             <div className="flex items-center gap-1 rounded-md w-fit h-fit px-2 py-1 bg-[#0186D8] [&>svg>path]:fill-[white]">
                                 <BadgeSvg className="w-3.5 h-3.5 md:w-4 md:h-4" />

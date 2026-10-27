@@ -6,10 +6,11 @@ import CustomPagination from '@/components/ui/custom-pagination';
 import { useSelector } from 'react-redux';
 import { getAgentAppointmentsApi, getUserAppointmentsApi, updateAppointmentStatusApi } from '@/api/apiRoutes';
 import AppointmentActionModal from '../reusable-components/appointment/AppointmentActionModal';
-import { getFormattedDate, isRTL } from '@/utils/helperFunction';
+import { getFormattedDate } from '@/utils/helperFunction';
 import { useRouter } from 'next/router';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 const AgentAppointmentRowSkeleton = () => {
     return (
@@ -99,7 +100,7 @@ const AgentAppointmentBookings = () => {
     const t = useTranslation();
     const router = useRouter()
     const { lang } = router?.query;
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
 
     // State management
     const [activeTab, setActiveTab] = useState('upcoming');

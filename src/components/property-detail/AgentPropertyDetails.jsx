@@ -17,6 +17,7 @@ import LightBox from "./LightBox";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import PropertyInfoBanner from "./PropertyInfoBanner";
+import { useActiveLocale } from "@/hooks/useActiveLocale";
 
 const AgentPropertyDetails = () => {
   const t = useTranslation();
@@ -42,7 +43,8 @@ const AgentPropertyDetails = () => {
   const showExactLocation = webSettings?.show_exact_location === "1";
 
   const galleryPhotos = propertyDetails?.gallery;
-  const language = useSelector((state) => state.LanguageSettings?.active_language);
+  const language = useActiveLocale();
+  const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
   const [isMessagingSupported, setIsMessagingSupported] = useState(false);
   const [notificationPermissionGranted, setNotificationPermissionGranted] =
     useState(false);
@@ -189,7 +191,7 @@ const AgentPropertyDetails = () => {
   }
 
   const userPropertyAdBanners = useQuery({
-    queryKey: ['agentPropertyAdBanners', lang],
+    queryKey: ['agentPropertyAdBanners', lang, activeCountryId],
     queryFn: fetchAdBanners,
     staleTime: 0
   });

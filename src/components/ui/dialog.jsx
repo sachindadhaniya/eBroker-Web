@@ -3,7 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { isRTL } from "@/utils/helperFunction"
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const Dialog = DialogPrimitive.Root
 
@@ -25,7 +25,7 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
 const DialogContent = React.forwardRef(({ className, children, overlayClassName, ...props }, ref) => {
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   return (
     <DialogPortal>
@@ -57,7 +57,7 @@ const DialogHeader = ({
   className,
   ...props
 }) => {
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   return (
     <div
@@ -75,7 +75,7 @@ const DialogFooter = ({
   className,
   ...props
 }) => {
-  const isRtl = isRTL();
+  const isRtl = useSSRSafeIsRTL();
 
   return (
     <div

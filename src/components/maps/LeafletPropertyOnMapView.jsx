@@ -5,6 +5,59 @@ import L from "leaflet";
 import { useEffect, useMemo, useRef } from "react";
 import LeafletMapView from "./LeafletMapView";
 import MapPropertyCard from "../cards/MapPropertyCard";
+import { isRentProperty } from "@/utils/helperFunction";
+
+/**
+ * Reports viewport changes for area-bound search. Leaflet has no
+ * `bounds_changed`/`addListener` API (that's Google Maps only), so this
+ * mirrors the debounce/skip-first-fire behavior of the Google bounds effect
+ * in PropertiesOnMap.jsx using `moveend`/`zoomend` instead, and normalizes
+ * Leaflet's `{lat, lng}` properties to match the shape that effect produces.
+ */
+const BoundsWatcher = ({ onBoundsChange, programmaticMoveRef, extendProgrammaticMove }) => {
+  const hasIdledOnceRef = useRef(false);
+  const debounceRef = useRef(null);
+
+  const reportBounds = (map) => {
+    if (!hasIdledOnceRef.current) {
+      hasIdledOnceRef.current = true;
+      return;
+    }
+
+    // Skip the auto-pan Leaflet fires from opening a marker's Popup — not a user-driven viewport change. Extend the ignore window instead of clearing outright — the Popup's async-loaded image can resize it and trigger a second re-pan after this one.
+    if (programmaticMoveRef?.current) {
+      extendProgrammaticMove?.();
+      return;
+    }
+
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      const mapBounds = map.getBounds();
+      if (!mapBounds) return;
+      const northEast = mapBounds.getNorthEast();
+      const southWest = mapBounds.getSouthWest();
+      onBoundsChange?.({
+        north_east: { lat: northEast.lat, lng: northEast.lng },
+        south_west: { lat: southWest.lat, lng: southWest.lng },
+      });
+    }, 800);
+  };
+
+  const map = useMapEvents({
+    moveend: () => reportBounds(map),
+    zoomend: () => reportBounds(map),
+  });
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
+
+  return null;
+};
 
 const InteractionLock = ({ isInteractive }) => {
   const map = useMapEvents({});
@@ -46,7 +99,7 @@ const createPropertyIcon = (color = "#181818") =>
     </svg>`,
     iconSize: [33, 48],
     iconAnchor: [16, 48],
-    popupAnchor: [0, -50],
+    popupAnchor: [0, -51],
   });
 
 // Selected (highlighted) variant — slightly larger with stronger shadow
@@ -60,7 +113,7 @@ const createSelectedPropertyIcon = (color = "#181818") =>
     </svg>`,
     iconSize: [40, 58],
     iconAnchor: [20, 58],
-    popupAnchor: [0, -60],
+    popupAnchor: [0, -61],
   });
 
 /**
@@ -102,8 +155,7 @@ const PropertyMarker = ({
       zIndexOffset={isSelected ? 1000 : 0}
       eventHandlers={{
         click: (e) => {
-          // Stop the click from bubbling to the map container
-          // (which would fire handleInfoWindowClose and close the popup immediately)
+          // Stop click bubbling to the map container (would fire handleInfoWindowClose and close the popup immediately)
           L.DomEvent.stopPropagation(e);
           handleMarkerClick(property);
         },
@@ -118,12 +170,15 @@ const PropertyMarker = ({
         maxWidth={300}
         minWidth={280}
         closeButton={false}
-        autoPan={false}
+        autoPan={true}
+        autoPanPadding={[20, 20]}
+        autoPanPaddingTopLeft={[20, 20]}
         className="leaflet-property-popup"
       >
         {isSelected && selectedProperty ? (
-          <div style={{ width: 280, margin: 0, padding: 0 }}>
+          <div className="relative" style={{ width: 280, margin: 0, padding: 0 }}>
             <MapPropertyCard property={selectedProperty} />
+            <span className="map-popup-tail" />
           </div>
         ) : null}
       </Popup>
@@ -134,6 +189,7 @@ const PropertyMarker = ({
 const LeafletPropertyOnMapView = ({
   containerStyle,
   defaultCenter,
+  zoom = 6,
   onLoad,
   onUnmount,
   selectedProperty,
@@ -142,15 +198,18 @@ const LeafletPropertyOnMapView = ({
   iconConfig,
   data,
   isInteractive,
+  onBoundsChange,
+  programmaticMoveRef,
+  extendProgrammaticMove,
 }) => {
   const validProperties = Array.isArray(data)
     ? data.filter((property) => property.latitude && property.longitude)
     : [];
 
-  const markerColor = iconConfig?.color || "#181818";
-
-  const defaultIcon = useMemo(() => createPropertyIcon(markerColor), [markerColor]);
-  const selectedIcon = useMemo(() => createSelectedPropertyIcon(markerColor), [markerColor]);
+  const rentIcon = useMemo(() => createPropertyIcon("#0084FF"), []);
+  const rentSelectedIcon = useMemo(() => createSelectedPropertyIcon("#0084FF"), []);
+  const sellIcon = useMemo(() => createPropertyIcon("#FF8A00"), []);
+  const sellSelectedIcon = useMemo(() => createSelectedPropertyIcon("#FF8A00"), []);
 
   useEffect(() => {
     onLoad?.(null);
@@ -161,24 +220,31 @@ const LeafletPropertyOnMapView = ({
     <LeafletMapView
       containerStyle={containerStyle}
       center={defaultCenter}
-      zoom={4}
+      zoom={zoom}
       showMarker={false}
       radiusKm={0}
       onClick={handleInfoWindowClose}
     >
       <InteractionLock isInteractive={isInteractive} />
-      {validProperties.map((property) => (
-        <PropertyMarker
-          key={property.id}
-          property={property}
-          isSelected={selectedProperty?.id === property.id}
-          icon={defaultIcon}
-          selectedIcon={selectedIcon}
-          selectedProperty={selectedProperty}
-          handleMarkerClick={handleMarkerClick}
-          handleInfoWindowClose={handleInfoWindowClose}
-        />
-      ))}
+      <BoundsWatcher onBoundsChange={onBoundsChange} programmaticMoveRef={programmaticMoveRef} extendProgrammaticMove={extendProgrammaticMove} />
+      {validProperties.map((property) => {
+        const isRent = isRentProperty(property);
+        const icon = isRent ? rentIcon : sellIcon;
+        const selectedIcon = isRent ? rentSelectedIcon : sellSelectedIcon;
+
+        return (
+          <PropertyMarker
+            key={property.id}
+            property={property}
+            isSelected={selectedProperty?.id === property.id}
+            icon={icon}
+            selectedIcon={selectedIcon}
+            selectedProperty={selectedProperty}
+            handleMarkerClick={handleMarkerClick}
+            handleInfoWindowClose={handleInfoWindowClose}
+          />
+        );
+      })}
     </LeafletMapView>
   );
 };

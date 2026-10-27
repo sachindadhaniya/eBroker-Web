@@ -1,17 +1,31 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+<<<<<<< HEAD
 import ImageWithPlaceholder from '@/components/image-with-placeholder/ImageWithPlaceholder'
+=======
+>>>>>>> stage/pre-merge-working-tree
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PropertyTypeRadio from '@/components/reusable-components/add-property/PropertyTypeRadio'
 import PropertyRentDuration from '@/components/reusable-components/add-property/PropertyRentDuration'
+import PropertyContentLanguageCard from '@/components/reusable-components/add-property/PropertyContentLanguageCard'
+import SelectedCategoryCard from '@/components/reusable-components/add-property/SelectedCategoryCard'
 import { useTranslation } from '@/components/context/TranslationContext'
 import { useSelector } from 'react-redux'
+<<<<<<< HEAD
 import { isRTL } from '@/utils/helperFunction'
+=======
+import { isGeminiAiEnabled } from '@/utils/helperFunction'
+import { getListingRequiredLanguage } from '@/utils/listingCountryHelpers'
+>>>>>>> stage/pre-merge-working-tree
+import { getCurrencies } from '@/api/apiRoutes'
 import { RiSparkling2Fill } from 'react-icons/ri'
+import { HiOutlineInformationCircle } from 'react-icons/hi2'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 // Property Details Tab Component
 const PropertyDetailsTab = ({
@@ -27,15 +41,118 @@ const PropertyDetailsTab = ({
     translations = [],
     handleMultiLangChange,
     handleGenerateAIDescription,
-    isDescriptionGenerating
+    isDescriptionGenerating,
+<<<<<<< HEAD
+    listingCountry: propListingCountry,
+    setListingCountry: propSetListingCountry,
+=======
+    listingCountry = "all",
+    setListingCountry,
+    hideFooter = false
+>>>>>>> stage/pre-merge-working-tree
 }) => {
     const t = useTranslation()
-    const isRtl = isRTL()
+    const isRtl = useSSRSafeIsRTL()
     const activeLanguage = useSelector(state => state.LanguageSettings?.active_language)
     const defaultLanguage = useSelector(state => state.LanguageSettings?.default_language)
     const currentLanguage = useSelector(state => state.LanguageSettings?.current_language) || {}
     const availableLanguages = useSelector(state => state.LanguageSettings?.languages) || []
     const webSettings = useSelector(state => state.WebSetting?.data) || {}
+<<<<<<< HEAD
+    const activeCountry = useSelector(state => state.CountrySettings?.active_country)
+    const countries = useSelector(state => state.CountrySettings?.countries) || []
+
+    const [internalListingCountry, setInternalListingCountry] = useState(() => {
+        if (activeCountry?.id && countries.length > 0) {
+            return countries.find(c => c.id === activeCountry.id || String(c.id) === String(activeCountry.id)) || "all"
+        }
+        return "all"
+    })
+
+    const listingCountry = propListingCountry !== undefined ? propListingCountry : internalListingCountry
+    const setListingCountry = propSetListingCountry || setInternalListingCountry
+
+=======
+    const countries = useSelector(state => state.CountrySettings?.countries) || []
+
+>>>>>>> stage/pre-merge-working-tree
+    const [currencies, setCurrencies] = useState([])
+
+    useEffect(() => {
+        const loadCurrencies = async () => {
+            try {
+                const response = await getCurrencies()
+                setCurrencies(response?.data || [])
+            } catch (error) {
+                console.error("Failed to fetch currencies:", error)
+            }
+        }
+        loadCurrencies()
+    }, [])
+
+<<<<<<< HEAD
+    const selectedListingCountry = listingCountry !== "all" ? listingCountry : null
+
+=======
+    // The country the user picked to list under (from the "list in" dropdown); null when "All" is active in the header
+    const selectedListingCountry = listingCountry !== "all" ? listingCountry : null
+
+    // The currency the country locks to — the picked country's mapped currency, or webSettings' system default currency when "All" is picked
+>>>>>>> stage/pre-merge-working-tree
+    const targetCurrency = selectedListingCountry
+        ? {
+            id: selectedListingCountry.currency_id,
+            code: selectedListingCountry.currency_code,
+            symbol: selectedListingCountry.currency_symbol,
+            name: selectedListingCountry.currency_code
+        }
+        : (webSettings?.selected_currency_data
+            ? {
+                id: undefined,
+                code: webSettings.selected_currency_data.code,
+                symbol: webSettings.selected_currency_data.symbol,
+                name: webSettings.selected_currency_data.name
+            }
+            : null)
+
+<<<<<<< HEAD
+=======
+    // Match by id first, then by code (covers a currency_id not lining up with get-currencies' own id for the same currency, or "All" having no id at all) — avoids listing the same currency twice
+>>>>>>> stage/pre-merge-working-tree
+    const matchedEnforcedCurrency = targetCurrency
+        ? currencies.find(currency => targetCurrency.id != null && currency.id === targetCurrency.id)
+            || currencies.find(currency => targetCurrency.code && currency.code === targetCurrency.code)
+        : null
+<<<<<<< HEAD
+=======
+    // get-currencies may not list the currency at all — synthesize it from the target's own fields so the dropdown still shows something
+>>>>>>> stage/pre-merge-working-tree
+    const fallbackEnforcedCurrency = !matchedEnforcedCurrency && targetCurrency
+        ? {
+            id: targetCurrency.id ?? `unlisted-${targetCurrency.code || "currency"}`,
+            code: targetCurrency.code || "",
+            symbol: targetCurrency.symbol || "",
+            name: targetCurrency.name || targetCurrency.code || ""
+        }
+        : null
+    const enforcedCurrency = matchedEnforcedCurrency || fallbackEnforcedCurrency
+    const enforcedCurrencyId = enforcedCurrency?.id
+
+<<<<<<< HEAD
+=======
+    // Currency is always locked — to the picked country's mapped currency, or the system default for "All"
+>>>>>>> stage/pre-merge-working-tree
+    useEffect(() => {
+        if (!enforcedCurrencyId) return
+        if (propertyFormData.currency_id === enforcedCurrencyId) return
+        handleUpdatePropertyForm({
+            target: { name: "currency_id", value: enforcedCurrencyId }
+        })
+    }, [enforcedCurrencyId])
+<<<<<<< HEAD
+
+=======
+>>>>>>> stage/pre-merge-working-tree
 
     // Determine the system default language (could be English or any other language)
     const systemDefaultLanguage = useMemo(() => {
@@ -90,6 +207,13 @@ const PropertyDetailsTab = ({
 
         return Array.from(languageMap.values())
     }, [currentLanguage, systemDefaultLanguage, availableLanguages, languages])
+
+    // The language the resolved listing country requires content in — null when no country is picked or it maps to the system default (already required below)
+    const countryRequiredLanguage = useMemo(() => getListingRequiredLanguage({
+        listingCountry: selectedListingCountry,
+        languages: allLanguages,
+        defaultLanguageCode: defaultLanguage
+    }), [selectedListingCountry, allLanguages, defaultLanguage])
 
     // Find the current translation for the selected language
     const findTranslation = (languageId) => {
@@ -147,9 +271,18 @@ const PropertyDetailsTab = ({
         return lang === systemDefaultLanguage
     }
 
-    // Check if this is a required language (default or active)
+    // Check if a language matches the country-resolved required language
+    const isCountryRequiredLanguage = (lang) => {
+        if (!countryRequiredLanguage || !lang) return false;
+        if (typeof lang === 'object') {
+            return lang.code === countryRequiredLanguage.code || lang.id === countryRequiredLanguage.id;
+        }
+        return lang === countryRequiredLanguage.code || lang === countryRequiredLanguage.id;
+    }
+
+    // System default language AND selected country's associated language are both required
     const isRequiredLanguage = (lang) => {
-        return isDefaultLanguage(lang) || lang === activeLanguage;
+        return isDefaultLanguage(lang) || isCountryRequiredLanguage(lang);
     }
 
     // Wrapper for handleUpdatePropertyForm to handle default language fields correctly
@@ -159,7 +292,7 @@ const PropertyDetailsTab = ({
             const { name, value } = e.target;
 
             // If this is the default language, update the main property fields
-            if (isDefaultLanguage(selectedLanguage) || selectedLanguage === activeLanguage) {
+            if (isDefaultLanguage(selectedLanguage)) {
                 if (name === "title") {
                     // Update both title and generate slug
                     handleUpdatePropertyForm({
@@ -188,291 +321,332 @@ const PropertyDetailsTab = ({
     };
 
     return (
-        <>
-            {/* Language Tabs */}
-            <div className="flex flex-wrap gap-7 mb-6 overflow-x-auto">
-                {/* Default system language is always first */}
-                <button
-                    key={typeof systemDefaultLanguage === 'object' ? systemDefaultLanguage.id || systemDefaultLanguage.code : systemDefaultLanguage}
-                    onClick={() => setSelectedLanguage(systemDefaultLanguage)}
-                    className={`px-8 py-3 rounded-lg whitespace-nowrap ${isLanguageSelected(systemDefaultLanguage) ||
-                        (selectedLanguage === activeLanguage && isDefaultLanguage(activeLanguage))
-                        ? "secondaryTextBg text-white"
-                        : "btnBorder secondaryTextColor"
-                        }`}
-                >
-                    {typeof systemDefaultLanguage === 'object' ? systemDefaultLanguage.name : systemDefaultLanguage}
-                </button>
+        <div className="flex flex-col gap-4 sm:gap-6 w-full">
+            {/* Frame 1: Content Language Card */}
+            <PropertyContentLanguageCard
+                selectedLanguage={selectedLanguage}
+                setSelectedLanguage={setSelectedLanguage}
+                systemDefaultLanguage={systemDefaultLanguage}
+                allLanguages={allLanguages}
+                isDefaultLanguage={isDefaultLanguage}
+                isLanguageSelected={isLanguageSelected}
+            />
 
-                {/* Map through all available languages except the default one */}
-                {allLanguages
-                    .filter(lang => {
-                        // Filter out default language and undefined/null values
-                        if (!lang) return false
+            {/* Frame 2: Basic Information Card */}
+            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+                {/* Header */}
+                <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
+                        <HiOutlineInformationCircle className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" />
+                    </div>
+                    <div className="flex-1 flex flex-col justify-start items-start gap-0.5">
+                        <h3 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
+                            {t("basicInformation")}
+                        </h3>
+                        <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
+                            {t("basicInformationDesc")}
+                        </p>
+                    </div>
+                </div>
 
-                        if (typeof lang === 'object' && typeof systemDefaultLanguage === 'object') {
-                            return lang.id !== systemDefaultLanguage.id && lang.code !== systemDefaultLanguage.code
-                        }
-                        return lang !== systemDefaultLanguage
-                    })
-                    .map(language => (
-                        <button
-                            key={typeof language === 'object' ? language.id || language.code : language}
-                            onClick={() => setSelectedLanguage(language)}
-                            className={`px-8 py-3 rounded-lg whitespace-nowrap ${isLanguageSelected(language) ||
-                                (typeof selectedLanguage === 'object' &&
-                                    typeof language === 'object' &&
-                                    selectedLanguage.name === language.name)
-                                ? "secondaryTextBg text-white"
-                                : "btnBorder secondaryTextColor"
-                                }`}
-                        >
-                            {typeof language === 'object' ? language.name : language}
-                        </button>
-                    ))
-                }
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
-                {/* Selected Category - Only show for default/active language */}
-                <div className='space-y-4'>
+                {/* Form Fields Content */}
+                <div className="w-full p-3 sm:p-4 md:p-6 flex flex-col gap-4 sm:gap-6">
+                    {/* Selected Category Frame */}
                     {(isDefaultLanguage(selectedLanguage) || selectedLanguage === activeLanguage) && selectedCategory && (
-                        <>
-                            <h3 className="font-medium mb-2">{t("selectedCategory")}</h3>
-                            <div className={`flex items-center gap-2 ${!isEditing && handleRemoveCategory ? "cursor-pointer" : ""}`}
-                                onClick={!isEditing && handleRemoveCategory ? handleRemoveCategory : undefined}>
-                                <div className="primaryColor">
-                                    <ImageWithPlaceholder
-                                        height={40}
-                                        width={40}
-                                        src={selectedCategory && selectedCategory?.image}
-                                        className={"w-10 h-10 bg-white rounded-full"}
-                                        alt={selectedCategory && selectedCategory?.category}
-                                    />
-                                </div>
-                                <span>
-                                    {selectedCategory && selectedCategory?.category}
-                                </span>
-                            </div>
-                        </>)}
-                    {/* Property Type - Only show for default/active language */}
-                    {(isDefaultLanguage(selectedLanguage) || selectedLanguage === activeLanguage) && (
-                        <div className=''>
-                            <h3 className="font-medium mb-2 text-gray-800">
-                                {t("propertyType")} <span className="text-red-500">*</span>
-                            </h3>
-                            <div className="flex flex-col md:flex-row gap-4">
-                                <PropertyTypeRadio
-                                    value="Sell"
-                                    name="propertyType"
-                                    checked={propertyFormData.propertyType?.toLowerCase() === "sell"}
-                                    onChange={(e) => handleUpdatePropertyForm(e)}
-                                    label={t("sell")}
-                                />
-
-                                <PropertyTypeRadio
-                                    value="Rent"
-                                    name="propertyType"
-                                    checked={propertyFormData.propertyType?.toLowerCase() === "rent"}
-                                    onChange={(e) => handleUpdatePropertyForm(e)}
-                                    label={t("rent")}
-                                />
-                            </div>
+                        <div className="w-full">
+                            <SelectedCategoryCard
+                                selectedCategory={selectedCategory}
+                                handleRemoveCategory={handleRemoveCategory}
+                                isEditing={isEditing}
+                            />
                         </div>
                     )}
 
-                    {/* Title */}
-                    <div className="flex flex-col md:flex-row gap-3">
-                        <div className='w-full'>
-                            <Label htmlFor="property-title" className={`font-medium mb-2 block text-gray-800`}>
-                                {t("title")} {isRequiredLanguage(selectedLanguage) && <span className="text-red-500">*</span>}
-                            </Label>
+                    {/* Row 1: Listing Type (Sale / Rent) - Only for default language */}
+                    {isDefaultLanguage(selectedLanguage) && (
+                        <div className="flex flex-col sm:flex-row gap-4 w-full">
+                            <PropertyTypeRadio
+                                value="Sell"
+                                name="propertyType"
+                                checked={propertyFormData.propertyType?.toLowerCase() === "sell"}
+                                onChange={(e, name, val) => handleUpdatePropertyForm(e, name, val)}
+                                label={t("sell")}
+                            />
+                            <PropertyTypeRadio
+                                value="Rent"
+                                name="propertyType"
+                                checked={propertyFormData.propertyType?.toLowerCase() === "rent"}
+                                onChange={(e, name, val) => handleUpdatePropertyForm(e, name, val)}
+                                label={t("rent")}
+                            />
+                        </div>
+                    )}
+
+                    {/* Row 2: Rent Duration - Only when Rent is selected and default language */}
+                    {isDefaultLanguage(selectedLanguage) && propertyFormData.propertyType?.toLowerCase() === "rent" && (
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1">
+                                <span className="brandColor text-sm sm:text-base font-medium">
+                                    {t("selectRentDuration")}
+                                </span>
+                                <span className="redColor font-medium">*</span>
+                            </div>
+                            <PropertyRentDuration
+                                value={propertyFormData.rentDuration}
+                                onChange={(value, name) => handleUpdatePropertyForm(value, name)}
+                                name="rentDuration"
+                            />
+                        </div>
+                    )}
+
+                    {/* Row 3: Title & URL Slug */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 w-full">
+                        {/* Title */}
+                        <div className="w-full flex flex-col">
+                            <div className="flex items-center gap-1 mb-2">
+                                <Label htmlFor="property-title" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("title")}
+                                </Label>
+                                {isRequiredLanguage(selectedLanguage) && (
+                                    <span className="redColor font-medium">*</span>
+                                )}
+                            </div>
                             <Input
                                 type="text"
                                 id="property-title"
-                                value={isDefaultLanguage(selectedLanguage) || selectedLanguage === activeLanguage
+                                value={isDefaultLanguage(selectedLanguage)
                                     ? propertyFormData.propertyTitle
                                     : getTranslationValue(selectedLanguage, "title")}
                                 name="title"
                                 onChange={(e) => handleFieldChange(e, "title")}
-                                placeholder={t("enterPropertyTitle")}
-                                className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent"
+                                placeholder={t("propertyTitlePlaceholder")}
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
                             />
                         </div>
-                        {/* Slug - Only show for default language */}
-                        {(isDefaultLanguage(selectedLanguage) || selectedLanguage === activeLanguage) && (
-                            <div className='w-full'>
-                                <Label htmlFor="property-slug" className="font-medium mb-2 block text-gray-800">
-                                    {t("slug")}
-                                </Label>
+
+                        {/* URL Slug (Default language only) */}
+                        {isDefaultLanguage(selectedLanguage) ? (
+                            <div className="w-full flex flex-col">
+                                <div className="flex items-center gap-1 mb-2">
+                                    <Label htmlFor="property-slug" className="brandColor text-sm sm:text-base font-medium block">
+                                        {t("urlSlug")}
+                                    </Label>
+                                    <span className="redColor font-medium">*</span>
+                                </div>
                                 <Input
                                     type="text"
                                     id="property-slug"
                                     value={propertyFormData.propertySlug}
                                     name="propertySlug"
                                     onChange={(e) => handleUpdatePropertyForm(e)}
-                                    placeholder={t("enterPropertySlug")}
-                                    className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent"
+                                    placeholder={t("propertySlugPlaceholder")}
+                                    className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
                                 />
+                                <p className="text-xs sm:text-sm leadColor opacity-70 mt-1">
+                                    {t("autoGenerated")}
+                                </p>
                             </div>
+                        ) : (
+                            <div className="hidden md:block" />
                         )}
                     </div>
+<<<<<<< HEAD
                     {/* Price and other fields - Only show for default language */}
                     {(isDefaultLanguage(selectedLanguage) || selectedLanguage === activeLanguage) && (
                         <div className="flex gap-3 flex-col lg:flex-row">
+                            {/* List in Country */}
+                            <div className="flex w-full flex-col lg:flex-1">
+                                <Label htmlFor="listing-country" className="font-medium mb-2 block text-gray-800">
+                                    {t("listInCountry")} <span className="text-red-500">*</span>
+                                </Label>
+                                <Select
+                                    value={listingCountry !== "all" ? String(listingCountry?.id) : ""}
+                                    onValueChange={(value) => {
+                                        const country = countries.find(c => String(c.id) === value)
+                                        if (country) setListingCountry(country)
+                                    }}
+                                >
+                                    <SelectTrigger id="listing-country" className="w-full h-10 px-3 primaryBackgroundBg border-0 rounded-md text-sm text-gray-800 focus:ring-0">
+                                        <SelectValue placeholder={t("selectCountry") || t("listInCountry") || "Select Country"} />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {countries.map((country) => (
+                                            <SelectItem key={country.id} value={String(country.id)}>
+                                                {country.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <p className="text-xs text-gray-500 mt-1">
+                                    {t("listInCountryDesc")}
+                                </p>
+                            </div>
+
+                            {/* Price */}
                             <div className="flex w-full flex-col lg:flex-1">
                                 <Label htmlFor="property-price" className="font-medium mb-2 block text-gray-800">
                                     {t("price")} <span className="text-red-500">*</span>
                                 </Label>
-                                <Input
-                                    type="number"
-                                    id="property-price"
-                                    value={propertyFormData.propertyPrice}
-                                    name="propertyPrice"
-                                    onChange={(e) => handleUpdatePropertyForm(e)}
-                                    placeholder={t("enterPropertyPrice")}
-                                    onInput={(e) => {
-                                        if (e.target.value <= 0) {
-                                            e.target.value = null
-                                        }
-                                    }}
-                                    className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent"
-                                />
-                            </div>
-                            {/* Rent Duration */}
-                            {propertyFormData.propertyType?.toLowerCase() === "rent" &&
-                                <div className="flex flex-col w-full lg:flex-1">
-                                    <Label htmlFor="property-rent-duration" className="text-nowrap font-medium mb-2 block text-gray-800">
-                                        {t("rentDuration")} <span className="text-red-500">*</span>
-                                    </Label>
-                                    <PropertyRentDuration
-                                        value={propertyFormData.rentDuration}
-                                        onChange={(value, name) => handleUpdatePropertyForm(value, name)}
-                                        name="rentDuration"
+                                <div className="w-full h-10 flex items-center primaryBackgroundBg rounded-md overflow-hidden focus-within:ring-1 focus-within:ring-primary">
+                                    <span className="h-full px-3 flex items-center justify-center text-sm font-medium text-gray-700 border-r rtl:border-r-0 rtl:border-l border-gray-200 shrink-0">
+                                        {enforcedCurrency?.symbol || ""}
+                                    </span>
+                                    <Input
+                                        type="number"
+                                        id="property-price"
+                                        value={propertyFormData.propertyPrice}
+                                        name="propertyPrice"
+                                        onChange={(e) => handleUpdatePropertyForm(e)}
+                                        placeholder={t("enterPropertyPrice")}
+                                        onInput={(e) => {
+                                            if (e.target.value <= 0) {
+                                                e.target.value = null
+                                            }
+                                        }}
+                                        className="w-full px-3 py-2 border-0 bg-transparent rounded-none focus:outline-none focus:border-none focus-visible:ring-0"
                                     />
                                 </div>
-                            }
-                            {/* Is Premium Property */}
-                            {webSettings?.show_premium_toggle === "1" ? (
-                                <div className="flex flex-col w-full lg:flex-1">
-                                    <p className="text-sm font-medium mb-2 text-gray-800">
-                                        {t("isPremiumProperty")}
-                                    </p>
-                                    <div className="flex items-center">
-                                        <Switch
-                                            checked={propertyFormData.isPremiumProperty}
-                                            name="isPremiumProperty"
-                                            onCheckedChange={(checked) => handleUpdatePropertyForm(null, "isPremiumProperty", checked)}
-                                            className={`${propertyFormData.isPremiumProperty ? "!primaryBg" : ""}  sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:[&>span]:data-[state=checked]:-translate-x-5" : "sm:[&>span]:data-[state=checked]:translate-x-5"}`}
-                                        />
-                                    </div>
-                                </div>) : <div className="w-full lg:flex-1"></div>}
+=======
+
+                    {/* Row 4: Description with AI Generate Action */}
+                    <div className="w-full flex flex-col">
+                        <div className="flex justify-between items-center mb-2">
+                            <div className="flex items-center gap-1">
+                                <Label htmlFor="property-description" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("propertyDescription")}
+                                </Label>
+                                {isRequiredLanguage(selectedLanguage) && (
+                                    <span className="redColor font-medium">*</span>
+                                )}
+>>>>>>> stage/pre-merge-working-tree
+                            </div>
+
+                            {isGeminiAiEnabled(webSettings) && (
+                                <button
+                                    type="button"
+                                    disabled={isDescriptionGenerating || !propertyFormData.propertyTitle?.trim()}
+                                    onClick={handleGenerateAIDescription}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg primaryBgLight08 primaryColor hover:opacity-90 text-xs sm:text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                                >
+                                    <RiSparkling2Fill className="w-4 h-4 sm:w-5 sm:h-5 primaryColor" />
+                                    <span>{isDescriptionGenerating ? t("generating") : t("generateWithAI")}</span>
+                                </button>
+                            )}
                         </div>
-                    )}
-                </div>
-                {/* Property Description */}
-                <div className='flex flex-col'>
-                    {webSettings?.gemini_ai_enabled === true ? (
-                        <div className='flex justify-between items-center mb-2'>
-                            <Label htmlFor="property-description" className="font-medium mb-2 block text-gray-800">
-                                {t("propertyDescription")} {isRequiredLanguage(selectedLanguage) && <span className="text-red-500">*</span>}
-                            </Label>
-                            <button
-                                disabled={isDescriptionGenerating || propertyFormData.propertyTitle.trim() === ""}
-                                onClick={handleGenerateAIDescription}
-                                className='flex justify-between items-center gap-2 p-1 md:p-2 border primaryBorderColor rounded-md primaryBgLight08 font-medium text-sm primaryColor '
-                            >
-                                <RiSparkling2Fill className='primaryColor w-5 h-5' /> <span className=''>{isDescriptionGenerating ? t("generating") : t("generateWithAI")}</span>
-                            </button>
-                        </div>
-                    ) : (
-                        <Label htmlFor="property-description" className="font-medium mb-2 block text-gray-800">
-                            {t("propertyDescription")} {isRequiredLanguage(selectedLanguage) && <span className="text-red-500">*</span>}
-                        </Label>
-                    )}
-                    {isDescriptionGenerating ?
-                        (
-                            <Skeleton className={"h-[250px] flex px-3 py-2 w-full primaryBackgroundBg rounded-md"} >
-                                {t("generating")}
-                            </Skeleton>
-                        ) :
-                        (
+
+                        {isDescriptionGenerating ? (
+                            <Skeleton className="h-[120px] w-full primaryBackgroundBg border newBorderColor rounded-lg" />
+                        ) : (
                             <Textarea
                                 id="property-description"
-                                value={isDefaultLanguage(selectedLanguage) || selectedLanguage === activeLanguage
+                                value={isDefaultLanguage(selectedLanguage)
                                     ? propertyFormData.propertyDescription
                                     : getTranslationValue(selectedLanguage, "description")}
                                 name="description"
                                 onChange={(e) => handleFieldChange(e, "description")}
-                                placeholder={t("enterPropertyDescription")}
+                                placeholder={t("propertyDescriptionPlaceholder")}
+                                className="w-full min-h-[120px] p-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors resize-y"
                             />
                         )}
-                </div>
+                    </div>
 
-                {/* RERA Certification Section */}
-                {(isDefaultLanguage(selectedLanguage) || selectedLanguage === activeLanguage) && (
-                    <div className="border-t pt-6 mt-4 col-span-1 md:col-span-2 space-y-4">
-                        <h3 className="font-semibold text-base text-gray-800">{t("certificationDetails") || "Certification Details"}</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <Label htmlFor="property-certification-number" className="font-medium mb-2 block text-gray-800">
-                                    {t("certificationNumber") || "Certification Number"}
-                                </Label>
-                                <Input
-                                    type="text"
-                                    id="property-certification-number"
-                                    value={propertyFormData.certificationNumber || ""}
-                                    name="certificationNumber"
-                                    onChange={(e) => handleUpdatePropertyForm(e)}
-                                    placeholder={t("enterCertificationNumber") || "Enter Certification Number"}
-                                    className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent"
-                                />
-                            </div>
-                            <div>
-                                <Label htmlFor="property-certification-status" className="font-medium mb-2 block text-gray-800">
-                                    {t("certificationStatus") || "Certification Status"}
-                                </Label>
-                                <select
-                                    id="property-certification-status"
-                                    value={propertyFormData.certificationStatus || "unverified"}
-                                    name="certificationStatus"
-                                    onChange={(e) => handleUpdatePropertyForm(e)}
-                                    className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent text-sm border-0 h-10"
+                    {/* Row 5: List in country & Price - Only for default language */}
+                    {isDefaultLanguage(selectedLanguage) && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 w-full items-start">
+                            {/* List in country */}
+                            <div className="w-full flex flex-col">
+                                <div className="flex items-center gap-1 mb-2">
+                                    <Label htmlFor="listing-country" className="brandColor text-sm sm:text-base font-medium block">
+                                        {t("listInCountry")}
+                                    </Label>
+                                    <span className="redColor font-medium">*</span>
+                                </div>
+                                <Select
+                                    value={listingCountry !== "all" ? String(listingCountry?.id) : ""}
+                                    onValueChange={(value) => {
+                                        const country = countries.find(c => String(c.id) === value)
+                                        if (country) setListingCountry(country)
+                                    }}
                                 >
-                                    <option value="unverified">{t("unverified") || "Unverified"}</option>
-                                    <option value="verified">{t("verified") || "Verified"}</option>
-                                    <option value="rejected">{t("rejected") || "Rejected"}</option>
-                                </select>
+                                    <SelectTrigger id="listing-country" className="w-full h-12 px-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor focus:ring-0 focus:primaryBorderColor">
+                                        <SelectValue placeholder={t("selectCountry") || t("listInCountry") || "Select Country"} />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {countries.map((country) => (
+                                            <SelectItem key={country.id} value={String(country.id)}>
+                                                {country.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <p className="text-xs sm:text-sm leadColor opacity-70 mt-1">
+                                    {t("listInCountryDesc")}
+                                </p>
                             </div>
-                            <div>
-                                <Label htmlFor="property-certification-url" className="font-medium mb-2 block text-gray-800">
-                                    {t("certificationUrl") || "Certification URL"}
-                                </Label>
-                                <Input
-                                    type="url"
-                                    id="property-certification-url"
-                                    value={propertyFormData.certificationUrl || ""}
-                                    name="certificationUrl"
-                                    onChange={(e) => handleUpdatePropertyForm(e)}
-                                    placeholder={t("enterCertificationUrl") || "Enter Certification URL"}
-                                    className="w-full px-3 py-2 primaryBackgroundBg rounded-md focus:outline-none focus:border-none focus:border-transparent"
+
+                            {/* Price */}
+                            <div className="w-full flex flex-col">
+                                <div className="flex items-center gap-1 mb-2">
+                                    <Label htmlFor="property-price" className="brandColor text-sm sm:text-base font-medium block">
+                                        {t("price")}
+                                    </Label>
+                                    <span className="redColor font-medium">*</span>
+                                </div>
+                                <div className="w-full h-12 flex items-center primaryBackgroundBg border newBorderColor rounded-lg overflow-hidden focus-within:primaryBorderColor transition-colors">
+                                    <span className="h-full px-4 flex items-center justify-center brandColor text-sm sm:text-base font-medium border-r rtl:border-r-0 rtl:border-l newBorderColor shrink-0">
+                                        {enforcedCurrency?.symbol || ""}
+                                    </span>
+                                    <Input
+                                        type="number"
+                                        id="property-price"
+                                        value={propertyFormData.propertyPrice}
+                                        name="propertyPrice"
+                                        onChange={(e) => handleUpdatePropertyForm(e)}
+                                        placeholder={t("propertyPricePlaceholder")}
+                                        onInput={(e) => {
+                                            if (e.target.value <= 0) {
+                                                e.target.value = null
+                                            }
+                                        }}
+                                        onWheel={(e) => e.target.blur()}
+                                        className="flex-1 min-w-0 h-full px-4 py-3 bg-transparent border-0 rounded-none text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus-visible:ring-0 transition-colors"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Row 6: Premium listing - Only for default language */}
+                    {isDefaultLanguage(selectedLanguage) && webSettings?.show_premium_toggle !== "0" && (
+                        <div className="w-full flex flex-col">
+                            <div className="w-full h-12 px-4 primaryBackgroundBg border newBorderColor rounded-lg flex items-center justify-between">
+                                <span className="brandColor text-sm sm:text-base font-medium">
+                                    {t("premiumListing")}
+                                </span>
+                                <Switch
+                                    checked={Boolean(propertyFormData.isPremiumProperty)}
+                                    name="isPremiumProperty"
+                                    onCheckedChange={(checked) => handleUpdatePropertyForm(null, "isPremiumProperty", checked)}
+                                    className="data-[state=checked]:!primaryBg data-[state=unchecked]:!bg-[#d1d5db] [&>span]:data-[state=unchecked]:!translate-x-0 [&>span]:data-[state=checked]:!translate-x-4 rtl:[&>span]:data-[state=unchecked]:!translate-x-0 rtl:[&>span]:data-[state=checked]:!-translate-x-4 shadow-none"
                                 />
                             </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
 
-            {/* Next Button */}
-            <div className="flex justify-end" >
-                <Button
-                    onClick={() => handleCheckRequiredFields("propertyDetails", "imagesVideo")}
-                    className="px-10 py-5"
-                >
-                    {isEditing ? t("save") : t("next")}
-                </Button>
-            </div>
-        </>
+            {/* Next Button (used if hideFooter is false) */}
+            {!hideFooter && (
+                <div className="flex justify-end">
+                    <Button
+                        onClick={() => handleCheckRequiredFields("propertyDetails", "imagesVideo")}
+                        className="px-10 py-5"
+                    >
+                        {isEditing ? t("save") : t("next")}
+                    </Button>
+                </div>
+            )}
+        </div>
     )
 }
 

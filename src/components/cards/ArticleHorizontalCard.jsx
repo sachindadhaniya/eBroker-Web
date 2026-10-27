@@ -2,6 +2,8 @@ import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithP
 import CustomLink from "../context/CustomLink";
 import { MdOutlineArrowCircleRight } from "react-icons/md";
 import { useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { useTranslation } from "../context/TranslationContext";
 import { ReactSVG } from "react-svg";
 import { getFormattedDate, truncate } from "@/utils/helperFunction";
@@ -24,7 +26,10 @@ import { getFormattedDate, truncate } from "@/utils/helperFunction";
  */
 const ArticleHorizontalCard = ({ data }) => {
   const t = useTranslation();
-  const webSettings = useSelector((state) => state.WebSetting?.data);
+  // SSR-prefetched query first, persisted Redux only as a fallback — the author name/avatar below are rendered output, so a raw Redux read here would diverge between server and first client render.
+  const webSettingsQuery = useQuery(webSettingsQueryDef());
+  const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
+  const webSettings = webSettingsQuery.data || webSettingsFromRedux;
   const author = webSettings?.admin_name;
   const authorAvatar = webSettings?.admin_image;
   const categories = useSelector((state) => state.cacheData?.categories);
@@ -93,7 +98,7 @@ const ArticleHorizontalCard = ({ data }) => {
               </h2>
 
               {/* Article Excerpt */}
-              <p
+              <div
                 className="leadColor line-clamp-2 text-sm md:text-base"
                 dangerouslySetInnerHTML={{ __html: data?.translated_description || data?.description }}
               />

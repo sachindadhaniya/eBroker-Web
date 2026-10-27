@@ -48,7 +48,11 @@ export const GET_ADDED_PROPERTIES = "get-added-properties";
 export const GET_ADDED_PROJECTS = "get-added-projects";
 export const HOMEPAGE_DATA = "homepage-data";
 export const AGENT_LIST = "agent-list";
+export const AGENT_FILTER_OPTIONS = "agent-filter-options";
 export const AGENT_PROPERTIES = "agent-properties";
+export const TOGGLE_FOLLOW_AGENT = "toggle-follow-agent";
+export const GET_FOLLOWING_AGENTS = "get-following-agents";
+export const AGENT_FOLLOWERS = "agent-dashboard/followers";
 export const FAQS = "faqs";
 export const PAYPAL = "paypal";
 export const PAYPAL_APP_PAYMENT_STATUS = "app_payment_status";
@@ -63,13 +67,6 @@ export const GET_AGENT_VERIFICATION_FORM_FIELDS =
 export const APPLY_AGENT_VERIFICATION = "apply-agent-verification";
 export const GET_AGENT_VERIFICATION_FORM_VALUES =
   "get-agent-verification-form-values";
-
-export const GET_BUILDER_VERIFICATION_FORM = "get-builder-verification-form";
-export const GET_BUILDER_VERIFICATION_FORM_FIELDS =
-  "get-builder-verification-form-fields";
-export const APPLY_BUILDER_VERIFICATION = "apply-builder-verification";
-export const GET_BUILDER_VERIFICATION_FORM_VALUES =
-  "get-builder-verification-form-values";
 export const MORTGAGE_CALCULATOR = "mortgage-calculator";
 export const FLUTTERWAVE = "flutterwave";
 export const BLOCK_USER = "block-user";
@@ -180,11 +177,6 @@ export const GET_USER_VERIFICATION_FORM_VALUES = "get_user_verification_form_val
 export const APPLY_USER_VERIFICATION = "apply_user_verification";
 export const ACTIVATE_LISTING = "activate-listing";
 
-// Bulk Import Endpoints
-export const BULK_IMPORT_PROPERTIES = "bulk-import/properties";
-export const BULK_IMPORT_PROJECTS = "bulk-import/projects";
-export const BULK_IMPORT_TEMPLATE = "bulk-import/template";
-
 export const GET_AGENT_WATERMARK_SETTINGS = "get-agent-watermark-settings";
 export const UPDATE_AGENT_WATERMARK_SETTINGS = "update-agent-watermark-settings";
 
@@ -194,3 +186,33 @@ export const UPLOAD_STORY = "upload-story";
 export const STORY_VIEW = "story-view";
 export const MY_STORIES = "my-stories";
 export const DELETE_STORY = "delete-story";
+
+// Country & Currency Endpoints
+export const GET_COUNTRIES = "get-countries";
+export const GET_CURRENCIES = "get-currencies";
+<<<<<<< HEAD
+
+// Agent Follow Endpoints
+export const TOGGLE_FOLLOW_AGENT = "toggle-follow-agent";
+export const GET_FOLLOWING_AGENTS = "get-following-agents";
+export const AGENT_FOLLOWERS = "agent-dashboard/followers";
+
+// Builder Sales Operations & CLP Schedules
+export const BUILDER_BOOKINGS = "v1/builder/bookings";
+export const PUBLIC_BOOKINGS = "v1/bookings";
+
+// Workspace Context & RBAC Switcher
+export const WORKSPACE_CONTEXT = "v1/auth/workspace-context";
+export const SWITCH_WORKSPACE = "v1/auth/switch-workspace";
+
+// Domain D03: 7-Level Location Hierarchy & Societies
+export const LOCATION_AUTOCOMPLETE = "v1/locations/autocomplete";
+export const GET_SOCIETY_PROFILE = "v1/societies";
+export const GET_LOCATION_STATES = "v1/locations/states";
+export const GET_LOCATION_LOCALITIES = "v1/locations/localities";
+
+
+
+
+=======
+>>>>>>> stage/pre-merge-working-tree

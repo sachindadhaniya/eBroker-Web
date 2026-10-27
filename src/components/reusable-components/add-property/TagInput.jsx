@@ -1,40 +1,43 @@
-import React, { useState } from 'react'
-import { Input } from '@/components/ui/input'
+import { useState } from 'react'
 import { FaTimes } from 'react-icons/fa'
 import { useTranslation } from '@/components/context/TranslationContext'
 
 // Custom Tag Input Component
-const TagInput = ({ tags, setTags, maxTags, name, setData }) => {
+const TagInput = ({ tags, setTags, maxTags, name, setData, placeholder, showHelper = false }) => {
     const t = useTranslation()
     const [inputValue, setInputValue] = useState('')
     const [error, setError] = useState('')
 
+    const commitTag = () => {
+        const newTag = inputValue.trim()
+        if (newTag === '') return
+
+        // Check if tag already exists (case insensitive)
+        if (tags.some(tag => tag.toLowerCase() === newTag.toLowerCase())) {
+            setError(t("tagAlreadyExists") || "Tag already exists")
+            return
+        }
+
+        if (maxTags && tags.length >= maxTags) {
+            return
+        }
+
+        const newTags = [...tags, newTag]
+        setTags(newTags)
+        setInputValue('')
+        setError('')
+
+        // Pass updated tags to parent component
+        if (setData) {
+            setData(newTags.join(','), name)
+        }
+    }
+
     const handleKeyDown = (e) => {
-        // Create a tag when Tab, Enter or Space is pressed
+        // Create a tag when Tab, Enter or Comma is pressed
         if ((e.key === 'Tab' || e.key === 'Enter' || e.key === ',') && inputValue.trim() !== '') {
             e.preventDefault()
-            const newTag = inputValue.trim()
-
-            // Check if tag already exists (case insensitive)
-            if (tags.some(tag => tag.toLowerCase() === newTag.toLowerCase())) {
-                setError("Tag already exists")
-                return
-            }
-
-            // Check if we've reached the maximum number of tags
-            // if (tags.length >= maxTags) {
-            //     return
-            // }
-
-            const newTags = [...tags, newTag]
-            setTags(newTags)
-            setInputValue('')
-            setError('')
-
-            // Pass updated tags to parent component
-            if (setData) {
-                setData(newTags.join(','), name)
-            }
+            commitTag()
         } else if (e.key === 'Backspace' && inputValue === '' && tags.length > 0) {
             // Remove the last tag when backspace is pressed and input is empty
             const newTags = [...tags]
@@ -66,41 +69,43 @@ const TagInput = ({ tags, setTags, maxTags, name, setData }) => {
     }
 
     return (
-        <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap gap-2 p-1 border rounded-md primaryBackgroundBg min-h-fit">
+        <div className="flex flex-col gap-1 w-full">
+            <div className="w-full flex flex-wrap items-center gap-2 p-2.5 px-4 primaryBackgroundBg border newBorderColor rounded-lg min-h-[48px] focus-within:primaryBorderColor transition-colors">
                 {tags.map((tag, index) => (
-                    <div key={index} className="flex items-center gap-1 bg-primary/10 text-primary px-2 py-1 rounded-md">
+                    <div key={index} className="flex items-center gap-1.5 primaryBgLight12 primaryColor px-2.5 py-1 rounded-md text-sm font-medium">
                         <span>{tag}</span>
                         <button
                             type="button"
                             onClick={() => handleRemoveTag(tag)}
-                            className="text-primary/70 hover:text-primary focus:outline-none"
+                            className="primaryColor/70 hover:primaryColor focus:outline-none cursor-pointer"
                         >
-                            <FaTimes size={12} />
+                            <FaTimes size={10} />
                         </button>
                     </div>
                 ))}
-                <Input
+                <input
                     type="text"
                     value={inputValue}
                     onChange={handleInputChange}
                     onKeyDown={handleKeyDown}
-                    placeholder={tags.length === 0 ? t("typeAndPressEnterTabOrSpaceToAddKeywords") : ""}
-                    className="flex-grow placeholder:text-wrap w-full h-fit bg-transparent border-0 focus:outline-none focus:border-none focus:ring-0 shadow-none min-w-[150px]"
-                // disabled={tags.length >= maxTags}
+                    onBlur={commitTag}
+                    placeholder={tags.length === 0 ? (placeholder || t("typeAndPressEnter")) : ""}
+                    className="flex-grow bg-transparent border-0 focus:outline-none focus:ring-0 shadow-none text-base md:text-base brandColor placeholder:leadColor placeholder:text-base min-w-[120px] py-1"
                 />
             </div>
             {error && (
-                <p className="text-red-500 text-xs mt-1">{error}</p>
+                <p className="redColor text-xs mt-0.5">{error}</p>
             )}
-            {tags.length >= maxTags && (
-                <p className="text-red-500 text-xs mt-1">
+            {maxTags && tags.length >= maxTags && (
+                <p className="redColor text-xs mt-0.5">
                     {t("maximumOf")} {maxTags} {t("tagsReached")}
                 </p>
             )}
-            <div className='text-xs md:text-sm'>
-                {t("note")}: {t("pressEnterTabOrCommaToAddTags")}
-            </div>
+            {showHelper && (
+                <p className="text-xs leadColor mt-0.5">
+                    {t("typeAndPressEnter")}
+                </p>
+            )}
         </div>
     )
 }

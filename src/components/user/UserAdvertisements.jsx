@@ -115,6 +115,12 @@ const MyAdvertisements = () => {
 
     const isLaptopScreen = useMediaQuery("(min-width: 1024px)");
 
+    // useMediaQuery defaults to false pre-mount (no viewport on SSR), so without hasMounted a desktop visitor's first render would fire a wasted get-featured-data request with limit=4 before isLaptopScreen flips true and re-fires with limit=8; gating the query on hasMounted ensures isLaptopScreen is already correct the first time it runs.
+    const [hasMounted, setHasMounted] = useState(false);
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
+
     const itemsPerPage = isLaptopScreen ? 8 : 4;
     const offset = (currentPage - 1) * itemsPerPage;
 
@@ -144,11 +150,11 @@ const MyAdvertisements = () => {
 
             return response;
         },
-        staleTime: 10 * 60_000,
-        refetchOnWindowFocus: true,
-        refetchOnReconnect: true,
-        refetchOnMount: "always",
-        retry: 2,
+        enabled: hasMounted,
+        staleTime: 0,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        refetchOnMount: false,
     });
 
     const currentListings = (advertisementsQuery.data?.data || []).map((item) => {
@@ -206,7 +212,7 @@ const MyAdvertisements = () => {
     const startIndex = totalItems === 0 ? 0 : offset + 1;
     const endIndex = Math.min(offset + itemsPerPage, totalItems);
     const isLoading =
-        advertisementsQuery.isLoading || advertisementsQuery.isFetching;
+        !hasMounted || advertisementsQuery.isLoading || advertisementsQuery.isFetching;
     const isError = advertisementsQuery.isError;
 
     const desktopTableColumns = [
@@ -220,6 +226,8 @@ const MyAdvertisements = () => {
                         <ImageWithPlaceholder
                             src={item.image}
                             alt={item.title}
+                            width={48}
+                            height={48}
                             className="w-full h-full object-cover"
                         />
                     </div>
@@ -442,6 +450,8 @@ const MyAdvertisements = () => {
                                                     <ImageWithPlaceholder
                                                         src={item.image}
                                                         alt={item.title}
+                                                        width={80}
+                                                        height={80}
                                                         className="w-full h-full object-cover"
                                                     />
                                                 </div>

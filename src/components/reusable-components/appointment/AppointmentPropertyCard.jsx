@@ -1,6 +1,8 @@
 import ImageWithPlaceholder from '@/components/image-with-placeholder/ImageWithPlaceholder';
 import { useTranslation } from '@/components/context/TranslationContext';
-import { formatPriceAbbreviated, getDisplayValueForOption, truncate } from '@/utils/helperFunction';
+import { getDisplayValueForOption, truncate } from '@/utils/helperFunction';
+import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
+import { useFormatPrice } from '@/hooks/useFormatPrice';
 import { SlLocationPin } from 'react-icons/sl';
 import { ReactSVG } from 'react-svg';
 
@@ -9,8 +11,9 @@ const AppointmentPropertyCard = ({
     className = ""
 }) => {
     const t = useTranslation();
+    const { formatPrice } = useFormatPrice();
     const location = `${propertyData?.city}${propertyData?.city && propertyData?.state ? ', ' : ''}${propertyData?.state}${propertyData?.state && propertyData?.country ? ', ' : ''}${propertyData?.country}`;
-    const formattedPrice = formatPriceAbbreviated(propertyData?.price);
+    const formattedPrice = formatPrice(propertyData?.price, getListingCurrencyCode(propertyData), getListingCurrencySymbol(propertyData));
 
     return (
         <div className={className}>

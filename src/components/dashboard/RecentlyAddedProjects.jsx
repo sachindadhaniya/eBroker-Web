@@ -3,7 +3,7 @@ import { useTranslation } from '../context/TranslationContext';
 import { getUserProjectsApi } from '@/api/apiRoutes';
 import ReusableTable from '@/components/ui/reusable-table';
 import { Skeleton } from '@/components/ui/skeleton';
-import { isDemoMode, isRTL, renderStatusBadge, truncate } from '@/utils/helperFunction';
+import { isDemoMode, renderStatusBadge, truncate } from '@/utils/helperFunction';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
@@ -26,6 +26,7 @@ import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import Swal from 'sweetalert2';
 import { exclamationIcon } from '@/assets/svg';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
@@ -64,10 +65,11 @@ const RecentlyAddedProjects = () => {
     const t = useTranslation();
     const router = useRouter();
     const { lang } = router?.query;
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
     const isDemoModeActive = isDemoMode();
     const userData = useSelector((state) => state.User?.data);
     const language = useSelector((state) => state.LanguageSettings?.active_language);
+    const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
     // States
     const [isLoading, setIsLoading] = useState(false);
     const [isPageLoading, setIsPageLoading] = useState(false);
@@ -101,7 +103,7 @@ const RecentlyAddedProjects = () => {
 
     useEffect(() => {
         fetchRecentProjects();
-    }, [language]);
+    }, [language, activeCountryId]);
 
     // Handlers
     const handleStatusToggle = async (projectId, currentStatus) => {

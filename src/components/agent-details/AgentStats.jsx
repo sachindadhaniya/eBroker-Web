@@ -14,8 +14,8 @@ const AgentStats = ({ agentDetails, projectsCount = 0, propertiesCount = 0 }) =>
 
   const propertiesSold = agentDetails?.properties_sold_count || 0;
   const propertiesRented = agentDetails?.properties_rented_count || 0;
-  const totalProperties = propertiesCount || agentDetails?.property_count || agentDetails?.properties_count || 0;
-  const projects = projectsCount || agentDetails?.projects_count || 0;
+  const totalProperties = propertiesCount || agentDetails?.total_properties || 0;
+  const projects = projectsCount || agentDetails?.total_projects || 0;
 
   const stats = [
     {

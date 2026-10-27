@@ -14,13 +14,13 @@ import CustomPagination from '@/components/ui/custom-pagination';
 import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import { useTranslation } from '../context/TranslationContext';
-import { truncate, handlePackageCheck, isDemoMode, renderStatusBadge, RejectionTooltip, isRTL, formatExpiryDateLabel } from "@/utils/helperFunction";
+import { truncate, handlePackageCheck, isDemoMode, renderStatusBadge, RejectionTooltip, formatExpiryDateLabel } from "@/utils/helperFunction";
 import { checkPackageAvailable } from '@/utils/checkPackages/checkPackage';
 import { AiOutlineEdit } from "react-icons/ai";
 import { BsThreeDotsVertical } from "react-icons/bs";
-import { FaCheck, FaCrown } from "react-icons/fa";
+import { FaCrown } from "react-icons/fa";
 import { MdAutorenew, MdDeleteOutline, MdRemoveRedEye } from "react-icons/md";
-import { getUserProjectsApi, changeProjectStatusApi, deleteProjectApi, renewListingApi, getPackagesApi, getPaymentSettingsApi, activateListingApi } from '@/api/apiRoutes';
+import { getUserProjectsApi, changeProjectStatusApi, deleteProjectApi, renewListingApi, getPackagesApi, getPaymentSettingsApi } from '@/api/apiRoutes';
 import toast from 'react-hot-toast';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import Swal from 'sweetalert2';
@@ -33,6 +33,7 @@ import { exclamationIcon } from '@/assets/svg';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import PremiumIcon from "@/assets/premium.svg";
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 // Table Loading Skeleton Component
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
@@ -106,7 +107,7 @@ const AgentProjects = () => {
     const t = useTranslation();
     const router = useRouter();
     const dispatch = useDispatch();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
     const { lang } = router?.query;
     const isDemoModeActive = isDemoMode();
     const userData = useSelector((state) => state.User?.data);
@@ -156,6 +157,7 @@ const AgentProjects = () => {
     };
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchUserProjects();
     }, [offset, language, statusFilter, projectTypeFilter]);
 
@@ -201,14 +203,6 @@ const AgentProjects = () => {
         setPayAsYouGoData(null);
     };
 
-    const isPayAsYouGoPackageError = (message = "") => {
-        const normalizedMessage = String(message).toLowerCase();
-        return (
-            normalizedMessage.includes("package limit is exceeded") ||
-            normalizedMessage.includes("upgrade your package to activate this listing")
-        );
-    };
-
     const openPayAsYouGoFlow = async () => {
         toast.error(t("pleasePurchasePackageToProceed"));
         router?.push(`/agent/packages?lang=${router?.query?.lang || ""}`);
@@ -228,19 +222,6 @@ const AgentProjects = () => {
                     toast.error(t(res?.message) || t("somethingWentWrong"));
                 }
                 return;
-            }
-
-            if (pendingAction.actionType === "approve") {
-                const res = await activateListingApi({
-                    id: pendingAction.projectId,
-                    listing_type: "project",
-                });
-                if (!res?.error) {
-                    toast.success(t("projectSubmittedForApproval"));
-                    fetchUserProjects();
-                } else {
-                    toast.error(t(res?.message) || t("somethingWentWrong"));
-                }
             }
         } catch (error) {
             console.error("Error in renew listing after payment:", error);
@@ -367,31 +348,13 @@ const AgentProjects = () => {
         }, 500);
     };
 
-    const handleSubmitListingForApproval = async (elem) => {
-        try {
-            const response = await activateListingApi({
-                id: elem.id,
-                listing_type: "project",
-            });
-            if (!response?.error) {
-                toast.success(t("projectSubmittedForApproval"));
-                fetchUserProjects();
-            } else if (isPayAsYouGoPackageError(response?.message)) {
-                await openPayAsYouGoFlow({ actionType: "approve", projectId: elem.id });
-            } else {
-                toast.error(t(response?.message));
-            }
-        } catch (error) {
-            const errorMessage = error?.response?.data?.message || error?.message || "";
-            if (isPayAsYouGoPackageError(errorMessage)) {
-                await openPayAsYouGoFlow({ actionType: "approve", projectId: elem.id });
-                return;
-            }
-            console.error(error);
-            toast.error(t("somethingWentWrong"));
-        }
-    }
+<<<<<<< HEAD
+    const handleSubmitListingForApproval = (elem) => {
+        router.push(`/agent/edit-project/${elem.slug_id || elem.id}?lang=${lang}`);
+    };
 
+=======
+>>>>>>> stage/pre-merge-working-tree
     // Table columns configuration
     const tableColumns = [
         {
@@ -405,9 +368,7 @@ const AgentProjects = () => {
                             <ImageWithPlaceholder
                                 src={elem.image}
                                 alt={elem.title}
-                                width={60}
-                                height={60}
-                                className="object-cover h-full w-full"
+                                className="h-full w-full"
                             />
                         </div>
                         {elem.is_premium && (
@@ -539,11 +500,6 @@ const AgentProjects = () => {
                         <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0" onClick={() => router.push(`/agent/my-project/${elem.slug_id}?lang=${lang}`)}>
                             <MdRemoveRedEye className="h-4 w-4" />
                         </Button>
-                        {elem?.request_status === "draft" ? (
-                            <Button size="sm" variant="ghost" className="primaryBg primaryText hover:primaryBg hover:primaryColor h-8 w-8 p-0" onClick={() => handleSubmitListingForApproval(elem)}>
-                                <FaCheck className="text-white h-4 w-4" />
-                            </Button>
-                        ) : null}
                         <NavigationMenu className={`
                             
                             [&_div:nth-child(2)>div]:!z-[9999]
@@ -637,7 +593,7 @@ const AgentProjects = () => {
                         setOffset(0); // Reset to first page when filter changes
                     }}>
                         <SelectTrigger className="w-full xs:w-[180px] brandColor bg-white newBorder focus:ring-0">
-                            <SelectValue placeholder={t("projectType")} defaultValue={'all'}/>
+                            <SelectValue placeholder={t("projectType")} defaultValue={'all'} />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value=" ">{t("all")}</SelectItem>

@@ -1,12 +1,12 @@
 "use client"
 import { useMemo } from "react";
 import { PhotoSlider } from "react-photo-view";
-import { isRTL } from '@/utils/helperFunction';
+import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import 'react-photo-view/dist/react-photo-view.css';
 
 const LightBox = ({ photos, viewerIsOpen, currentImage, setCurrentImage, onClose, title_image, isProject = false }) => {
 
-    const isRtl = isRTL()
+    const isRtl = useSSRSafeIsRTL()
 
 
     const lightboxPhotos = useMemo(() => {

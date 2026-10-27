@@ -8,17 +8,17 @@ import { useSelector } from 'react-redux';
 import { motion } from "framer-motion";
 import CustomLink from '../context/CustomLink';
 import UserSubscriptionCard from "./UserSubscriptionCard";
-import { isRTL } from '@/utils/helperFunction';
 import { useRouter } from 'next/router';
 import PaymentHandlers from '../subscription-plan/PaymentHandlers';
 import PaymentSelectionModal from '../subscription-plan/PaymentSelectionModal';
 import NoDataFoundPlaceholder from '../reusable-components/icons/NoDataFoundPlaceholder';
+import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 
 const UserSubscription = ({ isUser = true }) => {
     const t = useTranslation();
     const router = useRouter();
-    const isRtl = isRTL();
+    const isRtl = useSSRSafeIsRTL();
 
     const userData = useSelector((state) => state.User?.data);
     const webSettings = useSelector((state) => state.WebSetting?.data);

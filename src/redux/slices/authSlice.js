@@ -4,7 +4,13 @@ const initialState = {
   data: null,
   loading: false,
   jwtToken: "",
-  role: "user"
+  role: "user",
+  activeTenant: {
+    type: null, // 'builder' or 'agency'
+    id: null,
+    name: null,
+    role: null // e.g. 'PRINCIPAL', 'SALES_MANAGER', 'AGENT'
+  }
 };
 
 const authSlice = createSlice({
@@ -22,7 +28,6 @@ const authSlice = createSlice({
       state.jwtToken = action.payload.data;
     },
     updateUserProfile: (state, action) => {
-      // Update only the user profile data, keeping other data intact
       if (state.data) {
         state.data = {
           ...state.data,
@@ -34,13 +39,33 @@ const authSlice = createSlice({
       state.data = null;
       state.loading = false;
       state.jwtToken = "";
+      state.activeTenant = {
+        type: null,
+        id: null,
+        name: null,
+        role: null
+      };
     },
     setRole: (state, action) => {
       state.role = action.payload.data;
+    },
+    setActiveTenant: (state, action) => {
+      state.activeTenant = {
+        ...state.activeTenant,
+        ...action.payload
+      };
+    },
+    clearActiveTenant: (state) => {
+      state.activeTenant = {
+        type: null,
+        id: null,
+        name: null,
+        role: null
+      };
     }
   },
 });
 
-export const { setAuth, setLoading, setJWTToken, updateUserProfile, logout, setRole } = authSlice.actions;
+export const { setAuth, setLoading, setJWTToken, updateUserProfile, logout, setRole, setActiveTenant, clearActiveTenant } = authSlice.actions;
 
 export default authSlice.reducer;
