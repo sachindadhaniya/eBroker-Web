@@ -10,12 +10,8 @@ import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 import { setFCMToken } from "@/redux/slices/webSettingSlice";
 import { setIsLanguageLoaded } from "@/redux/slices/languageSlice";
 import { setActiveCountry } from "@/redux/slices/countrySlice";
-<<<<<<< HEAD
 import Cookies from "js-cookie";
-
-=======
 import { clearLocationAction } from "@/redux/slices/locationSlice";
->>>>>>> stage/pre-merge-working-tree
 import {
   registerServiceWorker,
   generateFCMToken,
@@ -24,19 +20,17 @@ import {
 import FirebaseData from "@/utils/Firebase";
 import { showLoginSwal, truncate } from "@/utils/helperFunction";
 import Link from "next/link";
-import Cookies from "js-cookie";
 import { useRouter } from "next/router";
-<<<<<<< HEAD
+
 import { useEffect, useMemo, useRef, useState } from "react";
-=======
-import { useEffect, useState } from "react";
->>>>>>> stage/pre-merge-working-tree
+
 import toast from "react-hot-toast";
 import { AiFillInstagram } from "react-icons/ai";
-import { BiMapPin } from "react-icons/bi";
+import { BiMapPin, BiBuildingHouse } from "react-icons/bi";
 import { FaChevronDown, FaExclamation, FaFacebookF, FaRegClock, FaRegUserCircle, FaYoutube } from "react-icons/fa";
 import { FaPhone, FaXTwitter } from "react-icons/fa6";
-import { MdEmail, MdOutlineVerifiedUser } from "react-icons/md";
+import { MdEmail, MdOutlineVerifiedUser, MdOutlineHandshake } from "react-icons/md";
+import { HiOutlineOfficeBuilding } from "react-icons/hi";
 import { useDispatch, useSelector } from "react-redux";
 import Swal from "sweetalert2";
 import { useTranslation } from "../context/TranslationContext";
@@ -87,27 +81,16 @@ const Header = () => {
     : [];
   const [isLocationDialogOpen, setIsLocationDialogOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
+  const [showPartnerDropdown, setShowPartnerDropdown] = useState(false);
 
-<<<<<<< HEAD
+const activeLang = useActiveLocale();
   const activeCountry = useSelector((state) => state.CountrySettings?.active_country);
-  const countries = useSelector((state) => state.CountrySettings?.countries) || [];
-  const languages = useSelector((state) => state.LanguageSettings?.languages);
-  const defaultLang = useSelector((state) => state.LanguageSettings?.default_language);
-  const activeLang = useSelector((state) => state.LanguageSettings?.active_language);
-  const currentLang = activeLang || defaultLang;
-  const userData = useSelector((state) => state.User?.data);
-=======
-  const activeLang = useActiveLocale();
-  const activeCountry = useSelector((state) => state.CountrySettings?.active_country);
-  // Gated on hasRehydrated — User is a redux-persist slice, so a direct read would be null on server/first render then flip true on REHYDRATE, causing a hydration mismatch (same class as webSettings above).
-  const hasRehydrated = useHasRehydrated();
-  const rawUserData = useSelector((state) => state.User?.data);
-  const userData = hasRehydrated ? rawUserData : null;
->>>>>>> stage/pre-merge-working-tree
+  const reduxCountries = useSelector((state) => state.CountrySettings?.countries?.data);
   const FcmToken = useSelector((state) => state.WebSetting?.fcmToken);
+  const userData = useSelector((state) => state.User?.data);
   // Both queries start undefined identically on server and first client render, avoiding the redux-persist rehydration mismatch a direct Redux read would cause.
   const webSettings = useQuery(webSettingsQueryDef()).data;
-  const countries = useQuery(countriesQueryDef()).data;
+  const countries = useQuery(countriesQueryDef()).data || reduxCountries || [];
   // languages/defaultLang are also sourced from webSettingsQuery (see Layout.jsx's own dispatch) — reading them here directly instead of via Redux's LanguageSettings avoids the same rehydration mismatch.
   const languages = webSettings?.languages || [];
   const defaultLang = webSettings?.default_language;
@@ -118,6 +101,12 @@ const Header = () => {
   const isAgentRequestRejected = userData?.become_agent_status === "rejected";
   const isAgentRequestPending = userData?.become_agent_status === "pending";
   const isAgentNotApplied = userData?.become_agent_status === "not_applied";
+
+  const isBuilder = userData?.become_builder_status === "approved" && (userData?.is_builder === true || Boolean(userData?.builder));
+  const isBuilderRequestPending = userData?.become_builder_status === "pending";
+
+  const isAgency = userData?.become_agency_status === "approved" && (userData?.is_agency === true || Boolean(userData?.agency));
+  const isAgencyRequestPending = userData?.become_agency_status === "pending";
   const isBecomeAgentPage = router?.pathname === "/become-agent";
   const isArticleDetailsPage = router?.pathname?.startsWith("/article-details");
   const isListingDetailsPage =
@@ -190,6 +179,9 @@ const Header = () => {
       // Check if the click is outside the country dropdown
       const isInsideCountryDropdown = event.target.closest('.country-dropdown');
 
+      // Check if the click is outside the partner dropdown
+      const isInsidePartnerDropdown = event.target.closest('.partner-dropdown');
+
       if (!isInsideDropdown && openMenu) {
         setOpenMenu(null);
       }
@@ -201,16 +193,20 @@ const Header = () => {
       if (!isInsideCountryDropdown && showCountryDropdown) {
         setShowCountryDropdown(false);
       }
+
+      if (!isInsidePartnerDropdown && showPartnerDropdown) {
+        setShowPartnerDropdown(false);
+      }
     };
 
-    if (openMenu || showLangDropdown || showCountryDropdown) {
+    if (openMenu || showLangDropdown || showCountryDropdown || showPartnerDropdown) {
       document.addEventListener('click', handleClickOutside);
     }
 
     return () => {
       document.removeEventListener('click', handleClickOutside);
     };
-  }, [openMenu, showLangDropdown, showCountryDropdown]);
+  }, [openMenu, showLangDropdown, showCountryDropdown, showPartnerDropdown]);
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
@@ -317,8 +313,8 @@ const Header = () => {
       { id: 'home', name: 'home', title: 'Home', route: '/', type: 'link', is_active: true },
       { id: 'rera_verify', name: 'reraVerify', title: 'RERA Verify', route: '/rera-verify', badge: 'RERA', badge_color: 'emerald', type: 'link', is_active: true },
       { id: 'calculators', name: 'calculators', title: 'Calculators', route: '/calculators', badge: 'EMI', badge_color: 'indigo', type: 'link', is_active: true },
-      { id: 'developers', name: 'developers', title: 'Developers', route: '/developer/sobha-limited', badge: 'DEV', badge_color: 'amber', type: 'link', is_active: true },
-      { id: 'agencies', name: 'agencies', title: 'Agencies', route: '/agencies/apex-realty', badge: 'AGENCY', badge_color: 'purple', type: 'link', is_active: true },
+      { id: 'developers', name: 'developers', title: 'Developers', route: '/developers', badge: 'DEV', badge_color: 'amber', type: 'link', is_active: true },
+      { id: 'agencies', name: 'agencies', title: 'Agencies', route: '/agencies', badge: 'AGENCY', badge_color: 'purple', type: 'link', is_active: true },
       {
         id: 'properties',
         name: 'properties',
@@ -327,6 +323,8 @@ const Header = () => {
         is_active: true,
         links: [
           { name: 'allProperties', title: 'All Properties', route: '/properties' },
+          { name: 'bankAuctions', title: 'Bank Auctions Hub', route: '/bank-auctions' },
+          { name: 'rentAgreement', title: 'Digital Rent Agreement', route: '/rent-agreement' },
           { name: 'featuredProperties', title: 'Featured Properties', route: '/properties/featured-properties' },
           { name: 'mostViewedProperties', title: 'Most Viewed Properties', route: '/properties/most-viewed-properties' },
           { name: 'mostFavouriteProperties', title: 'Most Favourite Properties', route: '/properties/most-favourite-properties' },
@@ -354,6 +352,9 @@ const Header = () => {
         is_active: true,
         links: [
           { name: 'subscriptionPlan', title: 'Subscription Plan', route: '/subscription-plan' },
+          { name: 'becomeBuilder', title: 'Become a Builder', route: '/become-builder' },
+          { name: 'becomeAgent', title: 'Become an Agent', route: '/become-agent' },
+          { name: 'becomeAgency', title: 'Become an Agency', route: '/become-agency' },
           { name: 'articles', title: 'Articles', route: '/all/articles' },
           { name: 'faqs', title: 'FAQs', route: '/faqs' },
           { name: 'calculators', title: 'Calculators', route: '/calculators' },
@@ -403,6 +404,16 @@ const Header = () => {
         undefined,
         { shallow: true }
       );
+
+      // Invalidate cached homepage sections & stories queries so fresh country-specific data is refetched
+      queryClient.invalidateQueries({ queryKey: ['homepageSections'] });
+      queryClient.invalidateQueries({ queryKey: ['homepagePropertySections'] });
+      queryClient.invalidateQueries({ queryKey: ['homepageProjectSections'] });
+      queryClient.invalidateQueries({ queryKey: ['homepageOtherSections'] });
+      queryClient.invalidateQueries({ queryKey: ['homePageMap'] });
+      queryClient.invalidateQueries({ queryKey: ['homePageCities'] });
+      queryClient.invalidateQueries({ queryKey: ['homeAdBanners'] });
+      queryClient.invalidateQueries({ queryKey: ['stories'] });
 
       if (isMenuOpen) {
         toggleMenu();
@@ -507,38 +518,15 @@ const Header = () => {
   };
 
   const handleShowCountryDropdown = () => {
-<<<<<<< HEAD
+
     setShowCountryDropdown(!showCountryDropdown);
   };
 
-  const handleCountryChange = async (newCountry) => {
-    if (newCountry.id === activeCountry?.id) return;
-    dispatch(setActiveCountry({ data: newCountry }));
-    if (newCountry?.id) {
-      Cookies.set("country_id", String(newCountry.id), { expires: 365 });
-    } else {
-      Cookies.remove("country_id");
-    }
-    // Invalidate cached homepage sections & stories queries so fresh country-specific data is refetched
-    queryClient.invalidateQueries({ queryKey: ['homepageSections'] });
-    queryClient.invalidateQueries({ queryKey: ['homepagePropertySections'] });
-    queryClient.invalidateQueries({ queryKey: ['homepageProjectSections'] });
-    queryClient.invalidateQueries({ queryKey: ['homepageOtherSections'] });
-    queryClient.invalidateQueries({ queryKey: ['homePageMap'] });
-    queryClient.invalidateQueries({ queryKey: ['homePageCities'] });
-    queryClient.invalidateQueries({ queryKey: ['homeAdBanners'] });
-    queryClient.invalidateQueries({ queryKey: ['stories'] });
-  };
 
 
 
-=======
-    if (countries?.length <= 1) {
-      return;
-    }
-    setShowCountryDropdown(!showCountryDropdown);
-  };
->>>>>>> stage/pre-merge-working-tree
+
+
 
   return (
     <>
@@ -584,9 +572,9 @@ const Header = () => {
                 )}
               </div>
               <div className="flex items-center gap-4">
-<<<<<<< HEAD
+
                 {/* 99acres-Style Audience Navigation Links */}
-                <div className="hidden xl:flex items-center gap-3.5 text-xs font-medium text-white/90">
+                <div className="hidden xl:flex items-center gap-3 text-xs font-medium text-white/90">
                   <Link href="/properties?action=sell" className="hover:text-white transition-colors">
                     {t("forBuyers")}
                   </Link>
@@ -599,8 +587,16 @@ const Header = () => {
                     {t("forOwners")}
                   </Link>
                   <span className="text-white/40">|</span>
-                  <Link href="/subscription-plan" className="hover:text-white transition-colors">
-                    {t("forDealersBuilders")}
+                  <Link href="/become-agent" className="hover:text-white transition-colors">
+                    {t("forAgents") || "For Agents"}
+                  </Link>
+                  <span className="text-white/40">|</span>
+                  <Link href="/become-builder" className="hover:text-white transition-colors">
+                    {t("forBuilders") || "For Builders"}
+                  </Link>
+                  <span className="text-white/40">|</span>
+                  <Link href="/become-agency" className="hover:text-white transition-colors">
+                    {t("forAgencies") || "For Agencies"}
                   </Link>
                   <span className="text-white/40">|</span>
                   <Link href="/articles" className="hover:text-white transition-colors">
@@ -640,33 +636,13 @@ const Header = () => {
                           className="hover:primaryColor hover:primaryBorderColor group block cursor-pointer border-b-2 border-dashed px-3 py-2 text-black transition-all duration-150 last:border-b-0"
                           onClick={() => {
                             handleCountryChange(country);
-=======
-                {!isArticleDetailsPage && !isListingDetailsPage && (
-                  <div
-                    className="relative country-dropdown hidden lg:block"
-                    onClick={handleShowCountryDropdown}
-                  >
-                    <button className="flex items-center gap-1 text-sm font-medium rounded-full bg-[#FFFFFF3D] px-2 py-1 text-white focus:outline-none">
-                      {countries && activeCountry ? (activeCountry.id === null ? t("all") : activeCountry.name) : t("all")}
-                      {countries?.length > 0 && <FaChevronDown size={10} />}
-                    </button>
 
-                    {showCountryDropdown && (
-                      <div
-                        className="absolute right-0 top-3 z-[9999] mt-2 w-[140px] rounded-md border border-gray-100 bg-white shadow-lg"
-                      >
-                        <div
-                          key="all"
-                          className="hover:primaryColor hover:primaryBorderColor group block cursor-pointer border-b-2 border-dashed px-3 py-2 text-black transition-all duration-150 last:border-b-0"
-                          onClick={() => {
-                            handleCountryChange({ id: null, name: t("all") });
->>>>>>> stage/pre-merge-working-tree
                             setShowCountryDropdown(false);
                             setOpenMenu(null);
                           }}
                         >
                           <span className="transition-all duration-150 group-hover:ml-2">
-<<<<<<< HEAD
+
                             {country.name}
                           </span>
                         </div>
@@ -674,30 +650,7 @@ const Header = () => {
                     </div>
                   )}
                 </div>
-=======
-                            {t("all")}
-                          </span>
-                        </div>
-                        {countries?.map((country) => (
-                          <div
-                            key={country.id}
-                            className="hover:primaryColor hover:primaryBorderColor group block cursor-pointer border-b-2 border-dashed px-3 py-2 text-black transition-all duration-150 last:border-b-0"
-                            onClick={() => {
-                              handleCountryChange(country);
-                              setShowCountryDropdown(false);
-                              setOpenMenu(null);
-                            }}
-                          >
-                            <span className="transition-all duration-150 group-hover:ml-2">
-                              {country.name}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
->>>>>>> stage/pre-merge-working-tree
+
                 <div
                   className="relative language-dropdown hidden lg:block"
                   onClick={handleShowLanguageDropdown}
@@ -880,27 +833,21 @@ const Header = () => {
                   isMenuOpen={isMenuOpen}
                   toggleMenu={toggleMenu}
                   languages={languages}
-<<<<<<< HEAD
+
                   menus={dropdownMenus}
                   navItems={resolvedNavItems}
                   activeCountry={activeCountry}
                   countries={countries}
                   handleCountryChange={handleCountryChange}
-=======
-                  countries={countries}
-                  activeCountry={activeCountry}
-                  hideCountrySwitch={isArticleDetailsPage || isListingDetailsPage}
-                  menus={menus}
->>>>>>> stage/pre-merge-working-tree
+
                   handleLanguageChange={handleLanguageChange}
-                  handleCountryChange={handleCountryChange}
                   handleShowLogin={handleShowLogin}
                   handleLogout={handleLogout}
                   handleShowAreaConverter={handleShowAreaConverter}
                 />
 
                 <ul className="hidden items-center gap-4 xl:flex">
-<<<<<<< HEAD
+
                   {resolvedNavItems.map((item) => {
                     if (item.type === 'dropdown') {
                       const isSubActive = item?.links?.some(link => router.pathname.includes(link.route) && link.route !== '/');
@@ -1007,80 +954,128 @@ const Header = () => {
                       </li>
                     );
                   })}
-=======
-                  <li className="hover:primaryColor font-medium text-gray-700">
-                    <Link href={`/`} className="flex flex-col items-center" onClick={() => dispatch(setLockedFilter(null))}>
-                      <span className={router.pathname === '/' ? 'primaryColor font-bold' : ''}>
-                        {t("home")}
-                      </span>
-                    </Link>
-                  </li>
-                  {menus.map((menu) => (
-                    <li key={menu.name} className="relative dropdown-menu flex flex-col items-center">
-                      <button
-                        className="dropdown-trigger hover:primaryColor flex items-center gap-1 bg-transparent p-0 text-base font-medium text-gray-700 transition-all"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleMenuToggle(menu.name);
-                        }}
-                      >
-                        <span className={menu?.links?.some(link => {
-                          return router.pathname.includes(link.route) && link.route !== '/';
-                        }) ? 'primaryColor font-bold' : ''}>
-                          {t(menu.name)}
-                        </span>
-                        <FaChevronDown
-                          size={10}
-                          className={`transition-transform duration-200 ${openMenu === menu.name ? 'rotate-180' : ''} ${menu?.links?.some(link => {
-                            return router.pathname.includes(link.route) && link.route !== '/';
-                          }) ? 'primaryColor' : ''
-                            }`}
-                        />
-                      </button>
 
-                      {openMenu === menu.name && (
-                        <div className="dropdown-content absolute left-0 top-full z-20 mt-2 w-[250px] rounded-md cardBg shadow-lg newBorder">
-                          <ul className="py-1 [&>li:last-child>button]:border-b-0">
-                            {menu?.links?.map((link) => (
-                              <li key={link.name}>
-                                <button
-                                  className="hover:primaryColor hover:primaryBorderColor group block w-full cursor-pointer border-b-2 border-dashed px-3 py-2 text-left transition-all duration-150"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    if (link.name === "areaConverter") {
-                                      setShowAreaConverter(true);
-                                    } else {
-                                      handleNavigateLinks(e, link);
-                                    }
-                                    setOpenMenu(null);
-                                  }}
-                                >
-                                  <span className="transition-all duration-150 group-hover:ml-2">
-                                    {truncate(t(link.name), 26)}
-                                  </span>
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </li>
-                  ))}
->>>>>>> stage/pre-merge-working-tree
                 </ul>
 
-                {agentStatusButton && (
+                {/* Partner with Us Dropdown (Agent | Builder | Agency) */}
+                <div className="relative partner-dropdown hidden xl:block">
                   <button
-                    onClick={agentStatusButton.onClick}
-                    disabled={agentStatusButton.disabled}
-                    className={agentStatusButtonClass}
+                    type="button"
+                    onClick={() => setShowPartnerDropdown((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 hover:bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-all shadow-sm hover:shadow"
+                    title={t("partnerWithUs") || "Partner with Us"}
                   >
-                    {agentStatusButton.icon}
-                    <span className="text-nowrap">{agentStatusButton.label}</span>
+                    <MdOutlineHandshake className="size-4 text-primary" />
+                    <span>{t("partnerWithUs") || "Partner with Us"}</span>
+                    <FaChevronDown className={`size-2.5 transition-transform duration-200 ${showPartnerDropdown ? 'rotate-180' : ''}`} />
                   </button>
-                )}
+
+                  {showPartnerDropdown && (
+                    <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-gray-100 bg-white p-2 shadow-2xl z-[9999]">
+                      <div className="px-3 py-2 border-b border-gray-100 mb-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                          {t("growWithUs") || "Grow Your Real Estate Business"}
+                        </p>
+                        <p className="text-xs text-gray-600 mt-0.5">
+                          Select your professional partnership program
+                        </p>
+                      </div>
+
+                      {/* Become an Agent */}
+                      <Link
+                        href={`/become-agent?lang=${currentLang}`}
+                        onClick={() => setShowPartnerDropdown(false)}
+                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-emerald-50 transition-colors"
+                      >
+                        <div className="size-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                          <MdOutlineVerifiedUser className="size-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold text-gray-900 group-hover:text-emerald-700">
+                              {t("becomeAgent") || "Become an Agent"}
+                            </span>
+                            {isAgent && (
+                              <span className="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full">
+                                Active
+                              </span>
+                            )}
+                            {isAgentRequestPending && (
+                              <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
+                                Pending
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">
+                            List properties & receive direct buyer inquiries
+                          </p>
+                        </div>
+                      </Link>
+
+                      {/* Become a Builder */}
+                      <Link
+                        href={`/become-builder?lang=${currentLang}`}
+                        onClick={() => setShowPartnerDropdown(false)}
+                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-blue-50 transition-colors"
+                      >
+                        <div className="size-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                          <BiBuildingHouse className="size-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold text-gray-900 group-hover:text-blue-700">
+                              {t("becomeBuilder") || "Become a Builder"}
+                            </span>
+                            {isBuilder && (
+                              <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">
+                                Active
+                              </span>
+                            )}
+                            {isBuilderRequestPending && (
+                              <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
+                                Pending
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">
+                            Showcase projects, towers & inventory matrix
+                          </p>
+                        </div>
+                      </Link>
+
+                      {/* Become an Agency */}
+                      <Link
+                        href={`/become-agency?lang=${currentLang}`}
+                        onClick={() => setShowPartnerDropdown(false)}
+                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-purple-50 transition-colors"
+                      >
+                        <div className="size-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                          <HiOutlineOfficeBuilding className="size-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold text-gray-900 group-hover:text-purple-700">
+                              {t("becomeAgency") || "Become an Agency"}
+                            </span>
+                            {isAgency && (
+                              <span className="text-[10px] font-bold bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full">
+                                Active
+                              </span>
+                            )}
+                            {isAgencyRequestPending && (
+                              <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
+                                Pending
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">
+                            Manage agent teams & collective brokerage listings
+                          </p>
+                        </div>
+                      </Link>
+                    </div>
+                  )}
+                </div>
 
                 {/* 99acres Post Property FREE Button */}
                 <Link

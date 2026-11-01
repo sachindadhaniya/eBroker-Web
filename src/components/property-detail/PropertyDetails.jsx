@@ -32,22 +32,19 @@ import { AppointmentScheduleModal } from "../appointment-modal";
 import NoDataFound from "../no-data-found/NoDataFound";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
-<<<<<<< HEAD
 import dynamic from "next/dynamic";
-
-const TokenDepositModal = dynamic(() => import("@/components/builder/TokenDepositModal"), { ssr: false });
-const DocumentVaultModal = dynamic(() => import("@/components/vault/DocumentVaultModal"), { ssr: false });
-const FinancialCalculatorsModal = dynamic(() => import("@/components/calculators/FinancialCalculatorsModal"), { ssr: false });
-const BankApprovalBadges = dynamic(() => import("@/components/builder/BankApprovalBadges"), { ssr: false });
-const ConstructionTimeline = dynamic(() => import("@/components/builder/ConstructionTimeline"), { ssr: false });
-=======
 import { propertyDetailQueryDef, propertyDetailAdBannersQueryDef } from "@/lib/propertyDetailQueries";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { trackEvent } from "@/utils/analytics";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
 import { useActiveCountryId } from "@/hooks/useActiveCountryId";
->>>>>>> stage/pre-merge-working-tree
+
+const TokenDepositModal = dynamic(() => import("@/components/builder/TokenDepositModal"), { ssr: false });
+const DocumentVaultModal = dynamic(() => import("@/components/vault/DocumentVaultModal"), { ssr: false });
+const FinancialCalculatorsModal = dynamic(() => import("@/components/calculators/FinancialCalculatorsModal"), { ssr: false });
+const BankApprovalBadges = dynamic(() => import("@/components/builder/BankApprovalBadges"), { ssr: false });
+const ConstructionTimeline = dynamic(() => import("@/components/builder/ConstructionTimeline"), { ssr: false });
 
 const PropertyDetails = () => {
   const t = useTranslation();
@@ -94,18 +91,14 @@ const PropertyDetails = () => {
 
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(2);
-<<<<<<< HEAD
-  const [isPropertyFound, setIsPropertyFound] = useState(true);
-  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
-  const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
-  const [isCalcModalOpen, setIsCalcModalOpen] = useState(false);
-=======
   const [isPropertyFound, setIsPropertyFound] = useState(
     () => !propertyDetailQuery.data || propertyDetailQuery.data?.data?.length !== 0
   );
   const trackedPropertyIdRef = useRef(null);
   const hasMountedAuthRef = useRef(false);
->>>>>>> stage/pre-merge-working-tree
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
+  const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
+  const [isCalcModalOpen, setIsCalcModalOpen] = useState(false);
 
   const webSettingsQuery = useQuery(webSettingsQueryDef());
   const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);

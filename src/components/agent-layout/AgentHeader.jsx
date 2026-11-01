@@ -10,12 +10,10 @@ import { setIsLanguageLoaded } from "@/redux/slices/languageSlice";
 import { beforeLogoutApi } from "@/api/apiRoutes";
 import { handlePropertyAddCheck, handleProjectAddCheck, VerifiedAgentBadge, timeAgo } from "@/utils/helperFunction";
 import toast from "react-hot-toast";
-<<<<<<< HEAD
 import Cookies from "js-cookie";
-import { BiBuildingHouse, BiCollapse, BiExpand } from "react-icons/bi";
-=======
+
 import { BiBuildingHouse, BiCollapse, BiExpand, BiRightArrowAlt } from "react-icons/bi";
->>>>>>> stage/pre-merge-working-tree
+
 import { store } from "@/redux/store";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Swal from "sweetalert2";
@@ -26,11 +24,13 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { getNotificationListApi } from "@/api/apiRoutes";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useSwitchRoleOnLeave } from "@/hooks/useSwitchRoleOnLeave";
 
 const AgentHeader = ({ isMobile }) => {
     const t = useTranslation();
     const router = useRouter();
     const dispatch = useDispatch();
+    const switchToUserOnLeave = useSwitchRoleOnLeave("user");
     const isRtl = useSSRSafeIsRTL();
     const { lang } = router?.query;
 
@@ -179,14 +179,14 @@ const AgentHeader = ({ isMobile }) => {
                         const res = await beforeLogoutApi({ fcm_id: FcmToken });
                         if (!res.error) {
                             dispatch(logout());
-                            dispatch(setRole({ data: "user" }));
+                            switchToUserOnLeave();
                             signOut();
                             toast.success(t("logoutSuccess"));
                             router.push("/");
                         }
                     } else {
                         dispatch(logout());
-                        dispatch(setRole({ data: "user" }));
+                        switchToUserOnLeave();
                         signOut();
                         toast.success(t("logoutSuccess"));
                         router.push("/");
@@ -200,7 +200,7 @@ const AgentHeader = ({ isMobile }) => {
 
 
     const handleSwitchToUserClick = () => {
-        dispatch(setRole({ data: "user" }));
+        switchToUserOnLeave();
         router.push(`/?lang=${lang}`);
     };
 

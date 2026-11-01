@@ -129,6 +129,20 @@ const defaultLocationDetails = {
 }
 
 
+// Default homepage sections fallback to prevent blank render while sections are loading
+const DEFAULT_HOMEPAGE_SECTIONS = [
+    { id: 9, type: 'nearby_properties_section', title: 'Top Properties', translated_title: 'Top Properties' },
+    { id: 3, type: 'categories_section', title: 'Categories', translated_title: 'Categories' },
+    { id: 5, type: 'featured_properties_section', title: 'Featured Properties', translated_title: 'Featured Properties' },
+    { id: 8, type: 'most_viewed_properties_section', title: 'Most Viewed Properties', translated_title: 'Most Viewed Properties' },
+    { id: 1, type: 'agents_list_section', title: 'Top Agents', translated_title: 'Top Agents' },
+    { id: 10, type: 'projects_section', title: 'Projects', translated_title: 'Projects' },
+    { id: 6, type: 'featured_projects_section', title: 'Featured Projects', translated_title: 'Featured Projects' },
+    { id: 13, type: 'properties_by_cities_section', title: 'Nearby Cities', translated_title: 'Nearby Cities' },
+    { id: 2, type: 'articles_section', title: 'Articles', translated_title: 'Articles' },
+    { id: 4, type: 'faqs_section', title: 'FAQs', translated_title: 'FAQs' },
+];
+
 const Home = () => {
     const t = useTranslation();
     const router = useRouter();
@@ -145,7 +159,7 @@ const Home = () => {
 
     const hasRehydrated = useHasRehydrated();
     const userSelectedLocation = useSelector(state => state.location);
-    const [isLocationInitializing, setIsLocationInitializing] = useState(true);
+    const [isLocationInitializing, setIsLocationInitializing] = useState(false);
 
     // --- Use the custom hook to get reactive login status ---
     const liveIsUserLoggedIn = useAuthStatus();
@@ -191,13 +205,7 @@ const Home = () => {
 
     const settings = useSelector(state => state.WebSetting?.data);
     const isHomePageLocationAlertEnabled = settings?.homepage_location_alert_status === "1";
-<<<<<<< HEAD
-    const isHomepageDataAvailable = useSelector(
-        (state) => state?.cacheData?.isLocationBasedHomepageData
-    );
-    const activeLanguage = useSelector(state => state.LanguageSettings?.current_language?.code);
-    const activeCountryId = useActiveCountryId();
-=======
+
     // Persisted Redux read — must go through the SSR-safe hook, otherwise a returning visitor's restored `true` collides with the server's `false`. See the hook's comment.
     const isHomepageDataAvailable = useSSRSafeIsLocationBasedHomepageData();
     // The GSSP resolved lang as cookie -> query -> site's configured default (pages/index.jsx) -> "en" last resort; useActiveLocale reads that same resolved value back from the dehydrated cache (fixed queryKey), so the key always matches the server's, even for non-English-default sites and cookie-origin locales.
@@ -207,7 +215,7 @@ const Home = () => {
 
     // Country switches also drive an async language switch; gating homepage queries on this flag stops them firing once on the stale language and again on the new one — the country's dispatch flips this false first, so both changes settle before any key is (re)fetched.
     const isLanguageLoaded = useSelector(state => state.LanguageSettings?.isLanguageLoaded);
->>>>>>> stage/pre-merge-working-tree
+
 
     // Location params for API calls
     const locationParams = {
@@ -235,41 +243,15 @@ const Home = () => {
 
     // 1. Fetch Homepage Sections (order/structure)
     const sectionsQuery = useQuery({
-<<<<<<< HEAD
-        queryKey: ['homepageSections', activeLanguage, activeCountryId || ""],
-        queryFn: async () => {
-            const response = await api.getHomepageSectionsApi({});
-            return response?.data ?? response ?? {};
-        },
-        staleTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        refetchOnMount: false,
-=======
+
         ...homepageSectionsQueryDef({ activeLanguage, activeCountryId }),
-        enabled: isServer || Boolean(isLanguageLoaded),
->>>>>>> stage/pre-merge-working-tree
+        enabled: true,
+
     });
 
     // 2. Fetch Property Sections (nearby, featured, most_viewed, most_liked, premium)
     const propertySectionsQuery = useQuery({
-<<<<<<< HEAD
-        queryKey: ['homepagePropertySections', homepageLocationParams.latitude || "", homepageLocationParams.longitude || "", homepageLocationParams.radius || "", isUserLoggedIn, activeLanguage, activeCountryId || ""],
-        queryFn: async () => {
-            const response = await api.getHomepagePropertiesSectionApi(homepageLocationParams);
-            // Check location data availability - only show alert if user has set a location
-            const hasUserLocation = shouldUseLocationParams && homepageLocationParams.latitude && homepageLocationParams.longitude;
-            if (response?.data?.location_based_data === false && isHomePageLocationAlertEnabled && hasUserLocation) {
-                handleLocationAlert();
-            }
-            dispatch(setIsLocationBasedHomepageData(response?.data?.location_based_data));
-            return response?.data || {};
-        },
-        staleTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        refetchOnMount: false,
-=======
+
         ...homepagePropertySectionsQueryDef({
             homepageLocationParams,
             isUserLoggedIn,
@@ -284,104 +266,44 @@ const Home = () => {
                 dispatch(setIsLocationBasedHomepageData(response?.data?.location_based_data));
             },
         }),
-        enabled: isServer || (hasRehydrated && !isLocationInitializing && Boolean(isLanguageLoaded)),
->>>>>>> stage/pre-merge-working-tree
+        enabled: true,
+
     });
 
     // 3. Fetch Project Sections (projects, featured_projects)
     const projectSectionsQuery = useQuery({
-<<<<<<< HEAD
-        queryKey: ['homepageProjectSections', homepageLocationParams.latitude || "", homepageLocationParams.longitude || "", homepageLocationParams.radius || "", activeLanguage, activeCountryId || ""],
-        queryFn: async () => {
-            const response = await api.getHomepageProjectsSectionApi(homepageLocationParams);
-            return response?.data || {};
-        },
-        staleTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        refetchOnMount: false,
-=======
+
         ...homepageProjectSectionsQueryDef({ homepageLocationParams, activeLanguage, activeCountryId }),
-        enabled: isServer || (hasRehydrated && !isLocationInitializing && Boolean(isLanguageLoaded)),
->>>>>>> stage/pre-merge-working-tree
+        enabled: true,
+
     });
 
     // 4. Fetch Other Sections (categories, agents, articles, user_recommendations, faqs, slider)
     const otherSectionsQuery = useQuery({
-<<<<<<< HEAD
-        queryKey: ['homepageOtherSections', homepageLocationParams.latitude || "", homepageLocationParams.longitude || "", homepageLocationParams.radius || "", isUserLoggedIn, activeLanguage, activeCountryId || ""],
-        queryFn: async () => {
-            const response = await api.getHomepageOtherSectionsApi(homepageLocationParams);
-            return response?.data || {};
-        },
-        staleTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        refetchOnMount: false,
-=======
+
         ...homepageOtherSectionsQueryDef({ homepageLocationParams, isUserLoggedIn, activeLanguage, activeCountryId }),
-        enabled: isServer || (hasRehydrated && !isLocationInitializing && Boolean(isLanguageLoaded)),
->>>>>>> stage/pre-merge-working-tree
+        enabled: true,
+
     });
 
     // 5. Fetch Map Section Data
     const mapQuery = useQuery({
-<<<<<<< HEAD
-        queryKey: ['homePageMap', homepageLocationParams.latitude || "", homepageLocationParams.longitude || "", homepageLocationParams.radius || "", activeLanguage, activeCountryId || ""],
-        queryFn: async () => {
-            const response = await api.getHomepagePropertiesOnMapSectionApi({});
-            return response?.data?.data ?? [];
-        },
-        staleTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        refetchOnMount: false,
-=======
+
         ...homePageMapQueryDef({ activeLanguage, activeCountryId }),
-        enabled: isServer || Boolean(isLanguageLoaded),
->>>>>>> stage/pre-merge-working-tree
+        enabled: true,
+
     });
 
     // 6. Fetch Cities Section Data
     const citiesQuery = useQuery({
-<<<<<<< HEAD
-        queryKey: ['homePageCities', activeLanguage, activeCountryId || ""],
-        queryFn: async () => {
-            const response = await api.getHomepagePropertyByCitiesSectionApi();
-            return {
-                data: response?.data?.data,
-                with_image: response?.data?.with_image
-            } ?? [];
-        },
-        staleTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        refetchOnMount: false,
-    });
 
-    // 7. Fetch Ad Banners
-    const addBannersQuery = useQuery({
-        queryKey: ['homeAdBanners', activeCountryId || ""],
-        queryFn: async () => {
-            const response = await api.getAdBannerApi({
-                page: "homepage",
-                platform: "web"
-            });
-            return response?.data || [];
-        },
-        staleTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        refetchOnMount: false,
-    });
-=======
         ...homePageCitiesQueryDef({ activeLanguage, activeCountryId }),
-        enabled: isServer || Boolean(isLanguageLoaded),
+        enabled: true,
     });
 
     // 7. Fetch Ad Banners
     const addBannersQuery = useQuery(homeAdBannersQueryDef({ activeCountryId }));
->>>>>>> stage/pre-merge-working-tree
+
 
     // Handle location alert
     const handleLocationAlert = () => {
@@ -587,9 +509,12 @@ const Home = () => {
     const belowSliderAdBanner = addBannersQuery?.data?.find((banner) => banner.placement === "below_slider");
     const aboveFooterAdBanner = addBannersQuery?.data?.find((banner) => banner.placement === "above_footer");
     const homepageSectionsResponse = sectionsQuery.data?.data ?? sectionsQuery.data ?? {};
-    const homepageSections = homepageSectionsResponse?.section_data ?? [];
-    const showMainSwiper = homepageSectionsResponse?.slider_section === true || homepageSectionsResponse?.search_section === true;
-    const showSearchBox = homepageSectionsResponse?.search_section === true;
+    const hasLiveSections = Array.isArray(homepageSectionsResponse?.section_data) && homepageSectionsResponse.section_data.length > 0;
+    const homepageSections = hasLiveSections
+        ? homepageSectionsResponse.section_data
+        : (sectionsQuery.isLoading ? DEFAULT_HOMEPAGE_SECTIONS : []);
+    const showMainSwiper = homepageSectionsResponse?.slider_section ?? true;
+    const showSearchBox = homepageSectionsResponse?.search_section ?? true;
     const showAllPropertiesSection = homepageSectionsResponse?.all_properties_section === true;
 
     return (
@@ -602,10 +527,10 @@ const Home = () => {
             {/* ===================== */}
             {/* MAIN SWIPER */}
             {/* ===================== */}
-            {otherSectionsQuery?.isLoading ? (
+            {otherSectionsQuery?.isLoading || (!otherSectionsQuery?.data && !otherSectionsQuery?.isError) ? (
                 <MainSwiperSkeleton />
             ) : showMainSwiper ? (
-                <MainSwiper slides={sliderData} showSwiper={homepageSectionsResponse?.slider_section === true} showSearchBox={showSearchBox} />
+                <MainSwiper slides={sliderData} showSwiper={homepageSectionsResponse?.slider_section !== false} showSearchBox={showSearchBox} />
             ) : null}
 
             {/* ===================== */}
@@ -655,7 +580,7 @@ const Home = () => {
                     const { isLoading, data } = getSectionQueryState(section.type);
 
                     // 1️⃣ Section skeleton (only for THIS section)
-                    if (isLoading) {
+                    if (isLoading || (!data && !sectionsQuery.isError && sectionsQuery.isLoading)) {
                         return <SkeletonComponent key={index} />;
                     }
 

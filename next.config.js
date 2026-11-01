@@ -2,7 +2,6 @@
 const path = require("path");
 const fs = require("fs");
 
-<<<<<<< HEAD
 const extractHostname = (val) => {
   if (!val || typeof val !== "string") return null;
   const clean = val.trim();
@@ -14,6 +13,7 @@ const extractHostname = (val) => {
     return {
       hostname: url.hostname.toLowerCase(),
       protocol: url.protocol.replace(":", "") || "https",
+      port: url.port || "",
     };
   } catch {
     return null;
@@ -25,11 +25,14 @@ const verifiedHttpsHosts = [
   "dev-ebroker.thewrteam.in",
   "ebroker.wrteam.me",
   "lh3.googleusercontent.com",
+  "*.googleusercontent.com",
+  "images.unsplash.com",
   "img.99acres.com",
   "static.99acres.com",
   "img.magicbricks.com",
   "is1-2.housingcdn.com",
   "is1-3.housingcdn.com",
+  "imagecdn.99acres.com",
 ];
 
 const remotePatterns = verifiedHttpsHosts.map((hostname) => ({
@@ -50,6 +53,7 @@ if (apiHostConfig && !remotePatterns.some((p) => p.hostname === apiHostConfig.ho
   remotePatterns.push({
     protocol: apiHostConfig.protocol,
     hostname: apiHostConfig.hostname,
+    port: apiHostConfig.port,
     pathname: "/**",
   });
 }
@@ -63,57 +67,54 @@ if (cnameConfig && !remotePatterns.some((p) => p.hostname === cnameConfig.hostna
     pathname: "/**",
   });
 }
-=======
-// Build a remotePattern from the .env backend URL so it always matches the actual API host, not a hardcoded domain.
-const remotePatterns = [
-  {
-    protocol: "https",
-    hostname: "images.unsplash.com",
-    pathname: "**",
-  },
-  {
-    protocol: "https",
-    hostname: "*.googleusercontent.com",
-    pathname: "**",
-  },
-];
 
-if (process.env.NEXT_PUBLIC_API_URL) {
-  try {
-    const apiUrl = new URL(process.env.NEXT_PUBLIC_API_URL);
-    remotePatterns.push({
-      protocol: apiUrl.protocol.replace(":", ""),
-      hostname: apiUrl.hostname,
-      port: apiUrl.port || "",
-      pathname: "**",
-    });
-  } catch (e) {
-    // ignore invalid/missing NEXT_PUBLIC_API_URL at build time
-  }
-}
-
-// Vercel (VERCEL=1) is only dev/demo previews, so keep images unoptimized there; static export (NEXT_PUBLIC_SEO=false) also can't use Next.js image optimization — enabled everywhere else (e.g. a client's own VPS with SEO/SSR on).
 const isVercel = process.env.VERCEL === "1";
-const isStaticExport = process.env.NEXT_PUBLIC_SEO === "false";
->>>>>>> stage/pre-merge-working-tree
+const isDev = process.env.NODE_ENV !== "production" || process.argv.some(arg => arg.includes("dev"));
+const isStaticExport = process.env.NEXT_PUBLIC_SEO === "false" && !isDev;
 
 const nextConfig = {
   reactStrictMode: false,
+  swcMinify: true,
+  compiler: {
+    removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
+  },
   experimental: {},
   images: {
     remotePatterns,
-<<<<<<< HEAD
-    unoptimized: process.env.NEXT_PUBLIC_SEO === "false",
-=======
     unoptimized: isVercel || isStaticExport,
->>>>>>> stage/pre-merge-working-tree
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86400,
   },
   trailingSlash: true,
   devIndicators: {
     buildActivity: false,
   },
 };
-if (process.env.NEXT_PUBLIC_SEO === "false") {
+
+if (!isStaticExport && !isDev) {
+  nextConfig.headers = async () => [
+    {
+      source: "/_next/static/:path*",
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=31536000, immutable",
+        },
+      ],
+    },
+    {
+      source: "/static/:path*",
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=86400, stale-while-revalidate=604800",
+        },
+      ],
+    },
+  ];
+}
+
+if (isStaticExport) {
   nextConfig.output = "export";
   nextConfig.exportPathMap = async (defaultPathMap, { dir, outDir }) => {
     if (dir && outDir && fs.existsSync(path.join(dir, ".htaccess"))) {
@@ -121,13 +122,14 @@ if (process.env.NEXT_PUBLIC_SEO === "false") {
         path.join(dir, ".htaccess"),
         path.join(outDir, ".htaccess"),
       );
-    } else {
     }
     return defaultPathMap;
   };
 }
+
 if (process.env.NEXT_OUTPUT_STANDALONE === "true" || process.env.VERCEL === "1") {
   nextConfig.output = "standalone";
   delete nextConfig.exportPathMap;
 }
+
 module.exports = nextConfig;

@@ -83,10 +83,19 @@ const UserProfile = () => {
     const [phoneCountry, setPhoneCountry] = useState(() => getIsoFromDialCode(userData?.country_code));
 
     const fetchAddressFromCoordinates = async (lat, lng) => {
+        const numLat = Number(lat);
+        const numLng = Number(lng);
+        const hasValidCoords = !isNaN(numLat) && !isNaN(numLng) && lat !== null && lat !== undefined && lat !== "";
+        const coordString = hasValidCoords ? `${numLat.toFixed(6)}, ${numLng.toFixed(6)}` : `${lat ?? ""}, ${lng ?? ""}`.trim();
+
+        if (!hasValidCoords) {
+            return;
+        }
+
         try {
             const response = await getMapDetailsApi({
-                latitude: lat.toString(),
-                longitude: lng.toString(),
+                latitude: numLat.toString(),
+                longitude: numLng.toString(),
                 place_id: "",
                 country_id: null,
             });
@@ -97,7 +106,7 @@ const UserProfile = () => {
 
             if (parsedDetails) {
                 const { city, state, country } = extractAddressParts(parsedDetails.addressComponents);
-                const formattedAddress = parsedDetails.formattedAddress || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                const formattedAddress = parsedDetails.formattedAddress || coordString;
 
                 setFormData((previous) => ({
                     ...previous,
@@ -107,14 +116,12 @@ const UserProfile = () => {
                     country: country || previous.country,
                 }));
             } else {
-                const coordString = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                 setFormData((previous) => ({
                     ...previous,
                     location: coordString,
                 }));
             }
         } catch (error) {
-            const coordString = `${lat?.toFixed(6)}, ${lng?.toFixed(6)}`;
             setFormData((previous) => ({
                 ...previous,
                 location: coordString,
@@ -148,8 +155,6 @@ const UserProfile = () => {
 
     useEffect(() => {
         if (!profileData) return;
-
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setFormData(buildFormData(profileData));
         setPreviewImage(profileData?.profile || "");
         if (profileData?.country_code) setPhoneCountry(getIsoFromDialCode(profileData.country_code));
@@ -157,7 +162,6 @@ const UserProfile = () => {
 
     useEffect(() => {
         if (profileData?.latitude && profileData?.longitude) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             fetchAddressFromCoordinates(profileData.latitude, profileData.longitude);
         }
     }, [profileData?.latitude, profileData?.longitude]);

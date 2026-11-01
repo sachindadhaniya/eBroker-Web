@@ -8,17 +8,15 @@ import {
   setCurrentLanguage,
   setDefaultLanguage,
   setIsFetched,
-  setLanguages, setIsLanguageLoaded
+  setLanguages,
+  setIsLanguageLoaded,
 } from "@/redux/slices/languageSlice";
 import {
   setCountries,
   setDefaultCountry,
   setIsCountryLoaded,
 } from "@/redux/slices/countrySlice";
-<<<<<<< HEAD
 
-=======
->>>>>>> stage/pre-merge-working-tree
 import { useRouter } from "next/router";
 import { setCategories, setInitialLoadComplete } from "@/redux/slices/cacheSlice";
 import withAuth from "../HOC/withAuth";
@@ -29,7 +27,6 @@ import FullScreenSpinLoader from "../ui/loaders/FullScreenSpinLoader";
 
 import { useTranslation } from "../context/TranslationContext";
 import CookieComponent from "../cookie/Cookie";
-import Cookies from "js-cookie";
 import PWAInstallButton from "../PWAInstallButton";
 import UnderMaintenance from "../under-maintenance/UnderMaintenance";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -38,11 +35,16 @@ import SomethingWentWrong from "../error/SomethingWentWrong";
 import { updateUserProfile } from "@/redux/slices/authSlice";
 import { useResolvedLocale } from "@/hooks/useResolvedLocale";
 import { useHasRehydrated } from "@/hooks/useHasRehydrated";
-import { webSettingsQueryDef, languageDataQueryDef, categoriesFilterQueryDef, countriesQueryDef } from "@/lib/siteQueries";
+import {
+  webSettingsQueryDef,
+  languageDataQueryDef,
+  categoriesFilterQueryDef,
+  countriesQueryDef,
+} from "@/lib/siteQueries";
 
 const Layout = ({ children }) => {
   const router = useRouter();
-  const t = useTranslation()
+  const t = useTranslation();
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const [isInitialLoading, setIsInitialLoading] = useState(false); // Only for initial app load
@@ -65,7 +67,7 @@ const Layout = ({ children }) => {
   const availableLanguages = useSelector((state) => state.LanguageSettings?.languages);
   const webSettings = useSelector((state) => state.WebSetting?.data);
   const userData = useSelector((state) => state.User?.data);
-  const currentRole = useSelector((state) => state?.User)?.role
+  const currentRole = useSelector((state) => state?.User)?.role;
   const underMaintenance = webSettings?.web_maintenance_mode === "1";
   const allowCookies = webSettings?.allow_cookies;
 
@@ -75,7 +77,7 @@ const Layout = ({ children }) => {
   // SSR-resolved locale (cookie -> query -> site default -> "en", see pages/index.jsx), identical on server and first client render; used as the query key when the URL has no lang param yet, so this hits the SSR-prefetched cache instead of refetching.
   const resolvedLocale = useResolvedLocale();
 
-  const isUserListingPages = router?.asPath?.startsWith("/user/")
+  const isUserListingPages = router?.asPath?.startsWith("/user/");
 
   // Raw web settings data only — same queryKey pages/index.jsx prefetches server-side, so refetchOnMount:false skips refetching when SSR already provided fresh data; DOM side effects and Redux dispatch live in the effect below (keyed on .data) so they run once regardless of source.
   const webSettingsQuery = useQuery(webSettingsQueryDef());
@@ -100,22 +102,39 @@ const Layout = ({ children }) => {
   }, [webSettingsQuery.data, dispatch]);
 
   useEffect(() => {
-    if (webSettingsQuery.isError) {
+    if (webSettingsQuery.isError && !webSettings) {
+      console.error("Web settings query error:", webSettingsQuery.error);
       setIsError(true);
     }
-  }, [webSettingsQuery.isError]);
+  }, [webSettingsQuery.isError, webSettings, webSettingsQuery.error]);
 
   // Uses the same shared queryKey as PropertySideFilter/ProjectSideFilter/SearchBox (categoriesFilterQueryDef, limit 10) instead of a raw api.getCategoriesApi() call, so fetchQuery dedupes with SearchBox's independent get_categories request instead of firing a second one.
-  const fetchCategories = useCallback(async (localeCode) => {
-    try {
-      const response = await queryClient.fetchQuery(categoriesFilterQueryDef(10, localeCode));
-      dispatch(setCategories({ data: response.data }));
-      return true;
-    } catch (error) {
-      console.error("Failed to fetch categories:", error);
-      return false;
+  const fetchCategories = useCallback(
+    async (localeCode) => {
+      try {
+        const response = await queryClient.fetchQuery(categoriesFilterQueryDef(10, localeCode));
+        dispatch(setCategories({ data: response.data }));
+        return true;
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+        return false;
+      }
+    },
+    [dispatch, queryClient]
+  );
+
+  // Countries query shared with Header and other components
+  const countriesQuery = useQuery(countriesQueryDef());
+
+  useEffect(() => {
+    if (countriesQuery.data) {
+      dispatch(setCountries({ data: countriesQuery.data }));
+      if (countriesQuery.data.length > 0) {
+        dispatch(setDefaultCountry({ data: countriesQuery.data[0] }));
+      }
+      dispatch(setIsCountryLoaded({ data: true }));
     }
-  }, [dispatch, queryClient]);
+  }, [countriesQuery.data, dispatch]);
 
   // Keyed by the URL's lang param once present, falling back to the SSR-resolved locale beforehand, matching whatever pages/index.jsx's GSSP prefetched — hits that cache on mount instead of firing a duplicate request.
   const languageDataLocale = urlLocale || resolvedLocale;
@@ -135,46 +154,16 @@ const Layout = ({ children }) => {
   // Tracks the most recently *requested* locale (set synchronously before the await). If the URL's lang changes again while an older fetchLanguageData() call is in flight, its stale response would otherwise win the race and dispatch setActiveLanguage() back to a locale the user already left.
   const latestLocaleRequestRef = useRef(null);
 
-  const fetchCountries = useCallback(async () => {
-    try {
-      const response = await api.getCountries();
-      const countries = response?.data || [];
-      dispatch(setCountries({ data: countries }));
-      if (countries.length > 0) {
-        dispatch(setDefaultCountry({ data: countries[0] }));
-      }
-      return countries;
-    } catch (error) {
-      console.error("Failed to fetch countries:", error);
-      return [];
-    } finally {
-      dispatch(setIsCountryLoaded({ data: true }));
-    }
-  }, [dispatch]);
-
-  // Both fetchLanguageData and the mount effect below legitimately want to push the locale, and
-  // they chain (fetchLanguageData flips isLanguageLoaded, which re-runs that effect) — so every
-  // locale load sent this POST twice. Keyed by user so a re-login still re-sends.
-  const lastNotifiedLanguageRef = useRef(null);
-
   const changeNotificationLanguage = useCallback(async (language_code) => {
     if (!language_code) return null;
-
-    const notificationKey = `${userData?.id || ""}:${language_code}`;
-    if (lastNotifiedLanguageRef.current === notificationKey) return null;
-    // Claimed before the await so the two call sites can't both pass the check in the same tick.
-    lastNotifiedLanguageRef.current = notificationKey;
-
     try {
       const res = await api.updateNotificationLanguageApi({ language_code });
       return res?.data;
     } catch (error) {
-      console.error('Failed to update notification language:', error);
-      // Cleared so a transient failure doesn't permanently suppress the retry.
-      lastNotifiedLanguageRef.current = null;
+      console.error("Failed to update notification language:", error);
       return null;
     }
-  }, [userData?.id]);
+  }, []);
 
   const fetchLanguageData = useCallback(
     async (localeCode) => {
@@ -186,94 +175,44 @@ const Layout = ({ children }) => {
       }
 
       try {
-        // Uses the same react-query cache/dedup as the languageDataQuery hook above (identical queryKey) instead of a raw api.getLanguageData() call — fetchQuery returns the SSR-hydrated/cached value with zero requests when fresh (staleTime: Infinity) and dedupes with any in-flight fetch from the hook. The old manual "reuse if it matches" check was a race that could cause a genuine duplicate get_languages request on some loads.
-        const data = await queryClient.fetchQuery(languageDataQueryDef(localeCode));
+        const response = await queryClient.fetchQuery(languageDataQueryDef(localeCode));
+        if (response) {
+          if (response?.rtl === 1) {
+            document.dir = "rtl";
+          } else {
+            document.dir = "ltr";
+          }
 
-        // Bail out if a newer locale request started while this one was in flight — dispatching now would overwrite the newer, already-applied language with this stale one.
-        if (latestLocaleRequestRef.current !== localeCode) {
-          return false;
+          document.documentElement.lang = localeCode;
+          if (userData?.id) {
+            changeNotificationLanguage(localeCode);
+          }
+
+          // Set active language to the requested locale
+          dispatch(setActiveLanguage({ data: localeCode }));
+          dispatch(setCurrentLanguage({ data: response }));
+          dispatch(setIsFetched({ data: true }));
+
+          // Also fetch categories to ensure they're updated with new language
+          await fetchCategories(localeCode);
+
+          // Finally mark language as loaded after all dependent data is refreshed
+          dispatch(setIsLanguageLoaded({ data: true }));
+
+          return true;
         }
-
-        if (data?.rtl === 1) {
-          document.dir = "rtl";
-        } else {
-          document.dir = "ltr";
-        }
-
-        document.documentElement.lang = localeCode;
-        if (userData) {
-          await changeNotificationLanguage(localeCode);
-        }
-
-        // Set active language to the requested locale
-        dispatch(setActiveLanguage({ data: localeCode }));
-        dispatch(setCurrentLanguage({ data }));
-        dispatch(setIsFetched({ data: true }));
-        Cookies.set("lang", localeCode, { expires: 365 });
-
-        if (typeof window !== "undefined") {
-          Cookies.set("language_code", localeCode, { expires: 365, sameSite: "Lax", path: "/" });
-        }
-
-        // Also fetch categories to ensure they're updated with new language
-        await fetchCategories(localeCode);
-
-        // Finally mark language as loaded after all dependent data is refreshed
-        dispatch(setIsLanguageLoaded({ data: true }));
-
-        return true;
+        return false;
       } catch (error) {
-        console.error(
-          `Failed to fetch language data for ${localeCode}:`,
-          error,
-        );
+        console.error(`Failed to fetch language data for ${localeCode}:`, error);
+        // Ensure state progresses gracefully with fallback translation
+        dispatch(setIsLanguageLoaded({ data: true }));
+        dispatch(setIsFetched({ data: true }));
         return false;
       }
     },
-    [dispatch, activeLanguage, isLanguageLoaded, fetchCategories, queryClient, userData],
+    [dispatch, activeLanguage, isLanguageLoaded, fetchCategories, userData?.id, queryClient, changeNotificationLanguage]
   );
 
-
-  // Countries rarely change, so stale time long — avoid refetch on every mount/focus
-  const countriesQuery = useQuery({
-    queryKey: ['countries'],
-    queryFn: fetchCountries,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    refetchOnMount: false,
-  })
-
-<<<<<<< HEAD
-
-  const fetchCountries = useCallback(async () => {
-    try {
-      const response = await api.getCountries();
-      const countries = response?.data || [];
-      dispatch(setCountries({ data: countries }));
-      if (countries.length > 0) {
-        dispatch(setDefaultCountry({ data: countries[0] }));
-      }
-      return countries;
-    } catch (error) {
-      console.error("Failed to fetch countries:", error);
-      return [];
-    } finally {
-      dispatch(setIsCountryLoaded({ data: true }));
-    }
-  }, [dispatch]);
-
-  const countriesQuery = useQuery({
-    queryKey: ['countries'],
-    queryFn: fetchCountries,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    refetchOnMount: false,
-  });
-
-=======
->>>>>>> stage/pre-merge-working-tree
   // Fetch User Data
   const fetchUserData = async () => {
     try {
@@ -283,7 +222,7 @@ const Layout = ({ children }) => {
         dispatch(
           updateUserProfile({
             data: res?.data,
-          }),
+          })
         );
         return res?.data;
       }
@@ -293,16 +232,14 @@ const Layout = ({ children }) => {
   };
 
   const fetchUserProfileQuery = useQuery({
-    queryKey: ['userProfile'],
+    queryKey: ["userProfile"],
     queryFn: fetchUserData,
     enabled: !!userData?.id, // Only fetch if user ID is available
     staleTime: 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     refetchOnMount: false,
-  })
-
-
+  });
 
   useEffect(() => {
     // Wait for the language to actually resolve — on a direct link hit
@@ -315,14 +252,14 @@ const Layout = ({ children }) => {
 
     // Allow agents to view their own property/project detail pages via Layout
     const isAgentDetailRoute =
-      router?.pathname?.startsWith('/agent/my-property') ||
-      router?.pathname?.startsWith('/agent/my-project');
+      router?.pathname?.startsWith("/agent/my-property") ||
+      router?.pathname?.startsWith("/agent/my-project");
 
     if (currentRole === "agent" && !isAgentDetailRoute) {
-      toast.error(t("pleaseSwitchToUser"))
-      router?.replace(`/agent/dashboard?lang=${activeLanguage}`)
+      toast.error(t("pleaseSwitchToUser"));
+      router?.replace(`/agent/dashboard?lang=${activeLanguage}`);
     }
-  }, [userData?.id, isLanguageLoaded])
+  }, [userData?.id, isLanguageLoaded, currentLanguage?.code, activeLanguage, resolvedLocale, currentRole, router, t, changeNotificationLanguage]);
 
   // Handle language query parameter initialization and validation
   useEffect(() => {
@@ -337,19 +274,9 @@ const Layout = ({ children }) => {
 
       try {
         let shouldUpdateUrl = false;
-<<<<<<< HEAD
-        let savedCookieLang = null;
-        if (typeof window !== "undefined") {
-          const raw = Cookies.get("language_code");
-          if (raw && availableLanguages.some((l) => l.code === raw)) {
-            savedCookieLang = raw;
-          }
-        }
-        let langToUse = savedCookieLang || currentLanguage?.code || defaultLanguage || "en";
-=======
+
         // resolvedLocale (SSR-resolved: cookie -> query -> site default) is available immediately on mount, before Redux's currentLanguage/defaultLanguage populate — using it ahead of the hardcoded "en" fallback corrects the URL to the right locale straight away instead of briefly defaulting to English on a non-English site.
         let langToUse = currentLanguage?.code || defaultLanguage || resolvedLocale || "en";
->>>>>>> stage/pre-merge-working-tree
 
         // Case 1: No lang parameter in URL
         if (!lang) {
@@ -396,32 +323,11 @@ const Layout = ({ children }) => {
     activeLanguage,
   ]);
 
-  // Fetch countries on every mount (hard reload); fail soft so the app never blocks on this. Goes through countriesQueryDef/queryClient.fetchQuery (same pattern as fetchCategories below) so it shares one cache entry with Header.jsx's own useQuery(countriesQueryDef()) instead of both independently firing get-countries.
-  useEffect(() => {
-    const loadCountries = async () => {
-      try {
-        const countries = await queryClient.fetchQuery(countriesQueryDef());
-        dispatch(setCountries({ data: countries }));
-        if (countries.length > 0) {
-          dispatch(setDefaultCountry({ data: countries[0] }));
-        }
-      } catch (error) {
-        console.error("Failed to fetch countries:", error);
-      } finally {
-        dispatch(setIsCountryLoaded({ data: true }));
-      }
-    };
-
-    loadCountries();
-  }, [dispatch, queryClient]);
-
   // Fetch language data on initial load, manual change, or language inactive conflict. Tracked via a ref (not the isLoadCompleted Redux flag) since this effect is the only place that dispatches setInitialLoadComplete — putting isLoadCompleted in the deps made the effect re-trigger itself the instant that dispatch landed, firing fetchLanguageData (and fetchCategories/changeNotificationLanguage/getLanguageData inside it) a second time every load. A ref preserves "only show the spinner on the very first load" without being a reactive dependency.
   const hasLoadedLanguageRef = useRef(false);
   useEffect(() => {
     const loadLanguageData = async () => {
-      const targetLocale = urlLocale || resolvedLocale;
-      // Skip if no language code available yet
-      if (!targetLocale) return;
+      const targetLocale = urlLocale || resolvedLocale || defaultLanguage || "en";
 
       // Mark this as the latest requested locale before awaiting anything, so an older in-flight request (e.g. a previous urlLocale) can detect it's been superseded once it resolves.
       latestLocaleRequestRef.current = targetLocale;
@@ -437,7 +343,9 @@ const Layout = ({ children }) => {
         await fetchLanguageData(targetLocale);
       } catch (error) {
         console.error("Error loading language data:", error);
-        setIsError(true);
+        // Fail soft so the site is never blocked
+        dispatch(setIsLanguageLoaded({ data: true }));
+        dispatch(setIsFetched({ data: true }));
       } finally {
         hasLoadedLanguageRef.current = true;
         dispatch(setInitialLoadComplete(true));
@@ -447,12 +355,21 @@ const Layout = ({ children }) => {
 
     loadLanguageData();
 
-    return () => { };
-  }, [urlLocale, resolvedLocale]);
+    return () => {};
+  }, [urlLocale, resolvedLocale, activeLanguage, isLanguageLoaded, fetchLanguageData, dispatch]);
 
-  // Show loader for initial load/route changes only once mounted (see hasMounted above), so SSR and crawler-visible HTML always render real content instead of this loader. Gated behind NEXT_PUBLIC_SEO==="true" (VPS/SSR builds only): the static-export build prerenders every page with no real request context, and skipping this gate there risks surfacing latent bugs in not-yet-migrated pages previously masked by the loader — static-export must stay byte-for-byte unchanged, so it keeps the original always-gated-from-mount behavior.
+  // Safety timeout: Never let the full-screen loader block the user indefinitely if a background query stalls
+  const [loadTimeoutReached, setLoadTimeoutReached] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoadTimeoutReached(true);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
   const isSsrBuild = process.env.NEXT_PUBLIC_SEO === "true";
   const isPageNotReady =
+    !loadTimeoutReached &&
     (isSsrBuild ? hasMounted : true) &&
     (isInitialLoading ||
       webSettingsQuery.isLoading ||
@@ -464,9 +381,7 @@ const Layout = ({ children }) => {
       !hasRehydrated);
 
   if (underMaintenance) {
-    return (
-      <UnderMaintenance />
-    )
+    return <UnderMaintenance />;
   }
 
   if (isError) {
@@ -480,9 +395,7 @@ const Layout = ({ children }) => {
       <main className={`h-full ${isUserListingPages ? "" : "min-h-screen"} w-full`}>{children}</main>
       <Footer />
       {allowCookies && <CookieComponent />}
-      {process.env.NEXT_PUBLIC_PWA_ENABLED === "true" && (
-        <PWAInstallButton />
-      )}
+      {process.env.NEXT_PUBLIC_PWA_ENABLED === "true" && <PWAInstallButton />}
       {isPageNotReady && <FullScreenSpinLoader />}
     </>
   );

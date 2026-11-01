@@ -26,7 +26,6 @@ import PaymentSelectionModal from "./PaymentSelectionModal";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import NoDataFound from "../no-data-found/NoDataFound";
 import SubscriptionBenefits from "./SubscriptionBenefits";
-<<<<<<< HEAD
 import {
   FaStore,
   FaBuilding,
@@ -37,13 +36,14 @@ import {
   FaGem,
   FaImages,
   FaArrowRight,
+  FaUserTie,
+  FaUser,
 } from "react-icons/fa";
-=======
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { packagesQueryDef, agentPackagesQueryDef, paymentSettingsQueryDef } from "@/lib/subscriptionQueries";
 import { trackEvent } from "@/utils/analytics";
 
-// Combines active + regular packages and sorts active-first, matching /subscription-plan's existing priority rules. Not used for /become-agent, whose getAgentPackagesApi() response has no separate active_packages list.
+// Combines active + regular packages and sorts active-first, matching /subscription-plan's existing priority rules.
 const sortSubscriptionPackages = (packageData, activePackages) => {
   const combined = [...(activePackages || []), ...(packageData || [])];
   return combined.sort((a, b) => {
@@ -56,7 +56,6 @@ const sortSubscriptionPackages = (packageData, activePackages) => {
     return getPriority(b) - getPriority(a);
   });
 };
->>>>>>> stage/pre-merge-working-tree
 
 const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) => {
   const t = useTranslation();
@@ -80,7 +79,13 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
   const [priceData, setPriceData] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [showPaymentSelection, setShowPaymentSelection] = useState(false);
-  const [activePlanTab, setActivePlanTab] = useState(router?.query?.tab === "builder" ? "builder" : "dealer");
+  const [activePlanTab, setActivePlanTab] = useState(() => {
+    const qTab = router?.query?.tab;
+    if (page === "become-builder" || qTab === "builder") return "builder";
+    if (qTab === "agency") return "agency";
+    if (qTab === "owner") return "owner";
+    return "dealer";
+  });
 
   const user = useSelector((state) => state.User?.data);
   const webSettings = useSelector((state) => state.WebSetting?.data);
@@ -164,23 +169,8 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
 
   // Resyncs local state whenever the packages query's data changes post-mount (a genuine client-side refetch, since page/queryKey is fixed per mount).
   useEffect(() => {
-<<<<<<< HEAD
     fetchPackages(activePlanTab);
-    fetchWebSettings();
-  }, [isUserLoggedIn, language, activePlanTab]);
-=======
-    if (!packagesQuery.data) return;
-    const res = packagesQuery.data;
-    if (res.error) return;
-    if (page === "become-agent") {
-      setPackageData(res?.data || []);
-    } else {
-      setPackageData(sortSubscriptionPackages(res?.data, res?.active_packages));
-    }
-    setAllFeatures(res?.all_features || []);
-    setLoading(false);
-  }, [packagesQuery.data, page]);
->>>>>>> stage/pre-merge-working-tree
+  }, [isUserLoggedIn, lang, activePlanTab, page]);
 
   useEffect(() => {
     if (packagesQuery.isError) setLoading(false);
@@ -199,8 +189,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
           console.error("Error fetching agent packages:", res.message);
         }
       } else {
-<<<<<<< HEAD
-        const roleTarget = selectedTab === "builder" ? "builder" : "agent";
+const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "agency" ? "agency" : (selectedTab === "owner" ? "user" : "agent"));
         let res = await getPackagesApi({ user_type: roleTarget });
         let packageData = res?.data || [];
         let allFeatures = res?.all_features || [];
@@ -212,14 +201,6 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
           packageData = res?.data || [];
           allFeatures = res?.all_features || [];
           allActivePackages = res?.active_packages || [];
-=======
-        const res = await getPackagesApi();
-        if (!res.error) {
-          setPackageData(sortSubscriptionPackages(res?.data, res?.active_packages));
-          setAllFeatures(res?.all_features || []);
-        } else {
-          console.error("Error fetching packages:", res.message);
->>>>>>> stage/pre-merge-working-tree
         }
 
         // Combine both lists (active packages + all packages)

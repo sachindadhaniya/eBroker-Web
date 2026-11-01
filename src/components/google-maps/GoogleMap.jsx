@@ -41,7 +41,6 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
 
             // Only update if the coordinates are valid numbers
             if (!isNaN(newLat) && !isNaN(newLng)) {
-                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setLocation(prev => {
                     return {
                         ...prev,

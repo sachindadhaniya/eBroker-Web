@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { FiCheck } from "react-icons/fi";
@@ -30,6 +30,8 @@ const UserVerificationForm = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isDataLoaded, setIsDataLoaded] = useState(false);
     const [isRedirecting, setIsRedirecting] = useState(false);
+    // Skips the stale-status toast/redirect when redux flips to pending right after this form's own resubmit
+    const justSubmittedRef = useRef(false);
 
     const normalizeFields = (data) => {
         if (!Array.isArray(data)) return [];
@@ -87,6 +89,7 @@ const UserVerificationForm = () => {
 
     useEffect(() => {
         if (!router.isReady) return;
+        if (justSubmittedRef.current) return;
 
         if (isVerified) {
             setIsRedirecting(true);
@@ -218,6 +221,7 @@ const UserVerificationForm = () => {
             });
 
             if (!response?.error) {
+                justSubmittedRef.current = true;
                 toast.success(t(response?.message || "success"));
                 await fetchUserData();
                 router.push(`/user/profile?lang=${lang || "en"}`);

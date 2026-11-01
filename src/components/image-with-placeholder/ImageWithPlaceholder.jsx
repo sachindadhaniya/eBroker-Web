@@ -7,7 +7,28 @@ import { useQuery } from "@tanstack/react-query";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
 import DefaultLogo from "@/assets/logo.png";
 
-const normalizeSrc = (v) => (typeof v === "object" ? v?.src : v);
+const normalizeSrc = (v) => {
+  let src = typeof v === "object" ? v?.src : v;
+  if (typeof src === "string") {
+    let trimmed = src.trim();
+    // If an image URL was saved with a stale local dev port (e.g. 127.0.0.1:8000 or localhost:8000), rewrite to current API URL
+    trimmed = trimmed.replace(/^http:\/\/(?:127\.0\.0\.1|localhost):8000/, process.env.NEXT_PUBLIC_API_URL || "http://ebadmin.cc");
+    // If it's a relative backend upload or storage path (e.g. "category/..." or "properties/..."), prefix with API URL to avoid route collisions
+    if (
+      trimmed &&
+      !trimmed.startsWith("http://") &&
+      !trimmed.startsWith("https://") &&
+      !trimmed.startsWith("/") &&
+      !trimmed.startsWith("data:") &&
+      !trimmed.startsWith("blob:")
+    ) {
+      const baseApi = (process.env.NEXT_PUBLIC_API_URL || "http://ebadmin.cc").replace(/\/+$/, "");
+      trimmed = `${baseApi}/${trimmed}`;
+    }
+    return trimmed;
+  }
+  return src;
+};
 
 const isValidSrc = (url) => {
   if (!url) return false;
@@ -15,9 +36,9 @@ const isValidSrc = (url) => {
   if (typeof url !== "string") return false;
   const trimmed = url.trim();
   if (!trimmed) return false;
-  if (trimmed.startsWith("/") || trimmed.startsWith("data:image/")) return true;
+  if (trimmed.startsWith("/") || trimmed.startsWith("data:image/") || trimmed.startsWith("blob:")) return true;
   try {
-    const parsed = new URL(trimmed, "http://localhost");
+    const parsed = new URL(trimmed);
     return parsed.protocol === "http:" || parsed.protocol === "https:";
   } catch {
     return false;
@@ -46,111 +67,52 @@ export default function ImageWithPlaceholder({
   const rawSrc = normalizeSrc(src);
   const cleanSrc = typeof rawSrc === "string" ? rawSrc.trim() : rawSrc;
   const isCleanValid = isValidSrc(cleanSrc);
+  const realSrc = isCleanValid ? cleanSrc : null;
 
-<<<<<<< HEAD
-  const [currentSrc, setCurrentSrc] = useState(
-    isCleanValid ? (blurDataURL || cleanSrc) : fallbackSrc
-  );
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Preload real image in browser to verify network availability
-  useEffect(() => {
-    if (!isCleanValid || !cleanSrc) {
-=======
   // Priority (LCP) images must render their real src immediately so the browser preloads it from initial HTML; a placeholder first would make Next.js preload that instead.
   const [currentSrc, setCurrentSrc] = useState(
     priority ? realSrc || fallbackSrc : blurDataURL || fallbackSrc
   );
   const [isLoading, setIsLoading] = useState(!priority);
 
-  // preload real image (non-priority images only)
+  // Priority (LCP) images: ensure currentSrc stays in sync if realSrc or fallbackSrc loads asynchronously
   useEffect(() => {
-    if (priority) return;
+    if (priority) {
+      setCurrentSrc(realSrc || fallbackSrc);
+      setIsLoading(false);
+      return;
+    }
 
     if (!realSrc) {
->>>>>>> stage/pre-merge-working-tree
       setCurrentSrc(fallbackSrc);
       setIsLoading(false);
       return;
     }
 
-<<<<<<< HEAD
-    // Direct local paths and data URIs do not require HTMLImageElement preloading
-    if (typeof cleanSrc === "string" && (cleanSrc.startsWith("/") || cleanSrc.startsWith("data:"))) {
-      setCurrentSrc(cleanSrc);
-      setIsLoading(false);
-      return;
-    }
 
-    let isMounted = true;
-=======
     let isCancelled = false;
->>>>>>> stage/pre-merge-working-tree
+
     const img = new window.Image();
     img.src = cleanSrc;
 
     img.onload = () => {
-<<<<<<< HEAD
-      if (!isMounted) return;
-      setCurrentSrc(cleanSrc);
-=======
+
       if (isCancelled) return;
       setCurrentSrc(realSrc);
->>>>>>> stage/pre-merge-working-tree
+
       setIsLoading(false);
     };
 
     img.onerror = () => {
-<<<<<<< HEAD
-      if (!isMounted) return;
-=======
+
       if (isCancelled) return;
->>>>>>> stage/pre-merge-working-tree
+
       setCurrentSrc(fallbackSrc);
       setIsLoading(false);
     };
 
     return () => {
-<<<<<<< HEAD
-      isMounted = false;
-      img.onload = null;
-      img.onerror = null;
-    };
-  }, [cleanSrc, fallbackSrc, isCleanValid]);
 
-  // Fallback handler for next/image rendering failures (e.g. unconfigured remote domains in SSR)
-  const handleImageError = useCallback((e) => {
-    if (currentSrc !== fallbackSrc) {
-      setCurrentSrc(fallbackSrc);
-    }
-    if (typeof onError === "function") {
-      onError(e);
-    }
-  }, [currentSrc, fallbackSrc, onError]);
-
-  const isPlaceholder = currentSrc === fallbackSrc;
-
-  // Safeguard layout props: Next.js throws an error if both `fill` and explicit `width`/`height` are present
-  const imageProps = {
-    src: currentSrc || fallbackSrc,
-    alt: alt || "Image",
-    placeholder: blurDataURL ? "blur" : undefined,
-    blurDataURL: blurDataURL || undefined,
-    loading: priority ? "eager" : loading,
-    priority,
-    onError: handleImageError,
-    unoptimized,
-    className: `${isPlaceholder ? "opacity-40 !object-contain" : ""} ${className}`.trim(),
-    ...restProps,
-  };
-
-  if (!restProps.fill) {
-    imageProps.width = width;
-    imageProps.height = height;
-  }
-
-  return <Image alt={alt || "Image"} {...imageProps} />;
-=======
       isCancelled = true;
     };
   }, [priority, realSrc, fallbackSrc]);
@@ -159,7 +121,7 @@ export default function ImageWithPlaceholder({
 
   return (
     <Image
-      src={currentSrc}
+      src={currentSrc || fallbackSrc || DefaultLogo}
       alt={alt}
       {...(fill ? { fill: true } : { width, height })}
       placeholder={blurDataURL ? "blur" : undefined}
@@ -170,6 +132,6 @@ export default function ImageWithPlaceholder({
       className={`${isPlaceholder ? "opacity-40 !object-contain" : ""} ${className} `}
     />
   );
->>>>>>> stage/pre-merge-working-tree
+
 }
 

@@ -39,6 +39,7 @@ const authSlice = createSlice({
       state.data = null;
       state.loading = false;
       state.jwtToken = "";
+      state.role = "user";
       state.activeTenant = {
         type: null,
         id: null,
@@ -47,7 +48,19 @@ const authSlice = createSlice({
       };
     },
     setRole: (state, action) => {
-      state.role = action.payload.data;
+      const raw = action.payload?.data !== undefined ? action.payload.data : action.payload;
+      if (typeof raw === "string" && raw.trim()) {
+        const val = raw.trim().toLowerCase();
+        if (["user", "agent", "builder", "builder_team", "agency", "owner"].includes(val)) {
+          state.role = val;
+          return;
+        }
+        if (val === "developer") {
+          state.role = "builder";
+          return;
+        }
+      }
+      state.role = "user";
     },
     setActiveTenant: (state, action) => {
       state.activeTenant = {

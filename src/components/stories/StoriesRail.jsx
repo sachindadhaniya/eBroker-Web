@@ -1,12 +1,9 @@
 "use client";
-<<<<<<< HEAD
-import React, { useEffect, useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-=======
+
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { getStoriesApi } from "@/api/apiRoutes";
->>>>>>> stage/pre-merge-working-tree
+
 import {
   setStoriesData,
   setActiveAgentId,
@@ -18,20 +15,14 @@ import {
   CarouselDots,
 } from "@/components/ui/carousel";
 import { MdArrowForward } from "react-icons/md";
-<<<<<<< HEAD
-=======
+
 import Image from "next/image";
->>>>>>> stage/pre-merge-working-tree
+
 import StoryViewer from "./StoryViewer";
 import LoginModal from "../modal/LoginModal";
 import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithPlaceholder";
 import { useTranslation } from "../context/TranslationContext";
-<<<<<<< HEAD
-import { useAuthStatus } from "@/hooks/useAuthStatus";
-import { VerifiedAgentBadge } from "@/utils/helperFunction";
-import { useQuery } from "@tanstack/react-query";
-import { storiesQueryDef } from "@/lib/storiesQueries";
-=======
+
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { VerifiedAgentBadge } from "@/utils/helperFunction";
@@ -39,16 +30,14 @@ import { useQuery } from "@tanstack/react-query";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { storiesQueryDef } from "@/lib/storiesQueries";
 import { useActiveCountryId } from "@/hooks/useActiveCountryId";
->>>>>>> stage/pre-merge-working-tree
+
 
 // Extracted video first-frames are cached by URL so switching tabs/re-renders doesn't redo the decode work
 const videoFrameCache = new Map();
 
-<<<<<<< HEAD
-// Videos with no thumbnail_url need their cover frame captured client-side
-=======
+
 // Videos with no thumbnail_url need their cover frame captured client-side: load off-screen, grab the first painted frame onto a canvas, and use that as the thumbnail (ImageWithPlaceholder can't render a raw video URL as an <img> and silently falls back to the placeholder)
->>>>>>> stage/pre-merge-working-tree
+
 const VideoFrameThumbnail = ({ src, alt, className, loading }) => {
   const [frameSrc, setFrameSrc] = useState(() => videoFrameCache.get(src) || null);
 
@@ -57,10 +46,9 @@ const VideoFrameThumbnail = ({ src, alt, className, loading }) => {
 
     let cancelled = false;
     const video = document.createElement("video");
-<<<<<<< HEAD
-=======
+
     // Needed so the frame can be read off the canvas via toDataURL — without it, cross-origin video (CDN/storage bucket) taints the canvas and toDataURL throws a SecurityError even though the video plays fine
->>>>>>> stage/pre-merge-working-tree
+
     video.crossOrigin = "anonymous";
     video.muted = true;
     video.playsInline = true;
@@ -101,21 +89,7 @@ const VideoFrameThumbnail = ({ src, alt, className, loading }) => {
   );
 };
 
-<<<<<<< HEAD
-const StoriesRail = ({ category_id = "" } = {}) => {
-  const t = useTranslation();
-  const dispatch = useDispatch();
-  const isUserLoggedIn = useAuthStatus();
-  const webSettings = useSelector((state) => state?.WebSetting?.data);
-  const { viewedOverrides, activeAgentId } = useSelector((state) => state.stories);
-  const [showLoginModal, setShowLoginModal] = useState(false);
 
-  // Fetch stories via TanStack React Query
-  const storiesQuery = useQuery(
-    storiesQueryDef({ category_id, limit: 20, isUserLoggedIn })
-  );
-
-=======
 const StoriesRail = ({ category_id } = {}) => {
   const t = useTranslation();
   const dispatch = useDispatch();
@@ -137,7 +111,7 @@ const StoriesRail = ({ category_id } = {}) => {
   );
 
   // Read agentsStories from the query result (SSR-prefetchable, never persisted) rather than Redux's own copy — redux-persist rehydrates state.stories.agentsStories from localStorage before the client's first paint, causing the same hydration mismatch as webSettings above; synced into Redux below purely for StoryViewer, which still reads agentsStories from state.stories directly
->>>>>>> stage/pre-merge-working-tree
+
   const storiesPayload = storiesQuery.data?.data || storiesQuery.data;
   const agentsStories = storiesPayload?.agents || [];
 
@@ -167,10 +141,9 @@ const StoriesRail = ({ category_id } = {}) => {
   const getAgentCoverStory = (agent) => {
     const byCreatedAt = (a, b) => new Date(a?.created_at || 0) - new Date(b?.created_at || 0);
 
-<<<<<<< HEAD
-=======
+
     // Merge non-premium and premium stories first, then sort chronologically
->>>>>>> stage/pre-merge-working-tree
+
     const allStories = [
       ...(agent.non_premium_stories || []),
       ...(agent.premium_stories || []),

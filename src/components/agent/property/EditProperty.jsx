@@ -2,24 +2,15 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '@/components/context/TranslationContext';
 import { Skeleton } from "@/components/ui/skeleton";
-<<<<<<< HEAD
-import { getCategoriesApi, getFacilitiesApi, getAddedPropertiesApi, updatePostPropertyApi, generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi } from '@/api/apiRoutes';
-import toast from 'react-hot-toast';
-import { generateSlug } from '@/utils/helperFunction';
-import { getFirstIncompletePropertyStep } from '@/utils/draftStepHelper';
-=======
-import { PropertyCategoryCardSkeleton } from '@/components/skeletons';
-import ImageWithPlaceholder from '@/components/image-with-placeholder/ImageWithPlaceholder';
 import { getCategoriesApi, getFacilitiesApi, getAddedPropertiesApi, updatePostPropertyApi, generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, getPackagesApi, getPaymentSettingsApi } from '@/api/apiRoutes';
 import toast from 'react-hot-toast';
 import { generateSlug, isGeminiAiEnabled } from '@/utils/helperFunction';
-import { getListingRequiredLanguage } from '@/utils/listingCountryHelpers';
+import { getRequiredListingLanguage, getListingTextError, getListingTitleForLanguage } from '@/utils/listingCountryHelpers';
 import { getFirstIncompletePropertyStep } from '@/utils/draftStepHelper';
 import { checkPackageAvailable } from '@/utils/checkPackages/checkPackage';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import PayAsYouGoModal from '@/components/modal/PayAsYouGoModal';
 import PaymentSelectionModalWrapper from '@/components/modal/PaymentSelectionModalWrapper';
->>>>>>> stage/pre-merge-working-tree
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import FacilitiesComponent from '@/components/reusable-components/add-property/FacilitiesComponent';
@@ -29,11 +20,19 @@ import ImagesVideoTab from '@/components/reusable-components/add-property/Images
 import SEODetailsTab from '@/components/reusable-components/add-property/SEODetailsTab';
 import PropertyDetailsTab from '@/components/reusable-components/add-property/PropertyDetailsTab';
 import Swal from 'sweetalert2';
-import { FiArrowLeft, FiArrowRight, FiCheck, FiSave } from 'react-icons/fi';
-import { HiOutlineSquares2X2 } from 'react-icons/hi2';
+import { FiArrowLeft, FiArrowRight, FiCheck, FiLock, FiSave } from 'react-icons/fi';
+import PropertyListingPreview from "@/components/listing-preview/PropertyListingPreview";
+import EditSectionModal from "@/components/listing-preview/EditSectionModal";
+import PropertySectionEditor, { PROPERTY_SECTION_VALIDATION, PROPERTY_SECTION_TITLES } from "@/components/listing-preview/PropertySectionEditor";
+import { validatePropertySection } from "@/utils/listing/sectionValidators";
+import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
+
+// Steps shown in the stepper but never opened while editing
+const LOCKED_TABS = ["categories"];
 
 const EditProperty = ({ params = [] }) => {
     const router = useRouter();
+    const { push } = useLocalizedNavigate();
     const { lang, slug } = router?.query;
     // Get propertySlug from the params passed through UserRoot component
     const propertySlug = params?.[0] || slug?.split('/')[1];
@@ -43,19 +42,13 @@ const EditProperty = ({ params = [] }) => {
     const languages = useSelector(state => state.LanguageSettings?.languages) || [];
     const activeLanguage = useSelector(state => state.LanguageSettings?.active_language);
     const defaultLanguage = useSelector(state => state.LanguageSettings?.default_language);
-    const countries = useSelector(state => state.CountrySettings?.countries) || [];
     const t = useTranslation();
-<<<<<<< HEAD
-    const [activeTab, setActiveTab] = useState("categories");
-    const [listingCountry, setListingCountry] = useState("all");
-    const [fetchedPropertyData, setFetchedPropertyData] = useState(null);
-=======
     const [activeTab, setActiveTab] = useState("propertyDetails");
->>>>>>> stage/pre-merge-working-tree
-    const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
-    const [isFetchingMore, setIsFetchingMore] = useState(false);
+    const [editSection, setEditSection] = useState(null);
+    const [, setIsCategoriesLoading] = useState(true);
+    const [, setIsFetchingMore] = useState(false);
     const [categories, setCategories] = useState([]);
-    const [hasMoreCategories, setHasMoreCategories] = useState(false);
+    const [, setHasMoreCategories] = useState(false);
     const limit = 12;
     const [offset, setOffset] = useState(0);
     const [facilities, setFacilities] = useState([]);
@@ -338,14 +331,14 @@ const EditProperty = ({ params = [] }) => {
     };
 
     const handleCheckRequiredFields = (currentTab, nextTab) => {
-        const tabOrder = ["categories", "propertyDetails", "imagesVideo", "facilities", "outdoorFacilities", "location", "seoSettings"];
+        const tabOrder = ["categories", "location", "propertyDetails", "imagesVideo", "facilities", "outdoorFacilities", "seoSettings", "preview"];
         const currentIndex = tabOrder.indexOf(currentTab);
         const nextIndex = tabOrder.indexOf(nextTab);
 
         // Allow backward navigation without validation
         if (nextTab && nextIndex < currentIndex) {
             setActiveTab(nextTab);
-            return;
+            return true;
         }
 
         let missingFields = false;
@@ -373,12 +366,6 @@ const EditProperty = ({ params = [] }) => {
                         break;
                     }
 
-                    if (!propertyFormData.propertyTitle) {
-                        toast.error(t("propertyTitleRequired"));
-                        missingFields = true;
-                        break;
-                    }
-
                     if (!propertyFormData.propertyPrice) {
                         toast.error(t("propertyPriceRequired"));
                         missingFields = true;
@@ -391,12 +378,6 @@ const EditProperty = ({ params = [] }) => {
                         break;
                     }
 
-                    if (!propertyFormData.propertyDescription) {
-                        toast.error(t("propertyDescriptionRequired"));
-                        missingFields = true;
-                        break;
-                    }
-
                     if (propertyFormData.propertyType === "Rent" && !propertyFormData.rentDuration) {
                         toast.error(t("rentDurationRequired"));
                         missingFields = true;
@@ -404,25 +385,21 @@ const EditProperty = ({ params = [] }) => {
                     }
 
                     {
-                        const countryRequiredLangObj = getListingRequiredLanguage({
-                            listingCountry: listingCountry !== "all" ? listingCountry : null,
-                            languages,
-                            defaultLanguageCode: defaultLanguage
+                        const requiredLanguage = getRequiredListingLanguage({ listingCountry, languages, defaultLanguageCode: defaultLanguage });
+                        const textError = getListingTextError({
+                            t,
+                            requiredLanguage,
+                            defaultLanguageCode: defaultLanguage,
+                            plainTitle: propertyFormData.propertyTitle,
+                            plainDescription: propertyFormData.propertyDescription,
+                            translations
                         });
-                        const requiredLangObj = countryRequiredLangObj;
-
-                        if (requiredLangObj) {
-                            const activeTranslation = translations.find(tr => tr.language_id === requiredLangObj.id);
-                            if (!activeTranslation?.title) {
-                                toast.error(`${t("titleRequiredInLanguage")} ${requiredLangObj.name}`.trim());
-                                missingFields = true;
-                                break;
-                            }
-                            if (!activeTranslation?.description) {
-                                toast.error(`${t("descriptionRequiredInLanguage")} ${requiredLangObj.name}`.trim());
-                                missingFields = true;
-                                break;
-                            }
+                        if (textError) {
+                            // The missing text is in the required language, so open that pill
+                            if (requiredLanguage) setSelectedLanguage(requiredLanguage);
+                            toast.error(textError);
+                            missingFields = true;
+                            break;
                         }
                     }
                     break;
@@ -505,8 +482,8 @@ const EditProperty = ({ params = [] }) => {
             }
         }
 
-        // Handle final submission when on seoSettings tab and nextTab is null
-        if (!missingFields && currentTab === "seoSettings" && nextTab === null) {
+        // Handle final submission when on the preview tab and nextTab is null
+        if (!missingFields && currentTab === "preview" && nextTab === null) {
             handleSubmitWithPackageCheck();
             return;
         }
@@ -515,7 +492,16 @@ const EditProperty = ({ params = [] }) => {
         if (!missingFields && nextTab) {
             setActiveTab(nextTab);
             setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+            return true;
         }
+        return false;
+    };
+
+    // The plain title is empty when the text lives only in the country's language, so fall back to the selected, then the required, language
+    const getAnyListingTitle = () => {
+        const titleFor = (language) => getListingTitleForLanguage({ language, defaultLanguageCode: defaultLanguage, plainTitle: propertyFormData.propertyTitle, translations });
+        const requiredLanguage = getRequiredListingLanguage({ listingCountry, languages, defaultLanguageCode: defaultLanguage });
+        return titleFor(selectedLanguage) || propertyFormData.propertyTitle?.trim() || titleFor(requiredLanguage);
     };
 
     const handleFetchCategories = async (currentOffset = 0, isInitial = false) => {
@@ -565,22 +551,11 @@ const EditProperty = ({ params = [] }) => {
                 const propertyData = response.data[0];
 
                 setPropertyId(propertyData.id);
-                setFetchedPropertyData(propertyData);
                 setSelectedCategory(propertyData.category);
                 setListingRequestStatus(propertyData.request_status || "");
-<<<<<<< HEAD
-
-                const matchedCountry = propertyData.country_id
-                    ? countries.find(c => c.id === propertyData.country_id || String(c.id) === String(propertyData.country_id))
-                    : (propertyData.currency_id ? countries.find(c => c.currency_id === propertyData.currency_id) : null);
-                if (matchedCountry) {
-                    setListingCountry(matchedCountry);
-                }
-=======
->>>>>>> stage/pre-merge-working-tree
 
                 const parsedPropertyFormData = {
-                    propertyType: propertyData.property_type === "1" || propertyData.property_type?.toLowerCase() === "rent" ? "Rent" : "Sell",
+                    propertyType: (String(propertyData.property_type).toLowerCase() === "rent" || propertyData.property_type === 1 || propertyData.property_type === "1") ? "Rent" : "Sell",
                     propertyTitle: propertyData.title || "",
                     propertySlug: propertyData.slug_id || "",
                     propertyPrice: propertyData.price || "",
@@ -591,64 +566,6 @@ const EditProperty = ({ params = [] }) => {
                 };
                 setPropertyFormData(parsedPropertyFormData);
 
-<<<<<<< HEAD
-                // Set SEO form data (without the ogImage which is handled separately)
-                setSeoFormData({
-                    metaTitle: propertyData.meta_title || "",
-                    metaKeywords: propertyData.meta_keywords || "",
-                    metaDescription: propertyData.meta_description || "",
-                    ogImage: null // This will be set after fetching the image
-                });
-
-                // Set location data
-                setSelectedLocationAddress({
-                    city: propertyData.city || "",
-                    state: propertyData.state || "",
-                    country: propertyData.country || "",
-                    formattedAddress: propertyData.address || "",
-                    latitude: propertyData.latitude || 0,
-                    longitude: propertyData.longitude || 0
-                });
-
-                // Initialize media form data (will be populated with fetched images)
-                // Reverse-map API numeric video_type → UI string token
-                const videoTypeMap = { 1: 'youtubeLink', 2: 'vimeoLink', 0: 'customVideo' };
-                const rawVideoType = propertyData.video_type;
-                const resolvedVideoType = (rawVideoType !== undefined && rawVideoType !== null && rawVideoType !== "")
-                    ? (videoTypeMap[Number(rawVideoType)] || "")
-                    : "";
-                setMediaFormData({
-                    titleImages: [],
-                    documents: propertyData.documents || [],
-                    images3D: [],
-                    galleryImages: [],
-                    videoLink: propertyData.video_link || "",
-                    videoType: resolvedVideoType,
-                    customVideo: null
-                });
-
-                // Set parameters
-                let params = {};
-                if (propertyData.parameters) {
-                    params = propertyData.parameters.reduce((acc, param) => {
-                        try {
-                            // Parse the JSON string to get the original value
-                            // acc[param.id] = JSON.parse(param.value);
-                            acc[param.id] = param.value;
-                        } catch (error) {
-                            // If parsing fails, use the value as-is
-                            console.error(`Error parsing value for parameter ${param.id}:`, error);
-                            acc[param.id] = param.value;
-                        }
-                        return acc;
-                    }, {});
-
-                    setParameterFormData(params);
-                }
-
-                // Set translations if they exist
-                let translationsData = [];
-=======
                 const matchedListingCountry = propertyData.country_id
                     ? countries.find(country => country.id === propertyData.country_id)
                     : null;
@@ -657,7 +574,6 @@ const EditProperty = ({ params = [] }) => {
                 }
 
                 let mappedTranslations = [];
->>>>>>> stage/pre-merge-working-tree
                 if (propertyData.translations && Array.isArray(propertyData.translations)) {
                     const translationsByLanguage = {};
 
@@ -671,7 +587,13 @@ const EditProperty = ({ params = [] }) => {
                                 title: "",
                                 description: "",
                                 title_translation_id: "",
-                                description_translation_id: ""
+                                description_translation_id: "",
+                                metaTitle: "",
+                                metaDescription: "",
+                                metaKeywords: "",
+                                meta_title_translation_id: "",
+                                meta_description_translation_id: "",
+                                meta_keywords_translation_id: ""
                             };
                         }
 
@@ -689,25 +611,18 @@ const EditProperty = ({ params = [] }) => {
                             translationsByLanguage[langId].description = item.value || "";
                             translationsByLanguage[langId].description_translation_id = item.id || "";
                         }
+
+                        // Meta fields arrive either flat (meta_title) or as key/value rows
+                        [["meta_title", "metaTitle"], ["meta_description", "metaDescription"], ["meta_keywords", "metaKeywords"]].forEach(([apiKey, stateKey]) => {
+                            if (item[apiKey] !== undefined) translationsByLanguage[langId][stateKey] = item[apiKey] || "";
+                            if (item[`${apiKey}_translation_id`]) translationsByLanguage[langId][`${apiKey}_translation_id`] = item[`${apiKey}_translation_id`];
+                            if (item.key === apiKey || item.field_type === apiKey) {
+                                translationsByLanguage[langId][stateKey] = item.value || "";
+                                translationsByLanguage[langId][`${apiKey}_translation_id`] = item.id || "";
+                            }
+                        });
                     });
 
-<<<<<<< HEAD
-                    // Convert the grouped object back to an array
-                    translationsData = Object.values(translationsByLanguage);
-                    setTranslations(translationsData);
-                } else {
-                    // Initialize empty translations array if no translations exist
-                    setTranslations([]);
-                }
-
-                // Set facilities
-                let distances = {};
-                if (propertyData.assign_facilities) {
-                    propertyData.assign_facilities.forEach(facility => {
-                        distances[facility.facility_id] = facility.distance;
-                    });
-                    setFacilityDistances(distances);
-=======
                     mappedTranslations = Object.values(translationsByLanguage);
                     setTranslations(mappedTranslations);
                 }
@@ -736,7 +651,6 @@ const EditProperty = ({ params = [] }) => {
                     }
                 } else if (rawVideoType !== undefined && rawVideoType !== null && rawVideoType !== "") {
                     resolvedVideoType = videoTypeMap[Number(rawVideoType)] || "youtubeLink";
->>>>>>> stage/pre-merge-working-tree
                 }
 
                 const parsedMediaFormData = {
@@ -783,44 +697,6 @@ const EditProperty = ({ params = [] }) => {
                     setParameterFormData(parameterData);
                 }
 
-<<<<<<< HEAD
-                // Determine and set the initial active step (first incomplete step for drafts)
-                const initialStep = getFirstIncompletePropertyStep({
-                    propertyData,
-                    selectedCategory: propertyData.category,
-                    categories,
-                    facilities,
-                    propertyFormData: {
-                        propertyTitle: propertyData.title || "",
-                        propertyPrice: propertyData.price,
-                        currency_id: propertyData.currency_id,
-                        propertyDescription: propertyData.description || "",
-                        propertyType: propertyData.property_type === "1" || propertyData.property_type?.toLowerCase() === "rent" ? "Rent" : "Sell",
-                        rentDuration: propertyData.rentduration || "",
-                    },
-                    mediaFormData: {
-                        titleImages: propertyData.title_image ? [{ url: propertyData.title_image, name: "title_image", isExisting: true }] : [],
-                    },
-                    parameterFormData: params,
-                    facilityDistances: distances,
-                    selectedLocationAddress: {
-                        city: propertyData.city || "",
-                        state: propertyData.state || "",
-                        country: propertyData.country || "",
-                        formattedAddress: propertyData.address || "",
-                        latitude: propertyData.latitude,
-                        longitude: propertyData.longitude,
-                    },
-                    translations: translationsData,
-                    listingCountry: matchedCountry || "all",
-                    languages,
-                    defaultLanguage,
-                    countries,
-                    isDraft: propertyData.request_status === "draft",
-                });
-                setActiveTab(initialStep);
-
-=======
                 const distanceData = {};
                 if (propertyData.assign_facilities && Array.isArray(propertyData.assign_facilities)) {
                     propertyData.assign_facilities.forEach(facility => {
@@ -857,7 +733,6 @@ const EditProperty = ({ params = [] }) => {
                     isDraft: propertyData.request_status === "draft"
                 });
                 setActiveTab(initialStep);
->>>>>>> stage/pre-merge-working-tree
             } else {
                 toast.error(t("propertyNotFound"));
             }
@@ -928,7 +803,7 @@ const EditProperty = ({ params = [] }) => {
             setShowPayAsYouGoModal(true);
         } else {
             setShowPayAsYouGoModal(false);
-            router?.push(isUserRoute ? `/subscription-plan?lang=${lang}` : `/agent/packages?lang=${lang}`);
+            push(isUserRoute ? `/subscription-plan` : `/agent/packages`);
         }
     };
 
@@ -962,19 +837,54 @@ const EditProperty = ({ params = [] }) => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     }, [activeTab]);
 
+    // Only a real move resets the language; after a failed check the agent stays on the pill they were editing
     const handleTabChange = (value) => {
-        handleCheckRequiredFields(activeTab, value);
-        setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+        if (LOCKED_TABS.includes(value)) {
+            toast.error(t("categoryLockedWhenEditing"));
+            return;
+        }
+        if (handleCheckRequiredFields(activeTab, value)) {
+            setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+        }
     };
 
-    const handleSelectCategory = (category) => {
-        setSelectedCategory(category);
-        setActiveTab("propertyDetails");
+    const getValidationCtx = () => ({
+        t,
+        listingCountry,
+        propertyFormData,
+        translations,
+        languages,
+        defaultLanguage,
+        selectedCategory,
+        categories,
+        parameterFormData,
+        facilities,
+        facilityDistances,
+        selectedLocationAddress,
+        mediaFormData
+    });
+
+    // The preview's section sheet only closes once that section passes the same checks as its step
+    const handleModalDone = () => {
+        const message = validatePropertySection(PROPERTY_SECTION_VALIDATION[editSection], getValidationCtx());
+        if (message) {
+            toast.error(message);
+            return;
+        }
+        setEditSection(null);
     };
 
-    const handleRemoveCategory = () => {
-        setSelectedCategory("");
-        setActiveTab("categories");
+    const previewFormState = {
+        propertyFormData,
+        mediaFormData,
+        parameterFormData,
+        facilityDistances,
+        facilities,
+        categories,
+        selectedCategory,
+        selectedLocationAddress,
+        seoFormData,
+        translations,
     };
 
     const handleEditDistanceChange = (facilityId, value) => {
@@ -1119,15 +1029,8 @@ const EditProperty = ({ params = [] }) => {
         }
     };
 
-<<<<<<< HEAD
-    // Handle update property submission
-    const handleEditProperty = async (e, options = {}) => {
-        // If called from a button click, prevent default form submission
-        if (e && e.preventDefault) e.preventDefault();
-=======
     const handleEditProperty = async (e, options = {}) => {
         if (e) e.preventDefault();
->>>>>>> stage/pre-merge-working-tree
         const { isDraft = false } = options;
         setShowLoader(true);
         setActiveAction(isDraft ? "draft" : "submit");
@@ -1137,22 +1040,13 @@ const EditProperty = ({ params = [] }) => {
                 if (!selectedCategory || !selectedCategory.id) {
                     toast.error(t("pleaseSelectCategory"));
                     setShowLoader(false);
-<<<<<<< HEAD
-=======
                     setActiveAction(null);
->>>>>>> stage/pre-merge-working-tree
                     return false;
                 }
-                const currentTitle = propertyFormData.propertyTitle?.trim();
-                if (!currentTitle) {
-<<<<<<< HEAD
-                    toast.error(t("propertyTitleRequired") || "Property title is required");
-                    setShowLoader(false);
-=======
+                if (!getAnyListingTitle()) {
                     toast.error(t("propertyTitleRequired"));
                     setShowLoader(false);
                     setActiveAction(null);
->>>>>>> stage/pre-merge-working-tree
                     return false;
                 }
             }
@@ -1181,6 +1075,21 @@ const EditProperty = ({ params = [] }) => {
                     translation_id: translation.description_translation_id || "",
                     language_id: translation.language_id,
                     value: translation.description || ""
+                },
+                meta_title: {
+                    translation_id: translation.meta_title_translation_id || "",
+                    language_id: translation.language_id,
+                    value: translation.metaTitle || ""
+                },
+                meta_description: {
+                    translation_id: translation.meta_description_translation_id || "",
+                    language_id: translation.language_id,
+                    value: translation.metaDescription || ""
+                },
+                meta_keywords: {
+                    translation_id: translation.meta_keywords_translation_id || "",
+                    language_id: translation.language_id,
+                    value: translation.metaKeywords || ""
                 }
             }));
 
@@ -1236,15 +1145,8 @@ const EditProperty = ({ params = [] }) => {
                 description: propertyFormData.propertyDescription,
                 price: propertyFormData.propertyPrice,
                 currency_id: propertyFormData.currency_id,
-<<<<<<< HEAD
-                ...((listingCountry && listingCountry !== "all")
-                    ? { country_id: listingCountry.id }
-                    : (fetchedPropertyData?.country_id ? { country_id: fetchedPropertyData.country_id } : {})),
-                category_id: selectedCategory.id,
-=======
                 ...(listingCountry && listingCountry !== "all" ? { country_id: listingCountry.id } : {}),
                 category_id: selectedCategory?.id,
->>>>>>> stage/pre-merge-working-tree
                 property_type: propertyFormData.propertyType?.toLowerCase() === "sell" ? "0" : "1",
                 rentduration: propertyFormData.rentDuration ? propertyFormData.rentDuration : "",
                 is_premium: propertyFormData.isPremiumProperty,
@@ -1278,12 +1180,6 @@ const EditProperty = ({ params = [] }) => {
                 translations: formattedTranslations,
                 remove_meta_image: removeOgImage,
                 ...(shouldRemoveVideo && { remove_video: 1 }),
-<<<<<<< HEAD
-                certification_number: propertyFormData.certificationNumber,
-                certification_status: propertyFormData.certificationStatus || 'unverified',
-                certification_url: propertyFormData.certificationUrl,
-=======
->>>>>>> stage/pre-merge-working-tree
                 is_draft: isDraft,
             };
 
@@ -1291,11 +1187,7 @@ const EditProperty = ({ params = [] }) => {
 
             if (response && !response.error) {
                 toast.success(t(response?.message) || (isDraft ? t("propertySavedAsDraft") : t("propertyUpdatedSuccessfully")));
-<<<<<<< HEAD
-                router.push(router?.asPath?.includes("/user") ? `/user/listings?tab=properties&lang=${lang}` : `/agent/properties?lang=${lang}`);
-=======
-                router.push(isUserRoute ? `/user/listings?tab=properties&lang=${lang}` : `/agent/properties?lang=${lang}`);
->>>>>>> stage/pre-merge-working-tree
+                push(isUserRoute ? `/user/listings?tab=properties` : `/agent/properties`);
             } else {
                 toast.error(t(response?.message) || t("somethingWentWrong"));
             }
@@ -1350,14 +1242,15 @@ const EditProperty = ({ params = [] }) => {
 
     const handleGenerateAIMetaData = async () => {
         if (!isGeminiAiEnabled(websettings)) return;
-        if (!propertyFormData.propertyTitle?.trim()) {
+        const titleForMeta = getAnyListingTitle();
+        if (!titleForMeta) {
             return toast.error(t("pleaseEnterTitleFirst"));
         }
         try {
             setIsMetaDataGenerating(true);
             const response = await generateAIPropertyMetaDataApi({
                 entity_type: "property",
-                title: propertyFormData.propertyTitle || "",
+                title: titleForMeta,
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 property_type: propertyFormData.propertyType?.toLowerCase(),
@@ -1366,26 +1259,28 @@ const EditProperty = ({ params = [] }) => {
                 country: selectedLocationAddress.country
             });
             const data = response?.data;
-            setSeoFormData((prev) => ({
-                ...prev,
-                metaTitle: data?.meta_title || "",
-                metaKeywords: data?.meta_keywords || "",
-                metaDescription: data?.meta_description || "",
-            }));
+            // Non-default languages store meta in translations; the default language keeps the plain SEO fields
+            const metaData = data;
+            if (selectedLanguage && selectedLanguage?.code !== defaultLanguage) {
+                handleMultiLangChange(selectedLanguage, "metaTitle", metaData?.meta_title || "");
+                handleMultiLangChange(selectedLanguage, "metaKeywords", metaData?.meta_keywords || "");
+                handleMultiLangChange(selectedLanguage, "metaDescription", metaData?.meta_description || "");
+            } else {
+                setSeoFormData((prev) => ({
+                    ...prev,
+                    metaTitle: data?.meta_title || "",
+                    metaKeywords: data?.meta_keywords || "",
+                    metaDescription: data?.meta_description || "",
+                }));
+            }
         } catch (error) {
             toast.error(error?.message);
             console.error("Failed to generate AI meta data:", error);
         } finally {
             setIsMetaDataGenerating(false);
         }
-<<<<<<< HEAD
-    }
-
-    // Helper function for handling images
-=======
     };
 
->>>>>>> stage/pre-merge-working-tree
     useEffect(() => {
         return () => {
             mediaFormData.titleImages.forEach(file => {
@@ -1411,13 +1306,21 @@ const EditProperty = ({ params = [] }) => {
             id: "categories",
             number: 1,
             title: t("categories"),
-            subtitle: t("propertyType"),
+            subtitle: selectedCategory?.translated_name || selectedCategory?.category || t("propertyType"),
             headerTitle: t("chooseCategory"),
             headerSubtitle: t("chooseCategoryDesc"),
         },
         {
-            id: "propertyDetails",
+            id: "location",
             number: 2,
+            title: t("location"),
+            subtitle: t("addressAndMap"),
+            headerTitle: t("location"),
+            headerSubtitle: t("locationHeaderDesc"),
+        },
+        {
+            id: "propertyDetails",
+            number: 3,
             title: t("propertyDetails"),
             subtitle: t("basicAndPrice"),
             headerTitle: t("propertyDetails"),
@@ -1425,7 +1328,7 @@ const EditProperty = ({ params = [] }) => {
         },
         {
             id: "imagesVideo",
-            number: 3,
+            number: 4,
             title: t("imagesVideo"),
             subtitle: t("photoAndMedia"),
             headerTitle: t("imagesVideo"),
@@ -1433,7 +1336,7 @@ const EditProperty = ({ params = [] }) => {
         },
         {
             id: "facilities",
-            number: 4,
+            number: 5,
             title: t("facilities"),
             subtitle: t("roomsAndArea"),
             headerTitle: t("facilities"),
@@ -1441,19 +1344,11 @@ const EditProperty = ({ params = [] }) => {
         },
         {
             id: "outdoorFacilities",
-            number: 5,
+            number: 6,
             title: t("outdoorFacilities"),
             subtitle: t("nearbyPlaces"),
             headerTitle: t("outdoorFacilities"),
             headerSubtitle: t("outdoorFacilitiesHeaderDesc"),
-        },
-        {
-            id: "location",
-            number: 6,
-            title: t("location"),
-            subtitle: t("addressAndMap"),
-            headerTitle: t("location"),
-            headerSubtitle: t("locationHeaderDesc"),
         },
         {
             id: "seoSettings",
@@ -1463,23 +1358,33 @@ const EditProperty = ({ params = [] }) => {
             headerTitle: t("seoSettings"),
             headerSubtitle: t("seoSettingsHeaderDesc"),
         },
+        {
+            id: "preview",
+            number: 8,
+            title: t("previewProperty"),
+            subtitle: t("reviewAndSubmit"),
+            headerTitle: t("previewProperty"),
+            headerSubtitle: t("previewPropertyDesc"),
+        },
     ];
 
-    const tabOrder = ["categories", "propertyDetails", "imagesVideo", "facilities", "outdoorFacilities", "location", "seoSettings"];
+    const tabOrder = ["categories", "location", "propertyDetails", "imagesVideo", "facilities", "outdoorFacilities", "seoSettings", "preview"];
     const currentStepIndex = Math.max(0, tabOrder.indexOf(activeTab));
     const currentStepInfo = steps[currentStepIndex] || steps[0];
+    // The category can't change once a listing exists, so the first step is shown but never opened and Back stops at the first editable step
+    const FIRST_EDITABLE_INDEX = LOCKED_TABS.length;
 
     const handleNextStep = () => {
         if (currentStepIndex < tabOrder.length - 1) {
             const nextTab = tabOrder[currentStepIndex + 1];
             handleCheckRequiredFields(activeTab, nextTab);
         } else {
-            handleCheckRequiredFields("seoSettings", null);
+            handleCheckRequiredFields("preview", null);
         }
     };
 
     const handlePrevStep = () => {
-        if (currentStepIndex > 0) {
+        if (currentStepIndex > FIRST_EDITABLE_INDEX) {
             const prevTab = tabOrder[currentStepIndex - 1];
             setActiveTab(prevTab);
             setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
@@ -1503,36 +1408,7 @@ const EditProperty = ({ params = [] }) => {
     }
 
     return (
-<<<<<<< HEAD
-        <>
-            <PropertyFormShell
-                title={t("editProperty")}
-                tabItems={tabItems}
-                activeTab={activeTab}
-                onTabChange={handleTabChange}
-                showRoundedBorders={router?.asPath?.includes("/user")}
-            >
-                {activeTab === "propertyDetails" && (
-                    <div className="flex flex-col gap-12">
-                        <PropertyDetailsTab
-                            selectedCategory={selectedCategory}
-                            handleRemoveCategory={null}
-                            handleUpdatePropertyForm={handleEditPropertyForm}
-                            propertyFormData={propertyFormData}
-                            handleCheckRequiredFields={handleCheckRequiredFields}
-                            isEditing={true}
-                            selectedLanguage={selectedLanguage}
-                            setSelectedLanguage={setSelectedLanguage}
-                            languages={languages}
-                            translations={translations}
-                            handleMultiLangChange={handleMultiLangChange}
-                            handleGenerateAIDescription={handleGenerateAIDescription}
-                            isDescriptionGenerating={isDescriptionGenerating}
-                            listingCountry={listingCountry}
-                            setListingCountry={setListingCountry}
-                        />
-=======
-        <div className="space-y-6">
+        <div className="space-y-3 sm:space-y-6">
             {/* Top Page Header / Breadcrumbs */}
             <div className="flex items-start gap-3 sm:gap-4">
                 {isUserRoute && (
@@ -1556,18 +1432,20 @@ const EditProperty = ({ params = [] }) => {
             </div>
 
             {/* Main Stepper + Content Layout */}
-            <div className="flex flex-col lg:flex-row gap-6 items-start">
+            <div className="flex flex-col lg:flex-row gap-3 sm:gap-6 items-start">
                 {/* Left Stepper Sidebar */}
                 <div className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-white rounded-2xl md:rounded-3xl border newBorderColor p-2 sm:p-3 lg:p-3 xl:p-4 flex flex-row lg:flex-col gap-2 lg:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar self-start">
                     {steps.map((step, index) => {
                         const isActive = activeTab === step.id;
-                        const isCompleted = index < currentStepIndex;
+                        const isLocked = LOCKED_TABS.includes(step.id);
+                        const isCompleted = !isLocked && index < currentStepIndex;
                         return (
                             <button
                                 key={step.id}
                                 type="button"
                                 onClick={() => handleTabChange(step.id)}
-                                className={`shrink-0 lg:w-full text-left p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl lg:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer min-w-max lg:min-w-0 ${
+                                aria-disabled={isLocked}
+                                className={`${isLocked ? "opacity-70 cursor-not-allowed" : ""} shrink-0 lg:w-full text-left p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl lg:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer min-w-max lg:min-w-0 ${
                                     isActive
                                         ? "primaryBgLight12"
                                         : "bg-transparent hover:bg-neutral-50/60"
@@ -1580,7 +1458,9 @@ const EditProperty = ({ params = [] }) => {
                                             : "bg-white brandColor"
                                     }`}
                                 >
-                                    {isCompleted ? (
+                                    {isLocked ? (
+                                        <FiLock className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" aria-label={t("categoryLockedWhenEditing")} />
+                                    ) : isCompleted ? (
                                         <FiCheck className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white stroke-[2.5]" />
                                     ) : (
                                         <span className="text-sm sm:text-base font-bold">
@@ -1606,10 +1486,10 @@ const EditProperty = ({ params = [] }) => {
                 </div>
 
                 {/* Right Form Step Card */}
-                <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-between min-h-[580px] overflow-hidden">
+                <div className="flex-1 min-w-0 w-full flex flex-col">
                     <div>
                         {/* Step Card Header */}
-                        <div className="w-full p-3 sm:p-4 border-b newBorderColor flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                        <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 px-2 sm:px-0">
                             <div className="flex-1 flex flex-col justify-start items-start gap-1">
                                 <h2 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
                                     {currentStepInfo.headerTitle}
@@ -1620,76 +1500,17 @@ const EditProperty = ({ params = [] }) => {
                             </div>
                             <div className="px-3 py-1 sm:px-4 sm:py-1 primaryBgLight12 rounded-full flex justify-center items-center shrink-0 self-start sm:self-auto">
                                 <span className="primaryColor text-xs sm:text-sm font-bold leading-4 tracking-wider uppercase">
-                                    {t("step")} {currentStepInfo.number} {t("of")} 7
+                                    {t("step")} {currentStepInfo.number} {t("of")} {steps.length}
                                 </span>
                             </div>
                         </div>
 
                         {/* Step Body Content */}
-                        <div className="p-3 sm:p-4 w-full flex-1 bg-white flex flex-col justify-start items-start gap-3 sm:gap-4">
-                            {activeTab === "categories" ? (
-                                <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
-                                    {/* Inner Header */}
-                                    <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
-                                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
-                                            <HiOutlineSquares2X2 className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" />
-                                        </div>
-                                        <div className="flex-1 flex flex-col justify-start items-start gap-1">
-                                            <h3 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
-                                                {t("propertyCategory")}
-                                            </h3>
-                                            <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
-                                                {t("propertyCategoryDesc")}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* Categories Grid Container */}
-                                    <div className="w-full p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4">
-                                        {isCategoriesLoading ? (
-                                            <PropertyCategoryCardSkeleton count={10} />
-                                        ) : (
-                                            categories.map((category) => {
-                                                const isSelected = selectedCategory && selectedCategory.id === category.id;
-                                                return (
-                                                    <button
-                                                        key={category.id}
-                                                        type="button"
-                                                        onClick={() => handleSelectCategory(category)}
-                                                        className={`h-16 w-full p-2 rounded-lg border transition-all duration-150 inline-flex items-center gap-3 sm:gap-4 text-left overflow-hidden cursor-pointer ${isSelected
-                                                            ? "primaryBg primaryBorderColor text-white"
-                                                            : "bg-white newBorderColor hover:border-neutral-300 hover:bg-neutral-50/50 leadColor"
-                                                            }`}
-                                                    >
-                                                        <div className="w-12 h-12 rounded-lg bg-stone-100 flex items-center justify-center shrink-0">
-                                                            <div className="w-6 h-6 flex items-center justify-center">
-                                                                <ImageWithPlaceholder
-                                                                    src={category.image}
-                                                                    alt={category.translated_name || category.category}
-                                                                    className="w-6 h-6 object-contain"
-                                                                />
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex flex-col justify-center items-start overflow-hidden min-w-0 flex-1">
-                                                            <span
-                                                                className={`font-semibold text-sm sm:text-base truncate w-full ${isSelected ? "text-white" : "leadColor"
-                                                                    }`}
-                                                            >
-                                                                {category.translated_name || category.category}
-                                                            </span>
-                                                        </div>
-                                                    </button>
-                                                );
-                                            })
-                                        )}
-                                    </div>
-                                </div>
-                            ) : (
+                        <div id="listing-step-body" className="w-full flex-1 flex flex-col justify-start items-start gap-3 sm:gap-4 scroll-mt-24">
                                 <div className="w-full">
                                     {activeTab === "propertyDetails" && (
                                         <PropertyDetailsTab
                                             selectedCategory={selectedCategory}
-                                            handleRemoveCategory={handleRemoveCategory}
                                             handleUpdatePropertyForm={handleEditPropertyForm}
                                             propertyFormData={propertyFormData}
                                             selectedLocationAddress={selectedLocationAddress}
@@ -1764,12 +1585,33 @@ const EditProperty = ({ params = [] }) => {
                                         />
                                     )}
 
+                                    {activeTab === "preview" && (
+                                        <PropertyListingPreview
+                                            formState={previewFormState}
+                                            isAi={false}
+                                            languages={languages}
+                                            translations={translations}
+                                            selectedLanguage={selectedLanguage}
+                                            onSelectLanguage={setSelectedLanguage}
+                                            onEdit={setEditSection}
+                                            onRemoveGallery={(index) => handleRemoveGalleryImages(index)}
+                                            onAddGalleryFiles={(files) => handleNewFileUpload("galleryImages", files)}
+                                            onAddTitleFile={(file) => handleNewFileUpload("titleImages", [file])}
+                                            onAddOgFile={handleSeoImageUpload}
+                                        />
+                                    )}
+
                                     {activeTab === "seoSettings" && (
                                         <SEODetailsTab
                                             showLoader={showLoader}
                                             handleSubmit={() => handleSubmitWithPackageCheck()}
                                             handleTabChange={handleTabChange}
                                             seoFormData={seoFormData}
+                                            selectedLanguage={selectedLanguage}
+                                            setSelectedLanguage={setSelectedLanguage}
+                                            languages={languages}
+                                            translations={translations}
+                                            handleMultiLangChange={handleMultiLangChange}
                                             handleFillSeoFormData={handleEditSeoFormData}
                                             handleSeoImageUpload={handleSeoImageUpload}
                                             isEditing={true}
@@ -1780,20 +1622,18 @@ const EditProperty = ({ params = [] }) => {
                                         />
                                     )}
                                 </div>
-                            )}
                         </div>
->>>>>>> stage/pre-merge-working-tree
                     </div>
 
                     {/* Bottom Step Action Bar */}
-                    <div className="w-full p-3 sm:p-4 border-t newBorderColor flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 bg-white mt-auto">
+                    <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 pt-3 sm:pt-4 px-2 sm:px-0">
                         <div className="w-full sm:w-auto">
-                            {currentStepIndex > 0 ? (
+                            {currentStepIndex > FIRST_EDITABLE_INDEX ? (
                                 <button
                                     type="button"
                                     onClick={handlePrevStep}
                                     disabled={showLoader}
-                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                                 >
                                     <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 brandColor rtl:rotate-180" />
                                     <span>{t("back")}</span>
@@ -1804,27 +1644,30 @@ const EditProperty = ({ params = [] }) => {
                         </div>
 
                         <div className="flex flex-col sm:flex-row items-center justify-end gap-2.5 w-full sm:w-auto">
-                            <button
-                                type="button"
-                                onClick={() => handleEditProperty(null, { isDraft: true })}
-                                disabled={showLoader}
-                                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
-                            >
-                                {showLoader && activeAction === "draft" ? (
-                                    <div className="flex items-center gap-2">
-                                        <svg className="animate-spin h-4 w-4 brandColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                        <span>{t("processing")}</span>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <FiSave className="w-4 h-4 brandColor" />
-                                        <span>{t("saveAsDraft")}</span>
-                                    </>
-                                )}
-                            </button>
+                            {/* Only a listing that is already a draft can be saved as one; every other status must be updated */}
+                            {listingRequestStatus === "draft" && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleEditProperty(null, { isDraft: true })}
+                                    disabled={showLoader}
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                                >
+                                    {showLoader && activeAction === "draft" ? (
+                                        <div className="flex items-center gap-2">
+                                            <svg className="animate-spin h-4 w-4 brandColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            <span>{t("processing")}</span>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <FiSave className="w-4 h-4 brandColor" />
+                                            <span>{t("saveAsDraft")}</span>
+                                        </>
+                                    )}
+                                </button>
+                            )}
 
                             <button
                                 type="button"
@@ -1840,7 +1683,7 @@ const EditProperty = ({ params = [] }) => {
                                         </svg>
                                         <span>{t("processing")}</span>
                                     </div>
-                                ) : activeTab === "seoSettings" ? (
+                                ) : activeTab === "preview" ? (
                                     <span>{listingRequestStatus === "draft" ? t("activateProperty") : t("updateProperty")}</span>
                                 ) : (
                                     <>
@@ -1854,6 +1697,58 @@ const EditProperty = ({ params = [] }) => {
                 </div>
             </div>
 
+            <EditSectionModal
+                open={Boolean(editSection)}
+                title={editSection ? t(PROPERTY_SECTION_TITLES[editSection]) : ""}
+                onClose={() => setEditSection(null)}
+                onDone={handleModalDone}
+            >
+                {editSection && (
+                    <PropertySectionEditor
+                        section={editSection}
+                        isEditing
+                        selectedCategory={selectedCategory}
+                        // The category is fixed for an existing listing
+                        hideCategory
+                        handleUpdatePropertyForm={handleEditPropertyForm}
+                        propertyFormData={propertyFormData}
+                        selectedLocationAddress={selectedLocationAddress}
+                        setSelectedLocationAddress={setSelectedLocationAddress}
+                        handleLocationSelect={handleEditLocationSelect}
+                        selectedLanguage={selectedLanguage}
+                        setSelectedLanguage={setSelectedLanguage}
+                        languages={languages}
+                        translations={translations}
+                        handleMultiLangChange={handleMultiLangChange}
+                        handleGenerateAIDescription={handleGenerateAIDescription}
+                        isDescriptionGenerating={isDescriptionGenerating}
+                        listingCountry={listingCountry}
+                        setListingCountry={handleListingCountryChange}
+                        showLoader={showLoader}
+                        mediaFormData={mediaFormData}
+                        setMediaFormData={setMediaFormData}
+                        handleNewFileUpload={handleNewFileUpload}
+                        handleRemoveGalleryImages={handleRemoveGalleryImages}
+                        handleRemoveDocuments={handleRemoveDocuments}
+                        handleRemoveMedia={handleRemoveMedia}
+                        setShouldRemoveVideo={setShouldRemoveVideo}
+                        isCustomVideoUpload={isCustomVideoUpload}
+                        parameterFormData={parameterFormData}
+                        setParameterFormData={setParameterFormData}
+                        categories={categories}
+                        facilities={facilities}
+                        facilityDistances={facilityDistances}
+                        handleDistanceChange={handleEditDistanceChange}
+                        seoFormData={seoFormData}
+                        handleFillSeoFormData={handleEditSeoFormData}
+                        handleSeoImageUpload={handleSeoImageUpload}
+                        setIsRemoveOgImage={setIsRemoveOgImage}
+                        handleGenerateAIMetaData={handleGenerateAIMetaData}
+                        isMetaDataGenerating={isMetaDataGenerating}
+                    />
+                )}
+            </EditSectionModal>
+
             <PayAsYouGoModal
                 isOpen={showPayAsYouGoModal}
                 onClose={clearPayAsYouGoFlow}
@@ -1861,32 +1756,11 @@ const EditProperty = ({ params = [] }) => {
                 onContinuePayment={() => setShowPaymentSelection(true)}
                 onViewMorePlans={() => {
                     clearPayAsYouGoFlow();
-                    router.push(isUserRoute ? `/subscription-plan?lang=${lang}` : `/agent/packages?lang=${lang}`);
+                    push(isUserRoute ? `/subscription-plan` : `/agent/packages`);
                 }}
                 isProcessing={paymentLoading}
             />
 
-<<<<<<< HEAD
-
-                {activeTab === "seoSettings" && (
-                    <SEODetailsTab
-                        showLoader={showLoader}
-                        handleSubmit={() => handleEditProperty(null, { isDraft: false })}
-                        handleSaveAsDraft={() => handleEditProperty(null, { isDraft: true })}
-                        handleTabChange={handleTabChange}
-                        seoFormData={seoFormData}
-                        handleFillSeoFormData={handleEditSeoFormData}
-                        handleSeoImageUpload={handleSeoImageUpload}
-                        isEditing={true}
-                        setIsRemoveOgImage={setIsRemoveOgImage}
-                        handleGenerateAIMetaData={handleGenerateAIMetaData}
-                        isMetaDataGenerating={isMetaDataGenerating}
-                        submitButtonText={listingRequestStatus === "draft" ? t("activateProperty") : t("updateProperty")}
-                    />
-                )}
-            </PropertyFormShell>
-        </>
-=======
             <PaymentSelectionModalWrapper
                 payAsYouGoData={payAsYouGoData}
                 paymentSettingsData={paymentSettingsData}
@@ -1895,12 +1769,12 @@ const EditProperty = ({ params = [] }) => {
                 paymentLoading={paymentLoading}
                 setPaymentLoading={setPaymentLoading}
                 router={router}
+                push={push}
                 websettings={websettings}
                 onPaymentSuccess={handlePayAsYouGoPaymentSuccess}
                 onPaymentFailed={clearPayAsYouGoFlow}
             />
         </div>
->>>>>>> stage/pre-merge-working-tree
     );
 };
 

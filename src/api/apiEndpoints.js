@@ -67,6 +67,18 @@ export const GET_AGENT_VERIFICATION_FORM_FIELDS =
 export const APPLY_AGENT_VERIFICATION = "apply-agent-verification";
 export const GET_AGENT_VERIFICATION_FORM_VALUES =
   "get-agent-verification-form-values";
+export const GET_BUILDER_VERIFICATION_FORM = "get-builder-verification-form";
+export const GET_BUILDER_VERIFICATION_FORM_FIELDS =
+  "get-builder-verification-form-fields";
+export const APPLY_BUILDER_VERIFICATION = "apply-builder-verification";
+export const GET_BUILDER_VERIFICATION_FORM_VALUES =
+  "get-builder-verification-form-values";
+export const GET_AGENCY_VERIFICATION_FORM = "get-agency-verification-form";
+export const GET_AGENCY_VERIFICATION_FORM_FIELDS =
+  "get-agency-verification-form-fields";
+export const APPLY_AGENCY_VERIFICATION = "apply-agency-verification";
+export const GET_AGENCY_VERIFICATION_FORM_VALUES =
+  "get-agency-verification-form-values";
 export const MORTGAGE_CALCULATOR = "mortgage-calculator";
 export const FLUTTERWAVE = "flutterwave";
 export const BLOCK_USER = "block-user";
@@ -76,6 +88,7 @@ export const USER_REGISTER = "user-register";
 export const CHANGE_PROPERTY_STATUS = "change-property-status";
 export const FORGOT_PASSWORD = "forgot-password";
 export const PAYMENT_TRANSACTION_FAIL = "payment-transaction-fail";
+export const VERIFY_PAYMENT = "verify-payment";
 export const CHECK_PACKAGE_LIMIT = "check-package-limit";
 export const GET_FEATURED_DATA = "get-featured-data";
 export const CHANGE_PROJECT_STATUS = "change-project-status";
@@ -125,7 +138,6 @@ export const GET_AGENT_DASHBOARD_ACTIVE_PACKAGES = "agent-dashboard/active-packa
 export const GET_AGENT_DASHBOARD_MOST_VIEWED_LISTING = "agent-dashboard/most-viewed-listing";
 export const GET_AGENT_DASHBOARD_APPOINTMENTS = "agent-dashboard/appointments";
 
-
 // Get User Appointments API Endpoint
 export const GET_USER_APPOINTMENTS = "appointment/user-appointments";
 
@@ -154,7 +166,6 @@ export const GET_ABOUT_US = "about-us";
 export const GET_PRIVACY_POLICY = "privacy-policy";
 export const GET_TERMS_AND_CONDITIONS = "terms-conditions";
 
-
 // HomePage API Endpoints
 export const GET_HOMEPAGE_SECTIONS = "homepage/sections-data";
 export const GET_HOMEPAGE_PROPERTY_SECTIONS = "homepage/property-sections";
@@ -166,6 +177,7 @@ export const UPDATE_NOTIFICATION_LANGUAGE = "update-language";
 // AI Endpoints
 export const GENERATE_PROPERTY_DESCRIPTION = "gemini/generate-description";
 export const GENERATE_PROPERTY_META_DATA = "gemini/generate-meta";
+export const GENERATE_LISTING_WITH_AI = "ai/generate-listing";
 
 export const GET_CUSTOM_PAGES = "get_custom_pages";
 export const RENEW_LISTING = "renew_listing";
@@ -190,12 +202,6 @@ export const DELETE_STORY = "delete-story";
 // Country & Currency Endpoints
 export const GET_COUNTRIES = "get-countries";
 export const GET_CURRENCIES = "get-currencies";
-<<<<<<< HEAD
-
-// Agent Follow Endpoints
-export const TOGGLE_FOLLOW_AGENT = "toggle-follow-agent";
-export const GET_FOLLOWING_AGENTS = "get-following-agents";
-export const AGENT_FOLLOWERS = "agent-dashboard/followers";
 
 // Builder Sales Operations & CLP Schedules
 export const BUILDER_BOOKINGS = "v1/builder/bookings";
@@ -212,7 +218,7 @@ export const GET_LOCATION_STATES = "v1/locations/states";
 export const GET_LOCATION_LOCALITIES = "v1/locations/localities";
 
 
-
-
-=======
->>>>>>> stage/pre-merge-working-tree
+// Bulk Import Endpoints
+export const BULK_IMPORT_PROPERTIES = "bulk-import/properties";
+export const BULK_IMPORT_PROJECTS = "bulk-import/projects";
+export const BULK_IMPORT_TEMPLATE = "bulk-import/template";

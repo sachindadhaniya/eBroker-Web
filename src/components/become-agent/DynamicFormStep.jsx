@@ -67,7 +67,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
     return (
         <div className="flex flex-col gap-2 w-full " key={field.formKey}>
             <label className="text-md font-medium leadColor">
-                {field.label} <span className="text-red-500">*</span>
+                {field.label} {field.required && <span className="text-red-500">*</span>}
             </label>
             <div
                 {...getRootProps()}
@@ -149,7 +149,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
                         </label>
                         <input
                             type={field.type}
@@ -166,7 +166,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
                         </label>
                         <input
                             type="number"
@@ -189,7 +189,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
                         </label>
                         <textarea
                             name={field.formKey}
@@ -207,7 +207,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
                         </label>
                         <PhoneInput
                             country={process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase()}
@@ -234,7 +234,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
                         </label>
                         <div className="flex items-center gap-2 w-full">
                             <input
@@ -259,7 +259,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
                         </label>
                         <Select
                             value={field.form_fields_values?.find((opt) => opt.value == formData[field.formKey])?.translated_value || ""}
@@ -312,7 +312,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
                         </label>
                         <div className={`flex flex-row flex-wrap gap-4 ${errors[field.formKey] ? 'p-2 border-2 border-red-500 rounded-lg' : ''}`}>
                             {field.form_fields_values &&
@@ -349,7 +349,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                 return (
                     <div className="flex flex-col gap-2 w-full mt-2" key={field.formKey}>
                         <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                            {field.label} {field.required && <span className="text-red-500">*</span>}
                         </label>
                         <div className={`flex flex-row flex-wrap gap-4 ${errors[field.formKey] ? 'p-2 border-2 border-red-500 rounded-lg' : ''}`}>
                             {field.form_fields_values &&

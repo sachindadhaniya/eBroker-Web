@@ -4,10 +4,12 @@ import Logo from "@/assets/logo.png";
 import {
   MdClose,
   MdKeyboardArrowRight,
-  MdOutlineVerifiedUser
+  MdOutlineVerifiedUser,
+  MdOutlineHandshake,
 } from "react-icons/md";
 import { GiHamburgerMenu } from "react-icons/gi";
-import { BiMapPin } from "react-icons/bi";
+import { BiMapPin, BiBuildingHouse } from "react-icons/bi";
+import { HiOutlineOfficeBuilding } from "react-icons/hi";
 import {
   Sheet,
   SheetTrigger,
@@ -34,15 +36,12 @@ const MobileMenu = ({
   menus = [],
   navItems = [],
   languages,
-  countries,
+  countries = [],
   activeCountry,
   hideCountrySwitch = false,
   isScrolled,
-  activeCountry,
-  countries = [],
   handleCountryChange,
   handleLanguageChange,
-  handleCountryChange,
   handleShowLogin,
   handleLogout,
   handleShowAreaConverter,
@@ -493,15 +492,45 @@ const MobileMenu = ({
                   </ul>
                 </li>
               )}
-              {userData && !isAgent && isAgentVerificationNotApplied && !isBecomeAgentRoute && (
-                <button
-                  className="m-2 flex px-4 py-2 border brandBorder rounded-lg justify-center hover:brandBg hover:text-white items-center gap-2 font-medium text-base brandColor max-h-14"
-                  onClick={handleBecomeAgentClick}
-                >
-                  <MdOutlineVerifiedUser className="w-5 h-5" />
-                  <span>{t("becomeAgent")}</span>
-                </button>
-              )}
+              {/* Partner with Us Mobile Section */}
+              <li className="mt-3 pt-3 border-t border-gray-100 px-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                  <MdOutlineHandshake className="size-4 text-primary" />
+                  <span>{t("partnerWithUs") || "Partner with Us"}</span>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <button
+                    onClick={() => {
+                      handleNavigation("/become-agent");
+                      toggleMenu();
+                    }}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 text-left transition-colors"
+                  >
+                    <MdOutlineVerifiedUser className="size-4 text-emerald-600" />
+                    <span>{t("becomeAgent") || "Become an Agent"}</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      handleNavigation("/become-builder");
+                      toggleMenu();
+                    }}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-700 text-left transition-colors"
+                  >
+                    <BiBuildingHouse className="size-4 text-blue-600" />
+                    <span>{t("becomeBuilder") || "Become a Builder"}</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      handleNavigation("/become-agency");
+                      toggleMenu();
+                    }}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-purple-50 hover:text-purple-700 text-left transition-colors"
+                  >
+                    <HiOutlineOfficeBuilding className="size-4 text-purple-600" />
+                    <span>{t("becomeAgency") || "Become an Agency"}</span>
+                  </button>
+                </div>
+              </li>
             </ul>
           </div>
         </SheetContent>

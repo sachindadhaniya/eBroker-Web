@@ -11,7 +11,9 @@
  *
  * API endpoints (from src/api/apiEndpoints.js):
  *   GET  web-settings        → data.web_favicon (logo), data.system_color (primary)
- *   GET  get-property-list   → property slugs
+ *   GET  get-countries       → country list [{ id, name, code, ... }]
+ *   GET  get-property-list   → property slugs & countries
+ *   GET  get-projects        → project slugs & countries
  *   GET  get_articles        → article slugs
  *   GET  agent-list          → agent slugs
  *
@@ -22,6 +24,9 @@
  */
 
 const axios = require('axios');
+const fs = require('fs');
+const path = require('path');
+const { buildLocalizedPath } = require('../src/utils/buildLocalizedPath');
 
 // dotenv is only needed when running as a CLI script (not inside Next.js)
 try {
@@ -66,110 +71,176 @@ const validateEnvironment = () => {
 };
 
 // ---------------------------------------------------------------------------
-// Static routes
+// Country parser helper
+// ---------------------------------------------------------------------------
+
+const parseCountries = (countries = []) => {
+  return (countries || [])
+    .map((c) => {
+      const slug = c.slug || '';
+      return {
+        name: c.name || slug,
+        code: (c.code || '').trim().toLowerCase(),
+        slug,
+      };
+    })
+    .filter((c) => c.slug && c.slug !== 'all')
+    .filter((c, idx, arr) => arr.findIndex((x) => x.slug === c.slug) === idx);
+};
+
+// ---------------------------------------------------------------------------
+// Static routes configuration
 // ---------------------------------------------------------------------------
 
 const staticRoutes = [
-  // Core pages - Highest priority
-  { path: '/',                         priority: 1.0, changefreq: 'daily'   },
-  { path: '/properties/',              priority: 0.9, changefreq: 'daily'   },
-  { path: '/projects/',                priority: 0.9, changefreq: 'daily'   },
-  { path: '/search/',                  priority: 0.9, changefreq: 'daily'   },
+  // Core pages - Highest priority (Country-scoped)
+  { path: '/',                            priority: 1.0, changefreq: 'daily',   scoped: true },
+  { path: '/properties/',                 priority: 0.9, changefreq: 'daily',   scoped: true },
+  { path: '/projects/',                   priority: 0.9, changefreq: 'daily',   scoped: true },
+  { path: '/search/',                     priority: 0.9, changefreq: 'daily',   scoped: true },
 
   // Secondary pages - High priority
-  { path: '/projects/featured-projects/', priority: 0.8, changefreq: 'weekly' },
-  { path: '/properties-on-map/',          priority: 0.8, changefreq: 'weekly' },
-  { path: '/all/categories/',             priority: 0.8, changefreq: 'weekly' },
-  { path: '/all/agents/',                 priority: 0.8, changefreq: 'weekly' },
-  { path: '/all/articles/',              priority: 0.8, changefreq: 'weekly' },
+  { path: '/projects/featured-projects/', priority: 0.8, changefreq: 'weekly',  scoped: true },
+  { path: '/properties-on-map/',          priority: 0.8, changefreq: 'weekly',  scoped: true },
+  { path: '/categories/',             priority: 0.8, changefreq: 'weekly',  scoped: false },
+  { path: '/agents/',                 priority: 0.8, changefreq: 'weekly',  scoped: false },
+  { path: '/articles/',               priority: 0.8, changefreq: 'weekly',  scoped: false },
 
-  // Informational pages - Medium priority
-  { path: '/about-us/',            priority: 0.7, changefreq: 'monthly' },
-  { path: '/contact-us/',          priority: 0.7, changefreq: 'monthly' },
-  { path: '/subscription-plan/',   priority: 0.7, changefreq: 'monthly' },
-  { path: '/faqs/',                priority: 0.6, changefreq: 'monthly' },
+  // Informational pages - Medium priority (Global: only generated for 'all')
+  { path: '/about-us/',                   priority: 0.7, changefreq: 'monthly', scoped: false },
+  { path: '/contact-us/',                 priority: 0.7, changefreq: 'monthly', scoped: false },
+  { path: '/subscription-plan/',          priority: 0.7, changefreq: 'monthly', scoped: false },
+  { path: '/faqs/',                       priority: 0.6, changefreq: 'monthly', scoped: false },
 
   // Legal pages - Lower priority
-  { path: '/privacy-policy/',        priority: 0.5, changefreq: 'yearly' },
-  { path: '/terms-and-conditions/',  priority: 0.5, changefreq: 'yearly' },
+  { path: '/privacy-policy/',             priority: 0.5, changefreq: 'yearly',  scoped: false },
+  { path: '/terms-and-conditions/',       priority: 0.5, changefreq: 'yearly',  scoped: false },
 ];
 
 // ---------------------------------------------------------------------------
-// URL entry builder (preserves hreflang support from original generator)
+// URL formatting helpers
 // ---------------------------------------------------------------------------
 
+const encodeUrl = (url) => {
+  try {
+    const urlObj = new URL(url);
+    urlObj.pathname = urlObj.pathname
+      .split('/')
+      .map((seg) => encodeURIComponent(decodeURIComponent(seg)))
+      .join('/');
+    return urlObj.toString();
+  } catch {
+    return encodeURI(url);
+  }
+};
+
+const escapeXml = (url) =>
+  url
+    .replace(/&/g, '&amp;')
+    .replace(/'/g, '&apos;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
 /**
- * Generates an XML <url> entry with optional hreflang alternate links.
+ * Generates an array of XML <url> entries for a route across all supported languages,
+ * with complete <xhtml:link rel="alternate" hreflang="..." /> and x-default annotations.
  *
- * @param {string}  path            - URL path (without domain)
- * @param {number}  priority        - 0.0 – 1.0
- * @param {string}  changefreq      - e.g. 'weekly'
- * @param {Date}    lastmod         - null → current timestamp
- * @param {Array}   languages       - Array of { code } from web-settings
- * @param {string}  defaultLangCode - Default language code for canonical / x-default
- * @returns {string} XML snippet
+ * Path shape comes from buildLocalizedPath, which omits the default language and the "all" country in both SSR and static mode:
+ *      countrySlug === "all" & defaultLang -> bare route (e.g. /properties/)
+ *      countrySlug === "all" & otherLang   -> /ar/properties/
+ *      countrySlug !== "all" & defaultLang -> /india/properties/
+ *      countrySlug !== "all" & otherLang   -> /ar/india/properties/
+ *
+ * Country-scoped URLs need a valid 2-letter region for hreflang (en-IN); without one the entry is emitted with no alternates instead of a bare language code that would clash with the "all" cluster.
+ *
+ * @param {Object} options
+ * @param {string} options.route           - Route path (e.g. '/', '/properties/', '/property-details/slug/')
+ * @param {string} options.countrySlug     - 'all' or specific country slug
+ * @param {string} options.countryCode     - ISO 2-letter country code or null
+ * @param {number} options.priority        - 0.0 – 1.0
+ * @param {string} options.changefreq      - e.g. 'daily', 'weekly', 'monthly'
+ * @param {Date|string} options.lastmod    - Modification date or null
+ * @param {Array}  options.languages       - Array of { code } from web-settings
+ * @param {string} options.defaultLangCode - Default language code (e.g. 'en')
+ * @param {string} options.mode            - 'ssr' or 'static'
+ * @param {string} options.baseUrl         - Public domain base URL
+ * @returns {Array<string>} Array of <url>...</url> XML strings
  */
-const generateUrlEntry = (
-  path,
+const generateUrlEntriesForRoute = ({
+  route,
+  countrySlug = 'all',
+  countryCode = null,
   priority = 0.5,
   changefreq = 'weekly',
   lastmod = null,
   languages = [],
-  defaultLangCode = 'en'
-) => {
-  const normalizedPath = path ? path.replace(/^\/+/, '') : '';
-  const baseWebUrl = getWebUrl();
-  const baseUrl = normalizedPath
-    ? `${baseWebUrl}/${normalizedPath}`
-    : baseWebUrl;
-
-  const encodeUrl = (url) => {
-    try {
-      const urlObj = new URL(url);
-      urlObj.pathname = urlObj.pathname
-        .split('/')
-        .map((seg) => encodeURIComponent(decodeURIComponent(seg)))
-        .join('/');
-      return urlObj.toString();
-    } catch {
-      return encodeURI(url);
-    }
-  };
-
-  const escapeXml = (url) =>
-    url
-      .replace(/&/g, '&amp;')
-      .replace(/'/g, '&apos;')
-      .replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-
-  const canonicalUrl = `${baseUrl}?lang=${defaultLangCode}`;
-  const escapedCanonical = escapeXml(encodeUrl(canonicalUrl));
-  const lastModified = lastmod ? lastmod.toISOString() : new Date().toISOString();
+  defaultLangCode = 'en',
+  mode = 'ssr',
+  baseUrl = getWebUrl(),
+}) => {
+  const lastModified = lastmod ? new Date(lastmod).toISOString() : new Date().toISOString();
   const validPriority = Math.max(0.0, Math.min(1.0, priority)).toFixed(1);
 
-  const uniqueLangs = languages
-    .filter((l) => l.code && l.code.trim() !== '')
+  const uniqueLangs = (languages || [])
+    .filter((l) => l && l.code && l.code.trim() !== '')
     .filter((l, i, arr) => arr.findIndex((x) => x.code === l.code) === i);
 
-  const hreflangs = uniqueLangs
-    .map((lang) => {
-      const langUrl = escapeXml(encodeUrl(`${baseUrl}?lang=${lang.code}`));
-      return `    <xhtml:link rel="alternate" hreflang="${lang.code}" href="${langUrl}" />`;
-    })
-    .join('\n');
+  if (uniqueLangs.length === 0) {
+    uniqueLangs.push({ code: defaultLangCode });
+  }
 
-  const xDefaultUrl = escapeXml(encodeUrl(`${baseUrl}?lang=${defaultLangCode}`));
+  const hasRegion = /^[a-z]{2}$/i.test(countryCode || '');
+  const skipHreflang = countrySlug !== 'all' && !hasRegion;
 
-  return `  <url>
-    <loc>${escapedCanonical}</loc>
+  // Pre-calculate localized URLs and hreflang codes for all available languages
+  const langUrls = uniqueLangs.map((lang) => {
+    const localizedPath = buildLocalizedPath({
+      href: route,
+      lang: lang.code,
+      countrySlug,
+      defaultLang: defaultLangCode,
+      mode,
+    });
+    const cleanPath = localizedPath.startsWith('/') ? localizedPath : `/${localizedPath}`;
+    const fullUrl = `${baseUrl}${cleanPath}`;
+
+    const hreflangCode = hasRegion && countrySlug !== 'all'
+      ? `${lang.code}-${countryCode.toUpperCase()}`
+      : lang.code;
+
+    return {
+      lang: lang.code,
+      url: escapeXml(encodeUrl(fullUrl)),
+      hreflangCode,
+    };
+  });
+
+  // x-default points to default language version
+  const xDefaultLocalized = buildLocalizedPath({
+    href: route,
+    lang: defaultLangCode,
+    countrySlug,
+    defaultLang: defaultLangCode,
+    mode,
+  });
+  const xDefaultUrl = escapeXml(
+    encodeUrl(`${baseUrl}${xDefaultLocalized.startsWith('/') ? xDefaultLocalized : `/${xDefaultLocalized}`}`)
+  );
+
+  const hreflangTags = skipHreflang
+    ? ''
+    : [
+        ...langUrls.map((item) => `    <xhtml:link rel="alternate" hreflang="${item.hreflangCode}" href="${item.url}" />`),
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${xDefaultUrl}" />`,
+      ].join('\n');
+
+  return langUrls.map((item) => `  <url>
+    <loc>${item.url}</loc>
     <lastmod>${lastModified}</lastmod>
     <changefreq>${changefreq}</changefreq>
-    <priority>${validPriority}</priority>
-${hreflangs}
-    <xhtml:link rel="alternate" hreflang="x-default" href="${xDefaultUrl}" />
-  </url>`;
+    <priority>${validPriority}</priority>${hreflangTags ? `\n${hreflangTags}` : ''}
+  </url>`);
 };
 
 // ---------------------------------------------------------------------------
@@ -207,23 +278,68 @@ const fetchAllPages = async (endpoint, params = {}, limit = 100) => {
 };
 
 /**
- * Fetches web-settings and returns { webFavicon, webColor, defaultLangCode, languages }.
- * Falls back to safe defaults on error.
+ * Fetches web-settings and countries.
+ * Falls back to localeManifest.generated.json and safe defaults on error.
  */
 const fetchSettings = async () => {
+  let webFavicon = '';
+  let webColor = '';
+  let defaultLangCode = 'en';
+  let languages = [];
+  let countries = [];
+
   try {
     const res = await axios.get(`${getApiBase()}web-settings`, { timeout: 10000 });
     const data = res.data?.data ?? {};
-    return {
-      webFavicon:      data.web_favicon    || '',
-      webColor:        data.system_color   || '',
-      defaultLangCode: data.default_language || 'en',
-      languages:       data.languages || [],
-    };
+    webFavicon = data.web_favicon || '';
+    webColor = data.system_color || '';
+    defaultLangCode = data.default_language || 'en';
+    languages = data.languages || [];
   } catch (err) {
     console.error('Error fetching web-settings:', err.message);
-    return { webFavicon: '', webColor: '', defaultLangCode: 'en', languages: [] };
   }
+
+  try {
+    const res = await axios.get(`${getApiBase()}get-countries`, { timeout: 10000 });
+    const data = res.data?.data ?? res.data;
+    if (Array.isArray(data)) {
+      countries = data;
+    }
+  } catch (err) {
+    console.error('Error fetching get-countries:', err.message);
+  }
+
+  // Fallback if countries or languages missing
+  try {
+    const manifestPath = path.join(__dirname, '..', 'src', 'lib', 'localeManifest.generated.json');
+    if (fs.existsSync(manifestPath)) {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      if ((!countries || countries.length === 0) && Array.isArray(manifest.countrySlugs)) {
+        countries = manifest.countrySlugs.map((slug) => ({
+          name: slug,
+          // The slug's first letters are not an ISO region, so leave it empty rather than emit an invalid hreflang
+          code: '',
+          slug,
+        }));
+      }
+      if ((!languages || languages.length === 0) && Array.isArray(manifest.languageCodes)) {
+        languages = manifest.languageCodes.map((code) => ({ code }));
+      }
+      if (!defaultLangCode && manifest.defaultLang) {
+        defaultLangCode = manifest.defaultLang;
+      }
+    }
+  } catch {
+    // Ignore fallback failures
+  }
+
+  return {
+    webFavicon,
+    webColor,
+    defaultLangCode,
+    languages,
+    countries,
+  };
 };
 
 // ---------------------------------------------------------------------------
@@ -258,6 +374,7 @@ const getDynamicRouteConfigs = () => [
     // get-property-list requires an encoded `filters` param — without it the API returns 500
     extraParams: { filters: buildPropertyFilters() },
     pathExtractor: (item) => item?.slug_id,
+    countryExtractor: (item) => item?.country,
     priority: 0.8,
     changefreq: 'weekly',
   },
@@ -267,6 +384,7 @@ const getDynamicRouteConfigs = () => [
     apiEndpoint: `${getApiBase()}get-projects`,
     extraParams: {},
     pathExtractor: (item) => item?.slug_id,
+    countryExtractor: (item) => item?.country,
     priority: 0.8,
     changefreq: 'weekly',
   },
@@ -276,6 +394,7 @@ const getDynamicRouteConfigs = () => [
     apiEndpoint: `${getApiBase()}get_articles`,
     extraParams: {},
     pathExtractor: (item) => item?.slug_id,
+    countryExtractor: () => null,
     priority: 0.7,
     changefreq: 'monthly',
   },
@@ -286,6 +405,7 @@ const getDynamicRouteConfigs = () => [
     extraParams: {},
     // agent-list may return slug_id or unique_name depending on API version
     pathExtractor: (item) => item?.slug_id || item?.unique_name,
+    countryExtractor: () => null,
     priority: 0.7,
     changefreq: 'monthly',
   },
@@ -293,9 +413,10 @@ const getDynamicRouteConfigs = () => [
 
 /**
  * Fetches all dynamic routes from APIs.
- * @returns {Promise<Array<{path, priority, changefreq, lastmod}>>}
+ * @param {Array} parsedCountries - List of parsed country objects
+ * @returns {Promise<Array<{path, countrySlug, countryCode, priority, changefreq, lastmod}>>}
  */
-const fetchDynamicRoutes = async () => {
+const fetchDynamicRoutes = async (parsedCountries = []) => {
   const allRoutes = [];
 
   for (const config of getDynamicRouteConfigs()) {
@@ -318,8 +439,26 @@ const fetchDynamicRoutes = async () => {
           ? new Date(item.created_at)
           : new Date();
 
+        let countrySlug = 'all';
+        let countryCode = null;
+
+        if (typeof config.countryExtractor === 'function') {
+          const rawCountry = config.countryExtractor(item);
+          if (rawCountry) {
+            const matched = parsedCountries.find(
+              (c) => c.slug === String(rawCountry) || c.name.toLowerCase() === String(rawCountry).toLowerCase()
+            );
+            if (matched) {
+              countrySlug = matched.slug;
+              countryCode = matched.code;
+            }
+          }
+        }
+
         allRoutes.push({
           path: fullPath,
+          countrySlug,
+          countryCode,
           priority: config.priority,
           changefreq: config.changefreq,
           lastmod: lastModified,
@@ -343,35 +482,80 @@ const fetchDynamicRoutes = async () => {
  * Generates the full sitemap XML string.
  *
  * @param {Object} options
- * @param {string} options.webFavicon      - data.web_favicon from web-settings API
- * @param {string} options.webColor        - data.system_color from web-settings API
+ * @param {string} options.baseUrl         - Public base URL
+ * @param {string} options.mode            - 'ssr' or 'static'
+ * @param {string} options.webFavicon      - Favicon URL from web-settings
+ * @param {string} options.webColor        - Primary hex color from web-settings
  * @param {string} options.defaultLangCode - Default language code
  * @param {Array}  options.languages       - Available language objects [{ code }]
+ * @param {Array}  options.countries       - Available country objects [{ id, name, code, ... }]
  * @returns {Promise<string>} Complete XML string
  */
 const generateSitemapXml = async ({
+  baseUrl = getWebUrl(),
+  mode = (process.env.NEXT_PUBLIC_SEO === 'false' ? 'static' : 'ssr'),
   webFavicon = '',
   webColor = '',
   defaultLangCode = 'en',
   languages = [],
+  countries = [],
 } = {}) => {
   const sitemapEntries = [];
+  const parsedCountries = parseCountries(countries);
 
-  // Static routes
-  staticRoutes.forEach(({ path, priority, changefreq }) => {
-    const normalizedPath = path === '/' ? '' : path.replace(/^\/+/, '');
-    sitemapEntries.push(
-      generateUrlEntry(normalizedPath, priority, changefreq, null, languages, defaultLangCode)
-    );
+  // 1. Static routes
+  staticRoutes.forEach(({ path: routePath, priority, changefreq, scoped }) => {
+    // Global entry (countrySlug: 'all')
+    const globalEntries = generateUrlEntriesForRoute({
+      route: routePath,
+      countrySlug: 'all',
+      countryCode: null,
+      priority,
+      changefreq,
+      lastmod: null,
+      languages,
+      defaultLangCode,
+      mode,
+      baseUrl,
+    });
+    sitemapEntries.push(...globalEntries);
+
+    // Country-scoped entries
+    if (scoped) {
+      parsedCountries.forEach((country) => {
+        const countryEntries = generateUrlEntriesForRoute({
+          route: routePath,
+          countrySlug: country.slug,
+          countryCode: country.code,
+          priority,
+          changefreq,
+          lastmod: null,
+          languages,
+          defaultLangCode,
+          mode,
+          baseUrl,
+        });
+        sitemapEntries.push(...countryEntries);
+      });
+    }
   });
 
-  // Dynamic routes
-  const dynamicRoutes = await fetchDynamicRoutes();
-  dynamicRoutes.forEach(({ path, priority, changefreq, lastmod }) => {
-    const normalizedPath = path.replace(/^\/+/, '');
-    sitemapEntries.push(
-      generateUrlEntry(normalizedPath, priority, changefreq, lastmod, languages, defaultLangCode)
-    );
+  // 2. Dynamic routes
+  const dynamicRoutes = await fetchDynamicRoutes(parsedCountries);
+  dynamicRoutes.forEach(({ path: routePath, countrySlug, countryCode, priority, changefreq, lastmod }) => {
+    const dynamicEntries = generateUrlEntriesForRoute({
+      route: routePath,
+      countrySlug,
+      countryCode,
+      priority,
+      changefreq,
+      lastmod,
+      languages,
+      defaultLangCode,
+      mode,
+      baseUrl,
+    });
+    sitemapEntries.push(...dynamicEntries);
   });
 
   // Branding processing instructions for sitemap.xsl
@@ -400,8 +584,6 @@ const generateSitemapXml = async ({
 // ---------------------------------------------------------------------------
 
 const runCli = async () => {
-  const fs = require('fs');
-
   console.log('=================================');
   console.log('Starting Sitemap Generation');
   console.log('=================================\n');
@@ -409,15 +591,28 @@ const runCli = async () => {
   validateEnvironment();
   console.log('✓ Environment variables validated\n');
 
-  console.log('Fetching website settings...');
-  const { webFavicon, webColor, defaultLangCode, languages } = await fetchSettings();
+  console.log('Fetching website settings & countries...');
+  const { webFavicon, webColor, defaultLangCode, languages, countries } = await fetchSettings();
+  const mode = process.env.NEXT_PUBLIC_SEO === 'false' ? 'static' : 'ssr';
+  const baseUrl = getWebUrl();
 
+  console.log(`✓ Mode: ${mode}`);
+  console.log(`✓ Base URL: ${baseUrl}`);
   console.log(`✓ Using default language: ${defaultLangCode}`);
-  console.log(`✓ Available languages: ${languages.map((l) => l.code).join(', ')}`);
+  console.log(`✓ Available languages: ${(languages || []).map((l) => l.code).join(', ')}`);
+  console.log(`✓ Available countries: ${(countries || []).map((c) => c.name || c.slug).join(', ')}`);
   if (webFavicon) console.log(`✓ Favicon: ${webFavicon}`);
   if (webColor)   console.log(`✓ Theme color: ${webColor}\n`);
 
-  const xml = await generateSitemapXml({ webFavicon, webColor, defaultLangCode, languages });
+  const xml = await generateSitemapXml({
+    baseUrl,
+    mode,
+    webFavicon,
+    webColor,
+    defaultLangCode,
+    languages,
+    countries,
+  });
 
   if (!fs.existsSync('public')) {
     fs.mkdirSync('public', { recursive: true });
@@ -433,8 +628,8 @@ const runCli = async () => {
   console.log('✓ Sitemap Generation Complete');
   console.log('=================================');
   console.log(`Total URLs:   ${urlCount}`);
-  console.log(`Languages:    ${languages.length}`);
-  console.log(`Hreflang/URL: ${languages.length + 1} (incl. x-default)`);
+  console.log(`Languages:    ${(languages || []).length}`);
+  console.log(`Countries:    ${(countries || []).length}`);
   console.log(`File size:    ${fileSizeKB} KB`);
   console.log(`Location:     public/sitemap.xml`);
   console.log(`XSL branding: ${webFavicon ? '✓ favicon' : '— no favicon'} | ${webColor ? '✓ color' : '— no color'}\n`);
@@ -462,4 +657,9 @@ if (require.main === module) {
 // ---------------------------------------------------------------------------
 // Exports for use by pages/sitemap.xml.js (SSR)
 // ---------------------------------------------------------------------------
-module.exports = { generateSitemapXml, fetchSettings };
+module.exports = {
+  generateSitemapXml,
+  fetchSettings,
+  generateUrlEntriesForRoute,
+  parseCountries,
+};

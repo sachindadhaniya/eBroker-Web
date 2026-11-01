@@ -7,10 +7,6 @@ import propertyListFiltersReducer from "./slices/propertyListSlice";
 import cacheDataReducer from "./slices/cacheSlice";
 import locationReducer from "./slices/locationSlice";
 import storiesReducer from "./slices/storiesSlice";
-<<<<<<< HEAD
-import countrySlice from "./slices/countrySlice";
-=======
->>>>>>> stage/pre-merge-working-tree
 
 export const rootReducer = combineReducers({
   WebSetting: webSettingSlice,
@@ -21,10 +17,4 @@ export const rootReducer = combineReducers({
   cacheData: cacheDataReducer,
   location: locationReducer,
   stories: storiesReducer,
-<<<<<<< HEAD
-  CountrySettings: countrySlice,
-=======
->>>>>>> stage/pre-merge-working-tree
 });
-
-

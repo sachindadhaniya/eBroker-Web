@@ -12,6 +12,8 @@ import { RiSparkling2Fill, RiImageAddLine } from 'react-icons/ri'
 import { HiOutlineMagnifyingGlass, HiOutlineShare } from 'react-icons/hi2'
 import { useSelector } from 'react-redux'
 import { isGeminiAiEnabled } from '@/utils/helperFunction'
+import PropertyContentLanguageCard from './PropertyContentLanguageCard'
+import { useContentLanguages } from '@/hooks/useContentLanguages'
 
 // SEODetailsTab Component
 const SEODetailsTab = ({
@@ -28,7 +30,12 @@ const SEODetailsTab = ({
     setIsRemoveOgImage,
     handleGenerateAIMetaData,
     isMetaDataGenerating,
-    hideFooter = false
+    hideFooter = false,
+    selectedLanguage,
+    setSelectedLanguage,
+    languages = [],
+    translations = [],
+    handleMultiLangChange
 }) => {
     const t = useTranslation();
     const webSettings = useSelector((state) => state.WebSetting?.data);
@@ -71,15 +78,48 @@ const SEODetailsTab = ({
         return ogImageFile?.url || null;
     }, [ogImageFile]);
 
+    const { systemDefaultLanguage, allLanguages, isDefaultLanguage, isLanguageSelected, getTranslationValue } = useContentLanguages({ selectedLanguage, languages, translations });
+
+    const hasLanguageSwitcher = Boolean(setSelectedLanguage && handleMultiLangChange);
+    // Default language keeps writing the plain meta_* fields; other languages go through translations[]
+    const isTranslating = hasLanguageSwitcher && !isDefaultLanguage(selectedLanguage);
+
+    const getMetaValue = (field) => (isTranslating ? getTranslationValue(selectedLanguage, field) : seoFormData[field] || "");
+
+    const handleMetaChange = (e) => {
+        if (!isTranslating) return handleFillSeoFormData(e);
+        handleMultiLangChange(selectedLanguage, e.target.name, e.target.value);
+    };
+
+    const handleKeywordsChange = (newTags) => {
+        const value = newTags.join(',');
+        if (isTranslating) return handleMultiLangChange(selectedLanguage, "metaKeywords", value);
+        handleFillSeoFormData(null, "metaKeywords", value);
+    };
+
     // Parse keywords into array for tag display
+    const metaKeywords = getMetaValue("metaKeywords");
     const keywordsArray = useMemo(() => {
-        return seoFormData.metaKeywords
-            ? seoFormData.metaKeywords.split(',').filter(k => k.trim().length > 0)
+        return metaKeywords
+            ? metaKeywords.split(',').filter(k => k.trim().length > 0)
             : [];
-    }, [seoFormData.metaKeywords]);
+    }, [metaKeywords]);
 
     return (
         <div className="flex flex-col gap-6 w-full">
+            {hasLanguageSwitcher && (
+                <PropertyContentLanguageCard
+                    selectedLanguage={selectedLanguage}
+                    setSelectedLanguage={setSelectedLanguage}
+                    systemDefaultLanguage={systemDefaultLanguage}
+                    allLanguages={allLanguages}
+                    isDefaultLanguage={isDefaultLanguage}
+                    isLanguageSelected={isLanguageSelected}
+                    title={t("seoLanguage")}
+                    description={t("seoLanguageDesc")}
+                />
+            )}
+
             {/* Section 1: Property Visibility Card */}
             <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
                 {/* Header */}
@@ -121,12 +161,12 @@ const SEODetailsTab = ({
                         <Input
                             type="text"
                             id="metaTitle"
-                            value={seoFormData.metaTitle || ""}
+                            value={getMetaValue("metaTitle")}
                             name="metaTitle"
-                            maxLength={60}
-                            onChange={handleFillSeoFormData}
+                            maxLength={255}
+                            onChange={handleMetaChange}
                             placeholder={isProperty ? t("propertyMetaTitlePlaceholder") : t("projectMetaTitlePlaceholder")}
-                            className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-base md:text-base brandColor placeholder:leadColor placeholder:text-base focus:outline-none focus:primaryBorderColor transition-colors"
+                            className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-base md:text-base brandColor placeholder:leadColor placeholder:text-base focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-0 transition-colors"
                         />
                     </div>
 
@@ -137,7 +177,7 @@ const SEODetailsTab = ({
                         </Label>
                         <TagInput
                             tags={keywordsArray}
-                            setTags={(newTags) => handleFillSeoFormData(null, "metaKeywords", newTags.join(','))}
+                            setTags={handleKeywordsChange}
                             name="metaKeywords"
                             placeholder={t("typeAndPressEnter")}
                             showHelper={false}
@@ -151,11 +191,12 @@ const SEODetailsTab = ({
                         </Label>
                         <Textarea
                             id="metaDescription"
-                            value={seoFormData.metaDescription || ""}
+                            value={getMetaValue("metaDescription")}
                             name="metaDescription"
-                            onChange={handleFillSeoFormData}
+                            maxLength={255}
+                            onChange={handleMetaChange}
                             placeholder={isProperty ? t("propertyMetaDescriptionPlaceholder") : t("projectMetaDescriptionPlaceholder")}
-                            className="w-full min-h-[120px] p-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors resize-y"
+                            className="w-full min-h-[120px] p-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-0 transition-colors resize-y"
                         />
                     </div>
                 </div>

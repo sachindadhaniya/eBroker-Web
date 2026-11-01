@@ -5,9 +5,11 @@ import {
   FaCloudUploadAlt,
   FaFileAlt,
   FaTimes,
-  FaInfoCircle
+  FaInfoCircle,
+  FaCreditCard
 } from "react-icons/fa";
 import Image from "next/image";
+import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithPlaceholder";
 import toast from "react-hot-toast";
 import { useDropzone } from "react-dropzone";
 import {
@@ -33,7 +35,9 @@ import flutterwaveIcon from "@/assets/paymentIcons/flutterwave.png";
 import cashfreeIcon from "@/assets/paymentIcons/cashfree.png";
 import phonepeIcon from "@/assets/paymentIcons/phonepe.png";
 import midtransIcon from "@/assets/paymentIcons/midtrans.png";
+import payuIcon from "@/assets/paymentIcons/payu.png";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
 
 const PaymentSelectionModal = ({
   isOpen,
@@ -54,9 +58,11 @@ const PaymentSelectionModal = ({
   phonepeActive,
   midtransActive,
   priceData,
-  CurrencySymbol
+  CurrencySymbol,
+  pluginGateways = []
 }) => {
   const router = useRouter();
+  const { push } = useLocalizedNavigate();
   const t = useTranslation();
   const lang = router?.query?.lang;
 
@@ -190,7 +196,7 @@ const PaymentSelectionModal = ({
         setSelectedPaymentMethod(null);
         setSelectedPaymentType(null);
         onClose();
-        router.push(`/${router?.asPath?.includes("/user/") ? "user/transaction-history" : "agent/transaction-history"}?lang=${lang}`);
+        push(`/${router?.asPath?.includes("/user/") ? "user/transaction-history" : "agent/transaction-history"}`);
       } else {
         setIsUploading(false);
         const errorMessage =
@@ -305,10 +311,19 @@ const PaymentSelectionModal = ({
     }
   ];
 
+  // Plugin gateways are only known from the API; PayU always uses the bundled icon whatever slug or logo the API sends, any other plugin falls back to its API logo
+  const pluginPaymentMethods = pluginGateways.map((gateway) => ({
+    id: gateway.slug,
+    name: gateway.name,
+    logo: gateway.logo,
+    icon: gateway.slug?.startsWith("payu") ? payuIcon : null,
+  }));
+
   // Filter available payment methods
-  const availableOnlinePayments = onlinePaymentMethods.filter(
-    (method) => method.available,
-  );
+  const availableOnlinePayments = [
+    ...onlinePaymentMethods.filter((method) => method.available),
+    ...pluginPaymentMethods,
+  ];
 
   const availableOfflinePayments = offlinePaymentMethods.filter(
     (method) => method.available,
@@ -477,12 +492,19 @@ const PaymentSelectionModal = ({
                       )}
                     >
                       <div className="flex items-center justify-center shrink-0 w-6 h-6 relative overflow-hidden">
-                        <Image
-                          src={method.icon}
-                          alt={method.name}
-                          fill
-                          className="object-contain"
-                        />
+                        {method.icon ? (
+                          <Image
+                            src={method.icon}
+                            alt={method.name}
+                            fill
+                            className="object-contain"
+                          />
+                        ) : method.logo ? (
+                          // A plugin's logo host is unknown at build time, so it bypasses the image optimizer's allow-list
+                          <ImageWithPlaceholder src={method.logo} alt={method.name} fill unoptimized className="object-contain" />
+                        ) : (
+                          <FaCreditCard className="brandColor size-6" aria-hidden="true" />
+                        )}
                       </div>
                       <div className="flex flex-1 items-center min-w-px relative">
                         <p className="font-medium relative shrink-0 brandColor text-base text-left whitespace-nowrap">

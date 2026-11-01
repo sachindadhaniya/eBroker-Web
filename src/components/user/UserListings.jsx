@@ -6,7 +6,10 @@ import { FiEye } from "react-icons/fi";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { AiOutlineEdit } from "react-icons/ai";
 import { MdAutorenew, MdDeleteOutline, MdOutlineSell, MdRemoveRedEye } from "react-icons/md";
-import { FaCrown } from "react-icons/fa";
+import { FaCrown, FaCheck } from "react-icons/fa";
+import CustomLink from "../context/CustomLink";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from '@/components/ui/navigation-menu';
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
@@ -14,11 +17,12 @@ import { changePropertyStatusApi, changeProjectStatusApi, deletePropertyApi, del
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import { useTranslation } from "../context/TranslationContext";
-import { renderStatusBadge, RejectionTooltip, useFormatPriceAbbreviated, handlePackageCheck, handleProjectAddCheck, handlePropertyAddCheck } from "@/utils/helperFunction";
+import { renderStatusBadge, RejectionTooltip, useFormatPriceAbbreviated, handlePackageCheck, handleProjectAddCheck, handlePropertyAddCheck, formatExpiryDateLabel } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { exclamationIcon } from '@/assets/svg';
 import CustomPagination from "@/components/ui/custom-pagination";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
     Tooltip,
     TooltipContent,
@@ -108,28 +112,41 @@ const HorizontalCardLoadingSkeleton = ({ itemLength }) => (
 );
 
 const formatDisplayValue = (value) => {
-    if (!value) return "-";
+    if (value === null || value === undefined || value === "") return "-";
 
     return String(value)
         .replace(/_/g, " ")
         .replace(/\b\w/g, (char) => char.toUpperCase());
 };
 
-const getLocationLabel = (item) => [item?.city, item?.state, item?.country].filter(Boolean).join(", ") || "-";
+const getLocationLabel = (item) => {
+    const parts = [item?.address, item?.city, item?.state, item?.country].filter(Boolean);
+    if (parts.length > 0) return parts.join(", ");
+    if (item?.client_address) return item.client_address;
+    if (item?.customer?.address) return item.customer.address;
+    return "-";
+};
 
 const getListingImage = (item) => item?.title_image || item?.image || "";
 
 const getListingTitle = (item) => item?.translated_title || item?.title || "-";
 
 const getListingType = (item, activeTab) => {
-    const rawType = activeTab === "projects" ? item?.type : item?.property_type;
-    return formatDisplayValue(rawType);
+    if (activeTab === "projects") {
+        return formatDisplayValue(item?.type);
+    }
+    const raw = item?.property_type ?? item?.propery_type;
+    if (raw === 0 || raw === "0" || raw === "sell" || raw === "Sell") return "Sell";
+    if (raw === 1 || raw === "1" || raw === "rent" || raw === "Rent") return "Rent";
+    if (raw === 2 || raw === "2" || raw === "sold" || raw === "Sold") return "Sold";
+    if (raw === 3 || raw === "3" || raw === "rented" || raw === "Rented") return "Rented";
+    return formatDisplayValue(raw);
 };
 
 const normalizeListing = (item, activeTab) => ({
     ...item,
     id: item?.id,
-    slugId: item?.slug_id,
+    slugId: item?.slug_id || item?.id,
     title: getListingTitle(item),
     image: getListingImage(item),
     type: getListingType(item, activeTab),
@@ -138,15 +155,16 @@ const normalizeListing = (item, activeTab) => ({
     views: item?.total_click ?? item?.views ?? 0,
     adminStatus: formatDisplayValue(item?.request_status),
     statusActive: Number(item?.status) === 1 && item?.request_status !== "pending" && item?.request_status !== "rejected",
-    price: item?.price || "-",
+    price: item?.price !== null && item?.price !== undefined && item?.price !== "" ? item?.price : "-",
     requestStatus: item?.request_status,
     is_feature_available: item?.is_feature_available,
-    property_type: item?.property_type || null,
+    property_type: item?.property_type ?? item?.propery_type ?? null,
     reject_reason: item?.reject_reason || null,
     edit_reason: item?.edit_reason || null,
     is_expired: item?.is_expired ?? 0,
     interestedUsers: item?.interested_users || [],
     categoryImage: item?.category?.image || "",
+    expiry_date: item?.expiry_date || null,
 });
 
 const MyListings = () => {
@@ -174,10 +192,18 @@ const MyListings = () => {
     const [showPaymentSelection, setShowPaymentSelection] = useState(false);
     const [paymentLoading, setPaymentLoading] = useState(false);
     const [pendingPayAsYouGoAction, setPendingPayAsYouGoAction] = useState(null);
+    const [statusFilter, setStatusFilter] = useState('');
+    const [propertyTypeFilter, setPropertyTypeFilter] = useState('');
 
     const handleOpenStatusModal = (item) => {
         setSelectedListing(item);
         setStatusModalOpen(true);
+    };
+
+    const handleInterestedUsers = (item) => {
+        if (item?.slugId) {
+            router.push(`/user/interested/${item.slugId}?lang=${lang || "en"}`);
+        }
     };
 
     const handleFeatureClick = (e, itemId) => {
@@ -270,7 +296,7 @@ const MyListings = () => {
     }, []);
 
     const listingsQuery = useQuery({
-        queryKey: ["userListings", activeTab, currentPage, lang],
+        queryKey: ["userListings", activeTab, currentPage, lang, statusFilter, propertyTypeFilter],
         enabled: isRouterReady,
         queryFn: async () => {
             const params = {
@@ -278,6 +304,14 @@ const MyListings = () => {
                 offset: offset.toString(),
                 added_as: "user",
             };
+
+            if (statusFilter && statusFilter.trim()) {
+                params.request_status = statusFilter.trim();
+            }
+
+            if (activeTab === "properties" && propertyTypeFilter && propertyTypeFilter.trim()) {
+                params.property_type = propertyTypeFilter.trim();
+            }
 
             if (activeTab === "projects") {
                 return await getUserProjectsApi(params);
@@ -328,6 +362,8 @@ const MyListings = () => {
 
     const handleTabChange = (tab) => {
         setCurrentPage(1);
+        setStatusFilter('');
+        setPropertyTypeFilter('');
 
         router.push(
             {
@@ -393,217 +429,54 @@ const MyListings = () => {
     };
 
 
-<<<<<<< HEAD
     const handleSubmitListingForApproval = (item) => {
         handleEditListing(item);
     };
 
-    const desktopTableColumns = [
-        {
-            header: activeTab === "projects" ? t("projects") : t("property"),
-            accessor: "title",
-            align: "left",
-            renderCell: (item) => (
-                <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md">
-                        <ImageWithPlaceholder
-                            src={item.image}
-                            alt={item.title}
-                            className="h-full w-full object-cover"
-                        />
-                    </div>
-                    <div className="flex flex-col">
-                        <h3 className="max-w-48 truncate text-sm font-bold text-gray-900 xl:max-w-56">
-                            {item.title}
-                        </h3>
-                        <div className="mt-1 flex flex-col md:flex-row gap-1 text-xs text-gray-500">
-                            <div className="flex items-center min-w-0 max-w-full flex-1">
-                                <BiMap size={14} className="mr-1 flex-shrink-0" />
-                                <span className="truncate">{item.location}</span>
-                            </div>
-                            <div className="flex items-center gap-1 rtl:border-r ltr:border-l px-1">
-                                <FiEye size={14} />
-                                <span>{item.views}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            ),
-        },
-        {
-            header: t("propertyType"),
-            accessor: "propertyType",
-            align: "center",
-            renderCell: (item) => (
-                <span className="rounded-md px-3 py-1 text-xs font-medium secondaryTextColor bg-gray-100 text-nowrap">
-                    {item.propertyType}
-                </span>
-            ),
-        },
-        {
-            header: activeTab === "projects" ? t("type") : t("rentSale"),
-            accessor: "type",
-            align: "center",
-            renderCell: (item) => (
-                <span className={`rounded-md px-3 py-1 text-xs text-nowrap font-medium ${item.type === "Sell" ? "primarySellBg primarySellText" : "premiumBgColor primaryRentText"}`}>
-                    {item.type}
-                </span>
-            ),
-        },
-        {
-            header: t("interestedUsers"),
-            accessor: "interestedUsers",
-            align: "center",
-            renderCell: (item) => (
-                item.interestedUsers?.length > 0 ? (
-                    <CustomLink href={`/user/interested/${item.slugId}?lang=${lang || "en"}`} className="flex justify-center">
-                        <div className="flex justify-center overflow-hidden">
-                            {item.interestedUsers.slice(0, 3).map((user) => (
-                                <Avatar key={user?.id} className="h-8 w-8 border-2 border-white">
-                                    <AvatarImage src={user?.profile || ""} alt={user?.name || "User"} />
-                                    <AvatarFallback>{user?.name ? user?.name?.charAt(0) : "U"}</AvatarFallback>
-                                </Avatar>
-                            ))}
-                            {item.interestedUsers.length > 3 && (
-                                <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gray-200 text-xs">
-                                    +{item.interestedUsers.length - 3}
-                                </div>
-                            )}
-                        </div>
-                    </CustomLink>
-                ) : (
-                    <span className="text-xs text-gray-500">-</span>
-                )
-            ),
-        },
-        {
-            header: t("adminStatus"),
-            accessor: "requestStatus",
-            align: "center",
-            renderCell: (item) => (
-                <div className="flex items-center justify-center gap-2">
-                    {renderStatusBadge(item.requestStatus, t)}
-                    {item.requestStatus === "rejected" && <RejectionTooltip reason={item?.reject_reason?.reason} t={t} />}
-                    {item?.edit_reason && <EditReasonTooltip reason={item.edit_reason} />}
-                </div>
-            ),
-        },
-        {
-            header: t("propertyStatus"),
-            accessor: "status",
-            align: "center",
-            renderCell: (item) => (
-                <div className="flex items-center justify-center gap-1">
-                    <Switch
-                        checked={item.statusActive}
-                        onCheckedChange={() => handleToggleStatus(item.id)}
-                        disabled={item.requestStatus === "draft" || item.requestStatus === "pending" || item.requestStatus === "rejected" || item.is_expired === 1}
-                        className={`${item.statusActive ? "!primaryBg" : "!bg-[#28252566]"} rounded-[100px] h-4 w-8 transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
-                    />
-                    <span className={`text-sm ${item.statusActive ? "primaryColor" : "secondryTextColor"} capitalize`}>
-                        {item.statusActive ? t("active") : t("deactive")}
-                    </span>
-                </div>
-            ),
-        },
-        {
-            header: t("price"),
-            accessor: "price",
-            align: "center",
-            renderCell: (item) => item?.price !== "-" ? (
-                <div className="flex items-center font-medium">
-                    <span className="text-sm">
-                        {formatPriceAbbreviated(item.price)}
-                    </span>
-                    <span className="text-sm leading-none truncate font-normal">{item?.property_type === "rent" && item?.rentduration ? "/ " + t(item?.rentduration?.toLowerCase()) : ""}</span>
-                </div>
-            ) : "-",
-        },
-        {
-            header: t("expiryDate"),
-            accessor: "expiry_date",
-            align: "center",
-            renderCell: (item) => {
-                if (!item.expiry_date) return <span className="text-xs">-</span>;
-                const label = formatExpiryDateLabel(item.expiry_date, t);
-                return <span className="text-sm font-medium secondryTextColor text-nowrap">{label}</span>;
-            },
-        },
-        {
-            header: t("action"),
-            accessor: "id",
-            align: "center",
-            renderCell: (item, rowIndex) => {
-                const isLastRow = rowIndex === currentListings.length - 1;
-                const isFirstRow = rowIndex === 0;
-                const totalRows = currentListings.length;
-                return (
-                    <div className="flex items-center justify-center gap-2">
-                        <Button size="sm" variant="outline" className="blueTextColor blueBgLight hover:blueBgLight hover:blueTextColor h-8 w-8 p-0" onClick={() => handleViewListing(item)}>
-                            <MdRemoveRedEye className="h-4 w-4" />
-                        </Button>
-                        {item?.request_status === "draft" ? (
-                            <Button size="sm" variant="ghost" className="primaryBg primaryText hover:primaryBg hover:primaryColor h-8 w-8 p-0" onClick={() => handleSubmitListingForApproval(item)}>
-                                <FaCheck className="text-white h-4 w-4" />
-                            </Button>
-                        ) : null}
-                        <NavigationMenu className={`${isRtl ? "[&_div:nth-child(2)]:!left-5 [&_div:nth-child(2)]:!right-auto" : "[&_div:nth-child(2)]:!right-5 [&_div:nth-child(2)]:!left-auto"} relative  [&_div:nth-child(2)>div]:!z-[9999] [&_div:nth-child(2)>div]:!bg-white [&_div:nth-child(2)>div]:!shadow-lg [&_div:nth-child(2)>div]:!border [&_div:nth-child(2)>div]:!rounded-lg [&_div:nth-child(2)>div]:!relative ${totalRows === 1 ? "[&_div:nth-child(2)]:!-bottom-[30px] [&_div:nth-child(2)]:!top-auto" : ""} ${isLastRow && totalRows > 1 ? "[&_div:nth-child(2)]:!bottom-[40px] [&_div:nth-child(2)]:!top-auto" : ""} ${isFirstRow && totalRows > 1 ? "[&_div:nth-child(2)]:!top-0 [&_div:nth-child(2)]:!bottom-auto" : ""}`}>
-                            <NavigationMenuList>
-                                <NavigationMenuItem>
-                                    <NavigationMenuTrigger className="primaryRentBg primaryRentText [&_svg.lucide]:hidden hover:primaryRentBg data-[state=open]:!primaryRentBg data-[state=open]:!primaryRentText hover:primaryRentText data-[state=active]:!primaryRentBg data-[state=active]:!primaryRentText p-3 focus:primaryRentBg focus:primaryRentText">
-                                        <BsThreeDotsVertical className="h-4 w-4" />
-                                    </NavigationMenuTrigger>
-                                    <NavigationMenuContent className="grid !w-[170px] gap-1 relative z-[9999] !max-w-[170px] !min-w-[170px]">
-                                        {item.is_expired === 1 ? (
-                                            <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer text-sm' onClick={() => handleRenewListing(item)}>
-                                                <MdAutorenew />{t("renewListing")}
-                                            </NavigationMenuLink>
-                                        ) : (
-                                            <>
-                                                {item.slugId && item.interestedUsers?.length > 0 && (
-                                                    <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer text-sm' onClick={() => handleInterestedUsers(item)}>
-                                                        <FiEye />{t("interestedUsers")}
-                                                    </NavigationMenuLink>
-                                                )}
-                                                {item.requestStatus !== "pending" && item?.property_type !== "rented" && item?.property_type !== "sold" && item?.type !== "Rented" && item?.type !== "Sold" && (
-                                                    <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer text-sm' onClick={() => handleEditListing(item)}>
-                                                        <AiOutlineEdit />{t("edit")}
-                                                    </NavigationMenuLink>
-                                                )}
-                                                {item.requestStatus !== "pending" && item?.is_feature_available && (
-                                                    <NavigationMenuLink onClick={(e) => handleFeatureClick(e, item?.id)} className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer text-sm'>
-                                                        <FaCrown />{t("featured")}
-                                                    </NavigationMenuLink>
-                                                )}
-                                                {activeTab === "properties" && item.requestStatus !== "pending" && item.statusActive && item?.property_type !== "sold" && item?.type !== "Sold" && (
-                                                    <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer text-sm' onClick={() => handleOpenStatusModal(item)}>
-                                                        <MdOutlineSell />{t("changeStatus")}
-                                                    </NavigationMenuLink>
-                                                )}
-                                                <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer text-sm' onClick={() => handleDeleteListing(item)}>
-                                                    <MdDeleteOutline />{t("delete")}
-                                                </NavigationMenuLink>
-                                            </>
-                                        )}
-                                    </NavigationMenuContent>
-                                </NavigationMenuItem>
-                            </NavigationMenuList>
-                        </NavigationMenu>
-                    </div>
-                );
-            },
-        },
-    ];
-
-=======
->>>>>>> stage/pre-merge-working-tree
     return (
         <div className="flex flex-col rounded-xl md:rounded-2xl border newBorderColor w-full h-full bg-white overflow-auto">
             <div className="flex flex-col items-center gap-4 p-6 border-b newBorderColor lg:flex-row lg:items-center lg:justify-between">
                 <h1 className="text-xl font-bold brandColor">
                     {activeTab === "properties" ? t("myProperties") : t("myProjects")}
                 </h1>
-                <div className="w-full sm:w-fit flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="w-full lg:w-fit flex flex-col sm:flex-row flex-wrap sm:items-center gap-3">
+                    {/* Status Filter */}
+                    <Select value={statusFilter} onValueChange={(value) => {
+                        setStatusFilter(value);
+                        setCurrentPage(1);
+                    }}>
+                        <SelectTrigger className="w-full sm:w-[150px] brandColor bg-white newBorder focus:ring-0">
+                            <SelectValue placeholder={t("status")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value=" ">{t("all")}</SelectItem>
+                            <SelectItem value="approved">{t("approved")}</SelectItem>
+                            <SelectItem value="rejected">{t("rejected")}</SelectItem>
+                            <SelectItem value="pending">{t("pending")}</SelectItem>
+                            <SelectItem value="expired">{t("expired")}</SelectItem>
+                            <SelectItem value="draft">{t("draft")}</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    {/* Property Type Filter */}
+                    {activeTab === "properties" && (
+                        <Select value={propertyTypeFilter} onValueChange={(value) => {
+                            setPropertyTypeFilter(value);
+                            setCurrentPage(1);
+                        }}>
+                            <SelectTrigger className="w-full sm:w-[150px] brandColor bg-white newBorder focus:ring-0">
+                                <SelectValue placeholder={t("propertyType")} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value=" ">{t("all")}</SelectItem>
+                                <SelectItem value="0">{t("sell")}</SelectItem>
+                                <SelectItem value="1">{t("rent")}</SelectItem>
+                                <SelectItem value="2">{t("sold")}</SelectItem>
+                                <SelectItem value="3">{t("rented")}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    )}
+
                     <button type="button" onClick={handleAddListing} className="px-3 py-2 brandBg text-white font-medium text-base rounded-lg cursor-pointer">
                         {activeTab === "projects" ? t("addProject") : t("addProperty")}
                     </button>
@@ -638,9 +511,11 @@ const MyListings = () => {
                         <div className="flex flex-col gap-4">
                             {currentListings.map((item) => {
                                 const canFeature = item.requestStatus !== "pending" && Boolean(item?.is_feature_available);
-                                const canChangeStatus = activeTab === "properties" && item.requestStatus !== "pending" && item.statusActive && item?.property_type !== "sold" && item?.type !== "Sold";
+                                const canChangeStatus = activeTab === "properties" && item.requestStatus !== "pending" && item.statusActive && item?.property_type !== "sold" && item?.type !== "Sold" && item?.property_type !== 2 && item?.property_type !== "2";
                                 const isExpired = item.is_expired === 1;
-                                const hasMoreActions = isExpired || canFeature || canChangeStatus;
+                                const hasInterestedUsers = item.slugId && item.interestedUsers?.length > 0;
+                                const hasMoreActions = isExpired || canFeature || canChangeStatus || hasInterestedUsers;
+                                const isRent = item?.property_type === 1 || item?.property_type === "1" || item?.property_type === "rent" || item?.type === "Rent";
 
                                 return (
                                     <div
@@ -661,7 +536,7 @@ const MyListings = () => {
                                             </div>
                                             <div className="flex flex-col gap-2 min-w-0 flex-1 justify-center">
                                                 <div className="w-fit">
-                                                    <span className={`rounded-md px-2.5 py-0.5 text-xs font-semibold ${item.type === "Sell" ? "primarySellBg primarySellText" : "premiumBgColor primaryRentText"}`}>
+                                                    <span className={`rounded-md px-2.5 py-0.5 text-xs font-semibold ${item.type === "Sell" ? "primarySellBg primarySellText" : item.type === "Rent" ? "primaryRentBg primaryRentText" : "premiumBgColor primaryRentText"}`}>
                                                         {item.type}
                                                     </span>
                                                 </div>
@@ -675,12 +550,12 @@ const MyListings = () => {
                                                 <div className="flex items-center flex-wrap gap-2 text-xs text-gray-500">
                                                     <div className="flex items-center gap-1 min-w-0">
                                                         <BiMap size={15} className="shrink-0" />
-                                                        <span className="truncate max-w-[150px] sm:max-w-[200px]">{item.location}</span>
+                                                        <span className="truncate max-w-[150px] sm:max-w-[200px]" title={item.location}>{item.location}</span>
                                                     </div>
                                                     <div className="h-3 w-px bg-gray-300 shrink-0" />
                                                     <div className="flex items-center gap-1 shrink-0">
                                                         <BiBuildingHouse size={15} className="shrink-0" />
-                                                        <span>{t("type")}: {item.propertyType}</span>
+                                                        <span>{t("category") || t("propertyType")}: {item.propertyType}</span>
                                                     </div>
                                                     <div className="h-3 w-px bg-gray-300 shrink-0" />
                                                     <div className="flex items-center gap-1 shrink-0">
@@ -691,7 +566,7 @@ const MyListings = () => {
                                             </div>
                                         </div>
 
-                                        {/* Right section: Admin Status, Property Status, Price, Actions */}
+                                        {/* Right section: Admin Status, Property Status, Price, Expiry Date, Interested Users, Actions */}
                                         <div className="flex items-center justify-between xl:justify-end gap-5 shrink-0 pt-3 xl:pt-0 border-t xl:border-t-0 newBorderColor">
                                             {/* Admin Status */}
                                             <div className="flex flex-col gap-1.5 items-start min-w-[110px]">
@@ -725,12 +600,44 @@ const MyListings = () => {
                                                 {item?.price !== "-" ? (
                                                     <div className="flex items-center font-bold text-base primaryColor">
                                                         <span>{formatPrice(item.price, getListingCurrencyCode(item), getListingCurrencySymbol(item))}</span>
-                                                        <span className="text-xs leading-none truncate font-normal ml-0.5">{item?.property_type === "rent" && item?.rentduration ? "/ " + t(item?.rentduration?.toLowerCase()) : ""}</span>
+                                                        <span className="text-xs leading-none truncate font-normal ml-0.5">{isRent && item?.rentduration ? "/ " + t(item?.rentduration?.toLowerCase()) : ""}</span>
                                                     </div>
                                                 ) : (
                                                     <span className="text-sm font-medium text-gray-500">-</span>
                                                 )}
                                             </div>
+
+                                            {/* Expiry Date */}
+                                            {item.expiry_date && (
+                                                <div className="flex flex-col gap-1.5 items-start min-w-[95px]">
+                                                    <span className="text-xs font-medium leadColor">{t("expiryDate")}</span>
+                                                    <span className="text-xs sm:text-sm font-medium secondryTextColor text-nowrap">
+                                                        {formatExpiryDateLabel(item.expiry_date, t)}
+                                                    </span>
+                                                </div>
+                                            )}
+
+                                            {/* Interested Users */}
+                                            {item.interestedUsers?.length > 0 && (
+                                                <div className="flex flex-col gap-1.5 items-start min-w-[90px]">
+                                                    <span className="text-xs font-medium leadColor">{t("interestedUsers")}</span>
+                                                    <CustomLink href={`/user/interested/${item.slugId}?lang=${lang || "en"}`} className="flex items-center">
+                                                        <div className="flex overflow-hidden">
+                                                            {item.interestedUsers.slice(0, 3).map((user) => (
+                                                                <Avatar key={user?.id} className="h-6 w-6 border border-white">
+                                                                    <AvatarImage src={user?.profile || ""} alt={user?.name || "User"} />
+                                                                    <AvatarFallback>{user?.name ? user?.name?.charAt(0) : "U"}</AvatarFallback>
+                                                                </Avatar>
+                                                            ))}
+                                                            {item.interestedUsers.length > 3 && (
+                                                                <div className="flex h-6 w-6 items-center justify-center rounded-full border border-white bg-gray-200 text-[10px]">
+                                                                    +{item.interestedUsers.length - 3}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </CustomLink>
+                                                </div>
+                                            )}
 
                                             {/* Actions */}
                                             <div className="flex items-center gap-2 shrink-0">
@@ -743,6 +650,18 @@ const MyListings = () => {
                                                 >
                                                     <MdRemoveRedEye className="h-4 w-4" />
                                                 </Button>
+
+                                                {item.request_status === "draft" && (
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        className="primaryBg text-white hover:primaryBg hover:opacity-90 h-9 w-9 p-0 rounded-lg"
+                                                        onClick={() => handleSubmitListingForApproval(item)}
+                                                        title={t("continueDraft") || t("edit")}
+                                                    >
+                                                        <FaCheck className="h-4 w-4 text-white" />
+                                                    </Button>
+                                                )}
 
                                                 {item.requestStatus !== "pending" && item?.property_type !== "rented" && item?.property_type !== "sold" && item?.type !== "Rented" && item?.type !== "Sold" && item.is_expired !== 1 && (
                                                     <Button
@@ -788,6 +707,15 @@ const MyListings = () => {
                                                                 </DropdownMenuItem>
                                                             ) : (
                                                                 <>
+                                                                    {hasInterestedUsers && (
+                                                                        <DropdownMenuItem
+                                                                            className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md"
+                                                                            onClick={() => handleInterestedUsers(item)}
+                                                                        >
+                                                                            <FiEye className="h-4 w-4" />
+                                                                            <span>{t("interestedUsers")}</span>
+                                                                        </DropdownMenuItem>
+                                                                    )}
                                                                     {canFeature && (
                                                                         <DropdownMenuItem
                                                                             className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md"
@@ -843,9 +771,11 @@ const MyListings = () => {
                     <div key={index} className="h-[360px] rounded-[12px] border-[1px] newBorderColor animate-pulse bg-gray-50" />
                 )) : currentListings.map((item) => {
                     const canFeature = item.requestStatus !== "pending" && Boolean(item?.is_feature_available);
-                    const canChangeStatus = activeTab === "properties" && item.requestStatus !== "pending" && item.statusActive && item?.property_type !== "sold" && item?.type !== "Sold";
+                    const canChangeStatus = activeTab === "properties" && item.requestStatus !== "pending" && item.statusActive && item?.property_type !== "sold" && item?.type !== "Sold" && item?.property_type !== 2 && item?.property_type !== "2";
                     const isExpired = item.is_expired === 1;
-                    const hasMoreActions = isExpired || canFeature || canChangeStatus;
+                    const hasInterestedUsers = item.slugId && item.interestedUsers?.length > 0;
+                    const hasMoreActions = isExpired || canFeature || canChangeStatus || hasInterestedUsers;
+                    const isRent = item?.property_type === 1 || item?.property_type === "1" || item?.property_type === "rent" || item?.type === "Rent";
 
                     return (
                         <div key={item.id} className="flex flex-col gap-2 items-start justify-start lg:items-center lg:justify-between p-4 rounded-[12px] border-[1px] newBorderColor hover:shadow-sm transition-shadow">
@@ -870,7 +800,7 @@ const MyListings = () => {
 
                             <div className="flex w-full justify-between items-center pb-2 border-b">
                                 <p className="text-sm leadColor">{activeTab === "projects" ? t("type") : t("rentSale")}</p>
-                                <span className={`px-4 py-[2px] rounded-[8px] text-sm font-semibold ${item.type === "Sell" ? "primarySellBg primarySellText" : "premiumBgColor primaryRentText"}`}>
+                                <span className={`px-4 py-[2px] rounded-[8px] text-sm font-semibold ${item.type === "Sell" ? "primarySellBg primarySellText" : item.type === "Rent" ? "primaryRentBg primaryRentText" : "premiumBgColor primaryRentText"}`}>
                                     {item.type}
                                 </span>
                             </div>
@@ -879,12 +809,12 @@ const MyListings = () => {
                                     <p className="text-sm leadColor">{t("location")}</p>
                                     <div className="flex items-center">
                                         <BiMap size={16} />
-                                        <span>{item.location}</span>
+                                        <span className="truncate max-w-[200px]" title={item.location}>{item.location}</span>
                                     </div>
                                 </div>
                                 <div className="flex justify-between items-center pb-2 border-b">
-                                    <p className="leadColor text-sm">{t("type")}:</p>
-                                    {item.propertyType}
+                                    <p className="leadColor text-sm">{t("category") || t("propertyType")}:</p>
+                                    <span>{item.propertyType}</span>
                                 </div>
                                 <div className="flex justify-between items-center pb-2 border-b">
                                     <p className="leadColor text-sm">{t("views")}:</p>
@@ -923,7 +853,32 @@ const MyListings = () => {
                                 {item?.price !== "-" && (
                                     <div className="flex justify-between items-center pb-2 border-b">
                                         <span className="text-sm font-medium leadColor">{t("price")}</span>
-                                        <span className="text-base font-bold primaryColor">{formatPrice(item.price, getListingCurrencyCode(item), getListingCurrencySymbol(item))}</span>
+                                        <div className="flex items-center font-bold text-base primaryColor">
+                                            <span>{formatPrice(item.price, getListingCurrencyCode(item), getListingCurrencySymbol(item))}</span>
+                                            <span className="text-xs leading-none truncate font-normal ml-0.5">
+                                                {isRent && item?.rentduration ? "/ " + t(item?.rentduration?.toLowerCase()) : ""}
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {item.expiry_date && (
+                                    <div className="flex justify-between items-center pb-2 border-b">
+                                        <span className="text-sm font-medium leadColor">{t("expiryDate")}</span>
+                                        <span className="text-sm font-medium secondryTextColor">
+                                            {formatExpiryDateLabel(item.expiry_date, t)}
+                                        </span>
+                                    </div>
+                                )}
+
+                                {item.interestedUsers?.length > 0 && (
+                                    <div className="flex justify-between items-center pb-2 border-b">
+                                        <span className="text-sm font-medium leadColor">{t("interestedUsers")}</span>
+                                        <CustomLink href={`/user/interested/${item.slugId}?lang=${lang || "en"}`} className="flex items-center">
+                                            <span className="text-sm font-semibold primaryColor underline">
+                                                {item.interestedUsers.length} {t("users")}
+                                            </span>
+                                        </CustomLink>
                                     </div>
                                 )}
 
@@ -939,6 +894,18 @@ const MyListings = () => {
                                         >
                                             <MdRemoveRedEye className="h-4 w-4" />
                                         </Button>
+
+                                        {item.request_status === "draft" && (
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                className="primaryBg text-white hover:primaryBg hover:opacity-90 h-8 w-8 p-0 rounded-lg"
+                                                onClick={() => handleSubmitListingForApproval(item)}
+                                                title={t("continueDraft") || t("edit")}
+                                            >
+                                                <FaCheck className="h-4 w-4 text-white" />
+                                            </Button>
+                                        )}
 
                                         {item.requestStatus !== "pending" && item?.property_type !== "rented" && item?.property_type !== "sold" && item?.type !== "Rented" && item?.type !== "Sold" && item.is_expired !== 1 && (
                                             <Button
@@ -984,6 +951,15 @@ const MyListings = () => {
                                                         </DropdownMenuItem>
                                                     ) : (
                                                         <>
+                                                            {hasInterestedUsers && (
+                                                                <DropdownMenuItem
+                                                                    className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md"
+                                                                    onClick={() => handleInterestedUsers(item)}
+                                                                >
+                                                                    <FiEye className="h-4 w-4" />
+                                                                    <span>{t("interestedUsers")}</span>
+                                                                </DropdownMenuItem>
+                                                            )}
                                                             {canFeature && (
                                                                 <DropdownMenuItem
                                                                     onClick={(e) => handleFeatureClick(e, item?.id)}

@@ -1,22 +1,6 @@
-<<<<<<< HEAD
-import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
-import { useTranslation } from '../context/TranslationContext';
-import { FaFacebookF, FaYoutube } from 'react-icons/fa';
-import { AiFillInstagram } from 'react-icons/ai';
-import { FaXTwitter, FaLinkedin } from 'react-icons/fa6';
-import { BiGroup } from 'react-icons/bi';
-import { FiUserCheck, FiUserPlus } from 'react-icons/fi';
-import Link from 'next/link';
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
-import { VerifiedAgentBadge } from '@/utils/helperFunction';
-import { useSelector } from 'react-redux';
-import { useFollowAgent } from '@/hooks/useFollowAgent';
-import LoginModal from '@/components/modal/LoginModal';
 
-=======
 "use client";
->>>>>>> stage/pre-merge-working-tree
+
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
@@ -38,11 +22,7 @@ import { FaWhatsapp } from "react-icons/fa";
 const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true }) => {
     const t = useTranslation();
     const router = useRouter();
-<<<<<<< HEAD
-    const webSettings = useSelector((state) => state?.WebSetting?.data);
-    const userData = useSelector((state) => state.User?.data);
-    const [showLoginModal, setShowLoginModal] = useState(false);
-=======
+
     const dispatch = useDispatch();
     const userData = useSelector((state) => state.User?.data);
     const webSettingsQuery = useQuery(webSettingsQueryDef());
@@ -53,46 +33,13 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
     const [showAppointmentModal, setShowAppointmentModal] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
     const isBookingFromProperty = false;
->>>>>>> stage/pre-merge-working-tree
+
 
     const [hasMounted, setHasMounted] = useState(false);
     useEffect(() => {
         setHasMounted(true);
     }, []);
-<<<<<<< HEAD
 
-    const agentId = agent?.is_admin ? 0 : agent?.id;
-    const isOwnProfile = hasMounted && (
-        userData?.slug_id && agent?.slug_id
-            ? userData.slug_id === agent.slug_id
-            : userData?.id != null && Number(userData.id) === Number(agent?.id)
-    );
-
-    const initialIsFollowing = Boolean(agent?.is_following);
-    const initialFollowersCount = Number(agent?.followers_count || 0);
-
-    const { isFollowing, followersCount, toggle: toggleFollow, isLoading: isFollowLoading } = useFollowAgent(agentId, {
-        initialIsFollowing,
-        initialFollowersCount,
-        onRequireLogin: () => setShowLoginModal(true),
-    });
-
-    const handleFollowClick = (e) => {
-        e.stopPropagation();
-        toggleFollow();
-    };
-
-    const socialMediaLinks = [
-        { name: "Facebook", icon: "facebook", url: agent?.agent_profile?.facebook_id },
-        { name: "Instagram", icon: "instagram", url: agent?.agent_profile?.instagram_id },
-        { name: "Twitter", icon: "twitter", url: agent?.agent_profile?.twitter_id },
-        { name: "LinkedIn", icon: "linkedin", url: agent?.agent_profile?.linkedin_id },
-        { name: "YouTube", icon: "youtube", url: agent?.agent_profile?.youtube_id },
-    ];
-
-    const hasAtLeastOneSocialLink = socialMediaLinks.some(link => !!link.url);
-    const visibleSocialLinks = socialMediaLinks.filter(link => !!link.url);
-=======
 
     const isListView = variant === "list";
     const agentId = agent?.id;
@@ -131,7 +78,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
             : callNumber
                 ? "call"
                 : null;
->>>>>>> stage/pre-merge-working-tree
+
 
     const handleCardClick = () => {
         if (!agent) return;
@@ -458,103 +405,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                         className={`w-full h-full ${hasBanner ? "object-cover" : "object-contain"}`}
                         loading="lazy"
                     />
-<<<<<<< HEAD
 
-                    {/* Verified badge */}
-                    {agent?.is_agent_verified && (
-                        <div className="absolute top-6 left-6 rtl:right-6 bg-white text-black text-sm font-medium rounded-md px-2 py-1 flex w-fit items-center gap-1 z-10">
-                            <VerifiedAgentBadge color={webSettings?.system_color} width={18} height={18} />
-                            {t("verified")}
-                        </div>
-                    )}
-
-                    {/* Follow button on image */}
-                    {!isOwnProfile && agentId != null && (
-                        <button
-                            type="button"
-                            onClick={handleFollowClick}
-                            disabled={isFollowLoading}
-                            aria-label={isFollowing ? t("unfollow") : t("follow")}
-                            title={isFollowing ? t("unfollow") : t("follow")}
-                            className="group absolute top-6 right-6 rtl:right-auto rtl:left-6 h-8 rounded-lg bg-black/80 sm:hover:bg-black flex items-center px-2 overflow-hidden z-10 transition-colors disabled:opacity-60"
-                        >
-                            <span className="flex items-center gap-0 sm:group-hover:gap-1 transition-all duration-500 ease-in-out">
-                                {isFollowing ? (
-                                    <FiUserCheck className="w-4 h-4 text-white shrink-0" />
-                                ) : (
-                                    <FiUserPlus className="w-4 h-4 text-white shrink-0" />
-                                )}
-                                <span className="max-w-0 sm:group-hover:max-w-[100px] opacity-0 sm:group-hover:opacity-100 overflow-hidden whitespace-nowrap text-xs font-medium text-white transition-all duration-300 ease-in-out">
-                                    {isFollowing ? t("unfollow") : t("follow")}
-                                </span>
-                            </span>
-                        </button>
-                    )}
-
-
-                    {/* Social Media icons */}
-                    {hasAtLeastOneSocialLink && (
-                        <div className="absolute left-4 right-4 bottom-[-40px] group-hover:bottom-0 opacity-0 group-hover:opacity-100 bg-black rounded-b-lg h-10 flex items-center justify-around gap-2 px-2 transition-all duration-500 ease-in-out z-20">
-                            {visibleSocialLinks.map((link, idx) => {
-                                return (
-                                    <React.Fragment key={link.name}>
-                                        <Link
-                                            href={link.url}
-                                            target="_blank"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === ' ') {
-                                                    e.stopPropagation();
-                                                }
-                                            }}
-                                            rel="noopener noreferrer"
-                                            className="text-white transition-transform duration-300"
-                                            aria-label={`${link.name} - ${agent?.name}`}
-                                        >
-                                            {getIcon(link.icon)}
-                                            <span className="sr-only">{link.name}</span>
-                                        </Link>
-                                        {visibleSocialLinks.length - 1 > idx && <span className='border-l leadBorderColor h-4' />}
-                                    </React.Fragment>
-                                );
-                            })}
-                        </div>
-                    )}
-                </div>
-
-                {/* Agent info */}
-                <div className="p-4 lg:p-3">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                        <h3 className="text-lg font-bold text-gray-800 line-clamp-1">{agent?.name}</h3>
-                        <div className="primaryBgLight12 rounded-lg px-2 py-0.5 flex items-center gap-1 shrink-0">
-                            <BiGroup className="w-3.5 h-3.5 primaryColor flex-shrink-0" />
-                            <span className="text-xs font-semibold primaryColor leading-tight whitespace-nowrap">
-                                {followersCount} {followersCount === 1 ? t("follower") : t("followers")}
-                            </span>
-                        </div>
-                    </div>
-                    <p className="mb-4 truncate text-sm text-gray-500">{agent?.email}</p>
-
-                    <div className="flex flex-col items-center justify-evenly gap-2 border border-gray-100 rounded-lg p-3 xl:p-2 primaryBackgroundBg">
-                        <div className="text-center flex items-center justify-center">
-                            <p className="text-base font-medium leadColor">{t("properties")}:</p>
-                            <p className="text-base font-medium leadColor ml-1">{agent?.property_count}</p>
-                        </div>
-                        <div className='w-full h-[0.5px] newBorder' />
-                        <div className="text-center flex items-center justify-center">
-                            <p className="text-base font-medium leadColor">{t("projects")}:</p>
-                            <p className="text-base font-medium leadColor ml-1">{agent?.projects_count}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {showLoginModal && (
-                <LoginModal showLogin={showLoginModal} setShowLogin={setShowLoginModal} />
-            )}
-=======
                 </div>
             </div>
 
@@ -602,7 +453,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
             {followButton}
             {loginModal}
             {appointmentModal}
->>>>>>> stage/pre-merge-working-tree
+
         </div>
     );
 };

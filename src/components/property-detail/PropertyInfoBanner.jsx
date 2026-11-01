@@ -1,12 +1,8 @@
 import { useTranslation } from "../context/TranslationContext";
-<<<<<<< HEAD
-import { capitalizeFirstLetter, formatPriceAbbreviated, getDisplayValueForOption, truncate } from "@/utils/helperFunction";
-import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
-import Image from "next/image";
-=======
+
 import { capitalizeFirstLetter, getDisplayValueForOption } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
->>>>>>> stage/pre-merge-working-tree
+
 import { LuMapPin } from "react-icons/lu";
 import { IoMdTime } from "react-icons/io";
 import { ReactSVG } from "react-svg";
@@ -65,21 +61,19 @@ const PropertyInfoBanner = ({ property }) => {
             <div className="flex justify-center items-center gap-2">
               <span className="hidden md:block text-nowrap leadColor text-sm font-medium">{t("propertyId")} : {property?.id}</span>
               <span
-                className={`status-badge self-end ${property?.property_type === "sell" ? "primarySellBg primarySellText" : "primaryRentBg primaryRentText"} mr-3`}
+                className={`status-badge self-end ${(property?.property_type === "rent" || property?.property_type === "Rent" || property?.property_type === 1 || property?.property_type === "1" || String(property?.property_type || "").toLowerCase() === "rent") ? "primaryRentBg primaryRentText" : "primarySellBg primarySellText"} mr-3`}
               >
-                {t(property?.property_type)}
+                {t((property?.property_type === "rent" || property?.property_type === "Rent" || property?.property_type === 1 || property?.property_type === "1" || String(property?.property_type || "").toLowerCase() === "rent") ? "rent" : "sell")}
               </span>
             </div>
             <span className="brandColor text-sm font-bold sm:text-base md:text-xl lg:text-2xl">
-<<<<<<< HEAD
-              {formatPriceAbbreviated(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
-=======
+
               {formatPrice(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
->>>>>>> stage/pre-merge-working-tree
-              {property?.property_type === "rent" &&
-                property?.rent_duration && (
+
+              {(property?.property_type === "rent" || property?.property_type === "Rent" || property?.property_type === 1 || property?.property_type === "1" || String(property?.property_type || "").toLowerCase() === "rent") &&
+                (property?.rentduration || property?.rent_duration) && (
                   <span className="ml-1 text-sm font-normal">
-                    /{property?.rent_duration}
+                    /{t((property?.rentduration || property?.rent_duration)?.toLowerCase()) || (property?.rentduration || property?.rent_duration)}
                   </span>
                 )}
             </span>
@@ -90,7 +84,7 @@ const PropertyInfoBanner = ({ property }) => {
         <div className="leadColor flex items-center text-sm">
           <LuMapPin className="mr-1 text-lg shrink-0" />
           <span>
-            {property?.address}, {property?.city}, {property?.state}
+            {[property?.address, property?.city, property?.state, property?.country].filter(Boolean).filter((val, idx, arr) => arr.indexOf(val) === idx).join(", ")}
           </span>
         </div>
         <div className="place-self-center flex flex-wrap justify-center md:justify-normal items-center gap-4 md:gap-4 [&>div:last-child>span]:border-0">

@@ -8,6 +8,7 @@ import Layout from "@/components/layout/Layout";
 import { getSocietyProfileApi } from "@/api/apiRoutes";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { 
+  BiBuilding,
   BiBuildingHouse, 
   BiCalendar, 
   BiCheckCircle, 

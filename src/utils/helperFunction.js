@@ -160,10 +160,7 @@ const formatCompactMagnitude = (numericPrice, currencyCode) => {
   return String(numericPrice);
 };
 
-<<<<<<< HEAD
-=======
-// overrideSettings, when passed, wins over store.getState() — reading Redux directly here caused a hydration mismatch (number_with_suffix empty server-side, so full price rendered vs. abbreviated once Redux populated client-side) on SSR-active pages; see formatPriceAbbreviatedIndian below for the same issue. Existing call sites without it keep the old (still mismatched) Redux-read behavior.
->>>>>>> stage/pre-merge-working-tree
+// overrideSettings, when passed, wins over store.getState()
 export const formatPriceAbbreviated = (price, currencyCode, currencySymbol, overrideSettings) => {
   try {
     const systemSettingsData = overrideSettings ?? store?.getState()?.WebSetting?.data;
@@ -222,7 +219,6 @@ export const formatPriceAbbreviated = (price, currencyCode, currencySymbol, over
   }
 };
 
-<<<<<<< HEAD
 export const formatPriceAbbreviatedIndian = (price, currencySymbol, overrideSettings) => {
   try {
     const systemSettingsData = overrideSettings ?? store?.getState()?.WebSetting?.data;
@@ -237,116 +233,6 @@ export const formatPriceAbbreviatedIndian = (price, currencySymbol, overrideSett
       "";
     if (fullPriceShow) {
       return `${symbol}${formatCompactMagnitude(numericPrice, "INR")}`;
-=======
-// Caps Indian-locale compact suffixes at Cr (no chained "KCr"/"LCr" past 1 crore).
-const formatIndianCompactCurrency = (numericPrice, currencyCode) => {
-  const sign = numericPrice < 0 ? "-" : "";
-  const abs = Math.abs(numericPrice);
-
-  let value = abs;
-  let suffix = "";
-  if (abs >= 10000000) {
-    value = abs / 10000000;
-    suffix = "Cr";
-  } else if (abs >= 100000) {
-    value = abs / 100000;
-    suffix = "L";
-  } else if (abs >= 1000) {
-    value = abs / 1000;
-    suffix = "K";
-  }
-
-  const numberPart = parseFloat(value.toFixed(2)).toString();
-
-  const symbol =
-    new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: currencyCode,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    })
-      .formatToParts(0)
-      .find((part) => part.type === "currency")?.value || "";
-
-  return `${sign}${symbol}${numberPart}${suffix}`;
-};
-
-// Same formatting as formatPriceAbbreviated, but subscribed via useSelector so price displays re-render when the active country changes (formatPriceAbbreviated reads the store imperatively and misses updates otherwise).
-export const useFormatPriceAbbreviated = () => {
-  const systemSettingsData = useSelector((state) => state?.WebSetting?.data);
-  const activeCountry = useSelector((state) => state?.CountrySettings?.active_country);
-
-  return useCallback(
-    (price, currencyCode, currencySymbol) => {
-      try {
-        const resolvedCurrencyCode =
-          currencyCode ||
-          systemSettingsData?.selected_currency_data?.code ||
-          "INR";
-
-        const systemDefaultCurrencyCode =
-          systemSettingsData?.selected_currency_data?.code || "INR";
-        const suffixLocale = activeCountry?.currency_code
-          ? currencyLocaleMap[activeCountry.currency_code]
-          : currencyLocaleMap[systemDefaultCurrencyCode];
-
-        const useCompactNotation =
-          systemSettingsData?.number_with_suffix === "1";
-
-        if (price === null || price === undefined || price === "") {
-          return "";
-        }
-
-        const numericPrice = Number(price);
-
-        if (!Number.isFinite(numericPrice)) {
-          return "";
-        }
-
-        const resolvedLocale =
-          suffixLocale || currencyLocaleMap[resolvedCurrencyCode];
-
-        // Intl's en-IN compact notation chains K/L on top of Cr past 1 crore (e.g. "5.49KCr" for 54,90,00,000) instead of stopping at Cr, so Indian-locale compacting is done manually and capped at Cr.
-        if (useCompactNotation && resolvedLocale === "en-IN") {
-          return formatIndianCompactCurrency(numericPrice, resolvedCurrencyCode);
-        }
-
-        return new Intl.NumberFormat(resolvedLocale, {
-          style: "currency",
-          currency: resolvedCurrencyCode,
-          notation: useCompactNotation ? "compact" : "standard",
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 2,
-        }).format(numericPrice);
-      } catch (error) {
-        console.error("Error in formatPriceAbbreviated:", error);
-
-        const currencySymbolFallback =
-          currencySymbol || systemSettingsData?.currency_symbol || "";
-
-        return `${currencySymbolFallback}${Number(price || 0).toLocaleString()}`;
-      }
-    },
-    [activeCountry, systemSettingsData]
-  );
-};
-
-// overrideSettings, when passed, wins over store.getState(). SSR-active pages should pass the SSR-consistent webSettings value (e.g. via useFormatPrice()) instead of relying on this reading Redux directly — Redux's WebSetting slice is empty server-side and only populated post-mount, so number_with_suffix (and abbreviated-vs-full format) differed between server and client's first render, a real hydration mismatch.
-export const formatPriceAbbreviatedIndian = (price, currencySymbol, overrideSettings) => {
-  const systemSettingsData = overrideSettings ?? store.getState()?.WebSetting?.data;
-  const FullPriceShow = systemSettingsData?.number_with_suffix === "1";
-  if (FullPriceShow) {
-    if (price >= 1000000000) {
-      return (price / 1000000000).toFixed(1) + "Ab";
-    } else if (price >= 10000000) {
-      return (price / 10000000).toFixed(1) + "Cr";
-    } else if (price >= 100000) {
-      return (price / 100000).toFixed(1) + "L";
-    } else if (price >= 1000) {
-      return (price / 1000).toFixed(1) + "K";
-    } else {
-      return price ? price?.toString() : "";
->>>>>>> stage/pre-merge-working-tree
     }
     return `${symbol}${numericPrice.toLocaleString("en-IN")}`;
   } catch (e) {

@@ -18,11 +18,8 @@ import UserVerificationForm from './UserVerificationForm'
 import UserFavourites from './UserFavourites'
 import UserFollowings from './UserFollowings'
 import UserInterested from './UserInterested'
-<<<<<<< HEAD
 
 import UserImport from './UserImport'
-=======
->>>>>>> stage/pre-merge-working-tree
 
 const UserRootSkeleton = () => (
     <div className="flex w-full flex-1 flex-col gap-4 rounded-2xl border newBorderColor bg-white p-4 sm:p-6">
@@ -100,11 +97,8 @@ const UserRoot = ({ notificationData, isLoading }) => {
         "favourites": UserFavourites,
         "followings": UserFollowings,
         "interested": UserInterested,
-<<<<<<< HEAD
 
         "import": UserImport,
-=======
->>>>>>> stage/pre-merge-working-tree
     }
 
     // Get the Component to render based on the main section

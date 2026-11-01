@@ -6,14 +6,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-<<<<<<< HEAD
-import { formatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, truncate } from "@/utils/helperFunction";
-import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
-=======
+
 import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, truncate } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
->>>>>>> stage/pre-merge-working-tree
+
 import { useTranslation } from "../context/TranslationContext";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import PremiumIcon from "@/assets/premium.svg";
@@ -145,7 +142,7 @@ const PropertyHorizontalCard = ({
             </div>
             <h2 className="mt-1 text-lg font-bold line-clamp-1">{property?.translated_title || property?.title}</h2>
             <p className="text-sm" itemProp="addressLocality">
-              {`${property?.city ? property?.city + ", " : ""} ${property?.state ? property?.state + ", " : ""} ${property?.country ? property?.country : ""}`}
+              {[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
             </p>
           </header>
           {/* Parameters Section - Always show container for consistent height */}
@@ -213,11 +210,9 @@ const PropertyHorizontalCard = ({
               itemProp="price"
               content={property?.price}
             >
-<<<<<<< HEAD
-              {formatPriceAbbreviated(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
-=======
+
               {formatPrice(property?.price.toString(), getListingCurrencyCode(property), getListingCurrencySymbol(property))}
->>>>>>> stage/pre-merge-working-tree
+
             </span>
             {!property?.is_premium && (
               <div className="h-11" />

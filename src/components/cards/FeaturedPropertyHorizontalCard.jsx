@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from '../context/TranslationContext';
-<<<<<<< HEAD
-import { formatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, isRTL } from '@/utils/helperFunction';
-import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
-=======
+
 import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck } from '@/utils/helperFunction';
 import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
 import { useFormatPrice } from '@/hooks/useFormatPrice';
 import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
->>>>>>> stage/pre-merge-working-tree
+
 import Swal from 'sweetalert2';
 import { addFavouritePropertyApi } from '@/api/apiRoutes';
 import toast from 'react-hot-toast';
@@ -256,7 +253,7 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                 </h3>
 
                 <p className="text-sm text-gray-400 mb-4 truncate">
-                    {`${property?.city || ''}${property?.city && property?.state ? ', ' : ''}${property?.state || ''}`}
+                    {[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
                 </p>
 
                 <div className="flex items-center text-sm text-white mb-5 gap-3">
@@ -306,11 +303,9 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                 <div className="flex items-center justify-between mt-auto pt-3 sm:pt-4">
                     <div>
                         <p className="text-sm text-gray-500 mb-0.5">{t('price')}</p>
-<<<<<<< HEAD
-                        <span className="text-xl font-bold text-white">{formatPriceAbbreviated(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}</span>
-=======
+
                         <span className="text-xl font-bold text-white">{formatPrice(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}</span>
->>>>>>> stage/pre-merge-working-tree
+
                     </div>
                     <CustomLink
                         href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`}

@@ -1,10 +1,7 @@
-<<<<<<< HEAD
-import { useState, useEffect } from "react";
-import { BadgeSvg, VerifiedAgentBadge, VerifiedUserBadge } from "@/utils/helperFunction";
-=======
+
 import { useEffect, useState } from "react";
 import { VerifiedAgentBadge, VerifiedUserBadge } from "@/utils/helperFunction";
->>>>>>> stage/pre-merge-working-tree
+
 import { BiLike, BiMessageSquareDetail, BiPhone } from "react-icons/bi";
 import { IoLocationOutline } from "react-icons/io5";
 import { IoMdThumbsUp } from "react-icons/io";
@@ -14,13 +11,7 @@ import { useTranslation } from "../context/TranslationContext";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import Link from "next/link";
 import { useRouter } from "next/router";
-<<<<<<< HEAD
-import { MdEmail } from "react-icons/md";
-import { useSelector } from "react-redux";
-import FollowAgentButton from "@/components/agent/FollowAgentButton";
-import LoginModal from "@/components/modal/LoginModal";
 
-=======
 import { useSelector, useDispatch } from "react-redux";
 import { getStoriesApi } from "@/api/apiRoutes";
 import { setStoriesData, setActiveAgentId } from "@/redux/slices/storiesSlice";
@@ -31,7 +22,7 @@ import { useHasRehydrated } from "@/hooks/useHasRehydrated";
 import LoginModal from "@/components/modal/LoginModal";
 import FollowAgentButton from "@/components/agent/FollowAgentButton";
 import { trackEvent } from "@/utils/analytics";
->>>>>>> stage/pre-merge-working-tree
+
 
 const OwnerDetailsCard = ({
   ownerData,
@@ -63,8 +54,6 @@ const OwnerDetailsCard = ({
   const agentProfile = ownerData?.agent_profile;
   const isAdmin = Boolean(ownerData?.is_admin || ownerData?.is_admin_listing || ownerData?.customer?.is_admin || ownerData?.added_by === 0);
 
-  const [showLoginModal, setShowLoginModal] = useState(false);
-
   // Project owner shape: computed once and reused for display fields and story agent_id resolution below, instead of re-deriving separately.
   const isAdminProject = isProject && Boolean(ownerData?.is_admin_listing || ownerData?.customer?.is_admin);
   const customerIsAgent = isProject && Boolean(ownerData?.customer?.is_agent);
@@ -89,8 +78,9 @@ const OwnerDetailsCard = ({
     is_appointment_available = false,
   } = ownerData || {};
 
-  const followersCount = Number(ownerData?.followers_count ?? ownerData?.customer?.followers_count ?? 0);
-  const isFollowingOwner = Boolean(ownerData?.is_following ?? ownerData?.customer?.is_following);
+  const isFollowEligible = isAgentOwner || isAgent || isAdmin || (isProject && (isAdminProject || (customerIsAgent && customerAgentProfile && isAgentOwner)));
+  const followersCount = isFollowEligible ? Number(ownerData?.followers_count ?? ownerData?.customer?.followers_count ?? 0) : 0;
+  const isFollowingOwner = isFollowEligible ? Boolean(ownerData?.is_following ?? ownerData?.customer?.is_following) : false;
   const [displayFollowersCount, setDisplayFollowersCount] = useState(followersCount);
 
   useEffect(() => {
@@ -240,41 +230,6 @@ const OwnerDetailsCard = ({
     }
   };
 
-  // Follow-related fields mirror agentIdForStories' resolution — only agent-owner, project agent-owner, isAgent, and admin variants are follow-eligible; a plain user-owner has no agent identity to follow.
-  let followersCount = 0;
-  let isFollowingOwner = false;
-
-  if (isAgentOwner) {
-    followersCount = ownerData?.followers_count ?? 0;
-    isFollowingOwner = Boolean(ownerData?.is_following);
-  }
-
-  if (isProject) {
-    if (isAdminProject) {
-      followersCount = ownerData?.followers_count ?? 0;
-      isFollowingOwner = Boolean(ownerData?.is_following);
-    } else if (customerIsAgent && customerAgentProfile && isAgentOwner) {
-      followersCount = ownerData?.followers_count ?? 0;
-      isFollowingOwner = Boolean(ownerData?.is_following);
-    }
-  }
-
-  if (isAgent) {
-    followersCount = ownerData?.followers_count ?? 0;
-    isFollowingOwner = Boolean(ownerData?.is_following);
-  }
-
-  if (isAdmin) {
-    followersCount = ownerData?.followers_count ?? 0;
-    isFollowingOwner = Boolean(ownerData?.is_following);
-  }
-
-  const [displayFollowersCount, setDisplayFollowersCount] = useState(followersCount);
-
-  // Re-sync when ownerData is refetched (e.g. on login/logout)
-  useEffect(() => {
-    setDisplayFollowersCount(followersCount);
-  }, [followersCount]);
 
   useEffect(() => {
     if (agentIdForStories === null) return;
@@ -380,73 +335,7 @@ const OwnerDetailsCard = ({
         </div>
       </div>
 
-<<<<<<< HEAD
-        {/* Address section */}
-        {client_address && (
-          <div
-            className={`mb-2 flex items-center gap-2 border-b pb-3 ${mobile && mobile !== "null" ? "border-b-0 pb-0" : ""
-              }`}
-          >
-            <div className="primaryBgLight flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg">
-              <IoLocationOutline className="primaryColor h-5 w-5" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="blackTextColor text-sm font-semibold">
-                {t("address")}
-              </span>
-              <p className="leadColor text-sm">{client_address}</p>
-            </div>
-          </div>
-        )}
 
-        {/* Call section */}
-        {mobile && mobile !== "null" && (
-          <div
-            className={`mb-2 flex items-center gap-2 border-b pb-3 newBorderColor ${client_address && client_address !== "null"
-              ? "border-b-0 pb-0"
-              : ""
-              }`}
-          >
-            <div className="primaryBgLight flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg">
-              <BiPhone className="primaryColor h-5 w-5" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="blackTextColor text-sm font-semibold">
-                {t("call")}
-              </span>
-              <Link href={`tel:${mobile}`} className="leadColor text-sm">
-                {mobile}
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Followers, Properties and Projects count */}
-        {(displayFollowersCount > 0 ||
-          total_properties > 0 ||
-          total_projects > 0) && (
-            <div className="w-full primaryBackgroundBg justify-self-center mb-6 flex flex-wrap sm:w-full items-center justify-center xl:gap-2 xl:w-full rounded-lg ">
-              {(isAgentOwner || isAdmin || isAgent) && (
-                <>
-                  <div className="text-center px-2 py-2 md:py-4">
-                    <div className="leadColor text-base text-nowrap">
-                      {t("followers")} :{" "}
-                      <span className="blackTextColor font-semibold">
-                        {displayFollowersCount}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="w-full h-[0.5px] sm:h-6 sm:w-2 border-b sm:border-l-2 sm:border-b-0 newBorderColor"></div>
-                </>
-              )}
-              <div className="text-center px-2 py-2 md:py-4">
-                <div className="leadColor text-base text-nowrap">
-                  {t("properties")} :{" "}
-                  <span className="blackTextColor font-semibold">
-                    {total_properties}
-                  </span>
-                </div>
-=======
       {/* Main content */}
       <div className="flex flex-col gap-4 p-3 pt-4 sm:gap-5 sm:p-4 sm:pt-5 md:gap-6 md:p-6 md:pt-6">
         <div className="flex flex-col gap-4 sm:gap-5 md:gap-6">
@@ -455,7 +344,7 @@ const OwnerDetailsCard = ({
             <div className="flex items-center gap-3 sm:gap-4">
               <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
                 <IoLocationOutline className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
->>>>>>> stage/pre-merge-working-tree
+
               </div>
               <div className="flex flex-col gap-1 sm:gap-2">
                 <span className="blackTextColor text-sm font-bold sm:text-base">
@@ -466,29 +355,7 @@ const OwnerDetailsCard = ({
             </div>
           )}
 
-<<<<<<< HEAD
-        {/* Action buttons */}
-        {userCurrentId !== added_by && (
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {(isAgentOwner || isAdmin || isAgent) && followTargetAgentId !== null && (
-              <FollowAgentButton
-                agentId={followTargetAgentId}
-                currentUserId={userCurrentId}
-                initialIsFollowing={isFollowingOwner}
-                initialFollowersCount={followersCount}
-                onRequireLogin={() => setShowLoginModal(true)}
-                onFollowersCountChange={setDisplayFollowersCount}
-                className="w-full flex lg:flex-1 items-center justify-center min-h-10 text-sm sm:text-base !brandColor !bg-white border brandBorder"
-              />
-            )}
-            {/* Interest button */}
 
-            {!isProject ? (
-              interested ? (
-                <button
-                  className="blackBgColor w-full flex lg:flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-white xl:px-3 xl:py-2"
-                  onClick={handleNotInterested}
-=======
           {/* Call section */}
           {mobile && mobile !== "null" && (
             <div className="flex items-center gap-3 sm:gap-4">
@@ -510,7 +377,7 @@ const OwnerDetailsCard = ({
                       { clarity: true }
                     )
                   }
->>>>>>> stage/pre-merge-working-tree
+
                 >
                   {mobile}
                 </Link>
@@ -566,12 +433,7 @@ const OwnerDetailsCard = ({
           </div>
         )}
 
-<<<<<<< HEAD
-        {showLoginModal && (
-          <LoginModal showLogin={showLoginModal} setShowLogin={setShowLoginModal} />
-        )}
 
-=======
         {/* Action buttons */}
         <div className="flex flex-col gap-3 sm:gap-4">
           {userCurrentId !== added_by && (
@@ -620,7 +482,7 @@ const OwnerDetailsCard = ({
             </button>
           )}
         </div>
->>>>>>> stage/pre-merge-working-tree
+
       </div>
 
       {hasStories && activeAgentId === agentIdForStories && (

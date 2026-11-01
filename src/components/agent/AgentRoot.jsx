@@ -21,10 +21,7 @@ import AgentPackages from './AgentPackages'
 import AgentWatermarkSettings from './AgentWatermarkSettings'
 import AgentStories from './AgentStories'
 import AgentFollowers from './AgentFollowers'
-<<<<<<< HEAD
 
-=======
->>>>>>> stage/pre-merge-working-tree
 
 // Root component to render the agent dashboard related pages
 const AgentRoot = ({ notificationData }) => {
@@ -64,10 +61,6 @@ const AgentRoot = ({ notificationData }) => {
         "watermark-settings": AgentWatermarkSettings,
         "stories": AgentStories,
         "followers": AgentFollowers
-<<<<<<< HEAD
-=======
-
->>>>>>> stage/pre-merge-working-tree
     }
 
 

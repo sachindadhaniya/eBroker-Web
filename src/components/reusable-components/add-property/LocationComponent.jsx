@@ -210,7 +210,7 @@ const LocationComponent = ({
             {!hideFooter && (
                 <div className="flex justify-end mt-4">
                     <Button
-                        onClick={() => handleCheckRequiredFields("location", isProperty ? "seoSettings" : "floorDetails")}
+                        onClick={() => handleCheckRequiredFields("location", isProperty ? "propertyDetails" : "projectDetails")}
                         className="px-10 py-5"
                     >
                         {isEditing ? t("save") : t("next")}

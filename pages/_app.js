@@ -84,7 +84,6 @@ export default function App({ Component, pageProps }) {
   );
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAdConsentGranted(hasAdvertisingConsent());
     const onConsentChange = () => setAdConsentGranted(hasAdvertisingConsent());
     window.addEventListener('cookieConsentChanged', onConsentChange);
@@ -97,7 +96,6 @@ export default function App({ Component, pageProps }) {
   const gaConsentRef = useRef(gaConsentGranted);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setGaConsentGranted(hasAnalyticsConsent());
     const onGaConsentChange = () => {
       const granted = hasAnalyticsConsent();
@@ -179,8 +177,6 @@ export default function App({ Component, pageProps }) {
       path.includes('/project-details/') ||
       path.includes('/my-property/') ||
       path.includes('/my-project/');
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNeedsPannellum(isPannellumNeeded);
   }, [router.asPath]);
 

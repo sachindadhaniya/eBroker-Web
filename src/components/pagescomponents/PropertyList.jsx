@@ -15,11 +15,7 @@ import { useRouter } from "next/router";
 import { VerticlePropertyCardSkeleton } from "../skeletons";
 import FilterTopBarSkeleton from "../skeletons/FilterTopBarSkeleton";
 import FilterTopBar from "../reusable-components/FilterTopBar";
-<<<<<<< HEAD
-import { isRTL, generateBase64FilterUrl, getPostedSinceString, buildPropertyApiParams } from "@/utils/helperFunction";
-import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
-import StoriesRail from "../stories/StoriesRail";
-=======
+
 import { generateBase64FilterUrl, buildPropertyApiParams } from "@/utils/helperFunction";
 import { buildPropertyListFilters } from "@/utils/propertyListFilters";
 import { useQuery } from "@tanstack/react-query";
@@ -27,7 +23,7 @@ import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder
 import StoriesRail from "../stories/StoriesRail";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
->>>>>>> stage/pre-merge-working-tree
+
 import { useActiveCountryId } from "@/hooks/useActiveCountryId";
 
 // Module-level so it survives the Layout unmount/remount during a country's language switch.
@@ -51,9 +47,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
 
   // Get location data from Redux store
   const locationData = useSelector((state) => state.location);
-<<<<<<< HEAD
-  const activeCountryId = useActiveCountryId();
-=======
+
   // Country switch re-scopes every listing API call via the X-Country-Id header.
   const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
   // SSR-safe snapshot for the listing query's queryKey — see useActiveCountryId.
@@ -61,7 +55,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
   // Flips false during a country's language switch — wait for it before clearing/refetching.
   const isLanguageLoaded = useSelector((state) => state.LanguageSettings?.isLanguageLoaded);
   const language = useActiveLocale();
->>>>>>> stage/pre-merge-working-tree
+
 
   const citySlug = slug;
   const categorySlug = slug;
@@ -323,27 +317,14 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
       } else {
         console.error("API returned an error:", res?.error);
       }
-<<<<<<< HEAD
-    },
-    [filters, offset, categorySlug, citySlug, sortBy, limit, prevFilters, activeCountryId],
-  );
 
-  useEffect(() => {
-    if (router?.isReady) {
-      // Only fetch data for initial load or filter changes, not for loadMore
-      // The offset state is intentionally excluded from dependencies
-      fetchData(false, true);
-    }
-
-  }, [filters, router?.isReady, sortBy, activeCountryId]);
-=======
     } catch (error) {
       console.error("Error fetching more property data:", error);
     } finally {
       setLoadingMore(false);
     }
   }, [filters, offset, limit, isCityPage, citySlug, isCategoryPage, categorySlug, sortBy]);
->>>>>>> stage/pre-merge-working-tree
+
 
 
 
@@ -528,13 +509,11 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
         )}
         {/* <NewBreadcrumb title={breadcrumbTitle} /> */}
 
-<<<<<<< HEAD
-        <StoriesRail />
-=======
+
         {(!isCategoryPage || categoryId !== null) && (
           <StoriesRail category_id={isCategoryPage ? categoryId : ""} />
         )}
->>>>>>> stage/pre-merge-working-tree
+
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
           {/* Mobile Filter Button - Only visible on mobile */}

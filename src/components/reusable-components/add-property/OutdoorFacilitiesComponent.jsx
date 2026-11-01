@@ -67,7 +67,7 @@ const OutdoorFacilitiesComponent = ({
             {!hideFooter && (
                 <div className="flex justify-end mt-4">
                     <Button
-                        onClick={() => handleTabChange("location")}
+                        onClick={() => handleTabChange("seoSettings")}
                         className="px-10 py-5"
                     >
                         {isEditing ? t("save") : t("next")}

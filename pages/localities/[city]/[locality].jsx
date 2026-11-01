@@ -1,14 +1,21 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import MetaData from '@/components/meta/MetaData';
 import Breadcrumb from '@/components/breadcrumb/Breadcrumb';
 import PropertyList from '@/components/pagescomponents/PropertyList';
 import { FaChartLine, FaPercent, FaBuilding, FaHospital, FaGraduationCap, FaSubway } from 'react-icons/fa';
 
 export default function LocalityLandingPage({ city, locality, cityName, localityName, insights, canonicalUrl, schemaData, faqSchema }) {
+  const router = useRouter();
+  const rawCity = city || (typeof router?.query?.city === 'string' ? router.query.city : 'ahmedabad');
+  const rawLocality = locality || (typeof router?.query?.locality === 'string' ? router.query.locality : 'sg-highway');
+  cityName = cityName || rawCity.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  localityName = localityName || rawLocality.split('-').map((w) => (w.toUpperCase() === 'SG' ? 'SG' : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+  canonicalUrl = canonicalUrl || `https://square29.com/localities/${rawCity.toLowerCase()}/${rawLocality.toLowerCase()}`;
   const [trendPeriod, setTrendPeriod] = useState('1_year');
 
   const title = `${localityName}, ${cityName} Real Estate — Property Rates, Price Trends & Top Societies | Square29`;
-  const description = `In-depth property market intelligence for ${localityName}, ${cityName}. Current rate: ₹${insights?.metrics?.avg_price_per_sqft?.toLocaleString()}/sq.ft. 1-Year growth ${insights?.price_trends?.appreciation_summary?.1_year_growth_pct || 7.5}%, Rental yield ${insights?.metrics?.gross_rental_yield || 3.8}%. Explore top societies and listings.`;
+  const description = `In-depth property market intelligence for ${localityName}, ${cityName}. Current rate: ₹${insights?.metrics?.avg_price_per_sqft?.toLocaleString()}/sq.ft. 1-Year growth ${insights?.price_trends?.appreciation_summary?.['1_year_growth_pct'] || 7.5}%, Rental yield ${insights?.metrics?.gross_rental_yield || 3.8}%. Explore top societies and listings.`;
 
   const breadcrumbs = [
     { name: 'Home', href: '/' },
@@ -210,7 +217,9 @@ export default function LocalityLandingPage({ city, locality, cityName, locality
   );
 }
 
-export async function getServerSideProps(context) {
+let serverSidePropsFunction = null;
+if (process.env.NEXT_PUBLIC_SEO === "true") {
+  serverSidePropsFunction = async (context) => {
   const { params } = context;
   const rawCity = params?.city || 'ahmedabad';
   const rawLocality = params?.locality || 'sg-highway';
@@ -328,4 +337,7 @@ export async function getServerSideProps(context) {
       faqSchema,
     },
   };
+  };
 }
+
+export const getServerSideProps = serverSidePropsFunction;

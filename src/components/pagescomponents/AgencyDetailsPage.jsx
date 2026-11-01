@@ -103,6 +103,12 @@ const AgencyDetailsPage = ({ initialAgency = null }) => {
                                         <span>Verified Agency</span>
                                     </span>
                                 )}
+                                <Link
+                                    href="/subscription-plan?tab=agency"
+                                    className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all shadow-sm"
+                                >
+                                    <span>Enterprise Plans</span>
+                                </Link>
                             </div>
 
                             {agency.rera_number && (

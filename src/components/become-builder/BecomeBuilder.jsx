@@ -6,6 +6,7 @@ import { MdOutlineVerifiedUser } from 'react-icons/md';
 import { ReactSVG } from 'react-svg';
 import BecomeBuilderHeroSection from './BecomeBuilderHeroSection';
 import BecomeBuilderProcessSection from './BecomeBuilderProcessSection';
+import SubscriptionSwiper from '../subscription-plan/SubscriptionSwiper';
 
 const BecomeBuilder = () => {
     const t = useTranslation();
@@ -74,6 +75,7 @@ const BecomeBuilder = () => {
             />
             <BecomeBuilderHeroSection builderBenefitCards={builderBenefitCards} />
             <BecomeBuilderProcessSection processSteps={processSteps} />
+            <SubscriptionSwiper isAgentSubscriptionSwiper={true} page={"become-builder"} />
         </div>
     )
 }

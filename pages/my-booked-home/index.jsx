@@ -1,0 +1,318 @@
+import React, { useState } from 'react';
+import Head from 'next/head';
+import Link from 'next/link';
+import Layout from '@/components/layout/Layout';
+import NewBreadcrumb from '@/components/breadcrumb/NewBreadCrumb';
+import { 
+  Building, 
+  CheckCircle2, 
+  Clock, 
+  FileText, 
+  Download, 
+  Calendar, 
+  ShieldCheck, 
+  PhoneCall, 
+  ArrowRight,
+  ExternalLink,
+  ChevronRight
+} from 'lucide-react';
+import { useTranslation } from '@/components/context/TranslationContext';
+
+export default function MyBookedHomePage() {
+  const t = useTranslation();
+  const translate = (key, fallback) => (typeof t === 'function' ? t(key) : fallback) || fallback;
+
+  const [activeTab, setActiveTab] = useState('progress'); // progress | payments | documents
+
+  // Seed booked property data
+  const bookedHome = {
+    bookingId: 'BK-2026-9042',
+    projectName: 'Signature Elite Greens',
+    builderName: 'Sobha Limited',
+    unitNumber: 'Tower B - Flat 704',
+    bhk: '3 BHK Luxury Haven',
+    superBuiltupSqft: 1850,
+    carpetSqft: 1420,
+    allotmentDate: '12 January 2026',
+    estimatedHandover: 'December 2027',
+    totalAgreedPrice: 14500000,
+    totalPaidSoFar: 5075000,
+    currentConstructionStage: '8th Floor RCC Slab Casting Completed',
+    overallProgressPct: 58,
+    relationshipManager: {
+      name: 'Rohan Deshmukh',
+      phone: '+91 98200 12345',
+      email: 'rohan.d@sobha.com'
+    },
+    constructionMilestones: [
+      { id: 1, name: 'Foundation & Excavation', status: 'COMPLETED', completedDate: 'March 2025', progressPct: 100 },
+      { id: 2, name: 'Plinth Level & Basement Slabs', status: 'COMPLETED', completedDate: 'July 2025', progressPct: 100 },
+      { id: 3, name: 'Podium & Parking Structure', status: 'COMPLETED', completedDate: 'November 2025', progressPct: 100 },
+      { id: 4, name: 'Tower B RCC Superstructure (Floors 1-8)', status: 'COMPLETED', completedDate: 'February 2026', progressPct: 100 },
+      { id: 5, name: 'Tower B RCC Superstructure (Floors 9-16)', status: 'IN_PROGRESS', completedDate: 'Expected June 2026', progressPct: 45 },
+      { id: 6, name: 'Brickwork & Internal Plastering', status: 'PENDING', completedDate: 'Expected October 2026', progressPct: 0 },
+      { id: 7, name: 'Flooring, Electrical & Plumbing', status: 'PENDING', completedDate: 'Expected March 2027', progressPct: 0 },
+      { id: 8, name: 'Final Finishing, Painting & Possession Handover', status: 'PENDING', completedDate: 'December 2027', progressPct: 0 }
+    ],
+    clpSchedule: [
+      { milestone: '10% On Token Booking', amount: 1450000, status: 'PAID', paidDate: '12 Jan 2026', receiptNo: 'RCPT-1002' },
+      { milestone: '10% On Agreement Execution', amount: 1450000, status: 'PAID', paidDate: '02 Feb 2026', receiptNo: 'RCPT-1049' },
+      { milestone: '15% On Completion of Plinth', amount: 2175000, status: 'PAID', paidDate: '15 Jul 2025', receiptNo: 'RCPT-0842' },
+      { milestone: '10% On 5th Slab Casting', amount: 1450000, status: 'DUE_NOW', dueDate: '15 Nov 2026', demandLetter: 'DL-TOWERB-5S.pdf' },
+      { milestone: '10% On 10th Slab Casting', amount: 1450000, status: 'UPCOMING', dueDate: 'Upon Milestone', demandLetter: null },
+      { milestone: '10% On Brickwork Completion', amount: 1450000, status: 'UPCOMING', dueDate: 'Upon Milestone', demandLetter: null },
+      { milestone: '25% On Finishing & Plumbing', amount: 3625000, status: 'UPCOMING', dueDate: 'Upon Milestone', demandLetter: null },
+      { milestone: '10% On Occupancy Certificate (OC) Handover', amount: 1450000, status: 'UPCOMING', dueDate: 'At Handover', demandLetter: null }
+    ],
+    documents: [
+      { title: 'Official Unit Allotment Letter', date: '12 Jan 2026', size: '1.8 MB', type: 'PDF' },
+      { title: 'RERA Registered Agreement for Sale (e-Stamped)', date: '04 Feb 2026', size: '4.2 MB', type: 'PDF' },
+      { title: 'Consolidated Payment & Escrow Receipts', date: '08 Feb 2026', size: '920 KB', type: 'PDF' },
+      { title: 'Approved Unit Floor Plan & Architectural Layout', date: '12 Jan 2026', size: '2.5 MB', type: 'PDF' },
+    ]
+  };
+
+  return (
+    <Layout>
+      <Head>
+        <title>My Booked Home | Construction Milestones & Payments | Square29</title>
+        <meta
+          name="description"
+          content="Track your booked apartment with real-time construction milestone updates, RERA CLP payment schedule, demand letters, and legal documents."
+        />
+      </Head>
+
+      <NewBreadcrumb
+        items={[
+          { label: translate('home', 'Home'), href: '/' },
+          { label: 'My Booked Home', href: '/my-booked-home' },
+        ]}
+      />
+
+      <div className="bg-slate-900 text-white py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
+              <ShieldCheck className="w-4 h-4" /> Allotted & RERA Escrow Protected
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white">
+              {bookedHome.unitNumber}
+            </h1>
+            <p className="text-slate-400 text-sm mt-1">
+              {bookedHome.projectName} by <span className="text-amber-400 font-semibold">{bookedHome.builderName}</span> • Booking Ref: {bookedHome.bookingId}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a
+              href={`tel:${bookedHome.relationshipManager.phone}`}
+              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-2 border border-white/15 transition-all"
+            >
+              <PhoneCall className="w-3.5 h-3.5 text-amber-400" /> Relationship Executive
+            </a>
+            <Link
+              href="/site-visit"
+              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition-all shadow-md"
+            >
+              Request Site Inspection
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        {/* Key Metrics Overview */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+          <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+            <span className="text-xs text-gray-500 font-medium block mb-1">Overall Construction</span>
+            <div className="text-2xl font-black text-slate-900">{bookedHome.overallProgressPct}%</div>
+            <div className="w-full bg-gray-100 h-2 rounded-full mt-3 overflow-hidden">
+              <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${bookedHome.overallProgressPct}%` }}></div>
+            </div>
+          </div>
+
+          <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+            <span className="text-xs text-gray-500 font-medium block mb-1">Total Agreed Value</span>
+            <div className="text-2xl font-black text-slate-900">₹{(bookedHome.totalAgreedPrice / 100000).toFixed(2)} Lakhs</div>
+            <span className="text-xs text-gray-400 mt-2 block">100% Price Lock Protected</span>
+          </div>
+
+          <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+            <span className="text-xs text-gray-500 font-medium block mb-1">Paid Under RERA CLP</span>
+            <div className="text-2xl font-black text-emerald-600">₹{(bookedHome.totalPaidSoFar / 100000).toFixed(2)} Lakhs</div>
+            <span className="text-xs text-emerald-700 mt-2 block font-medium">35% Milestone Paid</span>
+          </div>
+
+          <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+            <span className="text-xs text-gray-500 font-medium block mb-1">Estimated Handover</span>
+            <div className="text-2xl font-black text-indigo-600">{bookedHome.estimatedHandover}</div>
+            <span className="text-xs text-gray-400 mt-2 block">Grace Period: 6 Months</span>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex border-b border-gray-200 mb-8">
+          <button
+            onClick={() => setActiveTab('progress')}
+            className={`py-3 px-6 font-bold text-sm border-b-2 cursor-pointer transition-all ${
+              activeTab === 'progress'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-gray-500 hover:text-gray-900'
+            }`}
+          >
+            Construction Milestones
+          </button>
+          <button
+            onClick={() => setActiveTab('payments')}
+            className={`py-3 px-6 font-bold text-sm border-b-2 cursor-pointer transition-all ${
+              activeTab === 'payments'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-gray-500 hover:text-gray-900'
+            }`}
+          >
+            Payment Schedule & CLP
+          </button>
+          <button
+            onClick={() => setActiveTab('documents')}
+            className={`py-3 px-6 font-bold text-sm border-b-2 cursor-pointer transition-all ${
+              activeTab === 'documents'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-gray-500 hover:text-gray-900'
+            }`}
+          >
+            Legal & Tax Vault
+          </button>
+        </div>
+
+        {/* Tab 1: Construction Progress */}
+        {activeTab === 'progress' && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm">
+            <div className="mb-6 flex justify-between items-center">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">Current Phase: {bookedHome.currentConstructionStage}</h3>
+                <p className="text-xs text-gray-500">Live verified progress updated by certified structural site engineers.</p>
+              </div>
+              <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-200">
+                On Schedule
+              </span>
+            </div>
+
+            <div className="space-y-6">
+              {bookedHome.constructionMilestones.map((m, idx) => (
+                <div key={m.id} className="flex items-start gap-4 pb-6 border-b border-gray-100 last:border-0">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                    m.status === 'COMPLETED' ? 'bg-emerald-600 text-white' :
+                    m.status === 'IN_PROGRESS' ? 'bg-amber-500 text-white animate-pulse' : 'bg-gray-100 text-gray-400'
+                  }`}>
+                    {m.status === 'COMPLETED' ? <CheckCircle2 className="w-5 h-5" /> : <span>{idx + 1}</span>}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex justify-between items-center mb-1">
+                      <h4 className="font-bold text-sm text-gray-900">{m.name}</h4>
+                      <span className="text-xs font-semibold text-gray-500">{m.completedDate}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 bg-gray-100 h-2 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${m.status === 'COMPLETED' ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                          style={{ width: `${m.progressPct}%` }}
+                        />
+                      </div>
+                      <span className="text-xs font-bold text-gray-700">{m.progressPct}%</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 2: Payment Schedule */}
+        {activeTab === 'payments' && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm overflow-x-auto">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">Construction Linked Payment (CLP) Schedule</h3>
+            <p className="text-xs text-gray-500 mb-6">Governed by state RERA guidelines. Installments are triggered only after milestone certification.</p>
+
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 text-xs font-bold uppercase text-gray-400">
+                  <th className="pb-3">Payment Stage</th>
+                  <th className="pb-3">Amount</th>
+                  <th className="pb-3">Status</th>
+                  <th className="pb-3">Reference / Due Date</th>
+                  <th className="pb-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {bookedHome.clpSchedule.map((row, i) => (
+                  <tr key={i} className="hover:bg-gray-50/50">
+                    <td className="py-4 font-semibold text-gray-900">{row.milestone}</td>
+                    <td className="py-4 font-bold text-slate-800">₹{(row.amount / 100000).toFixed(2)} Lakhs</td>
+                    <td className="py-4">
+                      {row.status === 'PAID' && (
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                          PAID
+                        </span>
+                      )}
+                      {row.status === 'DUE_NOW' && (
+                        <span className="px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold animate-pulse">
+                          DUE NOW
+                        </span>
+                      )}
+                      {row.status === 'UPCOMING' && (
+                        <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
+                          UPCOMING
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-4 text-xs text-gray-500">{row.paidDate || row.dueDate}</td>
+                    <td className="py-4 text-right">
+                      {row.status === 'PAID' && (
+                        <button className="text-xs text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1 justify-end ml-auto">
+                          <Download className="w-3.5 h-3.5" /> Receipt
+                        </button>
+                      )}
+                      {row.status === 'DUE_NOW' && (
+                        <button className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition-all">
+                          Pay Now (Escrow)
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Tab 3: Documents */}
+        {activeTab === 'documents' && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">Digital Title & Document Vault</h3>
+            <p className="text-xs text-gray-500 mb-6">Cryptographically signed legal copies, stamp certificates, and tax vouchers.</p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {bookedHome.documents.map((doc, idx) => (
+                <div key={idx} className="p-4 rounded-2xl border border-gray-200 hover:border-indigo-400 transition-all flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                      {doc.type}
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-sm text-gray-900">{doc.title}</h4>
+                      <span className="text-xs text-gray-400">{doc.date} • {doc.size}</span>
+                    </div>
+                  </div>
+                  <button className="p-2 rounded-lg bg-gray-100 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 transition-colors">
+                    <Download className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </Layout>
+  );
+}
+

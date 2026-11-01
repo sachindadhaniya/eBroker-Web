@@ -1,9 +1,7 @@
 import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithPlaceholder";
-<<<<<<< HEAD
+
 import { BiBuildingHouse, BiMessageSquareDetail, BiBell, BiDollarCircle, BiUserX, BiCreditCard, BiLogOut, BiNews, BiHeart, BiUpload, BiUserCheck } from "react-icons/bi";
-=======
-import { BiBuildingHouse, BiMessageSquareDetail, BiBell, BiDollarCircle, BiUserX, BiCreditCard, BiLogOut, BiNews, BiHeart, BiUserCheck } from "react-icons/bi";
->>>>>>> stage/pre-merge-working-tree
+
 import { FaRegCircleUser } from "react-icons/fa6";
 import { RiAdvertisementLine } from "react-icons/ri";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -189,14 +187,13 @@ const UserSidebar = ({ isLoading }) => {
         { icon: <BiNews className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("personalizedFeeds"), route: `/user/personalized-feeds?lang=${lang}` },
         { icon: <BiCreditCard className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("mySubscriptions"), route: `/user/my-subscriptions?lang=${lang}` },
         { icon: <BiDollarCircle className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("transactionHistory"), route: `/user/transaction-history?lang=${lang}` },
-<<<<<<< HEAD
+
         { icon: <FaRegCircleUser className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("myProfile"), route: `/user/profile?lang=${lang}` },
         { icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` },
         { icon: <BiUserCheck className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("followings"), route: `/user/followings?lang=${lang}` },
 
         { icon: <BiUpload className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("importListings") || "Import Listings", route: `/user/import?lang=${lang}` },
-=======
->>>>>>> stage/pre-merge-working-tree
+
         { icon: <BiLogOut className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("logout"), route: `/user/logout?lang=${lang}`, onClick: handleLogout },
         { icon: <BiUserX className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("deleteAccount"), route: `/user/delete-account?lang=${lang}`, onClick: handleDeleteAccount },
     ];

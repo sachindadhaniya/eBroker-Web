@@ -15,15 +15,7 @@ const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
         <div className="bg-gray-50 border-y">
             <div className="grid grid-cols-3 px-6 py-4">
-<<<<<<< HEAD
-                {["w-10", "w-40", "w-32"].map((w, i) => (
-                    <Skeleton key={i} className={`h-4 ${w}`} />
-                ))}
-            </div>
-        </div>
-        {[...Array(Number(itemLength))].map((_, i) => (
-            <div key={i} className="border-b px-6 py-4">
-=======
+
                 {["w-10", "w-40", "w-32"].map((width, i) => (
                     <Skeleton key={i} className={`h-4 ${width}`} />
                 ))}
@@ -31,7 +23,7 @@ const TableLoadingSkeleton = ({ itemLength }) => (
         </div>
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
             <div key={rowIndex} className="border-b px-6 py-4">
->>>>>>> stage/pre-merge-working-tree
+
                 <div className="grid grid-cols-3 gap-4 items-center">
                     <Skeleton className="h-4 w-10" />
                     <div className="flex items-center space-x-3">
@@ -47,10 +39,9 @@ const TableLoadingSkeleton = ({ itemLength }) => (
 
 const UserFollowings = () => {
     const t = useTranslation();
-<<<<<<< HEAD
-=======
 
->>>>>>> stage/pre-merge-working-tree
+
+
     const [limit] = useState(10);
     const [offset, setOffset] = useState(0);
     const [followings, setFollowings] = useState([]);
@@ -61,13 +52,7 @@ const UserFollowings = () => {
 
     const fetchFollowings = async () => {
         try {
-<<<<<<< HEAD
-            if (!isPageLoading) setIsLoading(true);
-            const res = await getFollowingAgentsApi({ limit, offset });
-            if (!res?.error) {
-                setFollowings(res?.data || []);
-                setTotal(res?.total ?? res?.total_count ?? 0);
-=======
+
             if (!isPageLoading) {
                 setIsLoading(true);
             }
@@ -77,7 +62,7 @@ const UserFollowings = () => {
             if (!res?.error) {
                 setFollowings(res?.data || []);
                 setTotal(res?.total_count || 0);
->>>>>>> stage/pre-merge-working-tree
+
             }
         } catch (error) {
             console.error("Error fetching followings", error);
@@ -99,15 +84,12 @@ const UserFollowings = () => {
     const handleUnfollow = async (agent) => {
         const agentId = agent?.is_admin ? 0 : agent?.id;
         setUnfollowingId(agent?.id ?? 0);
-<<<<<<< HEAD
-        try {
-            const res = await toggleFollowAgentApi({ agent_id: agentId });
-=======
+
 
         try {
             const res = await toggleFollowAgentApi({ agent_id: agentId });
 
->>>>>>> stage/pre-merge-working-tree
+
             if (res?.error === false) {
                 setFollowings((prev) => prev.filter((item) => item !== agent));
                 setTotal((prev) => Math.max(0, prev - 1));
@@ -208,7 +190,5 @@ const UserFollowings = () => {
 };
 
 export default UserFollowings;
-<<<<<<< HEAD
 
-=======
->>>>>>> stage/pre-merge-working-tree
+

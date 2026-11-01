@@ -18,11 +18,13 @@ import FirebaseData from "@/utils/Firebase";
 import { VerifiedUserBadge } from "@/utils/helperFunction";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import WorkspaceRoleSwitcher from "../common/WorkspaceRoleSwitcher";
+import { useSwitchRoleOnLeave } from "@/hooks/useSwitchRoleOnLeave";
 
 export default function UserDropDown({ user, handleLogout, onClose }) {
     const t = useTranslation();
     const router = useRouter();
     const dispatch = useDispatch()
+    const switchToAgentOnLeave = useSwitchRoleOnLeave("agent");
     const { lang } = router?.query;
     const { signOut } = FirebaseData();
     const userData = useSelector((state) => state?.User?.data)
@@ -153,7 +155,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
         onClose?.();
 
         if (isAgent) {
-            dispatch(setRole({ data: "agent" }))
+            switchToAgentOnLeave();
             return router.push(`/agent/dashboard?lang=${lang}`)
         } else if (userData?.become_agent_status === "not_applied" && userData?.is_agent === false) {
             return router.push(`/become-agent?lang=${lang}`)

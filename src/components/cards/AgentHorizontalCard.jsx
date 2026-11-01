@@ -13,21 +13,13 @@ import { VerifiedAgentBadge } from "@/utils/helperFunction";
 import Link from "next/link";
 import { FaXTwitter, FaLinkedin } from "react-icons/fa6";
 import { RiUserVoiceLine } from "react-icons/ri";
-<<<<<<< HEAD
 import { BiGroup } from "react-icons/bi";
-import { useSelector } from "react-redux";
-import { FiShare2 } from "react-icons/fi";
-import FollowAgentButton from "@/components/agent/FollowAgentButton";
-import LoginModal from "@/components/modal/LoginModal";
-
-=======
 import { useSelector, useDispatch } from "react-redux";
 import { FiShare2 } from "react-icons/fi";
+import FollowAgentButton from "@/components/agent/FollowAgentButton";
 import { setActiveAgentId } from "@/redux/slices/storiesSlice";
 import StoryViewer from "@/components/stories/StoryViewer";
 import LoginModal from "@/components/modal/LoginModal";
-import { useState } from "react";
->>>>>>> stage/pre-merge-working-tree
 
 const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShowAppointmentModule, setIsShareModalOpen }) => {
   const t = useTranslation();
@@ -64,7 +56,6 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
     email = agentDetails?.agent_profile?.agent_email;
   }
 
-  const [showLoginModal, setShowLoginModal] = useState(false);
   const initialFollowersCount = Number(agentDetails?.followers_count || 0);
   const initialIsFollowing = Boolean(agentDetails?.is_following);
   const [followersCount, setFollowersCount] = useState(initialFollowersCount);
@@ -308,13 +299,12 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
         </div>
       </div>
 
-<<<<<<< HEAD
-=======
+
       {activeAgentId === id && (
         <StoryViewer onRequireLogin={() => setShowLoginModal(true)} />
       )}
 
->>>>>>> stage/pre-merge-working-tree
+
       {showLoginModal && (
         <LoginModal showLogin={showLoginModal} setShowLogin={setShowLoginModal} />
       )}

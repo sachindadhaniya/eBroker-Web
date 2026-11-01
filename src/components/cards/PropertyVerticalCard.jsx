@@ -9,15 +9,12 @@ import {
 } from "@/components/ui/tooltip";
 import CustomLink from "../context/CustomLink";
 import { featuredIcon, premiumIcon } from "@/assets/svg";
-<<<<<<< HEAD
-import { formatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, isRTL } from "@/utils/helperFunction";
-import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
-=======
+
 import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
->>>>>>> stage/pre-merge-working-tree
+
 import toast from "react-hot-toast";
 import { addFavouritePropertyApi } from "@/api/apiRoutes";
 import { FaHeart } from "react-icons/fa";
@@ -298,7 +295,7 @@ const PropertyVerticalCard = ({
               </CustomLink>
             </h3>
             <p className="truncate text-sm text-gray-500">
-              {`${property.city || ""}${property.city && property.state ? ", " : ""}${property.state || ""}`}
+              {[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
             </p>
           </div>
           {property.property_type && (
@@ -358,11 +355,9 @@ const PropertyVerticalCard = ({
         >
           <div className="flex flex-wrap items-center justify-center break-words gap-0.5">
             <span className="text-lg font-bold text-gray-900">
-<<<<<<< HEAD
-              {formatPriceAbbreviated(property.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
-=======
+
               {formatPrice(property.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
->>>>>>> stage/pre-merge-working-tree
+
             </span>
             <span className="text-sm leading-none truncate font-normal">{property?.property_type === "rent" && property?.rentduration ? "/ " + t(property?.rentduration?.toLowerCase()) : ""}</span>
           </div>

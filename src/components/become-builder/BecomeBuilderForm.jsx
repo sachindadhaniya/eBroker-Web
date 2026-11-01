@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
 import { applyBuilderVerificationApi, getBuilderVerificationFormApi, getUserProfileApi, getBuilderVerificationFormValuesApi } from '@/api/apiRoutes';
 import DynamicFormStep from './DynamicFormStep';
 import BecomeBuilderHeader from './BecomeBuilderHeader';
-import { FiCheck, FiArrowLeft, FiArrowRight } from 'react-icons/fi';
+import { FiCheck, FiArrowLeft, FiArrowRight, FiLock } from 'react-icons/fi';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
@@ -12,6 +13,8 @@ import { useTranslation } from '../context/TranslationContext';
 import { updateUserProfile } from '@/redux/slices/authSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { MdInfo } from 'react-icons/md';
+
+const LoginModal = dynamic(() => import("../modal/LoginModal"), { ssr: false });
 
 const BecomeBuilderForm = () => {
     const t = useTranslation();
@@ -24,6 +27,7 @@ const BecomeBuilderForm = () => {
     const isBuilderFormApproved = userData?.become_builder_status === "approved";
     const langParam = typeof lang === 'string' ? `?lang=${lang}` : '';
 
+    const [showLogin, setShowLogin] = useState(false);
     const [formData, setFormData] = useState({});
     const [errors, setErrors] = useState({});
     const [stepIndex, setStepIndex] = useState(0);
@@ -44,6 +48,7 @@ const BecomeBuilderForm = () => {
             const response = await getBuilderVerificationFormValuesApi({ form_type: 'become_builder' });
             return response?.data || {};
         },
+        enabled: !!userData?.id,
     });
 
     const [isDataLoaded, setIsDataLoaded] = useState(false);
@@ -124,6 +129,7 @@ const BecomeBuilderForm = () => {
     const buildErrors = (fields) => {
         const newErrors = {};
         for (const field of fields) {
+            if (!field.required) continue;
             if (field.type === 'checkbox') {
                 const rawValue = formData[field.name];
                 if (!Array.isArray(rawValue) || rawValue.length === 0) {
@@ -173,6 +179,11 @@ const BecomeBuilderForm = () => {
     };
 
     const handleSubmit = async () => {
+        if (!userData) {
+            setShowLogin(true);
+            return;
+        }
+
         if (!validateAllSteps()) {
             return;
         }
@@ -182,7 +193,7 @@ const BecomeBuilderForm = () => {
                 id: field.id,
                 value: getFieldValue(field),
             })),
-        );
+        ).filter(({ value }) => value !== '' && value !== null && value !== undefined);
 
         setIsSubmitting(true);
 
@@ -353,6 +364,36 @@ const BecomeBuilderForm = () => {
         );
     }
 
+    // Visitor Login Gate
+    if (!userData) {
+        return (
+            <div className="mx-auto bg-white">
+                <BecomeBuilderHeader />
+                <div className="container py-16 px-4 md:px-0">
+                    <div className="max-w-2xl mx-auto text-center bg-white rounded-3xl p-8 sm:p-12 shadow-xl border newBorderColor">
+                        <div className="size-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                            <FiLock className="size-8" />
+                        </div>
+                        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                            {t("signInToApplyBuilder") || "Sign In to Register as a Builder / Developer"}
+                        </h2>
+                        <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
+                            {t("signInToApplyBuilderDesc") || "You need an active user account to submit builder verification, showcase projects, and manage unit inventories."}
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => setShowLogin(true)}
+                            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl brandBg hover:bg-black text-white font-semibold text-sm transition-all shadow-lg"
+                        >
+                            {t("loginOrRegister") || "Login / Register"}
+                        </button>
+                        <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="mx-auto bg-white">
 
@@ -454,6 +495,7 @@ const BecomeBuilderForm = () => {
                     </button>
                 </div>
             </div>
+            <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
         </div>
     );
 };

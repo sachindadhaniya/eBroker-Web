@@ -37,7 +37,6 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
     // Update state when initialLocation changes
     useEffect(() => {
         if (initialLocation) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setSelectedLocation({
                 location: initialLocation.location || '',
                 latitude: initialLocation.latitude || null,
@@ -52,10 +51,15 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
     // Fetch address from coordinates using API
     const fetchAddressFromCoordinates = async (lat, lng) => {
         setIsLoadingLocation(true);
+        const numLat = Number(lat);
+        const numLng = Number(lng);
+        const hasValidCoords = !isNaN(numLat) && !isNaN(numLng) && lat !== null && lat !== undefined && lat !== "";
+        const fallbackAddress = hasValidCoords ? `${numLat.toFixed(6)}, ${numLng.toFixed(6)}` : `${lat ?? ""}, ${lng ?? ""}`.trim();
+
         try {
             const response = await getMapDetailsApi({
-                latitude: lat.toString(),
-                longitude: lng.toString(),
+                latitude: (hasValidCoords ? numLat : lat).toString(),
+                longitude: (hasValidCoords ? numLng : lng).toString(),
                 place_id: "",
                 country_id
             });
@@ -66,40 +70,38 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
 
             if (parsedDetails) {
                 const { city, state, country } = extractAddressParts(parsedDetails.addressComponents);
-                const formattedAddress = parsedDetails.formattedAddress || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                const formattedAddress = parsedDetails.formattedAddress || fallbackAddress;
 
                 setSelectedLocation({
                     location: formattedAddress,
                     city: city || '',
                     state: state || '',
                     country: country || '',
-                    latitude: lat,
-                    longitude: lng
+                    latitude: hasValidCoords ? numLat : lat,
+                    longitude: hasValidCoords ? numLng : lng
                 });
 
                 return { address: formattedAddress, city, state, country };
             } else {
-                const fallbackAddress = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                 setSelectedLocation({
                     location: fallbackAddress,
                     city: '',
                     state: '',
                     country: '',
-                    latitude: lat,
-                    longitude: lng
+                    latitude: hasValidCoords ? numLat : lat,
+                    longitude: hasValidCoords ? numLng : lng
                 });
                 return { address: fallbackAddress };
             }
         } catch (error) {
             console.error("Error fetching address from coordinates:", error);
-            const fallbackAddress = `${lat?.toFixed(6)}, ${lng?.toFixed(6)}`;
             setSelectedLocation({
                 location: fallbackAddress,
                 city: '',
                 state: '',
                 country: '',
-                latitude: lat,
-                longitude: lng
+                latitude: hasValidCoords ? numLat : lat,
+                longitude: hasValidCoords ? numLng : lng
             });
             return { address: fallbackAddress };
         } finally {

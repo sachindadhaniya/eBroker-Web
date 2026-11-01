@@ -116,6 +116,10 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
     // API-based reverse geocoding for address lookup
     async function fetchAddressFromCoordinates(lat, lng) {
         setIsFetchingAddress(true);
+        const numLat = Number(lat);
+        const numLng = Number(lng);
+        const hasValidCoords = !isNaN(numLat) && !isNaN(numLng);
+        const coordFallback = hasValidCoords ? `${numLat.toFixed(6)}, ${numLng.toFixed(6)}` : `${lat ?? ""}, ${lng ?? ""}`.trim();
         try {
             const response = await getMapDetailsApi({
                 latitude: lat.toString(),
@@ -128,7 +132,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                 : null;
 
             if (parsedDetails) {
-                const formattedAddress = parsedDetails.formattedAddress || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                const formattedAddress = parsedDetails.formattedAddress || coordFallback;
 
                 setAddress(formattedAddress);
                 // Only update searchInput if user is not actively typing
@@ -167,7 +171,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                 return locationData;
             } else {
                 // Fallback to coordinates if API fails
-                const fallbackAddress = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                const fallbackAddress = coordFallback;
                 setAddress(fallbackAddress);
                 // Only update searchInput if user is not actively typing
                 if (!isUserTypingRef.current) {
@@ -432,7 +436,6 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         if (currentLocation?.latitude && currentLocation?.longitude && (currentLocation?.formatted_address || currentLocation?.city)) {
             const lat = parseFloat(currentLocation.latitude);
             const lng = parseFloat(currentLocation.longitude);
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setLocation({ lat, lng, radius: currentLocation.radius || minRadius });
             setSelectedLocation({
                 lat,
@@ -491,7 +494,6 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
     useEffect(() => {
         if (isOpen) {
             // Increment key every time the dialog opens so LeafletMapView fully remounts on a fresh DOM node, preventing the _leaflet_events crash.
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setMapKey(prev => prev + 1);
 
             const radiusValue = currentLocation?.radius || minRadius;

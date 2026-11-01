@@ -316,7 +316,6 @@ const AgentDetails = () => {
       hasMountedSlugLocaleRef.current = true;
       fetchAgentBasicData();
       if (selectedTab === "projects") {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchProjectsData(false, 0, projectFilters);
       }
       return;
@@ -340,7 +339,6 @@ const AgentDetails = () => {
       return;
     }
     if (!slug) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchAgentBasicData({ silent: true });
     if (selectedTab === "properties") fetchPropertiesData(false, 0, propertyFilters, { silent: true });
     if (selectedTab === "projects") fetchProjectsData(false, 0, projectFilters, { silent: true });
@@ -432,7 +430,6 @@ const AgentDetails = () => {
   useEffect(() => {
     if (router?.isReady && selectedTab === "properties") {
       const newFilters = initializePropertyFiltersFromQuery();
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPropertyFilters(newFilters);
       setPropertiesOffset(0);
 
@@ -447,7 +444,6 @@ const AgentDetails = () => {
   useEffect(() => {
     if (router?.isReady && selectedTab === "projects") {
       const newFilters = initializeProjectFiltersFromQuery();
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setProjectFilters(newFilters);
       setProjectsOffset(0);
       fetchProjectsData(false, 0, newFilters);

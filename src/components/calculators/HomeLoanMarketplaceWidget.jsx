@@ -144,7 +144,7 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
                         🏦 Multi-Bank Home Loan Offers & 60-Second Eligibility
                     </h2>
                     <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6B7280' }}>
-                        Compare live interest rates from India's top lenders and apply to up to 3 banks simultaneously with zero paperwork.
+                        Compare live interest rates from India&apos;s top lenders and apply to up to 3 banks simultaneously with zero paperwork.
                     </p>
                 </div>
 

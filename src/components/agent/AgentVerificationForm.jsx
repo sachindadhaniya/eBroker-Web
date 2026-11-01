@@ -137,7 +137,8 @@ const AgentVerificationForm = () => {
 						field.placeholder ||
 						`Enter ${field.translated_name || field.name}`,
 					required:
-						field.required === 1 || field.required === true,
+						field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
+					formKey: field.name,
 					form_fields_values: (
 						field.form_fields_values || []
 					).map((opt) => ({
@@ -167,7 +168,7 @@ const AgentVerificationForm = () => {
 	// ── Field value helpers ──────────────────────────────────────────────────
 	const getFieldValue = (field) => {
 		const value = formData[field.name];
-		if (field.type === "checkbox") {
+		if (field.type === "checkbox" || field.type === "chips") {
 			return Array.isArray(value) ? value.join(",") : "";
 		}
 		if (field.type === "file") {
@@ -181,9 +182,9 @@ const AgentVerificationForm = () => {
 		const newErrors = {};
 
 		for (const field of fields) {
-			if (field.type === "toggle") continue;
+			if (!field.required || field.type === "toggle") continue;
 
-			if (field.type === "checkbox") {
+			if (field.type === "checkbox" || field.type === "chips") {
 				const raw = formData[field.name];
 				if (!Array.isArray(raw) || raw.length === 0) {
 					newErrors[field.name] = `${field.label} ${t("isRequired")}`;
@@ -341,6 +342,16 @@ const AgentVerificationForm = () => {
 		});
 	};
 
+	const handleArrayChange = (name, values) => {
+		setFormData((prev) => ({ ...prev, [name]: values }));
+		setErrors((prev) => {
+			if (!prev[name]) return prev;
+			const next = { ...prev };
+			delete next[name];
+			return next;
+		});
+	};
+
 	// ── Navigation ───────────────────────────────────────────────────────────
 	const handleNext = () => {
 		if (!validateCurrentStep()) return;
@@ -468,6 +479,7 @@ const AgentVerificationForm = () => {
 					handlePhoneChange={handlePhoneChange}
 					handleFileChange={handleFileChange}
 					handleToggleChange={handleToggleChange}
+					handleArrayChange={handleArrayChange}
 				/>
 
 				{/* Navigation Buttons */}

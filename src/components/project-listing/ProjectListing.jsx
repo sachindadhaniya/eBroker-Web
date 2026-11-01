@@ -17,9 +17,7 @@ import { Sheet, SheetContent } from '../ui/sheet';
 import FilterTopBarSkeleton from '../skeletons/FilterTopBarSkeleton';
 import FilterTopBar from '../reusable-components/FilterTopBar';
 import StoriesRail from '../stories/StoriesRail';
-<<<<<<< HEAD
-import { useActiveCountryId } from '@/hooks/useActiveCountryId';
-=======
+
 import { useQuery } from '@tanstack/react-query';
 import { projectListingQueryDef } from '@/lib/projectListingQueries';
 import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
@@ -28,7 +26,7 @@ import { useActiveCountryId } from "@/hooks/useActiveCountryId";
 
 // Module-level so it survives the Layout unmount/remount during a country's language switch.
 let lastCountryIdForActiveLocationFilter;
->>>>>>> stage/pre-merge-working-tree
+
 
 const ProjectListing = () => {
     const t = useTranslation();
@@ -46,10 +44,7 @@ const ProjectListing = () => {
     const userData = useSelector((state) => state.User?.data);
     const locationData = useSelector((state) => state.location);
     const lockedFilter = useSelector((state) => state.propertyListFilters?.lockedFilter);
-<<<<<<< HEAD
-    const activeCountryId = useActiveCountryId();
 
-=======
     // Country switch re-scopes every listing API call via the X-Country-Id header.
     const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
     // SSR-safe snapshot for the listing query's queryKey — see useActiveCountryId.
@@ -57,7 +52,7 @@ const ProjectListing = () => {
     // Flips false during a country's language switch — wait for it before clearing/refetching.
     const isLanguageLoaded = useSelector((state) => state.LanguageSettings?.isLanguageLoaded);
     const language = useActiveLocale();
->>>>>>> stage/pre-merge-working-tree
+
     useEffect(() => {
         return () => {
             dispatch(setLockedFilter(null));
@@ -230,23 +225,9 @@ const ProjectListing = () => {
         }
     };
 
-<<<<<<< HEAD
-    const handleLoadMore = () => {
-        const newOffset = offset + limit;
-        setOffset(newOffset);
-        fetchProjects(newOffset);
-    };
 
-
-    useEffect(() => {
-        setOffset(0);
-        fetchProjects(0);
-    }, [language, latitude, longitude, radius, filters, userData?.id, activeCountryId]);
-
-    // Handle filter apply from side filter
-=======
     // Handle filter apply from side filter — only updates the URL; the URL-derived sync effect above (re)computes `filters` once navigation completes, since setting `filters` here too used to fire the fetch effect twice per apply.
->>>>>>> stage/pre-merge-working-tree
+
     const handleFilterApply = (newFilters) => {
         setProjects([]);
         setOffset(0);

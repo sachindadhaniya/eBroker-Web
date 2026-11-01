@@ -17,14 +17,12 @@ import {
     DrawerTitle,
 } from "@/components/ui/drawer";
 import { useTranslation } from '../context/TranslationContext';
-<<<<<<< HEAD
+
 import { getAdvancedFilterDataApi, getCategoriesApi } from '@/api/apiRoutes';
 import { useRouter } from 'next/router';
 import { FaRegClock } from 'react-icons/fa';
 import { BiMapPin } from 'react-icons/bi';
-=======
-import { getCategoriesApi } from '@/api/apiRoutes';
->>>>>>> stage/pre-merge-working-tree
+
 import { IoClose, IoFilterSharp } from 'react-icons/io5';
 import searchIcon from '@/assets/searchIcon.svg';
 import Image from 'next/image';

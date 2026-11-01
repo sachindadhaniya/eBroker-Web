@@ -1,10 +1,13 @@
 import {
   createAllPaymentIntentApi,
-  paymentTransactionFailApi
+  paymentTransactionFailApi,
+  verifyPaymentApi
 } from "@/api/apiRoutes";
+import StripeCheckoutDialog from "./StripeCheckoutDialog";
+import { openCashfreeCheckout, openRazorpayCheckout } from "./sdkCheckouts";
 import { useTranslation } from "../context/TranslationContext";
 import toast from "react-hot-toast";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { trackEvent } from "@/utils/analytics";
 
 /**
@@ -35,19 +38,28 @@ const openCenteredPopup = (url, name = "PaymentPopup", width = 600, height = 700
   return window.open(url, name, features);
 };
 
+const VERIFY_POLL_INTERVAL_MS = 500;
+const VERIFY_MAX_POLLS = 40;
+const AMOUNT_TOO_LOW_KEY = "paymentAmountTooLowForGateway";
+const SDK_GATEWAYS = ["stripe", "razorpay", "cashfree"];
+
 const PaymentHandlers = ({
   priceData,
   payAsYouGoId,
-  setLoading,
+  setLoading = null,
   router,
+  push,
   onPaymentSuccess,
   onPaymentFailed,
+  onPaymentPopupClosed,
 }) => {
   const t = useTranslation();
-  const lang = router?.query?.lang;
   const popupRef = useRef(null);
   const listenerRef = useRef(null);
   const cleanupListenerRef = useRef(null);
+  const [processing, setProcessing] = useState(false);
+  const pollCancelledRef = useRef(false);
+  const [stripeSession, setStripeSession] = useState(null);
 
   // Build payment params based on whether this is a pay-as-you-go or package purchase
   const getPaymentParams = (payment_method) => {
@@ -111,6 +123,53 @@ const PaymentHandlers = ({
 
   const cleanupListener = cleanupListenerRef.current;
 
+  // The handler owns the full-screen loader, so callers whose own loading flag drives something else (e.g. a skeleton) can omit setLoading
+  const updateLoading = (value) => {
+    setProcessing(value);
+    setLoading?.(value);
+  };
+
+  const finishSuccess = (paymentMethod, transactionId) => {
+    toast.success(t("paymentSuccessfull"));
+    updateLoading(false);
+    trackEvent(
+      'purchase',
+      {
+        transaction_id: transactionId,
+        value: priceData?.price,
+        item_category: priceData?.package_type,
+      },
+      { clarity: true }
+    );
+    if (onPaymentSuccess) {
+      // Promise.resolve(onPaymentSuccess(paymentMethod, transactionId)).catch((error) => {
+      //   console.error("Error in onPaymentSuccess callback:", error);
+      // });
+      setTimeout(() => {
+        try {
+          onPaymentSuccess(paymentMethod, transactionId);
+        } catch (error) {
+          console.error("Error in onPaymentSuccess callback:", error);
+        }
+      }, 1500); // Delay to ensure any backend processing is completed
+    } else {
+      // Default: navigate to transaction history
+      push(`/${router?.asPath?.includes("/user/") ? "user/transaction-history" : "agent/transaction-history"}`);
+    }
+  };
+
+  // The fail API is only for abandoned SDK sessions (cancelSdkPayment); a webview gateway settles its own failures on the backend
+  const finishFailure = (paymentMethod, transactionId) => {
+    toast.error(t("paymentFailed") || "Payment failed. Please try again.");
+    updateLoading(false);
+
+    if (onPaymentFailed) {
+      Promise.resolve(onPaymentFailed(paymentMethod, transactionId)).catch((error) => {
+        console.error("Error in onPaymentFailed callback:", error);
+      });
+    }
+  };
+
   /**
    * Opens the payment URL in a centered popup and listens for postMessage events.
    * @param {string} paymentUrl - The checkout URL
@@ -139,56 +198,13 @@ const PaymentHandlers = ({
       const { status } = data;
 
       if (isSuccessfulPaymentStatus(status)) {
-        // Payment succeeded
         cleanupListener();
         if (popup && !popup.closed) popup.close();
-        toast.success(t("paymentSuccessfull"));
-        setLoading(false);
-        trackEvent(
-          'purchase',
-          {
-            transaction_id: transactionId,
-            value: priceData?.price,
-            item_category: priceData?.package_type,
-          },
-          { clarity: true }
-        );
-        if (onPaymentSuccess) {
-          // Promise.resolve(onPaymentSuccess(paymentMethod, transactionId)).catch((error) => {
-          //   console.error("Error in onPaymentSuccess callback:", error);
-          // });
-          setTimeout(() => {
-            try {
-              onPaymentSuccess(paymentMethod, transactionId);
-            } catch (error) {
-              console.error("Error in onPaymentSuccess callback:", error);
-            }
-          }, 1500); // Delay to ensure any backend processing is completed
-        } else {
-          // Default: navigate to transaction history
-          router.push(`/${router?.asPath?.includes("/user/") ? "user/transaction-history" : "agent/transaction-history"}?lang=${lang}`);
-        }
+        finishSuccess(paymentMethod, transactionId);
       } else if (isFailedPaymentStatus(status)) {
-        // Payment failed
         cleanupListener();
         if (popup && !popup.closed) popup.close();
-        toast.error(t("paymentFailed") || "Payment failed. Please try again.");
-        setLoading(false);
-
-        // Call the payment transaction fail API
-        if (transactionId) {
-          paymentTransactionFailApi({
-            payment_transaction_id: String(transactionId),
-          }).catch((err) => {
-            console.error("Error reporting payment failure:", err);
-          });
-        }
-
-        if (onPaymentFailed) {
-          Promise.resolve(onPaymentFailed(paymentMethod, transactionId)).catch((error) => {
-            console.error("Error in onPaymentFailed callback:", error);
-          });
-        }
+        finishFailure(paymentMethod, transactionId);
       }
     };
 
@@ -202,7 +218,7 @@ const PaymentHandlers = ({
     if (!popup) {
       cleanupListener();
       toast.error(t("popupBlocked"));
-      setLoading(false);
+      updateLoading(false);
       if (onPaymentFailed) {
         Promise.resolve(onPaymentFailed(paymentMethod, transactionId)).catch((error) => {
           console.error("Error in onPaymentFailed callback:", error);
@@ -218,46 +234,188 @@ const PaymentHandlers = ({
         // Only clean up if the listener is still active (meaning no success/failed was received)
         if (listenerRef.current === messageListener) {
           cleanupListener();
-          setLoading(false);
+          updateLoading(false);
           if (onPaymentFailed) {
             Promise.resolve(onPaymentFailed(paymentMethod, transactionId)).catch((error) => {
               console.error("Error in onPaymentFailed callback:", error);
             });
           }
+          // A gateway page can close its own popup after paying without sending a message, so the screen gets to refresh its data without us claiming success
+          onPaymentPopupClosed?.(paymentMethod, transactionId);
         }
       }
     }, 1000);
   };
 
+  const notifyPaymentFailed = (paymentMethod, transactionId) => {
+    if (!onPaymentFailed) return;
+    Promise.resolve(onPaymentFailed(paymentMethod, transactionId)).catch((error) => {
+      console.error("Error in onPaymentFailed callback:", error);
+    });
+  };
+
+  // An SDK session stays payable after its sheet closes, so the abandoned transaction must be cancelled server-side
+  const cancelSdkPayment = async (paymentMethod, transactionId) => {
+    try {
+      const res = await paymentTransactionFailApi({ payment_transaction_id: String(transactionId) });
+      // The payment landed before the cancel did, so the package is already active
+      if (res?.data?.status === "succeeded") {
+        finishSuccess(paymentMethod, transactionId);
+        return;
+      }
+    } catch (error) {
+      console.error("Error cancelling payment:", error);
+      try {
+        // "Already succeeded" comes back as an error, so check the real state before calling it a cancel
+        const verified = await verifyPaymentApi({ payment_transaction_id: String(transactionId) });
+        if (verified?.data?.status === "succeeded") {
+          finishSuccess(paymentMethod, transactionId);
+          return;
+        }
+      } catch (verifyError) {
+        console.error("Error verifying cancelled payment:", verifyError);
+      }
+    }
+    notifyPaymentFailed(paymentMethod, transactionId);
+  };
+
+  const handleStripeDialogClose = () => {
+    pollCancelledRef.current = true;
+    const session = stripeSession;
+    setStripeSession(null);
+    updateLoading(false);
+    if (session) cancelSdkPayment("stripe", session.transactionId);
+  };
+
+  const isVerifyPending = (res) =>
+    res?.data?.status === "pending" ||
+    res?.data?.payment_transaction?.payment_status === "pending";
+
+  // A gateway's client-side result is not proof of payment, so the backend confirms it before we unlock anything.
+  // Resolves true once verification settled, false if it was cancelled or errored.
+  const verifyAndFinish = async (paymentMethod, transactionId) => {
+    pollCancelledRef.current = false;
+    updateLoading(true);
+    try {
+      // Pending means the webhook hasn't landed yet, so keep checking until it settles or we give up
+      let res = await verifyPaymentApi({ payment_transaction_id: String(transactionId) });
+      for (let attempt = 0; attempt < VERIFY_MAX_POLLS && isVerifyPending(res); attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, VERIFY_POLL_INTERVAL_MS));
+        if (pollCancelledRef.current) return false;
+        res = await verifyPaymentApi({ payment_transaction_id: String(transactionId) });
+      }
+      if (pollCancelledRef.current) return false;
+
+      if (res?.data?.status === "succeeded") {
+        finishSuccess(paymentMethod, transactionId);
+      } else if (isVerifyPending(res)) {
+        updateLoading(false);
+        toast(t("paymentPending"));
+      } else {
+        finishFailure(paymentMethod, transactionId);
+      }
+      return true;
+    } catch (error) {
+      console.error("Verify payment error:", error);
+      toast.error(error?.response?.data?.message || t("unexpectedErrorOccurred"));
+      updateLoading(false);
+      return false;
+    }
+  };
+
+  const handleStripeConfirmed = async () => {
+    const settled = await verifyAndFinish("stripe", stripeSession.transactionId);
+    if (settled) setStripeSession(null);
+  };
+
+  // Razorpay and Cashfree open their own modal, so only the verify step is ours
+  const launchHostedSdk = async (sdkPayload, transactionId) => {
+    const paymentMethod = sdkPayload.gateway;
+    const openCheckout = paymentMethod === "razorpay" ? openRazorpayCheckout : openCashfreeCheckout;
+    // Drop the processing overlay so it doesn't sit behind the gateway's modal
+    updateLoading(false);
+    try {
+      const paid = await openCheckout(sdkPayload);
+      if (!paid) {
+        await cancelSdkPayment(paymentMethod, transactionId);
+        return;
+      }
+      updateLoading(true);
+      await verifyAndFinish(paymentMethod, transactionId);
+    } catch (error) {
+      console.error(`${paymentMethod} SDK error:`, error);
+      toast.error(t("unexpectedErrorOccurred"));
+      updateLoading(false);
+      await cancelSdkPayment(paymentMethod, transactionId);
+    }
+  };
+
+  // Backend may send a translation key (e.g. amount too low for this gateway), which beats its English message
+  const getApiErrorMessage = (data, fallback) => {
+    const translated = data?.key ? t(data.key) : "";
+    if (translated && translated !== data.key) return translated;
+    return data?.message || fallback;
+  };
+
+  const createIntent = (paymentMethod, checkoutMode = "webview") =>
+    createAllPaymentIntentApi({ ...getPaymentParams(paymentMethod), checkout_mode: checkoutMode });
+
   /**
    * Generic handler that creates a payment intent and opens the popup.
+   * Stripe, Razorpay and Cashfree try SDK checkout first and fall back to the popup if the backend rejects it.
    * @param {string} paymentMethod - The payment method key
    */
   const handlePayment = async (paymentMethod) => {
     try {
-      setLoading(true);
-      const res = await createAllPaymentIntentApi(getPaymentParams(paymentMethod));
+      updateLoading(true);
+      let res;
+      if (SDK_GATEWAYS.includes(paymentMethod)) {
+        try {
+          res = await createIntent(paymentMethod, "sdk");
+        } catch (error) {
+          // A too-low amount is a real error, not an SDK-unsupported 400, so a webview retry would only fail again
+          const isSdkUnsupported =
+            error?.response?.status === 400 && error?.response?.data?.key !== AMOUNT_TOO_LOW_KEY;
+          if (!isSdkUnsupported) throw error;
+          res = await createIntent(paymentMethod);
+        }
+      } else {
+        res = await createIntent(paymentMethod);
+      }
 
       if (!res?.error) {
-        const paymentUrl = res?.data?.payment_intent?.payment_url;
-        const transactionId = res?.data?.payment_transaction_id || res?.data?.payment_intent?.id || "";
+        const intent = res?.data?.payment_intent;
+        const sdkPayload = intent?.sdk_payload;
+        const transactionId = intent?.payment_transaction_id || res?.data?.payment_transaction_id || intent?.id || "";
 
+        if (sdkPayload?.gateway === "stripe") {
+          // Drop the processing overlay so it doesn't cover the checkout dialog
+          updateLoading(false);
+          setStripeSession({ sdkPayload, transactionId });
+          return;
+        }
+        if (sdkPayload?.gateway === "razorpay" || sdkPayload?.gateway === "cashfree") {
+          await launchHostedSdk(sdkPayload, transactionId);
+          return;
+        }
+
+        const paymentUrl = intent?.payment_url;
         if (paymentUrl) {
           openPaymentPopup(paymentUrl, paymentMethod, transactionId);
         } else {
           console.error(`No ${paymentMethod} payment link found:`, res?.message);
           toast.error(t("paymentLinkNotFound"));
-          setLoading(false);
+          updateLoading(false);
         }
       } else {
         console.error(`${paymentMethod} API error:`, res?.message);
-        toast.error(res?.message || t("unexpectedErrorOccurred"));
-        setLoading(false);
+        toast.error(getApiErrorMessage(res, t("unexpectedErrorOccurred")));
+        updateLoading(false);
       }
     } catch (error) {
       console.error(`${paymentMethod} payment error:`, error);
-      toast.error(error?.message || t("unexpectedErrorOccurred"));
-      setLoading(false);
+      toast.error(getApiErrorMessage(error?.response?.data, error?.message || t("unexpectedErrorOccurred")));
+      updateLoading(false);
     }
   };
 
@@ -270,8 +428,34 @@ const PaymentHandlers = ({
   const handleCashfreePayment = () => handlePayment("cashfree");
   const handlePhonepePayment = () => handlePayment("phonepe");
   const handleMidtransPayment = () => handlePayment("midtrans");
+  // Plugin gateways (e.g. PayU) share the generic flow; the slug goes straight to payment_method, so no fixed list is checked
+  const handlePluginPayment = (slug) => handlePayment(slug);
+
+  const stripeCheckoutDialog = stripeSession ? (
+    <StripeCheckoutDialog
+      sdkPayload={stripeSession.sdkPayload}
+      onConfirmed={handleStripeConfirmed}
+      onClose={handleStripeDialogClose}
+    />
+  ) : null;
+
+  // Rendered after the Stripe dialog so it covers it while verify-payment is in flight
+  const paymentProcessingOverlay = processing ? (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+    >
+      <div className="flex flex-col items-center gap-4 rounded-2xl bg-white px-8 py-6 shadow-xl">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-gray-900" />
+        <p className="text-base font-medium text-gray-700">{t("processingPayment")}</p>
+      </div>
+    </div>
+  ) : null;
 
   return {
+    paymentProcessingOverlay,
+    stripeCheckoutDialog,
     createPaymentIntent,
     handlePayStackPayment,
     handlePaypalPayment,
@@ -280,6 +464,7 @@ const PaymentHandlers = ({
     handleCashfreePayment,
     handlePhonepePayment,
     handleMidtransPayment,
+    handlePluginPayment,
     cleanupListener,
   };
 };

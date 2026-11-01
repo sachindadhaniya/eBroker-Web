@@ -107,7 +107,7 @@ export default function UserNotifications() {
 
                                     <div className="flex flex-col">
                                         <h3 className="text-sm font-bold secondaryTextColor">{(item && item.title) || t("notification")}</h3>
-                                        <p className="text-xs leadColor">{(item && item.description) || ""}</p>
+                                        <p className="text-xs leadColor">{(item && (item.message || item.description)) || ""}</p>
                                     </div>
                                 </div>
 

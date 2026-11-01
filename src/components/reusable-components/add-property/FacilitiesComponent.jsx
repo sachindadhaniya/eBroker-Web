@@ -59,7 +59,6 @@ const FacilitiesComponent = ({
             });
 
             if (Object.keys(existingFiles).length > 0) {
-                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setUploadedFiles(prev => ({
                     ...prev,
                     ...existingFiles

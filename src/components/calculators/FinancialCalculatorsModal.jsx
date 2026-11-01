@@ -152,6 +152,8 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
             maxLoan,
             estimatedBudget,
         };
+    }, [monthlyIncome, existingEmis, affordRate, affordTenure]);
+
     // --- 5. Indian Land Area Converter State ---
     const [areaInput, setAreaInput] = useState(100);
     const [fromAreaUnit, setFromAreaUnit] = useState("vaar");

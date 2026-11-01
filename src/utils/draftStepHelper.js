@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { getListingRequiredLanguage } from "./listingCountryHelpers.js";
-=======
 import { getListingRequiredLanguage } from "./listingCountryHelpers";
->>>>>>> stage/pre-merge-working-tree
 
 /**
  * Helper to extract title and description translation for a specific language
@@ -94,7 +90,7 @@ export const getFirstIncompletePropertyStep = ({
   const description = propertyFormData?.propertyDescription || propertyData?.description;
   const propertyType =
     propertyFormData?.propertyType ||
-    (propertyData?.property_type === "1" || propertyData?.property_type?.toLowerCase() === "rent" ? "Rent" : "Sell");
+    (propertyData?.property_type === 1 || String(propertyData?.property_type) === "1" || String(propertyData?.property_type || "").toLowerCase() === "rent" ? "Rent" : "Sell");
   const rentDuration = propertyFormData?.rentDuration || propertyData?.rentduration;
 
   if (!title || !title.toString().trim()) return "propertyDetails";

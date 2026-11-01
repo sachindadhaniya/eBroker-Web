@@ -1,38 +1,3 @@
-<<<<<<< HEAD
-"use client"
-import { useState, useEffect } from 'react'
-import { useTranslation } from '@/components/context/TranslationContext'
-import { Skeleton } from "@/components/ui/skeleton"
-import { generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, getProjectDetailsApi, getUserProjectsApi, postProjectApi } from '@/api/apiRoutes'
-import toast from 'react-hot-toast'
-import { generateSlug } from '@/utils/helperFunction'
-import { getFirstIncompleteProjectStep } from '@/utils/draftStepHelper'
-import { useSelector } from 'react-redux'
-import { useRouter } from 'next/router'
-import LocationComponent from '@/components/reusable-components/add-property/LocationComponent'
-import ImagesVideoTab from '@/components/reusable-components/add-project/ImagesVideoTab'
-import SEODetailsTab from '@/components/reusable-components/add-property/SEODetailsTab'
-import ProjectDetailsTab from '@/components/reusable-components/add-project/ProjectDetailsTab'
-import FloorDetails from '@/components/reusable-components/add-project/FloorDetails'
-import React from 'react';
-import PropertyFormShell from '@/components/agent/property/PropertyFormShell';
-
-const EditProject = ({ params }) => {
-    const router = useRouter()
-    const { lang, slug } = router?.query
-    // Get propertySlug from the params passed through UserRoot component
-    const projectSlug = params?.[0] || slug?.split('/')[1]
-    const userData = useSelector(state => state.User?.data)
-    const languages = useSelector(state => state.LanguageSettings?.languages) || []
-    const activeLanguage = useSelector(state => state.LanguageSettings?.active_language)
-    const defaultLanguage = useSelector(state => state.LanguageSettings?.default_language)
-    const countries = useSelector(state => state.CountrySettings?.countries) || []
-    const t = useTranslation()
-    const [activeTab, setActiveTab] = useState("projectDetails")
-    const [listingCountry, setListingCountry] = useState("all")
-    const [fetchedProjectData, setFetchedProjectData] = useState(null)
-    const [isLoading, setIsLoading] = useState(true)
-=======
 "use client";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from '@/components/context/TranslationContext';
@@ -40,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, getUserProjectsApi, postProjectApi, getPackagesApi, getPaymentSettingsApi } from '@/api/apiRoutes';
 import toast from 'react-hot-toast';
 import { generateSlug, isGeminiAiEnabled } from '@/utils/helperFunction';
-import { getListingRequiredLanguage } from '@/utils/listingCountryHelpers';
+import { getRequiredListingLanguage, getListingTextError, getListingTitleForLanguage } from '@/utils/listingCountryHelpers';
 import { getFirstIncompleteProjectStep } from '@/utils/draftStepHelper';
 import { checkPackageAvailable } from '@/utils/checkPackages/checkPackage';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
@@ -53,10 +18,19 @@ import ImagesVideoTab from '@/components/reusable-components/add-project/ImagesV
 import SEODetailsTab from '@/components/reusable-components/add-property/SEODetailsTab';
 import ProjectDetailsTab from '@/components/reusable-components/add-project/ProjectDetailsTab';
 import FloorDetails from '@/components/reusable-components/add-project/FloorDetails';
-import { FiArrowLeft, FiArrowRight, FiCheck, FiSave } from 'react-icons/fi';
+import { FiArrowLeft, FiArrowRight, FiCheck, FiLock, FiSave } from 'react-icons/fi';
+import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
+import ProjectListingPreview from "@/components/listing-preview/ProjectListingPreview";
+import EditSectionModal from "@/components/listing-preview/EditSectionModal";
+import ProjectSectionEditor, { PROJECT_SECTION_VALIDATION, PROJECT_SECTION_TITLES } from "@/components/listing-preview/ProjectSectionEditor";
+import { validateProjectSection, findFirstInvalidSection } from "@/utils/listing/sectionValidators";
+
+// Steps shown in the stepper but never opened while editing
+const LOCKED_TABS = ["categories"];
 
 const EditProject = ({ params }) => {
     const router = useRouter();
+    const { push } = useLocalizedNavigate();
     const { lang, slug } = router?.query;
     // Get projectSlug from the params passed through UserRoot component
     const projectSlug = params?.[0] || slug?.split('/')[1];
@@ -66,8 +40,8 @@ const EditProject = ({ params }) => {
     const defaultLanguage = useSelector(state => state.LanguageSettings?.default_language);
     const t = useTranslation();
     const [activeTab, setActiveTab] = useState("projectDetails");
+    const [editSection, setEditSection] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
->>>>>>> stage/pre-merge-working-tree
     const [showLoader, setShowLoader] = useState(false);
     // Which footer action is in flight — drives which button shows its own spinner
     // (Back/Save as draft/Continue all still disable together while any action runs).
@@ -187,14 +161,6 @@ const EditProject = ({ params }) => {
                 // Set category from API response
                 setSelectedCategory(projectData.category);
                 setListingRequestStatus(projectData.request_status || "");
-                setFetchedProjectData(projectData);
-
-                const matchedListingCountry = projectData.country_id
-                    ? countries.find(country => country.id === projectData.country_id || String(country.id) === String(projectData.country_id))
-                    : null;
-                if (matchedListingCountry) {
-                    setListingCountry(matchedListingCountry);
-                }
 
                 setEditProjectId(projectData.id);
 
@@ -284,7 +250,13 @@ const EditProject = ({ params }) => {
                                 title: "",
                                 description: "",
                                 title_translation_id: "",
-                                description_translation_id: ""
+                                description_translation_id: "",
+                                metaTitle: "",
+                                metaDescription: "",
+                                metaKeywords: "",
+                                meta_title_translation_id: "",
+                                meta_description_translation_id: "",
+                                meta_keywords_translation_id: ""
                             };
                         }
 
@@ -302,79 +274,23 @@ const EditProject = ({ params }) => {
                             translationsByLanguage[langId].description = translation.value || "";
                             translationsByLanguage[langId].description_translation_id = translation.id || "";
                         }
+
+                        // Meta fields arrive either flat (meta_title) or as key/value rows
+                        [["meta_title", "metaTitle"], ["meta_description", "metaDescription"], ["meta_keywords", "metaKeywords"]].forEach(([apiKey, stateKey]) => {
+                            if (translation[apiKey] !== undefined) translationsByLanguage[langId][stateKey] = translation[apiKey] || "";
+                            if (translation[`${apiKey}_translation_id`]) translationsByLanguage[langId][`${apiKey}_translation_id`] = translation[`${apiKey}_translation_id`];
+                            if (translation.key === apiKey || translation.field_type === apiKey) {
+                                translationsByLanguage[langId][stateKey] = translation.value || "";
+                                translationsByLanguage[langId][`${apiKey}_translation_id`] = translation.id || "";
+                            }
+                        });
                     });
 
                     translationsData = Object.values(translationsByLanguage);
                     setTranslations(translationsData);
-
-                    // Determine and set initial active step (first incomplete step for drafts)
-                    const initialStep = getFirstIncompleteProjectStep({
-                        projectData,
-                        projectFormData: {
-                            projectTitle: projectData.title || "",
-                            projectDescription: projectData.description || "",
-                        },
-                        mediaFormData: {
-                            titleImage: projectData.image || null,
-                        },
-                        selectedLocationAddress: {
-                            city: projectData.city || "",
-                            state: projectData.state || "",
-                            country: projectData.country || "",
-                            formattedAddress: projectData.location || "",
-                            latitude: projectData.latitude,
-                            longitude: projectData.longitude,
-                        },
-                        floorFormData: projectData.plans?.map(plan => ({
-                            id: plan.id,
-                            floorTitle: plan.title || "",
-                            floorImage: plan.document || null,
-                        })) || [],
-                        selectedCategory: projectData.category,
-                        translations: translationsData,
-                        listingCountry: matchedListingCountry || "all",
-                        languages,
-                        defaultLanguage,
-                        countries,
-                        isDraft: projectData.request_status === "draft",
-                    });
-                    setActiveTab(initialStep);
                 } else {
                     setTranslations([]);
-                    const initialStep = getFirstIncompleteProjectStep({
-                        projectData,
-                        projectFormData: {
-                            projectTitle: projectData.title || "",
-                            projectDescription: projectData.description || "",
-                        },
-                        mediaFormData: {
-                            titleImage: projectData.image || null,
-                        },
-                        selectedLocationAddress: {
-                            city: projectData.city || "",
-                            state: projectData.state || "",
-                            country: projectData.country || "",
-                            formattedAddress: projectData.location || "",
-                            latitude: projectData.latitude,
-                            longitude: projectData.longitude,
-                        },
-                        floorFormData: projectData.plans?.map(plan => ({
-                            id: plan.id,
-                            floorTitle: plan.title || "",
-                            floorImage: plan.document || null,
-                        })) || [],
-                        selectedCategory: projectData.category,
-                        translations: [],
-                        listingCountry: matchedListingCountry || "all",
-                        languages,
-                        defaultLanguage,
-                        countries,
-                        isDraft: projectData.request_status === "draft",
-                    });
-                    setActiveTab(initialStep);
                 }
-<<<<<<< HEAD
-=======
 
                 // Determine and set the first incomplete step
                 const initialStep = getFirstIncompleteProjectStep({
@@ -392,7 +308,6 @@ const EditProject = ({ params }) => {
                     isDraft: projectData.request_status === "draft"
                 });
                 setActiveTab(initialStep);
->>>>>>> stage/pre-merge-working-tree
             } else {
                 toast.error(t(response.message) || t("somethingWentWrong"));
             }
@@ -576,38 +491,24 @@ const EditProject = ({ params }) => {
                     break;
                 }
 
-                if (!projectFormData.projectTitle) {
-                    toast.error(t("projectTitleIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-
-                if (!projectFormData.projectDescription) {
-                    toast.error(t("projectDescriptionIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-
                 {
-                    const countryRequiredLangObj = getListingRequiredLanguage({
-                        listingCountry: listingCountry !== "all" ? listingCountry : null,
-                        languages,
-                        defaultLanguageCode: defaultLanguage
+                    const requiredLanguage = getRequiredListingLanguage({ listingCountry, languages, defaultLanguageCode: defaultLanguage });
+                    const textError = getListingTextError({
+                        t,
+                        requiredLanguage,
+                        defaultLanguageCode: defaultLanguage,
+                        plainTitle: projectFormData.projectTitle,
+                        plainDescription: projectFormData.projectDescription,
+                        translations,
+                        titleRequiredKey: "projectTitleIsRequired",
+                        descriptionRequiredKey: "projectDescriptionIsRequired"
                     });
-                    const requiredLangObj = countryRequiredLangObj;
-
-                    if (requiredLangObj) {
-                        const activeTranslation = translations.find(tr => tr.language_id === requiredLangObj.id);
-                        if (!activeTranslation?.title) {
-                            toast.error(`${t("titleRequiredInLanguage")} ${requiredLangObj.name}`.trim());
-                            missingFields = true;
-                            break;
-                        }
-                        if (!activeTranslation?.description) {
-                            toast.error(`${t("descriptionRequiredInLanguage")} ${requiredLangObj.name}`.trim());
-                            missingFields = true;
-                            break;
-                        }
+                    if (textError) {
+                        // The missing text is in the required language, so open that pill
+                        if (requiredLanguage) setSelectedLanguage(requiredLanguage);
+                        toast.error(textError);
+                        missingFields = true;
+                        break;
                     }
                 }
                 break;
@@ -666,7 +567,16 @@ const EditProject = ({ params }) => {
             } else if (nextTab) {
                 setActiveTab(nextTab);
             }
+            return true;
         }
+        return false;
+    };
+
+    // The plain title is empty when the text lives only in the country's language, so fall back to the selected, then the required, language
+    const getAnyListingTitle = () => {
+        const titleFor = (language) => getListingTitleForLanguage({ language, defaultLanguageCode: defaultLanguage, plainTitle: projectFormData.projectTitle, translations });
+        const requiredLanguage = getRequiredListingLanguage({ listingCountry, languages, defaultLanguageCode: defaultLanguage });
+        return titleFor(selectedLanguage) || projectFormData.projectTitle?.trim() || titleFor(requiredLanguage);
     };
 
     useEffect(() => {
@@ -674,7 +584,11 @@ const EditProject = ({ params }) => {
     }, [activeTab]);
 
     const handleTabChange = (value) => {
-        const tabOrder = ["projectDetails", "imagesVideo", "location", "floorDetails", "seoSettings"];
+        if (LOCKED_TABS.includes(value)) {
+            toast.error(t("categoryLockedWhenEditing"));
+            return;
+        }
+        const tabOrder = ["categories", "location", "projectDetails", "imagesVideo", "floorDetails", "seoSettings", "preview"];
         const currentIndex = tabOrder.indexOf(activeTab);
         const targetIndex = tabOrder.indexOf(value);
 
@@ -684,8 +598,73 @@ const EditProject = ({ params }) => {
             return;
         }
 
-        handleCheckRequiredFields(activeTab, value);
+        // The preview shows everything, so every step has to pass before it opens
+        if (value === "preview") {
+            handleGoToPreview();
+            return;
+        }
+
+        // Only a real move resets the language; after a failed check the agent stays on the pill they were editing
+        if (handleCheckRequiredFields(activeTab, value)) {
+            setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+        }
+    };
+
+    const getValidationCtx = () => ({
+        t,
+        listingCountry,
+        projectFormData,
+        translations,
+        languages,
+        defaultLanguage,
+        selectedCategory,
+        mediaFormData,
+        selectedLocationAddress,
+        floorFormData
+    });
+
+    const previewGuardOrder = ["location", "projectDetails", "imagesVideo", "floorDetails"];
+
+    const handleGoToPreview = () => {
+        const invalid = findFirstInvalidSection(previewGuardOrder, validateProjectSection, getValidationCtx());
+        if (invalid) {
+            toast.error(invalid.message);
+            setActiveTab(invalid.section);
+            return;
+        }
+        setActiveTab("preview");
         setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+    };
+
+    const handleSubmitFromPreview = () => {
+        const invalid = findFirstInvalidSection(previewGuardOrder, validateProjectSection, getValidationCtx());
+        if (!invalid) {
+            handleSubmitWithPackageCheck();
+            return;
+        }
+        toast.error(invalid.message);
+        const section = Object.keys(PROJECT_SECTION_VALIDATION).find((key) => PROJECT_SECTION_VALIDATION[key] === invalid.section);
+        setEditSection(section || "details");
+    };
+
+    // The preview's section sheet only closes once that section passes the same checks as its step
+    const handleModalDone = () => {
+        const message = validateProjectSection(PROJECT_SECTION_VALIDATION[editSection], getValidationCtx());
+        if (message) {
+            toast.error(message);
+            return;
+        }
+        setEditSection(null);
+    };
+
+    const previewFormState = {
+        projectFormData,
+        mediaFormData,
+        floorFormData,
+        selectedCategory,
+        selectedLocationAddress,
+        seoFormData,
+        translations,
     };
 
     const handleLocationSelect = (address) => {
@@ -700,16 +679,6 @@ const EditProject = ({ params }) => {
         }));
     };
 
-<<<<<<< HEAD
-    const handleUpdateProject = async (options = {}) => {
-        const { isDraft = false } = options;
-        try {
-            setShowLoader(true);
-            if (isDraft) {
-                if (!selectedCategory || !selectedCategory.id) {
-                    toast.error(t("pleaseSelectCategory") || "Please select a category");
-                    setShowLoader(false);
-=======
     // Payment settings for the pay-as-you-go flow
     useEffect(() => {
         const fetchPaymentSettings = async () => {
@@ -749,7 +718,7 @@ const EditProject = ({ params }) => {
             setShowPayAsYouGoModal(true);
         } else {
             setShowPayAsYouGoModal(false);
-            router?.push(isUserRoute ? `/subscription-plan?lang=${lang}` : `/agent/packages?lang=${lang}`);
+            push(isUserRoute ? `/subscription-plan` : `/agent/packages`);
         }
     };
 
@@ -791,19 +760,9 @@ const EditProject = ({ params }) => {
                     toast.error(t("pleaseSelectCategory"));
                     setShowLoader(false);
                     setActiveAction(null);
->>>>>>> stage/pre-merge-working-tree
                     return false;
                 }
-                const currentTitle = projectFormData.projectTitle?.trim();
-                if (!currentTitle) {
-<<<<<<< HEAD
-                    toast.error(t("projectTitleRequired") || "Project title is required");
-                    setShowLoader(false);
-                    return false;
-                }
-            }
-            const plans = []; // Initialize an empty array for plans
-=======
+                if (!getAnyListingTitle()) {
                     toast.error(t("projectTitleIsRequired"));
                     setShowLoader(false);
                     setActiveAction(null);
@@ -812,7 +771,6 @@ const EditProject = ({ params }) => {
             }
 
             const plans = [];
->>>>>>> stage/pre-merge-working-tree
 
             for (const field of floorFormData) {
                 const id = field.id || "";
@@ -849,7 +807,10 @@ const EditProject = ({ params }) => {
                 translation_id: index,
                 language_id: translation.language_id,
                 title: translation.title || "",
-                description: translation.description || ""
+                description: translation.description || "",
+                meta_title: translation.metaTitle || "",
+                meta_description: translation.metaDescription || "",
+                meta_keywords: translation.metaKeywords || ""
             }));
 
             // Real coordinates only ever come from an actual place selection or
@@ -902,28 +863,13 @@ const EditProject = ({ params }) => {
                 is_draft: isDraft,
                 ...(removedMetaImage && { remove_meta_image: 1 }),
                 ...(shouldRemoveVideo && { remove_video: 1 }),
-<<<<<<< HEAD
-                certification_number: projectFormData.certificationNumber,
-                certification_status: projectFormData.certificationStatus || 'unverified',
-                certification_url: projectFormData.certificationUrl,
-                ...((listingCountry && listingCountry !== "all")
-                    ? { country_id: listingCountry.id }
-                    : (fetchedProjectData?.country_id ? { country_id: fetchedProjectData.country_id } : {})),
-                is_draft: isDraft
-=======
->>>>>>> stage/pre-merge-working-tree
             };
 
             const response = await postProjectApi(data);
 
             if (!response?.error) {
                 toast.success(t(response?.message) || (isDraft ? t("projectSavedAsDraft") : t("projectUpdatedSuccessfully")));
-<<<<<<< HEAD
-                // Redirect to projects listing
-                router.push(router?.asPath?.includes("/user") ? `/user/listings?tab=projects&lang=${lang}` : `/agent/projects?lang=${lang}`);
-=======
-                router.push(isUserRoute ? `/user/listings?tab=projects&lang=${lang}` : `/agent/projects?lang=${lang}`);
->>>>>>> stage/pre-merge-working-tree
+                push(isUserRoute ? `/user/listings?tab=projects` : `/agent/projects`);
             } else {
                 toast.error(t(response?.message) || t("somethingWentWrong"));
             }
@@ -972,14 +918,15 @@ const EditProject = ({ params }) => {
 
     const handleGenerateAIMetaData = async () => {
         if (!isGeminiAiEnabled(websettings)) return;
-        if (!projectFormData.projectTitle?.trim()) {
+        const titleForMeta = getAnyListingTitle();
+        if (!titleForMeta) {
             return toast.error(t("pleaseEnterTitleFirst"));
         }
         try {
             setIsMetaDataGenerating(true);
             const response = await generateAIPropertyMetaDataApi({
                 entity_type: "project",
-                title: projectFormData.projectTitle || "",
+                title: titleForMeta,
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 project_type: projectFormData.projectType?.toLowerCase(),
@@ -988,12 +935,20 @@ const EditProject = ({ params }) => {
                 country: selectedLocationAddress.country
             });
             const data = response?.data;
-            setSeoFormData((prev) => ({
-                ...prev,
-                metaTitle: data?.meta_title || "",
-                metaKeywords: data?.meta_keywords || "",
-                metaDescription: data?.meta_description || "",
-            }));
+            // Non-default languages store meta in translations; the default language keeps the plain SEO fields
+            const metaData = data;
+            if (selectedLanguage && selectedLanguage?.code !== defaultLanguage) {
+                handleMultiLangChange(selectedLanguage, "metaTitle", metaData?.meta_title || "");
+                handleMultiLangChange(selectedLanguage, "metaKeywords", metaData?.meta_keywords || "");
+                handleMultiLangChange(selectedLanguage, "metaDescription", metaData?.meta_description || "");
+            } else {
+                setSeoFormData((prev) => ({
+                    ...prev,
+                    metaTitle: data?.meta_title || "",
+                    metaKeywords: data?.meta_keywords || "",
+                    metaDescription: data?.meta_description || "",
+                }));
+            }
         } catch (error) {
             console.error("Failed to generate AI meta data:", error);
             toast.error(error?.message);
@@ -1002,12 +957,26 @@ const EditProject = ({ params }) => {
         }
     };
 
-<<<<<<< HEAD
-=======
     const steps = [
         {
-            id: "projectDetails",
+            id: "categories",
             number: 1,
+            title: t("categories"),
+            subtitle: selectedCategory?.translated_name || selectedCategory?.category || t("propertyType"),
+            headerTitle: t("chooseCategory"),
+            headerSubtitle: t("chooseCategoryDesc"),
+        },
+        {
+            id: "location",
+            number: 2,
+            title: t("location"),
+            subtitle: t("addressAndMap"),
+            headerTitle: t("location"),
+            headerSubtitle: t("locationHeaderDesc"),
+        },
+        {
+            id: "projectDetails",
+            number: 3,
             title: t("projectDetails"),
             subtitle: t("basicInformation"),
             headerTitle: t("projectDetails"),
@@ -1015,23 +984,15 @@ const EditProject = ({ params }) => {
         },
         {
             id: "imagesVideo",
-            number: 2,
+            number: 4,
             title: t("imagesVideo"),
             subtitle: t("photoAndMedia"),
             headerTitle: t("imagesVideo"),
             headerSubtitle: t("imagesVideoHeaderDesc"),
         },
         {
-            id: "location",
-            number: 3,
-            title: t("location"),
-            subtitle: t("addressAndMap"),
-            headerTitle: t("location"),
-            headerSubtitle: t("locationHeaderDesc"),
-        },
-        {
             id: "floorDetails",
-            number: 4,
+            number: 5,
             title: t("floorDetails"),
             subtitle: t("plansAndUnits"),
             headerTitle: t("floorDetails"),
@@ -1039,36 +1000,44 @@ const EditProject = ({ params }) => {
         },
         {
             id: "seoSettings",
-            number: 5,
+            number: 6,
             title: t("seoSettings"),
             subtitle: t("searchAndSharing"),
             headerTitle: t("seoSettings"),
             headerSubtitle: t("seoSettingsHeaderDesc"),
         },
+        {
+            id: "preview",
+            number: 7,
+            title: t("previewProject"),
+            subtitle: t("reviewAndSubmit"),
+            headerTitle: t("previewProject"),
+            headerSubtitle: t("previewProjectDesc"),
+        },
     ];
 
-    const tabOrder = ["projectDetails", "imagesVideo", "location", "floorDetails", "seoSettings"];
+    const tabOrder = ["categories", "location", "projectDetails", "imagesVideo", "floorDetails", "seoSettings", "preview"];
     const currentStepIndex = Math.max(0, tabOrder.indexOf(activeTab));
     const currentStepInfo = steps[currentStepIndex] || steps[0];
+    // The category can't change once a listing exists, so the first step is shown but never opened and Back stops at the first editable step
+    const FIRST_EDITABLE_INDEX = LOCKED_TABS.length;
 
     const handleNextStep = () => {
-        if (currentStepIndex < tabOrder.length - 1) {
-            const nextTab = tabOrder[currentStepIndex + 1];
-            handleCheckRequiredFields(activeTab, nextTab);
-        } else {
-            handleCheckRequiredFields("seoSettings", "submit");
+        if (activeTab === "preview") {
+            handleSubmitFromPreview();
+            return;
         }
+        handleTabChange(tabOrder[currentStepIndex + 1]);
     };
 
     const handlePrevStep = () => {
-        if (currentStepIndex > 0) {
+        if (currentStepIndex > FIRST_EDITABLE_INDEX) {
             const prevTab = tabOrder[currentStepIndex - 1];
             setActiveTab(prevTab);
             setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
         }
     };
 
->>>>>>> stage/pre-merge-working-tree
     if (isLoading) {
         return (
             <div className="space-y-4">
@@ -1086,35 +1055,7 @@ const EditProject = ({ params }) => {
     }
 
     return (
-<<<<<<< HEAD
-        <PropertyFormShell
-            title={t("editProject")}
-            tabItems={tabItems}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            showRoundedBorders={router?.asPath?.includes("/user")}
-        >
-            {activeTab === "projectDetails" && (
-                <div className="flex flex-col gap-6 md:gap-14">
-                    <ProjectDetailsTab
-                        selectedCategory={selectedCategory}
-                        projectFormData={projectFormData}
-                        handleUpdateProjectForm={handleUpdateProjectForm}
-                        handleCheckRequiredFields={handleCheckRequiredFields}
-                        isEditing={true}
-                        disableCategoryChange={true}
-                        selectedLanguage={selectedLanguage}
-                        setSelectedLanguage={setSelectedLanguage}
-                        languages={languages}
-                        translations={translations}
-                        handleMultiLangChange={handleMultiLangChange}
-                        handleGenerateAIDescription={handleGenerateAIDescription}
-                        isDescriptionGenerating={isDescriptionGenerating}
-                        listingCountry={listingCountry}
-                        setListingCountry={setListingCountry}
-                    />
-=======
-        <div className="space-y-6">
+        <div className="space-y-3 sm:space-y-6">
             {/* Top Page Header / Breadcrumbs */}
             <div className="flex items-start gap-3 sm:gap-4">
                 {isUserRoute && (
@@ -1134,23 +1075,24 @@ const EditProject = ({ params }) => {
                     <p className="text-xs sm:text-sm font-medium leadColor leading-relaxed sm:leading-normal">
                         {t("editProjectSubtitle") || t("addProjectSubtitle")}
                     </p>
->>>>>>> stage/pre-merge-working-tree
                 </div>
             </div>
 
             {/* Main Stepper + Content Layout */}
-            <div className="flex flex-col lg:flex-row gap-6 items-start">
+            <div className="flex flex-col lg:flex-row gap-3 sm:gap-6 items-start">
                 {/* Left Stepper Sidebar */}
                 <div className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-white rounded-2xl md:rounded-3xl border newBorderColor p-2 sm:p-3 lg:p-3 xl:p-4 flex flex-row lg:flex-col gap-2 lg:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar self-start">
                     {steps.map((step, index) => {
                         const isActive = activeTab === step.id;
-                        const isCompleted = index < currentStepIndex;
+                        const isLocked = LOCKED_TABS.includes(step.id);
+                        const isCompleted = !isLocked && index < currentStepIndex;
                         return (
                             <button
                                 key={step.id}
                                 type="button"
                                 onClick={() => handleTabChange(step.id)}
-                                className={`shrink-0 lg:w-full text-left p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl lg:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer min-w-max lg:min-w-0 ${
+                                aria-disabled={isLocked}
+                                className={`${isLocked ? "opacity-70 cursor-not-allowed" : ""} shrink-0 lg:w-full text-left p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl lg:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer min-w-max lg:min-w-0 ${
                                     isActive
                                         ? "primaryBgLight12"
                                         : "bg-transparent hover:bg-neutral-50/60"
@@ -1163,7 +1105,9 @@ const EditProject = ({ params }) => {
                                             : "bg-white brandColor"
                                     }`}
                                 >
-                                    {isCompleted ? (
+                                    {isLocked ? (
+                                        <FiLock className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" aria-label={t("categoryLockedWhenEditing")} />
+                                    ) : isCompleted ? (
                                         <FiCheck className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white stroke-[2.5]" />
                                     ) : (
                                         <span className="text-sm sm:text-base font-bold">
@@ -1189,10 +1133,10 @@ const EditProject = ({ params }) => {
                 </div>
 
                 {/* Right Form Step Card */}
-                <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-between min-h-[580px] overflow-hidden">
+                <div className="flex-1 min-w-0 w-full flex flex-col">
                     <div>
                         {/* Step Card Header */}
-                        <div className="w-full p-3 sm:p-4 border-b newBorderColor flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                        <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 px-2 sm:px-0">
                             <div className="flex-1 flex flex-col justify-start items-start gap-1">
                                 <h2 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
                                     {currentStepInfo.headerTitle}
@@ -1203,13 +1147,13 @@ const EditProject = ({ params }) => {
                             </div>
                             <div className="px-3 py-1 sm:px-4 sm:py-1 primaryBgLight12 rounded-full flex justify-center items-center shrink-0 self-start sm:self-auto">
                                 <span className="primaryColor text-xs sm:text-sm font-bold leading-4 tracking-wider uppercase">
-                                    {t("step")} {currentStepInfo.number} {t("of")} 5
+                                    {t("step")} {currentStepInfo.number} {t("of")} {steps.length}
                                 </span>
                             </div>
                         </div>
 
                         {/* Step Body Content */}
-                        <div className="p-3 sm:p-4 w-full flex-1 bg-white flex flex-col justify-start items-start gap-3 sm:gap-4">
+                        <div id="listing-step-body" className="w-full flex-1 flex flex-col justify-start items-start gap-3 sm:gap-4 scroll-mt-24">
                             {activeTab === "projectDetails" && (
                                 <ProjectDetailsTab
                                     selectedCategory={selectedCategory}
@@ -1230,27 +1174,6 @@ const EditProject = ({ params }) => {
                                 />
                             )}
 
-<<<<<<< HEAD
-            {activeTab === "seoSettings" && (
-                <SEODetailsTab
-                    showLoader={showLoader}
-                    handleSubmit={() => handleUpdateProject({ isDraft: false })}
-                    handleSaveAsDraft={() => handleUpdateProject({ isDraft: true })}
-                    handleTabChange={handleTabChange}
-                    seoFormData={seoFormData}
-                    handleFillSeoFormData={handleFillSeoFormData}
-                    isProperty={false}
-                    isEditing={true}
-                    setIsRemoveOgImage={() => setRemovedMetaImage(true)}
-                    handleGenerateAIMetaData={handleGenerateAIMetaData}
-                    isMetaDataGenerating={isMetaDataGenerating}
-                    submitButtonText={listingRequestStatus === "draft" ? t("activateProject") : t("updateProject")}
-                />
-            )}
-        </PropertyFormShell>
-    )
-}
-=======
                             {activeTab === "imagesVideo" && (
                                 <ImagesVideoTab
                                     showLoader={showLoader}
@@ -1267,7 +1190,6 @@ const EditProject = ({ params }) => {
                                     hideFooter={true}
                                 />
                             )}
->>>>>>> stage/pre-merge-working-tree
 
                             {activeTab === "location" && (
                                 <LocationComponent
@@ -1291,12 +1213,33 @@ const EditProject = ({ params }) => {
                                 />
                             )}
 
+                            {activeTab === "preview" && (
+                                <ProjectListingPreview
+                                    formState={previewFormState}
+                                    isAi={false}
+                                    languages={languages}
+                                    translations={translations}
+                                    selectedLanguage={selectedLanguage}
+                                    onSelectLanguage={setSelectedLanguage}
+                                    onEdit={setEditSection}
+                                    onRemoveGallery={(index) => handleRemoveGalleryImages(index, mediaFormData.galleryImages?.[index]?.id)}
+                                    onAddGalleryFiles={(files) => setMediaFormData(prev => ({ ...prev, galleryImages: [...(prev.galleryImages || []), ...files] }))}
+                                    onAddTitleFile={(file) => setMediaFormData(prev => ({ ...prev, titleImage: file }))}
+                                    onAddOgFile={(file) => handleFillSeoFormData(null, "ogImage", file)}
+                                />
+                            )}
+
                             {activeTab === "seoSettings" && (
                                 <SEODetailsTab
                                     showLoader={showLoader}
                                     handleSubmit={() => handleSubmitWithPackageCheck()}
                                     handleTabChange={handleTabChange}
                                     seoFormData={seoFormData}
+                                    selectedLanguage={selectedLanguage}
+                                    setSelectedLanguage={setSelectedLanguage}
+                                    languages={languages}
+                                    translations={translations}
+                                    handleMultiLangChange={handleMultiLangChange}
                                     handleFillSeoFormData={handleFillSeoFormData}
                                     isProperty={false}
                                     isEditing={true}
@@ -1311,14 +1254,14 @@ const EditProject = ({ params }) => {
                     </div>
 
                     {/* Bottom Step Action Bar */}
-                    <div className="w-full p-3 sm:p-4 border-t newBorderColor flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 bg-white mt-auto">
+                    <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 pt-3 sm:pt-4 px-2 sm:px-0">
                         <div className="w-full sm:w-auto">
-                            {currentStepIndex > 0 ? (
+                            {currentStepIndex > FIRST_EDITABLE_INDEX ? (
                                 <button
                                     type="button"
                                     onClick={handlePrevStep}
                                     disabled={showLoader}
-                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                                 >
                                     <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 brandColor rtl:rotate-180" />
                                     <span>{t("back")}</span>
@@ -1329,27 +1272,30 @@ const EditProject = ({ params }) => {
                         </div>
 
                         <div className="flex flex-col sm:flex-row items-center justify-end gap-2.5 w-full sm:w-auto">
-                            <button
-                                type="button"
-                                onClick={() => handleUpdateProject({ isDraft: true })}
-                                disabled={showLoader}
-                                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
-                            >
-                                {showLoader && activeAction === "draft" ? (
-                                    <div className="flex items-center gap-2">
-                                        <svg className="animate-spin h-4 w-4 brandColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                        <span>{t("processing")}</span>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <FiSave className="w-4 h-4 brandColor" />
-                                        <span>{t("saveAsDraft")}</span>
-                                    </>
-                                )}
-                            </button>
+                            {/* Only a listing that is already a draft can be saved as one; every other status must be updated */}
+                            {listingRequestStatus === "draft" && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleUpdateProject({ isDraft: true })}
+                                    disabled={showLoader}
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                                >
+                                    {showLoader && activeAction === "draft" ? (
+                                        <div className="flex items-center gap-2">
+                                            <svg className="animate-spin h-4 w-4 brandColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            <span>{t("processing")}</span>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <FiSave className="w-4 h-4 brandColor" />
+                                            <span>{t("saveAsDraft")}</span>
+                                        </>
+                                    )}
+                                </button>
+                            )}
 
                             <button
                                 type="button"
@@ -1365,7 +1311,7 @@ const EditProject = ({ params }) => {
                                         </svg>
                                         <span>{t("processing")}</span>
                                     </div>
-                                ) : activeTab === "seoSettings" ? (
+                                ) : activeTab === "preview" ? (
                                     <span>{listingRequestStatus === "draft" ? t("activateProject") : t("updateProject")}</span>
                                 ) : (
                                     <>
@@ -1379,6 +1325,52 @@ const EditProject = ({ params }) => {
                 </div>
             </div>
 
+            <EditSectionModal
+                open={Boolean(editSection)}
+                title={editSection ? t(PROJECT_SECTION_TITLES[editSection]) : ""}
+                onClose={() => setEditSection(null)}
+                onDone={handleModalDone}
+            >
+                {editSection && (
+                    <ProjectSectionEditor
+                        section={editSection}
+                        isEditing
+                        selectedCategory={selectedCategory}
+                        // The category is fixed for an existing listing
+                        hideCategory
+                        projectFormData={projectFormData}
+                        handleUpdateProjectForm={handleUpdateProjectForm}
+                        selectedLanguage={selectedLanguage}
+                        setSelectedLanguage={setSelectedLanguage}
+                        languages={languages}
+                        translations={translations}
+                        handleMultiLangChange={handleMultiLangChange}
+                        handleGenerateAIDescription={handleGenerateAIDescription}
+                        isDescriptionGenerating={isDescriptionGenerating}
+                        listingCountry={listingCountry}
+                        setListingCountry={handleListingCountryChange}
+                        showLoader={showLoader}
+                        mediaFormData={mediaFormData}
+                        setMediaFormData={setMediaFormData}
+                        handleRemoveGalleryImages={handleRemoveGalleryImages}
+                        handleRemoveDocuments={handleRemoveDocuments}
+                        setShouldRemoveVideo={setShouldRemoveVideo}
+                        isCustomVideoUpload={isCustomVideoUpload}
+                        floorFormData={floorFormData}
+                        setFloorFormData={setFloorFormData}
+                        setRemovedPlans={setRemovedPlans}
+                        selectedLocationAddress={selectedLocationAddress}
+                        setSelectedLocationAddress={setSelectedLocationAddress}
+                        handleLocationSelect={handleLocationSelect}
+                        seoFormData={seoFormData}
+                        handleFillSeoFormData={handleFillSeoFormData}
+                        setIsRemoveOgImage={() => setRemovedMetaImage(true)}
+                        handleGenerateAIMetaData={handleGenerateAIMetaData}
+                        isMetaDataGenerating={isMetaDataGenerating}
+                    />
+                )}
+            </EditSectionModal>
+
             <PayAsYouGoModal
                 isOpen={showPayAsYouGoModal}
                 onClose={clearPayAsYouGoFlow}
@@ -1386,7 +1378,7 @@ const EditProject = ({ params }) => {
                 onContinuePayment={() => setShowPaymentSelection(true)}
                 onViewMorePlans={() => {
                     clearPayAsYouGoFlow();
-                    router.push(isUserRoute ? `/subscription-plan?lang=${lang}` : `/agent/packages?lang=${lang}`);
+                    push(isUserRoute ? `/subscription-plan` : `/agent/packages`);
                 }}
                 isProcessing={paymentLoading}
                 isProject={true}
@@ -1400,6 +1392,7 @@ const EditProject = ({ params }) => {
                 paymentLoading={paymentLoading}
                 setPaymentLoading={setPaymentLoading}
                 router={router}
+                push={push}
                 websettings={websettings}
                 onPaymentSuccess={handlePayAsYouGoPaymentSuccess}
                 onPaymentFailed={clearPayAsYouGoFlow}

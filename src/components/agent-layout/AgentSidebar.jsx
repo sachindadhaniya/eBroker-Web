@@ -47,6 +47,7 @@ import {
 import { LuPackage } from "react-icons/lu";
 import { MdOutlineBrandingWatermark } from "react-icons/md";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useSwitchRoleOnLeave } from "@/hooks/useSwitchRoleOnLeave";
 
 /**
  * AgentSidebar Component
@@ -80,6 +81,7 @@ const AgentSidebar = ({ isMobile = false }) => {
   const { signOut } = FirebaseData();
   const FcmToken = useSelector((state) => state.WebSetting?.fcmToken);
   const { lang } = router?.query;
+  const switchToUserOnLeave = useSwitchRoleOnLeave("user");
 
   // Get sidebar state from shadcn sidebar context
   const { state: sidebarState, isMobile: sidebarIsMobile, toggleSidebar } = useSidebar();
@@ -425,7 +427,7 @@ const AgentSidebar = ({ isMobile = false }) => {
 
 
   const handleBackToHome = () => {
-    dispatch(setRole({ data: "user" }));
+    switchToUserOnLeave();
   }
 
   return (

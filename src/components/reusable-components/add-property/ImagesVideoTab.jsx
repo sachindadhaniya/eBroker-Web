@@ -312,7 +312,7 @@ const ImagesVideoTab = ({
             {!hideFooter && (
                 <div className="flex justify-end mt-4">
                     <Button
-                        onClick={() => handleTabChange(isProperty ? "facilities" : "location")}
+                        onClick={() => handleTabChange(isProperty ? "facilities" : "floorDetails")}
                         className="px-10 py-5"
                     >
                         {t("next")}

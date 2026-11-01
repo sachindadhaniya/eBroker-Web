@@ -4,10 +4,7 @@ import Swal from "sweetalert2";
 import { useAuthStatus } from "./useAuthStatus";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { toggleFollowAgentApi } from "@/api/apiRoutes";
-<<<<<<< HEAD
 import { useQueryClient } from "@tanstack/react-query";
-=======
->>>>>>> stage/pre-merge-working-tree
 
 export const useFollowAgent = (
   agentId,
@@ -15,19 +12,13 @@ export const useFollowAgent = (
 ) => {
   const t = useTranslation();
   const isUserLoggedIn = useAuthStatus();
-<<<<<<< HEAD
   const queryClient = useQueryClient();
-=======
->>>>>>> stage/pre-merge-working-tree
 
   const [isFollowing, setIsFollowing] = useState(Boolean(initialIsFollowing));
   const [followersCount, setFollowersCount] = useState(Number(initialFollowersCount) || 0);
   const [isLoading, setIsLoading] = useState(false);
 
-<<<<<<< HEAD
 
-=======
->>>>>>> stage/pre-merge-working-tree
   // Re-sync from fresh props on refetch (e.g. login/logout)
   useEffect(() => {
     setIsFollowing(Boolean(initialIsFollowing));
@@ -66,7 +57,6 @@ export const useFollowAgent = (
 
       if (res?.error === false) {
         setIsFollowing(Boolean(res?.data?.is_following));
-<<<<<<< HEAD
         if (queryClient) {
           try {
             queryClient.invalidateQueries({ queryKey: ["agentDetail"] });
@@ -76,8 +66,6 @@ export const useFollowAgent = (
             // Non-critical cache invalidation failure
           }
         }
-=======
->>>>>>> stage/pre-merge-working-tree
       } else {
         setIsFollowing(!nextIsFollowing);
         setFollowersCount((prev) => Math.max(0, prev + (nextIsFollowing ? -1 : 1)));

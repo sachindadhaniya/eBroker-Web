@@ -425,7 +425,7 @@ const RecentlyAddedProperties = () => {
                                     </NavigationMenuTrigger>
                                     <NavigationMenuContent className="grid !w-[150px] gap-1 relative z-[9999] !max-w-[150px] !min-w-[150px]">
                                         {elem.request_status !== "pending" && elem?.property_type !== "rented" && elem?.property_type !== "sold" &&
-                                            <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer' onClick={() => handleEditProperty(elem?.slug_id)}>
+                                            <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer' onClick={() => handleEditProperty(elem?.slug_id || elem?.id)}>
                                                 <AiOutlineEdit />{t("edit")}
                                             </NavigationMenuLink>
                                         }

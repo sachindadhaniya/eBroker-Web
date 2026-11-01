@@ -1,5 +1,6 @@
 import api from "./axiosMiddleware";
 import * as apiEndpoints from "./apiEndpoints";
+import { mergePluginGateways } from "@/utils/paymentGateways";
 import { MAP_SERVICE_PROVIDERS, getActiveMapServiceProvider } from "@/utils/mapProvider";
 import {
   createFilteredFormData,
@@ -43,11 +44,7 @@ export const getCitiesData = async ({ offset, limit }) => {
 
 // Get Countries (optional single-country lookup via id)
 export const getCountries = async ({ id } = {}) => {
-<<<<<<< HEAD
-  const params = id ? { id } : {};
-=======
   const params = getFilteredParams({ id });
->>>>>>> stage/pre-merge-working-tree
   const res = await api.get(apiEndpoints.GET_COUNTRIES, { params });
   return res.data;
 };
@@ -58,10 +55,6 @@ export const getCurrencies = async () => {
   return res.data;
 };
 
-<<<<<<< HEAD
-
-=======
->>>>>>> stage/pre-merge-working-tree
 // 4.Get Property Details
 export const getPropertyDetails = async ({ slug_id }, client = api) => {
   const params = getFilteredParams({ slug_id });
@@ -337,22 +330,22 @@ export const contactUsApi = async ({
 };
 
 // 17. Get Packages
-<<<<<<< HEAD
-export const getPackagesApi = async (params = {}) => {
+export const getPackagesApi = async (paramsOrClient = {}, optionalClient = api) => {
+  let client = optionalClient;
+  let params = paramsOrClient;
+  if (paramsOrClient && typeof paramsOrClient.get === "function") {
+    client = paramsOrClient;
+    params = {};
+  }
   const filteredParams = getFilteredParams(params);
-  const res = await api.get(apiEndpoints.GET_PACKAGES, { params: filteredParams });
-=======
-export const getPackagesApi = async (client = api) => {
-  // const params = { user_type };
-  const res = await client.get(apiEndpoints.GET_PACKAGES);
->>>>>>> stage/pre-merge-working-tree
+  const res = await client.get(apiEndpoints.GET_PACKAGES, { params: filteredParams });
   return res.data;
 };
 
 // 18. Get Payment Settings
 export const getPaymentSettingsApi = async (client = api) => {
   const res = await client.get(apiEndpoints.GET_PAYMENT_SETTINGS);
-  return res.data;
+  return mergePluginGateways(res.data);
 };
 
 // 19. Assign Free Package
@@ -368,8 +361,9 @@ export const createAllPaymentIntentApi = async ({
   pay_as_you_go_id = "",
   platform_type = "",
   payment_method = "",
+  checkout_mode = "",
 }) => {
-  const formData = createFilteredFormData({ package_id, pay_as_you_go_id, platform_type, payment_method });
+  const formData = createFilteredFormData({ package_id, pay_as_you_go_id, platform_type, payment_method, checkout_mode });
   const res = await api.post(apiEndpoints.CREATE_PAYMENT_INTENT, formData);
   return res.data;
 };
@@ -380,6 +374,13 @@ export const paymentTransactionFailApi = async ({
 }) => {
   const formData = createFilteredFormData({ payment_transaction_id });
   const res = await api.post(apiEndpoints.PAYMENT_TRANSACTION_FAIL, formData);
+  return res.data;
+};
+
+// Verify an SDK payment server-side; the package is only assigned by this call or the webhook
+export const verifyPaymentApi = async ({ payment_transaction_id = "" }) => {
+  const formData = createFilteredFormData({ payment_transaction_id });
+  const res = await api.post(apiEndpoints.VERIFY_PAYMENT, formData);
   return res.data;
 };
 
@@ -1074,12 +1075,9 @@ export const updatePostPropertyApi = async ({
   translations = [],
   remove_meta_image = "",
   remove_video = 0,
-<<<<<<< HEAD
   certification_number = "",
   certification_status = "",
   certification_url = "",
-=======
->>>>>>> stage/pre-merge-working-tree
   is_draft = "",
 }) => {
   let data = new FormData();
@@ -1332,46 +1330,6 @@ export const deleteUserAccountApi = async () => {
 };
 
 // 56. Post Project
-<<<<<<< HEAD
-export const postProjectApi = async ({
-  id = "",
-  title = "",
-  description = "",
-  category_id = "",
-  type = "",
-  meta_title = "",
-  meta_description = "",
-  meta_keywords = "",
-  meta_image = null,
-  city = "",
-  state = "",
-  country = "",
-  country_id = "",
-  latitude = "",
-  longitude = "",
-  location = "",
-  video_link = "",
-  video_type = "",
-  custom_video = null,
-  image = null,
-  plans = [],
-  documents = [],
-  gallery_images = [],
-  remove_documents = [],
-  remove_gallery_images = [],
-  remove_plans = [],
-  slug_id = "",
-  translations = [],
-  remove_meta_image = "",
-  is_premium = false,
-  remove_video = 0,
-  certification_number = "",
-  certification_status = "",
-  certification_url = "",
-  is_draft = false
-}) => {
-  let data = new FormData();
-=======
 export const postProjectApi = async (params = {}) => {
   let data;
   if (params instanceof FormData) {
@@ -1412,9 +1370,11 @@ export const postProjectApi = async (params = {}) => {
       is_draft = false,
       country_id = "",
       package_id = "",
-      client_address = ""
+      client_address = "",
+      certification_number = "",
+      certification_status = "",
+      certification_url = ""
     } = params;
->>>>>>> stage/pre-merge-working-tree
 
     // Append the property data to the FormData object
     if (id) {
@@ -1441,73 +1401,9 @@ export const postProjectApi = async (params = {}) => {
     if (meta_keywords) {
       data.append("meta_keywords", meta_keywords);
     }
-
-    // Only append meta_image if it's a File or empty, skip if it's a string
-    if (meta_image instanceof File) {
-      data.append("meta_image", meta_image); // Pass file if it's a File
-    } else if (!meta_image) {
-      data.append("meta_image", ""); // Pass empty string if meta_image is null/undefined
+    if (meta_image) {
+      data.append("meta_image", meta_image);
     }
-
-<<<<<<< HEAD
-  if (city) {
-    data.append("city", city);
-  }
-  if (state) {
-    data.append("state", state);
-  }
-  if (country) {
-    data.append("country", country);
-  }
-  if (country_id) {
-    data.append("country_id", country_id);
-  }
-  if (latitude) {
-    data.append("latitude", latitude);
-  }
-  if (longitude) {
-    data.append("longitude", longitude);
-  }
-  if (location) {
-    data.append("location", location);
-  }
-  if (video_link) {
-    data.append("video_link", video_link);
-  }
-  if (video_type) {
-    data.append("video_type", video_type === "youtubeLink" ? 1 : video_type === "vimeoLink" ? 2 : 0);
-  }
-  if (custom_video) {
-    data.append("custom_video", custom_video);
-  }
-  if (image) {
-    data.append("image", image);
-  }
-  if (remove_documents) {
-    data.append("remove_documents", remove_documents);
-  }
-  if (remove_gallery_images) {
-    data.append("remove_gallery_images", remove_gallery_images);
-  }
-  if (remove_plans) {
-    data.append("remove_plans", remove_plans);
-  }
-  if (remove_meta_image) {
-    data.append("remove_meta_image", remove_meta_image);
-  }
-  if (slug_id) {
-    data.append("slug_id", slug_id);
-  }
-  if (is_premium === true) {
-    data.append("is_premium", 1);
-  }
-  if (remove_video) {
-    data.append("remove_video", remove_video);
-  }
-  if (is_draft !== undefined && is_draft !== null && is_draft !== "") {
-    data.append("is_draft", Boolean(is_draft));
-  }
-=======
     if (city) {
       data.append("city", city);
     }
@@ -1574,10 +1470,18 @@ export const postProjectApi = async (params = {}) => {
     if (remove_video) {
       data.append("remove_video", remove_video);
     }
+    if (certification_number) {
+      data.append("certification_number", certification_number);
+    }
+    if (certification_status) {
+      data.append("certification_status", certification_status);
+    }
+    if (certification_url) {
+      data.append("certification_url", certification_url);
+    }
     if (is_draft !== undefined && is_draft !== null && is_draft !== "") {
       data.append("is_draft", Boolean(is_draft));
     }
->>>>>>> stage/pre-merge-working-tree
 
     // Handle translations data
     if (translations && translations.length > 0) {
@@ -2521,6 +2425,46 @@ export const generateAIPropertyMetaDataApi = async ({
   return res.data;
 }
 
+// 113. Generate a whole property/project listing draft from one sentence
+// countryId, when given, overrides the session's X-Country-Id for this request only (the "list in" country can differ from the session's); omitted/empty sends no country header
+export const generateListingWithAiApi = async ({
+  entityType = "",
+  prompt = "",
+  countryId,
+  categoryId = "",
+  propertyType = "",
+  rentDuration = "",
+  type = "",
+  address = "",
+  city = "",
+  state = "",
+  country = "",
+  latitude = "",
+  longitude = ""
+}) => {
+  // propertyType is the string "0" (sell) or "1" (rent); a numeric 0 would be dropped by the filter
+  const formData = createFilteredFormData({
+    entity_type: entityType,
+    prompt,
+    category_id: categoryId,
+    property_type: propertyType,
+    rentduration: rentDuration,
+    type,
+    address,
+    city,
+    state,
+    country,
+    latitude,
+    longitude
+  });
+  const config = { timeout: 60000 };
+  if (countryId !== undefined) {
+    config.headers = { "X-Country-Id": countryId ?? "" };
+  }
+  const res = await api.post(apiEndpoints.GENERATE_LISTING_WITH_AI, formData, config);
+  return res.data;
+};
+
 
 export const getCustomPagesApi = async ({
   slug_id = "",
@@ -2554,6 +2498,68 @@ export const renewListingApi = async ({
 export const getAgentVerificationFormApi = async ({ form_type = "" }) => {
   const params = getFilteredParams({ form_type });
   const res = await api.get(apiEndpoints.GET_AGENT_VERIFICATION_FORM, { params });
+  return res.data;
+};
+
+// Builder Verification APIs
+export const getBuilderVerificationFormApi = async ({ form_type = "" } = {}) => {
+  const params = getFilteredParams({ form_type });
+  const res = await api.get(apiEndpoints.GET_BUILDER_VERIFICATION_FORM, { params });
+  return res.data;
+};
+
+export const getBuilderVerificationFormValuesApi = async ({ form_type = "" } = {}) => {
+  const params = getFilteredParams({ form_type });
+  const res = await api.get(apiEndpoints.GET_BUILDER_VERIFICATION_FORM_VALUES, { params });
+  return res.data;
+};
+
+export const applyBuilderVerificationApi = async ({ form_type = "", form_fields = [] }) => {
+  let data = new FormData();
+  if (form_type) data.append("form_type", form_type);
+  if (form_fields && Array.isArray(form_fields)) {
+    form_fields.forEach((field, index) => {
+      data.append(`form_fields[${index}][id]`, field.id);
+      data.append(`form_fields[${index}][value]`, field.value);
+    });
+  }
+  const res = await api.post(apiEndpoints.APPLY_BUILDER_VERIFICATION, data);
+  return res.data;
+};
+
+// Agency Verification APIs
+export const getAgencyVerificationFormApi = async ({ form_type = "" } = {}) => {
+  const params = getFilteredParams({ form_type });
+  const res = await api.get(apiEndpoints.GET_AGENCY_VERIFICATION_FORM, { params });
+  return res.data;
+};
+
+export const getAgencyVerificationFormValuesApi = async ({ form_type = "" } = {}) => {
+  const params = getFilteredParams({ form_type });
+  const res = await api.get(apiEndpoints.GET_AGENCY_VERIFICATION_FORM_VALUES, { params });
+  return res.data;
+};
+
+export const applyAgencyVerificationApi = async (formDataPayload) => {
+  let data;
+  if (formDataPayload instanceof FormData) {
+    data = formDataPayload;
+  } else {
+    data = new FormData();
+    Object.keys(formDataPayload || {}).forEach((key) => {
+      if (formDataPayload[key] !== undefined && formDataPayload[key] !== null) {
+        if (key === 'form_fields' && Array.isArray(formDataPayload[key])) {
+          formDataPayload[key].forEach((field, index) => {
+            data.append(`form_fields[${index}][id]`, field.id);
+            data.append(`form_fields[${index}][value]`, field.value);
+          });
+        } else {
+          data.append(key, formDataPayload[key]);
+        }
+      }
+    });
+  }
+  const res = await api.post(apiEndpoints.APPLY_AGENCY_VERIFICATION, data);
   return res.data;
 };
 
@@ -2695,85 +2701,6 @@ export const deleteStoryApi = async ({ story_id }) => {
   return res.data;
 };
 
-// Agent Stories APIs
-export const getStoriesApi = async ({
-  limit = "",
-  offset = "",
-  category_id = "",
-  agent_id = "",
-  property_id = "",
-  project_id = "",
-}, client = api) => {
-  const params = getFilteredParams({
-    limit,
-    offset,
-    category_id,
-    agent_id,
-    property_id,
-    project_id,
-  });
-  const res = await client.get(apiEndpoints.GET_STORIES, { params });
-  return res.data;
-};
-
-export const uploadStoryApi = async ({
-  media,
-  media_type,
-  entity_type,
-  entity_id,
-  thumbnail,
-  duration_seconds,
-}) => {
-  const formData = createFilteredFormData({
-    media,
-    media_type,
-    entity_type,
-    entity_id,
-    thumbnail,
-    duration_seconds,
-  });
-  const res = await api.post(apiEndpoints.UPLOAD_STORY, formData);
-  return res.data;
-};
-
-export const storyViewApi = async ({ story_id }) => {
-  const formData = createFilteredFormData({ story_id });
-  const res = await api.post(apiEndpoints.STORY_VIEW, formData);
-  return res.data;
-};
-
-export const getMyStoriesApi = async () => {
-  const res = await api.get(apiEndpoints.MY_STORIES);
-  return res.data;
-};
-
-export const deleteStoryApi = async ({ story_id }) => {
-  const params = getFilteredParams({ story_id });
-  const res = await api.delete(apiEndpoints.DELETE_STORY, { params });
-  return res.data;
-};
-
-// Toggle Follow Agent
-export const toggleFollowAgentApi = async ({ agent_id }) => {
-  const formData = createFilteredFormData({ agent_id });
-  const res = await api.post(apiEndpoints.TOGGLE_FOLLOW_AGENT, formData);
-  return res.data;
-};
-
-// Get Following Agents
-export const getFollowingAgentsApi = async ({ limit = "", offset = "" }) => {
-  const params = getFilteredParams({ limit, offset });
-  const res = await api.get(apiEndpoints.GET_FOLLOWING_AGENTS, { params });
-  return res.data;
-};
-
-// Get Agent Followers (agent-only)
-export const getAgentFollowersApi = async ({ limit = "", offset = "" }) => {
-  const params = getFilteredParams({ limit, offset });
-  const res = await api.get(apiEndpoints.AGENT_FOLLOWERS, { params });
-  return res.data;
-};
-
 // Builder Bookings & CLP Sales Operations
 export const getBuilderBookingsApi = async ({
   project_id = "",
@@ -2885,3 +2812,49 @@ export const getSocietyProfileApi = async (slug) => {
 
 
 
+
+// Bulk Import APIs
+export const bulkImportPropertiesApi = async (data) => {
+  const formData = new FormData();
+  if (data?.file) {
+    formData.append("file", data.file);
+  }
+  if (data?.url) {
+    formData.append("url", data.url);
+  }
+  if (data?.server_path) {
+    formData.append("server_path", data.server_path);
+  }
+  const res = await api.post(apiEndpoints.BULK_IMPORT_PROPERTIES, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return res.data;
+};
+
+export const bulkImportProjectsApi = async (data) => {
+  const formData = new FormData();
+  if (data?.file) {
+    formData.append("file", data.file);
+  }
+  if (data?.url) {
+    formData.append("url", data.url);
+  }
+  if (data?.server_path) {
+    formData.append("server_path", data.server_path);
+  }
+  const res = await api.post(apiEndpoints.BULK_IMPORT_PROJECTS, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return res.data;
+};
+
+export const downloadImportTemplateApi = async (type) => {
+  const res = await api.get(`${apiEndpoints.BULK_IMPORT_TEMPLATE}/${type}`, {
+    responseType: "blob",
+  });
+  return res.data;
+};

@@ -157,7 +157,6 @@ const AgentProjects = () => {
     };
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchUserProjects();
     }, [offset, language, statusFilter, projectTypeFilter]);
 
@@ -348,13 +347,10 @@ const AgentProjects = () => {
         }, 500);
     };
 
-<<<<<<< HEAD
     const handleSubmitListingForApproval = (elem) => {
         router.push(`/agent/edit-project/${elem.slug_id || elem.id}?lang=${lang}`);
     };
 
-=======
->>>>>>> stage/pre-merge-working-tree
     // Table columns configuration
     const tableColumns = [
         {
@@ -394,7 +390,7 @@ const AgentProjects = () => {
                             </span> : null}
                         <div className="text-sm text-gray-500">
                             <div className="flex items-center gap-2">
-                                {elem.city}, {elem.state}, {elem.country}
+                                {[elem.city, elem.state, elem.country].filter(Boolean).join(", ") || elem.location || ""}
                             </div>
                         </div>
                     </div>

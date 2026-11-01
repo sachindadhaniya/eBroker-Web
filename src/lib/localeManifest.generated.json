@@ -1,0 +1,49 @@
+{
+  "languageCodes": [
+    "en",
+    "fr",
+    "ar",
+    "hi",
+    "nl",
+    "ur",
+    "de"
+  ],
+  "countrySlugs": [
+    "germany",
+    "india",
+    "pakistan",
+    "uae",
+    "united-kingdom",
+    "united-states-of-america"
+  ],
+  "defaultLang": "en",
+  "pageNames": [
+    "about-us",
+    "agent",
+    "agent-details",
+    "agents",
+    "all-personalized-feeds",
+    "article-details",
+    "articles",
+    "become-agent",
+    "become-agent-form",
+    "categories",
+    "compare-properties",
+    "contact-us",
+    "faqs",
+    "more-pages",
+    "my-project",
+    "my-property",
+    "payment",
+    "privacy-policy",
+    "project-details",
+    "projects",
+    "properties",
+    "properties-on-map",
+    "property-details",
+    "search",
+    "subscription-plan",
+    "terms-and-conditions",
+    "user"
+  ]
+}

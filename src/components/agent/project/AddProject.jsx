@@ -2,15 +2,25 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from '@/components/context/TranslationContext';
 import { PropertyCategoryCardSkeleton } from '@/components/skeletons';
-import { generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, getCategoriesApi, postProjectApi, getPaymentSettingsApi, getPackagesApi } from '@/api/apiRoutes';
+import { generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, generateListingWithAiApi, getCategoriesApi, postProjectApi, getPaymentSettingsApi, getPackagesApi } from '@/api/apiRoutes';
 import ImageWithPlaceholder from '@/components/image-with-placeholder/ImageWithPlaceholder';
 import toast from 'react-hot-toast';
 import { generateSlug, isGeminiAiEnabled } from '@/utils/helperFunction';
-import { getListingRequiredLanguage } from '@/utils/listingCountryHelpers';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
+import CategoryChangeDialog from '@/components/reusable-components/add-property/CategoryChangeDialog';
 import LocationComponent from '@/components/reusable-components/add-property/LocationComponent';
 import ImagesVideoTab from '@/components/reusable-components/add-project/ImagesVideoTab';
+import ListingMethodStep from '@/components/ai-listing/ListingMethodStep';
+import CategoryTiles from '@/components/ai-listing/CategoryTiles';
+import AiInputStep from '@/components/ai-listing/AiInputStep';
+import AiGeneratingStep from '@/components/ai-listing/AiGeneratingStep';
+import ProjectListingPreview from '@/components/listing-preview/ProjectListingPreview';
+import EditSectionModal from '@/components/listing-preview/EditSectionModal';
+import ProjectSectionEditor, { PROJECT_SECTION_VALIDATION, PROJECT_SECTION_TITLES } from '@/components/listing-preview/ProjectSectionEditor';
+import { mapProjectListing } from '@/utils/aiListingMapper';
+import { validateProjectSection, findFirstInvalidSection } from '@/utils/listing/sectionValidators';
+import { getRequiredListingLanguage, getListingTitleForLanguage, getListingTextError } from '@/utils/listingCountryHelpers';
 import SEODetailsTab from '@/components/reusable-components/add-property/SEODetailsTab';
 import ProjectDetailsTab from '@/components/reusable-components/add-project/ProjectDetailsTab';
 import FloorDetails from '@/components/reusable-components/add-project/FloorDetails';
@@ -30,39 +40,16 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { AiOutlineClose } from 'react-icons/ai';
-import { FiArrowLeft, FiArrowRight, FiCheck, FiSave } from 'react-icons/fi';
+import { FiAlertCircle, FiArrowLeft, FiArrowRight, FiCheck, FiSave } from 'react-icons/fi';
 import { HiOutlineSquares2X2 } from 'react-icons/hi2';
+import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
+import useUnsavedGuard from "@/hooks/useUnsavedGuard";
 
 const AddProject = () => {
     const router = useRouter();
+    const { push } = useLocalizedNavigate();
     const { lang } = router?.query;
 
-<<<<<<< HEAD
-    const userData = useSelector(state => state.User?.data)
-    const languages = useSelector(state => state.LanguageSettings?.languages) || []
-    const activeLanguage = useSelector(state => state.LanguageSettings?.active_language)
-    const defaultLanguage = useSelector(state => state.LanguageSettings?.default_language)
-    const activeCountry = useSelector(state => state.CountrySettings?.active_country)
-    const countries = useSelector(state => state.CountrySettings?.countries) || []
-    const websettings = useSelector(state => state.WebSetting?.data)
-    const currentLocation = useSelector((state) => state.location);
-
-    const t = useTranslation()
-    const [activeTab, setActiveTab] = useState("categories")
-    const [listingCountry, setListingCountry] = useState(() => {
-        if (activeCountry?.id && countries.length > 0) {
-            return countries.find(c => c.id === activeCountry.id || String(c.id) === String(activeCountry.id)) || "all";
-        }
-        return "all";
-    });
-
-    useEffect(() => {
-        if (activeCountry?.id && countries.length > 0) {
-            const matched = countries.find(c => c.id === activeCountry.id || String(c.id) === String(activeCountry.id));
-            if (matched) setListingCountry(matched);
-        }
-    }, [activeCountry, countries]);
-=======
     const userData = useSelector(state => state.User?.data);
     const languages = useSelector(state => state.LanguageSettings?.languages) || [];
     const activeLanguage = useSelector(state => state.LanguageSettings?.active_language);
@@ -72,7 +59,11 @@ const AddProject = () => {
 
     const t = useTranslation();
     const [activeTab, setActiveTab] = useState("categories");
->>>>>>> stage/pre-merge-working-tree
+    // null until the agent picks a listing method (stays "manual" when AI is off)
+    const [listingMode, setListingMode] = useState(null);
+    const [aiScreen, setAiScreen] = useState("input");
+    // Preview section whose edit modal is open
+    const [editSection, setEditSection] = useState(null);
     const [showPayAsYouGoModal, setShowPayAsYouGoModal] = useState(false);
     const [showViewPlansConfirmDialog, setShowViewPlansConfirmDialog] = useState(false);
     const [isCheckingPackage, setIsCheckingPackage] = useState(false);
@@ -98,6 +89,9 @@ const AddProject = () => {
     const [activeAction, setActiveAction] = useState(null); // 'draft' | 'submit' | null
     const [isDescriptionGenerating, setIsDescriptionGenerating] = useState(false);
     const [isMetaDataGenerating, setIsMetaDataGenerating] = useState(false);
+    const [isAiDraft, setIsAiDraft] = useState(false);
+    // An AI-suggested address has no pin; it counts as confirmed once the agent picks or drags a place on the map
+    const [isAiLocationConfirmed, setIsAiLocationConfirmed] = useState(false);
 
     const activeCountry = useSelector(state => state.CountrySettings?.active_country);
     const countries = useSelector(state => state.CountrySettings?.countries) || [];
@@ -143,6 +137,22 @@ const AddProject = () => {
 
     // Form States
     const [selectedCategory, setSelectedCategory] = useState("");
+    const [pendingAiCategory, setPendingAiCategory] = useState(null);
+    const [showLocationChangeDialog, setShowLocationChangeDialog] = useState(false);
+    const [showCategoryStepDialog, setShowCategoryStepDialog] = useState(false);
+    const [pendingTypeChange, setPendingTypeChange] = useState(null);
+    // Kept here rather than in the input step, which unmounts whenever the user steps back to the location screen
+    const [aiPrompt, setAiPrompt] = useState("");
+    const [aiSnapshot, setAiSnapshot] = useState(null);
+
+    // Warn before leaving mid-flow: after AI has consumed a credit, or once a manual listing has started (category picked)
+    const isManualInProgress = (!isGeminiAiEnabled(websettings) || listingMode === "manual") && !!selectedCategory;
+    const { bypassGuard } = useUnsavedGuard(isAiDraft || isManualInProgress, {
+        title: t("unsavedGuardTitle"),
+        text: isAiDraft ? t("unsavedGuardText") : t("unsavedGuardManualText"),
+        confirmButtonText: t("unsavedGuardConfirm"),
+        cancelButtonText: t("unsavedGuardCancel"),
+    });
 
     const [projectFormData, setProjectFormData] = useState({
         projectType: "upcoming",
@@ -184,6 +194,9 @@ const AddProject = () => {
     // Handle country changes
     const handleListingCountryChange = (country) => {
         setListingCountry(country);
+        // The pin was confirmed for the old country's map, so the new centre needs a fresh confirmation
+        if (isAiDraft) setIsAiLocationConfirmed(false);
+        // Place search is limited to the country, so the previous place no longer applies and must be chosen again
         setSelectedLocationAddress({
             city: "",
             state: "",
@@ -290,124 +303,67 @@ const AddProject = () => {
         }
     };
 
+    const getValidationCtx = () => ({
+        t,
+        listingCountry,
+        projectFormData,
+        translations,
+        languages,
+        defaultLanguage,
+        selectedCategory,
+        mediaFormData,
+        selectedLocationAddress,
+        floorFormData,
+        needsLocationPin: isAiDraft && !isAiLocationConfirmed
+    });
+
+    // Returns true when the step was left, so callers can tell a failed validation from a move
     const handleCheckRequiredFields = (currentTab, nextTab) => {
-        let missingFields = false;
-        switch (currentTab) {
-            case "categories":
-                if (!selectedCategory) {
-                    toast.error(t("pleaseSelectCategory"));
-                    missingFields = true;
-                }
-                break;
+        const tabOrder = ["categories", "location", "projectDetails", "imagesVideo", "floorDetails", "seoSettings", "preview"];
+        const currentIndex = tabOrder.indexOf(currentTab);
+        const nextIndex = tabOrder.indexOf(nextTab);
 
-            case "projectDetails":
-                if (!listingCountry || listingCountry === "all" || !listingCountry?.id) {
-                    toast.error(t("pleaseSelectCountry") || t("countryIsRequired") || "Please select a country");
-                    missingFields = true;
-                    break;
-                }
-
-                if (!projectFormData.projectTitle) {
-                    toast.error(t("projectTitleIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-
-                if (!projectFormData.projectDescription) {
-                    toast.error(t("projectDescriptionIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-
-                {
-                    const countryRequiredLangObj = getListingRequiredLanguage({
-                        listingCountry: listingCountry !== "all" ? listingCountry : null,
-                        languages,
-                        defaultLanguageCode: defaultLanguage
-                    });
-                    const requiredLangObj = countryRequiredLangObj;
-
-                    if (requiredLangObj) {
-                        const activeTranslation = translations.find(tr => tr.language_id === requiredLangObj.id);
-                        if (!activeTranslation?.title) {
-                            toast.error(`${t("titleRequiredInLanguage")} ${requiredLangObj.name}`.trim());
-                            missingFields = true;
-                            break;
-                        }
-                        if (!activeTranslation?.description) {
-                            toast.error(`${t("descriptionRequiredInLanguage")} ${requiredLangObj.name}`.trim());
-                            missingFields = true;
-                            break;
-                        }
-                    }
-                }
-                break;
-
-            case "imagesVideo":
-                if (!mediaFormData.titleImage) {
-                    toast.error(t("projectTitleImageIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-                break;
-
-            case "location":
-                if (!selectedLocationAddress.city) {
-                    toast.error(t("cityIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-
-                if (!selectedLocationAddress.state) {
-                    toast.error(t("stateIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-
-                if (!selectedLocationAddress.country) {
-                    toast.error(t("countryIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-
-                if (!selectedLocationAddress.formattedAddress) {
-                    toast.error(t("addressIsRequired"));
-                    missingFields = true;
-                    break;
-                }
-                break;
-
-            case "floorDetails":
-                if (floorFormData.length > 0) {
-                    for (let i = 0; i < floorFormData.length; i++) {
-                        const floor = floorFormData[i];
-                        if (floor.floorTitle?.trim() && !floor.floorImage) {
-                            toast.error(`${t("floorImageIsRequired")}${floorFormData.length > 1 ? ` (#${i + 1})` : ""}`);
-                            missingFields = true;
-                            break;
-                        }
-                    }
-                }
-                break;
-
-            case "seoSettings":
-                if (!missingFields && (nextTab === "submit" || !nextTab)) {
-                    handleSubmitWithPackageCheck();
-                    return;
-                }
-                break;
-
-            default:
-                break;
+        if (nextTab && nextIndex !== -1 && nextIndex < currentIndex) {
+            setActiveTab(nextTab);
+            return true;
         }
 
-        if (!missingFields) {
-            if (nextTab === "submit" || (!nextTab && currentTab === "seoSettings")) {
-                handleSubmitWithPackageCheck();
-            } else if (nextTab) {
-                setActiveTab(nextTab);
-            }
+        const message = validateProjectSection(currentTab, getValidationCtx());
+        if (message) {
+            if (currentTab === "projectDetails") openRequiredLanguageIfTextMissing(message);
+            toast.error(message);
+            return false;
         }
+
+        if (nextTab === "submit" || (!nextTab && (currentTab === "seoSettings" || currentTab === "preview"))) {
+            handleSubmitWithPackageCheck();
+        } else if (nextTab) {
+            setActiveTab(nextTab);
+        }
+        return true;
+    };
+
+    // A missing title/description is missing in the required language, so open that pill instead of leaving the agent on another one
+    const openRequiredLanguageIfTextMissing = (message) => {
+        const requiredLanguage = getRequiredListingLanguage({ listingCountry, languages, defaultLanguageCode: defaultLanguage });
+        const textError = getListingTextError({
+            t,
+            requiredLanguage,
+            defaultLanguageCode: defaultLanguage,
+            plainTitle: projectFormData.projectTitle,
+            plainDescription: projectFormData.projectDescription,
+            translations,
+            titleRequiredKey: "projectTitleIsRequired",
+            descriptionRequiredKey: "projectDescriptionIsRequired"
+        });
+        if (requiredLanguage && textError && textError === message) setSelectedLanguage(requiredLanguage);
+    };
+
+    // The plain title is empty when the text lives only in the country's language, so fall back to the selected, then the required, language
+    const getAnyListingTitle = () => {
+        const titleFor = (language) => getListingTitleForLanguage({ language, defaultLanguageCode: defaultLanguage, plainTitle: projectFormData.projectTitle, translations });
+        const requiredLanguage = getRequiredListingLanguage({ listingCountry, languages, defaultLanguageCode: defaultLanguage });
+        return titleFor(selectedLanguage) || projectFormData.projectTitle?.trim() || titleFor(requiredLanguage);
     };
 
     const handleFetchCategories = async (currentOffset = 0, isInitial = false) => {
@@ -449,7 +405,10 @@ const AddProject = () => {
     }, [activeTab]);
 
     const handleTabChange = (value) => {
-        const tabOrder = ["categories", "projectDetails", "imagesVideo", "location", "floorDetails", "seoSettings"];
+        if (value === "preview") {
+            handleGoToPreview();
+            return;
+        }
         const currentIndex = tabOrder.indexOf(activeTab);
         const targetIndex = tabOrder.indexOf(value);
 
@@ -459,13 +418,92 @@ const AddProject = () => {
             return;
         }
 
-        handleCheckRequiredFields(activeTab, value);
-        setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+        // Only a real move resets the language; after a failed check the agent stays on the pill they were editing
+        if (handleCheckRequiredFields(activeTab, value)) {
+            setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+        }
+    };
+
+    // The AI output was written for the old category, so changing it means generating again
+    const handleSelectAiCategory = (category) => {
+        if (!isAiDraft || !selectedCategory || category?.id === selectedCategory.id) {
+            setSelectedCategory(category);
+            return;
+        }
+        setPendingAiCategory(category);
+    };
+
+    const handleConfirmAiCategoryChange = () => {
+        setSelectedCategory(pendingAiCategory);
+        setIsAiDraft(false);
+        setPendingAiCategory(null);
+    };
+
+    // The AI output was written for the old location, so changing it means generating again
+    const handleGoToAiLocation = () => {
+        if (isAiDraft) {
+            setShowLocationChangeDialog(true);
+            return;
+        }
+        setActiveTab("aiLocation");
+    };
+
+    // The AI output was written for the chosen category, so opening the category step means generating again
+    const handleGoToAiInput = () => {
+        if (isAiDraft) {
+            setShowCategoryStepDialog(true);
+            return;
+        }
+        // Location is only checked when moving on from it, so stepping back to the input never blocks on it
+        if (activeTab === "aiLocation") {
+            handleContinueFromAiLocation();
+            return;
+        }
+        setActiveTab("aiInput");
+    };
+
+    const handleConfirmTypeChange = () => {
+        pendingTypeChange.apply();
+        setPendingTypeChange(null);
+        setIsAiDraft(false);
+        setEditSection(null);
+        setActiveTab("aiInput");
+    };
+
+    // The preview's details sheet edits the generated listing in place, but a different type no longer fits the AI text, so it asks first
+    const handleSheetUpdateProjectForm = (e) => {
+        const { name, value } = e?.target || {};
+        if (isAiDraft && name === "projectType" && projectFormData.projectType !== value) {
+            setPendingTypeChange({ apply: () => handleUpdateProjectForm({ target: { name, value, type: "radio" } }) });
+            return;
+        }
+        handleUpdateProjectForm(e);
+    };
+
+    const handleConfirmCategoryStep = () => {
+        setIsAiDraft(false);
+        setShowCategoryStepDialog(false);
+        setActiveTab("aiInput");
+    };
+
+    const handleConfirmLocationChange = () => {
+        setIsAiDraft(false);
+        setShowLocationChangeDialog(false);
+        setActiveTab("aiLocation");
+    };
+
+    // Location is baked into the AI output, so the preview's location edit goes through the same regenerate warning
+    const handleEditSection = (section) => {
+        if (isAiDraft && section === "location") {
+            setShowLocationChangeDialog(true);
+            return;
+        }
+        setEditSection(section);
     };
 
     const handleSelectCategory = (category) => {
         setSelectedCategory(category);
-        setActiveTab("projectDetails");
+        setActiveTab("location");
         setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
     };
 
@@ -475,6 +513,7 @@ const AddProject = () => {
     };
 
     const handleLocationSelect = (address) => {
+        setIsAiLocationConfirmed(true);
         setSelectedLocationAddress(prev => ({
             ...prev,
             city: address.city || prev.city,
@@ -537,10 +576,37 @@ const AddProject = () => {
                 if (payAsYouGoList?.length !== 0 && isUserRoute) {
                     setHasPendingPayAsYouGoSubmission(true);
                     setShowPayAsYouGoModal(true);
+                } else if (!isUserRoute) {
+                    setHasPendingPayAsYouGoSubmission(false);
+                    setShowPayAsYouGoModal(false);
+                    const result = await Swal.fire({
+                        title: t("oops"),
+                        text: t("noSubscriptionSaveProjectDraftPrompt"),
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: t("yes"),
+                        cancelButtonText: t("no"),
+                        allowOutsideClick: false,
+                        customClass: {
+                            confirmButton: "Swal-confirm-buttons",
+                            cancelButton: "Swal-cancel-buttons",
+                        },
+                        reverseButtons: true,
+                    });
+
+                    if (result.isConfirmed) {
+                        const submitted = await handlePostProject(null, { showSwal: false, isDraft: true, navigate: false });
+                        if (submitted) {
+                            push("/agent/packages");
+                        }
+                    } else if (result.dismiss === Swal.DismissReason.cancel) {
+                        bypassGuard();
+                        push("/agent/packages");
+                    }
                 } else {
                     setHasPendingPayAsYouGoSubmission(false);
                     setShowPayAsYouGoModal(false);
-                    router?.push(isUserRoute ? `/subscription-plan?lang=${lang}` : `/agent/packages?lang=${lang}`);
+                    push(`/subscription-plan`);
                 }
                 return;
             }
@@ -577,10 +643,10 @@ const AddProject = () => {
 
         setIsDraftBeforeViewPlansProcessing(true);
         try {
-            const submitted = await handlePostProject(null, { showSwal: false, isDraft: true });
+            const submitted = await handlePostProject(null, { showSwal: false, isDraft: true, navigate: false });
             if (submitted) {
                 setShowViewPlansConfirmDialog(false);
-                router.push(isUserRoute ? "/subscription-plan" : "/agent/packages");
+                push(isUserRoute ? "/subscription-plan" : "/agent/packages");
             }
         } finally {
             setIsDraftBeforeViewPlansProcessing(false);
@@ -589,7 +655,7 @@ const AddProject = () => {
 
     const handleViewMorePlansWithoutDraft = () => {
         setShowViewPlansConfirmDialog(false);
-        router.push(isUserRoute ? "/subscription-plan" : "/agent/packages");
+        push(isUserRoute ? "/subscription-plan" : "/agent/packages");
     };
 
     const handleViewPlansDialogChange = (open) => {
@@ -647,26 +713,35 @@ const AddProject = () => {
 
     const handleGenerateAIMetaData = async () => {
         if (!isGeminiAiEnabled(websettings)) return;
-        if (!projectFormData.projectTitle?.trim()) {
+        const titleForMeta = getAnyListingTitle();
+        if (!titleForMeta) {
             return toast.error(t("pleaseEnterTitleFirst"));
         }
         setIsMetaDataGenerating(true);
         try {
             const res = await generateAIPropertyMetaDataApi({
                 entity_type: "project",
-                title: projectFormData.projectTitle,
+                title: titleForMeta,
                 location: selectedLocationAddress.formattedAddress,
+                language_id: selectedLanguage?.id,
                 city: selectedLocationAddress.city,
                 state: selectedLocationAddress.state,
                 country: selectedLocationAddress.country
             });
             if (res?.data) {
-                setSeoFormData(prev => ({
-                    ...prev,
-                    metaTitle: res.data.meta_title || prev.metaTitle,
-                    metaKeywords: res.data.meta_keywords || prev.metaKeywords,
-                    metaDescription: res.data.meta_description || prev.metaDescription
-                }));
+                if (selectedLanguage && selectedLanguage?.code !== defaultLanguage) {
+                    // Non-default languages store meta in translations; the default language keeps the plain SEO fields
+                    handleMultiLangChange(selectedLanguage, "metaTitle", res.data.meta_title || "");
+                    handleMultiLangChange(selectedLanguage, "metaKeywords", res.data.meta_keywords || "");
+                    handleMultiLangChange(selectedLanguage, "metaDescription", res.data.meta_description || "");
+                } else {
+                    setSeoFormData(prev => ({
+                        ...prev,
+                        metaTitle: res.data.meta_title || prev.metaTitle,
+                        metaKeywords: res.data.meta_keywords || prev.metaKeywords,
+                        metaDescription: res.data.meta_description || prev.metaDescription
+                    }));
+                }
                 toast.success(res?.message);
             }
         } catch (error) {
@@ -681,14 +756,17 @@ const AddProject = () => {
     const handlePostProject = async (packageId = null, options = {}) => {
         let isDraft = false;
         let showSwal = true;
+        let navigate = true;
 
         if (typeof packageId === "object" && packageId !== null) {
             isDraft = packageId.isDraft ?? false;
             showSwal = packageId.showSwal ?? true;
+            navigate = packageId.navigate ?? true;
             packageId = null;
         } else if (typeof options === "object" && options !== null) {
             isDraft = options.isDraft ?? false;
             showSwal = options.showSwal ?? true;
+            navigate = options.navigate ?? true;
         }
 
         if (userData?.is_demo === "1") {
@@ -715,8 +793,7 @@ const AddProject = () => {
                     setActiveAction(null);
                     return false;
                 }
-                const currentTitle = projectFormData.projectTitle?.trim();
-                if (!currentTitle) {
+                if (!getAnyListingTitle()) {
                     toast.error(t("projectTitleIsRequired"));
                     setShowLoader(false);
                     setActiveAction(null);
@@ -741,7 +818,10 @@ const AddProject = () => {
                 translation_id: index,
                 language_id: translation.language_id,
                 title: translation.title || "",
-                description: translation.description || ""
+                description: translation.description || "",
+                meta_title: translation.metaTitle || "",
+                meta_description: translation.metaDescription || "",
+                meta_keywords: translation.metaKeywords || ""
             }));
 
             // Real coordinates only ever come from an actual place selection or
@@ -801,31 +881,6 @@ const AddProject = () => {
                 meta_description: seoFormData.metaDescription,
                 meta_keywords: seoFormData.metaKeywords,
                 meta_image: seoFormData.ogImage,
-<<<<<<< HEAD
-                is_draft: isDraft,
-                // Location Details
-                city: selectedLocationAddress.city,
-                state: selectedLocationAddress.state,
-                country: selectedLocationAddress.country,
-                ...(listingCountry && listingCountry !== "all" ? { country_id: listingCountry.id } : {}),
-                location: selectedLocationAddress.formattedAddress,
-                latitude: selectedLocationAddress.latitude,
-                longitude: selectedLocationAddress.longitude,
-
-                // Floor Details
-                plans: plans,
-
-                // Media Details
-                image: mediaFormData.titleImage, // Main title image
-                gallery_images: mediaFormData.galleryImages,
-                documents: mediaFormData.documents,
-                video_link: mediaFormData.videoLink,
-                ...(mediaFormData.videoLink || mediaFormData.customVideo
-                    ? { video_type: mediaFormData.videoType }
-                    : {}),
-                custom_video: mediaFormData.customVideo,
-=======
->>>>>>> stage/pre-merge-working-tree
 
                 // Translations
                 translations: formattedTranslations,
@@ -837,9 +892,13 @@ const AddProject = () => {
             const response = await postProjectApi(data);
 
             if (!response?.error) {
+                setIsAiDraft(false);
+                bypassGuard();
                 if (isDraft) {
                     toast.success(t("projectSavedAsDraft"));
-                    router.push(isUserRoute ? `/user/listings?tab=projects&lang=${lang}` : `/agent/projects?lang=${lang}`);
+                    if (navigate) {
+                        push(isUserRoute ? `/user/listings?tab=projects` : `/agent/projects`);
+                    }
                     return true;
                 }
                 if (showSwal) {
@@ -853,13 +912,17 @@ const AddProject = () => {
                             : "",
                         allowOutsideClick: false,
                         showCancelButton: false,
+                        // Smaller image and title below sm so the popup stays balanced on narrow phones
                         customClass: {
+                            image: "!w-24 !h-24 sm:!w-40 sm:!h-40",
+                            title: "!text-xl sm:!text-3xl",
+                            htmlContainer: "!text-sm sm:!text-base",
                             confirmButton: "Swal-confirm-buttons",
                             cancelButton: "Swal-cancel-buttons",
                         },
                         confirmButtonText: t("viewProjects"),
                     });
-                    router.push(isUserRoute ? `/user/listings?tab=projects&lang=${lang}` : `/agent/projects?lang=${lang}`);
+                    push(isUserRoute ? `/user/listings?tab=projects` : `/agent/projects`);
                 } else {
                     toast.success(response.message || t("projectAddedSuccessfully"));
                 }
@@ -878,8 +941,41 @@ const AddProject = () => {
         }
     };
 
-    // Steps configuration for left sidebar
-    const steps = [
+    const showMethodStep = isGeminiAiEnabled(websettings);
+    // Without AI there is no method choice, so the agent goes straight into the manual steps
+    const effectiveMode = showMethodStep ? listingMode : "manual";
+    // The preview cards carry their own borders, so the step card around them drops its frame, divider and padding to avoid a box inside a box
+    const isAiMode = effectiveMode === "ai";
+
+    const methodStep = {
+        id: "method",
+        title: t("listingMethod"),
+        subtitle: t("aiOrManual"),
+        headerTitle: t("aiMethodTitleProject"),
+        headerSubtitle: t("aiMethodChooseDesc"),
+    };
+    const previewStep = {
+        id: "preview",
+        title: t("previewProject"),
+        subtitle: t("reviewAndSubmit"),
+        headerTitle: t("previewProject"),
+        headerSubtitle: t("previewProjectDesc"),
+    };
+    const aiLocationStep = {
+        id: "aiLocation",
+        title: t("location"),
+        subtitle: t("addressAndMap"),
+        headerTitle: t("location"),
+        headerSubtitle: t("aiLocationStepDescProject"),
+    };
+    const aiInputStep = {
+        id: "aiInput",
+        title: t("aiDescribeStepTitle"),
+        subtitle: t("aiCategoryAndPrompt"),
+        headerTitle: t("aiDescribeStepTitle"),
+        headerSubtitle: t("aiGenerateStepSubtitle"),
+    };
+    const manualSteps = [
         {
             id: "categories",
             number: 1,
@@ -889,8 +985,16 @@ const AddProject = () => {
             headerSubtitle: t("chooseProjectCategoryDesc"),
         },
         {
-            id: "projectDetails",
+            id: "location",
             number: 2,
+            title: t("location"),
+            subtitle: t("addressAndMap"),
+            headerTitle: t("location"),
+            headerSubtitle: t("locationHeaderDesc"),
+        },
+        {
+            id: "projectDetails",
+            number: 3,
             title: t("projectDetails"),
             subtitle: t("basicInformation"),
             headerTitle: t("projectDetails"),
@@ -898,19 +1002,11 @@ const AddProject = () => {
         },
         {
             id: "imagesVideo",
-            number: 3,
+            number: 4,
             title: t("imagesVideo"),
             subtitle: t("photoAndMedia"),
             headerTitle: t("imagesVideo"),
             headerSubtitle: t("imagesVideoHeaderDesc"),
-        },
-        {
-            id: "location",
-            number: 4,
-            title: t("location"),
-            subtitle: t("addressAndMap"),
-            headerTitle: t("location"),
-            headerSubtitle: t("locationHeaderDesc"),
         },
         {
             id: "floorDetails",
@@ -928,31 +1024,273 @@ const AddProject = () => {
             headerTitle: t("seoSettings"),
             headerSubtitle: t("seoSettingsHeaderDesc"),
         },
+        previewStep,
     ];
+    const rawSteps = effectiveMode === null ? [methodStep]
+        : isAiMode ? [methodStep, aiLocationStep, aiInputStep, previewStep]
+        : showMethodStep ? [methodStep, ...manualSteps] : manualSteps;
+    const steps = rawSteps.map((step, index) => ({ ...step, number: index + 1 }));
 
-    const tabOrder = ["categories", "projectDetails", "imagesVideo", "location", "floorDetails", "seoSettings"];
+    const tabOrder = ["categories", "location", "projectDetails", "imagesVideo", "floorDetails", "seoSettings", "preview"];
+    const currentStepId = effectiveMode === null ? "method" : activeTab;
+    // Tab bodies only render once a method is chosen, so the Method screen never shows beside a stale step
+    const bodyTab = effectiveMode === null ? "method" : activeTab;
     const currentStepIndex = Math.max(0, tabOrder.indexOf(activeTab));
-    const currentStepInfo = steps[currentStepIndex] || steps[0];
+    const currentStepInfo = steps.find((step) => step.id === currentStepId) || steps[0];
+    const activeStepPosition = Math.max(0, steps.findIndex((step) => step.id === currentStepId));
+    // The listing is complete enough to preview once these steps pass; SEO has no required fields
+    const previewGuardOrder = ["categories", "location", "projectDetails", "imagesVideo", "floorDetails"];
+
+    // The preview step cannot be submitted until the photo the AI path leaves out is added
+    const isTitleImageMissing = activeTab === "preview" && !(Boolean(mediaFormData.titleImage));
+    // The AI path starts from a location so the model does not have to guess it
+    // The generate API needs numeric coordinates as well as the address parts
+    const hasAiLocationPin = Boolean(selectedLocationAddress.latitude && selectedLocationAddress.longitude);
+    const hasListingCountry = Boolean(listingCountry && listingCountry !== "all" && listingCountry?.id);
+    const isAiLocationMissing = activeTab === "aiLocation" && (!hasListingCountry || Boolean(validateProjectSection("location", getValidationCtx())) || !hasAiLocationPin);
+    const stepHint = isTitleImageMissing ? t("addTitleImageToSubmit") : isAiLocationMissing ? t("aiSetLocationToContinue") : "";
+
+    const handleGoToPreview = () => {
+        const invalid = findFirstInvalidSection(previewGuardOrder, validateProjectSection, getValidationCtx());
+        if (invalid) {
+            toast.error(invalid.message);
+            setActiveTab(invalid.section);
+            return;
+        }
+        setActiveTab("preview");
+        setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+    };
+
+    const handleSubmitFromPreview = () => {
+        const invalid = findFirstInvalidSection(previewGuardOrder, validateProjectSection, getValidationCtx());
+        if (!invalid) {
+            handleSubmitWithPackageCheck();
+            return;
+        }
+        toast.error(invalid.message);
+        const section = Object.keys(PROJECT_SECTION_VALIDATION).find((key) => PROJECT_SECTION_VALIDATION[key] === invalid.section);
+        // The category lives in the details modal, so a missing one opens that
+        setEditSection(section || "details");
+    };
 
     const handleNextStep = () => {
-        if (currentStepIndex < tabOrder.length - 1) {
-            const nextTab = tabOrder[currentStepIndex + 1];
-            handleCheckRequiredFields(activeTab, nextTab);
-        } else {
-            handleCheckRequiredFields("seoSettings", "submit");
+        if (activeTab === "preview") {
+            handleSubmitFromPreview();
+            return;
         }
+        if (activeTab === "aiLocation") {
+            handleContinueFromAiLocation();
+            return;
+        }
+        if (activeTab === "seoSettings") {
+            handleGoToPreview();
+            return;
+        }
+        handleCheckRequiredFields(activeTab, tabOrder[currentStepIndex + 1]);
+    };
+
+    // One country control: the address card's Country picks the listing country (currency, language) and fills the address country
+    const handleAiCountryChange = (country) => {
+        handleListingCountryChange(country);
+        setSelectedLocationAddress(prev => ({ ...prev, country: country?.name || "" }));
+    };
+
+    const handleContinueFromAiLocation = () => {
+        const message = (!hasListingCountry && t("pleaseSelectCountry")) || validateProjectSection("location", getValidationCtx()) || (!hasAiLocationPin && t("aiLocationPinRequired"));
+        if (message) {
+            toast.error(message);
+            return;
+        }
+        setActiveTab("aiInput");
     };
 
     const handlePrevStep = () => {
+        if (activeTab === "aiLocation") {
+            if (isAiDraft) {
+                Swal.fire({
+                    title: t("discardAiDraftConfirmTitle"),
+                    text: t("discardAiDraftConfirmText"),
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: t("unsavedGuardConfirm"),
+                    cancelButtonText: t("unsavedGuardCancel"),
+                    customClass: {
+                        confirmButton: "Swal-confirm-buttons",
+                        cancelButton: "Swal-cancel-buttons",
+                    },
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        setIsAiDraft(false);
+                        setListingMode(null);
+                    }
+                });
+                return;
+            }
+            setListingMode(null);
+            return;
+        }
+        if (activeTab === "preview" && isAiMode) {
+            handleGoToAiInput();
+            return;
+        }
         if (currentStepIndex > 0) {
-            const prevTab = tabOrder[currentStepIndex - 1];
-            setActiveTab(prevTab);
+            setActiveTab(tabOrder[currentStepIndex - 1]);
             setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
         }
     };
 
+    const handleStepClick = (id) => {
+        if (id === "method") {
+            if (isAiDraft) {
+                Swal.fire({
+                    title: t("discardAiDraftConfirmTitle"),
+                    text: t("discardAiDraftConfirmText"),
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: t("unsavedGuardConfirm"),
+                    cancelButtonText: t("unsavedGuardCancel"),
+                    customClass: {
+                        confirmButton: "Swal-confirm-buttons",
+                        cancelButton: "Swal-cancel-buttons",
+                    },
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        setIsAiDraft(false);
+                        setListingMode(null);
+                    }
+                });
+                return;
+            }
+            setListingMode(null);
+            return;
+        }
+        if (isAiMode) {
+            if (id === "aiLocation") handleGoToAiLocation();
+            else if (id === "aiInput") handleGoToAiInput();
+            else if (isAiDraft) setActiveTab("preview");
+            return;
+        }
+        handleTabChange(id);
+    };
+
+    const handleChooseAi = () => {
+        setListingMode("ai");
+        setActiveTab("aiLocation");
+        setAiScreen("input");
+    };
+
+    const handleChooseManual = () => {
+        setListingMode("manual");
+        setActiveTab("categories");
+    };
+
+    // Writes an AI draft into the form; media is never touched and fields the draft left empty keep their current values
+    const handleApplyAiListing = (response) => {
+        const draft = mapProjectListing({
+            response,
+            categories,
+            languages,
+            defaultLanguageCode: defaultLanguage,
+            slugify: generateSlug,
+            basics: {
+                categoryId: selectedCategory?.id,
+                projectType: projectFormData.projectType
+            }
+        });
+        if (draft.category) setSelectedCategory(draft.category);
+        setProjectFormData(prev => ({ ...prev, ...draft.projectFormData }));
+        setSeoFormData(prev => ({ ...prev, ...draft.seoFormData }));
+        setTranslations(draft.translations);
+        // The agent picked the location before generating, so it stays and is confirmed once it carries a pin
+        setIsAiDraft(true);
+        setIsAiLocationConfirmed(Boolean(selectedLocationAddress.latitude && selectedLocationAddress.longitude));
+        setAiScreen("input");
+        setActiveTab("preview");
+        setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
+    };
+
+    // The axios interceptor rejects with the response body (an object with a message), other failures are plain Errors
+    const getAiErrorMessage = (error, fallback) =>
+        (typeof error === "string" ? error : error?.message || error?.error) || fallback;
+
+    const getAiLocationParams = () => ({
+        address: selectedLocationAddress.formattedAddress,
+        city: selectedLocationAddress.city,
+        state: selectedLocationAddress.state,
+        country: selectedLocationAddress.country,
+        latitude: selectedLocationAddress.latitude,
+        longitude: selectedLocationAddress.longitude
+    });
+
+    // Category, project type and location are what the last generation used, so a prompt written for them goes stale once either changes
+    const aiContextKey = [selectedCategory?.id, projectFormData.projectType, selectedLocationAddress.city, selectedLocationAddress.state, selectedLocationAddress.country].join("|");
+    const isPromptContextChanged = Boolean(aiSnapshot?.contextKey) && aiPrompt.trim() === aiSnapshot.prompt && aiContextKey !== aiSnapshot.contextKey;
+
+    // The key is read once the generated listing has landed, because applying it can fill in the address and category itself
+    useEffect(() => {
+        if (!isAiDraft || !aiSnapshot || aiSnapshot.contextKey !== null) return;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setAiSnapshot((prev) => ({ ...prev, contextKey: aiContextKey }));
+    }, [isAiDraft, aiSnapshot, aiContextKey]);
+
+    // Back on the method screen means the AI attempt is abandoned, so the next one starts blank
+    useEffect(() => {
+        if (listingMode !== null) return;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setAiPrompt("");
+        setAiSnapshot(null);
+    }, [listingMode]);
+
+    const handleGenerate = async ({ prompt }) => {
+        setAiScreen("generating");
+        try {
+            const response = await generateListingWithAiApi({
+                entityType: "project",
+                prompt,
+                countryId: listingCountry !== "all" ? listingCountry?.id : "",
+                categoryId: selectedCategory?.id,
+                type: projectFormData.projectType,
+                ...getAiLocationParams()
+            });
+            // The API wraps the draft as { error, message, data: { listing, base_language_id, currency_code, cached } }
+            // Some deployments return the draft at the top level instead of inside the data envelope
+            const draft = response?.data?.listing ? response.data : response;
+            if (response?.error || !draft?.listing) {
+                toast.error(getAiErrorMessage(response, t("aiGenerateFailed")));
+                setAiScreen("input");
+                return;
+            }
+            setAiSnapshot({ prompt, contextKey: null });
+            handleApplyAiListing(draft);
+        } catch (error) {
+            toast.error(getAiErrorMessage(error, t("aiGenerateFailed")));
+            setAiScreen("input");
+        }
+    };
+
+    const previewFormState = useMemo(
+        () => ({ projectFormData, mediaFormData, floorFormData, categories, selectedCategory, selectedLocationAddress, seoFormData, translations }),
+        [projectFormData, mediaFormData, floorFormData, categories, selectedCategory, selectedLocationAddress, seoFormData, translations]
+    );
+
+    const handleModalDone = () => {
+        const ctx = getValidationCtx();
+        // The details modal also hosts the category picker, so a missing category must keep it open
+        const message = (editSection === "details" && validateProjectSection("categories", ctx))
+            || validateProjectSection(PROJECT_SECTION_VALIDATION[editSection], ctx);
+        if (message) {
+            toast.error(message);
+            return;
+        }
+        setEditSection(null);
+    };
+
+    const handleModalRemoveCategory = () => setSelectedCategory("");
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-3 sm:space-y-6">
             {/* Top Page Header / Breadcrumbs */}
             <div className="flex items-start gap-3 sm:gap-4">
                 {isUserRoute && (
@@ -976,18 +1314,19 @@ const AddProject = () => {
             </div>
 
             {/* Main Stepper + Content Layout */}
-            <div className="flex flex-col lg:flex-row gap-6 items-start">
+            <div className="flex flex-col lg:flex-row gap-3 sm:gap-6 items-start">
                 {/* Left Stepper Sidebar */}
                 <div className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-white rounded-2xl md:rounded-3xl border newBorderColor p-2 sm:p-3 lg:p-3 xl:p-4 flex flex-row lg:flex-col gap-2 lg:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar self-start">
                     {steps.map((step, index) => {
-                        const isActive = activeTab === step.id;
-                        const isCompleted = index < currentStepIndex;
+                        const isActive = currentStepId === step.id;
+                        const isCompleted = index < activeStepPosition;
                         return (
                             <button
                                 key={step.id}
                                 type="button"
-                                onClick={() => handleTabChange(step.id)}
-                                className={`shrink-0 lg:w-full text-left p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl lg:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer min-w-max lg:min-w-0 ${isActive
+                                onClick={() => handleStepClick(step.id)}
+                                disabled={aiScreen === "generating"}
+                                className={`shrink-0 lg:w-full text-left p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl lg:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-w-max lg:min-w-0 ${isActive
                                         ? "primaryBgLight12"
                                         : "bg-transparent hover:bg-neutral-50/60"
                                     }`}
@@ -1020,13 +1359,16 @@ const AddProject = () => {
                             </button>
                         );
                     })}
+                    {effectiveMode === null && (
+                        <p className="hidden lg:block px-3 pb-2 text-sm font-medium leadColor leading-snug">{t("aiMethodHint")}</p>
+                    )}
                 </div>
 
                 {/* Right Form Step Card */}
-                <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-between min-h-[580px] overflow-hidden">
+                <div className="flex-1 min-w-0 w-full flex flex-col">
                     <div>
                         {/* Step Card Header */}
-                        <div className="w-full p-3 sm:p-4 border-b newBorderColor flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                        <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 px-2 sm:px-0">
                             <div className="flex-1 flex flex-col justify-start items-start gap-1">
                                 <h2 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
                                     {currentStepInfo.headerTitle}
@@ -1035,16 +1377,78 @@ const AddProject = () => {
                                     {currentStepInfo.headerSubtitle}
                                 </p>
                             </div>
-                            <div className="px-3 py-1 sm:px-4 sm:py-1 primaryBgLight12 rounded-full flex justify-center items-center shrink-0 self-start sm:self-auto">
-                                <span className="primaryColor text-xs sm:text-sm font-bold leading-4 tracking-wider uppercase">
-                                    {t("step")} {currentStepInfo.number} {t("of")} 6
-                                </span>
-                            </div>
+                            {effectiveMode !== null && (
+                                <div className="px-3 py-1 sm:px-4 sm:py-1 primaryBgLight12 rounded-full flex justify-center items-center shrink-0 self-start sm:self-auto">
+                                    <span className="primaryColor text-xs sm:text-sm font-bold leading-4 tracking-wider uppercase">
+                                        {t("step")} {currentStepInfo.number} {t("of")} {steps.length}
+                                    </span>
+                                </div>
+                            )}
                         </div>
 
                         {/* Step Body Content */}
-                        <div className="p-3 sm:p-4 w-full flex-1 bg-white flex flex-col justify-start items-start gap-3 sm:gap-4">
-                            {activeTab === "categories" ? (
+                        <div id="listing-step-body" className="w-full flex-1 flex flex-col justify-start items-start gap-3 sm:gap-4 scroll-mt-24">
+                            {effectiveMode === null && (
+                                <ListingMethodStep entityType="project" manualStepCount={manualSteps.length} onChooseAi={handleChooseAi} onChooseManual={handleChooseManual} />
+                            )}
+                            {isAiMode && activeTab === "aiLocation" && (
+                                <div className="w-full flex flex-col gap-3">
+                                    <p className="leadColor text-sm sm:text-base font-medium px-2 sm:px-0">{t("aiLocationNote")}</p>
+                                    <LocationComponent
+                                    selectedLocationAddress={selectedLocationAddress}
+                                    setSelectedLocationAddress={setSelectedLocationAddress}
+                                    handleLocationSelect={handleLocationSelect}
+                                    handleCheckRequiredFields={() => {}}
+                                    listingCountry={listingCountry}
+                                    countries={countries}
+                                        onListingCountryChange={handleAiCountryChange}
+                                        hideFooter={true}
+                                    isProperty={false}
+                                    />
+                                </div>
+                            )}
+                            {isAiMode && activeTab === "aiInput" && (
+                                <div className={aiScreen === "input" ? "w-full" : "hidden"}>
+                                    <AiInputStep
+                                        entityType="project"
+                                        categories={categories}
+                                        isCategoriesLoading={isCategoriesLoading}
+                                    hasMoreCategories={hasMoreCategories}
+                                    isLoadingMoreCategories={isFetchingMore}
+                                    onLoadMoreCategories={handleLoadMoreCategories}
+                                        selectedCategory={selectedCategory}
+                                        onSelectCategory={handleSelectAiCategory}
+                                        typeValue={projectFormData.projectType}
+                                        onChangeType={(value) => setProjectFormData(prev => ({ ...prev, projectType: value }))}
+                                        isGenerating={false}
+                                        onGenerate={handleGenerate}
+                                        prompt={aiPrompt}
+                                        onChangePrompt={setAiPrompt}
+                                        isPromptContextChanged={isPromptContextChanged}
+                                        locationText={selectedLocationAddress.formattedAddress}
+                                    onChangeLocation={handleGoToAiLocation}
+                                    onBack={handleGoToAiLocation}
+                                    />
+                            
+                                </div>
+                            )}
+                            {isAiMode && activeTab === "aiInput" && aiScreen === "generating" && <AiGeneratingStep />}
+                            {activeTab === "preview" && effectiveMode !== null && (
+                                <ProjectListingPreview
+                                    formState={previewFormState}
+                                    isAi={isAiDraft}
+                                    languages={languages}
+                                    translations={translations}
+                                    selectedLanguage={selectedLanguage}
+                                    onSelectLanguage={setSelectedLanguage}
+                                    onEdit={handleEditSection}
+                                    onRemoveGallery={(index) => handleRemoveGalleryImages(index)}
+                                    onAddGalleryFiles={(files) => setMediaFormData(prev => ({ ...prev, galleryImages: [...(prev.galleryImages || []), ...files] }))}
+                                    onAddTitleFile={(file) => setMediaFormData(prev => ({ ...prev, titleImage: file }))}
+                                    onAddOgFile={(file) => handleFillSeoFormData(null, "ogImage", file)}
+                                />
+                            )}
+                            {effectiveMode === "manual" && activeTab === "categories" ? (
                                 <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
                                     {/* Inner Header */}
                                     <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
@@ -1124,7 +1528,7 @@ const AddProject = () => {
                                 </div>
                             ) : (
                                 <div className="w-full">
-                                    {activeTab === "projectDetails" && (
+                                    {bodyTab === "projectDetails" && (
                                         <ProjectDetailsTab
                                             selectedCategory={selectedCategory}
                                             handleRemoveCategory={handleRemoveCategory}
@@ -1144,7 +1548,7 @@ const AddProject = () => {
                                         />
                                     )}
 
-                                    {activeTab === "imagesVideo" && (
+                                    {bodyTab === "imagesVideo" && (
                                         <ImagesVideoTab
                                             showLoader={showLoader}
                                             handleCheckRequiredFields={handleCheckRequiredFields}
@@ -1157,7 +1561,7 @@ const AddProject = () => {
                                         />
                                     )}
 
-                                    {activeTab === "location" && (
+                                    {bodyTab === "location" && (
                                         <LocationComponent
                                             selectedLocationAddress={selectedLocationAddress}
                                             setSelectedLocationAddress={setSelectedLocationAddress}
@@ -1169,7 +1573,7 @@ const AddProject = () => {
                                         />
                                     )}
 
-                                    {activeTab === "floorDetails" && (
+                                    {bodyTab === "floorDetails" && (
                                         <FloorDetails
                                             floorFormData={floorFormData}
                                             setFloorFormData={setFloorFormData}
@@ -1178,13 +1582,18 @@ const AddProject = () => {
                                         />
                                     )}
 
-                                    {activeTab === "seoSettings" && (
+                                    {bodyTab === "seoSettings" && (
                                         <SEODetailsTab
                                             showLoader={showLoader || isCheckingPackage}
                                             handleSubmit={() => handleCheckRequiredFields("seoSettings", "submit")}
                                             handleSaveAsDraft={() => handlePostProject(null, { showSwal: false, isDraft: true })}
                                             handleTabChange={handleTabChange}
                                             seoFormData={seoFormData}
+                                            selectedLanguage={selectedLanguage}
+                                            setSelectedLanguage={setSelectedLanguage}
+                                            languages={languages}
+                                            translations={translations}
+                                            handleMultiLangChange={handleMultiLangChange}
                                             handleFillSeoFormData={handleFillSeoFormData}
                                             isProperty={false}
                                             isEditing={false}
@@ -1198,15 +1607,22 @@ const AddProject = () => {
                         </div>
                     </div>
 
-                    {/* Bottom Step Action Bar */}
-                    <div className="w-full p-4 border-t newBorderColor flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 bg-white mt-auto">
+                    {stepHint && (
+                        <p className="w-full px-3 sm:px-4 pb-2 flex items-center justify-end gap-1.5 text-xs sm:text-sm font-medium redColorText">
+                            <FiAlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>{stepHint}</span>
+                        </p>
+                    )}
+                    {/* Bottom Step Action Bar; the method and AI input screens carry their own buttons */}
+                    {effectiveMode !== null && activeTab !== "aiInput" && (
+                    <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 pt-3 sm:pt-4 px-2 sm:px-0">
                         <div className="w-full sm:w-auto">
-                            {currentStepIndex > 0 ? (
+                            {currentStepIndex > 0 || activeTab === "aiLocation" ? (
                                 <button
                                     type="button"
                                     onClick={handlePrevStep}
                                     disabled={showLoader || isCheckingPackage}
-                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                                 >
                                     <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 brandColor rtl:rotate-180" />
                                     <span>{t("back")}</span>
@@ -1217,32 +1633,34 @@ const AddProject = () => {
                         </div>
 
                         <div className="flex flex-col sm:flex-row items-center justify-end gap-2.5 w-full sm:w-auto">
-                            <button
-                                type="button"
-                                onClick={() => handlePostProject(null, { showSwal: false, isDraft: true })}
-                                disabled={showLoader || isCheckingPackage}
-                                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
-                            >
-                                {showLoader && activeAction === "draft" ? (
-                                    <div className="flex items-center gap-2">
-                                        <svg className="animate-spin h-4 w-4 brandColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                        <span>{t("processing")}</span>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <FiSave className="w-4 h-4 brandColor" />
-                                        <span>{t("saveAsDraft")}</span>
-                                    </>
-                                )}
-                            </button>
+                            {!(isAiMode && activeTab !== "preview") && (
+                                <button
+                                    type="button"
+                                    onClick={() => handlePostProject(null, { showSwal: false, isDraft: true })}
+                                    disabled={showLoader || isCheckingPackage}
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                                >
+                                    {showLoader && activeAction === "draft" ? (
+                                        <div className="flex items-center gap-2">
+                                            <svg className="animate-spin h-4 w-4 brandColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            <span>{t("processing")}</span>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <FiSave className="w-4 h-4 brandColor" />
+                                            <span>{t("saveAsDraft")}</span>
+                                        </>
+                                    )}
+                                </button>
+                            )}
 
                             <button
                                 type="button"
                                 onClick={handleNextStep}
-                                disabled={showLoader || isCheckingPackage}
+                                disabled={showLoader || isCheckingPackage || isTitleImageMissing || isAiLocationMissing}
                                 className="w-full sm:w-auto px-4 py-2.5 sm:py-2 brandBg rounded-lg text-white text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
                             >
                                 {isCheckingPackage || (showLoader && activeAction === "submit") ? (
@@ -1253,7 +1671,7 @@ const AddProject = () => {
                                         </svg>
                                         <span>{t("processing")}</span>
                                     </div>
-                                ) : activeTab === "seoSettings" ? (
+                                ) : activeTab === "preview" ? (
                                     <span>{t("submitProject")}</span>
                                 ) : (
                                     <>
@@ -1263,36 +1681,68 @@ const AddProject = () => {
                                 )}
                             </button>
                         </div>
-<<<<<<< HEAD
-                    )}
-                </>
-            ) : (
-                <>
-                    {activeTab === "projectDetails" && (
-                        <div className="flex flex-col gap-6 md:gap-14">
-                            <ProjectDetailsTab
-                                selectedCategory={selectedCategory}
-                                handleRemoveCategory={handleRemoveCategory}
-                                projectFormData={projectFormData}
-                                handleUpdateProjectForm={handleUpdateProjectForm}
-                                handleCheckRequiredFields={handleCheckRequiredFields}
-                                selectedLanguage={selectedLanguage}
-                                setSelectedLanguage={setSelectedLanguage}
-                                languages={languages}
-                                translations={translations}
-                                handleMultiLangChange={handleMultiLangChange}
-                                handleGenerateAIDescription={handleGenerateAIDescription}
-                                isDescriptionGenerating={isDescriptionGenerating}
-                                listingCountry={listingCountry}
-                                setListingCountry={setListingCountry}
-                            />
-                        </div>
-                    )}
-=======
                     </div>
+                    )}
                 </div>
             </div>
->>>>>>> stage/pre-merge-working-tree
+
+            <EditSectionModal
+                open={Boolean(editSection)}
+                title={editSection ? t(PROJECT_SECTION_TITLES[editSection]) : ""}
+                onClose={() => setEditSection(null)}
+                onDone={handleModalDone}
+            >
+                {editSection === "details" && !selectedCategory && (
+                    <CategoryTiles
+                        categories={categories}
+                        isLoading={isCategoriesLoading}
+                        selectedCategory={selectedCategory}
+                        onSelect={setSelectedCategory}
+                        hasMore={hasMoreCategories}
+                        isLoadingMore={isFetchingMore}
+                        onLoadMore={handleLoadMoreCategories}
+                    />
+                )}
+                {editSection && (
+                    <ProjectSectionEditor
+                        section={editSection}
+                        selectedCategory={selectedCategory}
+                        handleRemoveCategory={handleModalRemoveCategory}
+                        // The category is fixed earlier (category step or describe step), so the sheet and dialog never show or reset it
+                        hideCategory
+                        // Country is set on the Location step or its pills, so the details sheet never asks for it again
+                        hideListingCountry
+                        countries={countries}
+                        onListingCountryChange={handleAiCountryChange}
+                        projectFormData={projectFormData}
+                        handleUpdateProjectForm={handleSheetUpdateProjectForm}
+                        selectedLanguage={selectedLanguage}
+                        setSelectedLanguage={setSelectedLanguage}
+                        languages={languages}
+                        translations={translations}
+                        handleMultiLangChange={handleMultiLangChange}
+                        handleGenerateAIDescription={handleGenerateAIDescription}
+                        isDescriptionGenerating={isDescriptionGenerating}
+                        listingCountry={listingCountry}
+                        setListingCountry={handleListingCountryChange}
+                        showLoader={showLoader}
+                        mediaFormData={mediaFormData}
+                        setMediaFormData={setMediaFormData}
+                        handleRemoveGalleryImages={handleRemoveGalleryImages}
+                        handleRemoveDocuments={handleRemoveDocuments}
+                        isCustomVideoUpload={isCustomVideoUpload}
+                        floorFormData={floorFormData}
+                        setFloorFormData={setFloorFormData}
+                        selectedLocationAddress={selectedLocationAddress}
+                        setSelectedLocationAddress={setSelectedLocationAddress}
+                        handleLocationSelect={handleLocationSelect}
+                        seoFormData={seoFormData}
+                        handleFillSeoFormData={handleFillSeoFormData}
+                        handleGenerateAIMetaData={handleGenerateAIMetaData}
+                        isMetaDataGenerating={isMetaDataGenerating}
+                    />
+                )}
+            </EditSectionModal>
 
             {/* Modals & Dialogs */}
             <PayAsYouGoModal
@@ -1314,6 +1764,42 @@ const AddProject = () => {
                     setIsPayAsYouGoProcessing(false);
                 }}
                 isProject={true}
+            />
+
+            <CategoryChangeDialog
+                open={Boolean(pendingTypeChange)}
+                title={t("regenerateListingTitle")}
+                description={t("changeTypeRegenerateDescription")}
+                confirmLabel={t("continue")}
+                onConfirm={handleConfirmTypeChange}
+                onCancel={() => setPendingTypeChange(null)}
+            />
+
+            <CategoryChangeDialog
+                open={showCategoryStepDialog}
+                title={t("regenerateListingTitle")}
+                description={t("changeCategoryRegenerateDescription")}
+                confirmLabel={t("continue")}
+                onConfirm={handleConfirmCategoryStep}
+                onCancel={() => setShowCategoryStepDialog(false)}
+            />
+
+            <CategoryChangeDialog
+                open={showLocationChangeDialog}
+                title={t("regenerateListingTitle")}
+                description={t("changeLocationRegenerateDescription")}
+                confirmLabel={t("continue")}
+                onConfirm={handleConfirmLocationChange}
+                onCancel={() => setShowLocationChangeDialog(false)}
+            />
+
+            <CategoryChangeDialog
+                open={Boolean(pendingAiCategory)}
+                title={t("regenerateListingTitle")}
+                description={t("changeCategoryRegenerateDescription")}
+                confirmLabel={t("continue")}
+                onConfirm={handleConfirmAiCategoryChange}
+                onCancel={() => setPendingAiCategory(null)}
             />
 
             <Dialog open={showViewPlansConfirmDialog} onOpenChange={handleViewPlansDialogChange}>
@@ -1372,10 +1858,11 @@ const AddProject = () => {
                 paymentLoading={paymentLoading}
                 setPaymentLoading={setPaymentLoading}
                 router={router}
+                push={push}
                 websettings={websettings}
                 onPaymentSelectionClose={handlePaymentSelectionClose}
                 onPaymentSuccess={handlePendingPayAsYouGoSubmission}
-                onPaymentFailed={() => router?.push(isUserRoute ? `/user/listings?tab=projects&lang=${lang}` : `/agent/projects?lang=${lang}`)}
+                onPaymentFailed={() => push(isUserRoute ? `/user/listings?tab=projects` : `/agent/projects`)}
             />
         </div>
     );

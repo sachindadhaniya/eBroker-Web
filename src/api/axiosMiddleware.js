@@ -2,12 +2,7 @@ import axios from "axios";
 import { store } from "@/redux/store";
 import { logout } from "@/redux/slices/authSlice";
 import Swal from "sweetalert2";
-<<<<<<< HEAD
 import Cookies from "js-cookie";
-const access_key_param = "x-access-key";
-const access_key = "903361";
-=======
->>>>>>> stage/pre-merge-working-tree
 
 const url = process.env.NEXT_PUBLIC_API_URL;
 const subUrl = process.env.NEXT_PUBLIC_END_POINT;
@@ -61,12 +56,15 @@ const getStoredLocaleFile = async () => {
 
 const getUserActiveRole = async () => {
   const state = store.getState();
-  return state?.User?.role ?? "user";
-};
-
-const getActiveCountryId = async () => {
-  const state = store.getState();
-  return state?.CountrySettings?.active_country?.id;
+  const raw = state?.User?.role;
+  if (!raw || typeof raw !== "string") return "user";
+  const trimmed = raw.trim().toLowerCase();
+  const valid = ["user", "agent", "builder", "builder_team", "agency", "owner"];
+  if (valid.includes(trimmed)) return trimmed;
+  if (trimmed === "developer") return "builder";
+  if (trimmed === "builder_staff" || trimmed === "builder_sales_agent") return "builder_team";
+  if (trimmed === "agency_agent" || trimmed === "agency_admin") return "agency";
+  return "user";
 };
 
 const getActiveCountryId = async () => {
@@ -84,19 +82,16 @@ api.interceptors.request.use(
 
       if (authToken) {
         config.headers.Authorization = `Bearer ${authToken}`;
+        config.headers["X-Active-Role"] = activeRole;
+      } else {
+        // If unauthenticated guest, active role is always 'user'
+        config.headers["X-Active-Role"] = "user";
       }
       // Attach Content-Language header only if caller has not explicitly supplied one
       if (config.headers["Content-Language"] === undefined && localeCode) {
         config.headers["Content-Language"] = localeCode;
       }
-      if (activeRole) {
-        config.headers["X-Active-Role"] = activeRole;
-      }
-<<<<<<< HEAD
-      // A caller-supplied X-Country-Id wins — only default to the session's active country when undefined.
-=======
       // A caller-supplied X-Country-Id wins (e.g. a listing form's "list in" country, or explicitly null/empty for global/unscoped endpoints like user profile) — only default to the session's active country when undefined.
->>>>>>> stage/pre-merge-working-tree
       if (activeCountryId && config.headers["X-Country-Id"] === undefined) {
         config.headers["X-Country-Id"] = activeCountryId;
       }
@@ -111,7 +106,6 @@ api.interceptors.request.use(
       }
       config.headers["Content-Type"] = "multipart/form-data";
 
-      // config.headers["x-access-key"] = access_key
       return config;
     } catch (error) {
       console.error("Error in token retrival", error);

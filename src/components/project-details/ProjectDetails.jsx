@@ -24,23 +24,20 @@ import MobileBottomSheet from "../mobile-bottom-sheet/MobileBottomSheet";
 import Swal from "sweetalert2";
 import { checkPackageAvailable } from "@/utils/checkPackages/checkPackage";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
-<<<<<<< HEAD
 import dynamic from "next/dynamic";
 import { ShieldCheck, Download, Calendar, MessageSquare, Building2, CreditCard } from "lucide-react";
-
-const FloorPlanViewer = dynamic(() => import("../builder/FloorPlanViewer"), { ssr: false });
-const UnitMatrixGrid = dynamic(() => import("../builder/UnitMatrixGrid"), { ssr: false });
-const ConstructionTimeline = dynamic(() => import("../builder/ConstructionTimeline"), { ssr: false });
-const BankApprovalBadges = dynamic(() => import("../builder/BankApprovalBadges"), { ssr: false });
-const TokenDepositModal = dynamic(() => import("../builder/TokenDepositModal"), { ssr: false });
-=======
 import { useQuery } from "@tanstack/react-query";
 import { projectDetailQueryDef } from "@/lib/projectDetailQueries";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { trackEvent } from "@/utils/analytics";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
->>>>>>> stage/pre-merge-working-tree
+
+const FloorPlanViewer = dynamic(() => import("../builder/FloorPlanViewer"), { ssr: false });
+const UnitMatrixGrid = dynamic(() => import("../builder/UnitMatrixGrid"), { ssr: false });
+const ConstructionTimeline = dynamic(() => import("../builder/ConstructionTimeline"), { ssr: false });
+const BankApprovalBadges = dynamic(() => import("../builder/BankApprovalBadges"), { ssr: false });
+const TokenDepositModal = dynamic(() => import("../builder/TokenDepositModal"), { ssr: false });
 
 const ProjectDetails = () => {
   const router = useRouter();
@@ -52,14 +49,10 @@ const ProjectDetails = () => {
   const [projectDetails, setProjectDetails] = useState(() => projectDetailQuery.data?.data || null);
   const [loading, setLoading] = useState(() => !projectDetailQuery.data);
   const [error, setError] = useState(null);
-<<<<<<< HEAD
-  const [similarProjects, setSimilarProjects] = useState([]);
+  const [similarProjects, setSimilarProjects] = useState(() => projectDetailQuery.data?.similar_projects || []);
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const [selectedUnitForDeposit, setSelectedUnitForDeposit] = useState(null);
   const [matrixTowers, setMatrixTowers] = useState([]);
-=======
-  const [similarProjects, setSimilarProjects] = useState(() => projectDetailQuery.data?.similar_projects || []);
->>>>>>> stage/pre-merge-working-tree
   const [showChat, setShowChat] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showVideo, setShowVideo] = useState(false);

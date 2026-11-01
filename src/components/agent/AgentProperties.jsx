@@ -215,7 +215,6 @@ const AgentProperties = () => {
     };
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchProperties();
     }, [offset, language, statusFilter, propertyTypeFilter]);
 
@@ -366,13 +365,10 @@ const AgentProperties = () => {
     };
 
 
-<<<<<<< HEAD
     const handleSubmitListingForApproval = (elem) => {
         handleEditProperty(elem.slug_id || elem.id);
     };
 
-=======
->>>>>>> stage/pre-merge-working-tree
 
     // Define table columns configuration
     const tableColumns = [
@@ -413,7 +409,7 @@ const AgentProperties = () => {
                                     {t("featured")}
                                 </span> : null}
                             <div className="flex flex-col md:flex-row justify-between gap-2">
-                                <span className='rtl:text-start'>{elem.city}, {elem.state}, {elem.country}</span>
+                                <span className='rtl:text-start'>{[elem.city, elem.state, elem.country].filter(Boolean).join(", ") || elem.address || ""}</span>
                                 <div className='flex items-center gap-1'>
                                     {elem.total_click > 0 && (
                                         <>
@@ -577,7 +573,7 @@ const AgentProperties = () => {
                                         ) : (
                                             <>
                                                 {elem.request_status !== "pending" && elem?.property_type !== "rented" && elem?.property_type !== "sold" &&
-                                                    <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer' onClick={() => handleEditProperty(elem?.slug_id)}>
+                                                    <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer' onClick={() => handleEditProperty(elem?.slug_id || elem?.id)}>
                                                         <AiOutlineEdit />{t("edit")}
                                                     </NavigationMenuLink>
                                                 }

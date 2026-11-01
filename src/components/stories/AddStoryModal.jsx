@@ -1081,7 +1081,10 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                   <>
                     {filteredListings.map((item) => {
                       // Properties expose `property_type` (sell/rent); projects expose `type` (upcoming/under_construction)
-                      const listingType = (entityType === "property" ? item?.property_type : item?.type)?.toLowerCase();
+                      const rawItemType = entityType === "property"
+                        ? (item?.property_type === 0 || item?.property_type === "0" ? "sell" : item?.property_type === 1 || item?.property_type === "1" ? "rent" : item?.property_type)
+                        : item?.type;
+                      const listingType = String(rawItemType ?? "").toLowerCase();
                       const listingTypeLabel = entityType === "property"
                         ? t(listingType)
                         : t(listingType === "under_construction" ? "underConstruction" : "upcoming");

@@ -110,9 +110,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                                 </span>
                             )}
                         </div>
-<<<<<<< HEAD
-                    )}
-=======
+
 
                         {/* Concave corners using box-shadow overlays */}
                         {!isRtl ? (
@@ -129,7 +127,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                     </div>
                 )}
             </div>
->>>>>>> stage/pre-merge-working-tree
+
 
             {/* Details rise from the bottom of the image on hover. */}
             <div className={`absolute inset-x-3 bottom-3 z-20 flex justify-between gap-3 bg-white p-3 transition-all duration-500 ease-out flex-row items-end ${isHovered
@@ -165,7 +163,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                     <div className="flex items-center gap-1.5 text-gray-500 min-w-0">
                         <MapPin size={14} className="text-gray-400 flex-shrink-0" />
                         <p className="text-xs text-gray-500 truncate">
-                            {`${property?.city || ''}${property?.city && property?.state ? ', ' : ''}${property?.state || ''}`}
+                            {[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
                         </p>
                     </div>
                 </div>

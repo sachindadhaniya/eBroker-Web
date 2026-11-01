@@ -1,9 +1,7 @@
 import { useEffect } from "react";
-<<<<<<< HEAD
-import { FiUserMinus, FiPlus } from "react-icons/fi";
-=======
+
 import { FiUserPlus, FiUserMinus, FiPlus } from "react-icons/fi";
->>>>>>> stage/pre-merge-working-tree
+
 import { useTranslation } from "../context/TranslationContext";
 import { useFollowAgent } from "@/hooks/useFollowAgent";
 

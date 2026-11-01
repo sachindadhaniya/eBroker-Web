@@ -1,8 +1,4 @@
 import * as api from "@/api/apiRoutes";
-<<<<<<< HEAD
-
-// Resolves country_id from cookie / SSR
-=======
 import { getLanguageDataCached } from "@/lib/languageDataCache";
 import { getWebSettingsCached } from "@/lib/webSettingsCache";
 
@@ -17,7 +13,6 @@ export const resolvedLocaleQueryDef = (lang) => ({
 });
 
 // Same pattern as resolvedLocaleQueryDef, for the country_id cookie — keeps listing queryKeys stable across redux-persist's rehydrate.
->>>>>>> stage/pre-merge-working-tree
 export const resolvedCountryIdQueryDef = (countryId) => ({
   queryKey: ["resolvedCountryId"],
   queryFn: async () => countryId || null,
@@ -27,9 +22,6 @@ export const resolvedCountryIdQueryDef = (countryId) => ({
   refetchOnMount: false,
 });
 
-<<<<<<< HEAD
-// Country list for the header/footer country switcher
-=======
 // Raw web settings data only (no DOM side effects/Redux dispatch); shared by the SSR prefetch and Layout.jsx's useQuery so it's not refetched on client mount — side effects live in a useEffect in Layout.jsx keyed on this data. queryFn goes through webSettingsCache.js so it never double-fetches WEB_SETTINGS even if fetchDefaultLocale() already fetched it this request.
 export const webSettingsQueryDef = () => ({
   queryKey: ["webSettings"],
@@ -85,8 +77,7 @@ export const advancedFilterDataQueryDef = (localeCode, client) => ({
   refetchOnMount: false,
 });
 
-// Country list for the header/footer country switcher. Not SSR-prefetched, same reasoning as customPagesQueryDef above — Redux's CountrySettings.countries is redux-persisted so reading it directly caused a hydration mismatch (server: never persisted, client: possibly a stale-but-present list from an earlier visit). This starts undefined identically on server and first client render, then resolves via a normal post-mount fetch.
->>>>>>> stage/pre-merge-working-tree
+// Country list for the header/footer country switcher.
 export const countriesQueryDef = () => ({
   queryKey: ["countries"],
   queryFn: async () => {
@@ -98,23 +89,3 @@ export const countriesQueryDef = () => ({
   refetchOnReconnect: false,
   refetchOnMount: false,
 });
-<<<<<<< HEAD
-
-// Web settings query definition for useFormatPrice / SSR caching
-export const webSettingsQueryDef = () => ({
-  queryKey: ["webSettings"],
-  queryFn: async () => {
-    try {
-      const response = await api.getWebSettingsApi();
-      return response?.data || null;
-    } catch (e) {
-      return null;
-    }
-  },
-  staleTime: 5 * 60 * 1000,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
-  refetchOnMount: false,
-});
-=======
->>>>>>> stage/pre-merge-working-tree

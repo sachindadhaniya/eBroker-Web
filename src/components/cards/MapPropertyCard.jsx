@@ -10,14 +10,11 @@ import Swal from "sweetalert2";
 import { useAuthStatus } from '@/hooks/useAuthStatus';
 import { FiHeart } from 'react-icons/fi';
 import { FaHeart } from 'react-icons/fa';
-<<<<<<< HEAD
-import { formatPriceAbbreviated, handlePackageCheck } from '@/utils/helperFunction';
-import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
-=======
+
 import { useFormatPriceAbbreviated, handlePackageCheck } from '@/utils/helperFunction';
 import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
 import { useFormatPrice } from '@/hooks/useFormatPrice';
->>>>>>> stage/pre-merge-working-tree
+
 import { featuredIcon } from '@/assets/svg';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
@@ -247,7 +244,7 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
                         <p
                             className="text-sm text-gray-500"
                             itemProp="addressLocality"
-                        >{`${property?.city ? property?.city + ", " : ""} ${property?.state ? property?.state + ", " : ""} ${property?.country ? property?.country : ""}`}</p>
+                        >{[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}</p>
                     </div>
 
                     {/* Divider */}
@@ -261,11 +258,9 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
                             content={property?.price}
                         >
                             {property?.price
-<<<<<<< HEAD
-                                ? formatPriceAbbreviated(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))
-=======
+
                                 ? formatPrice(property?.price.toString(), getListingCurrencyCode(property), getListingCurrencySymbol(property))
->>>>>>> stage/pre-merge-working-tree
+
                                 : ""}
                         </span>
                         <CustomLink href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`} title={property?.translated_title || property?.title} onClick={handlePropertyClick}>

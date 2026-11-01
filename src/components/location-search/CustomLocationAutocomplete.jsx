@@ -40,7 +40,6 @@ const CustomLocationAutocomplete = ({
 
     // Update input value when prop changes (including clearing to empty)
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setInputValue(value || "");
     }, [value]);
 

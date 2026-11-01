@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { applyAgentVerificationApi, getAgentVerificationFormApi, getUserProfileApi, getVerificationFormValuesApi } from '@/api/apiRoutes';
 import DynamicFormStep from './DynamicFormStep';
 import BecomeAgentHeader from './BecomeAgentHeader';
-import { FiCheck, FiArrowLeft, FiArrowRight } from 'react-icons/fi';
+import dynamic from 'next/dynamic';
+import { FiCheck, FiArrowLeft, FiArrowRight, FiLock } from 'react-icons/fi';
+const LoginModal = dynamic(() => import('../modal/LoginModal'), { ssr: false });
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
@@ -24,6 +26,7 @@ const BecomeAgentForm = () => {
     const isAgentFormPending = userData?.become_agent_status === "pending";
     const isAgentFormApproved = userData?.become_agent_status === "approved";
     const langParam = typeof lang === 'string' ? `?lang=${lang}` : '';
+    const [showLogin, setShowLogin] = useState(false);
 
     const [formData, setFormData] = useState({});
     const [errors, setErrors] = useState({});

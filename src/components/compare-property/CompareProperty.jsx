@@ -50,7 +50,6 @@ const CompareProperty = () => {
 
   useEffect(() => {
     if (sourcePropertyId && targetPropertyId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchPropertiesData();
     }
   }, [sourcePropertyId, targetPropertyId, language]);

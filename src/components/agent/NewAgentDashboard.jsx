@@ -17,10 +17,8 @@ import RecentlyAddedProjects from '../dashboard/RecentlyAddedProjects';
 import { Skeleton } from '@/components/ui/skeleton';
 import { store } from '@/redux/store';
 import { getAgentDashboardActivePackagesApi, getAgentDashboardListingsApi, getAgentDashboardMostViewedCategoryApi, getAgentDashboardMostViewedListingApi, getAgentDashboardSummaryApi, getAgentDashboardAppointmentsApi, getAgentFollowersApi } from '@/api/apiRoutes';
-<<<<<<< HEAD
 
-=======
->>>>>>> stage/pre-merge-working-tree
+
 import { FaHome, FaFileAlt, FaExclamation } from 'react-icons/fa';
 import { useRouter } from 'next/router';
 import { MdOutlineAssignment } from 'react-icons/md';
@@ -44,7 +42,6 @@ const NewAgentDashboard = () => {
     const [followersCount, setFollowersCount] = useState(userData?.followers_count || 0);
     const [activePackageList, setActivePackageList] = useState([]);
     const [activeSubscriptionsData, setActiveSubscriptionsData] = useState(null);
-    const [followersCount, setFollowersCount] = useState(userData?.followers_count || 0);
 
     const [loading, setLoading] = useState({
         summary: true,
@@ -85,14 +82,11 @@ const NewAgentDashboard = () => {
             setLoading(prev => ({ ...prev, summary: true, chats: true, followers: true }));
             const [summaryRes, followersRes] = await Promise.allSettled([
                 getAgentDashboardSummaryApi(),
-<<<<<<< HEAD
-                getAgentFollowersApi({ limit: "1", offset: "0" }),
-            ]);
-=======
+
                 getAgentFollowersApi({ limit: "1", offset: "0" })
             ]);
 
->>>>>>> stage/pre-merge-working-tree
+
             if (summaryRes.status === "fulfilled" && summaryRes.value?.data) {
                 const summary = summaryRes.value.data;
                 setDashboardApiData(prev => ({
@@ -104,10 +98,9 @@ const NewAgentDashboard = () => {
                     setFollowersCount(Number(summary.total_followers) || 0);
                 }
             }
-<<<<<<< HEAD
-=======
 
->>>>>>> stage/pre-merge-working-tree
+
+
             if (followersRes.status === "fulfilled" && !followersRes.value?.error) {
                 const total = followersRes.value?.total ?? followersRes.value?.meta?.total;
                 if (total !== undefined && total !== null) {
@@ -230,32 +223,27 @@ const NewAgentDashboard = () => {
 
     useEffect(() => {
         if (isPending || isRejected) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardSummery();
         fetchDashboardActivePackages();
     }, [lang, isPending, isRejected]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardListings();
     }, [filters.propertyProject, filters.propertyProjectTab, lang, isPending, isRejected]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardMostViewedCategory();
     }, [filters.categoryView, lang, isPending, isRejected]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardMostViewedListing();
     }, [filters.mostViewed, filters.mostViewedTab, lang, isPending, isRejected]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchDashboardAppointments();
     }, [filters.appointments, appointmentCurrentPage, lang, isPending, isRejected]);
 
@@ -266,7 +254,6 @@ const NewAgentDashboard = () => {
 
     // Reset appointment page when filter changes
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setAppointmentCurrentPage(1);
     }, [filters.appointments, lang]);
 
