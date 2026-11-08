@@ -179,6 +179,30 @@ const ProjectDetailsTab = ({
                         isSlugRequired={false}
                     />
 
+                    {/* RERA Compliance & Registration (§ 6 & § 10) */}
+                    <div className="w-full flex flex-col gap-2 pt-2 border-t newBorderColor">
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="reraNumber" className="brandColor text-sm sm:text-base font-bold flex items-center gap-1.5">
+                                <span>{t("RERA Registration Number")}</span>
+                                <span className="text-xs font-normal text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                    {t("RERA Compliant")}
+                                </span>
+                            </Label>
+                        </div>
+                        <p className="leadColor text-xs sm:text-sm font-medium">
+                            {t("Enter state RERA registration number (e.g. PR/GJ/..., P521000...) to show verified badge and state portal link.")}
+                        </p>
+                        <input
+                            type="text"
+                            id="reraNumber"
+                            name="reraNumber"
+                            placeholder="e.g. PR/GJ/AHMEDABAD/AUDA/RAA00001/010117"
+                            value={projectFormData.reraNumber || ""}
+                            onChange={(e) => handleUpdateProjectForm({ target: { name: "reraNumber", value: e.target.value } })}
+                            className="w-full px-3 py-2 border newBorderColor rounded-lg text-sm brandColor placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        />
+                    </div>
+
                     {/* Premium Project Switch */}
                     <div className="w-full pt-2 border-t newBorderColor flex items-center justify-between">
                         <div className="flex flex-col gap-0.5">

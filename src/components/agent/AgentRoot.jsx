@@ -1,4 +1,5 @@
 "use client"
+import PortalLeadDesk from '@/components/portal/PortalLeadDesk';
 import { useRouter } from 'next/router'
 import AgentAdvertisement from './AgentAdvertisement'
 import AgentProjects from './AgentProjects'
@@ -21,6 +22,9 @@ import AgentPackages from './AgentPackages'
 import AgentWatermarkSettings from './AgentWatermarkSettings'
 import AgentStories from './AgentStories'
 import AgentFollowers from './AgentFollowers'
+import AgentSlaLeadsPage from './AgentSlaLeadsPage'
+import AgentBuyerUnlocksPage from './AgentBuyerUnlocksPage'
+import AgentNriConciergePage from './AgentNriConciergePage'
 
 
 // Root component to render the agent dashboard related pages
@@ -40,6 +44,7 @@ const AgentRoot = ({ notificationData }) => {
 
     // Component mapping object for more efficient routing
     const componentMap = {
+        "leads": () => <PortalLeadDesk role="agent" />,
         "dashboard": NewAgentDashboard,
         "advertisement": AgentAdvertisement,
         "properties": AgentProperties,
@@ -60,7 +65,10 @@ const AgentRoot = ({ notificationData }) => {
         "packages": AgentPackages,
         "watermark-settings": AgentWatermarkSettings,
         "stories": AgentStories,
-        "followers": AgentFollowers
+        "followers": AgentFollowers,
+        "sla-leads": AgentSlaLeadsPage,
+        "lead-access": AgentBuyerUnlocksPage,
+        "nri-concierge": AgentNriConciergePage
     }
 
 

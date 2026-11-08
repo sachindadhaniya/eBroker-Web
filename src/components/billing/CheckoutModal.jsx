@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import axios from 'axios';
 
 const GST_RATE = 18; // 18% standard Indian GST for real estate SaaS services
 const SAC_CODE = '998365';
 
 export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess }) {
+  const webSettings = useSelector((state) => state.WebSetting?.data);
+  const isGstEnabled = webSettings?.gst_enabled === '1' || webSettings?.gst_enabled === true;
+
   const [couponCode, setCouponCode] = useState('');
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [couponMsg, setCouponMsg] = useState({ text: '', type: '' });
@@ -22,10 +26,10 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
   const taxableAmount = Math.max(0, basePrice - couponDiscount);
   const isInterstate = buyerState.toLowerCase().trim() !== 'gujarat';
 
-  // Tax calculation
-  const cgst = !isInterstate ? (taxableAmount * 9) / 100 : 0;
-  const sgst = !isInterstate ? (taxableAmount * 9) / 100 : 0;
-  const igst = isInterstate ? (taxableAmount * 18) / 100 : 0;
+  // Tax calculation (Zero if GST disabled)
+  const cgst = isGstEnabled && !isInterstate ? (taxableAmount * 9) / 100 : 0;
+  const sgst = isGstEnabled && !isInterstate ? (taxableAmount * 9) / 100 : 0;
+  const igst = isGstEnabled && isInterstate ? (taxableAmount * 18) / 100 : 0;
   const totalTax = cgst + sgst + igst;
   const totalPayable = taxableAmount + totalTax;
 
@@ -148,7 +152,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
         </div>
 
         {/* State & B2B GSTIN */}
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className={`mt-4 ${isGstEnabled ? 'grid grid-cols-2 gap-3' : ''}`}>
           <div>
             <label className="block text-xs font-semibold text-gray-700">Billing State</label>
             <select
@@ -156,31 +160,33 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
               onChange={(e) => setBuyerState(e.target.value)}
               className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs focus:border-indigo-500 focus:outline-none"
             >
-              <option value="Gujarat">Gujarat (Intra-state: CGST+SGST)</option>
-              <option value="Maharashtra">Maharashtra (Inter-state: IGST)</option>
-              <option value="Karnataka">Karnataka (Inter-state: IGST)</option>
-              <option value="Delhi">Delhi (Inter-state: IGST)</option>
-              <option value="Haryana">Haryana (Inter-state: IGST)</option>
-              <option value="Uttar Pradesh">Uttar Pradesh (Inter-state: IGST)</option>
-              <option value="Rajasthan">Rajasthan (Inter-state: IGST)</option>
+              <option value="Gujarat">Gujarat {isGstEnabled ? '(Intra-state: CGST+SGST)' : ''}</option>
+              <option value="Maharashtra">Maharashtra {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Karnataka">Karnataka {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Delhi">Delhi {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Haryana">Haryana {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Uttar Pradesh">Uttar Pradesh {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Rajasthan">Rajasthan {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
             </select>
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-gray-700">GST Input Credit (B2B)</label>
-            <div className="mt-2 flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="b2bToggle"
-                checked={isB2B}
-                onChange={(e) => setIsB2B(e.target.checked)}
-                className="h-4 w-4 rounded text-indigo-600"
-              />
-              <label htmlFor="b2bToggle" className="text-xs text-gray-600 cursor-pointer">Have GSTIN?</label>
+          {isGstEnabled && (
+            <div>
+              <label className="block text-xs font-semibold text-gray-700">GST Input Credit (B2B)</label>
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="b2bToggle"
+                  checked={isB2B}
+                  onChange={(e) => setIsB2B(e.target.checked)}
+                  className="h-4 w-4 rounded text-indigo-600"
+                />
+                <label htmlFor="b2bToggle" className="text-xs text-gray-600 cursor-pointer">Have GSTIN?</label>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {isB2B && (
+        {isGstEnabled && isB2B && (
           <div className="mt-3">
             <label className="block text-xs font-semibold text-gray-700">Company GSTIN</label>
             <input
@@ -197,7 +203,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
           </div>
         )}
 
-        {/* GST 18% Price Breakdown */}
+        {/* Price Breakdown */}
         <div className="mt-5 rounded-xl border border-dashed border-gray-300 p-4 space-y-2 text-xs">
           <div className="flex justify-between text-gray-600">
             <span>Base Fee</span>
@@ -211,31 +217,35 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
             </div>
           )}
 
-          <div className="flex justify-between font-medium text-gray-700 border-t pt-1">
-            <span>Taxable Amount</span>
-            <span>₹{taxableAmount.toFixed(2)}</span>
-          </div>
-
-          {!isInterstate ? (
+          {isGstEnabled && (
             <>
-              <div className="flex justify-between text-gray-500">
-                <span>CGST (9%)</span>
-                <span>₹{cgst.toFixed(2)}</span>
+              <div className="flex justify-between font-medium text-gray-700 border-t pt-1">
+                <span>Taxable Amount</span>
+                <span>₹{taxableAmount.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-gray-500">
-                <span>SGST (9%)</span>
-                <span>₹{sgst.toFixed(2)}</span>
-              </div>
+
+              {!isInterstate ? (
+                <>
+                  <div className="flex justify-between text-gray-500">
+                    <span>CGST (9%)</span>
+                    <span>₹{cgst.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-gray-500">
+                    <span>SGST (9%)</span>
+                    <span>₹{sgst.toFixed(2)}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="flex justify-between text-gray-500">
+                  <span>IGST (18%)</span>
+                  <span>₹{igst.toFixed(2)}</span>
+                </div>
+              )}
             </>
-          ) : (
-            <div className="flex justify-between text-gray-500">
-              <span>IGST (18%)</span>
-              <span>₹{igst.toFixed(2)}</span>
-            </div>
           )}
 
           <div className="flex justify-between border-t pt-2 text-sm font-bold text-gray-900">
-            <span>Total Payable (incl. 18% GST)</span>
+            <span>{isGstEnabled ? 'Total Payable (incl. 18% GST)' : 'Total Payable'}</span>
             <span className="text-indigo-600">₹{totalPayable.toFixed(2)}</span>
           </div>
         </div>

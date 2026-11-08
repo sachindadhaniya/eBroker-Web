@@ -15,17 +15,22 @@ import DashboardCard from '../dashboard/DashboardCard';
 import RecentlyAddedProperties from '../dashboard/RecentlyAddedProperties';
 import RecentlyAddedProjects from '../dashboard/RecentlyAddedProjects';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSelector, useDispatch } from 'react-redux';
 import { store } from '@/redux/store';
-import { getAgentDashboardActivePackagesApi, getAgentDashboardListingsApi, getAgentDashboardMostViewedCategoryApi, getAgentDashboardMostViewedListingApi, getAgentDashboardSummaryApi, getAgentDashboardAppointmentsApi, getAgentFollowersApi } from '@/api/apiRoutes';
+import { updateUserProfile, setRole } from '@/redux/slices/authSlice';
+import { getAgentDashboardActivePackagesApi, getAgentDashboardListingsApi, getAgentDashboardMostViewedCategoryApi, getAgentDashboardMostViewedListingApi, getAgentDashboardSummaryApi, getAgentDashboardAppointmentsApi, getAgentFollowersApi, getUserProfileApi } from '@/api/apiRoutes';
 
 
 import { FaHome, FaFileAlt, FaExclamation } from 'react-icons/fa';
 import { useRouter } from 'next/router';
 import { MdOutlineAssignment } from 'react-icons/md';
+// Leads and monetization features are managed via dedicated sidebar routes
 
 const NewAgentDashboard = () => {
     const t = useTranslation();
-    const userData = store.getState()?.User?.data;
+    const dispatch = useDispatch();
+    const reduxUser = useSelector((state) => state.User?.data);
+    const userData = reduxUser || store.getState()?.User?.data;
     const router = useRouter();
 
     const { lang } = router?.query;
@@ -217,9 +222,39 @@ const NewAgentDashboard = () => {
         }
     };
 
+    const [isVerifyingProfile, setIsVerifyingProfile] = useState(true);
+
     // =================== EFFECTS === Skip all API calls while agent application is pending/rejected review ===
-    const isPending = userData?.become_agent_status === 'pending';
-    const isRejected = userData?.become_agent_status === 'rejected';
+    const isAgentApproved = Boolean(userData?.is_agent);
+    const isPending = !isAgentApproved && userData?.become_agent_status === 'pending';
+    const isRejected = !isAgentApproved && userData?.become_agent_status === 'rejected';
+
+    // Proactively verify current user profile on mount to guarantee fresh approval state
+    useEffect(() => {
+        let isMounted = true;
+        getUserProfileApi()
+            .then((res) => {
+                if (!isMounted) return;
+                const freshUser = res?.data;
+                if (freshUser) {
+                    dispatch(updateUserProfile({ data: freshUser }));
+                    if (freshUser?.is_agent) {
+                        dispatch(setRole({ data: "agent" }));
+                    }
+                }
+            })
+            .catch((err) => {
+                console.warn("Could not refresh agent profile on dashboard mount:", err);
+            })
+            .finally(() => {
+                if (isMounted) {
+                    setIsVerifyingProfile(false);
+                }
+            });
+        return () => {
+            isMounted = false;
+        };
+    }, [dispatch]);
 
     useEffect(() => {
         if (isPending || isRejected) return;
@@ -275,6 +310,15 @@ const NewAgentDashboard = () => {
     ];
 
     // =================== PENDING STATE UI ===================
+    if (isVerifyingProfile && (isPending || isRejected)) {
+        return (
+            <div className="space-y-4">
+                <Skeleton className="h-8 w-48 rounded-lg" />
+                <Skeleton className="h-64 w-full rounded-2xl" />
+            </div>
+        );
+    }
+
     if (isPending || isRejected) {
         return (
             <div className="space-y-4">
@@ -370,6 +414,96 @@ const NewAgentDashboard = () => {
                 </div>
             </div>
 
+            {/* Leads & Monetization Hub */}
+            <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 gap-2">
+                    <div>
+                        <h2 className="text-lg font-bold brandColor flex items-center gap-2">
+                            <span className="p-1.5 rounded-lg bg-amber-50 text-amber-600">⚡</span>
+                            Leads & Monetization Accelerator
+                        </h2>
+                        <p className="text-xs text-gray-500 mt-0.5">High-velocity inbound lead routing, direct buyer contact unlocks, and NRI video concierge.</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Live SLA Desk Active
+                        </span>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                    {/* Card 1: 15m SLA Inbound Leads */}
+                    <div className="p-4 rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/50 to-white hover:border-indigo-300 transition-all">
+                        <div className="flex items-center justify-between mb-3">
+                            <div className="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                                ⏱️
+                            </div>
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                                15m SLA
+                            </span>
+                        </div>
+                        <h3 className="font-bold text-gray-900 text-sm">Inbound Leads (15m SLA)</h3>
+                        <p className="text-xs text-gray-500 mt-1 line-clamp-2">Direct property inquiries with real-time countdown timer & high conversion guarantee.</p>
+                        <div className="mt-4 pt-3 border-t border-indigo-100/60 flex items-center justify-between">
+                            <span className="text-xs font-semibold text-indigo-900">Priority Dispatch</span>
+                            <button 
+                                onClick={() => router.push(`/agent/sla-leads?lang=${lang || "en"}`)}
+                                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-sm"
+                            >
+                                View Inbound &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Card 2: Buyer Contact Unlocks */}
+                    <div className="p-4 rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50/50 to-white hover:border-emerald-300 transition-all">
+                        <div className="flex items-center justify-between mb-3">
+                            <div className="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                                🔓
+                            </div>
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                Instant Access
+                            </span>
+                        </div>
+                        <h3 className="font-bold text-gray-900 text-sm">Buyer Contact Unlocks</h3>
+                        <p className="text-xs text-gray-500 mt-1 line-clamp-2">Unmask genuine buyer verified mobile numbers, email, and direct WhatsApp contact.</p>
+                        <div className="mt-4 pt-3 border-t border-emerald-100/60 flex items-center justify-between">
+                            <span className="text-xs font-semibold text-emerald-900">Verified Buyers</span>
+                            <button 
+                                onClick={() => router.push(`/agent/lead-access?lang=${lang || "en"}`)}
+                                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
+                            >
+                                Unlock Leads &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Card 3: NRI Video Concierge */}
+                    <div className="p-4 rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50/50 to-white hover:border-sky-300 transition-all">
+                        <div className="flex items-center justify-between mb-3">
+                            <div className="w-10 h-10 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                                🌐
+                            </div>
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                                Global Clocks
+                            </span>
+                        </div>
+                        <h3 className="font-bold text-gray-900 text-sm">NRI Video Concierge</h3>
+                        <p className="text-xs text-gray-500 mt-1 line-clamp-2">Host virtual showings for overseas buyers across Dubai, London, New York & Singapore.</p>
+                        <div className="mt-4 pt-3 border-t border-sky-100/60 flex items-center justify-between">
+                            <span className="text-xs font-semibold text-sky-900">Cross-Border</span>
+                            <button 
+                                onClick={() => router.push(`/agent/nri-concierge?lang=${lang || "en"}`)}
+                                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition-colors shadow-sm"
+                            >
+                                Open Concierge &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {/* Verified Agent & Followers CTA Row */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                 <VerifiedAgent />
@@ -401,6 +535,9 @@ const NewAgentDashboard = () => {
                     />
                 </DashboardCard>
             </div>
+
+            {/* Agent SLA & Lead Accelerator Tools */}
+            
 
             {/* Category Views & Active Subscriptions */}
             <div className='grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6'>

@@ -52,7 +52,7 @@ const MapEvents = ({ onClick }) => {
 };
 
 // Inline SVG divIcon used as the default marker — avoids the Next.js/webpack "createIcon" crash where L.Icon.Default.prototype._getIconUrl gets stripped and Leaflet can't resolve bundled marker PNG paths at runtime
-const createDefaultIcon = ({ color = "#087c7c" }) =>
+const createDefaultIcon = ({ color = "#0453fb" }) =>
   L.divIcon({
     className: "",
     html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="40" height="40" style="overflow: visible; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.4))">

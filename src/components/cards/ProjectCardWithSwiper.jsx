@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/carousel";
 import { useDispatch, useSelector } from "react-redux";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
-import { handlePackageCheck } from "@/utils/helperFunction";
+import { handlePackageCheck, resolveLocalizedUrl } from "@/utils/helperFunction";
 import { ReactSVG } from "react-svg";
 import Swal from "sweetalert2";
 import { setRole } from "@/redux/slices/authSlice";
@@ -123,7 +123,7 @@ const ProjectCardWithSwiper = ({ data }) => {
       await showAgentSwitchSwal();
     } else if (!isDragging && isUserProject) {
       // User owns this project — take them to their listing directly
-      router?.push(`/my-project/${data.slug_id}?lang=${router.query?.lang}`);
+      router?.push(resolveLocalizedUrl(`/my-project/${data.slug_id}`, router));
     } else if (!isDragging && data.is_premium) {
       // Non-owner visiting a premium project — run package check
       handlePackageCheck(
@@ -138,7 +138,7 @@ const ProjectCardWithSwiper = ({ data }) => {
         true
       );
     } else if (!isDragging) {
-      router?.push(`/project-details/${data.slug_id}?lang=${router.query?.lang}`);
+      router?.push(resolveLocalizedUrl(`/project-details/${data.slug_id}`, router));
     }
   };
 
@@ -219,7 +219,7 @@ const ProjectCardWithSwiper = ({ data }) => {
   };
 
   const title = data?.translated_title || data?.title;
-  const location = [data?.city, data?.state, data?.country]
+  const location = [data?.society, data?.area, data?.city, data?.state, data?.country]
     .filter(Boolean)
     .join(", ");
 
@@ -269,11 +269,15 @@ const ProjectCardWithSwiper = ({ data }) => {
             src={data?.category?.image}
             beforeInjection={(svg) => {
               svg.setAttribute("style", `height: 100%; width: 100%;`);
-              svg.querySelectorAll("path").forEach((path) => {
-                path.setAttribute(
-                  "style",
-                  `fill: var(--primary-color);`,
-                );
+              svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                  el.style.stroke = "var(--primary-color)";
+                  el.style.fill = "none";
+                } else {
+                  el.style.fill = "var(--primary-color)";
+                }
               });
             }}
             className="flex h-5 w-5 shrink-0 items-center justify-center object-contain"

@@ -176,9 +176,16 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
     >
       <div className="flex flex-1 flex-col gap-2 md:gap-4 lg:gap-6">
         <header className="flex flex-col gap-2 sm:gap-3 md:gap-6 lg:gap-8">
-          <span className={`inline-flex w-fit items-center gap-2 md:gap-3 rounded-full ${data?.is_active ? "bg-white/[24%]" : "primaryBackgroundBg"} px-6 py-3 text-base font-bold `}>
-            <span className={`line-clamp-1 opacity-100 ${data?.is_active ? "text-white" : "leadColor"}`}>{planName} {!isPaidPlan ? t("plan") : ""}</span>
-          </span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className={`inline-flex w-fit items-center gap-2 md:gap-3 rounded-full ${data?.is_active ? "bg-white/[24%]" : "primaryBackgroundBg"} px-6 py-3 text-base font-bold `}>
+              <span className={`line-clamp-1 opacity-100 ${data?.is_active ? "text-white" : "leadColor"}`}>{planName} {!isPaidPlan ? t("plan") : ""}</span>
+            </span>
+            {data?.user_type && data?.user_type !== "all" && (
+              <span className={`text-xs uppercase tracking-wider font-semibold px-2.5 py-1 rounded-md ${data?.is_active ? "bg-white/20 text-white" : "bg-primary/10 text-primary border border-primary/20"}`}>
+                {t(data.user_type) || data.user_type}
+              </span>
+            )}
+          </div>
 
           <div className="flex flex-col items-start gap-2">
             <h3 className={`break-words text-base md:text-xl lg:text-2xl xl:text-[28px] font-bold ${data?.is_active ? "text-white" : "brandColor"}`}>

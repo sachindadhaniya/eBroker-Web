@@ -1,7 +1,8 @@
 import { fetchSeoSettings } from '@/api/fetchSeoSettings';
 import { useLocalizedSeoMeta } from '@/hooks/useLocalizedSeoMeta';
 import MetaData from '@/components/meta/MetaData'
-import BecomeAgentPage from '@/components/pagescomponents/BecomeAgentPage'
+import dynamic from 'next/dynamic';
+const BecomeAgentPage = dynamic(() => import('@/components/pagescomponents/BecomeAgentPage'), { ssr: false });
 import { ssrPrefetch } from '@/lib/ssrPrefetch'
 import { createServerApiClient } from '@/api/serverApiClient'
 import { resolveLocaleAndCountryFromParams } from '@/utils/resolveLocaleAndCountryFromParams'

@@ -15,7 +15,7 @@ import { useTranslation } from "../context/TranslationContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import NoDataFound from "../no-data-found/NoDataFound";
-import { generateBase64FilterUrl, buildPropertyApiParams } from "@/utils/helperFunction";
+import { generateBase64FilterUrl, buildPropertyApiParams, resolveLocalizedUrl } from "@/utils/helperFunction";
 import { buildPropertyListFilters } from "@/utils/propertyListFilters";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
@@ -204,7 +204,7 @@ const Search = () => {
               if (belowBreadcrumbAdBanner?.external_link_url) {
                 window.open(belowBreadcrumbAdBanner?.external_link_url, '_blank');
               } else if (belowBreadcrumbAdBanner?.property?.slug_id) {
-                router.push(`/property-details/${belowBreadcrumbAdBanner?.property?.slug_id}/?lang=${lang}`);
+                router.push(resolveLocalizedUrl(`/property-details/${belowBreadcrumbAdBanner?.property?.slug_id}`, router));
               }
             }}
           >
@@ -268,7 +268,7 @@ const Search = () => {
                   if (belowSidebarFilterAdBanner?.external_link_url) {
                     window.open(belowSidebarFilterAdBanner?.external_link_url, '_blank');
                   } else if (belowSidebarFilterAdBanner?.property?.slug_id) {
-                    router.push(`/property-details/${belowSidebarFilterAdBanner?.property?.slug_id}/?lang=${lang}`);
+                    router.push(resolveLocalizedUrl(`/property-details/${belowSidebarFilterAdBanner?.property?.slug_id}`, router));
                   }
                 }}
               >
@@ -355,7 +355,7 @@ const Search = () => {
               if (aboveFooterAdBanner?.external_link_url) {
                 window.open(aboveFooterAdBanner?.external_link_url, '_blank');
               } else if (aboveFooterAdBanner?.property?.slug_id) {
-                router.push(`/property-details/${aboveFooterAdBanner?.property?.slug_id}/?lang=${lang}`);
+                router.push(resolveLocalizedUrl(`/property-details/${aboveFooterAdBanner?.property?.slug_id}`, router));
               }
             }}
           >

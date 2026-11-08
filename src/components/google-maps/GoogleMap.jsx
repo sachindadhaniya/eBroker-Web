@@ -85,7 +85,7 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
         // Try to get reverse geocoding data
         const reverseGeocodedData = await performReverseGeocoding(newLat, newLng);
         if (reverseGeocodedData) {
-            const { city, country, state, formattedAddress, latitude, longitude, snapped, snappedCountryName } = reverseGeocodedData;
+            const { city, country, state, area, society, pincode, landmark, formattedAddress, latitude, longitude, snapped, snappedCountryName } = reverseGeocodedData;
 
             // When the backend snaps to the nearest admin-configured country, use its returned lat/lng — the clicked/dragged point may fall outside that country.
             const resolvedLat = snapped && !isNaN(latitude) ? latitude : newLat;
@@ -99,6 +99,10 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
                 city,
                 state,
                 country,
+                area: area || "",
+                society: society || "",
+                pincode: pincode || "",
+                landmark: landmark || "",
                 formattedAddress,
                 lat: resolvedLat,
                 lng: resolvedLng,
@@ -150,12 +154,16 @@ const Map = ({ onSelectLocation, latitude, longitude, showLabel = false, isDragg
                 const parsedDetails = parsePlaceDetails(response?.data, useOpenStreetMaps);
 
                 if (parsedDetails) {
-                    const { city, state, country } = extractAddressParts(parsedDetails.addressComponents);
+                    const { city, state, country, area, society, pincode, landmark } = extractAddressParts(parsedDetails.addressComponents);
 
                     return {
                         city: city || "",
                         country: country || "",
                         state: state || "",
+                        area: area || parsedDetails.area || "",
+                        society: society || parsedDetails.society || "",
+                        pincode: pincode || parsedDetails.pincode || "",
+                        landmark: landmark || parsedDetails.landmark || "",
                         formattedAddress: parsedDetails.formattedAddress || "",
                         latitude: parsedDetails.latitude,
                         longitude: parsedDetails.longitude,

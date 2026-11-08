@@ -19,13 +19,38 @@ import { VerifiedUserBadge } from "@/utils/helperFunction";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import WorkspaceRoleSwitcher from "../common/WorkspaceRoleSwitcher";
 import { useSwitchRoleOnLeave } from "@/hooks/useSwitchRoleOnLeave";
+import { useRouteLocale } from "@/hooks/useRouteLocale";
+import { useSiteDefaultLanguage } from "@/hooks/useSiteDefaultLanguage";
+import { buildLocalizedPath } from "@/utils/buildLocalizedPath";
+import { staticLocaleArgs } from "@/utils/staticLocaleArgs";
 
 export default function UserDropDown({ user, handleLogout, onClose }) {
     const t = useTranslation();
     const router = useRouter();
     const dispatch = useDispatch()
     const switchToAgentOnLeave = useSwitchRoleOnLeave("agent");
-    const { lang } = router?.query;
+    const { activeLang, activeCountrySlug } = useRouteLocale();
+    const defaultLang = useSiteDefaultLanguage();
+    const mode = process.env.NEXT_PUBLIC_SEO === "false" ? "static" : "ssr";
+
+    const getLocalizedHref = (href) => {
+        if (!href) return "/";
+        const [pathPart, queryPart] = href.split("?");
+        const localized = buildLocalizedPath({
+            href: pathPart,
+            lang: activeLang || defaultLang,
+            countrySlug: activeCountrySlug || "all",
+            defaultLang,
+            mode,
+            ...staticLocaleArgs(),
+        });
+        if (!queryPart) return localized;
+        const searchParams = new URLSearchParams(queryPart);
+        searchParams.delete("lang");
+        searchParams.delete("country");
+        const qs = searchParams.toString();
+        return qs ? `${localized}?${qs}` : localized;
+    };
     const { signOut } = FirebaseData();
     const userData = useSelector((state) => state?.User?.data)
     const webSettings = useSelector(state => state.WebSetting?.data);
@@ -123,28 +148,28 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
 
     const menuItems = [
-        ...(isUserDashboardPages ? [{ icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` }] : []),
-        ...(isUserDashboardPages ? [{ icon: <BiUserCheck className="size-4 md:size-5" />, label: t("followings"), route: `/user/followings?lang=${lang}` }] : []),
-        { icon: <FaRegCircleUser className="size-4 md:size-5" />, label: t("myProfile"), route: `/user/profile?lang=${lang}` },
-        { icon: <BiBuildingHouse className="size-4 md:size-5" />, label: t("myListing"), route: `/user/listings?tab=properties&lang=${lang}` },
-        ...(isMobileAndTabletScreen ? [{ icon: <RiAdvertisementLine className="size-4 md:size-5" />, label: t("myAdvertisements"), route: `/user/advertisement?lang=${lang}&tab=properties` }] : []),
-        ...(isMobileAndTabletScreen ? [{ icon: <FaRegCalendarAlt className="size-4 md:size-5" />, label: t("myAppointments"), route: `/user/appointments?lang=${lang}` }] : []),
-        { icon: <BiMessageSquareDetail className="size-4 md:size-5" />, label: t("messages"), route: `/user/chat?lang=${lang}` },
-        { icon: <BiBell className="size-4 md:size-5" />, label: t("notifications"), route: `/user/notifications?lang=${lang}` },
-        ...(isMobileAndTabletScreen ? [{ icon: <BiNews className="size-4 md:size-5" />, label: t("personalizedFeeds"), route: `/user/personalized-feeds?lang=${lang}` }] : []),
-        { icon: <BiCreditCard className="size-4 md:size-5" />, label: t("mySubscriptions"), route: `/user/my-subscriptions?lang=${lang}` },
-        ...(isMobileAndTabletScreen ? [{ icon: <BiDollarCircle className="size-4 md:size-5" />, label: t("transactionHistory"), route: `/user/transaction-history?lang=${lang}` }] : []),
-        ...(isUserDashboardPages ? [{ icon: <BiUserX className="size-4 md:size-5" />, label: t("deleteAccount"), route: `/user/delete-account?lang=${lang}`, onClick: handleDeleteAccount }] : []),
+        ...(isUserDashboardPages ? [{ icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: getLocalizedHref("/user/favourites") }] : []),
+        ...(isUserDashboardPages ? [{ icon: <BiUserCheck className="size-4 md:size-5" />, label: t("followings"), route: getLocalizedHref("/user/followings") }] : []),
+        { icon: <FaRegCircleUser className="size-4 md:size-5" />, label: t("myProfile"), route: getLocalizedHref("/user/profile") },
+        { icon: <BiBuildingHouse className="size-4 md:size-5" />, label: t("myListing"), route: getLocalizedHref("/user/listings?tab=properties") },
+        ...(isMobileAndTabletScreen ? [{ icon: <RiAdvertisementLine className="size-4 md:size-5" />, label: t("myAdvertisements"), route: getLocalizedHref("/user/advertisement?tab=properties") }] : []),
+        ...(isMobileAndTabletScreen ? [{ icon: <FaRegCalendarAlt className="size-4 md:size-5" />, label: t("myAppointments"), route: getLocalizedHref("/user/appointments") }] : []),
+        { icon: <BiMessageSquareDetail className="size-4 md:size-5" />, label: t("messages"), route: getLocalizedHref("/user/chat") },
+        { icon: <BiBell className="size-4 md:size-5" />, label: t("notifications"), route: getLocalizedHref("/user/notifications") },
+        ...(isMobileAndTabletScreen ? [{ icon: <BiNews className="size-4 md:size-5" />, label: t("personalizedFeeds"), route: getLocalizedHref("/user/personalized-feeds") }] : []),
+        { icon: <BiCreditCard className="size-4 md:size-5" />, label: t("mySubscriptions"), route: getLocalizedHref("/user/my-subscriptions") },
+        ...(isMobileAndTabletScreen ? [{ icon: <BiDollarCircle className="size-4 md:size-5" />, label: t("transactionHistory"), route: getLocalizedHref("/user/transaction-history") }] : []),
+        ...(isUserDashboardPages ? [{ icon: <BiUserX className="size-4 md:size-5" />, label: t("deleteAccount"), route: getLocalizedHref("/user/delete-account"), onClick: handleDeleteAccount }] : []),
     ];
 
     const agentMenuItems = [
-        { icon: <BiTachometer className="size-4 md:size-5" />, label: t("myDashboard"), route: `/agent/dashboard?lang=${lang}` },
-        { icon: <BiBuildingHouse className="size-4 md:size-5" />, label: t("myProperties"), route: `/agent/properties?lang=${lang}` },
-        { icon: <BiBuildingHouse className="size-4 md:size-5" />, label: t("myProjects"), route: `/agent/projects?lang=${lang}` },
-        { icon: <FaRegCalendarAlt className="size-4 md:size-5" />, label: t("bookings"), route: `/agent/bookings?lang=${lang}` },
-        { icon: <BiMessageSquareDetail className="size-4 md:size-5" />, label: t("messages"), route: `/agent/chat?lang=${lang}` },
-        { icon: <BiBell className="size-4 md:size-5" />, label: t("notifications"), route: `/agent/notifications?lang=${lang}` },
-        { icon: <FaRegCircleUser className="size-4 md:size-5" />, label: t("myProfile"), route: `/agent/profile?lang=${lang}` },
+        { icon: <BiTachometer className="size-4 md:size-5" />, label: t("myDashboard"), route: getLocalizedHref("/agent/dashboard") },
+        { icon: <BiBuildingHouse className="size-4 md:size-5" />, label: t("myProperties"), route: getLocalizedHref("/agent/properties") },
+        { icon: <BiBuildingHouse className="size-4 md:size-5" />, label: t("myProjects"), route: getLocalizedHref("/agent/projects") },
+        { icon: <FaRegCalendarAlt className="size-4 md:size-5" />, label: t("bookings"), route: getLocalizedHref("/agent/bookings") },
+        { icon: <BiMessageSquareDetail className="size-4 md:size-5" />, label: t("messages"), route: getLocalizedHref("/agent/chat") },
+        { icon: <BiBell className="size-4 md:size-5" />, label: t("notifications"), route: getLocalizedHref("/agent/notifications") },
+        { icon: <FaRegCircleUser className="size-4 md:size-5" />, label: t("myProfile"), route: getLocalizedHref("/agent/profile") },
     ];
 
     const showAgentOwnListingMenu = isAgent && isAgentOwnListingDetailsPage;
@@ -156,11 +181,11 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
         if (isAgent) {
             switchToAgentOnLeave();
-            return router.push(`/agent/dashboard?lang=${lang}`)
+            return router.push(getLocalizedHref("/agent/dashboard"))
         } else if (userData?.become_agent_status === "not_applied" && userData?.is_agent === false) {
-            return router.push(`/become-agent?lang=${lang}`)
+            return router.push(getLocalizedHref("/become-agent"))
         } else if (isAgentVerificationPending) {
-            return router.push(`/agent/dashboard?lang=${lang}`)
+            return router.push(getLocalizedHref("/agent/dashboard"))
         }
     }
 
@@ -190,7 +215,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                         <span className="min-w-0 flex-1 truncate" title={user?.name}>
                             {user?.name}
                         </span>
-                        {userData?.is_user_verified ? <VerifiedUserBadge color={webSettings?.system_color || "#087C7C"} width={20} height={20} /> : null}
+                        {userData?.is_user_verified ? <VerifiedUserBadge color={webSettings?.system_color || "#0453fb"} width={20} height={20} /> : null}
                     </p>
                     <p className="text-sm leadColor truncate">{user?.email}</p>
                 </div>
@@ -218,7 +243,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
             ) : isMobileAndTabletScreen && isAgentVerificationRejected && !isBecomeAgentPage ?
                 (
                     <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor flex-shrink-0">
-                        <button className="w-full flex justify-center items-center gap-2 border leadBorder rounded-lg py-2 md:py-2 font-bold secondryTextColor hover:brandBg hover:text-white" onClick={() => router?.push(`/become-agent/?lang=${lang}`)}>
+                        <button className="w-full flex justify-center items-center gap-2 border leadBorder rounded-lg py-2 md:py-2 font-bold secondryTextColor hover:brandBg hover:text-white" onClick={() => router?.push(getLocalizedHref("/become-agent"))}>
                             <FaExclamation className="w-5 h-5" />
                             {t("requestRejected")}
                         </button>

@@ -8,6 +8,14 @@ import { BiBuildingHouse, BiMap, BiSearch, BiCalendar, BiShieldQuarter } from 'r
 import { FaPhoneAlt, FaEnvelope, FaGlobe, FaArrowRight } from 'react-icons/fa';
 import { useTranslation } from '@/components/context/TranslationContext';
 
+let serverSidePropsFunction = null;
+if (process.env.NEXT_PUBLIC_SEO === "true") {
+    serverSidePropsFunction = async (context) => {
+        return { props: {} };
+    };
+}
+export const getServerSideProps = serverSidePropsFunction;
+
 export default function DevelopersDirectoryPage() {
     const t = useTranslation();
     const translate = (key, fallback) => (typeof t === 'function' ? t(key) : fallback) || fallback;

@@ -81,7 +81,6 @@ const PaymentSelectionModal = ({
   // Auto-show bank details if only bank transfer is active
   useEffect(() => {
     if (isOpen && bankTransferActive && !hasOnlinePayment) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowBankDetails(true);
       setSelectedPaymentMethod("bank");
       setSelectedPaymentType("offline");
@@ -91,7 +90,6 @@ const PaymentSelectionModal = ({
   // Reset states when modal closes
   useEffect(() => {
     if (!isOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowBankDetails(false);
       setError(null);
       setTransactionId(null);

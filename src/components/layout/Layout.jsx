@@ -86,7 +86,9 @@ const Layout = ({ children }) => {
     const data = webSettingsQuery.data;
     if (!data || typeof document === "undefined") return;
 
-    document.documentElement.style.setProperty("--primary-color", data?.system_color);
+    document.documentElement.style.setProperty("--primary-color", data?.system_color || "#0453fb");
+    document.documentElement.style.setProperty("--primary-color-dark", "#0346d8");
+    document.documentElement.style.setProperty("--primary-color-light", "#6b9dff");
     document.documentElement.style.setProperty("--primary-category-background", data?.category_background);
     document.documentElement.style.setProperty("--primary-sell", data?.sell_web_color);
     document.documentElement.style.setProperty("--primary-rent", data?.rent_web_color);

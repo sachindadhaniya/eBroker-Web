@@ -3,6 +3,10 @@ import { useRouter } from "next/router";
 import { HiMiniSlash } from "react-icons/hi2";
 import { useTranslation } from "../context/TranslationContext";
 import { LuHeart, LuShare2 } from "react-icons/lu";
+import { useRouteLocale } from "@/hooks/useRouteLocale";
+import { useSiteDefaultLanguage } from "@/hooks/useSiteDefaultLanguage";
+import { buildLocalizedPath } from "@/utils/buildLocalizedPath";
+import { staticLocaleArgs } from "@/utils/staticLocaleArgs";
 
 const NewBreadcrumb = ({
   items = [],
@@ -16,12 +20,39 @@ const NewBreadcrumb = ({
   interested = false,
 }) => {
   const router = useRouter();
-  const { lang } = router?.query;
   const t = useTranslation();
+  const { activeLang, activeCountrySlug } = useRouteLocale();
+  const defaultLang = useSiteDefaultLanguage();
+  const mode = process.env.NEXT_PUBLIC_SEO === "false" ? "static" : "ssr";
+
+  const getItemHref = (href) => {
+    if (!href || href === "#") return href || "#";
+    if (/^(https?:)?\/\//i.test(href) || href.startsWith("#")) return href;
+
+    const [pathPart, queryPart] = href.toString().split("?");
+    const localized = buildLocalizedPath({
+      href: pathPart,
+      lang: activeLang || defaultLang,
+      countrySlug: activeCountrySlug || "all",
+      defaultLang,
+      mode,
+      ...staticLocaleArgs(),
+    });
+
+    if (!queryPart) return localized;
+    const searchParams = new URLSearchParams(queryPart);
+    searchParams.delete("lang");
+    searchParams.delete("country");
+    const qs = searchParams.toString();
+    return qs ? `${localized}?${qs}` : localized;
+  };
+
+  const homeHref = getItemHref("/");
+
   const isActive = (item) => {
-    const currentPath = router?.asPath;
-    const itemPath = item.href.toString();
-    return currentPath.includes(itemPath);
+    const currentPath = (router?.asPath || "").split(/[?#]/)[0];
+    const itemPath = (getItemHref(item.href) || "").split(/[?#]/)[0];
+    return currentPath === itemPath || (itemPath !== "/" && currentPath.startsWith(itemPath));
   };
 
   return (
@@ -47,7 +78,7 @@ const NewBreadcrumb = ({
               <ul className="flex flex-wrap justify-start lg:justify-center text-xs sm:text-sm min-w-0 max-w-full">
                 <li className="flex items-center flex-shrink-0">
                   <Link
-                    href={`/?lang=${lang || "en"}`}
+                    href={homeHref}
                     className="brandColor text-base font-medium transition-all duration-300 hover:opacity-80 text-nowrap"
                   >
                     {t("home")}
@@ -65,7 +96,7 @@ const NewBreadcrumb = ({
                       </span>
                     ) : (
                       <Link
-                        href={`${item.href}/?lang=${lang || "en"}`}
+                        href={getItemHref(item.href)}
                         className="brandColor text-base font-medium transition-all duration-300 hover:opacity-80 text-nowrap flex-shrink-0"
                       >
                         {item.label}
@@ -85,7 +116,7 @@ const NewBreadcrumb = ({
               <ul className="md:ml-2 flex items-center min-w-0 max-w-full">
                 <li className="flex items-center flex-shrink-0">
                   <Link
-                    href={`/?lang=${lang || "en"}`}
+                    href={homeHref}
                     className="brandColor text-nowrap text-base transition-all duration-300 hover:opacity-80"
                   >
                     {t("home")}
@@ -107,7 +138,7 @@ const NewBreadcrumb = ({
                       </span>
                     ) : (
                       <Link
-                        href={`${item.href}/?lang=${lang || "en"}`}
+                        href={getItemHref(item.href)}
                         className="brandColor transition-all duration-300 hover:opacity-80 text-nowrap flex-shrink-0"
                       >
                         {item.label}

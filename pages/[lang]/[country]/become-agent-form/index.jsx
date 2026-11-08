@@ -17,4 +17,14 @@ const index = () => {
     )
 }
 
-export default index
+let serverSidePropsFunction = null;
+if (process.env.NEXT_PUBLIC_SEO === "true") {
+    serverSidePropsFunction = async (context) => {
+        return {
+            props: {},
+        };
+    };
+}
+export const getServerSideProps = serverSidePropsFunction;
+
+export default index;

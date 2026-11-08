@@ -19,6 +19,9 @@ import {
 } from "@/firebase/messaging";
 import FirebaseData from "@/utils/Firebase";
 import { showLoginSwal, truncate } from "@/utils/helperFunction";
+import { buildLanguageSwitchUrl } from "@/utils/buildLanguageSwitchUrl";
+import { buildLocalizedPath } from "@/utils/buildLocalizedPath";
+import { staticLocaleArgs } from "@/utils/staticLocaleArgs";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
@@ -115,16 +118,27 @@ const activeLang = useActiveLocale();
   const isAgentOwnListingDetailsPage =
     router?.pathname?.startsWith("/agent/my-property") ||
     router?.pathname?.startsWith("/agent/my-project");
+  const getLocalizedHref = (path) => {
+    return buildLocalizedPath({
+      href: path,
+      lang: currentLang,
+      countrySlug: activeCountry?.slug || router?.query?.country || "all",
+      defaultLang: defaultLang || "en",
+      mode: process.env.NEXT_PUBLIC_SEO === "false" ? "static" : "ssr",
+      ...staticLocaleArgs(),
+    });
+  };
+
   const logoHref =
     isAgent && isAgentOwnListingDetailsPage
-      ? `/agent/dashboard?lang=${lang || "en"}`
-      : `/?lang=${lang || "en"}`;
+      ? getLocalizedHref("/agent/dashboard")
+      : getLocalizedHref("/");
   const { signOut } = FirebaseData();
   const agentStatusButtonClass =
     "hidden m-2 xl:flex items-center gap-2 rounded-lg border brandBorder px-4 py-2 text-base font-medium brandColor max-h-14 justify-center hover:brandBg hover:text-white";
   const handleBecomeAgentClick = () => {
     if (userData) {
-      router.push(`/become-agent?lang=${currentLang}`);
+      router.push(getLocalizedHref("/become-agent"));
     } else {
       showLoginSwal("oops", "plzLoginFirstToBecomeAgent", () => {
         handleShowLogin()
@@ -151,7 +165,7 @@ const activeLang = useActiveLocale();
           ? {
             icon: <FaExclamation className="size-4" />,
             label: t("requestRejected"),
-            onClick: () => router?.push(`/become-agent?lang=${currentLang}`),
+            onClick: () => router?.push(getLocalizedHref("/become-agent")),
             disabled: false,
           }
           : null;
@@ -391,19 +405,10 @@ const activeLang = useActiveLocale();
 
       // Fetch language data for the new language
       dispatch(setIsLanguageLoaded({ data: false }));
-      // Update URL with new language query parameter
-      const currentQuery = { ...router.query };
-      currentQuery.lang = newLang;
 
-      // Use router.push to update the language query param
-      router.push(
-        {
-          pathname: router.pathname,
-          query: currentQuery,
-        },
-        undefined,
-        { shallow: true }
-      );
+      const targetCountrySlug = activeCountry?.id ? (activeCountry.slug || "all") : (router?.query?.country || "all");
+      const targetUrl = buildLanguageSwitchUrl(router, newLang, defaultLang || "en", targetCountrySlug);
+      router.push(targetUrl);
 
       // Invalidate cached homepage sections & stories queries so fresh country-specific data is refetched
       queryClient.invalidateQueries({ queryKey: ['homepageSections'] });
@@ -441,13 +446,26 @@ const activeLang = useActiveLocale();
         dispatch(clearLocationAction());
       }
 
-      // Drive language switch in the same batch as the dispatches above — flips isLanguageLoaded false immediately so gated homepage queries stay paused for the whole country+language transition instead of firing once on the stale language. A named country drives its mapped language; "All" (or no mapping) falls back to the site default.
-      const targetLanguageCode = newCountry.language_code || defaultLang;
-      if (targetLanguageCode) {
-        handleLanguageChange(targetLanguageCode);
-      }
+      const targetCountrySlug = newCountry?.id ? (newCountry.slug || "all") : "all";
+      const targetLanguageCode = newCountry.language_code || currentLang || defaultLang || "en";
 
-      // newCountry already carries its center lat/lng from get-countries (server-geocoded on admin add) — no client-side lookup needed.
+      if (typeof window !== "undefined") {
+        Cookies.set("language_code", targetLanguageCode, { expires: 365, sameSite: "Lax", path: "/" });
+      }
+      dispatch(setIsLanguageLoaded({ data: false }));
+
+      const targetUrl = buildLanguageSwitchUrl(router, targetLanguageCode, defaultLang || "en", targetCountrySlug);
+      router.push(targetUrl);
+
+      // Invalidate cached homepage sections & stories queries so fresh country-specific data is refetched
+      queryClient.invalidateQueries({ queryKey: ['homepageSections'] });
+      queryClient.invalidateQueries({ queryKey: ['homepagePropertySections'] });
+      queryClient.invalidateQueries({ queryKey: ['homepageProjectSections'] });
+      queryClient.invalidateQueries({ queryKey: ['homepageOtherSections'] });
+      queryClient.invalidateQueries({ queryKey: ['homePageMap'] });
+      queryClient.invalidateQueries({ queryKey: ['homePageCities'] });
+      queryClient.invalidateQueries({ queryKey: ['homeAdBanners'] });
+      queryClient.invalidateQueries({ queryKey: ['stories'] });
 
       if (isMenuOpen) {
         toggleMenu();
@@ -460,14 +478,13 @@ const activeLang = useActiveLocale();
   const handleNavigateLinks = (e, link) => {
     e.preventDefault();
     dispatch(setLockedFilter(null));
-    const query = { lang: router.query.lang || currentLang };
+    const targetPath = getLocalizedHref(link.route);
+    const query = {};
     if (link.filters) {
       query.filters = encodeURIComponent(btoa(JSON.stringify(link.filters)));
     }
-    router.push({
-      pathname: link.route,
-      query,
-    });
+    const qs = new URLSearchParams(query).toString();
+    router.push(qs ? `${targetPath}?${qs}` : targetPath);
   };
 
   const handleLogout = async () => {
@@ -983,7 +1000,7 @@ const activeLang = useActiveLocale();
 
                       {/* Become an Agent */}
                       <Link
-                        href={`/become-agent?lang=${currentLang}`}
+                        href={getLocalizedHref("/become-agent")}
                         onClick={() => setShowPartnerDropdown(false)}
                         className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-emerald-50 transition-colors"
                       >
@@ -1014,7 +1031,7 @@ const activeLang = useActiveLocale();
 
                       {/* Become a Builder */}
                       <Link
-                        href={`/become-builder?lang=${currentLang}`}
+                        href={getLocalizedHref("/become-builder")}
                         onClick={() => setShowPartnerDropdown(false)}
                         className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-blue-50 transition-colors"
                       >
@@ -1045,7 +1062,7 @@ const activeLang = useActiveLocale();
 
                       {/* Become an Agency */}
                       <Link
-                        href={`/become-agency?lang=${currentLang}`}
+                        href={getLocalizedHref("/become-agency")}
                         onClick={() => setShowPartnerDropdown(false)}
                         className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-purple-50 transition-colors"
                       >

@@ -29,6 +29,11 @@ module.exports = {
 		},
 		extend: {
 			colors: {
+				brand: {
+					DEFAULT: '#0453FB',
+					dark: '#0346D8',
+					light: '#6B9DFF',
+				},
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
 				card: {

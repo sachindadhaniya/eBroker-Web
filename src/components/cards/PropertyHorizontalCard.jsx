@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, truncate } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, truncate, resolveLocalizedUrl } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 
@@ -64,9 +64,9 @@ const PropertyHorizontalCard = ({
     if (property?.is_premium) {
       handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, isUserProperty, false, t);
     } else if (isUserProperty) {
-      router?.push(`/my-property/${property.slug_id}?lang=${lang}`);
+      router?.push(resolveLocalizedUrl(`/my-property/${property.slug_id}`, router));
     } else {
-      router.push(`/property-details/${property.slug_id}?lang=${lang}`);
+      router.push(resolveLocalizedUrl(`/property-details/${property.slug_id}`, router));
     }
   };
   return (
@@ -101,11 +101,19 @@ const PropertyHorizontalCard = ({
             }
           </button>
           <figcaption className="sr-only">{property?.translated_title || property?.title} {t("in")} {property?.state}</figcaption>
-          {property?.promoted && (
-            <span className="primaryTextColor absolute left-3 top-3 rounded-md bg-black px-3 py-1 text-sm font-semibold">
-              {t("featured")}
-            </span>
-          )}
+          <div className="absolute left-3 top-3 flex flex-col gap-1.5 items-start">
+            {property?.promoted && (
+              <span className="primaryTextColor rounded-md bg-black px-3 py-1 text-sm font-semibold">
+                {t("featured")}
+              </span>
+            )}
+            {(property?.is_free_tier == 1 || property?.role_context === "owner") && (
+              <span className="rounded-md bg-emerald-700/90 backdrop-blur-sm text-white px-2.5 py-1 text-xs font-semibold shadow-sm flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                {t("Zero Brokerage • Owner")}
+              </span>
+            )}
+          </div>
         </figure>
 
         {/* Content Section */}
@@ -142,7 +150,7 @@ const PropertyHorizontalCard = ({
             </div>
             <h2 className="mt-1 text-lg font-bold line-clamp-1">{property?.translated_title || property?.title}</h2>
             <p className="text-sm" itemProp="addressLocality">
-              {[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
+              {[property?.society, property?.area, property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
             </p>
           </header>
           {/* Parameters Section - Always show container for consistent height */}
@@ -171,11 +179,15 @@ const PropertyHorizontalCard = ({
                                     "style",
                                     `height: 100%; width: 100%;`,
                                   );
-                                  svg.querySelectorAll("path").forEach((path) => {
-                                    path.setAttribute(
-                                      "style",
-                                      `fill: var(--facilities-icon-color);`,
-                                    );
+                                  svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                                    const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                                    const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                                    if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                                      el.style.stroke = "var(--facilities-icon-color)";
+                                      el.style.fill = "none";
+                                    } else {
+                                      el.style.fill = "var(--facilities-icon-color)";
+                                    }
                                   });
                                 }}
                                 className="w-5 h-5 flex items-center justify-center object-contain shrink-0"

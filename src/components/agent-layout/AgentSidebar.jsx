@@ -10,6 +10,7 @@ import {
   BiMessageSquareDetail,
   BiBell,
   BiCreditCard,
+  BiCalculator,
   BiDollarCircle, BiHeart,
   BiBuildingHouse,
   BiCalendar, BiExpand, BiCollapse,
@@ -272,7 +273,7 @@ const AgentSidebar = ({ isMobile = false }) => {
         return router.push(`/agent/dashboard?lang=${lang}`);
       }
 
-      if (item.url === "/agent/subscription" || item.url === "/agent/packages") {
+      if (item.url === "/agent/subscription" || item.url === "/agent/packages" || item.url === "/agent/sla-leads" || item.url === "/agent/lead-access" || item.url === "/agent/nri-concierge") {
         return router.push(fullUrl);
       }
 
@@ -310,6 +311,7 @@ const AgentSidebar = ({ isMobile = false }) => {
     {
       title: t("main"),
       items: [
+        { title: "Lead CRM", icon: BiMessageSquareDetail, url: "/agent/leads" },
         {
           title: t("myDashboard"),
           icon: BiTachometer,
@@ -339,6 +341,46 @@ const AgentSidebar = ({ isMobile = false }) => {
       ].filter(Boolean)
     },
     {
+      title: "Leads & Monetization",
+      items: [
+        {
+          title: "Inbound Leads (15m SLA)",
+          icon: BiMessageSquareDetail,
+          url: "/agent/sla-leads",
+        },
+        {
+          title: "Buyer Contact Unlocks",
+          icon: BiCreditCard,
+          url: "/agent/lead-access",
+        },
+        {
+          title: "NRI Video Concierge",
+          icon: FaGlobe,
+          url: "/agent/nri-concierge",
+        },
+        {
+          title: "Interested Inquiries",
+          icon: BiMessageSquareDetail,
+          url: "/agent/interested",
+        },
+        {
+          title: "Unit Cost Sheets & Quotes",
+          icon: BiCalculator,
+          url: "/agent/quotes",
+        },
+        {
+          title: "Collections & Ledgers",
+          icon: BiCreditCard,
+          url: "/agent/collections",
+        },
+        {
+          title: "My Commission Payouts",
+          icon: BiDollarCircle,
+          url: "/agent/commissions",
+        },
+      ]
+    },
+    {
       title: t("listings"),
       items: [
         {
@@ -347,20 +389,25 @@ const AgentSidebar = ({ isMobile = false }) => {
           url: "/agent/properties",
         },
         {
+          title: "Post Property",
+          icon: IoHomeOutline,
+          url: "/agent/add-property",
+        },
+        {
           title: t("myProjects"),
           icon: BiBuildingHouse,
           url: "/agent/projects",
+        },
+        {
+          title: "Add Project",
+          icon: BiBuildingHouse,
+          url: "/agent/add-project",
         },
         {
           title: t("myAdvertisement"),
           icon: RiAdvertisementLine,
           url: "/agent/advertisement/?tab=property",
         },
-        // {
-        //   title: t("favourites"),
-        //   icon: BiHeart,
-        //   url: "/agent/favourites",
-        // },
       ]
     },
     {
@@ -433,7 +480,7 @@ const AgentSidebar = ({ isMobile = false }) => {
   return (
     <>
       {/* Header Section */}
-      <SidebarHeader className="relative border-b" >
+      <SidebarHeader className="relative border-b border-[#DBDADE] bg-white" >
         <div className={`flex items-center justify-between !bg-white transition-all duration-300 ${sidebarState === "collapsed" ? "px-2 py-7" : "p-5"}`}>
           {/* Logo and Collapse button - Show when expanded */}
           {sidebarState === "expanded" && (
@@ -484,7 +531,7 @@ const AgentSidebar = ({ isMobile = false }) => {
           {sidebarSections.map((section, sectionIndex) => (
             <SidebarGroup key={section.title}>
               {/* Section Header */}
-              <SidebarGroupLabel className="text-sm font-semibold leadColor uppercase px-3 py-2 my-2.5 text-left w-full">
+              <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-[#8E8A99] px-3 py-2 my-2.5 text-left w-full">
                 {section.title}
               </SidebarGroupLabel>
 
@@ -515,8 +562,8 @@ const AgentSidebar = ({ isMobile = false }) => {
                             isActive={isActive}
                             className={`
                               ${isActive
-                                ? "primaryColor primaryBgLight08 font-bold"
-                                : "brandColor hover:bg-black/5 font-medium"
+                                ? "vuexy-menu-active font-semibold shadow-[0_2px_6px_rgba(115,103,240,0.4)]"
+                                : "text-[#2F2B3D] hover:bg-[#7367F0]/[0.08] hover:text-[#7367F0] font-medium"
                               }
                             `}
                             tooltip={sidebarState === "collapsed" ? item.title : undefined}
@@ -583,8 +630,8 @@ const AgentSidebar = ({ isMobile = false }) => {
                           isActive={isActive}
                           className={`
                             ${isActive
-                              ? "primaryColor primaryBgLight08 font-bold"
-                              : "brandColor hover:bg-black/5 font-medium"
+                              ? "vuexy-menu-active font-semibold shadow-[0_2px_6px_rgba(115,103,240,0.4)]"
+                              : "text-[#2F2B3D] hover:bg-[#7367F0]/[0.08] hover:text-[#7367F0] font-medium"
                             }
                           `}
                           tooltip={sidebarState === "collapsed" ? item.title : undefined}
@@ -617,7 +664,7 @@ const AgentSidebar = ({ isMobile = false }) => {
 
           {/* Mobile-only Settings Section */}
           <SidebarGroup className="block md:hidden">
-            <SidebarGroupLabel className="text-sm font-semibold leadColor uppercase px-3 py-2 text-start w-full">
+            <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-[#8E8A99] px-3 py-2 text-start w-full">
               {t("settings")}
             </SidebarGroupLabel>
 
@@ -633,8 +680,8 @@ const AgentSidebar = ({ isMobile = false }) => {
                     isActive={isLanguageSubmenuOpen}
                     className={`
                       ${isLanguageSubmenuOpen
-                        ? "primaryColor primaryBgLight08 font-bold"
-                        : "brandColor hover:bg-black/5 font-medium"
+                        ? "vuexy-menu-active font-semibold shadow-[0_2px_6px_rgba(115,103,240,0.4)]"
+                        : "text-[#2F2B3D] hover:bg-[#7367F0]/[0.08] hover:text-[#7367F0] font-medium"
                       }
                     `}
                     tooltip={sidebarState === "collapsed" ? t("language") : undefined}

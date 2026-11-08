@@ -20,6 +20,14 @@ import {
 } from "react-icons/bi";
 import { IoCheckmarkCircleOutline, IoLocationOutline } from "react-icons/io5";
 
+let serverSidePropsFunction = null;
+if (process.env.NEXT_PUBLIC_SEO === "true") {
+  serverSidePropsFunction = async (context) => {
+    return { props: {} };
+  };
+}
+export const getServerSideProps = serverSidePropsFunction;
+
 export default function SocietyProfilePage() {
   const router = useRouter();
   const { slug, lang } = router.query;

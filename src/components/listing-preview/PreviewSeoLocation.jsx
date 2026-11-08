@@ -35,12 +35,16 @@ const MapBlock = ({ address, latitude, longitude }) => {
     );
 };
 
-export const LocationSummary = ({ address, city, state, country, latitude, longitude }) => {
+export const LocationSummary = ({ address, city, state, country, area, society, pincode, landmark, latitude, longitude }) => {
     const t = useTranslation();
     const parts = [
-        { key: "city", label: t("city"), value: city },
-        { key: "state", label: t("state"), value: state },
-        { key: "country", label: t("country"), value: country },
+        { key: "society", label: t("societyApartment") && t("societyApartment") !== "societyApartment" ? t("societyApartment") : "Society/Apartment", value: society },
+        { key: "area", label: t("areaLocality") && t("areaLocality") !== "areaLocality" ? t("areaLocality") : "Area/Locality", value: area },
+        { key: "city", label: t("cityVillage") && t("cityVillage") !== "cityVillage" ? t("cityVillage") : "City/Village", value: city },
+        { key: "pincode", label: t("zipPinCode") && t("zipPinCode") !== "zipPinCode" ? t("zipPinCode") : "Zip/Pin Code", value: pincode },
+        { key: "landmark", label: t("landmark") && t("landmark") !== "landmark" ? t("landmark") : "Landmark", value: landmark },
+        { key: "state", label: t("state") || "State", value: state },
+        { key: "country", label: t("country") || "Country", value: country },
     ].filter((part) => part.value);
     return (
         <div className="flex flex-col gap-3">

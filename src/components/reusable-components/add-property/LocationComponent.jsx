@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { useTranslation } from '@/components/context/TranslationContext'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -6,7 +7,8 @@ import { Textarea } from '@/components/ui/textarea'
 import Map from '@/components/google-maps/GoogleMap'
 import CustomLocationAutocomplete from '@/components/location-search/CustomLocationAutocomplete'
 import { extractAddressParts } from '@/utils/googlePlaces'
-import { HiOutlineMapPin, HiOutlineMap } from 'react-icons/hi2'
+import { checkProjectDuplicateApi, suggestSocietyApi } from '@/api/apiRoutes'
+import { HiOutlineMapPin, HiOutlineMap, HiOutlineCheckCircle, HiOutlinePlusCircle } from 'react-icons/hi2'
 
 const LocationComponent = ({
     selectedLocationAddress,
@@ -20,25 +22,119 @@ const LocationComponent = ({
 }) => {
     const t = useTranslation();
     const countryId = listingCountry !== "all" ? listingCountry?.id : undefined;
-    // Country change only focuses the map on the country's center; the pin shows only once a real place is chosen
+
     const hasSelectedLocation = Boolean(
         selectedLocationAddress.formattedAddress?.trim() ||
         selectedLocationAddress.city?.trim() ||
-        selectedLocationAddress.state?.trim()
+        selectedLocationAddress.state?.trim() ||
+        selectedLocationAddress.latitude
     );
+
+    // Duplicate detection and society suggestion state (§ 5A & § 5B)
+    const [duplicateCandidates, setDuplicateCandidates] = useState([]);
+    const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false);
+    const [showSuggestModal, setShowSuggestModal] = useState(false);
+    const [suggestForm, setSuggestForm] = useState({ name: "", address: "", type: "society" });
+    const [isSubmittingSuggestion, setIsSubmittingSuggestion] = useState(false);
+    const [suggestSuccessMsg, setSuggestSuccessMsg] = useState("");
+
+    // Debounced pre-flight duplicate check when user enters society name
+    useEffect(() => {
+        const query = selectedLocationAddress.society?.trim();
+        if (!query || query.length < 3) {
+            setDuplicateCandidates([]);
+            return;
+        }
+
+        const timer = setTimeout(async () => {
+            try {
+                setIsCheckingDuplicate(true);
+                const res = await checkProjectDuplicateApi({
+                    name: query,
+                    latitude: selectedLocationAddress.latitude,
+                    longitude: selectedLocationAddress.longitude,
+                });
+                if (res && res.data && res.data.candidates && res.data.candidates.length > 0) {
+                    setDuplicateCandidates(res.data.candidates);
+                } else {
+                    setDuplicateCandidates([]);
+                }
+            } catch (err) {
+                console.error("Duplicate check error:", err);
+            } finally {
+                setIsCheckingDuplicate(false);
+            }
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [selectedLocationAddress.society, selectedLocationAddress.latitude, selectedLocationAddress.longitude]);
+
+    const handleSelectExistingCandidate = (candidate) => {
+        setSelectedLocationAddress(prev => ({
+            ...prev,
+            society: candidate.name,
+            location_society_id: candidate.type === 'society' ? candidate.id : prev.location_society_id,
+            project_id: candidate.type === 'project' ? candidate.id : prev.project_id,
+            project_suggestion_id: null,
+        }));
+        setDuplicateCandidates([]);
+    };
+
+    const handleSuggestSubmit = async (e) => {
+        e.preventDefault();
+        if (!suggestForm.name.trim()) return;
+
+        try {
+            setIsSubmittingSuggestion(true);
+            const res = await suggestSocietyApi({
+                name: suggestForm.name,
+                type: suggestForm.type || "society",
+                address: suggestForm.address || selectedLocationAddress.formattedAddress,
+                pincode: selectedLocationAddress.pincode,
+                latitude: selectedLocationAddress.latitude,
+                longitude: selectedLocationAddress.longitude,
+            });
+
+            if (res && !res.error && res.data) {
+                setSelectedLocationAddress(prev => ({
+                    ...prev,
+                    society: res.data.name,
+                    project_suggestion_id: res.data.suggestion_id,
+                }));
+                setSuggestSuccessMsg(`Linked Pending Society: "${res.data.name}"`);
+                setShowSuggestModal(false);
+                setSuggestForm({ name: "", address: "", type: "society" });
+            }
+        } catch (err) {
+            console.error("Error submitting suggestion:", err);
+        } finally {
+            setIsSubmittingSuggestion(false);
+        }
+    };
 
     // Handle place selection from CustomLocationAutocomplete
     const handleCustomLocationSelect = (placeData, placeDetails) => {
         try {
             if (!placeData) return;
 
-            const { city, state, country } = extractAddressParts(placeData.address_components);
+            const addressParts = extractAddressParts(placeData.address_components);
+            const city = addressParts.city || placeData.city || "";
+            const state = addressParts.state || placeData.state || "";
+            const country = addressParts.country || placeData.country || "";
+            const area = addressParts.area || placeData.area || placeDetails?.area || "";
+            const society = addressParts.society || placeData.society || placeDetails?.society || "";
+            const pincode = addressParts.pincode || placeData.pincode || placeDetails?.pincode || "";
+            const landmark = addressParts.landmark || placeData.landmark || placeDetails?.landmark || "";
             const formattedAddress = placeData.formatted_address || placeDetails?.formattedAddress || "";
 
             const updatedLocationData = {
                 city,
                 state,
                 country,
+                area,
+                society,
+                pincode,
+                landmark,
                 formattedAddress,
                 latitude: placeData.latitude,
                 longitude: placeData.longitude,
@@ -59,7 +155,6 @@ const LocationComponent = ({
         }
     };
 
-    // Handle input change for city field
     const handleCityInputChange = (e) => {
         const value = e.target.value;
         setSelectedLocationAddress(prev => ({
@@ -89,30 +184,25 @@ const LocationComponent = ({
 
                 {/* Content: Form Fields */}
                 <div className="w-full p-3 sm:p-4 md:p-6 flex flex-col gap-4 sm:gap-6 items-start">
-                    {/* Row 1: City, State, Country */}
+                    {/* Row 1: Country, State, City/Village */}
                     <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-start">
-                        {/* City */}
+                        {/* Country */}
                         <div className="flex flex-col gap-2 w-full">
                             <div className="flex items-center gap-1 mb-1">
-                                <Label htmlFor="city" className="brandColor text-sm sm:text-base font-medium block">
-                                    {t("city")}
+                                <Label htmlFor="country" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("country")}
                                 </Label>
                                 <span className="redColor font-medium">*</span>
                             </div>
-                            <div className="relative w-full">
-                                <CustomLocationAutocomplete
-                                    value={selectedLocationAddress.city || ''}
-                                    onChange={handleCityInputChange}
-                                    onPlaceSelect={handleCustomLocationSelect}
-                                    placeholder={t("searchCity")}
-                                    className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors pr-10"
-                                    debounceMs={1000}
-                                    maxResults={10}
-                                    isPropertyOrProjectOperation={true}
-                                    country_id={countryId}
-                                    inputProps={{ autoComplete: "off" }}
-                                />
-                            </div>
+                            <Input
+                                type="text"
+                                id="country"
+                                value={selectedLocationAddress.country || ''}
+                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, country: e.target.value }))}
+                                placeholder={t("enterCountry")}
+                                autoComplete="off"
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
+                            />
                         </div>
 
                         {/* State */}
@@ -134,27 +224,200 @@ const LocationComponent = ({
                             />
                         </div>
 
-                        {/* Country */}
+                        {/* City / Village */}
                         <div className="flex flex-col gap-2 w-full">
                             <div className="flex items-center gap-1 mb-1">
-                                <Label htmlFor="country" className="brandColor text-sm sm:text-base font-medium block">
-                                    {t("country")}
+                                <Label htmlFor="city" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("cityVillage") && t("cityVillage") !== "cityVillage" ? t("cityVillage") : "City/Village"}
                                 </Label>
                                 <span className="redColor font-medium">*</span>
                             </div>
+                            <div className="relative w-full">
+                                <CustomLocationAutocomplete
+                                    value={selectedLocationAddress.city || ''}
+                                    onChange={handleCityInputChange}
+                                    onPlaceSelect={handleCustomLocationSelect}
+                                    placeholder={t("searchCity") && t("searchCity") !== "searchCity" ? t("searchCity") : "Search City/Village"}
+                                    className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors pr-10"
+                                    debounceMs={1000}
+                                    maxResults={10}
+                                    isPropertyOrProjectOperation={true}
+                                    country_id={countryId}
+                                    inputProps={{ autoComplete: "off" }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Row 2: Area/Locality, Society/Apartment Name, Pin/Zip Code */}
+                    <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-start">
+                        {/* Area / Locality */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Label htmlFor="area" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("areaLocality") && t("areaLocality") !== "areaLocality" ? t("areaLocality") : "Area/Locality"}
+                                </Label>
+                            </div>
                             <Input
                                 type="text"
-                                id="country"
-                                value={selectedLocationAddress.country || ''}
-                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, country: e.target.value }))}
-                                placeholder={t("enterCountry")}
+                                id="area"
+                                value={selectedLocationAddress.area || ''}
+                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, area: e.target.value }))}
+                                placeholder={t("enterAreaLocality") && t("enterAreaLocality") !== "enterAreaLocality" ? t("enterAreaLocality") : "e.g. Area/Locality, Sector, Sub-locality"}
+                                autoComplete="off"
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
+                            />
+                        </div>
+
+                        {/* Society / Apartment with Duplicate Detection & Suggestion (§ 5A & § 5B) */}
+                        <div className="flex flex-col gap-2 w-full relative">
+                            <div className="flex items-center justify-between gap-1 mb-1">
+                                <Label htmlFor="society" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("societyApartment") && t("societyApartment") !== "societyApartment" ? t("societyApartment") : (t("societyApartmentName") && t("societyApartmentName") !== "societyApartmentName" ? t("societyApartmentName") : "Society/Apartment")}
+                                </Label>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowSuggestModal(true)}
+                                    className="text-xs text-primary font-semibold hover:underline flex items-center gap-1"
+                                >
+                                    <HiOutlinePlusCircle className="w-3.5 h-3.5" />
+                                    <span>{t("suggestSociety") || "+ Suggest Missing"}</span>
+                                </button>
+                            </div>
+                            <Input
+                                type="text"
+                                id="society"
+                                value={selectedLocationAddress.society || ''}
+                                onChange={(e) => setSelectedLocationAddress(prev => ({ 
+                                    ...prev, 
+                                    society: e.target.value,
+                                    // Reset project_suggestion_id if user modifies text
+                                    project_suggestion_id: prev.society !== e.target.value ? null : prev.project_suggestion_id 
+                                }))}
+                                placeholder={t("enterSocietyApartment") && t("enterSocietyApartment") !== "enterSocietyApartment" ? t("enterSocietyApartment") : "e.g. Society/Apartment Name, Tower, Complex"}
+                                autoComplete="off"
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
+                            />
+
+                            {/* Pending Suggestion Badge */}
+                            {selectedLocationAddress.project_suggestion_id && (
+                                <div className="mt-1 flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
+                                    <HiOutlineCheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                                    <span>Linked to Pending Society Suggestion (Under Review)</span>
+                                </div>
+                            )}
+
+                            {/* Duplicate / Existing Candidates Dropdown */}
+                            {duplicateCandidates.length > 0 && (
+                                <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-2.5 max-h-56 overflow-y-auto">
+                                    <div className="flex items-center justify-between text-xs text-gray-500 font-semibold mb-2 px-1">
+                                        <span>Existing Developments Found (Click to select):</span>
+                                        <button type="button" onClick={() => setDuplicateCandidates([])} className="text-gray-400 hover:text-gray-600">✕</button>
+                                    </div>
+                                    <div className="flex flex-col gap-1.5">
+                                        {duplicateCandidates.map((cand) => (
+                                            <button
+                                                key={`${cand.type}-${cand.id}`}
+                                                type="button"
+                                                onClick={() => handleSelectExistingCandidate(cand)}
+                                                className="text-left p-2 rounded-md hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-200 flex flex-col gap-0.5"
+                                            >
+                                                <div className="flex items-center justify-between">
+                                                    <span className="font-semibold text-sm text-gray-800">{cand.name}</span>
+                                                    <span className="text-[10px] px-1.5 py-0.5 rounded font-bold uppercase bg-blue-50 text-blue-700">
+                                                        {cand.type}
+                                                    </span>
+                                                </div>
+                                                <div className="text-xs text-gray-500">
+                                                    {cand.locality ? `${cand.locality}, ` : ''}{cand.city || ''}
+                                                    {cand.distance_m ? ` • ${cand.distance_m}m away` : ''}
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Zip / Pin Code */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Label htmlFor="pincode" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("zipPinCode") && t("zipPinCode") !== "zipPinCode" ? t("zipPinCode") : (t("pinZipCode") && t("pinZipCode") !== "pinZipCode" ? t("pinZipCode") : "Zip/Pin Code")}
+                                </Label>
+                            </div>
+                            <Input
+                                type="text"
+                                id="pincode"
+                                value={selectedLocationAddress.pincode || ''}
+                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, pincode: e.target.value }))}
+                                placeholder={t("enterZipPinCode") && t("enterZipPinCode") !== "enterZipPinCode" ? t("enterZipPinCode") : "e.g. 360001 (Zip/Pin Code)"}
                                 autoComplete="off"
                                 className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
                             />
                         </div>
                     </div>
 
-                    {/* Row 2: Full Address */}
+                    {/* Row 3: Landmark & Coordinates (Latitude / Longitude) */}
+                    <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-start">
+                        {/* Landmark */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Label htmlFor="landmark" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("landmark") && t("landmark") !== "landmark" ? t("landmark") : "Landmark"}
+                                </Label>
+                            </div>
+                            <Input
+                                type="text"
+                                id="landmark"
+                                value={selectedLocationAddress.landmark || ''}
+                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, landmark: e.target.value }))}
+                                placeholder={t("enterLandmark") && t("enterLandmark") !== "enterLandmark" ? t("enterLandmark") : "e.g. Near Landmark, Main Road, Metro"}
+                                autoComplete="off"
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
+                            />
+                        </div>
+
+                        {/* Latitude */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Label htmlFor="latitude" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("latitude") || "Latitude"}
+                                </Label>
+                                <span className="redColor font-medium">*</span>
+                            </div>
+                            <Input
+                                type="text"
+                                id="latitude"
+                                value={selectedLocationAddress.latitude || ''}
+                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, latitude: e.target.value }))}
+                                placeholder="e.g. 22.3039"
+                                autoComplete="off"
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors font-mono"
+                            />
+                        </div>
+
+                        {/* Longitude */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Label htmlFor="longitude" className="brandColor text-sm sm:text-base font-medium block">
+                                    {t("longitude") || "Longitude"}
+                                </Label>
+                                <span className="redColor font-medium">*</span>
+                            </div>
+                            <Input
+                                type="text"
+                                id="longitude"
+                                value={selectedLocationAddress.longitude || ''}
+                                onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, longitude: e.target.value }))}
+                                placeholder="e.g. 70.8022"
+                                autoComplete="off"
+                                className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors font-mono"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Row 4: Full Address */}
                     <div className="flex flex-col gap-2 w-full">
                         <div className="flex items-center gap-1 mb-1">
                             <Label htmlFor="address" className="brandColor text-sm sm:text-base font-medium block">
@@ -167,7 +430,7 @@ const LocationComponent = ({
                             value={selectedLocationAddress.formattedAddress || ''}
                             onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, formattedAddress: e.target.value }))}
                             placeholder={t("enterFullAddress")}
-                            className="w-full min-h-[100px] p-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors resize-y"
+                            className="w-full min-h-[90px] p-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors resize-y"
                         />
                     </div>
                 </div>
@@ -215,6 +478,89 @@ const LocationComponent = ({
                     >
                         {isEditing ? t("save") : t("next")}
                     </Button>
+                </div>
+            )}
+
+            {/* Modal: Suggest Missing Society (§ 5A) */}
+            {showSuggestModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+                        <button
+                            type="button"
+                            onClick={() => setShowSuggestModal(false)}
+                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-lg font-bold"
+                        >
+                            ✕
+                        </button>
+                        <h4 className="text-lg font-bold text-gray-900 mb-1">
+                            {t("suggestSocietyTitle") || "Suggest Missing Society / Complex"}
+                        </h4>
+                        <p className="text-xs text-gray-500 mb-4">
+                            {t("suggestSocietyDesc") || "Can't find your society? Submit its details. You can post your advertisement immediately while our moderators verify the canonical record."}
+                        </p>
+
+                        <form onSubmit={handleSuggestSubmit} className="flex flex-col gap-3">
+                            <div>
+                                <Label className="text-xs font-semibold text-gray-700 mb-1 block">
+                                    {t("societyName") || "Society / Project Name"} *
+                                </Label>
+                                <Input
+                                    type="text"
+                                    required
+                                    value={suggestForm.name}
+                                    onChange={(e) => setSuggestForm(prev => ({ ...prev, name: e.target.value }))}
+                                    placeholder="e.g. Godrej Garden City, Tower C"
+                                    className="w-full h-10 px-3 text-sm border rounded-lg"
+                                />
+                            </div>
+
+                            <div>
+                                <Label className="text-xs font-semibold text-gray-700 mb-1 block">
+                                    {t("developmentType") || "Type"}
+                                </Label>
+                                <select
+                                    value={suggestForm.type}
+                                    onChange={(e) => setSuggestForm(prev => ({ ...prev, type: e.target.value }))}
+                                    className="w-full h-10 px-3 text-sm border rounded-lg bg-white"
+                                >
+                                    <option value="society">Society / Apartment Complex</option>
+                                    <option value="project">Builder Project</option>
+                                    <option value="township">Township</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <Label className="text-xs font-semibold text-gray-700 mb-1 block">
+                                    {t("addressOrLandmark") || "Address or Nearby Landmark"}
+                                </Label>
+                                <Input
+                                    type="text"
+                                    value={suggestForm.address}
+                                    onChange={(e) => setSuggestForm(prev => ({ ...prev, address: e.target.value }))}
+                                    placeholder="e.g. Near SG Highway, Behind Sola Civil"
+                                    className="w-full h-10 px-3 text-sm border rounded-lg"
+                                />
+                            </div>
+
+                            <div className="flex justify-end gap-2 mt-3 pt-2 border-t">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setShowSuggestModal(false)}
+                                    className="px-4 py-2 text-sm"
+                                >
+                                    {t("cancel") || "Cancel"}
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={isSubmittingSuggestion || !suggestForm.name.trim()}
+                                    className="px-5 py-2 text-sm bg-primary text-white"
+                                >
+                                    {isSubmittingSuggestion ? "Submitting..." : (t("submitSuggestion") || "Link & Submit")}
+                                </Button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             )}
         </div>

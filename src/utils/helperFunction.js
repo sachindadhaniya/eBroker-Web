@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/tooltip";
 import { setLocationAction } from "@/redux/slices/locationSlice";
 import { setRole } from "@/redux/slices/authSlice";
+import { buildLocalizedPath } from "@/utils/buildLocalizedPath";
+import { staticLocaleArgs } from "@/utils/staticLocaleArgs";
 // Helper function to get translations in non-component files
 const t = (label) => {
   try {
@@ -329,7 +331,7 @@ export const VerifiedAgentBadge = ({ color = "#363636", width = 12, height = 14,
 );
 
 
-export const VerifiedUserBadge = ({ color = "#087c7c", width = 18, height = 18 }) => (
+export const VerifiedUserBadge = ({ color = "#0453fb", width = 18, height = 18 }) => (
   <svg width={width} height={height} viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M16.1702 8.05492L15.1502 6.86992C14.9552 6.64492 14.7977 6.22492 14.7977 5.92492V4.64992C14.7977 3.85492 14.1452 3.20242 13.3502 3.20242H12.0752C11.7827 3.20242 11.3552 3.04492 11.1302 2.84992L9.94516 1.82992C9.42766 1.38742 8.58016 1.38742 8.05516 1.82992L6.87766 2.85742C6.65266 3.04492 6.22516 3.20242 5.93266 3.20242H4.63516C3.84016 3.20242 3.18766 3.85492 3.18766 4.64992V5.93242C3.18766 6.22492 3.03016 6.64492 2.84266 6.86992L1.83016 8.06242C1.39516 8.57992 1.39516 9.41992 1.83016 9.93742L2.84266 11.1299C3.03016 11.3549 3.18766 11.7749 3.18766 12.0674V13.3499C3.18766 14.1449 3.84016 14.7974 4.63516 14.7974H5.93266C6.22516 14.7974 6.65266 14.9549 6.87766 15.1499L8.06266 16.1699C8.58016 16.6124 9.42766 16.6124 9.95266 16.1699L11.1377 15.1499C11.3627 14.9549 11.7827 14.7974 12.0827 14.7974H13.3577C14.1527 14.7974 14.8052 14.1449 14.8052 13.3499V12.0749C14.8052 11.7824 14.9627 11.3549 15.1577 11.1299L16.1777 9.94492C16.6127 9.42742 16.6127 8.57242 16.1702 8.05492ZM12.1202 7.58242L8.49766 11.2049C8.39266 11.3099 8.25016 11.3699 8.10016 11.3699C7.95016 11.3699 7.80766 11.3099 7.70266 11.2049L5.88766 9.38992C5.67016 9.17242 5.67016 8.81242 5.88766 8.59492C6.10516 8.37742 6.46516 8.37742 6.68266 8.59492L8.10016 10.0124L11.3252 6.78742C11.5427 6.56992 11.9027 6.56992 12.1202 6.78742C12.3377 7.00492 12.3377 7.36492 12.1202 7.58242Z" fill={color} />
   </svg>
@@ -574,12 +576,56 @@ export const formatDuration = (hours, t) => {
   }
 };
 
-export const canRedirectToDetails = (data, router, isUserProperty, locale) =>
-  router.push(
-    isUserProperty
-      ? `/my-property/${data?.slug_id}?lang=${locale}`
-      : `/property-details/${data?.slug_id}?lang=${locale}`,
-  );
+export const resolveLocalizedUrl = (href, router = null) => {
+  if (
+    !href ||
+    href === "#" ||
+    href.startsWith("#") ||
+    /^(https?:)?\/\//i.test(href) ||
+    href.startsWith("mailto:") ||
+    href.startsWith("tel:")
+  ) {
+    return href || "#";
+  }
+  const [pathPart, queryPart] = href.split("?");
+  const storeState = store?.getState ? store.getState() : {};
+  const currentLang =
+    router?.query?.lang ||
+    storeState?.LanguageSettings?.active_language ||
+    "en";
+  const defaultLang =
+    storeState?.LanguageSettings?.default_language ||
+    storeState?.WebSetting?.data?.default_language ||
+    "en";
+  const currentCountry =
+    router?.query?.country ||
+    storeState?.CountrySettings?.active_country?.slug ||
+    "all";
+  const mode = process.env.NEXT_PUBLIC_SEO === "false" ? "static" : "ssr";
+
+  const localized = buildLocalizedPath({
+    href: pathPart,
+    lang: currentLang,
+    countrySlug: currentCountry,
+    defaultLang,
+    mode,
+    ...staticLocaleArgs(),
+  });
+
+  if (!queryPart) return localized;
+  const searchParams = new URLSearchParams(queryPart);
+  searchParams.delete("lang");
+  searchParams.delete("country");
+  const qs = searchParams.toString();
+  return qs ? `${localized}?${qs}` : localized;
+};
+
+export const canRedirectToDetails = (data, router, isUserProperty, locale) => {
+  const targetPath = isUserProperty
+    ? `/my-property/${data?.slug_id}`
+    : `/property-details/${data?.slug_id}`;
+  return router.push(resolveLocalizedUrl(targetPath, router));
+};
 
 export const getLimitErrorMessageKey = (type) =>
   ({
@@ -761,8 +807,8 @@ export const handlePackageCheck = async (
       });
     }
     return isUserProject
-      ? router.push(`/my-project/${id}?lang=${locale}`)
-      : router.push(`/project-details/${id}?lang=${locale}`);
+      ? router.push(resolveLocalizedUrl(`/my-project/${id}`, router))
+      : router.push(resolveLocalizedUrl(`/project-details/${id}`, router));
   }
 
   // 🧵 For all other types (Generic Flow)
@@ -1844,7 +1890,8 @@ export const getCategoryLink = (category, lang, locationData = {}) => {
     };
   }
 
-  return `/properties/category/${category?.slug_id}?filters=${btoa(JSON.stringify(filters))}&lang=${lang}`;
+  const query = Object.keys(filters).length > 0 ? `?filters=${btoa(JSON.stringify(filters))}` : "";
+  return `/properties/category/${category?.slug_id}${query}`;
 }
 
 export const getCamelCaseSlug = (slug) => {

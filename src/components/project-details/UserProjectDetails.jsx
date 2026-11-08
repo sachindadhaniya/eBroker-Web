@@ -198,10 +198,14 @@ const UserProjectDetails = () => {
   const galleryPhotos = projectDetails?.gallary_images;
   // Property Address Details Section
   const details = [
+    { label: t("societyApartment") && t("societyApartment") !== "societyApartment" ? t("societyApartment") : "Society/Apartment", value: projectDetails?.society },
+    { label: t("areaLocality") && t("areaLocality") !== "areaLocality" ? t("areaLocality") : "Area/Locality", value: projectDetails?.area },
+    { label: t("zipPinCode") && t("zipPinCode") !== "zipPinCode" ? t("zipPinCode") : "Zip/Pin Code", value: projectDetails?.pincode || projectDetails?.zip_code },
+    { label: "Landmark", value: projectDetails?.landmark },
     { label: t("address"), value: projectDetails?.location },
     { label: t("country"), value: projectDetails?.country },
-    { label: t("city"), value: projectDetails?.city },
-    { label: t("zipCode"), value: projectDetails?.zip_code },
+    { label: t("cityVillage") && t("cityVillage") !== "cityVillage" ? t("cityVillage") : "City/Village", value: projectDetails?.city },
+
     { label: t("state"), value: projectDetails?.state },
   ];
   const handleStatusChange = (newStatus) => {

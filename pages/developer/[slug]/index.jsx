@@ -13,6 +13,14 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
+let serverSidePropsFunction = null;
+if (process.env.NEXT_PUBLIC_SEO === "true") {
+  serverSidePropsFunction = async (context) => {
+    return { props: {} };
+  };
+}
+export const getServerSideProps = serverSidePropsFunction;
+
 export default function DeveloperShowcasePage() {
   const router = useRouter();
   const { slug } = router.query;

@@ -7,7 +7,15 @@ export const PackageTypes = {
   PREMIUM_PROPERTIES: "premium_properties",
   PROJECT_ACCESS: "project_access",
   AGENT_WATERMARK: "agent_watermark",
-  PREMIUM_PROJECTS: "premium_projects"
+  PREMIUM_PROJECTS: "premium_projects",
+  LEAD_ACCESS: "lead_access",
+  AGENCY_TEAM_SEATS: "agency_team_seats",
+  AGENCY_BRANCHES: "agency_branches",
+  BUILDER_SALES_TEAM: "builder_sales_team",
+  PHOTOS_PER_LISTING: "photos_per_listing",
+  VIDEO_UPLOADS: "video_uploads",
+  VIRTUAL_TOURS: "virtual_tours",
+  BROCHURE_UPLOADS: "brochure_uploads",
 };
 
 export const PackagesWithLimit = [
@@ -15,5 +23,10 @@ export const PackagesWithLimit = [
   PackageTypes.PROPERTY_FEATURE,
   PackageTypes.PROJECT_LIST,
   PackageTypes.PROJECT_FEATURE,
-  PackageTypes.PREMIUM_PROJECTS
+  PackageTypes.PREMIUM_PROJECTS,
+  PackageTypes.LEAD_ACCESS,
+  PackageTypes.AGENCY_TEAM_SEATS,
+  PackageTypes.AGENCY_BRANCHES,
+  PackageTypes.BUILDER_SALES_TEAM,
+  PackageTypes.PHOTOS_PER_LISTING,
 ];

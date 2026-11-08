@@ -81,14 +81,14 @@ const PostPropertyPage = () => {
             
             {/* Left Hero Content */}
             <div className="lg:col-span-7 flex flex-col gap-6">
-              <div className="inline-flex items-center gap-2 bg-[#087c7c]/10 text-[#087c7c] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold w-max border border-[#087c7c]/20">
-                <span className="flex h-2 w-2 rounded-full bg-[#087c7c] animate-pulse"></span>
+              <div className="inline-flex items-center gap-2 bg-[#0453fb]/10 text-[#0453fb] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold w-max border border-[#0453fb]/20">
+                <span className="flex h-2 w-2 rounded-full bg-[#0453fb] animate-pulse"></span>
                 <span>Zero Brokerage Property Posting</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight tracking-tight">
                 {t("sellOrRentFaster") || "Sell or Rent Property online faster with"}{" "}
-                <span className="text-[#087c7c] underline decoration-[#087c7c]/30 decoration-wavy">{companyName}</span>
+                <span className="text-[#0453fb] underline decoration-[#0453fb]/30 decoration-wavy">{companyName}</span>
               </h1>
 
               {/* Feature Points */}
@@ -113,7 +113,7 @@ const PostPropertyPage = () => {
 
               <div className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-2">
                 <span>{t("availableWithOwnerAssist") || "* Available with Owner Assist Plans"}</span>
-                <span className="hover:text-[#087c7c] cursor-pointer underline font-semibold">
+                <span className="hover:text-[#0453fb] cursor-pointer underline font-semibold">
                   {t("knowMore") || "Know More"} ⌄
                 </span>
               </div>
@@ -121,7 +121,7 @@ const PostPropertyPage = () => {
               {/* Graphic Illustration Box */}
               <div className="relative mt-4 hidden sm:flex items-center justify-center p-8 rounded-3xl bg-gradient-to-tr from-teal-500/10 via-sky-500/5 to-transparent border border-teal-500/10 max-w-lg">
                 <div className="relative flex flex-col items-center gap-3 text-center">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white dark:bg-gray-800 shadow-xl border border-teal-100 dark:border-teal-900 text-[#087c7c]">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white dark:bg-gray-800 shadow-xl border border-teal-100 dark:border-teal-900 text-[#0453fb]">
                     <FaLaptopHouse className="h-10 w-10" />
                   </div>
                   <span className="font-bold text-gray-800 dark:text-gray-200 text-sm">
@@ -138,7 +138,7 @@ const PostPropertyPage = () => {
             {/* Right Card: Quick Post Property Widget */}
             <div className="lg:col-span-5">
               <div className="rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-xl p-6 sm:p-8 relative overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#087c7c] to-teal-400"></div>
+                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0453fb] to-teal-400"></div>
 
                 <div className="mb-6">
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
@@ -161,7 +161,7 @@ const PostPropertyPage = () => {
                         onClick={() => setLookingTo("sell")}
                         className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border ${
                           lookingTo === "sell"
-                            ? "bg-[#087c7c] text-white border-[#087c7c] shadow-sm"
+                            ? "bg-[#0453fb] text-white border-[#0453fb] shadow-sm"
                             : "bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-100"
                         }`}
                       >
@@ -172,7 +172,7 @@ const PostPropertyPage = () => {
                         onClick={() => setLookingTo("rent")}
                         className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border ${
                           lookingTo === "rent"
-                            ? "bg-[#087c7c] text-white border-[#087c7c] shadow-sm"
+                            ? "bg-[#0453fb] text-white border-[#0453fb] shadow-sm"
                             : "bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-100"
                         }`}
                       >
@@ -183,7 +183,7 @@ const PostPropertyPage = () => {
                         onClick={() => setLookingTo("pg")}
                         className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border ${
                           lookingTo === "pg"
-                            ? "bg-[#087c7c] text-white border-[#087c7c] shadow-sm"
+                            ? "bg-[#0453fb] text-white border-[#0453fb] shadow-sm"
                             : "bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-100"
                         }`}
                       >
@@ -210,7 +210,7 @@ const PostPropertyPage = () => {
                             setPropertyType("residential");
                             setSubCategory("flat");
                           }}
-                          className="accent-[#087c7c] w-4 h-4 cursor-pointer"
+                          className="accent-[#0453fb] w-4 h-4 cursor-pointer"
                         />
                         <span className="text-gray-800 dark:text-gray-200">{t("residential") || "Residential"}</span>
                       </label>
@@ -224,7 +224,7 @@ const PostPropertyPage = () => {
                             setPropertyType("commercial");
                             setSubCategory("office");
                           }}
-                          className="accent-[#087c7c] w-4 h-4 cursor-pointer"
+                          className="accent-[#0453fb] w-4 h-4 cursor-pointer"
                         />
                         <span className="text-gray-800 dark:text-gray-200">{t("commercial") || "Commercial"}</span>
                       </label>
@@ -239,7 +239,7 @@ const PostPropertyPage = () => {
                           onClick={() => setSubCategory(sub.id)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                             subCategory === sub.id
-                              ? "bg-teal-50 dark:bg-teal-950/40 text-[#087c7c] border-[#087c7c] font-semibold"
+                              ? "bg-teal-50 dark:bg-teal-950/40 text-[#0453fb] border-[#0453fb] font-semibold"
                               : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-300"
                           }`}
                         >
@@ -250,7 +250,7 @@ const PostPropertyPage = () => {
                         <button
                           type="button"
                           onClick={() => setShowMoreSubcategories(!showMoreSubcategories)}
-                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#087c7c] hover:underline"
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#0453fb] hover:underline"
                         >
                           {showMoreSubcategories ? "Show less ▴" : `${activeSubcategories.length - 4} more ▾`}
                         </button>
@@ -289,7 +289,7 @@ const PostPropertyPage = () => {
                     <button
                       type="button"
                       onClick={() => setShowLoginModal(true)}
-                      className="text-[#087c7c] font-bold hover:underline cursor-pointer ml-1"
+                      className="text-[#0453fb] font-bold hover:underline cursor-pointer ml-1"
                     >
                       {t("login") || "Login"}
                     </button>
@@ -298,7 +298,7 @@ const PostPropertyPage = () => {
                   {/* Big Action Button */}
                   <button
                     type="submit"
-                    className="w-full bg-[#087c7c] hover:bg-[#076868] text-white py-3.5 px-6 rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 mt-2"
+                    className="w-full bg-[#0453fb] hover:bg-[#076868] text-white py-3.5 px-6 rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 mt-2"
                   >
                     <span>{t("startNow") || "Start now"}</span>
                     <FaArrowRight className="w-4 h-4" />
@@ -312,7 +312,7 @@ const PostPropertyPage = () => {
           {/* 3 Simple Steps Section */}
           <div className="mt-16 sm:mt-24 pt-12 border-t border-gray-200 dark:border-gray-800">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <span className="text-xs uppercase tracking-wider font-bold text-[#087c7c]">HOW IT WORKS</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-[#0453fb]">HOW IT WORKS</span>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mt-1">
                 Post your property in 3 simple steps
               </h3>
@@ -320,7 +320,7 @@ const PostPropertyPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm flex flex-col gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#087c7c] font-black text-xl">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#0453fb] font-black text-xl">
                   01
                 </div>
                 <h4 className="font-bold text-base text-gray-900 dark:text-white">Add Property Details</h4>
@@ -330,7 +330,7 @@ const PostPropertyPage = () => {
               </div>
 
               <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm flex flex-col gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#087c7c] font-black text-xl">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#0453fb] font-black text-xl">
                   02
                 </div>
                 <h4 className="font-bold text-base text-gray-900 dark:text-white">Set Pricing & Amenities</h4>
@@ -340,7 +340,7 @@ const PostPropertyPage = () => {
               </div>
 
               <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm flex flex-col gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#087c7c] font-black text-xl">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#0453fb] font-black text-xl">
                   03
                 </div>
                 <h4 className="font-bold text-base text-gray-900 dark:text-white">Publish & Connect with Buyers</h4>

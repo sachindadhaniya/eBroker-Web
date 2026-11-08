@@ -1,5 +1,12 @@
-export const resolveProxyRewrite = ({ pathname, languageCodes = [], countrySlugs = [], defaultLang = "en" }) => {
+export const resolveProxyRewrite = ({
+  pathname,
+  languageCodes = [],
+  countrySlugs = [],
+  defaultLang = "en",
+  pageNames = [],
+}) => {
   if (
+    !pathname ||
     pathname.startsWith("/_next/static") ||
     pathname.startsWith("/_next/image") ||
     pathname.startsWith("/api")
@@ -11,12 +18,16 @@ export const resolveProxyRewrite = ({ pathname, languageCodes = [], countrySlugs
   const dataMatch = pathname.match(/^\/_next\/data\/([^/]+)\/(.*)\.json$/);
   if (dataMatch) {
     const buildId = dataMatch[1];
-    const rawInner = "/" + dataMatch[2];
+    let rawInner = "/" + dataMatch[2];
+    if (rawInner === "/index") {
+      rawInner = "/";
+    }
     const rewrittenInner = resolveProxyRewrite({
       pathname: rawInner,
       languageCodes,
       countrySlugs,
       defaultLang,
+      pageNames,
     });
     if (!rewrittenInner) return null;
     const cleanInner = rewrittenInner.replace(/\/$/, "");
@@ -36,9 +47,10 @@ export const resolveProxyRewrite = ({ pathname, languageCodes = [], countrySlugs
   }
 
   const isCountrySegment = (segment) => segment === "all" || countrySlugs.includes(segment);
+  const isLangSegment = (segment) => languageCodes.includes(segment);
 
   const [first, ...rest] = segments;
-  const isLang = languageCodes.includes(first);
+  const isLang = isLangSegment(first);
   const isCountry = isCountrySegment(first);
   const trailing = hasTrailingSlash ? "/" : "";
 
@@ -58,7 +70,7 @@ export const resolveProxyRewrite = ({ pathname, languageCodes = [], countrySlugs
   // Case 2: First segment is country
   if (isCountry) {
     const second = rest[0];
-    const secondIsLang = second && languageCodes.includes(second);
+    const secondIsLang = second && isLangSegment(second);
     if (secondIsLang) {
       // Swapped: /india/ar/... -> rewrite to /ar/india/...
       const remaining = rest.slice(1).join("/");
@@ -69,7 +81,13 @@ export const resolveProxyRewrite = ({ pathname, languageCodes = [], countrySlugs
     return `/${defaultLang}/${first}${remaining ? `/${remaining}` : ""}${trailing}`;
   }
 
-  // Case 3: Neither language nor country is present (e.g. /properties/, /about-us/, /property-details/slug/)
+  // Case 3: Neither language nor country is present (e.g. /properties/, /about-us/, /calculators)
+  // Check if first segment is a known localized page in pageNames
+  if (Array.isArray(pageNames) && pageNames.length > 0 && !pageNames.includes(first)) {
+    // Unlocalized top-level page
+    return null;
+  }
+
   // Both omitted -> use defaultLang and "all"
   const remaining = segments.join("/");
   return `/${defaultLang}/all/${remaining}${trailing}`;

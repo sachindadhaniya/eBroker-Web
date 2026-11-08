@@ -16,7 +16,7 @@ import { VerticlePropertyCardSkeleton } from "../skeletons";
 import FilterTopBarSkeleton from "../skeletons/FilterTopBarSkeleton";
 import FilterTopBar from "../reusable-components/FilterTopBar";
 
-import { generateBase64FilterUrl, buildPropertyApiParams } from "@/utils/helperFunction";
+import { generateBase64FilterUrl, buildPropertyApiParams, resolveLocalizedUrl } from "@/utils/helperFunction";
 import { buildPropertyListFilters } from "@/utils/propertyListFilters";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
@@ -494,7 +494,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
               if (belowBreadcrumbAdBanner?.external_link_url) {
                 window.open(belowBreadcrumbAdBanner?.external_link_url, '_blank');
               } else if (belowBreadcrumbAdBanner?.property?.slug_id) {
-                router.push(`/property-details/${belowBreadcrumbAdBanner?.property?.slug_id}/?lang=${lang}`);
+                router.push(resolveLocalizedUrl(`/property-details/${belowBreadcrumbAdBanner?.property?.slug_id}`, router));
               }
             }}
           >
@@ -555,7 +555,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
                     if (belowSidebarFilterAdBanner?.external_link_url) {
                       window.open(belowSidebarFilterAdBanner?.external_link_url, '_blank');
                     } else if (belowSidebarFilterAdBanner?.property?.slug_id) {
-                      router.push(`/property-details/${belowSidebarFilterAdBanner?.property?.slug_id}/?lang=${lang}`);
+                      router.push(resolveLocalizedUrl(`/property-details/${belowSidebarFilterAdBanner?.property?.slug_id}`, router));
                     }
                   }}
                 >
@@ -629,7 +629,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
               if (aboveFooterAdBanner?.external_link_url) {
                 window.open(aboveFooterAdBanner?.external_link_url, '_blank');
               } else if (aboveFooterAdBanner?.property?.slug_id) {
-                router.push(`/property-details/${aboveFooterAdBanner?.property?.slug_id}/?lang=${lang}`);
+                router.push(resolveLocalizedUrl(`/property-details/${aboveFooterAdBanner?.property?.slug_id}`, router));
               }
             }}
           >

@@ -52,7 +52,8 @@ const AgentHeader = ({ isMobile }) => {
     const [recentNotifications, setRecentNotifications] = useState([]);
 
     // Get user data from Redux store
-    const userData = store.getState()?.User?.data;
+    const reduxUser = useSelector((state) => state.User?.data);
+    const userData = reduxUser || store.getState()?.User?.data;
     const isAgent = userData?.is_agent === true && userData?.become_agent_status === "approved";
 
     const { signOut } = FirebaseData();
@@ -206,7 +207,7 @@ const AgentHeader = ({ isMobile }) => {
 
 
     return (
-        <header className="w-full h-24 flex items-center justify-between px-4 sm:px-6 transition-all duration-300 ease-out">
+        <header className="mx-4 sm:mx-6 mt-3 mb-1 px-4 py-2.5 bg-white/90 backdrop-blur-md rounded-xl border border-[#DBDADE] shadow-[0_2px_8px_rgba(47,43,61,0.06)] flex items-center justify-between relative z-50 transition-all duration-300 ease-out">
             {/* Left Section - Sidebar Toggle */}
             <div className="flex-shrink-0">
                 {(sidebarIsMobile || sidebarState === "expanded") && (
@@ -254,7 +255,7 @@ const AgentHeader = ({ isMobile }) => {
                         </button>
 
                         {isLangDropdownOpen && (
-                            <div className={`absolute ${isRtl ? "left-0" : "right-0"} rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto top-full z-20 mt-1 w-[140px] rounded-md bg-white shadow-lg border`}>
+                            <div className={`absolute ${isRtl ? "left-0" : "right-0"} rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto top-full z-[9999] mt-1 w-[140px] rounded-xl bg-white shadow-[0_4px_16px_rgba(47,43,61,0.12)] border border-[#DBDADE]`}>
                                 <ul className="py-1 [&>li:last-child>button]:border-b-0">
                                     {languages &&
                                         languages.map((lang) => (
@@ -296,7 +297,7 @@ const AgentHeader = ({ isMobile }) => {
                     </button>
 
                     {isNotificationDropdownOpen && (
-                        <div className={`fixed lg:absolute left-4 right-4 top-24 lg:top-full z-[51] lg:mt-2 max-w-sm mx-auto lg:mx-0 lg:w-96 ${isRtl ? "lg:left-0 lg:right-auto" : "lg:right-0 lg:left-auto"} rtl:lg:left-0 rtl:lg:right-auto ltr:lg:right-0 ltr:lg:left-auto bg-white rounded-lg shadow-lg border overflow-hidden`}>
+                        <div className={`fixed lg:absolute left-4 right-4 top-24 lg:top-full z-[9999] lg:mt-2 max-w-sm mx-auto lg:mx-0 lg:w-96 ${isRtl ? "lg:left-0 lg:right-auto" : "lg:right-0 lg:left-auto"} rtl:lg:left-0 rtl:lg:right-auto ltr:lg:right-0 ltr:lg:left-auto bg-white rounded-lg shadow-lg border overflow-hidden`}>
                             {recentNotifications.length > 0 ? (
                                 <>
                                     <div className="max-h-[360px] overflow-y-auto">
@@ -393,7 +394,7 @@ const AgentHeader = ({ isMobile }) => {
 
                     {/* Profile Dropdown Menu */}
                     {isProfileDropdownOpen && (
-                        <div className={`absolute ${isRtl ? "left-0" : "right-0"} rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto top-full z-[51] mt-2 ${!isMobile ? 'w-64' : 'w-52'} bg-white rounded-lg shadow-lg border`}>
+                        <div className={`absolute ${isRtl ? "left-0" : "right-0"} rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto top-full z-[9999] mt-2 ${!isMobile ? 'w-64' : 'w-52'} bg-white rounded-xl shadow-[0_4px_16px_rgba(47,43,61,0.12)] border border-[#DBDADE]`}>
                             {/* Welcome Header */}
                             <div className="px-4 py-3 border-b border-gray-100">
                                 <div className="text-sm text-center font-medium text-gray-900">

@@ -55,12 +55,15 @@ export const refreshLocaleManifest = () => {
 export const getLocaleManifest = async (frozenManifest) => {
   if (!isDynamicManifestMode()) return frozenManifest;
   const store = getStore();
-  if (store.entry && store.entry.expiresAt > Date.now()) return store.entry.data;
+  if (store.entry && store.entry.expiresAt > Date.now()) {
+    return { ...store.entry.data, pageNames: frozenManifest?.pageNames || store.entry.data.pageNames || [] };
+  }
   try {
-    return await refreshLocaleManifest();
+    const data = await refreshLocaleManifest();
+    return { ...data, pageNames: frozenManifest?.pageNames || data.pageNames || [] };
   } catch (err) {
     console.error("[localeManifestCache] refresh failed:", err.message);
     log("FALLBACK", store.entry ? "stale cache" : "frozen json");
-    return store.entry ? store.entry.data : frozenManifest;
+    return store.entry ? { ...store.entry.data, pageNames: frozenManifest?.pageNames || [] } : frozenManifest;
   }
 };

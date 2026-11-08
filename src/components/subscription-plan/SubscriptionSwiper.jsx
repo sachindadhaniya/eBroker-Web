@@ -38,6 +38,7 @@ import {
   FaArrowRight,
   FaUserTie,
   FaUser,
+  FaBriefcase,
 } from "react-icons/fa";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { packagesQueryDef, agentPackagesQueryDef, paymentSettingsQueryDef } from "@/lib/subscriptionQueries";
@@ -57,7 +58,7 @@ const sortSubscriptionPackages = (packageData, activePackages) => {
   });
 };
 
-const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) => {
+const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", panelType = "" }) => {
   const t = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -81,10 +82,14 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
   const [showPaymentSelection, setShowPaymentSelection] = useState(false);
   const [activePlanTab, setActivePlanTab] = useState(() => {
     const qTab = router?.query?.tab;
-    if (page === "become-builder" || qTab === "builder") return "builder";
-    if (qTab === "agency") return "agency";
-    if (qTab === "owner") return "owner";
-    return "dealer";
+    if (panelType === "builder" || page === "become-builder" || page === "builder-packages" || qTab === "builder") return "builder";
+    if (panelType === "agency" || page === "become-agency" || page === "agency-packages" || qTab === "agency") return "agency";
+    if (panelType === "agent" || page === "become-agent" || page === "agent-packages" || qTab === "agent" || qTab === "dealer") return "agent";
+    if (qTab === "user" || qTab === "owner") return "user";
+    if (router?.pathname?.includes('/agency')) return "agency";
+    if (router?.pathname?.includes('/builder')) return "builder";
+    if (router?.pathname?.includes('/agent')) return "agent";
+    return "user";
   });
 
   const user = useSelector((state) => state.User?.data);
@@ -189,15 +194,16 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "" }) =>
           console.error("Error fetching agent packages:", res.message);
         }
       } else {
-const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "agency" ? "agency" : (selectedTab === "owner" ? "user" : "agent"));
+        const effectiveTab = panelType || selectedTab;
+        const roleTarget = effectiveTab === "builder" ? "builder" : (effectiveTab === "agency" ? "agency" : (effectiveTab === "agent" || effectiveTab === "dealer" ? "agent" : "user"));
         let res = await getPackagesApi({ user_type: roleTarget });
         let packageData = res?.data || [];
         let allFeatures = res?.all_features || [];
         let allActivePackages = res?.active_packages || [];
 
-        // If no packages specifically for that role, fallback to general packages
-        if (packageData.length === 0 && allActivePackages.length === 0) {
-          res = await getPackagesApi();
+        // Only fallback if on user tab and no packages specifically returned
+        if (roleTarget === "user" && packageData.length === 0 && allActivePackages.length === 0) {
+          res = await getPackagesApi({ user_type: "user" });
           packageData = res?.data || [];
           allFeatures = res?.all_features || [];
           allActivePackages = res?.active_packages || [];
@@ -495,34 +501,58 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
         </div>
       )}
 
-      {/* 99acres-style Tabs (Dealer Plans vs Builder Plans) */}
+      {/* Role Plan Tabs (User, Agent, Agency, Builder) */}
       {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
         <div className="container mx-auto pt-6 px-4">
           <div className="flex items-center justify-center sm:justify-start">
-            <div className="inline-flex bg-gray-100 dark:bg-gray-800 p-1.5 rounded-2xl shadow-inner border border-gray-200/80 dark:border-gray-700">
+            <div className="inline-flex flex-wrap bg-gray-100 dark:bg-gray-800 p-1.5 rounded-2xl shadow-inner border border-gray-200/80 dark:border-gray-700 gap-1">
               <button
                 type="button"
-                onClick={() => handleTabChange("dealer")}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
-                  activePlanTab === "dealer"
-                    ? "bg-white dark:bg-gray-900 text-[#087c7c] shadow-sm border border-gray-200/60 dark:border-gray-700"
+                onClick={() => handleTabChange("user")}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                  activePlanTab === "user" || activePlanTab === "owner"
+                    ? "bg-white dark:bg-gray-900 text-[#0453fb] shadow-sm border border-gray-200/60 dark:border-gray-700"
                     : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
-                <FaStore className={`w-4 h-4 ${activePlanTab === "dealer" ? "text-[#087c7c]" : "text-gray-400"}`} />
-                <span>{t("dealerPlans")}</span>
+                <FaUser className={`w-4 h-4 ${activePlanTab === "user" || activePlanTab === "owner" ? "text-[#0453fb]" : "text-gray-400"}`} />
+                <span>{t("userPlans") || "User Plans"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("agent")}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                  activePlanTab === "agent" || activePlanTab === "dealer"
+                    ? "bg-white dark:bg-gray-900 text-[#0453fb] shadow-sm border border-gray-200/60 dark:border-gray-700"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                <FaStore className={`w-4 h-4 ${activePlanTab === "agent" || activePlanTab === "dealer" ? "text-[#0453fb]" : "text-gray-400"}`} />
+                <span>{t("agentPlans") || t("dealerPlans") || "Agent Plans"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("agency")}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                  activePlanTab === "agency"
+                    ? "bg-white dark:bg-gray-900 text-[#0453fb] shadow-sm border border-gray-200/60 dark:border-gray-700"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                <FaBriefcase className={`w-4 h-4 ${activePlanTab === "agency" ? "text-[#0453fb]" : "text-gray-400"}`} />
+                <span>{t("agencyPlans") || "Agency Plans"}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleTabChange("builder")}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
                   activePlanTab === "builder"
-                    ? "bg-white dark:bg-gray-900 text-[#087c7c] shadow-sm border border-gray-200/60 dark:border-gray-700"
+                    ? "bg-white dark:bg-gray-900 text-[#0453fb] shadow-sm border border-gray-200/60 dark:border-gray-700"
                     : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
-                <FaBuilding className={`w-4 h-4 ${activePlanTab === "builder" ? "text-[#087c7c]" : "text-gray-400"}`} />
-                <span>{t("builderPlans")}</span>
+                <FaBuilding className={`w-4 h-4 ${activePlanTab === "builder" ? "text-[#0453fb]" : "text-gray-400"}`} />
+                <span>{t("builderPlans") || "Builder Plans"}</span>
               </button>
             </div>
           </div>
@@ -547,16 +577,26 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
             </div>
             )}
 
-            {/* 99acres Header Info */}
+            {/* Header Info */}
             {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
               <div className="flex flex-col gap-1 sm:gap-2">
-                <span className="text-xs uppercase tracking-wider font-extrabold text-[#087c7c]">
-                  {activePlanTab === "dealer" ? t("dealerPlans") : t("builderPlans")}
+                <span className="text-xs uppercase tracking-wider font-extrabold text-[#0453fb]">
+                  {activePlanTab === "builder"
+                    ? (t("builderPlans") || "Builder Plans")
+                    : (activePlanTab === "agency"
+                      ? (t("agencyPlans") || "Agency Plans")
+                      : (activePlanTab === "agent" || activePlanTab === "dealer"
+                        ? (t("agentPlans") || t("dealerPlans") || "Agent Plans")
+                        : (t("userPlans") || "User Plans")))}
                 </span>
                 <h1 className="text-2xl font-bold brandColor md:text-3xl lg:text-4xl">
-                  {activePlanTab === "dealer"
-                    ? t("dealerPlansHeadline")
-                    : t("builderPlansHeadline")}
+                  {activePlanTab === "builder"
+                    ? (t("builderPlansHeadline") || "Tailored plans for builders and developers")
+                    : (activePlanTab === "agency"
+                      ? (t("agencyPlansHeadline") || "Enterprise solutions for real estate agencies")
+                      : (activePlanTab === "agent" || activePlanTab === "dealer"
+                        ? (t("dealerPlansHeadline") || "High-impact listing plans for real estate agents")
+                        : (t("userPlansHeadline") || "Affordable plans for individual property owners")))}
                 </h1>
               </div>
             )}
@@ -604,7 +644,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                 {/* BOSS Promotion Banner (Broker Owner Supply Solution) */}
                 <div className="w-full rounded-2xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 border border-blue-200/80 p-5 sm:p-7 dark:from-sky-950/40 dark:to-blue-950/40 dark:border-blue-900/40 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#087c7c] to-teal-600 text-white shadow-md">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0453fb] to-[#0346d8] text-white shadow-md">
                       <FaKey className="h-6 w-6" />
                     </div>
                     <div>
@@ -629,7 +669,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         toast.success("BOSS Plan details: 50 owner leads/month at ₹999/mo");
                       }
                     }}
-                    className="shrink-0 bg-[#087c7c] hover:bg-[#076868] text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow hover:shadow-md"
+                    className="shrink-0 bg-[#0453fb] hover:bg-[#0346d8] text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow hover:shadow-md"
                   >
                     {t("viewPlans")}
                   </button>
@@ -653,7 +693,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceBannersDesc")}</p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
                           {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
                         </span>
                       </div>
@@ -669,7 +709,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedListingDesc")}</p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
                           {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
                         </span>
                       </div>
@@ -685,7 +725,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedProjectDesc")}</p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
                           {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
                         </span>
                       </div>
@@ -701,7 +741,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("servicePremiumPlanDesc")}</p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
                           {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
                         </span>
                       </div>
@@ -719,7 +759,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 flex items-start gap-4 shadow-sm">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#087c7c] font-black text-lg">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#0453fb] font-black text-lg">
                         01
                       </div>
                       <div>
@@ -730,7 +770,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                       </div>
                     </div>
                     <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 flex items-start gap-4 shadow-sm">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#087c7c] font-black text-lg">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#0453fb] font-black text-lg">
                         02
                       </div>
                       <div>
@@ -766,7 +806,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceBannersDesc")}</p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
                           {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
                         </span>
                       </div>
@@ -782,7 +822,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedProjectDesc")}</p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
                           {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
                         </span>
                       </div>
@@ -798,7 +838,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceNewProjectDesc")}</p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
                           {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
                         </span>
                       </div>
@@ -814,7 +854,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceProjectGalleryDesc")}</p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087c7c] hover:underline cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
                           {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
                         </span>
                       </div>
@@ -839,7 +879,7 @@ const roleTarget = selectedTab === "builder" ? "builder" : (selectedTab === "age
                       &quot;Upgrading to Dealer Sachet Pack tripled our verified buyer inquiries within the first week. The dedicated relationship manager support is outstanding.&quot;
                     </p>
                     <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-[#087c7c]/10 text-[#087c7c] flex items-center justify-center font-bold text-xs">
+                      <div className="h-9 w-9 rounded-full bg-[#0453fb]/10 text-[#0453fb] flex items-center justify-center font-bold text-xs">
                         VS
                       </div>
                       <div>

@@ -222,18 +222,25 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
 
             <div className="p-2 sm:p-3 md:p-4 lg:p-2 xl:p-3 2xl:p-4 flex flex-col flex-grow">
                 <div className="flex justify-between items-center mb-3">
-                    {property?.promoted ? (
-                        <span className="bg-white text-black text-xs font-bold px-3 py-1 rounded-md flex items-center gap-1.5">
-                            <div className="w-4 h-4 !fill-black">
-                                <svg width="100%" height="100%" viewBox="0 0 16 16" fill="none">
-                                    <path d="M8 0.5C3.8645 0.5 0.5 3.8645 0.5 8C0.5 12.1355 3.8645 15.5 8 15.5C12.1355 15.5 15.5 12.1355 15.5 8C15.5 3.8645 12.1355 0.5 8 0.5ZM7.25 12.5V8.75H4.25L8.75 3.5V7.25H11.75L7.25 12.5Z" fill="black" />
-                                </svg>
-                            </div>
-                            {t('featured')}
-                        </span>
-                    ) : (
-                        <div></div>
-                    )}
+                    <div className="flex items-center gap-2">
+                        {property?.promoted ? (
+                            <span className="bg-white text-black text-xs font-bold px-3 py-1 rounded-md flex items-center gap-1.5">
+                                <div className="w-4 h-4 !fill-black">
+                                    <svg width="100%" height="100%" viewBox="0 0 16 16" fill="none">
+                                        <path d="M8 0.5C3.8645 0.5 0.5 3.8645 0.5 8C0.5 12.1355 3.8645 15.5 8 15.5C12.1355 15.5 15.5 12.1355 15.5 8C15.5 3.8645 12.1355 0.5 8 0.5ZM7.25 12.5V8.75H4.25L8.75 3.5V7.25H11.75L7.25 12.5Z" fill="black" />
+                                    </svg>
+                                </div>
+                                {t('featured')}
+                            </span>
+                        ) : null}
+                        {(property?.is_free_tier == 1 || property?.role_context === "owner") && (
+                            <span className="bg-emerald-700/90 text-white text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-sm">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                                {t("Zero Brokerage • Owner")}
+                            </span>
+                        )}
+                        {!property?.promoted && !(property?.is_free_tier == 1 || property?.role_context === "owner") && <div></div>}
+                    </div>
 
                     {property?.property_type && (
                         <span className={`shrink-0 text-xs font-semibold px-3 py-1 rounded-full ${property?.property_type === 'sell' ? 'primarySellBg primarySellText' : 'primaryRentBg primaryRentText'}`}>
@@ -253,7 +260,7 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                 </h3>
 
                 <p className="text-sm text-gray-400 mb-4 truncate">
-                    {[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
+                    {[property?.society, property?.area, property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
                 </p>
 
                 <div className="flex items-center text-sm text-white mb-5 gap-3">
@@ -274,11 +281,15 @@ const FeaturedPropertyHorizontalCard = ({ property, removeCard = null }) => {
                                                                 "style",
                                                                 `height: 17px; width: 17px;`,
                                                             );
-                                                            svg.querySelectorAll("path").forEach((path) => {
-                                                                path.setAttribute(
-                                                                    "style",
-                                                                    `fill: var(--featured-animated-color);`,
-                                                                );
+                                                            svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                                                                const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                                                                const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                                                                if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                                                                    el.style.stroke = "var(--featured-animated-color)";
+                                                                    el.style.fill = "none";
+                                                                } else {
+                                                                    el.style.fill = "var(--featured-animated-color)";
+                                                                }
                                                             });
                                                         }}
                                                         className="w-5 h-5 flex items-center justify-center object-contain shrink-0"

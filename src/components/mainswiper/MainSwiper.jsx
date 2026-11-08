@@ -7,7 +7,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { useFormatPriceAbbreviated, generateBase64FilterUrl, truncate } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, generateBase64FilterUrl, truncate, resolveLocalizedUrl } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
@@ -84,11 +84,11 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
       // User is viewing their own agent-listed property — prompt to switch role
       showAgentSwitchSwal();
     } else if (image?.property?.id) {
-      router.push(`/property-details/${image.property.slug_id}?lang=${lang}`);
+      router.push(resolveLocalizedUrl(`/property-details/${image.property.slug_id}`, router));
     } else if (image?.slider_type === "4") {
       window.open(`${image?.link}`, '_blank');
     } else if (image?.slider_type === "2") {
-      router?.push(`/properties/category/${image?.category?.slug_id}?lang=${lang}`)
+      router?.push(resolveLocalizedUrl(`/properties/category/${image?.category?.slug_id}`, router));
     }
   };
 

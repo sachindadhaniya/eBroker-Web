@@ -119,7 +119,6 @@ const AddProperty = () => {
         if (activeCountry?.id && countries.length > 0) {
             const matched = countries.find(c => c.id === activeCountry.id || String(c.id) === String(activeCountry.id));
             if (matched) {
-                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setListingCountry(matched);
             }
         } else if (!activeCountry?.id) {
@@ -130,7 +129,6 @@ const AddProperty = () => {
     // Keep the selected language tab in sync when the site language changes
     // (e.g. via the header country switcher) while this tab is open.
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
     }, [activeLanguageObj, activeLanguage]);
 
@@ -208,6 +206,10 @@ const AddProperty = () => {
         city: "",
         state: "",
         country: "",
+        area: "",
+        society: "",
+        pincode: "",
+        landmark: "",
         formattedAddress: "",
         latitude: "",
         longitude: ""
@@ -227,6 +229,10 @@ const AddProperty = () => {
             city: "",
             state: "",
             country: "",
+            area: "",
+            society: "",
+            pincode: "",
+            landmark: "",
             formattedAddress: "",
             latitude: country?.latitude || "",
             longitude: country?.longitude || ""
@@ -467,7 +473,6 @@ const AddProperty = () => {
     };
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         handleFetchCategories(0, true);
         handleFetchFacilities();
     }, [activeLanguage]);
@@ -821,6 +826,12 @@ const AddProperty = () => {
                 city: hasUserLocation ? selectedLocationAddress.city : "",
                 state: hasUserLocation ? selectedLocationAddress.state : "",
                 country: hasUserLocation ? selectedLocationAddress.country : "",
+                area: hasUserLocation ? selectedLocationAddress.area : "",
+                society: hasUserLocation ? selectedLocationAddress.society : "",
+                project_suggestion_id: selectedLocationAddress.project_suggestion_id || "",
+                location_society_id: selectedLocationAddress.location_society_id || "",
+                pincode: hasUserLocation ? selectedLocationAddress.pincode : "",
+                landmark: hasUserLocation ? selectedLocationAddress.landmark : "",
                 latitude: hasUserLocation && selectedLocationAddress.latitude ? selectedLocationAddress.latitude : "",
                 longitude: hasUserLocation && selectedLocationAddress.longitude ? selectedLocationAddress.longitude : "",
                 address: hasUserLocation ? selectedLocationAddress.formattedAddress : "",
@@ -909,12 +920,14 @@ const AddProperty = () => {
         if (!isGeminiAiEnabled(websettings)) return;
         try {
             setIsDescriptionGenerating(true);
+            const locationStr = selectedLocationAddress.formattedAddress || selectedLocationAddress.address || selectedLocationAddress.area || [selectedLocationAddress.city, selectedLocationAddress.state, selectedLocationAddress.country].filter(Boolean).join(", ") || "";
             const response = await generateAIPropertyDescriptionApi({
                 entity_type: "property",
                 title: translations.find(tr => tr.language_id === selectedLanguage?.id)?.title || propertyFormData.propertyTitle || "",
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 property_type: propertyFormData.propertyType?.toLowerCase(),
+                location: locationStr,
                 city: selectedLocationAddress.city,
                 state: selectedLocationAddress.state,
                 country: selectedLocationAddress.country
@@ -940,12 +953,14 @@ const AddProperty = () => {
         if (!isGeminiAiEnabled(websettings)) return;
         try {
             setIsMetaDataGenerating(true);
+            const locationStr = selectedLocationAddress.formattedAddress || selectedLocationAddress.address || selectedLocationAddress.area || [selectedLocationAddress.city, selectedLocationAddress.state, selectedLocationAddress.country].filter(Boolean).join(", ") || "";
             const response = await generateAIPropertyMetaDataApi({
                 entity_type: "property",
                 title: getAnyListingTitle(),
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 property_type: propertyFormData.propertyType?.toLowerCase(),
+                location: locationStr,
                 city: selectedLocationAddress.city,
                 state: selectedLocationAddress.state,
                 country: selectedLocationAddress.country
@@ -1295,14 +1310,12 @@ const AddProperty = () => {
     // The key is read once the generated listing has landed, because applying it can fill in the address and category itself
     useEffect(() => {
         if (!isAiDraft || !aiSnapshot || aiSnapshot.contextKey !== null) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setAiSnapshot((prev) => ({ ...prev, contextKey: aiContextKey }));
     }, [isAiDraft, aiSnapshot, aiContextKey]);
 
     // Back on the method screen means the AI attempt is abandoned, so the next one starts blank
     useEffect(() => {
         if (listingMode !== null) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setAiPrompt("");
         setAiSnapshot(null);
     }, [listingMode]);

@@ -37,24 +37,24 @@ const RegisterForm = ({
                 {/* Account Benefits Banner (Magicbricks style) */}
                 <div className="rounded-xl border border-teal-100 bg-gradient-to-br from-teal-50/80 to-emerald-50/40 p-2.5 sm:p-3 dark:border-teal-900/40 dark:from-teal-950/30 dark:to-emerald-950/20">
                     <div className="flex items-center gap-1.5 mb-1 text-xs font-bold text-teal-900 dark:text-teal-200">
-                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#087c7c] text-white text-[9px]">✓</span>
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0453fb] text-white text-[9px]">✓</span>
                         <span>{t("thingsYouCanDo") || "Things you Can Do with Your Account"}</span>
                     </div>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-gray-600 dark:text-gray-300">
                         <li className="flex items-center gap-1.5">
-                            <span className="text-[#087c7c] font-bold text-xs">✓</span>
+                            <span className="text-[#0453fb] font-bold text-xs">✓</span>
                             <span className="truncate">{t("postOneSinglePropertyFree") || "Post Property for FREE"}</span>
                         </li>
                         <li className="flex items-center gap-1.5">
-                            <span className="text-[#087c7c] font-bold text-xs">✓</span>
+                            <span className="text-[#0453fb] font-bold text-xs">✓</span>
                             <span className="truncate">{t("accessOverLakhBuyers") || "Access 1 Lakh+ buyers"}</span>
                         </li>
                         <li className="flex items-center gap-1.5">
-                            <span className="text-[#087c7c] font-bold text-xs">✓</span>
+                            <span className="text-[#0453fb] font-bold text-xs">✓</span>
                             <span className="truncate">{t("instantQueriesPhoneEmail") || "Instant buyer inquiries"}</span>
                         </li>
                         <li className="flex items-center gap-1.5">
-                            <span className="text-[#087c7c] font-bold text-xs">✓</span>
+                            <span className="text-[#0453fb] font-bold text-xs">✓</span>
                             <span className="truncate">{t("trackPerformanceSearch") || "Search performance tracking"}</span>
                         </li>
                     </ul>
@@ -66,36 +66,36 @@ const RegisterForm = ({
                         {t("iAm") || "I am"}
                     </label>
                     <div className="grid grid-cols-3 gap-2">
-                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'buyer' || !registerFormData?.userType ? 'border-[#087c7c] bg-[#087c7c]/10 text-[#087c7c] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'buyer' || !registerFormData?.userType ? 'border-[#0453fb] bg-[#0453fb]/10 text-[#0453fb] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
                             <input
                                 type="radio"
                                 name="userType"
                                 value="buyer"
                                 checked={registerFormData?.userType === 'buyer' || !registerFormData?.userType}
                                 onChange={handleRegisterInputChange}
-                                className="accent-[#087c7c] w-3.5 h-3.5 cursor-pointer"
+                                className="accent-[#0453fb] w-3.5 h-3.5 cursor-pointer"
                             />
                             <span className="truncate">{t("buyerOwnerTenant") || "Buyer/Owner/Tenant"}</span>
                         </label>
-                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'agent' ? 'border-[#087c7c] bg-[#087c7c]/10 text-[#087c7c] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'agent' ? 'border-[#0453fb] bg-[#0453fb]/10 text-[#0453fb] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
                             <input
                                 type="radio"
                                 name="userType"
                                 value="agent"
                                 checked={registerFormData?.userType === 'agent'}
                                 onChange={handleRegisterInputChange}
-                                className="accent-[#087c7c] w-3.5 h-3.5 cursor-pointer"
+                                className="accent-[#0453fb] w-3.5 h-3.5 cursor-pointer"
                             />
                             <span className="truncate">Agent</span>
                         </label>
-                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'builder' ? 'border-[#087c7c] bg-[#087c7c]/10 text-[#087c7c] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'builder' ? 'border-[#0453fb] bg-[#0453fb]/10 text-[#0453fb] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
                             <input
                                 type="radio"
                                 name="userType"
                                 value="builder"
                                 checked={registerFormData?.userType === 'builder'}
                                 onChange={handleRegisterInputChange}
-                                className="accent-[#087c7c] w-3.5 h-3.5 cursor-pointer"
+                                className="accent-[#0453fb] w-3.5 h-3.5 cursor-pointer"
                             />
                             <span className="truncate">{t("builder") || "Builder"}</span>
                         </label>
@@ -235,7 +235,7 @@ const RegisterForm = ({
                         id="agreeTerms"
                         required
                         defaultChecked
-                        className="mt-0.5 accent-[#087c7c] rounded cursor-pointer w-4 h-4"
+                        className="mt-0.5 accent-[#0453fb] rounded cursor-pointer w-4 h-4"
                     />
                     <label htmlFor="agreeTerms" className="cursor-pointer leading-tight">
                         {t("agreeTermsAndPrivacy") || "I agree to Terms & Conditions, Privacy Policy, & Cookie Policy"}

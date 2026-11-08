@@ -10,7 +10,7 @@ import {
 import CustomLink from "../context/CustomLink";
 import { featuredIcon, premiumIcon } from "@/assets/svg";
 
-import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, resolveLocalizedUrl } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
@@ -185,7 +185,7 @@ const PropertyVerticalCard = ({
       await showAgentSwitchSwal();
     } else if (isUserProperty) {
       // User owns this property (user role) — take them to their listing directly
-      router?.push(`/my-property/${property.slug_id}?lang=${lang}`);
+      router?.push(resolveLocalizedUrl(`/my-property/${property.slug_id}`, router));
     } else if (property?.is_premium) {
       // Non-owner visiting a premium property — run package check
       handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, false, false, t, true);
@@ -194,7 +194,7 @@ const PropertyVerticalCard = ({
         item_id: property?.id,
         item_list_name: 'search_results',
       });
-      router.push(`/property-details/${property.slug_id}?lang=${lang}`);
+      router.push(resolveLocalizedUrl(`/property-details/${property.slug_id}`, router));
     }
   };
 
@@ -228,13 +228,21 @@ const PropertyVerticalCard = ({
         </CustomLink>
 
         <div className="absolute left-3 right-3 top-3 flex items-start justify-between">
-          {property.promoted && (
-            <span className="flex items-center gap-1 rounded-[8px] bg-black bg-opacity-75 px-2 py-1 text-sm font-semibold text-white backdrop-blur-sm">
-              <div className="h-4 w-4">{featuredIcon()}</div>
-              {t("featured")}
-            </span>
-          )}
-          {!property.promoted && <div></div>}
+          <div className="flex flex-col gap-1.5 items-start">
+            {property.promoted && (
+              <span className="flex items-center gap-1 rounded-[8px] bg-black bg-opacity-75 px-2 py-1 text-sm font-semibold text-white backdrop-blur-sm">
+                <div className="h-4 w-4">{featuredIcon()}</div>
+                {t("featured")}
+              </span>
+            )}
+            {(property?.is_free_tier == 1 || property?.role_context === "owner") && (
+              <span className="flex items-center gap-1 rounded-md bg-emerald-700/90 backdrop-blur-sm text-white px-2 py-0.5 text-xs font-semibold shadow">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                {t("Zero Brokerage")}
+              </span>
+            )}
+          </div>
+          {!property.promoted && !(property?.is_free_tier == 1 || property?.role_context === "owner") && <div></div>}
 
           <button
             onClick={isLiked ? handleDislike : handleLike}
@@ -295,7 +303,7 @@ const PropertyVerticalCard = ({
               </CustomLink>
             </h3>
             <p className="truncate text-sm text-gray-500">
-              {[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
+              {[property?.society, property?.area, property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
             </p>
           </div>
           {property.property_type && (
@@ -326,11 +334,15 @@ const PropertyVerticalCard = ({
                             "style",
                             `height: 100%; width: 100%;`,
                           );
-                          svg.querySelectorAll("path").forEach((path) => {
-                            path.setAttribute(
-                              "style",
-                              `fill: var(--facilities-icon-color);`,
-                            );
+                          svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                            const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                            const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                            if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                              el.style.stroke = "var(--facilities-icon-color)";
+                              el.style.fill = "none";
+                            } else {
+                              el.style.fill = "var(--facilities-icon-color)";
+                            }
                           });
                         }}
                         className="w-4 h-4 flex items-center justify-center object-contain shrink-0"

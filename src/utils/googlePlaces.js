@@ -35,6 +35,10 @@ export const parsePlaceSuggestions = (responseData, isOpenStreetMaps = false) =>
 const buildLegacyAddressComponents = (place = {}) => {
   const components = [];
   if (place.city) components.push({ long_name: place.city, short_name: place.city, types: ["locality"] });
+  if (place.area) components.push({ long_name: place.area, short_name: place.area, types: ["sublocality", "sublocality_level_1"] });
+  if (place.society) components.push({ long_name: place.society, short_name: place.society, types: ["premise", "subpremise"] });
+  if (place.pincode) components.push({ long_name: place.pincode, short_name: place.pincode, types: ["postal_code"] });
+  if (place.landmark) components.push({ long_name: place.landmark, short_name: place.landmark, types: ["route"] });
   if (place.state) components.push({ long_name: place.state, short_name: place.state, types: ["administrative_area_level_1"] });
   if (place.country) components.push({ long_name: place.country, short_name: place.country, types: ["country"] });
   return components;
@@ -63,6 +67,10 @@ export const parsePlaceDetails = (responseData, isOpenStreetMaps = false) => {
       })),
       latitude: Number(result.geometry?.location?.lat ?? result.lat ?? result.latitude),
       longitude: Number(result.geometry?.location?.lng ?? result.lng ?? result.longitude),
+      area: result.area || "",
+      society: result.society || "",
+      pincode: result.pincode || "",
+      landmark: result.landmark || "",
       snapped: responseData?.snapped === true,
       snappedCountryName: responseData?.snapped_country_name || "",
     };
@@ -76,16 +84,19 @@ export const parsePlaceDetails = (responseData, isOpenStreetMaps = false) => {
     addressComponents: Array.isArray(responseData.addressComponents) ? responseData.addressComponents : [],
     latitude: Number(responseData.location.latitude),
     longitude: Number(responseData.location.longitude),
+    area: "",
+    society: "",
+    pincode: "",
+    landmark: "",
     snapped: responseData?.snapped === true,
     snappedCountryName: responseData?.snapped_country_name || "",
   };
 };
 
 /**
- * Reads city/state/country out of a parsed addressComponents array
+ * Reads city/state/country/area/society/pincode/landmark out of a parsed addressComponents array
  * (as produced by parsePlaceDetails, in either provider branch).
  */
-// Google's new Places API often omits "locality" for sublocalities, campuses, and POIs (e.g. a business park), carrying only the broader administrative division — checked in priority order so the best match wins regardless of response order. administrative_area_level_1 is last resort (e.g. Tokyo has no component below that level, since Google models it as a prefecture); it's also used for `state`, so city and state can end up holding the same value, which beats leaving city blank.
 const CITY_TYPE_PRIORITY = [
   "locality",
   "administrative_area_level_3",
@@ -95,14 +106,22 @@ const CITY_TYPE_PRIORITY = [
 ];
 
 export const extractAddressParts = (addressComponents = []) => {
-  const parts = { city: "", state: "", country: "" };
+  const parts = {
+    city: "",
+    state: "",
+    country: "",
+    area: "",
+    society: "",
+    pincode: "",
+    landmark: "",
+  };
   if (!Array.isArray(addressComponents)) return parts;
 
   let cityPriority = CITY_TYPE_PRIORITY.length;
 
   for (const component of addressComponents) {
     const types = component?.types || [];
-    const longText = component?.longText || "";
+    const longText = component?.longText || component?.long_name || "";
 
     const matchedCityPriority = CITY_TYPE_PRIORITY.findIndex((type) => types.includes(type));
     if (matchedCityPriority !== -1 && matchedCityPriority < cityPriority) {
@@ -114,6 +133,14 @@ export const extractAddressParts = (addressComponents = []) => {
       parts.state = longText;
     } else if (types.includes("country")) {
       parts.country = longText;
+    } else if (types.includes("postal_code")) {
+      parts.pincode = longText;
+    } else if (types.includes("sublocality_level_1") || types.includes("sublocality") || types.includes("neighborhood")) {
+      if (!parts.area) parts.area = longText;
+    } else if (types.includes("premise") || types.includes("subpremise") || types.includes("point_of_interest") || types.includes("establishment")) {
+      if (!parts.society) parts.society = longText;
+    } else if (types.includes("route") || types.includes("landmark")) {
+      if (!parts.landmark) parts.landmark = longText;
     }
   }
 

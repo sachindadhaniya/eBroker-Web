@@ -27,11 +27,15 @@ const PropertyInfoBanner = ({ property }) => {
                     "style",
                     `height: 100%; width: 100%;`,
                   );
-                  svg.querySelectorAll("path").forEach((path) => {
-                    path.setAttribute(
-                      "style",
-                      `fill: var(--facilities-icon-color);`,
-                    );
+                  svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                    const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                    const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                    if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                      el.style.stroke = "var(--facilities-icon-color)";
+                      el.style.fill = "none";
+                    } else {
+                      el.style.fill = "var(--facilities-icon-color)";
+                    }
                   });
                 }}
                 className="brandColor h-5 w-5 rounded-full object-cover"
@@ -84,7 +88,7 @@ const PropertyInfoBanner = ({ property }) => {
         <div className="leadColor flex items-center text-sm">
           <LuMapPin className="mr-1 text-lg shrink-0" />
           <span>
-            {[property?.address, property?.city, property?.state, property?.country].filter(Boolean).filter((val, idx, arr) => arr.indexOf(val) === idx).join(", ")}
+            {[property?.society, property?.area, property?.city, property?.state, property?.country, property?.address].filter(Boolean).filter((val, idx, arr) => arr.indexOf(val) === idx).join(", ")}
           </span>
         </div>
         <div className="place-self-center flex flex-wrap justify-center md:justify-normal items-center gap-4 md:gap-4 [&>div:last-child>span]:border-0">
@@ -100,11 +104,15 @@ const PropertyInfoBanner = ({ property }) => {
                     "style",
                     `height: 100%; width: 100%;`,
                   );
-                  svg.querySelectorAll("path").forEach((path) => {
-                    path.setAttribute(
-                      "style",
-                      `fill: var(--facilities-icon-color);`,
-                    );
+                  svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                    const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                    const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                    if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                      el.style.stroke = "var(--facilities-icon-color)";
+                      el.style.fill = "none";
+                    } else {
+                      el.style.fill = "var(--facilities-icon-color)";
+                    }
                   });
                 }}
                 className="leadColor h-4 w-4 object-contain"

@@ -42,3 +42,23 @@ export const checkPackageAvailable = async (packageType) => {
     return false;
   }
 };
+
+export const getPackageLimitStatus = async (packageType) => {
+  try {
+    const response = await checkPackageLimitApi({ type: packageType });
+    if (response.error) {
+      return { isAvailable: false, packageAvailable: false, featureAvailable: false, limitAvailable: false };
+    }
+    const { package_available, feature_available, limit_available } = response.data || {};
+    const isAvailable = package_available && feature_available && (!PackagesWithLimit.includes(packageType) || limit_available);
+    return {
+      isAvailable: !!isAvailable,
+      packageAvailable: !!package_available,
+      featureAvailable: !!feature_available,
+      limitAvailable: !!limit_available,
+    };
+  } catch (error) {
+    console.error("Failed to get package limit status:", error);
+    return { isAvailable: false, packageAvailable: false, featureAvailable: false, limitAvailable: false };
+  }
+};

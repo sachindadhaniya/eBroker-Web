@@ -22,17 +22,35 @@ const extractHostname = (val) => {
 
 // Verified media hostnames backed by evidence from backend services, tests, and scraper configurations
 const verifiedHttpsHosts = [
-  "dev-ebroker.thewrteam.in",
-  "ebroker.wrteam.me",
+  "square29.in",
+  "*.square29.in",
+  "imagecdn.square29.in",
+  "99acres.com",
+  "*.99acres.com",
+  "newprojects.99acres.com",
+  "imagecdn.99acres.com",
+  "static.99acres.com",
+  "img.99acres.com",
+  "images.99acres.com",
+  "mediacdn.99acres.com",
+  "magicbricks.com",
+  "*.magicbricks.com",
+  "img.magicbricks.com",
+  "cdn.magicbricks.com",
+  "housingcdn.com",
+  "*.housingcdn.com",
+  "is1-1.housingcdn.com",
+  "is1-2.housingcdn.com",
+  "is1-3.housingcdn.com",
+  "is1-4.housingcdn.com",
   "lh3.googleusercontent.com",
   "*.googleusercontent.com",
   "images.unsplash.com",
-  "img.99acres.com",
-  "static.99acres.com",
-  "img.magicbricks.com",
-  "is1-2.housingcdn.com",
-  "is1-3.housingcdn.com",
-  "imagecdn.99acres.com",
+  "dev-ebroker.thewrteam.in",
+  "*.thewrteam.in",
+  "ebroker.wrteam.me",
+  "ebadmin.cc",
+  "ebweb.cc",
 ];
 
 const remotePatterns = verifiedHttpsHosts.map((hostname) => ({
@@ -41,10 +59,15 @@ const remotePatterns = verifiedHttpsHosts.map((hostname) => ({
   pathname: "/**",
 }));
 
-// Local development host patterns
+// Local & development HTTP host patterns
 remotePatterns.push(
   { protocol: "http", hostname: "localhost", pathname: "/**" },
-  { protocol: "http", hostname: "127.0.0.1", pathname: "/**" }
+  { protocol: "http", hostname: "127.0.0.1", pathname: "/**" },
+  { protocol: "http", hostname: "ebadmin.cc", pathname: "/**" },
+  { protocol: "http", hostname: "ebweb.cc", pathname: "/**" },
+  { protocol: "http", hostname: "square29.in", pathname: "/**" },
+  { protocol: "http", hostname: "*.square29.in", pathname: "/**" },
+  { protocol: "http", hostname: "imagecdn.square29.in", pathname: "/**" }
 );
 
 // Dynamically add backend API host if configured and not already present

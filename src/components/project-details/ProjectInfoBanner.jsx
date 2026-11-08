@@ -53,11 +53,15 @@ const ProjectInfoBanner = ({ projectDetails }) => {
                         "style",
                         `height: 100%; width: 100%;`,
                       );
-                      svg.querySelectorAll("path").forEach((path) => {
-                        path.setAttribute(
-                          "style",
-                          `fill: var(--facilities-icon-color);`,
-                        );
+                      svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                        const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                        const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                        if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                          el.style.stroke = "var(--facilities-icon-color)";
+                          el.style.fill = "none";
+                        } else {
+                          el.style.fill = "var(--facilities-icon-color)";
+                        }
                       });
                     }}
                     className="h-full w-full object-contain"
@@ -71,14 +75,32 @@ const ProjectInfoBanner = ({ projectDetails }) => {
             </div>
           )}
 
-          {/* Project Type Badge */}
-          {projectDetails.type && (
-            <div
-              className={`primaryBg primaryTextColor rounded-lg px-3 py-1 text-xs font-bold md:text-base flex-shrink-0`}
-            >
-              {getProjectTypeLabel(projectDetails.type)}
-            </div>
-          )}
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Project Type Badge */}
+            {projectDetails.type && (
+              <div
+                className={`primaryBg primaryTextColor rounded-lg px-3 py-1 text-xs font-bold md:text-base flex-shrink-0`}
+              >
+                {getProjectTypeLabel(projectDetails.type)}
+              </div>
+            )}
+
+            {/* RERA Compliance Badge (§ 6 & § 10) */}
+            {(projectDetails.rera_number || projectDetails.rera_verified) && (
+              <a
+                href={projectDetails.rera_state_portal_url || "https://rera.nic.in/"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-600/95 hover:bg-emerald-500 text-white px-3 py-1 text-xs font-bold md:text-sm transition-colors shadow-sm flex-shrink-0"
+                title={`RERA: ${projectDetails.rera_number || 'Verified'} - Click to verify on official portal`}
+              >
+                <svg className="w-4 h-4 text-emerald-200" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM11 14a1 1 0 11-2 0 1 1 0 012 0zm0-7a1 1 0 10-2 0v3a1 1 0 102 0V7z" clipRule="evenodd" />
+                </svg>
+                <span>{projectDetails.rera_verified ? "RERA Approved" : "RERA Registered"}</span>
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Bottom Section */}
@@ -88,8 +110,6 @@ const ProjectInfoBanner = ({ projectDetails }) => {
             {/* Project Title */}
             <h1 className="text-lg font-bold text-white md:text-xl truncate w-full" title={projectTitle}>
               {projectTitle}
-              {/* {t("in")}
-              {projectDetails?.category?.category} */}
             </h1>
 
             {/* Location */}

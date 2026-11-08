@@ -42,11 +42,15 @@ const FeaturesAmenities = ({ data, themeEnabled, DistanceSymbol }) => {
                             "style",
                             `height: 100%; width: 100%;`,
                           );
-                          svg.querySelectorAll("path").forEach((path) => {
-                            path.setAttribute(
-                              "style",
-                              `fill: var(--facilities-icon-color)`,
-                            );
+                          svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                            const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                            const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                            if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                              el.style.stroke = "var(--facilities-icon-color)";
+                              el.style.fill = "none";
+                            } else {
+                              el.style.fill = "var(--facilities-icon-color)";
+                            }
                           });
                         }}
                         className={`flex h-7 w-7 items-center justify-center object-cover`}
@@ -101,11 +105,15 @@ const FeaturesAmenities = ({ data, themeEnabled, DistanceSymbol }) => {
                             "style",
                             `height: 100%; width: 100%;`,
                           );
-                          svg.querySelectorAll("path").forEach((path) => {
-                            path.setAttribute(
-                              "style",
-                              `fill: var(--facilities-icon-color)`,
-                            );
+                          svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                            const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                            const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                            if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                              el.style.stroke = "var(--facilities-icon-color)";
+                              el.style.fill = "none";
+                            } else {
+                              el.style.fill = "var(--facilities-icon-color)";
+                            }
                           });
                         }}
                         className={`flex h-7 w-7 items-center justify-center object-cover`}

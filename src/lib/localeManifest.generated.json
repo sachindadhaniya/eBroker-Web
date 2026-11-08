@@ -1,9 +1,11 @@
 {
   "languageCodes": [
     "en",
+    "en-new",
     "fr",
     "ar",
     "hi",
+    "gu",
     "nl",
     "ur",
     "de"
@@ -11,6 +13,7 @@
   "countrySlugs": [
     "germany",
     "india",
+    "nepal",
     "pakistan",
     "uae",
     "united-kingdom",

@@ -31,7 +31,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from "next/router";
-import { getCurrentLocationData, isDemoMode } from "@/utils/helperFunction";
+import { getCurrentLocationData, isDemoMode, resolveLocalizedUrl } from "@/utils/helperFunction";
 import { setIsLocationBasedHomepageData } from "@/redux/slices/cacheSlice";
 import { setLocationAction } from "@/redux/slices/locationSlice";
 import {
@@ -550,7 +550,7 @@ const Home = () => {
                             window.open(belowSliderAdBanner.external_link_url, "_blank");
                         } else if (belowSliderAdBanner?.property?.slug_id) {
                             router.push(
-                                `/property-details/${belowSliderAdBanner.property.slug_id}/?lang=${activeLanguage}`
+                                resolveLocalizedUrl(`/property-details/${belowSliderAdBanner.property.slug_id}`, router)
                             );
                         }
                     }}
@@ -652,7 +652,7 @@ const Home = () => {
                             window.open(aboveFooterAdBanner.external_link_url, "_blank");
                         } else if (aboveFooterAdBanner?.property?.slug_id) {
                             router.push(
-                                `/property-details/${aboveFooterAdBanner.property.slug_id}/?lang=${activeLanguage}`
+                                resolveLocalizedUrl(`/property-details/${aboveFooterAdBanner.property.slug_id}`, router)
                             );
                         }
                     }}

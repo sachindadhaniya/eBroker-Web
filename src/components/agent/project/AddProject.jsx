@@ -119,7 +119,6 @@ const AddProject = () => {
         if (activeCountry?.id && countries.length > 0) {
             const matched = countries.find(c => c.id === activeCountry.id || String(c.id) === String(activeCountry.id));
             if (matched) {
-                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setListingCountry(matched);
             }
         } else if (!activeCountry?.id) {
@@ -129,7 +128,6 @@ const AddProject = () => {
 
     // Keep the selected language tab in sync when the site language changes
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
     }, [activeLanguageObj, activeLanguage]);
 
@@ -159,7 +157,8 @@ const AddProject = () => {
         projectTitle: "",
         projectSlug: "",
         projectDescription: "",
-        isPremiumProject: false
+        isPremiumProject: false,
+        reraNumber: "",
     });
 
     const [seoFormData, setSeoFormData] = useState({
@@ -186,9 +185,13 @@ const AddProject = () => {
         city: "",
         state: "",
         country: "",
+        area: "",
+        society: "",
+        pincode: "",
+        landmark: "",
         formattedAddress: "",
         latitude: "",
-        longitude: "",
+        longitude: ""
     });
 
     // Handle country changes
@@ -201,6 +204,10 @@ const AddProject = () => {
             city: "",
             state: "",
             country: "",
+            area: "",
+            society: "",
+            pincode: "",
+            landmark: "",
             formattedAddress: "",
             latitude: country?.latitude || "",
             longitude: country?.longitude || ""
@@ -519,6 +526,10 @@ const AddProject = () => {
             city: address.city || prev.city,
             state: address.state || prev.state,
             country: address.country || prev.country,
+            area: address.area || prev.area,
+            society: address.society || prev.society,
+            pincode: address.pincode || prev.pincode,
+            landmark: address.landmark || prev.landmark,
             formattedAddress: address.formattedAddress || prev.formattedAddress,
             latitude: address.latitude || address.lat || prev.latitude,
             longitude: address.longitude || address.lng || prev.longitude
@@ -527,7 +538,6 @@ const AddProject = () => {
 
     useEffect(() => {
         if (activeTab === "categories" && categories.length === 0) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             handleFetchCategories(0, true);
         }
     }, [activeTab]);
@@ -682,12 +692,14 @@ const AddProject = () => {
         }
         setIsDescriptionGenerating(true);
         try {
+            const locationStr = selectedLocationAddress.formattedAddress || selectedLocationAddress.address || selectedLocationAddress.area || [selectedLocationAddress.city, selectedLocationAddress.state, selectedLocationAddress.country].filter(Boolean).join(", ") || "";
             const res = await generateAIPropertyDescriptionApi({
                 entity_type: "project",
                 title: currentTitle,
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 project_type: projectFormData.projectType?.toLowerCase(),
+                location: locationStr,
                 city: selectedLocationAddress.city,
                 state: selectedLocationAddress.state,
                 country: selectedLocationAddress.country
@@ -847,11 +859,16 @@ const AddProject = () => {
                 slug_id: projectFormData.projectSlug,
                 type: projectFormData.projectType,
                 is_premium: projectFormData.isPremiumProject,
+                rera_number: projectFormData.reraNumber || "",
 
                 // Location Details
                 city: hasUserLocation ? selectedLocationAddress.city : "",
                 state: hasUserLocation ? selectedLocationAddress.state : "",
                 country: hasUserLocation ? selectedLocationAddress.country : "",
+                area: hasUserLocation ? selectedLocationAddress.area : "",
+                society: hasUserLocation ? selectedLocationAddress.society : "",
+                pincode: hasUserLocation ? selectedLocationAddress.pincode : "",
+                landmark: hasUserLocation ? selectedLocationAddress.landmark : "",
                 location: hasUserLocation ? selectedLocationAddress.formattedAddress : "",
                 latitude: hasUserLocation && selectedLocationAddress.latitude ? selectedLocationAddress.latitude : "",
                 longitude: hasUserLocation && selectedLocationAddress.longitude ? selectedLocationAddress.longitude : "",
@@ -1231,14 +1248,12 @@ const AddProject = () => {
     // The key is read once the generated listing has landed, because applying it can fill in the address and category itself
     useEffect(() => {
         if (!isAiDraft || !aiSnapshot || aiSnapshot.contextKey !== null) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setAiSnapshot((prev) => ({ ...prev, contextKey: aiContextKey }));
     }, [isAiDraft, aiSnapshot, aiContextKey]);
 
     // Back on the method screen means the AI attempt is abandoned, so the next one starts blank
     useEffect(() => {
         if (listingMode !== null) return;
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setAiPrompt("");
         setAiSnapshot(null);
     }, [listingMode]);

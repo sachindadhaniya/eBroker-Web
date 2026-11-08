@@ -95,10 +95,14 @@ const AgentPropertyDetails = () => {
 
   // Property Address Details Section
   const details = [
+    { label: t("societyApartment") && t("societyApartment") !== "societyApartment" ? t("societyApartment") : "Society/Apartment", value: propertyDetails?.society },
+    { label: t("areaLocality") && t("areaLocality") !== "areaLocality" ? t("areaLocality") : "Area/Locality", value: propertyDetails?.area },
+    { label: t("zipPinCode") && t("zipPinCode") !== "zipPinCode" ? t("zipPinCode") : "Zip/Pin Code", value: propertyDetails?.pincode || propertyDetails?.zip_code },
+    { label: "Landmark", value: propertyDetails?.landmark },
     { label: t("address"), value: propertyDetails?.address },
     { label: t("country"), value: propertyDetails?.country },
-    { label: t("city"), value: propertyDetails?.city },
-    { label: t("zipCode"), value: propertyDetails?.zip_code },
+    { label: t("cityVillage") && t("cityVillage") !== "cityVillage" ? t("cityVillage") : "City/Village", value: propertyDetails?.city },
+
     { label: t("state"), value: propertyDetails?.state },
   ];
 

@@ -140,7 +140,7 @@ const AdvancedDataCard = ({
             <div
               key={index}
               className={`flex-1 rounded-md transition-all duration-200 cursor-pointer ${isHovered ? "primaryBg" : "bg-gray-200"
-                } ${isHovered ? "ring-2 ring-[#087c7c]/20" : ""}`}
+                } ${isHovered ? "ring-2 ring-[#0453fb]/20" : ""}`}
               style={{ height: `${height}%` }}
               onMouseEnter={() =>
                 handleMouseEnter(index, value, chartLabels[index])

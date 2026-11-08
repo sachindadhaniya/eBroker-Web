@@ -65,14 +65,16 @@ const ArticleHorizontalCard = ({ data }) => {
                       src={categories?.find((cat) => cat?.id == data?.category_id)
                         ?.image || ""}
                       beforeInjection={(svg) => {
-                        svg.querySelectorAll("path,text,tspan,circle").forEach((path) => {
-                          path.setAttribute(
-                            "style",
-                            `fill: var(--facilities-icon-color)`,
-                          );
-                          path.classList.add("transition-all");
-                          path.classList.add("duration-500");
-                          path.classList.add("ease-in-out");
+                        svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                          const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                          const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                          if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                            el.style.stroke = "var(--facilities-icon-color)";
+                            el.style.fill = "none";
+                          } else {
+                            el.style.fill = "var(--facilities-icon-color)";
+                          }
+                          el.classList.add("transition-all", "duration-500", "ease-in-out");
                         });
                         svg.setAttribute(
                           "style",

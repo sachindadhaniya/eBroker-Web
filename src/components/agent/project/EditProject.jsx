@@ -33,7 +33,7 @@ const EditProject = ({ params }) => {
     const { push } = useLocalizedNavigate();
     const { lang, slug } = router?.query;
     // Get projectSlug from the params passed through UserRoot component
-    const projectSlug = params?.[0] || slug?.split('/')[1];
+    const projectSlug = params?.[0] || (Array.isArray(slug) ? (slug.length > 1 ? slug[1] : slug[0]) : (typeof slug === 'string' ? (slug.includes('/') ? slug.split('/').filter(Boolean).pop() : slug) : null));
     const userData = useSelector(state => state.User?.data);
     const languages = useSelector(state => state.LanguageSettings?.languages) || [];
     const activeLanguage = useSelector(state => state.LanguageSettings?.active_language);
@@ -85,7 +85,6 @@ const EditProject = ({ params }) => {
 
     // Keep the selected language tab in sync when the site language changes
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
     }, [activeLanguageObj, activeLanguage]);
 
@@ -100,6 +99,7 @@ const EditProject = ({ params }) => {
         projectSlug: "",
         projectDescription: "",
         isPremiumProject: false,
+        reraNumber: "",
     });
 
     // SEO Settings Form State
@@ -130,6 +130,10 @@ const EditProject = ({ params }) => {
         city: '',
         state: '',
         country: '',
+        area: '',
+        society: '',
+        pincode: '',
+        landmark: '',
         formattedAddress: '',
         latitude: 0,
         longitude: 0
@@ -141,6 +145,10 @@ const EditProject = ({ params }) => {
             city: "",
             state: "",
             country: "",
+            area: "",
+            society: "",
+            pincode: "",
+            landmark: "",
             formattedAddress: "",
             latitude: country?.latitude || "",
             longitude: country?.longitude || ""
@@ -171,6 +179,7 @@ const EditProject = ({ params }) => {
                     projectSlug: projectData.slug_id || "",
                     projectDescription: projectData.description || "",
                     isPremiumProject: projectData.is_premium === 1 || projectData.is_premium === true || projectData.is_premium === "1" || false,
+                    reraNumber: projectData.rera_number || "",
                 };
                 setProjectFormData(parsedProjectFormData);
 
@@ -193,6 +202,10 @@ const EditProject = ({ params }) => {
                     city: projectData.city || "",
                     state: projectData.state || "",
                     country: projectData.country || "",
+                    area: projectData.area || "",
+                    society: projectData.society || "",
+                    pincode: projectData.pincode || "",
+                    landmark: projectData.landmark || "",
                     formattedAddress: projectData.location || "",
                     latitude: projectData.latitude || 0,
                     longitude: projectData.longitude || 0
@@ -322,7 +335,6 @@ const EditProject = ({ params }) => {
     // Fetch project details when slug_id is available
     useEffect(() => {
         if (projectSlug) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             handleFetchProjectDetails();
         }
     }, [projectSlug]);
@@ -330,7 +342,6 @@ const EditProject = ({ params }) => {
     // Initialize selected language when translations are loaded
     useEffect(() => {
         if (translations.length > 0 && !selectedLanguage) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
         }
     }, [translations, activeLanguageObj, activeLanguage, selectedLanguage]);
@@ -838,6 +849,10 @@ const EditProject = ({ params }) => {
                 city: hasUserLocation ? selectedLocationAddress.city : "",
                 state: hasUserLocation ? selectedLocationAddress.state : "",
                 country: hasUserLocation ? selectedLocationAddress.country : "",
+                area: hasUserLocation ? selectedLocationAddress.area : "",
+                society: hasUserLocation ? selectedLocationAddress.society : "",
+                pincode: hasUserLocation ? selectedLocationAddress.pincode : "",
+                landmark: hasUserLocation ? selectedLocationAddress.landmark : "",
                 latitude: hasUserLocation && selectedLocationAddress.latitude ? selectedLocationAddress.latitude : "",
                 longitude: hasUserLocation && selectedLocationAddress.longitude ? selectedLocationAddress.longitude : "",
                 location: hasUserLocation ? selectedLocationAddress.formattedAddress : "",
@@ -860,6 +875,7 @@ const EditProject = ({ params }) => {
                 slug_id: projectFormData.projectSlug,
                 translations: formattedTranslations,
                 is_premium: projectFormData.isPremiumProject,
+                rera_number: projectFormData.reraNumber || "",
                 is_draft: isDraft,
                 ...(removedMetaImage && { remove_meta_image: 1 }),
                 ...(shouldRemoveVideo && { remove_video: 1 }),
@@ -890,12 +906,14 @@ const EditProject = ({ params }) => {
         }
         try {
             setIsDescriptionGenerating(true);
+            const locationStr = selectedLocationAddress.formattedAddress || selectedLocationAddress.address || selectedLocationAddress.area || [selectedLocationAddress.city, selectedLocationAddress.state, selectedLocationAddress.country].filter(Boolean).join(", ") || "";
             const response = await generateAIPropertyDescriptionApi({
                 entity_type: "project",
                 title: currentTitle,
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 project_type: projectFormData.projectType?.toLowerCase(),
+                location: locationStr,
                 city: selectedLocationAddress.city,
                 state: selectedLocationAddress.state,
                 country: selectedLocationAddress.country
@@ -924,12 +942,14 @@ const EditProject = ({ params }) => {
         }
         try {
             setIsMetaDataGenerating(true);
+            const locationStr = selectedLocationAddress.formattedAddress || selectedLocationAddress.address || selectedLocationAddress.area || [selectedLocationAddress.city, selectedLocationAddress.state, selectedLocationAddress.country].filter(Boolean).join(", ") || "";
             const response = await generateAIPropertyMetaDataApi({
                 entity_type: "project",
                 title: titleForMeta,
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 project_type: projectFormData.projectType?.toLowerCase(),
+                location: locationStr,
                 city: selectedLocationAddress.city,
                 state: selectedLocationAddress.state,
                 country: selectedLocationAddress.country

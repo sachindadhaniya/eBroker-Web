@@ -135,7 +135,7 @@ const MostViewedListings = ({ selectedTimeframe, selectedView, mostViewedData, i
         left: 0
       }
     },
-    colors: ['#087c7c'],
+    colors: ['#0453fb'],
     tooltip: {
       y: {
         formatter: function (val) {

@@ -1,15 +1,17 @@
 "use client";
-import React from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/router";
-import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useRouteLocale } from "@/hooks/useRouteLocale";
+import { useSiteDefaultLanguage } from "@/hooks/useSiteDefaultLanguage";
+import { buildLocalizedPath } from "@/utils/buildLocalizedPath";
+import { staticLocaleArgs } from "@/utils/staticLocaleArgs";
 
 /**
  * CustomLink Component
  *
  * A wrapper around Next.js Link component that preserves the current locale
- * in navigation. This ensures that all internal links maintain the currently
- * selected language.
+ * and country in navigation using clean path-based routing (omitting default
+ * language and "all" country in SEO mode).
  */
 export default function CustomLink({
   href,
@@ -17,27 +19,44 @@ export default function CustomLink({
   children,
   ...props
 }) {
-  const router = useRouter();
-  const { lang } = router?.query;
+  const { activeLang, activeCountrySlug } = useRouteLocale();
+  const defaultLang = useSiteDefaultLanguage();
+  const mode = process.env.NEXT_PUBLIC_SEO === "false" ? "static" : "ssr";
 
-  // SSR-safe: stays "en"/resolvedLocale until mount, then the real Redux value — a raw active_language read can already be truthy (a returning visitor's persisted language) on the client's first render while the server has none, causing a hydration mismatch on every link's href.
-  const activeLanguage = useActiveLocale();
+  const resolvedHref = useMemo(() => {
+    if (!href || href === "#" || !passLocale) return href || "#";
 
-  // Helper to extract language code if it is an object
-  const getLanguageCode = (val) => {
-    if (!val) return "";
-    if (typeof val === "object") return val.code || "";
-    return val;
-  };
+    // External URLs, anchors, mailto, tel
+    if (
+      /^(https?:)?\/\//i.test(href) ||
+      href.startsWith("#") ||
+      href.startsWith("mailto:") ||
+      href.startsWith("tel:")
+    ) {
+      return href;
+    }
 
-  const activeLangCode = getLanguageCode(lang) || getLanguageCode(activeLanguage) || "en";
+    const [pathPart, queryPart] = href.split("?");
+    const localized = buildLocalizedPath({
+      href: pathPart,
+      lang: activeLang || defaultLang,
+      countrySlug: activeCountrySlug || "all",
+      defaultLang,
+      mode,
+      ...staticLocaleArgs(),
+    });
+
+    if (!queryPart) return localized;
+
+    const searchParams = new URLSearchParams(queryPart);
+    searchParams.delete("lang");
+    searchParams.delete("country");
+    const qs = searchParams.toString();
+    return qs ? `${localized}?${qs}` : localized;
+  }, [href, passLocale, activeLang, activeCountrySlug, defaultLang, mode]);
 
   return (
-    <Link
-      href={`${href || "#"}${passLocale ? `${(href && href.includes("?")) ? "&" : "?"}lang=${activeLangCode}` : ""}`}
-      locale={activeLangCode}
-      {...props}
-    >
+    <Link href={resolvedHref} {...props}>
       {children}
     </Link>
   );

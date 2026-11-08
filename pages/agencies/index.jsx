@@ -9,6 +9,14 @@ import { FaPhoneAlt, FaEnvelope, FaArrowRight } from 'react-icons/fa';
 import { HiOutlineOfficeBuilding } from 'react-icons/hi';
 import { useTranslation } from '@/components/context/TranslationContext';
 
+let serverSidePropsFunction = null;
+if (process.env.NEXT_PUBLIC_SEO === "true") {
+    serverSidePropsFunction = async (context) => {
+        return { props: {} };
+    };
+}
+export const getServerSideProps = serverSidePropsFunction;
+
 export default function AgenciesDirectoryPage() {
     const t = useTranslation();
     const translate = (key, fallback) => (typeof t === 'function' ? t(key) : fallback) || fallback;

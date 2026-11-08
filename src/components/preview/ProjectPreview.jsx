@@ -32,9 +32,13 @@ const ProjectPreview = ({ formState, onEdit }) => {
     setViewerIsOpen(true);
   };
   const details = [
+    { label: t("societyApartment") && t("societyApartment") !== "societyApartment" ? t("societyApartment") : "Society/Apartment", value: data.society },
+    { label: t("areaLocality") && t("areaLocality") !== "areaLocality" ? t("areaLocality") : "Area/Locality", value: data.area },
+    { label: t("zipPinCode") && t("zipPinCode") !== "zipPinCode" ? t("zipPinCode") : "Zip/Pin Code", value: data.pincode },
+    { label: t("landmark") && t("landmark") !== "landmark" ? t("landmark") : "Landmark", value: data.landmark },
     { label: t("address"), value: data.address },
     { label: t("country"), value: data.country },
-    { label: t("city"), value: data.city },
+    { label: t("cityVillage") && t("cityVillage") !== "cityVillage" ? t("cityVillage") : "City/Village", value: data.city },
     { label: t("state"), value: data.state },
   ];
   const hasMedia = Boolean(data.image || data.gallery.length || data.video_link);

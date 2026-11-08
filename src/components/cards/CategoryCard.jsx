@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { webSettingsQueryDef } from '@/lib/siteQueries';
 import { setLockedFilter } from '@/redux/slices/propertyListSlice';
 import { getCategoryLink } from '@/utils/helperFunction';
-import Link from 'next/link';
+import CustomLink from '../context/CustomLink';
 import { useSSRSafeLocation } from '@/hooks/useSSRSafeLocation';
 import { useActiveLocale } from '@/hooks/useActiveLocale';
 
@@ -27,8 +27,8 @@ const CategoryCard = ({ category, passLocationFilter }) => {
     };
 
     return (
-        <Link
-            href={passLocationFilter ? getCategoryLink(category, lang, locationData) : `/properties/category/${category?.slug_id}?lang=${lang}`}
+        <CustomLink
+            href={passLocationFilter ? getCategoryLink(category, lang, locationData) : `/properties/category/${category?.slug_id}`}
             onClick={handleClick}
             className='bg-white relative rounded-2xl p-4 border flex flex-col lg:flex-row justify-center md:justify-normal items-center gap-6 group transition-colors duration-300 ease-in-out overflow-hidden hover:cursor-pointer hover:cardHoverShadow hover:bg-white hover:border-primaryColor'
         >
@@ -36,15 +36,19 @@ const CategoryCard = ({ category, passLocationFilter }) => {
                 <ReactSVG
                     src={category?.image}
                     beforeInjection={(svg) => {
-                        svg.querySelectorAll("path,text,tspan,circle").forEach((path) => {
-                            path.setAttribute(
-                                "style",
-                                `fill: ${webSettings?.system_color}`,
-                            );
-                            path.classList.add("transition-all");
-                            path.classList.add("duration-500");
-                            path.classList.add("ease-in-out");
-                            path.classList.add("group-hover:!fill-white");
+                        const color = webSettings?.system_color || "#0453fb";
+                        svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                            const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                            const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                            if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                                el.style.stroke = color;
+                                el.style.fill = "none";
+                                el.classList.add("group-hover:!stroke-white");
+                            } else {
+                                el.style.fill = color;
+                                el.classList.add("group-hover:!fill-white");
+                            }
+                            el.classList.add("transition-all", "duration-500", "ease-in-out");
                         });
                         svg.setAttribute(
                             "style",
@@ -65,7 +69,7 @@ const CategoryCard = ({ category, passLocationFilter }) => {
                 <span className='text-sm text-nowrap md:text-base'>{t("view")} {t("properties")}</span>
                 <MdArrowForward className="primaryColor rtl:rotate-180" />
             </div>
-        </Link>
+        </CustomLink>
     )
 }
 

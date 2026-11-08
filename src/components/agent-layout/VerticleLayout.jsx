@@ -82,7 +82,13 @@ const VerticleLayout = ({ children }) => {
 
     // Fetch and apply language data
     const handleLanguageChange = async (localeCode) => {
-        if (!localeCode || localeCode === activeLanguage) return;
+        if (!localeCode) return;
+        if (localeCode === activeLanguage) {
+            if (!isLanguageLoaded) {
+                dispatch(setIsLanguageLoaded({ data: true }));
+            }
+            return;
+        }
 
         try {
             const response = await getLanguageData({
@@ -131,7 +137,9 @@ const VerticleLayout = ({ children }) => {
 
             // Apply CSS custom properties
             const root = document.documentElement;
-            root.style.setProperty("--primary-color", data?.system_color);
+            root.style.setProperty("--primary-color", data?.system_color || "#0453fb");
+            root.style.setProperty("--primary-color-dark", "#0346d8");
+            root.style.setProperty("--primary-color-light", "#6b9dff");
             root.style.setProperty("--primary-category-background", data?.category_background);
         } catch (error) {
             console.error("Failed to fetch web settings:", error);
@@ -149,11 +157,7 @@ const VerticleLayout = ({ children }) => {
                     data: fetchedUserData
                 }));
 
-                if (
-                    fetchedUserData?.is_agent === true &&
-                    fetchedUserData?.become_agent_status === "approved" &&
-                    shouldRestoreAgentRoleOnRefresh()
-                ) {
+                if (fetchedUserData?.is_agent === true) {
                     dispatch(setRole({ data: "agent" }));
                 }
 
@@ -200,10 +204,8 @@ const VerticleLayout = ({ children }) => {
         handleAccountDeactivation();
     }, [webSettings?.is_active]);
 
-    // Fetch settings when language is loaded
+    // Fetch settings and fresh user profile on mount
     useEffect(() => {
-        if (!isLanguageLoaded) return;
-
         let isMounted = true;
 
         const fetchInitialData = async () => {
@@ -211,10 +213,12 @@ const VerticleLayout = ({ children }) => {
 
             try {
                 const isPackagesPage = getCurrentPath() === "/agent/packages";
-                await Promise.all([
+                await Promise.allSettled([
                     ...(isPackagesPage ? [] : [fetchWebSettings()]),
                     fetchUserData(),
                 ]);
+            } catch (error) {
+                console.error("Error in fetchInitialData:", error);
             } finally {
                 if (isMounted) {
                     setHasRefreshedUserData(true);
@@ -228,7 +232,7 @@ const VerticleLayout = ({ children }) => {
         return () => {
             isMounted = false;
         };
-    }, [isLanguageLoaded]);
+    }, []);
 
     // Guard agent routes after the server-backed user data refresh completes
     useEffect(() => {
@@ -263,8 +267,7 @@ const VerticleLayout = ({ children }) => {
         // }
 
         if (isApprovedAgent && currentRole !== "agent") {
-            toast.error(t("pleaseSwitchToAgent"));
-            router.replace("/");
+            dispatch(setRole({ data: "agent" }));
         }
     }, [
         router.isReady,
@@ -280,28 +283,28 @@ const VerticleLayout = ({ children }) => {
 
     return (
         <SidebarProvider>
-            <div className="flex h-screen overflow-hidden">
+            <div className="flex h-screen overflow-hidden bg-[#F8F7FA] w-full font-sans">
                 <Sidebar
                     side={currentLang?.rtl === 1 ? "right" : "left"}
                     variant="sidebar"
                     collapsible="icon"
-                    className="border-r border-gray-200 bg-white flex-shrink-0"
+                    className="border-r border-[#DBDADE] bg-white flex-shrink-0"
                 >
                     <AgentSidebar isMobile={isMobile} />
                 </Sidebar>
 
-                <SidebarInset className="flex flex-col flex-1 min-w-0 overflow-hidden">
-                    <header className="flex-shrink-0 border-b">
+                <SidebarInset className="flex flex-col flex-1 min-w-0 overflow-hidden bg-[#F8F7FA]">
+                    <header className="flex-shrink-0 relative z-50">
                         <AgentHeader isMobile={isMobile} />
                     </header>
 
-                    <main className="flex-1 overflow-y-auto primaryBackgroundBg relative">
+                    <main className="flex-1 overflow-y-auto bg-[#F8F7FA] relative">
                         <div className="w-full max-w-full p-2 md:p-4 lg:p-6">
                             {children}
                         </div>
                     </main>
 
-                    <footer className="flex-shrink-0 border-t">
+                    <footer className="flex-shrink-0 border-t border-[#DBDADE] bg-white">
                         <AgentFooter isMobile={isMobile} />
                     </footer>
                 </SidebarInset>

@@ -35,7 +35,7 @@ const EditProperty = ({ params = [] }) => {
     const { push } = useLocalizedNavigate();
     const { lang, slug } = router?.query;
     // Get propertySlug from the params passed through UserRoot component
-    const propertySlug = params?.[0] || slug?.split('/')[1];
+    const propertySlug = params?.[0] || (Array.isArray(slug) ? (slug.length > 1 ? slug[1] : slug[0]) : (typeof slug === 'string' ? (slug.includes('/') ? slug.split('/').filter(Boolean).pop() : slug) : null));
     const isUserRoute = router?.asPath?.includes("/user");
     const websettings = useSelector(state => state.WebSetting?.data);
     const userData = useSelector(state => state.User?.data);
@@ -93,7 +93,6 @@ const EditProperty = ({ params = [] }) => {
     // Keep the selected language tab in sync when the site language changes
     // (e.g. via the header country switcher) while this tab is open.
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
     }, [activeLanguageObj, activeLanguage]);
 
@@ -123,6 +122,10 @@ const EditProperty = ({ params = [] }) => {
         city: "",
         state: "",
         country: "",
+        area: "",
+        society: "",
+        pincode: "",
+        landmark: "",
         formattedAddress: "",
         latitude: "",
         longitude: ""
@@ -170,7 +173,6 @@ const EditProperty = ({ params = [] }) => {
                 (country) => country.currency_id === propertyFormData.currency_id
             );
             if (matchedByCurrency) {
-                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setListingCountry(matchedByCurrency);
             }
         }
@@ -190,6 +192,10 @@ const EditProperty = ({ params = [] }) => {
             city: "",
             state: "",
             country: "",
+            area: "",
+            society: "",
+            pincode: "",
+            landmark: "",
             formattedAddress: "",
             latitude: country?.latitude || "",
             longitude: country?.longitude || ""
@@ -631,6 +637,12 @@ const EditProperty = ({ params = [] }) => {
                     city: propertyData.city || "",
                     state: propertyData.state || "",
                     country: propertyData.country || "",
+                    area: propertyData.area || "",
+                    society: propertyData.society || "",
+                    project_suggestion_id: propertyData.project_suggestion_id || null,
+                    location_society_id: propertyData.location_society_id || null,
+                    pincode: propertyData.pincode || "",
+                    landmark: propertyData.landmark || "",
                     formattedAddress: propertyData.address || "",
                     latitude: propertyData.latitude || "",
                     longitude: propertyData.longitude || ""
@@ -745,21 +757,18 @@ const EditProperty = ({ params = [] }) => {
     };
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         handleFetchCategories(0, true);
         handleFetchFacilities();
     }, []);
 
     useEffect(() => {
         if (slug || propertySlug) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             handleFetchPropertyDetails();
         }
     }, [slug, propertySlug]);
 
     useEffect(() => {
         if (translations.length > 0 && !selectedLanguage) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setSelectedLanguage(activeLanguageObj || activeLanguage || "English");
         }
     }, [translations, activeLanguageObj, activeLanguage, selectedLanguage]);
@@ -1153,6 +1162,12 @@ const EditProperty = ({ params = [] }) => {
                 city: hasUserLocation ? selectedLocationAddress.city : "",
                 state: hasUserLocation ? selectedLocationAddress.state : "",
                 country: hasUserLocation ? selectedLocationAddress.country : "",
+                area: hasUserLocation ? selectedLocationAddress.area : "",
+                society: hasUserLocation ? selectedLocationAddress.society : "",
+                project_suggestion_id: selectedLocationAddress.project_suggestion_id || "",
+                location_society_id: selectedLocationAddress.location_society_id || "",
+                pincode: hasUserLocation ? selectedLocationAddress.pincode : "",
+                landmark: hasUserLocation ? selectedLocationAddress.landmark : "",
                 latitude: hasUserLocation && selectedLocationAddress.latitude ? selectedLocationAddress.latitude : "",
                 longitude: hasUserLocation && selectedLocationAddress.longitude ? selectedLocationAddress.longitude : "",
                 address: hasUserLocation ? selectedLocationAddress.formattedAddress : "",
@@ -1214,12 +1229,14 @@ const EditProperty = ({ params = [] }) => {
         }
         try {
             setIsDescriptionGenerating(true);
+            const locationStr = selectedLocationAddress.formattedAddress || selectedLocationAddress.address || selectedLocationAddress.area || [selectedLocationAddress.city, selectedLocationAddress.state, selectedLocationAddress.country].filter(Boolean).join(", ") || "";
             const response = await generateAIPropertyDescriptionApi({
                 entity_type: "property",
                 title: currentTitle,
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 property_type: propertyFormData.propertyType?.toLowerCase(),
+                location: locationStr,
                 city: selectedLocationAddress.city,
                 state: selectedLocationAddress.state,
                 country: selectedLocationAddress.country
@@ -1248,12 +1265,14 @@ const EditProperty = ({ params = [] }) => {
         }
         try {
             setIsMetaDataGenerating(true);
+            const locationStr = selectedLocationAddress.formattedAddress || selectedLocationAddress.address || selectedLocationAddress.area || [selectedLocationAddress.city, selectedLocationAddress.state, selectedLocationAddress.country].filter(Boolean).join(", ") || "";
             const response = await generateAIPropertyMetaDataApi({
                 entity_type: "property",
                 title: titleForMeta,
                 category_id: selectedCategory?.id,
                 language_id: selectedLanguage?.id,
                 property_type: propertyFormData.propertyType?.toLowerCase(),
+                location: locationStr,
                 city: selectedLocationAddress.city,
                 state: selectedLocationAddress.state,
                 country: selectedLocationAddress.country

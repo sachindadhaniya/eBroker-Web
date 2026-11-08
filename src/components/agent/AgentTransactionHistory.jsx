@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -39,7 +40,11 @@ import UploadFileReceiptModal from "../ui/upload-recepit-modal";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 
 const AgentTransactionHistory = () => {
+  const router = useRouter();
   const t = useTranslation();
+  const currentRole = router?.pathname?.includes('/agency') ? 'agency' :
+                      router?.pathname?.includes('/builder') ? 'builder' :
+                      router?.pathname?.includes('/agent') ? 'agent' : 'all';
   const [transactions, setTransactions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isPageLoading, setIsPageLoading] = useState(false);
@@ -115,15 +120,18 @@ const AgentTransactionHistory = () => {
         offset: offset.toString(),
         limit: pagination.limit.toString(),
         payment_type: filter === "all" ? "" : filter,
+        role_context: currentRole,
       });
 
-      setTransactions(response.data);
-      setPagination({
-        ...pagination,
+      const records = Array.isArray(response?.data) ? response.data : [];
+      const totalCount = Number(response?.total) || 0;
+      setTransactions(records);
+      setPagination((prev) => ({
+        ...prev,
         currentPage: page,
-        totalPages: Math.ceil(response.total / pagination.limit),
-        totalRecords: response.total,
-      });
+        totalPages: Math.max(1, Math.ceil(totalCount / (prev.limit || 10))),
+        totalRecords: totalCount,
+      }));
     } catch (error) {
       console.error("Error fetching transactions:", error);
       toast.error(t("errorFetchingTransactions"));

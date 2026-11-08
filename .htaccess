@@ -1,6 +1,28 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
+
+    # Direct portal & enterprise routes to avoid directory slash leakage
+    RewriteRule ^builder/dashboard/?$ out/builder/dashboard/index.html [L]
+    RewriteRule ^builder/(.+)/?$ out/builder/[...slug]/index.html [L]
+    RewriteRule ^builder/?$ out/builder/index.html [L]
+    RewriteRule ^developer/dashboard/?$ out/developer/dashboard/index.html [L]
+    RewriteRule ^agency/dashboard/?$ out/agency/dashboard/index.html [L]
+    RewriteRule ^agency/(profile|agents|invite|branches|properties|quota|mls|leads|commissions|sla-leads|lead-access|nri-concierge|bookings|watermark|stories)/?$ out/agency/[...slug]/index.html [L]
+    RewriteRule ^agency/(.+)/?$ out/agency/[...slug]/index.html [L]
+    RewriteRule ^agency/?$ out/agency/index.html [L]
+    RewriteRule ^agent/dashboard/?$ out/agent/dashboard/index.html [L]
+    RewriteRule ^agent/sla-leads/?$ out/agent/[...slug]/index.html [L]
+    RewriteRule ^agent/lead-access/?$ out/agent/[...slug]/index.html [L]
+    RewriteRule ^agent/nri-concierge/?$ out/agent/[...slug]/index.html [L]
+    RewriteRule ^owner/dashboard/?$ out/owner/dashboard/index.html [L]
+    RewriteRule ^become-builder/?$ out/become-builder/index.html [L]
+    RewriteRule ^become-builder-form/?$ out/become-builder-form/index.html [L]
+    RewriteRule ^become-agency/?$ out/become-agency/index.html [L]
+    RewriteRule ^become-agency-form/?$ out/become-agency-form/index.html [L]
+
+    RewriteCond %{REQUEST_URI} !^/out/
+    RewriteRule ^(.*)$ out/$1 [L]
     RewriteRule ^property-details/([^/]+)/?$ property-details/[slug]/index.html [L]
     RewriteRule ^project-details/([^/]+)/?$ project-details/[slug]/index.html [L]
     RewriteRule ^agent-details/([^/]+)/?$ agent-details/[slug]/index.html [L]
@@ -33,5 +55,5 @@
 
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^(.\*)$ /404.html [L]
+    RewriteRule ^(.*)$ /404.html [L]
 </IfModule>

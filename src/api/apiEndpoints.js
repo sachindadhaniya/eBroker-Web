@@ -90,6 +90,7 @@ export const FORGOT_PASSWORD = "forgot-password";
 export const PAYMENT_TRANSACTION_FAIL = "payment-transaction-fail";
 export const VERIFY_PAYMENT = "verify-payment";
 export const CHECK_PACKAGE_LIMIT = "check-package-limit";
+export const PACKAGE_FEATURE_QUOTAS = "package-feature-quotas";
 export const GET_FEATURED_DATA = "get-featured-data";
 export const CHANGE_PROJECT_STATUS = "change-project-status";
 export const GET_PAYMENT_RECEIPT = "get-payment-receipt";
@@ -222,3 +223,14 @@ export const GET_LOCATION_LOCALITIES = "v1/locations/localities";
 export const BULK_IMPORT_PROPERTIES = "bulk-import/properties";
 export const BULK_IMPORT_PROJECTS = "bulk-import/projects";
 export const BULK_IMPORT_TEMPLATE = "bulk-import/template";
+
+// MagicBricks / 99acres Specification Endpoints (§ 2, § 5A, § 5B, § 6)
+export const FREE_LISTING_QUOTA_STATUS = "free-listing/quota-status";
+export const FREE_LISTING_UNLOCK_LEAD = "free-listing/unlock-lead";
+export const CHECK_PROJECT_DUPLICATE = "v1/projects/check-duplicate";
+export const CHECK_SOCIETY_DUPLICATE = "v1/societies/check-duplicate";
+export const SUGGEST_PROJECT = "v1/projects/suggest";
+export const SUGGEST_SOCIETY = "v1/societies/suggest";
+export const GET_MY_SUGGESTIONS = "v1/projects/suggestions/my";
+export const GET_PROJECT_RERA_DETAILS = "v1/projects";
+export const VALIDATE_RERA = "v1/projects/validate-rera";

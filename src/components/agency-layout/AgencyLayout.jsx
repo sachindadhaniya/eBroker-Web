@@ -1,0 +1,37 @@
+"use client";
+import React, { useState } from "react";
+import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
+import AgencySidebar from "./AgencySidebar";
+import AgencyHeader from "./AgencyHeader";
+
+export default function AgencyLayout({ children }) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  return (
+    <SidebarProvider>
+      <div className="flex h-screen overflow-hidden bg-[#F8F7FA] w-full font-sans">
+        <Sidebar
+          side="left"
+          variant="sidebar"
+          collapsible="icon"
+          className="border-r border-[#DBDADE] bg-white flex-shrink-0"
+        >
+          <AgencySidebar isMobile={isMobile} />
+        </Sidebar>
+
+        <SidebarInset className="flex flex-col flex-1 min-w-0 overflow-hidden bg-[#F8F7FA]">
+          <header className="flex-shrink-0 relative z-50">
+            <AgencyHeader isMobile={isMobile} />
+          </header>
+
+          <main className="flex-1 overflow-y-auto bg-[#F8F7FA] relative p-4 sm:p-6 lg:p-7">
+            <div className="max-w-7xl mx-auto w-full">
+              {children}
+            </div>
+          </main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}
+

@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 import { webSettingsQueryDef } from '@/lib/siteQueries';
 import { ReactSVG } from 'react-svg';
-import { handlePackageCheck, showLoginSwal } from '@/utils/helperFunction';
+import { handlePackageCheck, showLoginSwal, resolveLocalizedUrl } from '@/utils/helperFunction';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import { useRouter } from 'next/router';
 import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
@@ -51,7 +51,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
             );
         }
         if (type === "featured_projects_section") {
-            router.push(`/project-details/${property?.slug_id}?lang=${router.query?.lang}`);
+            router.push(resolveLocalizedUrl(`/project-details/${property?.slug_id}`, router));
         } else if (type === "premium_projects_section") {
             handlePackageCheck(e, PackageTypes.PREMIUM_PROJECTS, router, property?.slug_id, property, isUserProperty, false, t, true);
         } else {
@@ -143,11 +143,15 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                                     "style",
                                     `height: 100%; width: 100%;`,
                                 );
-                                svg.querySelectorAll("path").forEach((path) => {
-                                    path.setAttribute(
-                                        "style",
-                                        `fill: var(--facilities-icon-color);`,
-                                    );
+                                svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                                    const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                                    const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                                    if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                                        el.style.stroke = "var(--facilities-icon-color)";
+                                        el.style.fill = "none";
+                                    } else {
+                                        el.style.fill = "var(--facilities-icon-color)";
+                                    }
                                 });
                             }}
                             className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
@@ -163,7 +167,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                     <div className="flex items-center gap-1.5 text-gray-500 min-w-0">
                         <MapPin size={14} className="text-gray-400 flex-shrink-0" />
                         <p className="text-xs text-gray-500 truncate">
-                            {[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
+                            {[property?.society, property?.area, property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
                         </p>
                     </div>
                 </div>

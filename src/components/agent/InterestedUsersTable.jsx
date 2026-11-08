@@ -44,8 +44,11 @@ const InterestedUsersTable = ({ params }) => {
     const router = useRouter()
     const t = useTranslation()
     const { slug } = router?.query
-    // Get propertySlug from the params passed through UserRoot component
-    const projectSlug = params?.[0] || slug?.split('/')[1]
+    const rawSlug = params?.[0] || slug
+    // Safely parse project/property slug from string, array, or undefined
+    const projectSlug = typeof rawSlug === 'string'
+        ? (rawSlug.includes('/') ? rawSlug.split('/').filter(Boolean).pop() : (rawSlug.trim() || null))
+        : (Array.isArray(rawSlug) && rawSlug.length > 0 ? rawSlug[rawSlug.length - 1] : null)
     const userData = useSelector(state => state.User?.data)
     const webSettings = useSelector(state => state.WebSetting?.data)
 
@@ -63,7 +66,7 @@ const InterestedUsersTable = ({ params }) => {
             }
 
             const res = await getInterestedUsersApi({
-                slug_id: projectSlug,
+                slug_id: projectSlug || "",
                 limit: limit.toString(),
                 offset: offset.toString()
             })
@@ -81,9 +84,7 @@ const InterestedUsersTable = ({ params }) => {
     }
 
     useEffect(() => {
-        if (projectSlug) {
-            fetchInterestedUsers()
-        }
+        fetchInterestedUsers()
     }, [projectSlug, offset, limit])
 
     // Handle page change for pagination

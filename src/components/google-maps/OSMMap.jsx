@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { getMapDetailsApi } from '@/api/apiRoutes';
-import { extractAddressComponents } from '@/utils/helperFunction';
+import { parsePlaceDetails, extractAddressParts } from '@/utils/googlePlaces';
 import { useSelector } from 'react-redux';
 import { useTranslation } from '@/components/context/TranslationContext';
 
@@ -94,7 +94,7 @@ const OSMMap = ({ onSelectLocation, latitude, longitude, showLabel = false, isDr
                     // Perform reverse geocoding
                     const reverseGeocodedData = await performReverseGeocoding(newLat, newLng);
                     if (reverseGeocodedData) {
-                        const { city, country, state, formattedAddress } = reverseGeocodedData;
+                        const { city, country, state, area, society, pincode, landmark, formattedAddress } = reverseGeocodedData;
                         onSelectLocation({
                             lat: newLat,
                             lng: newLng,
@@ -103,6 +103,10 @@ const OSMMap = ({ onSelectLocation, latitude, longitude, showLabel = false, isDr
                             city,
                             country,
                             state,
+                            area: area || '',
+                            society: society || '',
+                            pincode: pincode || '',
+                            landmark: landmark || '',
                             formattedAddress
                         });
                     } else {
@@ -114,6 +118,10 @@ const OSMMap = ({ onSelectLocation, latitude, longitude, showLabel = false, isDr
                             city: '',
                             country: '',
                             state: '',
+                            area: '',
+                            society: '',
+                            pincode: '',
+                            landmark: '',
                             formattedAddress: `${newLat.toFixed(6)}, ${newLng.toFixed(6)}`
                         });
                     }
@@ -131,7 +139,7 @@ const OSMMap = ({ onSelectLocation, latitude, longitude, showLabel = false, isDr
 
                     const reverseGeocodedData = await performReverseGeocoding(lat, lng);
                     if (reverseGeocodedData) {
-                        const { city, country, state, formattedAddress } = reverseGeocodedData;
+                        const { city, country, state, area, society, pincode, landmark, formattedAddress } = reverseGeocodedData;
                         onSelectLocation({
                             lat,
                             lng,
@@ -140,6 +148,10 @@ const OSMMap = ({ onSelectLocation, latitude, longitude, showLabel = false, isDr
                             city,
                             country,
                             state,
+                            area: area || '',
+                            society: society || '',
+                            pincode: pincode || '',
+                            landmark: landmark || '',
                             formattedAddress
                         });
                     } else {
@@ -151,6 +163,10 @@ const OSMMap = ({ onSelectLocation, latitude, longitude, showLabel = false, isDr
                             city: '',
                             country: '',
                             state: '',
+                            area: '',
+                            society: '',
+                            pincode: '',
+                            landmark: '',
                             formattedAddress: `${lat.toFixed(6)}, ${lng.toFixed(6)}`
                         });
                     }
@@ -200,14 +216,22 @@ const OSMMap = ({ onSelectLocation, latitude, longitude, showLabel = false, isDr
                 place_id: ""
             });
             if (response?.error === false && response?.data) {
-                const placeDetails = response.data?.result;
-                if (placeDetails) {
-                    const addressData = extractAddressComponents(placeDetails);
+                const parsedDetails = parsePlaceDetails(response.data, true);
+                if (parsedDetails) {
+                    const addressParts = extractAddressParts(parsedDetails.addressComponents);
                     return {
-                        city: addressData.city || "",
-                        country: addressData.country || "",
-                        state: addressData.state || "",
-                        formattedAddress: addressData.formattedAddress || placeDetails.formatted_address || ""
+                        city: addressParts.city || "",
+                        country: addressParts.country || "",
+                        state: addressParts.state || "",
+                        area: addressParts.area || parsedDetails.area || "",
+                        society: addressParts.society || parsedDetails.society || "",
+                        pincode: addressParts.pincode || parsedDetails.pincode || "",
+                        landmark: addressParts.landmark || parsedDetails.landmark || "",
+                        formattedAddress: parsedDetails.formattedAddress || "",
+                        latitude: parsedDetails.latitude,
+                        longitude: parsedDetails.longitude,
+                        snapped: parsedDetails.snapped,
+                        snappedCountryName: parsedDetails.snappedCountryName
                     };
                 }
             }

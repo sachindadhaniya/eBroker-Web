@@ -11,7 +11,7 @@ import { useAuthStatus } from '@/hooks/useAuthStatus';
 import { FiHeart } from 'react-icons/fi';
 import { FaHeart } from 'react-icons/fa';
 
-import { useFormatPriceAbbreviated, handlePackageCheck } from '@/utils/helperFunction';
+import { useFormatPriceAbbreviated, handlePackageCheck, resolveLocalizedUrl } from '@/utils/helperFunction';
 import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
 import { useFormatPrice } from '@/hooks/useFormatPrice';
 
@@ -145,9 +145,9 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
         if (property?.is_premium) {
             handlePackageCheck(e, PackageTypes.PREMIUM_PROPERTIES, router, property?.slug_id, property, isUserProperty, false, t);
         } else if (isUserProperty) {
-            router?.push(`/my-property/${property.slug_id}?lang=${lang}`);
+            router?.push(resolveLocalizedUrl(`/my-property/${property.slug_id}`, router));
         } else {
-            router.push(`/property-details/${property.slug_id}?lang=${lang}`);
+            router.push(resolveLocalizedUrl(`/property-details/${property.slug_id}`, router));
         }
     };
 
@@ -204,11 +204,15 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
                                 "style",
                                 `height: 100%; width: 100%;`,
                             );
-                            svg.querySelectorAll("path").forEach((path) => {
-                                path.setAttribute(
-                                    "style",
-                                    `fill: var(--facilities-icon-color);`,
-                                );
+                            svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
+                                const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+                                const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
+                                if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+                                    el.style.stroke = "var(--facilities-icon-color)";
+                                    el.style.fill = "none";
+                                } else {
+                                    el.style.fill = "var(--facilities-icon-color)";
+                                }
                             });
                         }}
                         className="w-5 h-5 flex items-center justify-center object-contain shrink-0"
@@ -244,7 +248,7 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
                         <p
                             className="text-sm text-gray-500"
                             itemProp="addressLocality"
-                        >{[property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}</p>
+                        >{[property?.society, property?.area, property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}</p>
                     </div>
 
                     {/* Divider */}

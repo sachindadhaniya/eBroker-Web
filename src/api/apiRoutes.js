@@ -566,6 +566,12 @@ export const checkPackageLimitApi = async ({ type = "" }) => {
   }
 };
 
+// 34b. Get Package Feature Quotas
+export const getPackageFeatureQuotasApi = async () => {
+  const res = await api.get(apiEndpoints.PACKAGE_FEATURE_QUOTAS);
+  return res.data;
+};
+
 // 35. Feature Property
 export const featurePropertyApi = async ({
   feature_for = "",
@@ -778,12 +784,14 @@ export const getUserTransactionDetailsApi = async ({
   limit = "",
   offset = "",
   payment_type = "",
+  role_context = "",
 }) => {
-  const params = {
+  const params = getFilteredParams({
     limit,
     offset,
     payment_type,
-  };
+    role_context,
+  });
   const res = await api.get(apiEndpoints.GET_PAYMENT_DETAILS, { params });
   return res.data;
 };
@@ -2855,6 +2863,104 @@ export const bulkImportProjectsApi = async (data) => {
 export const downloadImportTemplateApi = async (type) => {
   const res = await api.get(`${apiEndpoints.BULK_IMPORT_TEMPLATE}/${type}`, {
     responseType: "blob",
+  });
+  return res.data;
+};
+
+// =========================================================================
+// MagicBricks / 99acres Real Estate Platform Specification APIs (§ 2, § 5A, § 5B, § 6)
+// =========================================================================
+
+/**
+ * 1. Get Free Listing Quota Status (§ 2)
+ */
+export const getFreeListingQuotaStatusApi = async ({ role } = {}) => {
+  const params = {};
+  if (role) params.role = role;
+  const res = await api.get(apiEndpoints.FREE_LISTING_QUOTA_STATUS, { params });
+  return res.data;
+};
+
+/**
+ * 2. Unlock Paid Buyer / Tenant Lead Contact (§ 9 & § 17)
+ */
+export const unlockFreeListingLeadApi = async ({ property_id, buyer_customer_id, payment_method = "pay_as_you_go" }) => {
+  const res = await api.post(apiEndpoints.FREE_LISTING_UNLOCK_LEAD, {
+    property_id,
+    buyer_customer_id,
+    payment_method,
+  });
+  return res.data;
+};
+
+/**
+ * 3. Pre-flight Duplicate Check for Society or Project (§ 5B)
+ */
+export const checkProjectDuplicateApi = async ({ name, city_id = null, locality_id = null, latitude = null, longitude = null, rera_number = null }) => {
+  const res = await api.post(apiEndpoints.CHECK_PROJECT_DUPLICATE, {
+    name,
+    city_id,
+    locality_id,
+    latitude,
+    longitude,
+    rera_number,
+  });
+  return res.data;
+};
+
+/**
+ * 4. Submit Missing Society / Complex Suggestion (§ 5A)
+ */
+export const suggestSocietyApi = async ({
+  name,
+  type = "society",
+  city_id = null,
+  locality_id = null,
+  sub_locality_id = null,
+  address = "",
+  pincode = "",
+  latitude = null,
+  longitude = null,
+  force_create = false,
+}) => {
+  const res = await api.post(apiEndpoints.SUGGEST_SOCIETY, {
+    name,
+    type,
+    city_id,
+    locality_id,
+    sub_locality_id,
+    address,
+    pincode,
+    latitude,
+    longitude,
+    force_create,
+  });
+  return res.data;
+};
+
+/**
+ * 5. Get User Submitted Society Suggestions (§ 5A)
+ */
+export const getMySuggestionsApi = async () => {
+  const res = await api.get(apiEndpoints.GET_MY_SUGGESTIONS);
+  return res.data;
+};
+
+/**
+ * 6. Get RERA Details & Verification Badge for a Project (§ 6 & § 10)
+ */
+export const getProjectReraDetailsApi = async (projectId) => {
+  const res = await api.get(`${apiEndpoints.GET_PROJECT_RERA_DETAILS}/${projectId}/rera-details`);
+  return res.data;
+};
+
+/**
+ * 7. Validate RERA Registration Number Format (§ 6)
+ */
+export const validateReraApi = async ({ rera_number, state_code = null }) => {
+  const res = await api.post(apiEndpoints.VALIDATE_RERA, {
+    rera_number,
+    state_code,
   });
   return res.data;
 };

@@ -43,7 +43,10 @@ const UserInterested = ({ params }) => {
     const t = useTranslation();
     const router = useRouter();
     const language = useSelector((state) => state.LanguageSettings?.active_language);
-    const slug = params?.[0] || router?.query?.slug?.split?.("/")?.[1];
+    const rawSlug = params?.[0] || router?.query?.slug;
+    const slug = typeof rawSlug === 'string'
+        ? (rawSlug.includes('/') ? rawSlug.split('/').filter(Boolean).pop() : (rawSlug.trim() || null))
+        : (Array.isArray(rawSlug) && rawSlug.length > 0 ? rawSlug[rawSlug.length - 1] : null);
 
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
