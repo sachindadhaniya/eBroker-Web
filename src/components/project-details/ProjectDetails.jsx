@@ -38,6 +38,8 @@ const UnitMatrixGrid = dynamic(() => import("../builder/UnitMatrixGrid"), { ssr:
 const ConstructionTimeline = dynamic(() => import("../builder/ConstructionTimeline"), { ssr: false });
 const BankApprovalBadges = dynamic(() => import("../builder/BankApprovalBadges"), { ssr: false });
 const TokenDepositModal = dynamic(() => import("../builder/TokenDepositModal"), { ssr: false });
+const PropertyStampDutyCalculator = dynamic(() => import("../calculator/PropertyStampDutyCalculator"), { ssr: false });
+const PropertyBrochureButton = dynamic(() => import("../brochure/PropertyBrochureButton"), { ssr: false });
 
 const ProjectDetails = () => {
   const router = useRouter();
@@ -455,6 +457,14 @@ const ProjectDetails = () => {
                 <BankApprovalBadges />
               </div>
 
+              {/* State-by-State Stamp Duty, Registration & Financial Calculator */}
+              <div className="mb-6">
+                <PropertyStampDutyCalculator
+                  propertyPrice={projectDetails?.price || projectDetails?.min_price || 7500000}
+                  state={projectDetails?.state || 'Gujarat'}
+                />
+              </div>
+
               {/* Construction Status & Milestone Tracker (8 Indian Stages) */}
               <div className="mb-6">
                 <ConstructionTimeline />
@@ -566,13 +576,12 @@ const ProjectDetails = () => {
                     Book Unit with Token Deposit
                   </button>
 
-                  <button
-                    onClick={() => toast.success("Brochure & verified cost-sheet download initiated.")}
-                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
-                  >
-                    <Download className="w-4 h-4 text-slate-600" />
-                    Download Cost Sheet & Brochure
-                  </button>
+                  <div className="w-full">
+                    <PropertyBrochureButton
+                      propertyId={projectDetails?.id}
+                      propertyTitle={projectDetails?.title}
+                    />
+                  </div>
 
                   <button
                     onClick={() => {

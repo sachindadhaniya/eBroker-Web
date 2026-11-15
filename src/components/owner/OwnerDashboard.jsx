@@ -1,4 +1,5 @@
 "use client";
+import ListingPerformanceCard from '@/components/analytics/ListingPerformanceCard';
 
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
@@ -155,18 +156,29 @@ export default function OwnerDashboard() {
             </p>
           </div>
 
-          <button
-            onClick={() => router.push("/post-property")}
-            className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm shadow-lg shadow-emerald-900/30 flex items-center gap-2 transition"
-          >
-            <FaPlus /> Post Free Property
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => router.push("/developer/crm")}
+              className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-2xl font-bold text-sm backdrop-blur-md flex items-center gap-2 transition"
+            >
+              <span>📊 Pipeline CRM</span>
+            </button>
+            <button
+              onClick={() => router.push("/post-property")}
+              className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm shadow-lg shadow-emerald-900/30 flex items-center gap-2 transition"
+            >
+              <FaPlus /> Post Free Property
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Column: Quota Meter & Property Management (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
+          {/* Houzez-Parity Listing Performance & Impressions */}
+          <ListingPerformanceCard property={ownerProperties[0]} />
+
           {/* Free Quota Meter Card */}
           <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
             <div className="flex justify-between items-center mb-4">

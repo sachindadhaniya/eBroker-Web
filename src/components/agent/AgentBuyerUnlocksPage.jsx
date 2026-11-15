@@ -114,19 +114,28 @@ export default function AgentBuyerUnlocksPage() {
 
     try {
       if (selectedLead?.propertyId && selectedLead?.buyerId) {
-        await unlockFreeListingLeadApi({
+        const res = await unlockFreeListingLeadApi({
           property_id: selectedLead.propertyId,
           buyer_customer_id: selectedLead.buyerId,
         });
-      }
-    } catch (e) {}
 
-    setLeads((prev) =>
-      prev.map((l) => (l.id === selectedLead.id ? { ...l, unlocked: true } : l))
-    );
-    setCredits((c) => Math.max(0, c - 1));
-    setIsModalOpen(false);
-    toast.success(`Contact unlocked for ${selectedLead.name}! 1 credit deducted.`);
+        if (res?.data?.error) {
+          toast.error(res.data.message || "Failed to unlock contact on server.");
+          setIsModalOpen(false);
+          return;
+        }
+      }
+
+      setLeads((prev) =>
+        prev.map((l) => (l.id === selectedLead.id ? { ...l, unlocked: true } : l))
+      );
+      setCredits((c) => Math.max(0, c - 1));
+      setIsModalOpen(false);
+      toast.success(`Contact unlocked for ${selectedLead.name}! 1 credit deducted.`);
+    } catch (e) {
+      toast.error(e?.response?.data?.message || "Failed to unlock contact. Please check your credit balance.");
+      setIsModalOpen(false);
+    }
   };
 
   const exportUnlockedCSV = () => {

@@ -50,6 +50,7 @@ import { useActiveLocale } from "@/hooks/useActiveLocale";
 const LoginModal = dynamic(() => import("../modal/LoginModal"), { ssr: false });
 const AreaConverter = dynamic(() => import("../area-converter/AreaConverter"), { ssr: false });
 const MobileMenu = dynamic(() => import("./MobileMenu"), { ssr: false });
+const VerticalReelsFeedModal = dynamic(() => import("../reels/VerticalReelsFeedModal"), { ssr: false });
 const SCROLL_THRESHOLD = 50;
 
 const Header = () => {
@@ -85,6 +86,7 @@ const Header = () => {
   const [isLocationDialogOpen, setIsLocationDialogOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const [showPartnerDropdown, setShowPartnerDropdown] = useState(false);
+  const [isReelsOpen, setIsReelsOpen] = useState(false);
 
 const activeLang = useActiveLocale();
   const activeCountry = useSelector((state) => state.CountrySettings?.active_country);
@@ -974,6 +976,17 @@ const activeLang = useActiveLocale();
 
                 </ul>
 
+                {/* 9:16 Vertical Property Reels Button */}
+                <button
+                  type="button"
+                  onClick={() => setIsReelsOpen(true)}
+                  className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 hover:bg-rose-100 px-3.5 py-1.5 text-xs font-bold text-rose-700 transition-all shadow-sm hover:shadow hover:scale-105 active:scale-95"
+                  title="Watch Property Shorts & Reels"
+                >
+                  <span className="text-sm">🎬</span>
+                  <span>{t("Reels") || "Reels"}</span>
+                </button>
+
                 {/* Partner with Us Dropdown (Agent | Builder | Agency) */}
                 <div className="relative partner-dropdown hidden xl:block">
                   <button
@@ -1178,6 +1191,11 @@ const activeLang = useActiveLocale();
       <LocationSearchWithRadius
         isOpen={isLocationDialogOpen}
         onClose={() => setIsLocationDialogOpen(false)}
+      />
+      <VerticalReelsFeedModal
+        isOpen={isReelsOpen}
+        onClose={() => setIsReelsOpen(false)}
+        city={userSelectedLocation?.city || ''}
       />
     </>
   );

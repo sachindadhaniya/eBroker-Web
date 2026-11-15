@@ -1,0 +1,45 @@
+/* Houzez-Parity Clean Print Spec Sheet */
+@media print {
+  /* Hide noisy UI elements */
+  header,
+  footer,
+  nav,
+  .no-print,
+  button,
+  .breadcrumb,
+  #chat-widget,
+  .reels-modal {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 11pt !important;
+    margin: 0 !important;
+    padding: 10mm !important;
+  }
+
+  /* Page break rules */
+  .page-break {
+    page-break-before: always;
+  }
+
+  /* Force display of high quality images */
+  img {
+    max-width: 100% !important;
+    page-break-inside: avoid;
+  }
+
+  /* Ensure card borders print neatly */
+  .border {
+    border: 1px solid #ddd !important;
+  }
+
+  .shadow,
+  .shadow-sm,
+  .shadow-md,
+  .shadow-lg {
+    box-shadow: none !important;
+  }
+}

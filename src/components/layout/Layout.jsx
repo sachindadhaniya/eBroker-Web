@@ -32,6 +32,7 @@ import UnderMaintenance from "../under-maintenance/UnderMaintenance";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import SomethingWentWrong from "../error/SomethingWentWrong";
+import AiSmartMatchModal from "../ai/AiSmartMatchModal";
 import { updateUserProfile } from "@/redux/slices/authSlice";
 import { useResolvedLocale } from "@/hooks/useResolvedLocale";
 import { useHasRehydrated } from "@/hooks/useHasRehydrated";
@@ -399,6 +400,7 @@ const Layout = ({ children }) => {
       {allowCookies && <CookieComponent />}
       {process.env.NEXT_PUBLIC_PWA_ENABLED === "true" && <PWAInstallButton />}
       {isPageNotReady && <FullScreenSpinLoader />}
+      <AiSmartMatchModal />
     </>
   );
 };

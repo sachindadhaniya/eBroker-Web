@@ -7,6 +7,7 @@ import { LuMapPin } from "react-icons/lu";
 import { IoMdTime } from "react-icons/io";
 import { ReactSVG } from "react-svg";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
+import PropertyBrochureButton from "../brochure/PropertyBrochureButton";
 
 const PropertyInfoBanner = ({ property }) => {
   const t = useTranslation();

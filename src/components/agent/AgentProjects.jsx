@@ -117,10 +117,9 @@ const AgentProjects = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isPageLoading, setIsPageLoading] = useState(false);
     const [offset, setOffset] = useState(0);
-    const [total, setTotal] = useState(15); // Dummy total count
+    const [total, setTotal] = useState(0);
     const limit = 5; // Items per page
 
-    // Dummy data for projects
     const [projects, setProjects] = useState([]);
 
     // Filters

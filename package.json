@@ -14,7 +14,8 @@
         "restart:pm2": "pm2 restart ecosystem.config.cjs",
         "stop:pm2": "pm2 stop ecosystem.config.cjs",
         "generate:standalone-htaccess": "node scripts/generate-standalone-htaccess.js",
-        "deploy:vps": "bash deploy-vps.sh"
+        "deploy:vps": "bash deploy-vps.sh",
+        "test": "node scripts/test_platform_integrity.js"
     },
     "dependencies": {
         "@cashfreepayments/cashfree-js": "^1.0.7",

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import api from '@/api/axiosMiddleware';
 
 const DOC_TYPES = [
   { value: 'SATBARA_7_12', label: '7/12 Satbara Extract (Gujarat/Maharashtra)' },
@@ -34,11 +35,10 @@ export default function DocumentVaultModal({ isOpen, onClose, propertyId, initia
     if (propertyId) formData.append('property_id', propertyId);
 
     try {
-      const res = await fetch('/api/v1/vault/upload', {
-        method: 'POST',
-        body: formData,
+      const res = await api.post('v1/vault/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
-      const data = await res.json();
+      const data = res.data;
       if (data.success) {
         setDocuments([data.data, ...documents]);
         setDocTitle('');
@@ -56,8 +56,8 @@ export default function DocumentVaultModal({ isOpen, onClose, propertyId, initia
   const handleGenerateSignedUrl = async (docId) => {
     setLoadingUrls(prev => ({ ...prev, [docId]: true }));
     try {
-      const res = await fetch(`/api/v1/vault/${docId}/signed-url`);
-      const data = await res.json();
+      const res = await api.get(`v1/vault/${docId}/signed-url`);
+      const data = res.data;
       if (data.success) {
         setSignedUrls(prev => ({
           ...prev,

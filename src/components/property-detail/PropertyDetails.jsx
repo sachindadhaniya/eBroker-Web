@@ -1,3 +1,7 @@
+
+import ScheduleTourModal from '../tours/ScheduleTourModal';
+import PropertyFloorPlanTabs from './PropertyFloorPlanTabs';
+import PropertyReviewsSection from './PropertyReviewsSection';
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import * as api from "@/api/apiRoutes";
@@ -33,6 +37,10 @@ import NoDataFound from "../no-data-found/NoDataFound";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import dynamic from "next/dynamic";
+import PropertyValuationCard from "../valuation/PropertyValuationCard";
+import PropertyLivabilityCard from "../livability/PropertyLivabilityCard";
+import PropertyStampDutyCalculator from "../calculator/PropertyStampDutyCalculator";
+import PropertyBrochureButton from "../brochure/PropertyBrochureButton";
 import { propertyDetailQueryDef, propertyDetailAdBannersQueryDef } from "@/lib/propertyDetailQueries";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { trackEvent } from "@/utils/analytics";
@@ -47,6 +55,7 @@ const BankApprovalBadges = dynamic(() => import("@/components/builder/BankApprov
 const ConstructionTimeline = dynamic(() => import("@/components/builder/ConstructionTimeline"), { ssr: false });
 
 const PropertyDetails = () => {
+    const [showScheduleTourModal, setShowScheduleTourModal] = useState(false);
   const t = useTranslation();
   const router = useRouter();
   const dispatch = useDispatch();
@@ -776,6 +785,63 @@ const PropertyDetails = () => {
                   <ConstructionTimeline milestones={propertyDetails.construction_milestones} />
                 </div>
               )}
+
+              {/* Next-Gen Property Valuation Model (AVM) */}
+              {propertyDetails && (
+                <div className="mb-6">
+                  
+                                        {/* Houzez-Parity Schedule a Tour Widget */}
+                                        <div className="mt-4 rounded-xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 text-emerald-900 shadow-sm">
+                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                                <div>
+                                                    <span className="inline-block rounded-full bg-emerald-600/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                                                        Tour This Property
+                                                    </span>
+                                                    <h4 className="text-sm font-bold text-gray-900 mt-1">Schedule an In-Person or Live Video Walkthrough</h4>
+                                                    <p className="text-xs text-gray-600">Free expert accompaniment with instant gate-pass QR token</p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowScheduleTourModal(true)}
+                                                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md hover:bg-emerald-700 transition flex items-center space-x-1.5 shrink-0"
+                                                >
+                                                    <span>📅 Schedule Showing</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <ScheduleTourModal
+                                            isOpen={showScheduleTourModal}
+                                            onClose={() => setShowScheduleTourModal(false)}
+                                            property={propData}
+                                        />
+
+                                        <PropertyFloorPlanTabs property={propData} />
+                                        <PropertyReviewsSection propertyId={propData?.id} propertyTitle={propData?.title} />
+                                        <PropertyValuationCard
+                    propertyId={propertyDetails?.id}
+                    askingPrice={propertyDetails?.price}
+                    city={propertyDetails?.city}
+                  />
+                </div>
+              )}
+
+              {/* Next-Gen Livability & WalkScore Index */}
+              {propertyDetails && (
+                <div className="mb-6">
+                  <PropertyLivabilityCard propertyId={propertyDetails?.id} />
+                </div>
+              )}
+
+              {/* State-by-State Stamp Duty, Registration Taxes & Mortgage Calculator */}
+              {propertyDetails && (
+                <div className="mb-6">
+                  <PropertyStampDutyCalculator
+                    propertyPrice={propertyDetails?.price}
+                    state={propertyDetails?.state || 'Gujarat'}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Sidebar */}
@@ -870,6 +936,11 @@ const PropertyDetails = () => {
                     </div>
                     <span className="text-xs text-indigo-600 font-bold">Calculate →</span>
                   </button>
+
+                  {/* Branded PDF Brochure & Dynamic QR */}
+                  <div className="pt-1">
+                    <PropertyBrochureButton propertyId={propertyDetails?.id} propertyTitle={propertyDetails?.title} />
+                  </div>
                 </div>
               </div>
 

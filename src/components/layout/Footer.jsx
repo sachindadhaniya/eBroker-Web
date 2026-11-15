@@ -40,19 +40,19 @@ const Footer = () => {
 
   const propertyLinks = [
     { href: "/properties", label: t("allProperties") },
-    { href: `/projects/featured-projects${getProjectFilters("", { flags: { promoted: 1 } }, locationData)}`, label: t("featuredProjects") },
-    { href: "/properties/featured-properties", label: t("featuredProperties") },
+    { href: `/projects${getProjectFilters("", { flags: { promoted: 1 } }, locationData)}`, label: t("featuredProjects") },
+    { href: `/properties${getProjectFilters("", { flags: { promoted: 1 } }, locationData)}`, label: t("featuredProperties") },
     { href: "/properties-on-map", label: t("propertiesOnMap") },
     {
-      href: "/properties/most-viewed-properties",
+      href: `/properties${getProjectFilters("", { flags: { most_views: 1 } }, locationData)}`,
       label: t("mostViewedProperties"),
     },
     {
-      href: "/properties/most-favourite-properties",
+      href: `/properties${getProjectFilters("", { flags: { most_liked: 1 } }, locationData)}`,
       label: t("mostFavouriteProperties"),
     },
     {
-      href: "/properties/properties-nearby-city",
+      href: `/properties${getProjectFilters("", { flags: { nearby: 1 } }, locationData)}`,
       label: t("propertiesNearbyCity"),
     },
     { href: "/projects", label: t("upcomingProjects") },

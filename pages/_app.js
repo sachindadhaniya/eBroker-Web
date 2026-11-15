@@ -1,4 +1,5 @@
 "use client";
+import '../src/styles/print.css';
 import { TranslationProvider } from "@/components/context/TranslationContext";
 import ErrorBoundary from "@/components/error/ErrorBoundary";
 import FullScreenSpinLoader from "@/components/ui/loaders/FullScreenSpinLoader";

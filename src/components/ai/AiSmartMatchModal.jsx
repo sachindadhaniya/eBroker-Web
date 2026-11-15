@@ -1,0 +1,161 @@
+import React, { useState } from 'react';
+import { LuSparkles, LuSearch, LuX, LuArrowRight } from 'react-icons/lu';
+import { useRouter } from 'next/router';
+
+/**
+ * Next-Gen Conversational Real Estate Assistant ("Square29 AI Smart Match")
+ * Natural language property search assistant with AI semantic intent parser.
+ */
+export default function AiSmartMatchModal() {
+    const [isOpen, setIsOpen] = useState(false);
+    const [query, setQuery] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [results, setResults] = useState(null);
+    const router = useRouter();
+
+    const samplePrompts = [
+        "3 BHK house in Rajkot under 60 lakh with parking",
+        "Luxury 4 BHK villa with garden and pool",
+        "2 BHK flat for rent near SG Highway under 25000",
+        "Commercial office space in Ahmedabad near Metro",
+    ];
+
+    const handleSearch = (searchQuery) => {
+        const q = searchQuery || query;
+        if (!q.trim()) return;
+        setQuery(q);
+        setLoading(true);
+
+        fetch(`/api/proxy?endpoint=properties/ai-smart-match?q=${encodeURIComponent(q)}&limit=6`)
+            .then(res => res.json())
+            .then(json => {
+                if (json && json.status === 'success') {
+                    setResults(json);
+                }
+            })
+            .catch(() => {})
+            .finally(() => setLoading(false));
+    };
+
+    return (
+        <>
+            {/* Floating AI Match Button on Frontend */}
+            <button
+                onClick={() => setIsOpen(true)}
+                className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all"
+            >
+                <LuSparkles className="text-lg animate-pulse" />
+                <span>AI Smart Search</span>
+            </button>
+
+            {/* AI Assistant Modal */}
+            {isOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative border border-gray-100 max-h-[90vh] flex flex-col">
+                        <button
+                            onClick={() => setIsOpen(false)}
+                            className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 w-8 h-8 rounded-full flex items-center justify-center bg-gray-50"
+                        >
+                            <LuX className="text-lg" />
+                        </button>
+
+                        <div className="flex items-center gap-2.5 mb-2">
+                            <span className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                                <LuSparkles />
+                            </span>
+                            <h3 className="text-xl font-bold text-gray-900 tracking-tight">
+                                Square29 AI Smart Match
+                            </h3>
+                        </div>
+                        <p className="text-xs text-gray-500 mb-5">
+                            Search naturally in plain English (e.g. budget, locality, bedrooms, amenities).
+                        </p>
+
+                        {/* Search Input */}
+                        <div className="relative mb-4">
+                            <input
+                                type="text"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                                placeholder="e.g. 3 BHK in Rajkot under 60 lakh with lift..."
+                                className="w-full bg-gray-50 border border-gray-200 rounded-2xl pl-11 pr-24 py-3.5 text-sm font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all"
+                            />
+                            <LuSearch className="absolute left-4 top-4 text-gray-400 text-lg" />
+                            <button
+                                onClick={() => handleSearch()}
+                                disabled={loading}
+                                className="absolute right-2 top-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-all disabled:opacity-50"
+                            >
+                                {loading ? 'Thinking...' : 'Match'}
+                            </button>
+                        </div>
+
+                        {/* Sample Prompt Pills */}
+                        {!results && (
+                            <div className="space-y-2 mb-4">
+                                <span className="text-xs font-semibold text-gray-400">Try asking:</span>
+                                <div className="flex flex-wrap gap-2">
+                                    {samplePrompts.map((p, idx) => (
+                                        <button
+                                            key={idx}
+                                            onClick={() => handleSearch(p)}
+                                            className="text-xs bg-gray-50 hover:bg-blue-50 hover:text-blue-600 border border-gray-200/60 rounded-xl px-3 py-1.5 text-gray-600 font-medium transition-all text-left"
+                                        >
+                                            &ldquo;{p}&rdquo;
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Results View */}
+                        <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                            {results && results.results && (
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-center text-xs font-semibold text-gray-500 px-1">
+                                        <span>Found {results.total_count} Smart Matches</span>
+                                        {results.parsed_intent?.city && <span>City: {results.parsed_intent.city}</span>}
+                                    </div>
+                                    {results.results.map((item) => (
+                                        <div
+                                            key={item.id}
+                                            onClick={() => {
+                                                setIsOpen(false);
+                                                router.push(`/property-details/${item.slug_id}`);
+                                            }}
+                                            className="p-4 rounded-2xl border border-gray-100 hover:border-blue-200 bg-white hover:bg-blue-50/20 cursor-pointer transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-xs"
+                                        >
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                                        {item.ai_match_score}% Match
+                                                    </span>
+                                                    <h4 className="text-sm font-bold text-gray-900 line-clamp-1">
+                                                        {item.title}
+                                                    </h4>
+                                                </div>
+                                                <p className="text-xs text-gray-500 mt-1 line-clamp-1">
+                                                    {item.city} • {item.ai_match_reasons?.join(' • ')}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-3 shrink-0">
+                                                <span className="text-sm font-extrabold text-blue-600">
+                                                    ₹{Number(item.price || 0).toLocaleString('en-IN')}
+                                                </span>
+                                                <span className="w-7 h-7 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 group-hover:text-blue-600">
+                                                    <LuArrowRight className="text-sm" />
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </>
+    );
+}
+
