@@ -531,7 +531,7 @@ const PropertySideFilter = ({
 
   // Amenity types that get their own standalone filter field + value control.
   // text/textarea (and anything else not listed) are passed as id only, no value UI.
-  const FACILITY_TYPES_WITH_UI = ["number", "dropdown", "checkbox", "radiobutton"];
+  const FACILITY_TYPES_WITH_UI = ["number", "dropdown", "checkbox", "radiobutton", "radiobox"];
 
   const getItemId = (item) => (typeof item === "object" && item !== null ? item.id : item);
   const getItemValue = (item) => (typeof item === "object" && item !== null ? item.value : undefined);
@@ -946,7 +946,7 @@ const PropertySideFilter = ({
                           const facilityName = facility.translated_name || facility.name;
                           const value = getItemValue(item);
                           const options = getFacilityOptions(facility);
-                          const isChipType = facility.type_of_parameter === "checkbox" || facility.type_of_parameter === "radiobutton";
+                          const isChipType = facility.type_of_parameter === "checkbox" || facility.type_of_parameter === "radiobutton" || facility.type_of_parameter === "radiobox";
 
                           return (
                             <div key={facilityId} className="flex flex-col gap-2">

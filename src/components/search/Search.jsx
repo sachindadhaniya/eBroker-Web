@@ -20,10 +20,13 @@ import { buildPropertyListFilters } from "@/utils/propertyListFilters";
 import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import StoriesRail from "../stories/StoriesRail";
+import dynamic from "next/dynamic";
 import { trackEvent } from "@/utils/analytics";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
 import { useActiveCountryId } from "@/hooks/useActiveCountryId";
+
+const UnifiedSearchFilterBar = dynamic(() => import("./UnifiedSearchFilterBar"), { ssr: false });
 
 const Search = () => {
   const router = useRouter();
@@ -218,6 +221,17 @@ const Search = () => {
             />
           </div>
         )}
+        <div className="mb-6">
+          <UnifiedSearchFilterBar
+            initialFilters={{ q: filterParams?.keywords || "", city: filterParams?.city || "" }}
+            totalCount={totalItems}
+            onSearchChange={(filters) => {
+              if (filters?.q !== undefined && filters.q !== filterParams?.keywords) {
+                router.push({ pathname: router.pathname, query: { ...router.query, keywords: filters.q } }, undefined, { shallow: true });
+              }
+            }}
+          />
+        </div>
         <StoriesRail />
         <FilterTopBar
           itemCount={properties.length} // Use properties.length directly

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
  * DynamicSchemaFormRenderer
@@ -28,7 +29,7 @@ const DynamicSchemaFormRenderer = ({
       try {
         setLoading(true);
         setError(null);
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://ebadmin.cc/api';
+        const baseUrl = getApiBaseUrl();
         const response = await axios.get(`${baseUrl}/v1/forms/${formCode}`, {
           params: { locale },
         });

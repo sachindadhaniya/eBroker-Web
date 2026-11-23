@@ -2,8 +2,24 @@ import React, { useState } from 'react';
 import { FiLayers, FiMaximize2, FiDollarSign, FiCheck, FiPrinter } from 'react-icons/fi';
 
 export default function PropertyFloorPlanTabs({ property }) {
-  // Support either custom floor_plans array or generate intuitive standard breakdown
-  const customPlans = property?.floor_plans || [];
+  // Support either custom floor_plans array from backend or generate intuitive standard breakdown
+  const rawPlans = Array.isArray(property?.floor_plans) && property.floor_plans.length > 0 
+    ? property.floor_plans 
+    : (typeof property?.floor_plans === 'string' && property.floor_plans.startsWith('[') 
+        ? JSON.parse(property.floor_plans) 
+        : []);
+
+  const normalizedPlans = rawPlans.map((p, i) => ({
+    title: p.title || p.name || `Level ${i + 1} Layout`,
+    size: p.size ? (String(p.size).toLowerCase().includes('sq') ? p.size : `${p.size} Sq.Ft`) : (property?.carpet_area ? `${property.carpet_area} Sq.Ft` : 'Custom Layout'),
+    beds: p.beds || p.bedrooms ? (String(p.beds || p.bedrooms).toLowerCase().includes('bed') ? (p.beds || p.bedrooms) : `${p.beds || p.bedrooms} Bedrooms`) : 'Layout Space',
+    baths: p.baths || p.bathrooms ? (String(p.baths || p.bathrooms).toLowerCase().includes('bath') || String(p.baths || p.bathrooms).toLowerCase().includes('wash') ? (p.baths || p.bathrooms) : `${p.baths || p.bathrooms} Washrooms`) : 'Attached Facilities',
+    price: p.price || (property?.price ? `₹${(property.price >= 10000000 ? (property.price / 10000000).toFixed(2) + ' Cr' : (property.price / 100000).toFixed(1) + ' Lakh')}` : 'Included in Outlay'),
+    image: p.image || property?.title_image || '/assets/images/default-floor-plan.svg',
+    features: Array.isArray(p.features) && p.features.length > 0
+      ? p.features
+      : (p.description ? p.description.split(',').map(s => s.trim()).filter(Boolean) : ['Verified Architectural Layout', 'Optimal Ventilation & Light', 'Vaastu Compliant Design']),
+  }));
 
   const defaultPlans = [
     {
@@ -35,7 +51,7 @@ export default function PropertyFloorPlanTabs({ property }) {
     },
   ];
 
-  const plans = customPlans.length > 0 ? customPlans : defaultPlans;
+  const plans = normalizedPlans.length > 0 ? normalizedPlans : defaultPlans;
   const [activeTab, setActiveTab] = useState(0);
 
   const currentPlan = plans[activeTab] || plans[0];

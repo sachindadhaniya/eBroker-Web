@@ -4,6 +4,7 @@ import Head from 'next/head';
 import axios from 'axios';
 import PublicProjectMicrosite from '@/components/builder/PublicProjectMicrosite';
 import Layout from '@/components/layout/Layout';
+import { getApiHost } from '@/utils/apiBase';
 
 export default function ProjectMicrositePage({ initialData, city, locality, slug }) {
   const router = useRouter();
@@ -50,7 +51,7 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
     const { slug, locality, projectSlug } = context.params;
     const city = slug;
     const targetSlug = projectSlug || '';
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+    const apiUrl = getApiHost();
 
     let projectData = null;
     try {

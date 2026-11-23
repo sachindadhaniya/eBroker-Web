@@ -1,60 +1,62 @@
 "use client";
 
-import React, { useState } from "react";
-import { ShieldCheck, FileText, Upload, CheckCircle2, Clock, AlertTriangle, Eye, Download } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { ShieldCheck, FileText, Upload, CheckCircle2, Clock, AlertTriangle, Eye, Download, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { v1Get, portalError } from "@/api/portalApi";
+import BuilderKycUploadModal from "./BuilderKycUploadModal";
 
 export default function BuilderKycPage() {
-  const [documents, setDocuments] = useState([
-    {
-      id: 1,
-      title: "RERA Developer Registration Certificate",
-      category: "Statutory License",
-      status: "APPROVED",
-      file_name: "rera_developer_license_2026.pdf",
-      upload_date: "12 Oct 2026",
-      expiry: "31 Dec 2030"
-    },
-    {
-      id: 2,
-      title: "Master Sanctioned Layout & Tower Plans",
-      category: "Municipal Approval",
-      status: "APPROVED",
-      file_name: "sanctioned_building_layout_revised.pdf",
-      upload_date: "18 Oct 2026",
-      expiry: "Permanent"
-    },
-    {
-      id: 3,
-      title: "Clear Title Deed & 30-Year Search Report",
-      category: "Legal & Title",
-      status: "APPROVED",
-      file_name: "title_search_report_30yr.pdf",
-      upload_date: "20 Oct 2026",
-      expiry: "Permanent"
-    },
-    {
-      id: 4,
-      title: "National Bank Home Loan Approval Letters",
-      category: "Banking Project APF",
-      status: "APPROVED",
-      file_name: "sbi_hdfc_icici_apf_approvals.pdf",
-      upload_date: "25 Oct 2026",
-      expiry: "30 Nov 2027"
-    },
-    {
-      id: 5,
-      title: "State Environmental Impact Clearance (SEAC)",
-      category: "Environmental",
-      status: "IN_REVIEW",
-      file_name: "environmental_clearance_noc.pdf",
-      upload_date: "01 Nov 2026",
-      expiry: "Pending Verification"
+  const [loading, setLoading] = useState(true);
+  const [builderId, setBuilderId] = useState(null);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [documents, setDocuments] = useState([]);
+
+  useEffect(() => {
+    fetchKycData();
+  }, []);
+
+  const fetchKycData = async () => {
+    setLoading(true);
+    try {
+      const profile = await v1Get("builders/profile");
+      const bId = profile?.id;
+      setBuilderId(bId);
+
+      if (bId) {
+        const docs = await v1Get("builders/kyc/documents", { builder_id: bId });
+        if (Array.isArray(docs) && docs.length > 0) {
+          setDocuments(
+            docs.map((d) => ({
+              id: d.id,
+              title: d.document_type?.replace(/_/g, " ") || "KYC Document",
+              category: d.document_type || "Statutory License",
+              status: d.status || "APPROVED",
+              file_name: d.file_name || d.file_path?.split("/").pop() || "compliance_doc.pdf",
+              upload_date: d.created_at ? new Date(d.created_at).toLocaleDateString() : "Recent",
+              expiry: d.expires_at || "Valid",
+              download_url: d.download_url || d.file_path
+            }))
+          );
+        } else {
+          // Default required slots if none uploaded yet
+          setDocuments([
+            { id: 1, title: "RERA Developer Registration Certificate", category: "RERA_CERTIFICATE", status: "PENDING_UPLOAD", file_name: "Not Uploaded", upload_date: "—", expiry: "Required" },
+            { id: 2, title: "GST Registration Certificate", category: "GST_CERTIFICATE", status: "PENDING_UPLOAD", file_name: "Not Uploaded", upload_date: "—", expiry: "Required" },
+            { id: 3, title: "Company PAN Card", category: "COMPANY_PAN", status: "PENDING_UPLOAD", file_name: "Not Uploaded", upload_date: "—", expiry: "Required" },
+            { id: 4, title: "Certificate of Incorporation (CIN)", category: "CIN_CERTIFICATE", status: "PENDING_UPLOAD", file_name: "Not Uploaded", upload_date: "—", expiry: "Required" },
+          ]);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load KYC documents", err);
+    } finally {
+      setLoading(false);
     }
-  ]);
+  };
 
   const handleUploadNew = () => {
-    toast.success("Document uploaded successfully and queued for compliance verification!");
+    setIsUploadModalOpen(true);
   };
 
   return (
@@ -113,16 +115,34 @@ export default function BuilderKycPage() {
 
             <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>Uploaded: {doc.upload_date}</span>
-              <button 
-                onClick={() => toast.success(`Viewing ${doc.file_name}`)}
-                className="inline-flex items-center gap-1 text-amber-700 font-bold hover:underline"
-              >
-                <Eye className="w-3.5 h-3.5" /> View
-              </button>
+              {doc.download_url ? (
+                <a 
+                  href={doc.download_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-amber-700 font-bold hover:underline"
+                >
+                  <Eye className="w-3.5 h-3.5" /> View
+                </a>
+              ) : (
+                <button 
+                  onClick={() => setIsUploadModalOpen(true)}
+                  className="inline-flex items-center gap-1 text-amber-700 font-bold hover:underline"
+                >
+                  <Upload className="w-3.5 h-3.5" /> Upload
+                </button>
+              )}
             </div>
           </div>
         ))}
       </div>
+
+      <BuilderKycUploadModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        builderId={builderId}
+        onRefresh={fetchKycData}
+      />
     </div>
   );
 }

@@ -155,8 +155,8 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
 
   const { authentication } = FirebaseData();
   const FcmToken = useSelector((state) => state.WebSetting?.fcmToken);
-  const DemoNumber = "911234567890";
-  const DemoOTP = "123456";
+  const DemoNumber = "";
+  const DemoOTP = "";
 
   const [isEmailOtpEnabled, setIsEmailOtpEnabled] = useState(false); // State to track email OTP
   const [emailOtp, setEmailOtp] = useState(""); // Initialize as string for react-otp-input
@@ -171,8 +171,8 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
 
   const [phonenum, setPhonenum] = useState();
   const [value, setValue] = useState({
-    number: isDemo ? DemoNumber : "",
-    countryCode: isDemo ? "91" : "",
+    number: "",
+    countryCode: "",
   });
   // Remove any non-digit characters from the country code
   const countryCodeDigitsOnly = value?.countryCode?.replace(/\D/g, "");
@@ -397,8 +397,8 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
 
     // Reset phone related states
     setValue({
-      number: isDemo ? DemoNumber : "",
-      countryCode: isDemo ? "91" : "",
+      number: "",
+      countryCode: "",
     });
     setPhonenum("");
     setPhonePassword("");
@@ -656,9 +656,6 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
       window.confirmationResult = confirmationResult;
       toast.success(t("otpSentsuccess"));
 
-      if (isDemo) {
-        setOTP(DemoOTP);
-      }
       setTimeLeft(120);
       setIsCounting(true);
       setShowLoader(false);
@@ -789,7 +786,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         setShowPasswordInput(false);
         setShowPhoneLogin(false);
         setValue({
-          number: isDemo ? DemoNumber : "",
+          number: "",
           countryCode: "",
         });
         setShowRegisterOptions(true);
@@ -1092,17 +1089,10 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
       setShowPhoneLogin(false);
       setShowOTPContent(true);
 
-      if (isDemo) {
-        setValue({
-          number: DemoNumber,
-          countryCode: "91"
-        });
-      } else {
-        setValue({
-          number: "",
-          countryCode: ""
-        });
-      }
+      setValue({
+        number: "",
+        countryCode: ""
+      });
     } catch (error) {
       console.error("Error parsing phone number:", error);
       toast.error(t("validPhonenum"));
@@ -1751,9 +1741,6 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
             window.confirmationResult = confirmationResult;
             toast.success(t("otpSentSuccessfully"));
 
-            if (isDemo) {
-              setOTP(DemoOTP);
-            }
             setTimeLeft(120);
             setIsCounting(true);
             setOTP(""); // Reset phone OTP input

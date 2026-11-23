@@ -6,6 +6,7 @@ import becomeBuilderImg from "@/assets/BecomeAgent.svg";
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { getLockedExclusiveRole, getRoleDisplayName } from '@/utils/roleExclusivity';
 
 const BecomeBuilderHeroSection = ({ builderBenefitCards = [] }) => {
     const router = useRouter();
@@ -16,6 +17,8 @@ const BecomeBuilderHeroSection = ({ builderBenefitCards = [] }) => {
     const isBuilderFormPending = userData?.become_builder_status === "pending";
     const isBuilderApproved = userData?.become_builder_status === "approved" && userData?.is_builder === true;
     const rejectReason = userData?.become_builder_reject_reason;
+    const lockedRole = getLockedExclusiveRole(userData);
+    const isLockedToOtherRole = Boolean(lockedRole && lockedRole !== "builder");
 
     return (
         <section className='brandBg py-8 md:py-12 lg:py-14 xl:py-[60px] px-4 md:px-0'>
@@ -34,37 +37,44 @@ const BecomeBuilderHeroSection = ({ builderBenefitCards = [] }) => {
                                 {!isBuilderApproved ? t("becomeAnBuilderDescription") : t("verifySuccessDescBuilder")}
                             </p>
                         </div>
-                        <div className='flex items-center gap-3'>
-                            {isBuilderApproved ? (
-                                <button type='button' disabled className={`rounded-lg bg-white flex items-center gap-2 p-4 opacity-80 cursor-default`}>
-                                    <span className="text-base font-medium brandColor">{t("verifySuccessTitleBuilder")}</span>
-                                </button>
-                            ) :
-                                <button type='button' disabled={isBuilderFormPending} onClick={() => router?.push(`/become-builder-form?lang=${lang}`)} className={`rounded-lg bg-white flex items-center gap-2 p-4`}>
-                                    <span className="text-base font-medium brandColor">
-                                        {isBuilderFormRejected ? t("reapplyBuilderForm") : isBuilderFormPending ? t("verificationPending") : t("getStarted")}
-                                    </span>
-                                    {!isBuilderFormPending && <LuArrowRight className='w-5 h-5 text-black' />}
-                                </button>
-                            }
-                            {isBuilderFormRejected && rejectReason && (
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <button
-                                                type='button'
-                                                className='text-white/80 hover:text-white transition-colors focus:outline-none'
-                                                aria-label='View rejection reason'
-                                            >
-                                                <MdInfoOutline className='w-6 h-6' />
-                                            </button>
-                                        </TooltipTrigger>
-                                        <TooltipContent side='right' className='bg-white text-gray-800 shadow-lg rounded-xl p-4 max-w-64'>
-                                            <p className='text-xs font-semibold text-red-500 mb-1'>{t("rejectionReason")}</p>
-                                            <p className='text-sm leadColor'>{rejectReason}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
+                        <div className='flex flex-col gap-3'>
+                            <div className='flex items-center gap-3'>
+                                {isBuilderApproved ? (
+                                    <button type='button' disabled className={`rounded-lg bg-white flex items-center gap-2 p-4 opacity-80 cursor-default`}>
+                                        <span className="text-base font-medium brandColor">{t("verifySuccessTitleBuilder")}</span>
+                                    </button>
+                                ) :
+                                    <button type='button' disabled={isBuilderFormPending || isLockedToOtherRole} onClick={() => router?.push(`/become-builder-form?lang=${lang}`)} className={`rounded-lg bg-white flex items-center gap-2 p-4 ${(isBuilderFormPending || isLockedToOtherRole) ? 'opacity-60 cursor-not-allowed' : ''}`}>
+                                        <span className="text-base font-medium brandColor">
+                                            {isLockedToOtherRole ? `Locked (${getRoleDisplayName(lockedRole)})` : isBuilderFormRejected ? t("reapplyBuilderForm") : isBuilderFormPending ? t("verificationPending") : t("getStarted")}
+                                        </span>
+                                        {!isBuilderFormPending && !isLockedToOtherRole && <LuArrowRight className='w-5 h-5 text-black' />}
+                                    </button>
+                                }
+                                {isBuilderFormRejected && rejectReason && (
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <button
+                                                    type='button'
+                                                    className='text-white/80 hover:text-white transition-colors focus:outline-none'
+                                                    aria-label='View rejection reason'
+                                                >
+                                                    <MdInfoOutline className='w-6 h-6' />
+                                                </button>
+                                            </TooltipTrigger>
+                                            <TooltipContent side='right' className='bg-white text-gray-800 shadow-lg rounded-xl p-4 max-w-64'>
+                                                <p className='text-xs font-semibold text-red-500 mb-1'>{t("rejectionReason")}</p>
+                                                <p className='text-sm leadColor'>{rejectReason}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                )}
+                            </div>
+                            {isLockedToOtherRole && (
+                                <p className='text-xs font-medium text-amber-200 bg-amber-900/40 border border-amber-300/40 rounded-lg px-3 py-2 max-w-md'>
+                                    {`This account is locked to ${getRoleDisplayName(lockedRole)} access. One account can only hold one role (Owner, Agent, Agency, Builder, or Builder Team).`}
+                                </p>
                             )}
                         </div>
                         <div className='grid grid-cols-1 sm:grid-cols-2 justify-center md:grid-cols-3 2xl:grid-cols-4 gap-4 md:gap-6'>

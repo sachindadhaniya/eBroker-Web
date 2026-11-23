@@ -1,22 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
-import { Building, MapPin, Phone, Users, Plus, ShieldCheck } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Building, MapPin, Phone, Users, Plus, ShieldCheck, Loader2, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { v1Get, v1Post, v1Delete, portalError } from "@/api/portalApi";
 
 export default function AgencyBranchesPage() {
-  const [branches, setBranches] = useState([
-    {
-      id: 1,
-      name: "Headquarters & Central Office",
-      city: "Ahmedabad",
-      address: "SG Highway, Corporate Road, Ahmedabad",
-      manager: "Principal Broker",
-      phone: "+91 98250 00000",
-      active_agents: 0,
-      is_hq: true
-    }
-  ]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [branches, setBranches] = useState([]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [newBranch, setNewBranch] = useState({
@@ -27,24 +19,69 @@ export default function AgencyBranchesPage() {
     phone: ""
   });
 
-  const handleAddBranch = (e) => {
+  useEffect(() => {
+    fetchBranches();
+  }, []);
+
+  const fetchBranches = async () => {
+    setLoading(true);
+    try {
+      const data = await v1Get("agency/branches");
+      const list = Array.isArray(data) ? data : data?.data || [];
+      if (list.length > 0) {
+        setBranches(list.map((b, idx) => ({
+          id: b.id,
+          name: b.name,
+          city: b.city?.name || b.city || "Ahmedabad",
+          address: b.address || "",
+          manager: b.manager_name || b.manager || "Branch Manager",
+          phone: b.phone || "",
+          active_agents: b.agents_count ?? 0,
+          is_hq: Boolean(b.is_hq || idx === 0)
+        })));
+      } else {
+        setBranches([]);
+      }
+    } catch (err) {
+      console.warn("Could not load branches", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddBranch = async (e) => {
     e.preventDefault();
     if (!newBranch.name || !newBranch.address) {
       toast.error("Please fill in branch name and address.");
       return;
     }
 
-    const created = {
-      id: Date.now(),
-      ...newBranch,
-      active_agents: 0,
-      is_hq: false
-    };
+    setSaving(true);
+    try {
+      await v1Post("agency/branches", {
+        name: newBranch.name,
+        address: newBranch.address,
+        phone: newBranch.phone
+      });
+      setModalOpen(false);
+      setNewBranch({ name: "", city: "Ahmedabad", address: "", manager: "", phone: "" });
+      fetchBranches();
+      toast.success("New branch office added to agency network!");
+    } catch (err) {
+      toast.error(portalError(err));
+    } finally {
+      setSaving(false);
+    }
+  };
 
-    setBranches([...branches, created]);
-    setModalOpen(false);
-    setNewBranch({ name: "", city: "Ahmedabad", address: "", manager: "", phone: "" });
-    toast.success("New branch office added to agency network!");
+  const handleDeleteBranch = async (id) => {
+    try {
+      await v1Delete(`agency/branches/${id}`);
+      setBranches(branches.filter((b) => b.id !== id));
+      toast.success("Branch removed from network.");
+    } catch (err) {
+      toast.error(portalError(err));
+    }
   };
 
   return (
@@ -70,42 +107,52 @@ export default function AgencyBranchesPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {branches.map((b) => (
-          <div key={b.id} className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
-                  <Building className="w-5 h-5" />
+      {branches.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {branches.map((b) => (
+            <div key={b.id} className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
+                    <Building className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-slate-900">{b.name}</h3>
+                    <span className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                      <MapPin className="w-3 h-3" /> {b.city}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-bold text-sm text-slate-900">{b.name}</h3>
-                  <span className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                    <MapPin className="w-3 h-3" /> {b.city}
+
+                {b.is_hq && (
+                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                    Head Office
                   </span>
-                </div>
+                )}
               </div>
 
-              {b.is_hq && (
-                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-purple-100 text-purple-800 border border-purple-200">
-                  Head Office
+              <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                {b.address}
+              </p>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span className="flex items-center gap-1">
+                  <Users className="w-3.5 h-3.5 text-purple-600" /> {b.active_agents} Agents
                 </span>
-              )}
+                <span>Manager: <strong className="text-slate-700">{b.manager || "Unassigned"}</strong></span>
+              </div>
             </div>
-
-            <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-              {b.address}
-            </p>
-
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span className="flex items-center gap-1">
-                <Users className="w-3.5 h-3.5 text-purple-600" /> {b.active_agents} Agents
-              </span>
-              <span>Manager: <strong className="text-slate-700">{b.manager || "Unassigned"}</strong></span>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
+          <Building className="w-10 h-10 mx-auto text-slate-300" />
+          <h3 className="text-sm font-bold text-slate-700">No Branch Offices Registered Yet</h3>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            Add regional branches or field offices to organize licensed agents under branch managers.
+          </p>
+        </div>
+      )}
 
       {/* Add Branch Modal */}
       {modalOpen && (

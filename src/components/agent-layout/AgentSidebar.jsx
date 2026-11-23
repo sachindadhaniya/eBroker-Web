@@ -14,7 +14,8 @@ import {
   BiDollarCircle, BiHeart,
   BiBuildingHouse,
   BiCalendar, BiExpand, BiCollapse,
-  BiChevronRight, BiImages
+  BiChevronRight, BiImages,
+  BiShareAlt, BiListCheck
 } from "react-icons/bi";
 import { RiAdvertisementLine } from "react-icons/ri";
 import { FaGlobe, FaSignOutAlt } from "react-icons/fa";
@@ -357,6 +358,16 @@ const AgentSidebar = ({ isMobile = false }) => {
           title: "NRI Video Concierge",
           icon: FaGlobe,
           url: "/agent/nri-concierge",
+        },
+        {
+          title: "Buyer Requirements Board",
+          icon: BiListCheck,
+          url: "/agent/requirements",
+        },
+        {
+          title: "Co-Broking MLS Exchange",
+          icon: BiShareAlt,
+          url: "/agent/mls",
         },
         {
           title: "Interested Inquiries",

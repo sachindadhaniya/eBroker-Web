@@ -7,6 +7,7 @@ import becomeAgentImg from "@/assets/BecomeAgent.svg";
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { getLockedExclusiveRole, getRoleDisplayName } from '@/utils/roleExclusivity';
 
 const BecomeAgencyHeroSection = ({ agencyBenefitCards = [] }) => {
     const router = useRouter();
@@ -17,6 +18,8 @@ const BecomeAgencyHeroSection = ({ agencyBenefitCards = [] }) => {
     const isAgencyFormPending = userData?.become_agency_status === "pending";
     const isAgencyApproved = userData?.become_agency_status === "approved" || userData?.is_agency === true;
     const rejectReason = userData?.become_agency_reject_reason;
+    const lockedRole = getLockedExclusiveRole(userData);
+    const isLockedToOtherRole = Boolean(lockedRole && lockedRole !== "agency");
 
     return (
         <section className='brandBg py-8 md:py-12 lg:py-14 xl:py-[60px] px-4 md:px-0'>
@@ -38,52 +41,61 @@ const BecomeAgencyHeroSection = ({ agencyBenefitCards = [] }) => {
                                 }
                             </p>
                         </div>
-                        <div className='flex items-center gap-3'>
-                            {isAgencyApproved ? (
-                                <button
-                                    type='button'
-                                    onClick={() => router?.push(`/agency/dashboard?lang=${lang || 'en'}`)}
-                                    className={`rounded-lg bg-white flex items-center gap-2 p-4 cursor-pointer hover:bg-gray-100 transition-colors shadow-lg`}
-                                >
-                                    <span className="text-base font-bold brandColor">{t("goToAgencyDashboard") || "Go to Agency Dashboard"}</span>
-                                    <LuArrowRight className='w-5 h-5 brandColor' />
-                                </button>
-                            ) : (
-                                <button
-                                    type='button'
-                                    disabled={isAgencyFormPending}
-                                    onClick={() => router?.push(`/become-agency-form?lang=${lang || 'en'}`)}
-                                    className={`rounded-lg bg-white flex items-center gap-2 p-4 ${isAgencyFormPending ? 'opacity-70 cursor-not-allowed' : 'hover:bg-gray-100 cursor-pointer'} transition-colors`}
-                                >
-                                    <span className="text-base font-medium brandColor">
-                                        {isAgencyFormRejected 
-                                            ? (t("reapplyAgencyForm") || "Reapply Agency Registration") 
-                                            : isAgencyFormPending 
-                                                ? (t("agencyVerificationPending") || "Verification Pending Review") 
-                                                : (t("registerAgencyNow") || "Register Agency Now")
-                                        }
-                                    </span>
-                                    {!isAgencyFormPending && <LuArrowRight className='w-5 h-5 text-black' />}
-                                </button>
-                            )}
-                            {isAgencyFormRejected && rejectReason && (
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <button
-                                                type='button'
-                                                className='text-white/80 hover:text-white transition-colors focus:outline-none'
-                                                aria-label='View rejection reason'
-                                            >
-                                                <MdInfoOutline className='w-6 h-6' />
-                                            </button>
-                                        </TooltipTrigger>
-                                        <TooltipContent side='bottom' className='max-w-xs bg-white text-gray-800 p-3 shadow-lg rounded-md text-sm'>
-                                            <p className='font-semibold mb-1'>{t("rejectionReason") || "Rejection Reason"}:</p>
-                                            <p>{rejectReason}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
+                        <div className='flex flex-col gap-3'>
+                            <div className='flex items-center gap-3'>
+                                {isAgencyApproved ? (
+                                    <button
+                                        type='button'
+                                        onClick={() => router?.push(`/agency/dashboard?lang=${lang || 'en'}`)}
+                                        className={`rounded-lg bg-white flex items-center gap-2 p-4 cursor-pointer hover:bg-gray-100 transition-colors shadow-lg`}
+                                    >
+                                        <span className="text-base font-bold brandColor">{t("goToAgencyDashboard") || "Go to Agency Dashboard"}</span>
+                                        <LuArrowRight className='w-5 h-5 brandColor' />
+                                    </button>
+                                ) : (
+                                    <button
+                                        type='button'
+                                        disabled={isAgencyFormPending || isLockedToOtherRole}
+                                        onClick={() => router?.push(`/become-agency-form?lang=${lang || 'en'}`)}
+                                        className={`rounded-lg bg-white flex items-center gap-2 p-4 ${(isAgencyFormPending || isLockedToOtherRole) ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-100 cursor-pointer'} transition-colors`}
+                                    >
+                                        <span className="text-base font-medium brandColor">
+                                            {isLockedToOtherRole
+                                                ? `Locked (${getRoleDisplayName(lockedRole)})`
+                                                : isAgencyFormRejected 
+                                                    ? (t("reapplyAgencyForm") || "Reapply Agency Registration") 
+                                                    : isAgencyFormPending 
+                                                        ? (t("agencyVerificationPending") || "Verification Pending Review") 
+                                                        : (t("registerAgencyNow") || "Register Agency Now")
+                                            }
+                                        </span>
+                                        {!isAgencyFormPending && !isLockedToOtherRole && <LuArrowRight className='w-5 h-5 text-black' />}
+                                    </button>
+                                )}
+                                {isAgencyFormRejected && rejectReason && (
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <button
+                                                    type='button'
+                                                    className='text-white/80 hover:text-white transition-colors focus:outline-none'
+                                                    aria-label='View rejection reason'
+                                                >
+                                                    <MdInfoOutline className='w-6 h-6' />
+                                                </button>
+                                            </TooltipTrigger>
+                                            <TooltipContent side='bottom' className='max-w-xs bg-white text-gray-800 p-3 shadow-lg rounded-md text-sm'>
+                                                <p className='font-semibold mb-1'>{t("rejectionReason") || "Rejection Reason"}:</p>
+                                                <p>{rejectReason}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                )}
+                            </div>
+                            {isLockedToOtherRole && (
+                                <p className='text-xs font-medium text-amber-200 bg-amber-900/40 border border-amber-300/40 rounded-lg px-3 py-2 max-w-md'>
+                                    {`This account is locked to ${getRoleDisplayName(lockedRole)} access. One account can only hold one role (Owner, Agent, Agency, Builder, or Builder Team).`}
+                                </p>
                             )}
                         </div>
                         <div className='flex flex-wrap gap-4'>

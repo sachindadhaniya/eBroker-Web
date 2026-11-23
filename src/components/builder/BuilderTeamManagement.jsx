@@ -6,6 +6,7 @@ import {
   CheckCircle, Briefcase, Building, Layers, AlertCircle
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { getApiHost } from "@/utils/apiBase";
 
 const BUILDER_ROLES = [
   { value: "BUILDER_ADMIN", label: "Builder Super Admin (Full Control)" },
@@ -36,7 +37,7 @@ export default function BuilderTeamManagement({ builderId }) {
   const fetchTeam = async () => {
     setLoading(true);
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+      const apiUrl = getApiHost();
       const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
       const res = await fetch(`${apiUrl}/api/v1/builders/team?builder_id=${builderId}`, {
         headers: {
@@ -64,7 +65,7 @@ export default function BuilderTeamManagement({ builderId }) {
 
     setSubmitting(true);
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+      const apiUrl = getApiHost();
       const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
       const projectIds = projectIdsInput
@@ -109,7 +110,7 @@ export default function BuilderTeamManagement({ builderId }) {
     }
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+      const apiUrl = getApiHost();
       const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
       const res = await fetch(`${apiUrl}/api/v1/builders/team/${staffId}?builder_id=${builderId}`, {

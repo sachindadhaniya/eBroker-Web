@@ -314,7 +314,7 @@ const FacilitiesComponent = ({
                                 </Select>
                             )}
 
-                            {parameter.type_of_parameter === "radiobutton" && (
+                            {(parameter.type_of_parameter === "radiobutton" || parameter.type_of_parameter === "radiobox") && (
                                 <div className="flex flex-wrap items-center gap-2">
                                     {parameter.translated_option_value && parameter.translated_option_value.map((option) => {
                                         const isSelected = formData[parameter.id] === option?.value;

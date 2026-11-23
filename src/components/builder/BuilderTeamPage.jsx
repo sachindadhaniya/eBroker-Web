@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
-import { Users, UserPlus, ShieldCheck } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Users, UserPlus, ShieldCheck, Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
+import { v1Get } from "@/api/portalApi";
 
 const BuilderTeamManagement = dynamic(
   () => import("./BuilderTeamManagement"),
@@ -10,6 +11,27 @@ const BuilderTeamManagement = dynamic(
 );
 
 export default function BuilderTeamPage() {
+  const [builderId, setBuilderId] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchBuilderContext();
+  }, []);
+
+  const fetchBuilderContext = async () => {
+    setLoading(true);
+    try {
+      const profile = await v1Get("builders/profile");
+      if (profile?.id) {
+        setBuilderId(profile.id);
+      }
+    } catch (err) {
+      console.warn("Could not load builder profile context", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Banner */}
@@ -29,7 +51,14 @@ export default function BuilderTeamPage() {
       </div>
 
       <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs">
-        <BuilderTeamManagement />
+        {loading ? (
+          <div className="py-12 flex flex-col items-center justify-center text-slate-400">
+            <Loader2 className="w-6 h-6 animate-spin text-amber-600 mb-2" />
+            <p className="text-xs">Loading sales staff team roster...</p>
+          </div>
+        ) : (
+          <BuilderTeamManagement builderId={builderId} />
+        )}
       </div>
     </div>
   );

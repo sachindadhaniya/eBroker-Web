@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { Clock, Building2, CheckCircle2 } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Clock, Building2, CheckCircle2, ChevronDown } from "lucide-react";
 import dynamic from "next/dynamic";
 
 const ConstructionTimeline = dynamic(
@@ -10,6 +10,29 @@ const ConstructionTimeline = dynamic(
 );
 
 export default function BuilderTimelinePage() {
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState(1);
+  const [loadingProjects, setLoadingProjects] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/v1/projects")
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+          setProjects(res.data);
+          setSelectedProjectId(res.data[0].id);
+        } else {
+          setProjects([]);
+          setSelectedProjectId(null);
+        }
+      })
+      .catch(() => {
+        setProjects([]);
+        setSelectedProjectId(null);
+      })
+      .finally(() => setLoadingProjects(false));
+  }, []);
+
   return (
     <div className="space-y-6">
       {/* Header Banner */}
@@ -28,10 +51,45 @@ export default function BuilderTimelinePage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs">
-        <ConstructionTimeline projectId={1} />
-      </div>
+      {/* Project Switcher Bar */}
+      {projects.length > 0 ? (
+        <>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <div className="flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-amber-600" />
+              <span className="text-xs font-bold text-slate-800">Select Development Project:</span>
+            </div>
+
+            <div className="w-full sm:w-80">
+              <select
+                value={selectedProjectId || ""}
+                onChange={(e) => setSelectedProjectId(Number(e.target.value))}
+                className="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+              >
+                {projects.map((proj) => (
+                  <option key={proj.id} value={proj.id}>
+                    {proj.title || proj.name || `Project #${proj.id}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs">
+            <ConstructionTimeline projectId={selectedProjectId} />
+          </div>
+        </>
+      ) : (
+        <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/80 space-y-3">
+          <div className="p-3 bg-amber-50 text-amber-600 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+            <Building2 className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-semibold text-slate-900">No Projects Found</h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Launch or register your first real estate development project to begin tracking live certified civil milestones.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
-

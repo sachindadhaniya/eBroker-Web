@@ -1,3 +1,4 @@
+import Head from "next/head";
 import Cookies from "js-cookie";
 import * as api from "@/api/apiRoutes";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -33,6 +34,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import SomethingWentWrong from "../error/SomethingWentWrong";
 import AiSmartMatchModal from "../ai/AiSmartMatchModal";
+import PropertyAiCopilotModal from "../ai/PropertyAiCopilotModal";
+import { Sparkles } from "lucide-react";
 import { updateUserProfile } from "@/redux/slices/authSlice";
 import { useResolvedLocale } from "@/hooks/useResolvedLocale";
 import { useHasRehydrated } from "@/hooks/useHasRehydrated";
@@ -51,6 +54,8 @@ const Layout = ({ children }) => {
   const [isInitialLoading, setIsInitialLoading] = useState(false); // Only for initial app load
   const [isRouteChanging, setIsRouteChanging] = useState(false); // Only for route changes
   const [isError, setIsError] = useState(false);
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+
   // Starts false on both server and the client's first render so SSR output matches exactly; only flips true after mount (effect below), keeping isPageNotReady from gating the very first paint (webSettings/language bootstrap can never be "ready" during SSR).
   const [hasMounted, setHasMounted] = useState(false);
   useEffect(() => {
@@ -87,9 +92,36 @@ const Layout = ({ children }) => {
     const data = webSettingsQuery.data;
     if (!data || typeof document === "undefined") return;
 
-    document.documentElement.style.setProperty("--primary-color", data?.system_color || "#0453fb");
-    document.documentElement.style.setProperty("--primary-color-dark", "#0346d8");
+    const primaryColor = data?.theme_primary_color || data?.system_color || "#0453fb";
+    const hoverColor = data?.theme_hover_color || "#0346d8";
+    const headerBg = data?.header_background_color || "#ffffff";
+    const headerText = data?.header_text_color || "#1f2937";
+    const topBarBg = data?.top_bar_background_color || primaryColor;
+    const topBarText = data?.top_bar_text_color || "#ffffff";
+    const footerBg = data?.footer_background_color || "#181818";
+    const footerText = data?.footer_text_color || "#9ca3af";
+    const footerHeading = data?.footer_heading_color || "#ffffff";
+    const featuredBadgeBg = data?.badge_featured_bg_color || "#f59e0b";
+    const verifiedBadgeBg = data?.badge_verified_bg_color || "#10b981";
+
+    document.documentElement.style.setProperty("--primary-color", primaryColor);
+    document.documentElement.style.setProperty("--primary-color-dark", hoverColor);
+    document.documentElement.style.setProperty("--primary-hover", hoverColor);
     document.documentElement.style.setProperty("--primary-color-light", "#6b9dff");
+    document.documentElement.style.setProperty("--brand-color", footerBg);
+    document.documentElement.style.setProperty("--header-bg", headerBg);
+    document.documentElement.style.setProperty("--header-text", headerText);
+    document.documentElement.style.setProperty("--top-bar-bg", topBarBg);
+    document.documentElement.style.setProperty("--top-bar-text", topBarText);
+    document.documentElement.style.setProperty("--footer-bg", footerBg);
+    document.documentElement.style.setProperty("--footer-text", footerText);
+    document.documentElement.style.setProperty("--footer-heading", footerHeading);
+    document.documentElement.style.setProperty("--badge-featured-bg", featuredBadgeBg);
+    document.documentElement.style.setProperty("--badge-verified-bg", verifiedBadgeBg);
+    if (data?.primary_font_family) {
+      document.documentElement.style.setProperty("--font-primary", `'${data.primary_font_family}', sans-serif`);
+    }
+
     document.documentElement.style.setProperty("--primary-category-background", data?.category_background);
     document.documentElement.style.setProperty("--primary-sell", data?.sell_web_color);
     document.documentElement.style.setProperty("--primary-rent", data?.rent_web_color);
@@ -394,13 +426,47 @@ const Layout = ({ children }) => {
   // {children} must stay mounted regardless of isPageNotReady once rendered. isPageNotReady is forced false on the very first render so SSR/first paint match; once hasMounted flips true it re-evaluates and can find webSettingsQuery/language still loading (any ssr:false page never gets SSR-prefetched data), flipping back to "not ready". Previously that rendered <FullScreenSpinLoader/> INSTEAD of {children}, unmounting/remounting the page and re-running every effect from scratch — a real duplicate-request bug (get-added-properties/ad-banners firing twice in UserPropertyDetails), not just a wasted render. FullScreenSpinLoader is a `fixed inset-0 z-50` opaque overlay, so rendering it alongside {children} instead looks identical with none of the remount cost.
   return (
     <>
+      <Head>
+        {webSettings?.primary_font_family && (
+          <link
+            rel="stylesheet"
+            href={`https://fonts.googleapis.com/css2?family=${encodeURIComponent(webSettings.primary_font_family)}:wght@300;400;500;600;700;800&display=swap`}
+          />
+        )}
+        {webSettings?.custom_css && (
+          <style id="homzen-custom-appearance-css" dangerouslySetInnerHTML={{ __html: webSettings.custom_css }} />
+        )}
+        {webSettings?.custom_header_js && (
+          <script id="homzen-custom-header-js" dangerouslySetInnerHTML={{ __html: webSettings.custom_header_js }} />
+        )}
+      </Head>
       <Header />
       <main className={`h-full ${isUserListingPages ? "" : "min-h-screen"} w-full`}>{children}</main>
       <Footer />
+      {webSettings?.custom_footer_js && (
+        <script id="homzen-custom-footer-js" dangerouslySetInnerHTML={{ __html: webSettings.custom_footer_js }} />
+      )}
       {allowCookies && <CookieComponent />}
       {process.env.NEXT_PUBLIC_PWA_ENABLED === "true" && <PWAInstallButton />}
       {isPageNotReady && <FullScreenSpinLoader />}
       <AiSmartMatchModal />
+
+      {/* Floating Real Estate AI Copilot Launcher */}
+      <button
+        type="button"
+        onClick={() => setIsCopilotOpen(true)}
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-full shadow-xl hover:shadow-2xl transition duration-200 transform hover:scale-105"
+        title="Open Square29 AI Copilot"
+      >
+        <Sparkles className="w-5 h-5 text-amber-300 animate-spin-slow" />
+        <span className="text-xs font-bold tracking-wide">AI Copilot</span>
+      </button>
+
+      {/* AI Copilot Interactive Window */}
+      <PropertyAiCopilotModal
+        isOpen={isCopilotOpen}
+        onClose={() => setIsCopilotOpen(false)}
+      />
     </>
   );
 };

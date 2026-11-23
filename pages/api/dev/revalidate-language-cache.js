@@ -2,11 +2,11 @@ import crypto from "crypto";
 import { invalidateLanguageDataCache } from "@/lib/languageDataCache";
 import { invalidateWebSettingsCache } from "@/lib/webSettingsCache";
 
-// Static developer secret for POST /api/dev/revalidate-language-cache (header: x-revalidate-secret); rotate by changing this value and deploying, no env var to update separately.
-const REVALIDATE_SECRET = "d8dbdb0997f99954d7ea2e1c6645779e3b9819542af7a384c4957b7c3326ec86";
+// Read developer revalidation secret from environment variable (must not be hardcoded in source).
+const REVALIDATE_SECRET = process.env.REVALIDATE_SECRET || "";
 
 const safeCompare = (a, b) => {
-  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) return false;

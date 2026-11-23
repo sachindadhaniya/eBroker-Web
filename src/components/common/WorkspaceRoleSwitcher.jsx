@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import { useDispatch, useSelector } from "react-redux";
 import { getWorkspaceContextApi, switchWorkspaceApi } from "@/api/apiRoutes";
 import { setRole, setActiveTenant } from "@/redux/slices/authSlice";
+import { getLockedExclusiveRole } from "@/utils/roleExclusivity";
 import { useTranslation } from "../context/TranslationContext";
 import toast from "react-hot-toast";
 import { 
@@ -50,13 +51,37 @@ const ROLE_CONFIG = {
     badgeClass: "bg-amber-600",
     landingRoute: "/builder/dashboard",
   },
-  BUILDER_SALES_MANAGER: {
-    label: "Builder Sales Desk",
-    description: "Leads, discounts & unit reservations",
+  BUILDER: {
+    label: "Builder Portal",
+    description: "Projects, unit inventory & booking matrix",
     icon: BiBuildingHouse,
     colorClass: "bg-amber-50 text-amber-800 border-amber-300",
     badgeClass: "bg-amber-600",
     landingRoute: "/builder/dashboard",
+  },
+  BUILDER_TEAM: {
+    label: "Builder Team",
+    description: "Site sales, gate passes & assigned leads",
+    icon: BiBuildingHouse,
+    colorClass: "bg-teal-50 text-teal-800 border-teal-300",
+    badgeClass: "bg-teal-600",
+    landingRoute: "/builder-team/dashboard",
+  },
+  AGENCY: {
+    label: "Agency Portal",
+    description: "Pooled quotas, branches & team roster",
+    icon: BiBriefcase,
+    colorClass: "bg-indigo-50 text-indigo-800 border-indigo-300",
+    badgeClass: "bg-indigo-600",
+    landingRoute: "/agency/dashboard",
+  },
+  AGENCY_ADMIN: {
+    label: "Agency Portal",
+    description: "Pooled quotas, branches & team roster",
+    icon: BiBriefcase,
+    colorClass: "bg-indigo-50 text-indigo-800 border-indigo-300",
+    badgeClass: "bg-indigo-600",
+    landingRoute: "/agency/dashboard",
   },
 };
 
@@ -115,13 +140,55 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
     return null; // Only show for logged in personas
   }
 
-  // Available roles list from API context or fallback based on user capabilities
-  const availableRoles = contextData?.available_roles || [
-    "BUYER",
-    "OWNER",
-    ...(userData?.is_agent ? ["AGENT"] : []),
-    ...(userData?.is_builder ? ["BUILDER_ADMIN"] : []),
-  ];
+  // Super Admin has universal cross-role access to all workspaces
+  const isSuperAdmin = Boolean(
+    userData?.is_super_admin ||
+    userData?.type === "admin" ||
+    userData?.type === 0 ||
+    userData?.type === "0" ||
+    userData?.role === "super_admin" ||
+    userData?.role === "Super Admin" ||
+    userData?.role === "ADMIN" ||
+    userData?.role === "SUPER_ADMIN"
+  );
+
+  // Single-role exclusivity: always allow BUYER + at most ONE exclusive workspace (Super Admin gets all)
+  const lockedRole = getLockedExclusiveRole(userData);
+  const fallbackRoles = isSuperAdmin
+    ? ["BUYER", "OWNER", "AGENT", "AGENCY", "BUILDER", "BUILDER_TEAM"]
+    : ["BUYER"];
+  if (!isSuperAdmin) {
+    if (!lockedRole || lockedRole === "owner") {
+      fallbackRoles.push("OWNER");
+    } else if (lockedRole === "agent") {
+      fallbackRoles.push("AGENT");
+    } else if (lockedRole === "agency") {
+      fallbackRoles.push("AGENCY");
+    } else if (lockedRole === "builder") {
+      fallbackRoles.push("BUILDER");
+    } else if (lockedRole === "builder_team") {
+      fallbackRoles.push("BUILDER_TEAM");
+    }
+  }
+
+  const rawRoles = Array.isArray(contextData?.available_roles)
+    ? contextData.available_roles
+    : fallbackRoles;
+  const availableRoles = [];
+  const seen = new Set();
+  rawRoles.forEach((role) => {
+    const upper = String(role || "").toUpperCase();
+    const canonical =
+      upper === "BUILDER_ADMIN"
+        ? "BUILDER"
+        : upper === "AGENCY_ADMIN"
+          ? "AGENCY"
+          : upper;
+    if (canonical && !seen.has(canonical)) {
+      seen.add(canonical);
+      availableRoles.push(upper === "BUILDER" ? "BUILDER" : canonical);
+    }
+  });
 
   const currentRoleKey = (
     contextData?.active_role ||
@@ -204,7 +271,7 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
               Select Workspace
             </span>
             <span className="flex items-center gap-1 text-[11px] text-gray-500">
-              <BiTransfer className="w-3.5 h-3.5" /> Multi-Role
+              <BiTransfer className="w-3.5 h-3.5" /> 1 Account • 1 Role
             </span>
           </div>
 
@@ -261,8 +328,21 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
           </div>
 
           {/* Context Footer */}
+          <div className="px-3.5 py-2 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+            <span>Enterprise Multi-Role CRM</span>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                router.push('/developer/crm');
+              }}
+              className="text-blue-600 hover:text-blue-700 font-bold hover:underline"
+            >
+              Open CRM Board →
+            </button>
+          </div>
           {contextData?.active_tenant && (
-            <div className="px-3.5 py-2 bg-gray-50/80 border-t border-gray-100 text-[11px] text-gray-500">
+            <div className="px-3.5 py-1.5 bg-gray-50 border-t border-gray-100 text-[10px] text-gray-500">
               Tenant: <span className="font-semibold text-gray-700">{contextData.active_tenant.name}</span>
             </div>
           )}

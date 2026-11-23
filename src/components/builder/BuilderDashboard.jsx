@@ -5,6 +5,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
+import { getApiHost } from "@/utils/apiBase";
 import { 
   Building2, 
   Layers, 
@@ -70,7 +71,7 @@ export default function BuilderDashboard() {
   useEffect(() => {
     async function loadBuilderProfile() {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+        const apiUrl = getApiHost();
         const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
         const res = await fetch(`${apiUrl}/api/v1/builders?user_id=${userData?.id || ''}`, {
           headers: {

@@ -1,5 +1,8 @@
 "use client"
 import PortalLeadDesk from '@/components/portal/PortalLeadDesk';
+import PortalQuoteDesk from '@/components/portal/PortalQuoteDesk';
+import PortalCollectionDesk from '@/components/portal/PortalCollectionDesk';
+import PortalCommissionDesk from '@/components/portal/PortalCommissionDesk';
 import { useRouter } from 'next/router'
 import AgentAdvertisement from './AgentAdvertisement'
 import AgentProjects from './AgentProjects'
@@ -25,6 +28,8 @@ import AgentFollowers from './AgentFollowers'
 import AgentSlaLeadsPage from './AgentSlaLeadsPage'
 import AgentBuyerUnlocksPage from './AgentBuyerUnlocksPage'
 import AgentNriConciergePage from './AgentNriConciergePage'
+import AgentRequirementsPage from './AgentRequirementsPage'
+import AgencyMlsPage from '@/components/agency/AgencyMlsPage'
 
 
 // Root component to render the agent dashboard related pages
@@ -45,6 +50,11 @@ const AgentRoot = ({ notificationData }) => {
     // Component mapping object for more efficient routing
     const componentMap = {
         "leads": () => <PortalLeadDesk role="agent" />,
+        "quotes": () => <PortalQuoteDesk role="agent" />,
+        "collections": () => <PortalCollectionDesk role="agent" />,
+        "commissions": () => <PortalCommissionDesk role="agent" />,
+        "requirements": AgentRequirementsPage,
+        "mls": AgencyMlsPage,
         "dashboard": NewAgentDashboard,
         "advertisement": AgentAdvertisement,
         "properties": AgentProperties,

@@ -33,6 +33,9 @@ export default function withRoleGuard(WrappedComponent, allowedRoles = [], redir
         // Check user attributes from API
         if (userData?.is_agent) userRoles.push("agent");
         if (userData?.is_builder) userRoles.push("builder");
+        if (userData?.is_owner || userData?.has_properties || (userData?.properties_count && userData.properties_count > 0)) userRoles.push("owner");
+        if (userData?.is_agency || userData?.agency_id || activeTenant?.type?.toLowerCase() === "agency") userRoles.push("agency");
+        if (!userData?.is_builder && !userData?.is_agent) userRoles.push("buyer", "user");
         if (activeTenant?.type) userRoles.push(activeTenant.type.toLowerCase());
 
         const hasPermission = allowedRoles.some((role) =>

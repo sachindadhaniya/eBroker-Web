@@ -234,3 +234,17 @@ export const SUGGEST_SOCIETY = "v1/societies/suggest";
 export const GET_MY_SUGGESTIONS = "v1/projects/suggestions/my";
 export const GET_PROJECT_RERA_DETAILS = "v1/projects";
 export const VALIDATE_RERA = "v1/projects/validate-rera";
+
+// Captive Society & Gate Pass Funnel
+export const SOCIETY_GATE_PASS_GENERATE = "v1/society/gate-pass/generate";
+export const SOCIETY_GATE_PASS_VERIFY = "v1/society/gate-pass/verify";
+export const SOCIETY_GATE_PASS_CHECKOUT = "v1/society/gate-pass/checkout";
+export const SOCIETY_GATE_PASS_CONVERT_INTENT = "v1/society/gate-pass/convert-intent";
+export const SOCIETY_GATE_PASS_METRICS = "v1/society/gate-pass/metrics";
+
+// Programmatic SEO (pSEO) Landing Page Engine
+export const PSEO_LANDING_PAGE = "v1/seo/pseo-landing-page";
+export const PSEO_PROGRAMMATIC_ROUTES = "v1/seo/programmatic-routes";
+
+// Multi-Role Communication & Template Engine
+export const GET_COMMUNICATION_TEMPLATES = "v1/communication/templates";

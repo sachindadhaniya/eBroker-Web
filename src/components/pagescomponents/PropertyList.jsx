@@ -1,6 +1,10 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
+import dynamic from "next/dynamic";
 import { useSelector, useDispatch } from "react-redux";
+
+const PropertiesOnMap = dynamic(() => import("../properties-on-map/PropertiesOnMap"), { ssr: false });
+const HomePropertiesOnMap = dynamic(() => import("../homepagesections/HomePropertiesOnMap"), { ssr: false });
 import { setLockedFilter } from "@/redux/slices/propertyListSlice";
 import { clearLocationAction } from "@/redux/slices/locationSlice";
 import Layout from "../layout/Layout";
@@ -55,6 +59,8 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
   // Flips false during a country's language switch — wait for it before clearing/refetching.
   const isLanguageLoaded = useSelector((state) => state.LanguageSettings?.isLanguageLoaded);
   const language = useActiveLocale();
+  const webSettings = useSelector((state) => state.WebSetting?.data);
+  const listingLayout = webSettings?.real_estate_property_listing_layout || "sidebar";
 
 
   const citySlug = slug;
@@ -475,6 +481,14 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
   const belowSidebarFilterAdBanner = adBannersQuery?.data?.find(banner => banner?.placement === 'sidebar_below_filters');
 
   // --- JSX Return ---
+  if (listingLayout === "half-map") {
+    return (
+      <Layout>
+        <PropertiesOnMap />
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <NewBreadcrumb
@@ -514,6 +528,11 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
           <StoriesRail category_id={isCategoryPage ? categoryId : ""} />
         )}
 
+        {listingLayout === "top-map" && (
+          <div className="my-6">
+            <HomePropertiesOnMap data={filteredProperties} title={t("propertiesOnMap") || "Properties On Map"} />
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
           {/* Mobile Filter Button - Only visible on mobile */}

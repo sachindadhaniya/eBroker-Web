@@ -65,6 +65,8 @@ const MapSection = dynamic(() => import('../homepagesections/HomePropertiesOnMap
 const AllPropertiesSection = dynamic(() => import('../homepagesections/AllPropertiesSection'), { ssr: false, loading: () => <PropertySectionSkeleton /> });
 const CuratedPropertiesSection = dynamic(() => import('../homepagesections/CuratedSection'), { loading: () => <PropertySectionSkeleton /> });
 const CuratedProjectsSection = dynamic(() => import('../homepagesections/CuratedSection'), { loading: () => <ProjectsSkeleton /> });
+const HomeServicesHubSection = dynamic(() => import('../services/HomeServicesHubSection'), { ssr: false });
+const SocietyRedevelopmentDesk = dynamic(() => import('../redevelopment/SocietyRedevelopmentDesk'), { ssr: false });
 
 // Mapping section types to API response keys
 const SECTION_TYPE_TO_KEY_MAP = {
@@ -639,6 +641,14 @@ const Home = () => {
                 {/* ALL PROPERTIES */}
                 {/* ===================== */}
                 {showAllPropertiesSection ? <AllPropertiesSection /> : null}
+            </div>
+
+            {/* ===================== */}
+            {/* HOME SERVICES & REDEVELOPMENT */}
+            {/* ===================== */}
+            <div className="container mx-auto px-4 my-8 space-y-8">
+                <HomeServicesHubSection city={userSelectedLocation?.city || "Ahmedabad"} />
+                <SocietyRedevelopmentDesk />
             </div>
 
             {/* ===================== */}

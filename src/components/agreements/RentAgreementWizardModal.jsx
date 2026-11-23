@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
  * RentAgreementWizardModal - 4-Step Multilingual Leave & License Generator
@@ -17,6 +18,9 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
     const [stampState, setStampState] = useState('Gujarat');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [executedAgreement, setExecutedAgreement] = useState(null);
+    const [verifying, setVerifying] = useState(false);
+    const [verificationResult, setVerificationResult] = useState(null);
 
     // Form State
     const [formData, setFormData] = useState({
@@ -97,7 +101,9 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
     const handleFinalCheckout = async () => {
         setLoading(true);
         setError(null);
+        setVerificationResult(null);
         try {
+            const apiBase = getApiBaseUrl();
             const payload = {
                 ...formData,
                 stamp_state: stampState,
@@ -105,7 +111,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                 payment_reference: 'PG-PAY-' + Date.now()
             };
 
-            const response = await fetch('/api/v1/rent-agreements/initiate', {
+            const response = await fetch(`${apiBase}/v1/rent-agreements/initiate`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -113,18 +119,19 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
             const result = await response.json();
 
             if (!result.error && result.agreement) {
-                // Checkout stamp
-                await fetch(`/api/v1/rent-agreements/${result.agreement.id}/checkout-stamp`, {
+                const checkoutRes = await fetch(`${apiBase}/v1/rent-agreements/${result.agreement.id}/checkout-stamp`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ language: language, payment_reference: 'STAMP-OK-' + Date.now() })
                 });
+                const checkoutJson = await checkoutRes.json();
+                const finalAgreement = checkoutJson?.agreement || result.agreement;
 
+                setExecutedAgreement(finalAgreement);
+                setStep(5);
                 if (onAgreementGenerated) {
-                    onAgreementGenerated(result.agreement);
+                    onAgreementGenerated(finalAgreement);
                 }
-                alert('Agreement successfully generated and stamped! You can now download the official PDF.');
-                onClose();
             } else {
                 setError(result.message || 'Failed to generate agreement.');
             }
@@ -132,6 +139,30 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
             setError(err.message || 'Network error occurred.');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleVerifyIntegrity = async () => {
+        if (!executedAgreement?.agreement_code) return;
+        setVerifying(true);
+        setError(null);
+        try {
+            const hashParam = executedAgreement.document_hash
+                ? `?hash=${encodeURIComponent(executedAgreement.document_hash)}`
+                : '';
+            const res = await fetch(
+                `${getApiBaseUrl()}/v1/rent-agreements/verify/${encodeURIComponent(executedAgreement.agreement_code)}${hashParam}`
+            );
+            const json = await res.json();
+            if (!json.error && json.verification) {
+                setVerificationResult(json.verification);
+            } else {
+                setError(json.message || 'Verification check failed.');
+            }
+        } catch (err) {
+            setError(err.message || 'Verification network error.');
+        } finally {
+            setVerifying(false);
         }
     };
 
@@ -194,6 +225,81 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                     {error && (
                         <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
                             {error}
+                        </div>
+                    )}
+
+                    {executedAgreement && (
+                        <div className="space-y-4">
+                            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-900">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 className="font-bold text-base">Official Agreement Executed &amp; Stamped</h3>
+                                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
+                                        {executedAgreement.esign_status || executedAgreement.status || 'STAMP_PAID'}
+                                    </span>
+                                </div>
+                                <p className="text-xs text-emerald-800 mt-1">
+                                    Code: <strong className="font-mono">{executedAgreement.agreement_code}</strong>
+                                    {executedAgreement.estamp_certificate_no ? ` • Certificate: ${executedAgreement.estamp_certificate_no}` : ''}
+                                </p>
+                            </div>
+
+                            <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-2">
+                                <div className="flex justify-between gap-4">
+                                    <span className="text-gray-500">eSign Provider:</span>
+                                    <span className="font-semibold text-gray-900 uppercase">{executedAgreement.esign_provider || 'internal_pdf'}</span>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                    <span className="text-gray-500">SHA-256 Digest:</span>
+                                    <span className="font-mono text-gray-900">
+                                        {executedAgreement.document_hash
+                                            ? `${executedAgreement.document_hash.slice(0, 16)}...${executedAgreement.document_hash.slice(-12)}`
+                                            : 'Generated on PDF stream'}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        window.open(
+                                            `${getApiBaseUrl()}/v1/rent-agreements/${executedAgreement.id}/download-pdf`,
+                                            '_blank',
+                                            'noopener,noreferrer'
+                                        )
+                                    }
+                                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow"
+                                >
+                                    Download Verified PDF
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={verifying}
+                                    onClick={handleVerifyIntegrity}
+                                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow disabled:opacity-50"
+                                >
+                                    {verifying ? 'Verifying...' : 'Verify Cryptographic Integrity'}
+                                </button>
+                            </div>
+
+                            {verificationResult && (
+                                <div
+                                    className={`p-3 rounded-xl border text-xs ${
+                                        verificationResult.hash_verified
+                                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                                            : 'bg-rose-50 border-rose-300 text-rose-900'
+                                    }`}
+                                >
+                                    <strong>
+                                        {verificationResult.hash_verified
+                                            ? 'SHA-256 Integrity Verified: Document matches registered digest.'
+                                            : 'Checksum mismatch detected!'}
+                                    </strong>
+                                    <div className="mt-1 font-mono text-[11px] break-all">
+                                        {verificationResult.document_hash}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -489,34 +595,51 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
 
                 {/* Footer Controls */}
                 <div className="bg-gray-50 px-6 py-4 border-t flex justify-between items-center">
-                    <button
-                        type="button"
-                        onClick={step === 1 ? onClose : handleBack}
-                        className="px-4 py-2 border rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-100"
-                    >
-                        {step === 1 ? 'Cancel' : '← Back'}
-                    </button>
+                    {executedAgreement ? (
+                        <>
+                            <span className="text-xs text-emerald-700 font-semibold">
+                                Executed Agreement Receipt Ready
+                            </span>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="px-5 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold shadow hover:bg-slate-800"
+                            >
+                                Done &amp; Close
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button
+                                type="button"
+                                onClick={step === 1 ? onClose : handleBack}
+                                className="px-4 py-2 border rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-100"
+                            >
+                                {step === 1 ? 'Cancel' : '← Back'}
+                            </button>
 
-                    <div className="flex gap-2">
-                        {step < 4 ? (
-                            <button
-                                type="button"
-                                onClick={handleNext}
-                                className="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow hover:bg-indigo-700"
-                            >
-                                Next Step →
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                disabled={loading}
-                                onClick={handleFinalCheckout}
-                                className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold shadow hover:bg-emerald-700 disabled:opacity-50"
-                            >
-                                {loading ? 'Processing...' : `Pay ₹${totalStampPayable} & Download PDF`}
-                            </button>
-                        )}
-                    </div>
+                            <div className="flex gap-2">
+                                {step < 4 ? (
+                                    <button
+                                        type="button"
+                                        onClick={handleNext}
+                                        className="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow hover:bg-indigo-700"
+                                    >
+                                        Next Step →
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        disabled={loading}
+                                        onClick={handleFinalCheckout}
+                                        className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold shadow hover:bg-emerald-700 disabled:opacity-50"
+                                    >
+                                        {loading ? 'Processing...' : `Pay ₹${totalStampPayable} & Generate PDF`}
+                                    </button>
+                                )}
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </div>

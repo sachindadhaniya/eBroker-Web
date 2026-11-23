@@ -14,6 +14,10 @@ export default function handler(req, res) {
   if (typeof token !== "string" || !token) {
     return res.status(400).json({ error: "Missing token" });
   }
+  // Reject tokens containing Set-Cookie delimiters or control characters (prevents cookie-attribute injection).
+  if (!/^[A-Za-z0-9._|~+-]+$/.test(token)) {
+    return res.status(400).json({ error: "Invalid token format" });
+  }
 
   const exp = decodeJwtExpiry(token);
   const maxAgeSeconds = exp !== null ? Math.floor(exp - Date.now() / 1000) : DEFAULT_MAX_AGE_SECONDS;

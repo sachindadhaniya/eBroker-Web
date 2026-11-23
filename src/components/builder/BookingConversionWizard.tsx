@@ -62,7 +62,14 @@ export const BookingConversionWizard: React.FC<Props> = ({
   const [paymentMode, setPaymentMode] = useState<string>('NEFT');
   const [enforceReraCap, setEnforceReraCap] = useState<boolean>(true);
 
-  const [channelPartnerCode, setChannelPartnerCode] = useState<string>('');
+  const [channelPartnerCode, setChannelPartnerCode] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        return sessionStorage.getItem('square29_cp_code') || '';
+      } catch (e) {}
+    }
+    return '';
+  });
   const [channelPartnerName, setChannelPartnerName] = useState<string>('');
   const [cpCommissionPct, setCpCommissionPct] = useState<number>(2.0);
 

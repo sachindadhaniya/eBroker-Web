@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { timeAgo } from "@/utils/helperFunction";
 import { useTranslation } from "../context/TranslationContext";
 import CustomLink from "../context/CustomLink";
+import sanitizeHtml from "@/utils/sanitizeHtml";
 
 const ArticleCard = ({ item }) => {
   const t = useTranslation();
@@ -35,7 +36,7 @@ const ArticleCard = ({ item }) => {
         <h2 className="text-base font-bold">{item?.translated_title || item?.title}</h2>
         <div
           className="secondryTextColor mt-4 overflow-hidden text-ellipsis text-sm leading-6 line-clamp-1"
-          dangerouslySetInnerHTML={{ __html: item?.translated_description || item?.description }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(item?.translated_description || item?.description || "") }}
           itemProp="description"
         />
         <CustomLink

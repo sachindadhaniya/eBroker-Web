@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { 
   Users, 
@@ -13,13 +13,33 @@ import {
   MoreVertical, 
   Building, 
   Inbox,
-  Filter
+  Filter,
+  Loader2
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { v1Get } from "@/api/portalApi";
 
 export default function AgencyFleetPage() {
   const [search, setSearch] = useState("");
   const [agents, setAgents] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchAgents();
+  }, []);
+
+  const fetchAgents = async () => {
+    setLoading(true);
+    try {
+      const data = await v1Get("agency/agents");
+      const list = Array.isArray(data) ? data : data?.data || [];
+      setAgents(list);
+    } catch (err) {
+      console.warn("Could not load agency agents", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredAgents = agents.filter(
     (a) =>
@@ -98,14 +118,17 @@ export default function AgencyFleetPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredAgents.map((agent) => (
-                  <tr key={agent.id} className="hover:bg-slate-50/60">
+                  <tr key={agent.membership_id || agent.id} className="hover:bg-slate-50/60">
                     <td className="py-3 px-4 font-semibold text-slate-900">{agent.name}</td>
-                    <td className="py-3 px-4 text-slate-600">{agent.phone}</td>
-                    <td className="py-3 px-4 text-slate-600">{agent.branch}</td>
-                    <td className="py-3 px-4 font-medium text-purple-700">{agent.split_tier}</td>
-                    <td className="py-3 px-4 font-bold text-slate-800">{agent.listings_count}</td>
+                    <td className="py-3 px-4 text-slate-600">{agent.mobile || agent.phone || agent.email}</td>
+                    <td className="py-3 px-4 text-slate-600">{agent.branch || "Headquarters"}</td>
+                    <td className="py-3 px-4 font-medium text-purple-700">{agent.role || agent.split_tier || "AGENT"}</td>
+                    <td className="py-3 px-4 font-bold text-slate-800">{agent.properties_count ?? agent.listings_count ?? 0}</td>
                     <td className="py-3 px-4 text-right">
-                      <button className="text-slate-400 hover:text-slate-700 p-1">
+                      <button 
+                        onClick={() => toast.success(`Agent ${agent.name} is in good standing`)}
+                        className="text-slate-400 hover:text-slate-700 p-1"
+                      >
                         <MoreVertical className="w-4 h-4" />
                       </button>
                     </td>

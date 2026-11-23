@@ -12,7 +12,22 @@ app.prepare().then(() => {
     const parsedUrl = parse(req.url, true);
     const { pathname, query } = parsedUrl;
     if (pathname.startsWith("/.well-known")) {
-      const filePath = path.join(process.cwd(), pathname.substring(1));
+      // Resolve and confine the requested file to the .well-known directory (blocks ../ traversal).
+      const wellKnownRoot = path.resolve(process.cwd(), ".well-known");
+      let decodedPath;
+      try {
+        decodedPath = decodeURIComponent(pathname);
+      } catch (error) {
+        res.writeHead(400);
+        res.end("Bad Request");
+        return;
+      }
+      const filePath = path.resolve(process.cwd(), decodedPath.replace(/^\/+/, ""));
+      if (decodedPath.includes("\0") || !filePath.startsWith(wellKnownRoot + path.sep)) {
+        res.writeHead(403);
+        res.end("Forbidden");
+        return;
+      }
       try {
         const fileContent = fs.readFileSync(filePath, "utf-8");
         res.writeHead(200, { "Content-Type": "application/json" });

@@ -34,7 +34,8 @@ import {
   BiBell,
   BiImages,
   BiCog,
-  BiHeart
+  BiHeart,
+  BiTransferAlt
 } from "react-icons/bi";
 import { IoHomeOutline } from "react-icons/io5";
 import { LuPackage } from "react-icons/lu";
@@ -218,6 +219,11 @@ export default function BuilderSidebar({ isMobile = false }) {
           title: "Channel Partner Fleet",
           icon: FaHandshake,
           url: "/builder/channel-partners",
+        },
+        {
+          title: "CRM Webhooks & APIs",
+          icon: BiTransferAlt,
+          url: "/builder/webhooks",
         },
       ]
     },

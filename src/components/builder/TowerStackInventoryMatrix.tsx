@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Building2, Layers, CheckCircle2, Clock, Bookmark, 
   Lock, XCircle, Download, ShieldCheck, DollarSign, 
@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 export const STATUS_CONFIG: Record<string, { label: string; bg: string; text: string; border: string; badge: string }> = {
   AVAILABLE: {
@@ -71,12 +72,22 @@ export default function TowerStackInventoryMatrix({
   const [activeUnit, setActiveUnit] = useState<any>(null);
   const [buyerGender, setBuyerGender] = useState<'MALE' | 'FEMALE'>('MALE');
   const [transitioning, setTransitioning] = useState<boolean>(false);
+  const [liveSync, setLiveSync] = useState<boolean>(true);
+  const [lastSyncPulse, setLastSyncPulse] = useState<string | null>(null);
+  const [facingFilter, setFacingFilter] = useState<string>('ALL');
+  const [bhkFilter, setBhkFilter] = useState<string>('ALL');
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [viewMode, setViewMode] = useState<'3D' | '2D'>('3D');
+  const [hoveredFloor, setHoveredFloor] = useState<number | null>(null);
+  const [tilt3D, setTilt3D] = useState<{ x: number; y: number }>({ x: 45, y: -25 });
+  const [tierFilter, setTierFilter] = useState<'ALL' | 'PENTHOUSE' | 'HIGH' | 'MID' | 'PODIUM'>('ALL');
+  const lastEventIdRef = useRef<number>(0);
 
   // Fetch Stack Matrix from API
   const fetchMatrix = async (noCache = false) => {
     setLoading(true);
     try {
-      const url = `/api/v1/projects/${projectId}/stack-matrix${noCache ? '?nocache=1' : ''}`;
+      const url = `${getApiBaseUrl()}/v1/projects/${projectId}/stack-matrix${noCache ? '?nocache=1' : ''}`;
       const res = await axios.get(url);
       if (!res.data.error) {
         setData(res.data.data);
@@ -93,6 +104,92 @@ export default function TowerStackInventoryMatrix({
     fetchMatrix();
   }, [projectId]);
 
+  useEffect(() => {
+    if (!liveSync) return;
+    let isMounted = true;
+    const pollDeltas = async () => {
+      try {
+        const res = await axios.get(
+          `${getApiBaseUrl()}/v1/realtime/projects/${projectId}/inventory-delta?since_id=${lastEventIdRef.current}`
+        );
+        if (!isMounted || res.data?.error) return;
+        const events = Array.isArray(res.data?.events) ? res.data.events : [];
+        if (events.length > 0) {
+          lastEventIdRef.current = Number(res.data.latest_event_id || events[events.length - 1].id || lastEventIdRef.current);
+          setData((prev: any) => {
+            if (!prev?.towers) return prev;
+            const patchMap = new Map<number, any>();
+            events.forEach((evt: any) => {
+              const p = evt?.payload;
+              if (p?.unit_id) {
+                patchMap.set(Number(p.unit_id), p);
+              }
+            });
+            if (patchMap.size === 0) return prev;
+
+            let available = 0;
+            let hold = 0;
+            let reserved = 0;
+            let booked = 0;
+            let sold = 0;
+            let total = 0;
+
+            const nextTowers = prev.towers.map((tower: any) => ({
+              ...tower,
+              floors: (tower.floors || []).map((floor: any) => ({
+                ...floor,
+                units: (floor.units || []).map((u: any) => {
+                  const patch = patchMap.get(Number(u.id));
+                  const updated = patch
+                    ? {
+                        ...u,
+                        status: patch.to_status || u.status,
+                        hold_expires_at: patch.hold_expires_at ?? u.hold_expires_at,
+                        held_by_customer_id: patch.held_by_customer_id ?? u.held_by_customer_id,
+                      }
+                    : u;
+                  total += 1;
+                  if (updated.status === 'AVAILABLE') available += 1;
+                  else if (updated.status === 'HOLD' || updated.status === 'ON_HOLD') hold += 1;
+                  else if (updated.status === 'RESERVED') reserved += 1;
+                  else if (updated.status === 'BOOKED') booked += 1;
+                  else if (updated.status === 'SOLD') sold += 1;
+                  return updated;
+                }),
+              })),
+            }));
+
+            return {
+              ...prev,
+              towers: nextTowers,
+              summary: prev.summary
+                ? {
+                    ...prev.summary,
+                    total_units: total || prev.summary.total_units,
+                    available,
+                    hold,
+                    reserved,
+                    booked,
+                    sold,
+                    occupancy_pct: total > 0 ? Math.round(((booked + sold) / total) * 100) : prev.summary.occupancy_pct,
+                  }
+                : prev.summary,
+            };
+          });
+          setLastSyncPulse(new Date().toLocaleTimeString());
+        }
+      } catch (err) {
+        // Keep silent between polls to avoid spamming toast on background poll
+      }
+    };
+
+    const timer = setInterval(pollDeltas, 6000);
+    return () => {
+      isMounted = false;
+      clearInterval(timer);
+    };
+  }, [projectId, liveSync]);
+
   const activeTower = useMemo(() => {
     return data?.towers?.[selectedTowerIndex] || null;
   }, [data, selectedTowerIndex]);
@@ -102,7 +199,7 @@ export default function TowerStackInventoryMatrix({
     if (!activeUnit) return;
     setTransitioning(true);
     try {
-      const res = await axios.post(`/api/v1/units/${activeUnit.id}/transition-status`, {
+      const res = await axios.post(`${getApiBaseUrl()}/v1/units/${activeUnit.id}/transition-status`, {
         target_status: targetStatus,
         reason: reason || `Updated to ${targetStatus} via Visual Stack Matrix`,
         hold_duration_minutes: 60,
@@ -148,17 +245,58 @@ export default function TowerStackInventoryMatrix({
             </h2>
             <p className="text-xs text-slate-300 mt-1">
               Real-time floor-by-floor unit inventory with all-inclusive Indian price calculator and instant hold management
+              {lastSyncPulse ? ` • Last live delta: ${lastSyncPulse}` : ''}
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => fetchMatrix(true)}
-            disabled={loading}
-            className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-xl border border-slate-700 text-slate-200 transition-all"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Live Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            {/* View Mode Switcher: 3D Isometric View vs 2D Stack Matrix */}
+            <div className="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-700">
+              <button
+                type="button"
+                onClick={() => setViewMode('3D')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                  viewMode === '3D'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/40 ring-1 ring-indigo-400'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <span>🏢 3D Isometric</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('2D')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                  viewMode === '2D'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/40 ring-1 ring-indigo-400'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <span>▦ 2D Matrix</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setLiveSync((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl border transition-all ${
+                liveSync
+                  ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-400'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${liveSync ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
+              {liveSync ? 'LIVE' : 'PAUSED'}
+            </button>
+            <button
+              type="button"
+              onClick={() => fetchMatrix(true)}
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-xl border border-slate-700 text-slate-200 transition-all"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Live Refresh
+            </button>
+          </div>
         </div>
 
         {/* Inventory Summary Cards */}
@@ -229,6 +367,70 @@ export default function TowerStackInventoryMatrix({
           </div>
         ) : activeTower ? (
           <div className="space-y-3">
+            {/* Filter Controls Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 bg-slate-50 border border-slate-200 rounded-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-slate-500 uppercase tracking-wider text-[10px] font-bold">Filters:</span>
+                
+                {/* Status Filter */}
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="AVAILABLE">Available Only</option>
+                  <option value="HOLD">On Hold</option>
+                  <option value="RESERVED">Reserved</option>
+                  <option value="BOOKED">Booked</option>
+                  <option value="SOLD">Sold</option>
+                  <option value="BLOCKED">Blocked</option>
+                </select>
+
+                {/* BHK Filter */}
+                <select
+                  value={bhkFilter}
+                  onChange={(e) => setBhkFilter(e.target.value)}
+                  className="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="ALL">All BHK Configurations</option>
+                  <option value="1">1 BHK</option>
+                  <option value="2">2 BHK</option>
+                  <option value="3">3 BHK</option>
+                  <option value="4">4+ BHK</option>
+                </select>
+
+                {/* Vastu / Facing Filter */}
+                <select
+                  value={facingFilter}
+                  onChange={(e) => setFacingFilter(e.target.value)}
+                  className="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="ALL">All Facings / Vastu</option>
+                  <option value="North">North (Vastu Favorable)</option>
+                  <option value="East">East (Sun Facing)</option>
+                  <option value="North-East">North-East (Ishan Corner)</option>
+                  <option value="West">West</option>
+                  <option value="South">South</option>
+                </select>
+              </div>
+
+              {/* Reset Filters */}
+              {(statusFilter !== 'ALL' || bhkFilter !== 'ALL' || facingFilter !== 'ALL') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter('ALL');
+                    setBhkFilter('ALL');
+                    setFacingFilter('ALL');
+                  }}
+                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition"
+                >
+                  Clear Filters
+                </button>
+              )}
+            </div>
+
             {/* Legend Bar */}
             <div className="flex flex-wrap items-center gap-4 py-2 px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
               <span className="text-slate-500 uppercase tracking-wider text-[10px]">Legend:</span>
@@ -240,61 +442,237 @@ export default function TowerStackInventoryMatrix({
               ))}
             </div>
 
-            {/* Floors Stacked from Highest to Lowest */}
-            <div className="border border-gray-200 rounded-2xl overflow-hidden divide-y divide-gray-100 bg-gray-50/50">
-              {activeTower.floors && [...activeTower.floors].reverse().map((floor: any) => (
-                <div key={floor.id} className="flex items-stretch bg-white hover:bg-slate-50/50 transition-colors">
-                  {/* Floor Label */}
-                  <div className="w-24 sm:w-28 flex-shrink-0 bg-slate-100 border-r border-gray-200 flex flex-col justify-center items-center p-2 text-center">
-                    <span className="text-[10px] uppercase font-bold text-slate-500">Floor</span>
-                    <span className="text-base font-black text-slate-800 font-mono">
-                      {floor.floor_number === 0 ? 'G' : floor.floor_number}
+            {/* View Mode Switching: 3D Isometric View vs 2D Stack Matrix */}
+            {viewMode === '3D' ? (
+              <div className="space-y-4">
+                {/* 3D Orbit Controls & Floor Tier Filter Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-900 text-white rounded-2xl border border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
+                      3D Orbit Controls:
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => setTilt3D((prev) => ({ ...prev, y: prev.y - 15 }))}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg font-bold border border-slate-700 transition"
+                      title="Rotate Left"
+                    >
+                      ↺ Rotate Left
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTilt3D({ x: 45, y: -25 })}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg font-bold border border-slate-700 transition"
+                      title="Reset Camera"
+                    >
+                      ⟲ Reset
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTilt3D((prev) => ({ ...prev, y: prev.y + 15 }))}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg font-bold border border-slate-700 transition"
+                      title="Rotate Right"
+                    >
+                      ↻ Rotate Right
+                    </button>
                   </div>
 
-                  {/* Units Row */}
-                  <div className="p-3 flex-1 flex flex-wrap gap-2.5 items-center">
-                    {floor.units && floor.units.map((unit: any) => {
-                      const cfg = STATUS_CONFIG[unit.status] || STATUS_CONFIG.AVAILABLE;
-                      const isSelected = activeUnit?.id === unit.id;
+                  {/* Vastu & Elevation Orientation Compass */}
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="flex items-center gap-1 text-emerald-400 font-bold bg-emerald-950/60 px-2.5 py-1 rounded-xl border border-emerald-800">
+                      <span>🧭</span> Vastu Orientation: N-E Sunlit
+                    </span>
+                    <span className="text-slate-400 font-mono text-[11px]">
+                      {activeTower?.floors?.length || 0} Levels ({activeTower?.total_units || 0} Units)
+                    </span>
+                  </div>
+                </div>
+
+                {/* 3D Isometric Tower Perspective Container */}
+                <div className="relative bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950/80 rounded-3xl p-6 sm:p-10 border border-slate-800 shadow-2xl overflow-hidden min-h-[550px] flex flex-col justify-end">
+                  {/* Background 3D Grid Lighting */}
+                  <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#6366f1_1px,transparent_1px)] [background-size:20px_20px]" />
+                  <div className="absolute top-4 right-4 text-[11px] font-mono font-bold text-indigo-300/60 pointer-events-none">
+                    ELEVATION PERSPECTIVE: {tilt3D.x}° / {tilt3D.y}°
+                  </div>
+
+                  {/* 3D Stacked Floor Slabs */}
+                  <div
+                    className="w-full max-w-4xl mx-auto flex flex-col items-center gap-3 transition-transform duration-300 ease-out py-6"
+                    style={{
+                      transform: `perspective(1200px) rotateX(${tilt3D.x}deg) rotateZ(${tilt3D.y}deg)`,
+                      transformStyle: 'preserve-3d',
+                    }}
+                  >
+                    {activeTower.floors && [...activeTower.floors].reverse().map((floor: any, fIdx: number) => {
+                      const isHovered = hoveredFloor === floor.id;
+                      const isPenthouse = fIdx === 0;
+                      const isGround = floor.floor_number === 0;
 
                       return (
-                        <button
-                          key={unit.id}
-                          type="button"
-                          onClick={() => setActiveUnit(unit)}
-                          className={`relative p-3 rounded-xl border text-left transition-all min-w-[110px] sm:min-w-[130px] flex-1 max-w-[180px] shadow-sm ${
-                            isSelected 
-                              ? 'ring-4 ring-indigo-500 scale-105 z-10' 
-                              : 'hover:scale-[1.02]'
-                          } ${cfg.bg} ${cfg.text} ${cfg.border}`}
+                        <div
+                          key={floor.id}
+                          onMouseEnter={() => setHoveredFloor(floor.id)}
+                          onMouseLeave={() => setHoveredFloor(null)}
+                          className={`relative w-full rounded-2xl transition-all duration-300 p-3 sm:p-4 border ${
+                            isHovered
+                              ? 'bg-slate-800/95 border-indigo-400 shadow-2xl shadow-indigo-500/40 translate-z-[24px] scale-[1.03] z-30'
+                              : isPenthouse
+                              ? 'bg-gradient-to-r from-amber-950/90 via-slate-900/90 to-amber-950/90 border-amber-500/50 shadow-lg'
+                              : isGround
+                              ? 'bg-slate-900/90 border-emerald-500/40 shadow-md'
+                              : 'bg-slate-900/80 border-slate-700/60 hover:border-slate-500 shadow-md'
+                          }`}
+                          style={{
+                            boxShadow: isHovered
+                              ? '0 20px 40px -10px rgba(99, 102, 241, 0.4)'
+                              : '0 8px 16px -4px rgba(0, 0, 0, 0.6)',
+                          }}
                         >
-                          <div className="flex items-center justify-between gap-1 mb-1">
-                            <span className="font-mono font-black text-xs sm:text-sm tracking-tight">
-                              {unit.unit_number}
+                          {/* Floor Level Slab Header */}
+                          <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-700/50 text-white">
+                            <div className="flex items-center gap-2">
+                              <span className={`px-2 py-0.5 rounded-md font-mono font-black text-xs ${
+                                isPenthouse ? 'bg-amber-500 text-black' : 'bg-slate-800 text-indigo-300 border border-indigo-700/50'
+                              }`}>
+                                {isGround ? 'GROUND' : `L${floor.floor_number}`}
+                              </span>
+                              <span className="text-xs font-bold text-slate-200">
+                                {isPenthouse ? '👑 Sky Penthouse Suites' : isGround ? '🏛️ Commercial Promenade' : `Floor ${floor.floor_number}`}
+                              </span>
+                              <span className="text-[10px] text-slate-400 font-mono">
+                                (+{(floor.floor_number * 3.2).toFixed(1)}m)
+                              </span>
+                            </div>
+
+                            <span className="text-[10px] text-indigo-300 font-bold bg-indigo-950/80 px-2 py-0.5 rounded-full border border-indigo-800">
+                              {floor.units?.length || 0} Units
                             </span>
-                            <span className="text-[10px] uppercase font-bold opacity-90">
-                              {unit.bhk} BHK
-                            </span>
-                          </div>
-                          <div className="text-[11px] font-semibold truncate opacity-95">
-                            {unit.carpet_area} sq.ft
-                          </div>
-                          <div className="text-[11px] font-bold mt-1">
-                            ₹{unit.all_inclusive_price ? (unit.all_inclusive_price / 100000).toFixed(1) + ' L' : 'N/A'}
                           </div>
 
-                          {/* Status Badge */}
-                          <div className="mt-2 text-[9px] font-black uppercase tracking-wider bg-black/25 px-1.5 py-0.5 rounded text-center">
-                            {cfg.label}
+                          {/* 3D Unit Cuboids on this Slab */}
+                          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                            {floor.units && floor.units
+                              .filter((unit: any) => {
+                                if (statusFilter !== 'ALL' && unit.status !== statusFilter) return false;
+                                if (bhkFilter !== 'ALL' && Math.floor(unit.bhk).toString() !== bhkFilter) return false;
+                                if (facingFilter !== 'ALL' && (!unit.facing || !unit.facing.toLowerCase().includes(facingFilter.toLowerCase()))) return false;
+                                return true;
+                              })
+                              .map((unit: any) => {
+                                const cfg = STATUS_CONFIG[unit.status] || STATUS_CONFIG.AVAILABLE;
+                                const isSelected = activeUnit?.id === unit.id;
+
+                                return (
+                                  <button
+                                    key={unit.id}
+                                    type="button"
+                                    onClick={() => setActiveUnit(unit)}
+                                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 border cursor-pointer ${
+                                      isSelected
+                                        ? 'ring-4 ring-indigo-400 scale-105 z-20 shadow-xl'
+                                        : 'hover:scale-105 hover:-translate-y-1'
+                                    } ${cfg.bg} ${cfg.text} ${cfg.border}`}
+                                    style={{
+                                      boxShadow: isSelected
+                                        ? '0 0 20px rgba(99, 102, 241, 0.8)'
+                                        : '0 4px 6px rgba(0, 0, 0, 0.3)',
+                                    }}
+                                  >
+                                    <div className="flex items-center justify-between text-[11px] font-black">
+                                      <span className="font-mono">{unit.unit_number}</span>
+                                      <span className="text-[9px] bg-black/30 px-1 py-0.2 rounded font-normal">
+                                        {unit.bhk}BHK
+                                      </span>
+                                    </div>
+                                    <div className="text-[10px] opacity-90 truncate mt-0.5">
+                                      {unit.carpet_area} sqft
+                                    </div>
+                                    <div className="text-[11px] font-bold mt-1">
+                                      ₹{unit.all_inclusive_price ? (unit.all_inclusive_price / 100000).toFixed(1) + ' L' : 'Cost Sheet'}
+                                    </div>
+                                    <div className="mt-1 text-[8px] font-black uppercase tracking-wider bg-black/30 px-1 py-0.5 rounded text-center">
+                                      {cfg.label}
+                                    </div>
+                                  </button>
+                                );
+                              })}
                           </div>
-                        </button>
+                        </div>
                       );
                     })}
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              /* 2D Stack Matrix Grid */
+              <div className="border border-gray-200 rounded-2xl overflow-hidden divide-y divide-gray-100 bg-gray-50/50">
+                {activeTower.floors && [...activeTower.floors].reverse().map((floor: any) => (
+                  <div key={floor.id} className="flex items-stretch bg-white hover:bg-slate-50/50 transition-colors">
+                    {/* Floor Label */}
+                    <div className="w-24 sm:w-28 flex-shrink-0 bg-slate-100 border-r border-gray-200 flex flex-col justify-center items-center p-2 text-center">
+                      <span className="text-[10px] uppercase font-bold text-slate-500">Floor</span>
+                      <span className="text-base font-black text-slate-800 font-mono">
+                        {floor.floor_number === 0 ? 'G' : floor.floor_number}
+                      </span>
+                    </div>
+
+                    {/* Units Row */}
+                    <div className="p-3 flex-1 flex flex-wrap gap-2.5 items-center">
+                      {floor.units && floor.units
+                        .filter((unit: any) => {
+                          if (statusFilter !== 'ALL' && unit.status !== statusFilter) return false;
+                          if (bhkFilter !== 'ALL' && Math.floor(unit.bhk).toString() !== bhkFilter) return false;
+                          if (facingFilter !== 'ALL' && (!unit.facing || !unit.facing.toLowerCase().includes(facingFilter.toLowerCase()))) return false;
+                          return true;
+                        })
+                        .map((unit: any) => {
+                        const cfg = STATUS_CONFIG[unit.status] || STATUS_CONFIG.AVAILABLE;
+                        const isSelected = activeUnit?.id === unit.id;
+
+                        return (
+                          <button
+                            key={unit.id}
+                            type="button"
+                            onClick={() => setActiveUnit(unit)}
+                            className={`relative p-3 rounded-xl border text-left transition-all min-w-[110px] sm:min-w-[130px] flex-1 max-w-[180px] shadow-sm ${
+                              isSelected 
+                                ? 'ring-4 ring-indigo-500 scale-105 z-10' 
+                                : 'hover:scale-[1.02]'
+                            } ${cfg.bg} ${cfg.text} ${cfg.border}`}
+                          >
+                            <div className="flex items-center justify-between gap-1 mb-1">
+                              <span className="font-mono font-black text-xs sm:text-sm tracking-tight">
+                                {unit.unit_number}
+                              </span>
+                              <span className="text-[10px] uppercase font-bold opacity-90">
+                                {unit.bhk} BHK
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold truncate opacity-95">
+                              <span>{unit.carpet_area} sq.ft</span>
+                              {unit.facing && (
+                                <span className="text-[9px] uppercase font-bold bg-white/20 px-1 rounded">
+                                  {unit.facing}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] font-bold mt-1">
+                              ₹{unit.all_inclusive_price ? (unit.all_inclusive_price / 100000).toFixed(1) + ' L' : 'N/A'}
+                            </div>
+
+                            {/* Status Badge */}
+                            <div className="mt-2 text-[9px] font-black uppercase tracking-wider bg-black/25 px-1.5 py-0.5 rounded text-center">
+                              {cfg.label}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div className="p-12 text-center text-gray-500">
@@ -318,6 +696,8 @@ export default function TowerStackInventoryMatrix({
                 </h3>
                 <p className="text-xs text-slate-400">
                   {activeTower?.name || 'Tower'} • Floor {activeUnit.cost_sheet?.floor_number ?? 1}
+                  {activeUnit.facing ? ` • ${activeUnit.facing} Facing` : ''}
+                  {activeUnit.plc_charge ? ` • PLC Applied` : ''}
                 </p>
               </div>
               <button

@@ -3,6 +3,8 @@ import { useRouter } from 'next/router';
 import MetaData from '@/components/meta/MetaData';
 import Breadcrumb from '@/components/breadcrumb/Breadcrumb';
 import PropertyList from '@/components/pagescomponents/PropertyList';
+import RegisteredDeedsLedgerTable from '@/components/registry/RegisteredDeedsLedgerTable';
+import HomeownerValueVaultCard from '@/components/vault/HomeownerValueVaultCard';
 import { FaChartLine, FaPercent, FaBuilding, FaHospital, FaGraduationCap, FaSubway } from 'react-icons/fa';
 
 export default function LocalityLandingPage({ city, locality, cityName, localityName, insights, canonicalUrl, schemaData, faqSchema }) {
@@ -198,6 +200,28 @@ export default function LocalityLandingPage({ city, locality, cityName, locality
               </ul>
             </div>
           </div>
+        </div>
+
+        {/* Registered Sale Deeds & Homeowner Value Vault */}
+        <div className="mb-8 space-y-6">
+          <RegisteredDeedsLedgerTable city={cityName} locality={localityName} />
+          <HomeownerValueVaultCard
+            asset={{
+              id: 1,
+              unit_number: '402',
+              society_or_project_name: insights?.top_societies?.[0]?.name || `${localityName} Residency`,
+              locality: localityName,
+              city: cityName,
+              super_builtup_sqft: 1450,
+              purchase_year: 2023,
+              original_purchase_price: 6200000,
+              current_estimated_valuation: insights?.metrics?.avg_property_price || 8500000,
+              valuation_trend_pct: insights?.metrics?.annual_appreciation || 9.2,
+              monthly_rental_estimate: 26500,
+              open_to_direct_buyer_offers: true,
+              minimum_acceptable_offer: 8200000,
+            }}
+          />
         </div>
 
         {/* Active Listings in this Locality */}

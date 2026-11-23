@@ -20,6 +20,9 @@ const AgencyNriConciergePage = dynamic(() => import("./AgencyNriConciergePage"),
 const AgencyBookingsPage = dynamic(() => import("./AgencyBookingsPage"), { ssr: false });
 const AgencyWatermarkPage = dynamic(() => import("./AgencyWatermarkPage"), { ssr: false });
 const AgencyStoriesPage = dynamic(() => import("./AgencyStoriesPage"), { ssr: false });
+const PortalQuoteDesk = dynamic(() => import("@/components/portal/PortalQuoteDesk"), { ssr: false });
+const PortalCollectionDesk = dynamic(() => import("@/components/portal/PortalCollectionDesk"), { ssr: false });
+const PortalCommissionDesk = dynamic(() => import("@/components/portal/PortalCommissionDesk"), { ssr: false });
 
 // Agent-level features ported for full parity
 const AgentProjects = dynamic(() => import("@/components/agent/AgentProjects"), { ssr: false });
@@ -55,7 +58,10 @@ export default function AgencyRoot({ notificationData }) {
     "quota": AgencyQuotaPage,
     "mls": AgencyMlsPage,
     "leads": AgencyLeadsPage,
-    "commissions": AgencyCommissionsPage,
+    "quotes": () => <PortalQuoteDesk role="agency" />,
+    "collections": () => <PortalCollectionDesk role="agency" />,
+    "commissions": () => <AgencyCommissionsPage defaultTab="COMMISSIONS" />,
+    "channel-partners": () => <AgencyCommissionsPage defaultTab="EMPANELMENTS" />,
     "sla-leads": AgencySlaLeadsPage,
     "lead-access": AgencyBuyerUnlocksPage,
     "nri-concierge": AgencyNriConciergePage,

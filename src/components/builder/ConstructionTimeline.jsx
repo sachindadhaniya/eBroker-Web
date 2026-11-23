@@ -1,49 +1,46 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Clock, Calendar, ShieldCheck, ChevronRight, Eye, HardHat, Camera } from 'lucide-react';
-
-const DEFAULT_STAGES = [
-  { id: 1, title: 'Excavation & Piling', status: 'COMPLETED', progress: 100, completedDate: 'Jan 2025', remarks: '100% deep piling completed with load testing.' },
-  { id: 2, title: 'Raft Foundation', status: 'COMPLETED', progress: 100, completedDate: 'Mar 2025', remarks: 'M40 grade concrete poured under 3rd-party audit.' },
-  { id: 3, title: 'Basement & Podium RCC', status: 'COMPLETED', progress: 100, completedDate: 'Jun 2025', remarks: 'Double basement parking structure casted.' },
-  { id: 4, title: 'Tower RCC Structure (18 Floors)', status: 'IN_PROGRESS', progress: 85, completedDate: 'Estimated Nov 2025', remarks: '15th slab casting in progress. Shuttering on 16th floor.' },
-  { id: 5, title: 'Internal Brickwork & Plaster', status: 'IN_PROGRESS', progress: 50, completedDate: 'Estimated Feb 2026', remarks: 'AAC block masonry ongoing up to 10th floor.' },
-  { id: 6, title: 'MEP (Electrical & Plumbing)', status: 'UPCOMING', progress: 15, completedDate: 'Estimated May 2026', remarks: 'Concealed copper conduits and CPVC piping started.' },
-  { id: 7, title: 'Tiles, Paint & Fixtures', status: 'UPCOMING', progress: 0, completedDate: 'Estimated Aug 2026', remarks: 'Vitrified tiles and bathroom sanitary fittings.' },
-  { id: 8, title: 'Occupancy Certificate (OC) & Handover', status: 'UPCOMING', progress: 0, completedDate: 'Target Dec 2026', remarks: 'Final fire NOC and municipal OC verification.' }
-];
-
-const SITE_UPDATES = [
-  {
-    month: 'October 2026',
-    title: 'Tower A 15th Slab Pouring',
-    date: '18 Oct 2026',
-    image: 'https://images.unsplash.com/photo-1541888946425-d0fbb186156a?auto=format&fit=crop&w=800&q=80',
-    description: 'UltraTech M40 grade concrete cube test passed with 112% characteristic strength.'
-  },
-  {
-    month: 'September 2026',
-    title: 'Podium Waterproofing & Fire Lines',
-    date: '25 Sep 2026',
-    image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80',
-    description: 'Dr. Fixit 3-layer polyurethane waterproofing membrane inspection certified.'
-  },
-  {
-    month: 'August 2026',
-    title: 'Brickwork & Duct Insulation',
-    date: '12 Aug 2026',
-    image: 'https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?auto=format&fit=crop&w=800&q=80',
-    description: 'Lightweight AAC blocks installed with high acoustic and thermal insulation.'
-  }
-];
+import React, { useState, useEffect } from 'react';
+import { CheckCircle2, Clock, Calendar, ShieldCheck, ChevronRight, Eye, HardHat, Camera, RefreshCw } from 'lucide-react';
 
 export default function ConstructionTimeline({
-  stages = DEFAULT_STAGES,
-  updates = SITE_UPDATES,
-  reraDate = '31 Dec 2026',
-  projectedDate = '15 Oct 2026',
-  overallProgress = 72
+  projectId,
+  stages = [],
+  updates = [],
+  reraDate = '',
+  projectedDate = '',
+  overallProgress = 0
 }) {
   const [activePhoto, setActivePhoto] = useState(null);
+  const [timelineStages, setTimelineStages] = useState(stages);
+  const [siteUpdates, setSiteUpdates] = useState(updates);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (projectId) {
+      setLoading(true);
+      fetch(`/api/v1/builder/projects/${projectId}/construction-updates`)
+        .then((r) => r.json())
+        .then((res) => {
+          if (res?.data && Array.isArray(res.data)) {
+            setTimelineStages(res.data);
+          } else {
+            setTimelineStages([]);
+          }
+          if (res?.updates && Array.isArray(res.updates)) {
+            setSiteUpdates(res.updates);
+          } else {
+            setSiteUpdates([]);
+          }
+        })
+        .catch(() => {
+          setTimelineStages([]);
+          setSiteUpdates([]);
+        })
+        .finally(() => setLoading(false));
+    } else {
+      setTimelineStages([]);
+      setSiteUpdates([]);
+    }
+  }, [projectId]);
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
@@ -100,56 +97,62 @@ export default function ConstructionTimeline({
           </h4>
 
           <div className="relative border-l-2 border-gray-200 ml-4 space-y-6">
-            {stages.map((stage, idx) => {
-              const isCompleted = stage.status === 'COMPLETED';
-              const isInProgress = stage.status === 'IN_PROGRESS';
+            {timelineStages.length === 0 ? (
+              <div className="p-6 text-center text-gray-400 text-xs bg-gray-50 rounded-xl">
+                No construction stages recorded for this project yet.
+              </div>
+            ) : (
+              timelineStages.map((stage, idx) => {
+                const isCompleted = stage.status === 'COMPLETED';
+                const isInProgress = stage.status === 'IN_PROGRESS';
 
-              return (
-                <div key={stage.id || idx} className="relative pl-6 group">
-                  {/* Bullet indicator */}
-                  <div
-                    className={`absolute -left-[17px] top-0 w-8 h-8 rounded-full flex items-center justify-center border-2 bg-white transition-all ${
-                      isCompleted
-                        ? 'border-emerald-500 text-emerald-600 shadow-sm shadow-emerald-500/20'
-                        : isInProgress
-                        ? 'border-blue-600 text-blue-600 shadow-sm shadow-blue-500/20 ring-4 ring-blue-50'
-                        : 'border-gray-300 text-gray-400'
-                    }`}
-                  >
-                    {isCompleted ? (
-                      <CheckCircle2 className="w-4 h-4 fill-emerald-100" />
-                    ) : (
-                      <span className="text-xs font-bold">{idx + 1}</span>
-                    )}
-                  </div>
-
-                  {/* Stage Details */}
-                  <div className="bg-gray-50/70 p-3.5 rounded-xl border border-gray-100 group-hover:bg-white group-hover:border-gray-200 transition">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h5 className="font-bold text-sm text-gray-900">{stage.title}</h5>
-                      <span
-                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                          isCompleted
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : isInProgress
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-gray-200 text-gray-600'
-                        }`}
-                      >
-                        {isCompleted ? 'Finished' : isInProgress ? `${stage.progress}% Ongoing` : 'Upcoming'}
-                      </span>
+                return (
+                  <div key={stage.id || idx} className="relative pl-6 group">
+                    {/* Bullet indicator */}
+                    <div
+                      className={`absolute -left-[17px] top-0 w-8 h-8 rounded-full flex items-center justify-center border-2 bg-white transition-all ${
+                        isCompleted
+                          ? 'border-emerald-500 text-emerald-600 shadow-sm shadow-emerald-500/20'
+                          : isInProgress
+                          ? 'border-blue-600 text-blue-600 shadow-sm shadow-blue-500/20 ring-4 ring-blue-50'
+                          : 'border-gray-300 text-gray-400'
+                      }`}
+                    >
+                      {isCompleted ? (
+                        <CheckCircle2 className="w-4 h-4 fill-emerald-100" />
+                      ) : (
+                        <span className="text-xs font-bold">{idx + 1}</span>
+                      )}
                     </div>
 
-                    <p className="text-xs text-gray-600 mb-2">{stage.remarks}</p>
+                    {/* Stage Details */}
+                    <div className="bg-gray-50/70 p-3.5 rounded-xl border border-gray-100 group-hover:bg-white group-hover:border-gray-200 transition">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <h5 className="font-bold text-sm text-gray-900">{stage.title}</h5>
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                            isCompleted
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : isInProgress
+                              ? 'bg-blue-100 text-blue-800'
+                              : 'bg-gray-200 text-gray-600'
+                          }`}
+                        >
+                          {isCompleted ? 'Finished' : isInProgress ? `${stage.progress}% Ongoing` : 'Upcoming'}
+                        </span>
+                      </div>
 
-                    <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
-                      <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                      <span>{stage.completedDate}</span>
+                      <p className="text-xs text-gray-600 mb-2">{stage.remarks}</p>
+
+                      <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                        <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                        <span>{stage.completedDate || stage.target_date || 'In Progress'}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
 
@@ -160,7 +163,12 @@ export default function ConstructionTimeline({
           </h4>
 
           <div className="space-y-4">
-            {updates.map((update, idx) => (
+            {siteUpdates.length === 0 ? (
+              <div className="p-6 text-center text-gray-400 text-xs bg-gray-50 rounded-xl">
+                No site inspection photos uploaded yet.
+              </div>
+            ) : (
+              siteUpdates.map((update, idx) => (
               <div
                 key={idx}
                 className="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden hover:shadow-md transition group"
@@ -185,7 +193,7 @@ export default function ConstructionTimeline({
                   <p className="text-[11px] text-gray-600 leading-relaxed">{update.description}</p>
                 </div>
               </div>
-            ))}
+              )))}
           </div>
         </div>
       </div>

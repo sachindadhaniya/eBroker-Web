@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { UserPlus, Mail, Phone, Building, Percent, Send, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { UserPlus, Mail, Phone, Building, Percent, Send, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { v1Post, portalError } from "@/api/portalApi";
 
 export default function AgencyInvitePage() {
   const [formData, setFormData] = useState({
@@ -15,17 +16,36 @@ export default function AgencyInvitePage() {
     quota_allowance: "10 Listings"
   });
 
+  const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [inviteToken, setInviteToken] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.mobile) {
       toast.error("Please fill in agent name, email, and phone number.");
       return;
     }
 
-    setSubmitted(true);
-    toast.success(`Invitation email and link sent to ${formData.email}!`);
+    setLoading(true);
+    try {
+      const res = await v1Post("agency/agents/invite", {
+        email: formData.email,
+        role: "AGENT",
+        name: formData.name,
+        mobile: formData.mobile
+      });
+
+      const token = res?.invitation_token || res?.data?.invitation_token;
+      if (token) setInviteToken(token);
+
+      setSubmitted(true);
+      toast.success(`Invitation generated and sent to ${formData.email}!`);
+    } catch (err) {
+      toast.error(portalError(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -170,9 +190,11 @@ export default function AgencyInvitePage() {
             </Link>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-purple-600 hover:bg-purple-700 text-white shadow-sm transition"
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-purple-600 hover:bg-purple-700 text-white shadow-sm transition disabled:opacity-50"
             >
-              <Send className="w-3.5 h-3.5" /> Dispatch Invite Link
+              {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+              {loading ? "Sending..." : "Dispatch Invite Link"}
             </button>
           </div>
         </form>

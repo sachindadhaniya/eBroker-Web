@@ -182,6 +182,11 @@ export default function AgencySidebar({ isMobile = false }) {
           url: "/agency/leads",
         },
         {
+          title: "Builder CP Empanelment",
+          icon: FaHandshake,
+          url: "/agency/channel-partners",
+        },
+        {
           title: "Commission Split Desk",
           icon: BiTransfer,
           url: "/agency/commissions",

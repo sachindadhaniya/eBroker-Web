@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Handshake, PlusCircle, Filter, Search, Phone, MessageSquare, Building2, Tag, X } from "lucide-react";
+import { Handshake, PlusCircle, Filter, Search, Phone, MessageSquare, Building2, Tag, X, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
+import { portalGet, portalPost } from "@/api/portalApi";
 
 export default function AgencyMlsPage() {
   const [mlsTab, setMlsTab] = useState("ALL");
@@ -13,55 +14,101 @@ export default function AgencyMlsPage() {
   const [postSplit, setPostSplit] = useState("50/50 Split");
   const [postType, setPostType] = useState("DIRECT_INVENTORY");
   const [mlsPosts, setMlsPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
+  const fetchPosts = async () => {
     try {
-      const saved = localStorage.getItem("square29_agency_mls_posts");
-      if (saved) {
-        setMlsPosts(JSON.parse(saved));
+      setLoading(true);
+      const res = await portalGet("agency/mls-posts");
+      const list = res?.data || res || [];
+      if (Array.isArray(list) && list.length > 0) {
+        setMlsPosts(list);
       } else {
-        setMlsPosts([]);
+        // Fallback to local storage if API returned empty
+        const saved = localStorage.getItem("square29_agency_mls_posts");
+        setMlsPosts(saved ? JSON.parse(saved) : []);
       }
     } catch (e) {
-      setMlsPosts([]);
+      console.warn("MLS live fetch fallback:", e);
+      try {
+        const saved = localStorage.getItem("square29_agency_mls_posts");
+        setMlsPosts(saved ? JSON.parse(saved) : []);
+      } catch (err) {}
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    fetchPosts();
   }, []);
 
-  const handleCreateMlsPost = (e) => {
+  const handleCreateMlsPost = async (e) => {
     e.preventDefault();
     if (!postTitle || !postPrice) {
       toast.error("Please enter deal title and price.");
       return;
     }
 
-    const newDeal = {
-      id: Date.now(),
-      post_code: "MLS-" + Math.floor(10000 + Math.random() * 90000),
-      post_type: postType,
-      title: postTitle,
-      city: postCity,
-      locality: "Prime Location",
-      price: postPrice.startsWith("₹") ? postPrice : `₹${postPrice}`,
-      brokerage_split: postSplit,
-      commission_rate_pct: 2.0,
-      agent_name: "Gujarat Agency",
-      connects_count: 0
-    };
+    const numericPrice = parseFloat(String(postPrice).replace(/[^0-9.]/g, "")) || 0;
 
-    const updated = [newDeal, ...mlsPosts];
-    setMlsPosts(updated);
+    setSubmitting(true);
     try {
-      localStorage.setItem("square29_agency_mls_posts", JSON.stringify(updated));
-    } catch (err) {}
+      const created = await portalPost("agency/mls-posts", {
+        post_type: postType,
+        title: postTitle,
+        city: postCity,
+        price: numericPrice,
+        brokerage_split: postSplit,
+        commission_rate_pct: 2.0
+      });
 
-    setPostTitle("");
-    setPostPrice("");
-    setBroadcastModalOpen(false);
-    toast.success("Co-broking deal broadcasted across verified regional agency network!");
+      const newDeal = created || {
+        id: Date.now(),
+        post_code: "MLS-" + Math.floor(10000 + Math.random() * 90000),
+        post_type: postType,
+        title: postTitle,
+        city: postCity,
+        locality: "Prime Location",
+        price: postPrice.startsWith("₹") ? postPrice : `₹${postPrice}`,
+        brokerage_split: postSplit,
+        commission_rate_pct: 2.0,
+        agent_name: "Gujarat Agency",
+        connects_count: 0
+      };
+
+      const updated = [newDeal, ...mlsPosts];
+      setMlsPosts(updated);
+      try {
+        localStorage.setItem("square29_agency_mls_posts", JSON.stringify(updated));
+      } catch (err) {}
+
+      setPostTitle("");
+      setPostPrice("");
+      setBroadcastModalOpen(false);
+      toast.success("Co-broking deal broadcasted across verified regional agency network!");
+    } catch (err) {
+      toast.error(err.message || "Failed to broadcast deal.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleConnectMls = (post) => {
-    toast.success(`Connecting on ${post.brokerage_split} terms via WhatsApp.`);
+  const handleConnectMls = async (post) => {
+    try {
+      if (post.id) {
+        const res = await portalPost(`agency/mls-posts/${post.id}/pitch`);
+        if (res?.whatsapp_url) {
+          window.open(res.whatsapp_url, "_blank");
+          toast.success("Opening WhatsApp co-broking channel...");
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("Connect fallback:", e);
+    }
+    toast.success(`Connecting on ${post.brokerage_split || "50/50"} terms via WhatsApp.`);
   };
 
   const filteredPosts = mlsTab === "ALL" ? mlsPosts : mlsPosts.filter((p) => p.post_type === mlsTab);

@@ -7,6 +7,7 @@ import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { useTranslation } from "../context/TranslationContext";
 import { ReactSVG } from "react-svg";
 import { getFormattedDate, truncate } from "@/utils/helperFunction";
+import sanitizeHtml from "@/utils/sanitizeHtml";
 /**
  * ArticleHorizontalCard Component
  *
@@ -102,7 +103,7 @@ const ArticleHorizontalCard = ({ data }) => {
               {/* Article Excerpt */}
               <div
                 className="leadColor line-clamp-2 text-sm md:text-base"
-                dangerouslySetInnerHTML={{ __html: data?.translated_description || data?.description }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(data?.translated_description || data?.description || "") }}
               />
             </div>
 

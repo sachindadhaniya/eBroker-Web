@@ -6,6 +6,12 @@ import axios from "axios";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import { getApiBaseUrl } from "@/utils/apiBase";
+import {
+  canAccessRoleProgram,
+  getLockedExclusiveRole,
+  getRoleDisplayName,
+} from "@/utils/roleExclusivity";
 import {
   FaHome,
   FaCheckCircle,
@@ -25,7 +31,20 @@ export default function OwnerDashboard() {
   const router = useRouter();
   const userData = useSelector((state) => state.User?.data);
   const token = useSelector((state) => state.User?.jwtToken);
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://ebadmin.cc/api";
+  const baseUrl = getApiBaseUrl();
+
+  const isOwnerAllowed = canAccessRoleProgram(userData, "owner");
+  const lockedRole = getLockedExclusiveRole(userData);
+  const lockedPortalRoute =
+    lockedRole === "agent"
+      ? "/agent/dashboard"
+      : lockedRole === "agency"
+      ? "/agency/dashboard"
+      : lockedRole === "builder"
+      ? "/builder/dashboard"
+      : lockedRole === "builder_team"
+      ? "/builder-team/dashboard"
+      : "/";
 
   const [loading, setLoading] = useState(true);
   const [quotaData, setQuotaData] = useState({
@@ -43,14 +62,20 @@ export default function OwnerDashboard() {
 
   // Fetch Quota Status
   const fetchQuotaAndProperties = useCallback(async () => {
+    if (!isOwnerAllowed || (!userData?.id && !token)) {
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const params = userData?.id ? { user_id: userData.id } : {};
 
       // 1. Quota endpoint
       const quotaRes = await axios.get(`${baseUrl}/v1/owner/properties/quota`, {
         headers,
-        params: { user_id: userData?.id || 1 },
+        params,
       });
 
       if (quotaRes.data && quotaRes.data.data) {
@@ -60,7 +85,7 @@ export default function OwnerDashboard() {
       // 2. Fetch Owner properties
       const propRes = await axios.get(`${baseUrl}/get-property-list`, {
         headers,
-        params: { user_id: userData?.id || 1 },
+        params,
       });
 
       if (propRes.data && propRes.data.data) {
@@ -71,7 +96,7 @@ export default function OwnerDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [baseUrl, token, userData?.id]);
+  }, [baseUrl, isOwnerAllowed, token, userData?.id]);
 
   useEffect(() => {
     fetchQuotaAndProperties();
@@ -82,9 +107,10 @@ export default function OwnerDashboard() {
     try {
       setRenewingId(propertyId);
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const payload = userData?.id ? { user_id: userData.id } : {};
       const res = await axios.post(
         `${baseUrl}/v1/owner/properties/${propertyId}/renew`,
-        { user_id: userData?.id || 1 },
+        payload,
         { headers }
       );
 
@@ -106,12 +132,13 @@ export default function OwnerDashboard() {
     try {
       setUpdatingPrivacyId(propertyId);
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const payload = {
+        mask_phone_number: !currentMaskStatus,
+        ...(userData?.id ? { user_id: userData.id } : {}),
+      };
       const res = await axios.post(
         `${baseUrl}/v1/owner/properties/${propertyId}/lead-privacy`,
-        {
-          user_id: userData?.id || 1,
-          mask_phone_number: !currentMaskStatus,
-        },
+        payload,
         { headers }
       );
 
@@ -133,6 +160,35 @@ export default function OwnerDashboard() {
       setUpdatingPrivacyId(null);
     }
   };
+
+  if (userData && !isOwnerAllowed) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 shadow-sm text-amber-950">
+          <div className="flex items-start gap-3">
+            <FaLock className="w-6 h-6 text-amber-600 mt-0.5 shrink-0" />
+            <div>
+              <h2 className="text-lg font-bold">
+                Owner Dashboard Locked Under Single-Role Policy
+              </h2>
+              <p className="text-sm text-amber-900 mt-1">
+                Your account is currently assigned to{" "}
+                <strong>{getRoleDisplayName(lockedRole)}</strong> access. Under the
+                1 Account = 1 Exclusive Role policy, only Buyer browsing and your{" "}
+                {getRoleDisplayName(lockedRole)} workspace are enabled.
+              </p>
+              <button
+                onClick={() => router.push(lockedPortalRoute)}
+                className="mt-4 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition"
+              >
+                Go to {getRoleDisplayName(lockedRole)} Portal →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

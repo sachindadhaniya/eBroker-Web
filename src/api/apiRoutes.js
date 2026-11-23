@@ -773,9 +773,16 @@ export const updateAgentProfileApi = async ({
 };
 
 // 46. Get Notification List
-export const getNotificationListApi = async ({ limit = "", offset = "" }) => {
-  const params = { limit, offset };
+export const getNotificationListApi = async ({ limit = "", offset = "", role_context = "" } = {}) => {
+  const params = getFilteredParams({ limit, offset, role_context });
   const res = await api.get(apiEndpoints.GET_NOTIFICATION_LIST, { params });
+  return res.data;
+};
+
+// 46b. Get Role Communication Templates
+export const getCommunicationTemplatesApi = async ({ role = "" } = {}) => {
+  const params = getFilteredParams({ role });
+  const res = await api.get("v1/communication/templates", { params });
   return res.data;
 };
 
@@ -2964,3 +2971,103 @@ export const validateReraApi = async ({ rera_number, state_code = null }) => {
   });
   return res.data;
 };
+
+/**
+ * 365post Messaging & AI Parity: WhatsApp Live Chat & Client Retention Bot APIs
+ */
+export const getCrmWhatsAppConversationsApi = async (search = "") => {
+  const res = await api.get(`/crm/whatsapp/conversations${search ? `?search=${encodeURIComponent(search)}` : ""}`);
+  return res.data;
+};
+
+export const getCrmWhatsAppThreadApi = async (phone) => {
+  const res = await api.get(`/crm/whatsapp/messages/${encodeURIComponent(phone)}`);
+  return res.data;
+};
+
+export const sendCrmWhatsAppMessageApi = async ({ phone_number, message, property_id = null }) => {
+  const res = await api.post("/crm/whatsapp/send", { phone_number, message, property_id });
+  return res.data;
+};
+
+export const getCrmMilestonesApi = async () => {
+  const res = await api.get("/crm/milestones/upcoming");
+  return res.data;
+};
+
+export const triggerCrmMilestoneGreetingApi = async ({ customer_id = null, milestone_type = "birthday", channel = "both", promo_code = "REALTOR20" }) => {
+  const res = await api.post("/crm/milestones/trigger", { customer_id, milestone_type, channel, promo_code });
+  return res.data;
+};
+
+/**
+ * Pan-India Hybrid AVM + State Jantri/Circle Rate Benchmark APIs
+ */
+export const getHybridStateValuationApi = async (params = {}) => {
+  const query = new URLSearchParams(params).toString();
+  const res = await api.get(`/valuation/jantri-comparison${query ? `?${query}` : ""}`);
+  return res.data;
+};
+
+export const getStatesRegistryApi = async () => {
+  const res = await api.get("/valuation/states-registry");
+  return res.data;
+};
+
+/**
+ * Hyperlocal Land & Jantri Calculator APIs (Kheti, NA, GIDC zones across all states)
+ */
+export const calculateHyperlocalLandApi = async (data = {}) => {
+  const res = await api.post("/valuation/hyperlocal-land-calculator", data);
+  return res.data;
+};
+
+export const getLandZonesAndUnitsApi = async () => {
+  const res = await api.get("/valuation/land-zones-and-units");
+  return res.data;
+};
+
+/**
+ * Captive Society & Gate Pass Funnel APIs
+ */
+export const generateSocietyGatePassApi = async (data = {}) => {
+  const res = await api.post(apiEndpoints.SOCIETY_GATE_PASS_GENERATE, data);
+  return res.data;
+};
+
+export const verifySocietyGatePassApi = async (data = {}) => {
+  const res = await api.post(apiEndpoints.SOCIETY_GATE_PASS_VERIFY, data);
+  return res.data;
+};
+
+export const checkoutSocietyGatePassApi = async (data = {}) => {
+  const res = await api.post(apiEndpoints.SOCIETY_GATE_PASS_CHECKOUT, data);
+  return res.data;
+};
+
+export const convertResidentIntentApi = async (data = {}) => {
+  const res = await api.post(apiEndpoints.SOCIETY_GATE_PASS_CONVERT_INTENT, data);
+  return res.data;
+};
+
+export const getSocietyGatePassMetricsApi = async (params = {}) => {
+  const res = await api.get(apiEndpoints.SOCIETY_GATE_PASS_METRICS, { params });
+  return res.data;
+};
+
+/**
+ * Programmatic SEO (pSEO) APIs
+ */
+export const getPSeoLandingPageApi = async (params = {}) => {
+  const res = await api.get(apiEndpoints.PSEO_LANDING_PAGE, { params });
+  return res.data;
+};
+
+export const getProgrammaticRoutesApi = async () => {
+  const res = await api.get(apiEndpoints.PSEO_PROGRAMMATIC_ROUTES);
+  return res.data;
+};
+
+/**
+ * Multi-Role Communication & Template APIs (Customer, Owner, Buyer, Agent, Agency, Builder)
+ */

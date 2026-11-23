@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/router';
+import { getApiBaseUrl } from '@/utils/apiBase';
 import {
   FaCheckCircle,
   FaExclamationTriangle,
@@ -39,7 +40,7 @@ export default function SpecializedPropertyWizard({
   onPropertyCreated,
 }) {
   const router = useRouter();
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://ebadmin.cc/api';
+  const baseUrl = getApiBaseUrl();
 
   const [selectedFormCode, setSelectedFormCode] = useState(initialFormCode);
   const [formData, setFormData] = useState({

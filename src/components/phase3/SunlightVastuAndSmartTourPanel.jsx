@@ -1,0 +1,180 @@
+'use client';
+
+import React, { useState } from 'react';
+import { getApiBaseUrl } from '@/utils/apiBase';
+
+export default function SunlightVastuAndSmartTourPanel() {
+  const [floorNumber, setFloorNumber] = useState('12');
+  const [facingDeg, setFacingDeg] = useState('90');
+  const [month, setMonth] = useState('6');
+  const [simResult, setSimResult] = useState(null);
+  const [loadingSim, setLoadingSim] = useState(false);
+
+  const [buyerName, setBuyerName] = useState('Aarav Mehta');
+  const [kycVerified, setKycVerified] = useState(true);
+  const [passData, setPassData] = useState(null);
+  const [pinInput, setPinInput] = useState('');
+  const [unlockRes, setUnlockRes] = useState(null);
+  const [loadingTour, setLoadingTour] = useState(false);
+
+  const handleSimulate = async (e) => {
+    e.preventDefault();
+    setLoadingSim(true);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/v1/spatial/sunlight-vastu-simulate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          floor_number: Number(floorNumber),
+          facing_azimuth_deg: Number(facingDeg),
+          month: Number(month),
+          latitude: 23.0225,
+          longitude: 72.5714,
+          obstacle_height_m: 15,
+        }),
+      });
+      const json = await res.json();
+      if (!json.error && json.simulation) {
+        setSimResult(json.simulation);
+      }
+    } finally {
+      setLoadingSim(false);
+    }
+  };
+
+  const handleIssuePass = async (e) => {
+    e.preventDefault();
+    setLoadingTour(true);
+    setUnlockRes(null);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/v1/smart-tours/passes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          property_id: 1,
+          buyer_name: buyerName,
+          kyc_verified: kycVerified,
+          property_lat: 23.0225,
+          property_lng: 72.5714,
+        }),
+      });
+      const json = await res.json();
+      if (!json.error && json.pass) {
+        setPassData(json.pass);
+        setPinInput(json.pass.ephemeral_pin || '');
+      }
+    } finally {
+      setLoadingTour(false);
+    }
+  };
+
+  const handleUnlock = async () => {
+    if (!passData?.pass_code) return;
+    setLoadingTour(true);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/v1/smart-tours/${passData.pass_code}/unlock`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: pinInput, lat: 23.0225, lng: 72.5714 }),
+      });
+      const json = await res.json();
+      setUnlockRes(json.unlock || json);
+    } finally {
+      setLoadingTour(false);
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-4">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
+            Exact-Floor Sunlight &amp; Vastu Simulator
+          </span>
+          <h3 className="text-lg font-extrabold text-slate-900 mt-1">Solar Path, View Clearance &amp; Vastu Score</h3>
+        </div>
+
+        <form onSubmit={handleSimulate} className="grid grid-cols-3 gap-3 text-xs">
+          <div>
+            <label className="font-bold text-slate-700">Floor Number</label>
+            <input type="number" value={floorNumber} onChange={(e) => setFloorNumber(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label className="font-bold text-slate-700">Facing Azimuth (°)</label>
+            <input type="number" value={facingDeg} onChange={(e) => setFacingDeg(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label className="font-bold text-slate-700">Month (1-12)</label>
+            <input type="number" value={month} onChange={(e) => setMonth(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+          </div>
+          <div className="col-span-3">
+            <button type="submit" disabled={loadingSim} className="px-5 py-2.5 bg-amber-600 text-white font-bold rounded-xl shadow hover:bg-amber-700">
+              {loadingSim ? 'Calculating Solar Path...' : 'Simulate Sunlight & Vastu'}
+            </button>
+          </div>
+        </form>
+
+        {simResult && (
+          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-2 text-amber-950">
+            <div className="flex flex-wrap justify-between font-bold">
+              <span>{simResult.facing_direction} • Vastu {simResult.vastu_score}/100</span>
+              <span>{simResult.direct_sunlight_hours}h Sunlight • {simResult.view_clearance_pct}% Clearance</span>
+            </div>
+            <div className="flex items-end gap-1 h-12 pt-1">
+              {(simResult.hourly_solar_profile || []).map((h, i) => (
+                <div
+                  key={i}
+                  title={`${h.hour}: ${h.solar_altitude_deg}°`}
+                  style={{ height: `${Math.max(12, Math.min(100, h.solar_altitude_deg))}%` }}
+                  className={`flex-1 rounded-t ${h.direct_sunlight ? 'bg-amber-500' : 'bg-slate-300'}`}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-4">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">
+            KYC Smart-Lock Self-Tour Access
+          </span>
+          <h3 className="text-lg font-extrabold text-slate-900 mt-1">Provision Ephemeral Door PIN &amp; Geofence Unlock</h3>
+        </div>
+
+        <form onSubmit={handleIssuePass} className="space-y-3 text-xs">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="font-bold text-slate-700">Verified Buyer Name</label>
+              <input type="text" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            </div>
+            <label className="flex items-center gap-2 pt-5 font-bold text-slate-700 cursor-pointer">
+              <input type="checkbox" checked={kycVerified} onChange={(e) => setKycVerified(e.target.checked)} />
+              Government KYC Verified
+            </label>
+          </div>
+          <button type="submit" disabled={loadingTour} className="px-5 py-2.5 bg-purple-600 text-white font-bold rounded-xl shadow hover:bg-purple-700">
+            {loadingTour ? 'Provisioning...' : 'Issue Smart-Lock Tour PIN'}
+          </button>
+        </form>
+
+        {passData && (
+          <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-xs space-y-2 text-purple-950">
+            <div className="font-bold">Pass {passData.pass_code} • PIN: <span className="font-mono text-sm">{passData.ephemeral_pin}</span></div>
+            <div className="flex items-center gap-2">
+              <input type="text" value={pinInput} onChange={(e) => setPinInput(e.target.value)} className="px-2.5 py-1.5 border rounded-lg w-32 font-mono" />
+              <button type="button" onClick={handleUnlock} className="px-3.5 py-1.5 bg-slate-900 text-white font-bold rounded-lg">
+                Test Geofenced Unlock
+              </button>
+            </div>
+            {unlockRes && (
+              <div className="font-bold">
+                Result: {unlockRes.granted ? `Door Unlocked (${unlockRes.distance_meters}m)` : `Denied (${unlockRes.reason})`}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -15,7 +15,7 @@
         "stop:pm2": "pm2 stop ecosystem.config.cjs",
         "generate:standalone-htaccess": "node scripts/generate-standalone-htaccess.js",
         "deploy:vps": "bash deploy-vps.sh",
-        "test": "node scripts/test_platform_integrity.js"
+        "test": "node scripts/test_platform_integrity.js && node scripts/test_role_and_api_utils.mjs"
     },
     "dependencies": {
         "@cashfreepayments/cashfree-js": "^1.0.7",

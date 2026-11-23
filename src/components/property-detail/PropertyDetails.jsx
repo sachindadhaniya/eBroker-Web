@@ -13,6 +13,7 @@ import AboutProperty from "./AboutProperty";
 import MortgageLoanCalculator from "./MortgageLoanCalculator";
 import PropertyAddress from "./PropertyAddress";
 import FeaturesAmenities from "./FeatureAmenities";
+import Video from "./Video";
 import { useDispatch, useSelector } from "react-redux";
 import Swal from "sweetalert2";
 import { useTranslation } from "../context/TranslationContext";
@@ -38,6 +39,7 @@ import { useQuery } from "@tanstack/react-query";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import dynamic from "next/dynamic";
 import PropertyValuationCard from "../valuation/PropertyValuationCard";
+import PropertyProptechActionBar from "./PropertyProptechActionBar";
 import PropertyLivabilityCard from "../livability/PropertyLivabilityCard";
 import PropertyStampDutyCalculator from "../calculator/PropertyStampDutyCalculator";
 import PropertyBrochureButton from "../brochure/PropertyBrochureButton";
@@ -53,6 +55,17 @@ const DocumentVaultModal = dynamic(() => import("@/components/vault/DocumentVaul
 const FinancialCalculatorsModal = dynamic(() => import("@/components/calculators/FinancialCalculatorsModal"), { ssr: false });
 const BankApprovalBadges = dynamic(() => import("@/components/builder/BankApprovalBadges"), { ssr: false });
 const ConstructionTimeline = dynamic(() => import("@/components/builder/ConstructionTimeline"), { ssr: false });
+const JantriVsMarketRateCard = dynamic(() => import("./JantriVsMarketRateCard"), { ssr: false });
+const LandLegalSpecificationCard = dynamic(() => import("./LandLegalSpecificationCard"), { ssr: false });
+const PgAndCommercialRoiCard = dynamic(() => import("./PgAndCommercialRoiCard"), { ssr: false });
+const CommercialDukanSpecsCard = dynamic(() => import("@/components/commercial/CommercialDukanSpecsCard"), { ssr: false });
+const PhoneUnlockModal = dynamic(() => import("./PhoneUnlockModal"), { ssr: false });
+const RoomCategorizedPhotoGallery = dynamic(() => import("./RoomCategorizedPhotoGallery"), { ssr: false });
+const PropertyBrochureDownloadCard = dynamic(() => import("./PropertyBrochureDownloadCard"), { ssr: false });
+const ReportListingSoldModal = dynamic(() => import("@/components/hygiene/ReportListingSoldModal"), { ssr: false });
+const BuyAbilityBadge = dynamic(() => import("@/components/affordability/BuyAbilityBadge"), { ssr: false });
+const FamilyCoShoppingRoomModal = dynamic(() => import("@/components/coshopping/FamilyCoShoppingRoomModal"), { ssr: false });
+const SundayTourPlannerModal = dynamic(() => import("@/components/tours/SundayTourPlannerModal"), { ssr: false });
 
 const PropertyDetails = () => {
     const [showScheduleTourModal, setShowScheduleTourModal] = useState(false);
@@ -108,6 +121,10 @@ const PropertyDetails = () => {
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const [isCalcModalOpen, setIsCalcModalOpen] = useState(false);
+  const [isPhoneUnlockOpen, setIsPhoneUnlockOpen] = useState(false);
+  const [isReportSoldOpen, setIsReportSoldOpen] = useState(false);
+  const [isCoShoppingOpen, setIsCoShoppingOpen] = useState(false);
+  const [isSundayTourOpen, setIsSundayTourOpen] = useState(false);
 
   const webSettingsQuery = useQuery(webSettingsQueryDef());
   const webSettingsFromRedux = useSelector((state) => state.WebSetting?.data);
@@ -742,25 +759,50 @@ const PropertyDetails = () => {
                   />
                 )}
 
-              {/* 360degree Virtual Tour */}
-              {imageURL ? (
-                <div className="cardBg newBorder mb-5 flex flex-col rounded-2xl">
-                  <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl">
-                    {t("virtualTour")}
+              {/* 360° Virtual Tour & Video Walkthrough Showcase */}
+              {(imageURL || propertyDetails?.virtual_tour_url || propertyDetails?.video_link) && (
+                <div className="cardBg newBorder mb-6 flex flex-col rounded-2xl overflow-hidden border">
+                  <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-xl">🌐</span>
+                      <span>{t("virtualTour") || "Virtual Tour & Video Walkthrough"}</span>
+                    </div>
+                    {propertyDetails?.virtual_tour_url && (
+                      <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                        360° Interactive
+                      </span>
+                    )}
                   </div>
-                  <div className="flex h-[500px] justify-center rounded p-5">
-                    <div id="panorama"></div>
+                  <div className="p-5 flex flex-col gap-4">
+                    {/* Interactive 360 Virtual Tour (Matterport, Kuula, or direct embed) */}
+                    {propertyDetails?.virtual_tour_url ? (
+                      <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner bg-black">
+                        <iframe
+                          src={propertyDetails.virtual_tour_url}
+                          title="360 Virtual Tour"
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                          loading="lazy"
+                        />
+                      </div>
+                    ) : imageURL ? (
+                      <div className="flex h-[450px] justify-center rounded-xl p-2 bg-gray-50">
+                        <div id="panorama" className="w-full h-full rounded-lg"></div>
+                      </div>
+                    ) : null}
+
+                    {/* HD Video Walkthrough */}
+                    {propertyDetails?.video_link && (
+                      <div className="mt-2">
+                        <Video
+                          bgImageUrl={backgroundImageUrl}
+                          videoLink={propertyDetails?.video_link}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
-              ) : null}
-
-              {/* Video */}
-              {/* {propertyDetails && propertyDetails?.video_link && (
-                <Video
-                  bgImageUrl={backgroundImageUrl}
-                  videoLink={propertyDetails?.video_link}
-                />
-              )} */}
+              )}
 
               {propertyDetails &&
                 propertyDetails?.documents &&
@@ -813,16 +855,23 @@ const PropertyDetails = () => {
                                         <ScheduleTourModal
                                             isOpen={showScheduleTourModal}
                                             onClose={() => setShowScheduleTourModal(false)}
-                                            property={propData}
+                                            property={propertyDetails}
                                         />
 
-                                        <PropertyFloorPlanTabs property={propData} />
-                                        <PropertyReviewsSection propertyId={propData?.id} propertyTitle={propData?.title} />
+                                        <PropertyFloorPlanTabs property={propertyDetails} />
+                                        <PropertyReviewsSection propertyId={propertyDetails?.id} propertyTitle={propertyDetails?.title} />
                                         <PropertyValuationCard
                     propertyId={propertyDetails?.id}
                     askingPrice={propertyDetails?.price}
                     city={propertyDetails?.city}
                   />
+                                        <PropertyProptechActionBar
+                                            propertyId={propertyDetails?.id}
+                                            askingPrice={propertyDetails?.price}
+                                            latitude={propertyDetails?.latitude}
+                                            longitude={propertyDetails?.longitude}
+                                            propertyTitle={propertyDetails?.title}
+                                        />
                 </div>
               )}
 
@@ -835,7 +884,38 @@ const PropertyDetails = () => {
 
               {/* State-by-State Stamp Duty, Registration Taxes & Mortgage Calculator */}
               {propertyDetails && (
-                <div className="mb-6">
+                <div className="mb-6 space-y-6">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <BuyAbilityBadge propertyPrice={propertyDetails?.price} />
+                  </div>
+                  <RoomCategorizedPhotoGallery
+                    propertyId={propertyDetails?.id}
+                    initialPhotos={propertyDetails?.gallery || []}
+                  />
+                  <JantriVsMarketRateCard
+                    propertyId={propertyDetails?.id}
+                    state={propertyDetails?.state || ''}
+                    city={propertyDetails?.city || 'Ahmedabad'}
+                    locality={propertyDetails?.area || propertyDetails?.society || 'City Center'}
+                    askingPrice={propertyDetails?.price || 7500000}
+                    areaSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
+                  />
+                  <LandLegalSpecificationCard
+                    legalData={propertyDetails?.land_legal_data}
+                    totalPrice={propertyDetails?.price || 0}
+                    baseSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
+                  />
+                  <PgAndCommercialRoiCard
+                    propertyId={propertyDetails?.id}
+                    propertyType={propertyDetails?.category?.category || 'RESIDENTIAL'}
+                  />
+                  {(propertyDetails?.shutter_width_ft || propertyDetails?.commercial_dukan_specs) && (
+                    <CommercialDukanSpecsCard specs={propertyDetails?.commercial_dukan_specs || propertyDetails} />
+                  )}
+                  <PropertyBrochureDownloadCard
+                    propertyId={propertyDetails?.id}
+                    propertyTitle={propertyDetails?.title}
+                  />
                   <PropertyStampDutyCalculator
                     propertyPrice={propertyDetails?.price}
                     state={propertyDetails?.state || 'Gujarat'}
@@ -941,6 +1021,64 @@ const PropertyDetails = () => {
                   <div className="pt-1">
                     <PropertyBrochureButton propertyId={propertyDetails?.id} propertyTitle={propertyDetails?.title} />
                   </div>
+
+                  {/* OTP Contact Unlock */}
+                  <button
+                    type="button"
+                    onClick={() => setIsPhoneUnlockOpen(true)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-emerald-200 text-emerald-800 font-medium text-sm hover:bg-emerald-50 transition"
+                  >
+                    <div className="flex items-center gap-2 text-start">
+                      <span className="text-lg">📱</span>
+                      <div>
+                        <div className="leading-tight font-semibold">{t("Reveal Seller Phone (OTP)")}</div>
+                        <div className="text-[10px] text-emerald-600">{t("Anti-Spam Verified Contact")}</div>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold">Unlock →</span>
+                  </button>
+
+                  {/* Family Co-Shopping Room */}
+                  <button
+                    type="button"
+                    onClick={() => setIsCoShoppingOpen(true)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-purple-200 text-purple-900 font-medium text-sm hover:bg-purple-50 transition"
+                  >
+                    <div className="flex items-center gap-2 text-start">
+                      <span className="text-lg">👨‍👩‍👧</span>
+                      <div>
+                        <div className="leading-tight font-semibold">{t("Family Co-Shopping Room")}</div>
+                        <div className="text-[10px] text-purple-600">{t("Vote & Share with Family")}</div>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold">Open →</span>
+                  </button>
+
+                  {/* Sunday Multi-Property Tour Planner */}
+                  <button
+                    type="button"
+                    onClick={() => setIsSundayTourOpen(true)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-blue-200 text-blue-900 font-medium text-sm hover:bg-blue-50 transition"
+                  >
+                    <div className="flex items-center gap-2 text-start">
+                      <span className="text-lg">🗺️</span>
+                      <div>
+                        <div className="leading-tight font-semibold">{t("Sunday Tour Route Planner")}</div>
+                        <div className="text-[10px] text-blue-600">{t("Optimized Visit Itinerary")}</div>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold">Plan →</span>
+                  </button>
+
+                  {/* Crowd Hygiene Sold-Out Flag */}
+                  <button
+                    type="button"
+                    onClick={() => setIsReportSoldOpen(true)}
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-700 font-medium text-xs hover:bg-rose-100 transition"
+                  >
+                    <span>⚠️ {t("Report Sold Out / Wrong Info")}</span>
+                    <span className="font-bold">Flag</span>
+                  </button>
                 </div>
               </div>
 
@@ -975,7 +1113,7 @@ const PropertyDetails = () => {
                 )}
 
               {/* Mortgage Loan Calculator */}
-              {propertyDetails?.property_type === "sell" && (
+              {(propertyDetails?.property_type === "sell" || propertyDetails?.property_type === 0 || propertyDetails?.property_type === "0" || propertyDetails?.propery_type === 0 || propertyDetails?.propery_type === "0" || !propertyDetails?.property_type) && (
                 <MortgageLoanCalculator propertyDetails={propertyDetails}
                   showLoginModal={showLoginModal} setShowLoginModal={setShowLoginModal} />
               )}
@@ -1115,6 +1253,46 @@ const PropertyDetails = () => {
           isOpen={isCalcModalOpen}
           onClose={() => setIsCalcModalOpen(false)}
           propertyPrice={propertyDetails?.price || 5000000}
+        />
+      )}
+
+      {/* OTP Contact Unlock Modal */}
+      {isPhoneUnlockOpen && (
+        <PhoneUnlockModal
+          isOpen={isPhoneUnlockOpen}
+          onClose={() => setIsPhoneUnlockOpen(false)}
+          propertyId={propertyDetails?.id}
+          propertyTitle={propertyDetails?.title}
+          sellerName={propertyDetails?.customer?.name || "Verified Seller"}
+        />
+      )}
+
+      {/* Family Co-Shopping Workspace Modal */}
+      {isCoShoppingOpen && (
+        <FamilyCoShoppingRoomModal
+          isOpen={isCoShoppingOpen}
+          onClose={() => setIsCoShoppingOpen(false)}
+          roomId={1}
+        />
+      )}
+
+      {/* Sunday Tour Planner Modal */}
+      {isSundayTourOpen && (
+        <SundayTourPlannerModal
+          isOpen={isSundayTourOpen}
+          onClose={() => setIsSundayTourOpen(false)}
+          selectedProperties={propertyDetails ? [propertyDetails, ...(similarProperties || []).slice(0, 2)] : []}
+        />
+      )}
+
+      {/* Report Sold / Listing Hygiene Modal */}
+      {isReportSoldOpen && (
+        <ReportListingSoldModal
+          isOpen={isReportSoldOpen}
+          onClose={() => setIsReportSoldOpen(false)}
+          propertyId={propertyDetails?.id}
+          propertyTitle={propertyDetails?.title}
+          buyerId={userCurrentId || 1}
         />
       )}
     </section>

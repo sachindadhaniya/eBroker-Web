@@ -12,6 +12,7 @@ import {
   Clock, Sparkles, MessageSquare, ExternalLink, Calendar
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { getApiHost } from "@/utils/apiBase";
 
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
@@ -34,7 +35,7 @@ export default function DeveloperShowcasePage() {
     const fetchDeveloper = async () => {
       setLoading(true);
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+        const apiUrl = getApiHost();
         let res = await fetch(`${apiUrl}/api/v1/builders/${slug}`);
         if (!res.ok) {
           res = await fetch(`${apiUrl}/api/v1/developer/${slug}`);

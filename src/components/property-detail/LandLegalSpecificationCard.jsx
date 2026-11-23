@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useTranslation } from "../context/TranslationContext";
+import HyperlocalLandJantriCalculator from "../calculator/HyperlocalLandJantriCalculator";
 
 const UNIT_INFO = {
   SQYD_VAAR: {
@@ -48,6 +49,7 @@ export default function LandLegalSpecificationCard({
 }) {
   const t = useTranslation();
   const [selectedUnit, setSelectedUnit] = useState("SQYD_VAAR");
+  const [showCalculator, setShowCalculator] = useState(false);
 
   // Fallback data structure if not provided
   const records = legalData?.legal_records || {
@@ -275,6 +277,40 @@ export default function LandLegalSpecificationCard({
           </span>
         </div>
       </div>
+
+      {/* Hyperlocal Land & Jantri Calculator Action Bar */}
+      <div className="mt-5 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span className="text-xs font-bold text-gray-800 block">
+            Hyperlocal Jantri & Stamp Duty Calculator
+          </span>
+          <span className="text-[11px] text-gray-500">
+            Calculate official state circle rate, Section 50C compliance & GIDC / NA conversion fees.
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCalculator((prev) => !prev)}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+            showCalculator
+              ? "bg-slate-800 text-white"
+              : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20"
+          }`}
+        >
+          <span>{showCalculator ? "Hide Calculator ▲" : "🌾 Launch Land & Jantri Calculator ▼"}</span>
+        </button>
+      </div>
+
+      {showCalculator && (
+        <div className="mt-5 animate-fadeIn">
+          <HyperlocalLandJantriCalculator
+            initialArea={Number(baseSqft / 9).toFixed(1) || 500}
+            initialUnit="SQYD_VAAR"
+            initialPrice={totalPrice || 5000000}
+            initialClassification={records.is_title_clear_na ? "NA_RESIDENTIAL" : "KHETI_AGRICULTURAL"}
+          />
+        </div>
+      )}
     </div>
   );
 }

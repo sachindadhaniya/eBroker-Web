@@ -10,6 +10,7 @@ import PropertyAddress from "../property-detail/PropertyAddress";
 import FeaturesAmenities from "../property-detail/FeatureAmenities";
 import AboutProperty from "../property-detail/AboutProperty";
 import { useSelector } from "react-redux";
+import { getApiHost } from "@/utils/apiBase";
 import FloorAccordion from "../reusable-components/FloorAccordion";
 import FileAttachments from "./FileAttachments";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
@@ -40,6 +41,12 @@ const BankApprovalBadges = dynamic(() => import("../builder/BankApprovalBadges")
 const TokenDepositModal = dynamic(() => import("../builder/TokenDepositModal"), { ssr: false });
 const PropertyStampDutyCalculator = dynamic(() => import("../calculator/PropertyStampDutyCalculator"), { ssr: false });
 const PropertyBrochureButton = dynamic(() => import("../brochure/PropertyBrochureButton"), { ssr: false });
+const PropertyFloorPlanTabs = dynamic(() => import("../property-detail/PropertyFloorPlanTabs"), { ssr: false });
+const GroupBuyPoolCard = dynamic(() => import("../portal/GroupBuyPoolCard"), { ssr: false });
+const SiteVisitGatePassModal = dynamic(() => import("../builder/SiteVisitGatePassModal"), { ssr: false });
+const HoardingQrGeneratorCard = dynamic(() => import("../marketing/HoardingQrGeneratorCard"), { ssr: false });
+const TowerStackInventoryMatrix = dynamic(() => import("../builder/TowerStackInventoryMatrix"), { ssr: false });
+const SiteVisitSchedulerModal = dynamic(() => import("../crm/SiteVisitSchedulerModal"), { ssr: false });
 
 const ProjectDetails = () => {
   const router = useRouter();
@@ -53,6 +60,8 @@ const ProjectDetails = () => {
   const [error, setError] = useState(null);
   const [similarProjects, setSimilarProjects] = useState(() => projectDetailQuery.data?.similar_projects || []);
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
+  const [isGatePassModalOpen, setIsGatePassModalOpen] = useState(false);
+  const [isVisitSchedulerOpen, setIsVisitSchedulerOpen] = useState(false);
   const [selectedUnitForDeposit, setSelectedUnitForDeposit] = useState(null);
   const [matrixTowers, setMatrixTowers] = useState([]);
   const [showChat, setShowChat] = useState(false);
@@ -185,7 +194,7 @@ const ProjectDetails = () => {
     const fetchMatrix = async () => {
       try {
         const projectId = projectDetails?.id || 1;
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+        const apiUrl = getApiHost();
         const res = await fetch(`${apiUrl}/api/v1/projects/${projectId}/matrix`);
         const json = await res.json();
         if (json && !json.error && json.data?.towers) {
@@ -471,11 +480,33 @@ const ProjectDetails = () => {
               </div>
 
               {/* 4-Tier Structural Inventory Matrix (Towers, Floors, Units) */}
-              <div className="mb-6">
+              <div className="mb-6 space-y-6">
                 <UnitMatrixGrid
                   towers={matrixTowers}
                   onUnitSelect={handleUnitSelectForDeposit}
                 />
+                {projectDetails?.id && (
+                  <TowerStackInventoryMatrix projectId={projectDetails.id} />
+                )}
+                <GroupBuyPoolCard
+                  pool={{
+                    id: projectDetails?.id || 1,
+                    pool_code: `GRP-${projectDetails?.id || 1}`,
+                    title: `Group Buying Syndicate — ${projectDetails?.title || "Project Launch"}`,
+                    description: "Join verified buyers to unlock builder volume discounts and priority allotment.",
+                    target_members_count: 10,
+                    current_members_count: 4,
+                    discount_per_sqft: 250,
+                    token_amount_per_member: 25000,
+                    status: "OPEN",
+                  }}
+                />
+                {projectDetails?.id && (
+                  <HoardingQrGeneratorCard
+                    projectId={projectDetails.id}
+                    defaultTitle={`${projectDetails?.title || "Project"} Outdoor Campaign`}
+                  />
+                )}
               </div>
 
               {/* Interactive 3D Architectural Floor Plans & Cutaways */}
@@ -525,6 +556,32 @@ const ProjectDetails = () => {
               {/* Floor Plans */}
               {projectDetails && projectDetails?.plans && (
                 <FloorAccordion plans={projectDetails?.plans} />
+              )}
+
+              {/* Architectural Multi-Level Floor Plans */}
+              {projectDetails?.floor_plans && Array.isArray(projectDetails.floor_plans) && projectDetails.floor_plans.length > 0 && (
+                <div className="mb-6">
+                  <PropertyFloorPlanTabs property={projectDetails} />
+                </div>
+              )}
+
+              {/* 360 Virtual Tour Embed */}
+              {projectDetails?.virtual_tour_url && (
+                <div className="cardBg newBorder mb-6 flex flex-col rounded-2xl overflow-hidden">
+                  <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl">
+                    {t("virtualTour") || "360° Virtual Tour"}
+                  </div>
+                  <div className="relative w-full aspect-video p-4">
+                    <iframe
+                      src={projectDetails.virtual_tour_url}
+                      title={projectDetails?.title || "360 Virtual Tour"}
+                      className="w-full h-full rounded-xl border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; xr-spatial-tracking; fullscreen"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
               )}
 
               {/* Documents/Attachments */}
@@ -584,6 +641,14 @@ const ProjectDetails = () => {
                   </div>
 
                   <button
+                    onClick={() => setIsGatePassModalOpen(true)}
+                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                    Get Digital QR Gate Pass
+                  </button>
+
+                  <button
                     onClick={() => {
                       const phone = projectDetails?.customer?.mobile || "919876543210";
                       window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hi,%20I%20would%20like%20to%20book%20a%20VIP%20site%20visit%20for%20${encodeURIComponent(projectDetails?.title || 'this project')}.`, '_blank');
@@ -592,6 +657,14 @@ const ProjectDetails = () => {
                   >
                     <Calendar className="w-4 h-4 text-blue-600" />
                     Book VIP Site Visit
+                  </button>
+
+                  <button
+                    onClick={() => setIsVisitSchedulerOpen(true)}
+                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+                  >
+                    <Calendar className="w-4 h-4 text-amber-700" />
+                    Schedule Guided Site Visit
                   </button>
 
                   <button
@@ -655,6 +728,28 @@ const ProjectDetails = () => {
           toast.success("Token deposit recorded! Booking reference: " + (data?.booking_reference || "ESC-CONFIRMED"));
           setIsTokenModalOpen(false);
         }}
+      />
+
+      <SiteVisitGatePassModal
+        isOpen={isGatePassModalOpen}
+        onClose={() => setIsGatePassModalOpen(false)}
+        passData={{
+          gate_pass_qr_token: `SQ29-GP-${projectDetails?.id || 101}`,
+          gate_pass_pin: "482910",
+          visitor_name: "VIP Prospect",
+          visitor_phone: projectDetails?.customer?.mobile || "+91 9876543210",
+          visit_date: new Date().toISOString().split("T")[0],
+          time_slot: "11:00 AM - 12:00 PM",
+          project_title: projectDetails?.title,
+          project_location: projectDetails?.city,
+          status: "CONFIRMED",
+        }}
+      />
+
+      <SiteVisitSchedulerModal
+        isOpen={isVisitSchedulerOpen}
+        onClose={() => setIsVisitSchedulerOpen(false)}
+        property={projectDetails}
       />
     </section>
   );

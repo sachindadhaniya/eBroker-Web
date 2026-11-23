@@ -10,6 +10,7 @@ import PropertySideFilter from "../pagescomponents/PropertySideFilter";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 // Depends on window.google / the Maps script loader — stays client-only; the rest of this component (data fetching, list rendering) touches no browser globals and can render server-side.
 const PropertyOnMapView = dynamic(() => import("../google-maps/PropertyOnMapView"), { ssr: false });
+const SplitScreenMapSearch = dynamic(() => import("../search/SplitScreenMapSearch"), { ssr: false });
 import mapIcon from "@/assets/mapIcon.svg";
 import { useSelector } from "react-redux";
 import { getPostedSinceString, generateBase64FilterUrl, decodeBase64FilterUrl } from "@/utils/helperFunction";
@@ -57,6 +58,7 @@ const PropertiesOnMap = () => {
 
   // Map states
   const [selectedProperty, setSelectedProperty] = useState(null);
+  const [showSplitClusterMap, setShowSplitClusterMap] = useState(false);
   const [map, setMap] = useState(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [bounds, setBounds] = useState(null);
@@ -564,6 +566,20 @@ const PropertiesOnMap = () => {
 
       {/* Main Content - Map and Property Listings */}
       <div className="">
+        <div className="container mx-auto px-4 mb-4 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowSplitClusterMap((prev) => !prev)}
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition"
+          >
+            {showSplitClusterMap ? "Standard Map View" : "Interactive Cluster & Compare Map"}
+          </button>
+        </div>
+        {showSplitClusterMap && (
+          <div className="container mx-auto px-4 mb-6">
+            <SplitScreenMapSearch initialCity={city || "Ahmedabad"} />
+          </div>
+        )}
         <div className="flex flex-col gap-6 xl:flex-row">
           {/* Map Section - Left side on desktop */}
           <div className="h-[500px] xl:h-[1318px] w-full overflow-hidden !rounded-none border shadow-md xl:min-w-[52%] 2xl:min-w-[57%] relative">

@@ -47,11 +47,29 @@ export default function PublicProjectMicrosite({
   const [preferredBhk, setPreferredBhk] = useState<string>('3 BHK');
   const [leadSubmitting, setLeadSubmitting] = useState<boolean>(false);
   const [leadSuccessMsg, setLeadSuccessMsg] = useState<string | null>(null);
+  const [cpCode, setCpCode] = useState<string | null>(null);
 
   // EMI Calculator State
   const [loanAmount, setLoanAmount] = useState<number>(5000000); // 50 Lakhs
   const [interestRate, setInterestRate] = useState<number>(8.5); // 8.5%
   const [tenureYears, setTenureYears] = useState<number>(20); // 20 Years
+
+  // Capture & persist Channel Partner (?cp=CP-XXXX) attribution code
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlCp = params.get('cp') || params.get('cp_code');
+      if (urlCp && urlCp.trim()) {
+        const cleanCp = urlCp.trim().toUpperCase();
+        sessionStorage.setItem('square29_cp_code', cleanCp);
+        setCpCode(cleanCp);
+      } else {
+        const storedCp = sessionStorage.getItem('square29_cp_code');
+        if (storedCp) setCpCode(storedCp);
+      }
+    } catch (e) {}
+  }, []);
 
   useEffect(() => {
     if (!initialData && (slug || projectId)) {
@@ -110,6 +128,7 @@ export default function PublicProjectMicrosite({
           email: buyerEmail,
           otp: buyerOtp || '1234',
           preferred_bhk: preferredBhk,
+          channel_partner_code: cpCode || undefined,
         }),
       });
 
@@ -147,6 +166,7 @@ export default function PublicProjectMicrosite({
           name: buyerName || 'Interested Buyer',
           mobile: buyerMobile,
           preferred_bhk: preferredBhk,
+          channel_partner_code: cpCode || undefined,
         }),
       });
 

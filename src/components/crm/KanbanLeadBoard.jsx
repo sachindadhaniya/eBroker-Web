@@ -167,12 +167,14 @@ export default function KanbanLeadBoard({
   initialData = SAMPLE_LEADS,
   onStageChange,
   onScheduleVisit,
-  onRecordResponse
+  onRecordResponse,
+  activeWorkspace = 'all' // 'agent', 'agency', 'builder', 'builder_team', 'all'
 }) {
   const [boardData, setBoardData] = useState(initialData);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLead, setSelectedLead] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [workspaceFilter, setWorkspaceFilter] = useState(activeWorkspace);
 
   const stages = Object.keys(STAGE_CONFIG);
 
@@ -345,14 +347,38 @@ export default function KanbanLeadBoard({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Users className="w-5 h-5 text-blue-600" /> Centralized Lead CRM & 15-Min SLA Pipeline
+            <Users className="w-5 h-5 text-blue-600" /> Enterprise Multi-Role Lead CRM & 15-Min SLA
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">
-            Deduplicated buyer inquiries with AI intent scoring, round-robin routing, and response SLA monitoring.
+            Real-time pipeline synchronization across Agent, Agency Fleet, Builder Developer & Sales Rep workspaces.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Workspace Filter Chips */}
+          <div className="flex items-center bg-gray-100 p-0.5 rounded-xl border border-gray-200">
+            {[
+              { id: 'all', label: 'All Roles' },
+              { id: 'agent', label: 'Agent' },
+              { id: 'agency', label: 'Agency' },
+              { id: 'builder', label: 'Builder' },
+              { id: 'builder_team', label: 'Sales Team' }
+            ].map((ws) => (
+              <button
+                key={ws.id}
+                type="button"
+                onClick={() => setWorkspaceFilter(ws.id)}
+                className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition ${
+                  workspaceFilter === ws.id 
+                    ? 'bg-white text-blue-600 shadow-xs' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {ws.label}
+              </button>
+            ))}
+          </div>
+
           <div className="relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
             <input
@@ -360,12 +386,9 @@ export default function KanbanLeadBoard({
               placeholder="Search buyer name, phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-2 text-xs rounded-xl border border-gray-200 bg-white focus:outline-blue-500 w-64 shadow-2xs"
+              className="pl-9 pr-4 py-2 text-xs rounded-xl border border-gray-200 bg-white focus:outline-blue-500 w-52 shadow-2xs"
             />
           </div>
-          <button className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 shadow-2xs">
-            <Filter className="w-3.5 h-3.5" /> Filter
-          </button>
         </div>
       </div>
 
@@ -377,7 +400,15 @@ export default function KanbanLeadBoard({
           const filteredLeads = rawLeads.filter(l => {
             const name = l.buyer_name || l.customerName || '';
             const ph = l.buyer_phone || l.phone || '';
-            return !searchQuery || name.toLowerCase().includes(searchQuery.toLowerCase()) || ph.includes(searchQuery);
+            const matchesSearch = !searchQuery || name.toLowerCase().includes(searchQuery.toLowerCase()) || ph.includes(searchQuery);
+            if (!matchesSearch) return false;
+
+            if (workspaceFilter === 'all') return true;
+            if (workspaceFilter === 'agent') return l.assigned_agent_id || l.seller_type === 'agent' || !l.builder_id;
+            if (workspaceFilter === 'agency') return l.agency_id || l.seller_type === 'agency';
+            if (workspaceFilter === 'builder') return l.builder_id || l.project_id;
+            if (workspaceFilter === 'builder_team') return l.assigned_staff_id;
+            return true;
           });
           const columnTotalValue = filteredLeads.reduce((acc, l) => acc + (l.dealValue || l.deal_value || 0), 0);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { 
   Building2, 
@@ -14,33 +14,85 @@ import {
   CheckCircle2, 
   Sparkles,
   Award,
-  Globe
+  Globe,
+  Loader2
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { v1Get, v1Post, portalError } from "@/api/portalApi";
 
 export default function BuilderProfilePage() {
   const userData = useSelector((state) => state?.User?.data);
 
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState({
-    name: userData?.name || "Sunrise Infrastructure Developers Ltd",
-    brand_name: "Sunrise Group",
-    rera_number: userData?.rera_number || "RERA-BUILDER-GJ-2026-0812",
-    email: userData?.email || "developer@square29.com",
-    mobile: userData?.mobile || "+91 98250 11111",
-    city: userData?.city || "Ahmedabad",
-    address: userData?.address || "Sunrise Heights, Corporate Hub, SG Highway, Ahmedabad, Gujarat",
-    about: userData?.about || "Premier real estate development firm established in 2012, known for luxury high-rises, sustainable gated villa townships, and Grade-A commercial office plazas.",
-    cin_number: "L45200GJ2012PLC078912",
-    gstin: "24AAACS8912B1Z4",
-    trust_score: userData?.is_builder_verified ? 98 : 85,
+    name: userData?.name || "",
+    brand_name: "",
+    rera_number: userData?.rera_number || "",
+    email: userData?.email || "",
+    mobile: userData?.mobile || "",
+    city: userData?.city || "",
+    address: userData?.address || "",
+    about: userData?.about || "",
+    cin_number: "",
+    gstin: "",
+    trust_score: userData?.is_builder_verified ? 100 : 0,
     is_verified: Boolean(userData?.is_builder_verified)
   });
 
-  const handleSave = (e) => {
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+    setLoading(true);
+    try {
+      const data = await v1Get("builders/profile");
+      if (data) {
+        setProfile((prev) => ({
+          ...prev,
+          name: data.company_name || data.name || prev.name,
+          brand_name: data.brand_name || data.company_name || prev.brand_name,
+          rera_number: data.rera_number || prev.rera_number,
+          email: data.email || prev.email,
+          mobile: data.phone || data.mobile || prev.mobile,
+          address: data.office_address || data.address || prev.address,
+          about: data.about || prev.about,
+          cin_number: data.cin || prev.cin_number,
+          gstin: data.gstin || prev.gstin,
+          is_verified: Boolean(data.is_verified ?? data.kyc_status === "APPROVED"),
+          trust_score: data.is_verified ? 98 : 85
+        }));
+      }
+    } catch (err) {
+      // Keep existing data or user fallback
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSave = async (e) => {
     e.preventDefault();
-    setIsEditing(false);
-    toast.success("Developer corporate profile updated successfully!");
+    setSaving(true);
+    try {
+      await v1Post("builders/onboarding", {
+        company_name: profile.name,
+        about: profile.about,
+        email: profile.email,
+        phone: profile.mobile,
+        office_address: profile.address,
+        rera_number: profile.rera_number,
+        cin: profile.cin_number,
+        gstin: profile.gstin
+      });
+      setIsEditing(false);
+      toast.success("Developer corporate profile updated successfully!");
+    } catch (err) {
+      toast.error(portalError(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -200,9 +252,11 @@ export default function BuilderProfilePage() {
               <div className="flex justify-end pt-2">
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md transition"
+                  disabled={saving}
+                  className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md transition inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  Save Changes
+                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {saving ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             )}

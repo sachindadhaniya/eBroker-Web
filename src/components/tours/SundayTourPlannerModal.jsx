@@ -23,14 +23,14 @@ const SundayTourPlannerModal = ({ isOpen, onClose, selectedProperties = [] }) =>
     if (!isOpen) return null;
 
     const handlePlanTour = async () => {
+        if (!selectedProperties || selectedProperties.length < 2) {
+            alert('Please select at least 2 properties to plan an itinerary.');
+            return;
+        }
+
         setLoading(true);
         try {
-            // Default demo properties if empty
-            const propsToPlan = selectedProperties.length >= 2 ? selectedProperties : [
-                { property_id: 1, title: 'Samarpan Towers (Satellite)', latitude: 23.0304, longitude: 72.5178 },
-                { property_id: 2, title: 'Grand Imperial (Bodakdev)', latitude: 23.0412, longitude: 72.5085 },
-                { property_id: 3, title: 'Venus Atlantis (Prahlad Nagar)', latitude: 23.0125, longitude: 72.5110 },
-            ];
+            const propsToPlan = selectedProperties;
 
             const res = await fetch('/api/v1/tours/plan', {
                 method: 'POST',

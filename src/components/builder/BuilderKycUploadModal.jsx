@@ -6,6 +6,7 @@ import {
   XCircle, Clock, AlertCircle, ExternalLink, X, Building, Receipt, FileSpreadsheet
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { getApiHost } from "@/utils/apiBase";
 
 const DOC_TYPES = [
   { id: "RERA_CERTIFICATE", label: "State RERA License / Certificate", icon: ShieldCheck, desc: "Official RERA project or developer certificate" },
@@ -30,7 +31,7 @@ export default function BuilderKycUploadModal({ isOpen, onClose, builderId, onRe
   const fetchDocuments = async () => {
     setLoading(true);
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+      const apiUrl = getApiHost();
       const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
       const res = await fetch(`${apiUrl}/api/v1/builders/kyc/documents?builder_id=${builderId}`, {
         headers: {
@@ -64,7 +65,7 @@ export default function BuilderKycUploadModal({ isOpen, onClose, builderId, onRe
     }
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+      const apiUrl = getApiHost();
       const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
       const res = await fetch(`${apiUrl}/api/v1/builders/kyc/upload`, {
         method: "POST",

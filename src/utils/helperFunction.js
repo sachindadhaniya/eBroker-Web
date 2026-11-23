@@ -167,49 +167,60 @@ export const formatPriceAbbreviated = (price, currencyCode, currencySymbol, over
   try {
     const systemSettingsData = overrideSettings ?? store?.getState()?.WebSetting?.data;
 
-    const resolvedCurrencyCode =
-      currencyCode ||
+    let activeCurrency = null;
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("ebroker_currency_data");
+        if (raw) activeCurrency = JSON.parse(raw);
+      } catch (_) {}
+    }
+
+    const defaultAdminCode =
+      systemSettingsData?.currency_code ||
       systemSettingsData?.selected_currency_data?.code ||
       "INR";
+    const defaultAdminSymbol =
+      systemSettingsData?.currency_symbol ||
+      systemSettingsData?.selected_currency_data?.symbol ||
+      "";
 
-    // Suffix grouping (K/M/B vs L/Cr) follows active country's locale (currency/symbol stays the listing's own); with no active country, falls back to the system default currency's locale, not the listing's own.
+    let finalPrice = Number(price);
+    if (!Number.isFinite(finalPrice)) {
+      return "";
+    }
+
+    let resolvedCurrencyCode = currencyCode || defaultAdminCode;
+    let resolvedSymbol = currencySymbol || defaultAdminSymbol;
+
+    if (activeCurrency && activeCurrency.code && activeCurrency.rate > 0) {
+      if (activeCurrency.code !== defaultAdminCode) {
+        finalPrice = finalPrice / activeCurrency.rate;
+        resolvedCurrencyCode = activeCurrency.code;
+        resolvedSymbol = activeCurrency.symbol;
+      }
+    }
+
+    // Suffix grouping (K/M/B vs L/Cr) follows active country's locale
     const activeCountry = store?.getState()?.CountrySettings?.active_country;
     const suffixCurrencyCode = activeCountry?.currency_code || resolvedCurrencyCode;
-    const systemDefaultCurrencyCode =
-      systemSettingsData?.selected_currency_data?.code || "INR";
     const suffixLocale = activeCountry?.currency_code
       ? currencyLocaleMap[activeCountry.currency_code]
-      : currencyLocaleMap[systemDefaultCurrencyCode];
+      : (currencyLocaleMap[resolvedCurrencyCode] || "en-IN");
 
     const fullPriceShow = systemSettingsData?.number_with_suffix === "1";
 
-    if (price === null || price === undefined || price === "") {
-      return "";
-    }
-
-    const numericPrice = Number(price);
-    if (!Number.isFinite(numericPrice)) {
-      return "";
-    }
-
-    // Intl compact notation renders L/Cr inconsistently between server and browser ICU — use the deterministic helper instead.
     if (fullPriceShow) {
-      const resolvedSymbol =
-        currencySymbol ||
-        systemSettingsData?.selected_currency_data?.symbol ||
-        systemSettingsData?.currency_symbol ||
-        "";
-      return `${resolvedSymbol}${formatCompactMagnitude(numericPrice, suffixCurrencyCode)}`;
+      return `${resolvedSymbol}${formatCompactMagnitude(finalPrice, suffixCurrencyCode)}`;
     }
 
     // Full format
-    return new Intl.NumberFormat(suffixLocale || "en-IN", {
+    return new Intl.NumberFormat(suffixLocale, {
       style: "currency",
       currency: resolvedCurrencyCode,
       notation: "standard",
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-    }).format(numericPrice);
+    }).format(finalPrice);
   } catch (error) {
     console.error("Error in formatPriceAbbreviated:", error);
 
@@ -226,17 +237,35 @@ export const formatPriceAbbreviatedIndian = (price, currencySymbol, overrideSett
     const systemSettingsData = overrideSettings ?? store?.getState()?.WebSetting?.data;
     const fullPriceShow = systemSettingsData?.number_with_suffix === "1";
     if (price === null || price === undefined || price === "") return "";
-    const numericPrice = Number(price);
+    let numericPrice = Number(price);
     if (!Number.isFinite(numericPrice)) return "";
-    const symbol =
+
+    let activeCurrency = null;
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("ebroker_currency_data");
+        if (raw) activeCurrency = JSON.parse(raw);
+      } catch (_) {}
+    }
+
+    const defaultAdminCode = systemSettingsData?.currency_code || "INR";
+    let symbol =
       currencySymbol ||
       systemSettingsData?.selected_currency_data?.symbol ||
       systemSettingsData?.currency_symbol ||
       "";
-    if (fullPriceShow) {
-      return `${symbol}${formatCompactMagnitude(numericPrice, "INR")}`;
+
+    if (activeCurrency && activeCurrency.code && activeCurrency.rate > 0) {
+      if (activeCurrency.code !== defaultAdminCode) {
+        numericPrice = numericPrice / activeCurrency.rate;
+        symbol = activeCurrency.symbol;
+      }
     }
-    return `${symbol}${numericPrice.toLocaleString("en-IN")}`;
+
+    if (fullPriceShow) {
+      return `${symbol}${formatCompactMagnitude(numericPrice, activeCurrency?.code || "INR")}`;
+    }
+    return `${symbol}${numericPrice.toLocaleString(activeCurrency?.code === "USD" ? "en-US" : "en-IN")}`;
   } catch (e) {
     return `${price}`;
   }

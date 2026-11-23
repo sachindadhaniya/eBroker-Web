@@ -17,12 +17,24 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { useTranslation } from '@/components/context/TranslationContext';
+import TdsCertificateManagerModal from '@/components/tax/TdsCertificateManagerModal';
+import PayRentModal from '@/components/rental/PayRentModal';
+import BuyerPrivacyShieldModal from '@/components/privacy/BuyerPrivacyShieldModal';
+import DpdpConsentLedgerModal from '@/components/privacy/DpdpConsentLedgerModal';
+import TaxInvoiceViewer from '@/components/billing/TaxInvoiceViewer';
+import CheckoutModal from '@/components/billing/CheckoutModal';
 
 export default function MyBookedHomePage() {
   const t = useTranslation();
   const translate = (key, fallback) => (typeof t === 'function' ? t(key) : fallback) || fallback;
 
   const [activeTab, setActiveTab] = useState('progress'); // progress | payments | documents
+  const [isTdsOpen, setIsTdsOpen] = useState(false);
+  const [isPayRentOpen, setIsPayRentOpen] = useState(false);
+  const [isPrivacyShieldOpen, setIsPrivacyShieldOpen] = useState(false);
+  const [isDpdpOpen, setIsDpdpOpen] = useState(false);
+  const [showTaxInvoice, setShowTaxInvoice] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
 
   // Seed booked property data
   const bookedHome = {
@@ -149,6 +161,76 @@ export default function MyBookedHomePage() {
             <span className="text-xs text-gray-400 mt-2 block">Grace Period: 6 Months</span>
           </div>
         </div>
+
+        {/* Legal, Tax, Rental & Privacy Tools Bar */}
+        <div className="mb-8 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setIsTdsOpen(true)}
+            className="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition"
+          >
+            Section 194-IA 1% TDS Tracker
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPayRentOpen(true)}
+            className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition"
+          >
+            Pay Rent via Card / UPI
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowTaxInvoice((prev) => !prev)}
+            className="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition"
+          >
+            {showTaxInvoice ? 'Hide 18% GST Invoice' : 'View 18% GST Invoice'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsCheckoutOpen(true)}
+            className="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition"
+          >
+            Upgrade Homeowner Plan
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPrivacyShieldOpen(true)}
+            className="px-4 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold transition"
+          >
+            Anti-Spam Privacy Shield
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsDpdpOpen(true)}
+            className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition"
+          >
+            DPDP Consent Ledger
+          </button>
+        </div>
+
+        {showTaxInvoice && (
+          <div className="mb-8">
+            <TaxInvoiceViewer
+              invoice={{
+                invoice_number: 'INV-SQ29-2026-0042',
+                created_at: new Date().toISOString(),
+                seller_gstin: '24AABCS2901K1Z5',
+                seller_state: 'Gujarat',
+                buyer_name: 'Verified Homebuyer',
+                buyer_state: 'Gujarat',
+                buyer_state_code: '24',
+                sac_code: '998365',
+                description: bookedHome.projectName + ' — ' + bookedHome.unitNumber,
+                taxable_amount: 50000,
+                cgst_amount: 4500,
+                sgst_amount: 4500,
+                igst_amount: 0,
+                total_tax_amount: 9000,
+                total_amount_payable: 59000,
+              }}
+            />
+          </div>
+        )}
 
         {/* Navigation Tabs */}
         <div className="flex border-b border-gray-200 mb-8">
@@ -312,6 +394,30 @@ export default function MyBookedHomePage() {
           </div>
         )}
       </div>
+
+      <TdsCertificateManagerModal
+        isOpen={isTdsOpen}
+        onClose={() => setIsTdsOpen(false)}
+        bookingId={1}
+      />
+      <PayRentModal
+        isOpen={isPayRentOpen}
+        onClose={() => setIsPayRentOpen(false)}
+      />
+      <BuyerPrivacyShieldModal
+        isOpen={isPrivacyShieldOpen}
+        onClose={() => setIsPrivacyShieldOpen(false)}
+      />
+      <DpdpConsentLedgerModal
+        isOpen={isDpdpOpen}
+        onClose={() => setIsDpdpOpen(false)}
+        userId={1}
+      />
+      <CheckoutModal
+        isOpen={isCheckoutOpen}
+        onClose={() => setIsCheckoutOpen(false)}
+        packageData={{ id: 1, name: 'VIP Homeowner Care Pass', price: 999 }}
+      />
     </Layout>
   );
 }

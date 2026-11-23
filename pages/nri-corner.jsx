@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import GlobalCurrencySwitcher from '../src/components/common/GlobalCurrencySwitcher';
+import EmbeddedVideoTourModal from '../src/components/video/EmbeddedVideoTourModal';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
  * /nri-corner - NRI Global Real Estate Investment Desk
@@ -14,6 +16,7 @@ export default function NriCornerPage() {
     const [guide, setGuide] = useState(null);
     const [loading, setLoading] = useState(false);
     const [bookingSuccess, setBookingSuccess] = useState(null);
+    const [videoRoomOpen, setVideoRoomOpen] = useState(false);
 
     // Form state for scheduling video visit
     const [formData, setFormData] = useState({
@@ -30,7 +33,7 @@ export default function NriCornerPage() {
     });
 
     useEffect(() => {
-        fetch('/api/v1/nri/fema-poa-guide?country=' + formData.nri_country)
+        fetch(`${getApiBaseUrl()}/v1/nri/fema-poa-guide?country=${encodeURIComponent(formData.nri_country)}`)
             .then(res => res.json())
             .then(data => {
                 if (!data.error && data.guide) setGuide(data.guide);
@@ -48,7 +51,7 @@ export default function NriCornerPage() {
         setBookingSuccess(null);
         try {
             const startUtc = new Date(`${formData.scheduled_date}T${formData.scheduled_time}:00Z`).toISOString();
-            const res = await fetch('/api/v1/nri/schedule-video-visit', {
+            const res = await fetch(`${getApiBaseUrl()}/v1/nri/schedule-video-visit`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -150,15 +153,24 @@ export default function NriCornerPage() {
                                         <span className="text-sm font-bold text-gray-900">{bookingSuccess.ist_agent_time_display}</span>
                                     </div>
                                 </div>
-                                <div className="pt-2 flex items-center justify-between">
-                                    <a
-                                        href={bookingSuccess.meeting_link}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow hover:bg-indigo-700"
-                                    >
-                                        Join Meeting Link ({bookingSuccess.meeting_platform})
-                                    </a>
+                                <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setVideoRoomOpen(true)}
+                                            className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow hover:bg-emerald-700"
+                                        >
+                                            Launch Built-In Video Room
+                                        </button>
+                                        <a
+                                            href={bookingSuccess.meeting_link}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow hover:bg-indigo-700"
+                                        >
+                                            Join Meeting Link ({bookingSuccess.meeting_platform})
+                                        </a>
+                                    </div>
                                     <button
                                         type="button"
                                         onClick={() => setBookingSuccess(null)}
@@ -329,6 +341,12 @@ export default function NriCornerPage() {
                     </div>
                 )}
             </main>
+            <EmbeddedVideoTourModal
+                isOpen={videoRoomOpen}
+                onClose={() => setVideoRoomOpen(false)}
+                visitId={bookingSuccess?.id}
+                participantName={formData.nri_name || bookingSuccess?.nri_name || 'NRI Buyer'}
+            />
         </div>
     );
 }

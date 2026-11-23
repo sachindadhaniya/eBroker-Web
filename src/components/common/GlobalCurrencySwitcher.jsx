@@ -1,39 +1,82 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { portalGet } from '@/api/portalApi';
 
 /**
- * GlobalCurrencySwitcher - Global Multi-Currency Switcher for NRI & Domestic Users
- * Currencies: INR (₹), USD ($), GBP (£), CAD (C$), AED (AED), AUD (A$)
+ * GlobalCurrencySwitcher - Dynamic Multi-Currency Switcher
+ * Pulls live exchange rates from backend API and defaults to Admin's configured currency.
  */
 const GlobalCurrencySwitcher = ({ onCurrencyChange, className = '' }) => {
-    const [selectedCurrency, setSelectedCurrency] = useState('INR');
+    const systemSettings = useSelector((state) => state?.WebSetting?.data);
+    const defaultAdminCode = systemSettings?.currency_code || 'INR';
+    const defaultAdminSymbol = systemSettings?.currency_symbol || '₹';
+
+    const [selectedCurrency, setSelectedCurrency] = useState(defaultAdminCode);
+    const [currencies, setCurrencies] = useState([
+        { code: defaultAdminCode, symbol: defaultAdminSymbol, name: 'Default Currency', flag: '🌐', rate: 1.0 },
+    ]);
     const [isOpen, setIsOpen] = useState(false);
 
-    const currencies = [
-        { code: 'INR', symbol: '₹', name: 'Indian Rupee', flag: '🇮🇳', rate: 1.0 },
-        { code: 'USD', symbol: '$', name: 'US Dollar', flag: '🇺🇸', rate: 83.50 },
-        { code: 'AED', symbol: 'AED', name: 'UAE Dirham', flag: '🇦🇪', rate: 22.74 },
-        { code: 'GBP', symbol: '£', name: 'British Pound', flag: '🇬🇧', rate: 108.20 },
-        { code: 'CAD', symbol: 'C$', name: 'Canadian Dollar', flag: '🇨🇦', rate: 61.30 },
-        { code: 'AUD', symbol: 'A$', name: 'Australian Dollar', flag: '🇦🇺', rate: 55.40 },
-    ];
-
     useEffect(() => {
+        let mounted = true;
+        (async () => {
+            try {
+                const res = await portalGet('nri/currency-rates');
+                const list = res?.currencies || res?.data?.currencies || (Array.isArray(res) ? res : []);
+                if (mounted && Array.isArray(list) && list.length > 0) {
+                    const mapped = list.map(c => ({
+                        code: c.code,
+                        symbol: c.symbol,
+                        name: c.name,
+                        flag: getCurrencyFlag(c.code),
+                        rate: Number(c.rate_to_inr || 1.0),
+                    }));
+
+                    // Ensure admin base currency is present
+                    const hasBase = mapped.some(c => c.code === defaultAdminCode);
+                    if (!hasBase) {
+                        mapped.unshift({
+                            code: defaultAdminCode,
+                            symbol: defaultAdminSymbol,
+                            name: 'Default Currency',
+                            flag: getCurrencyFlag(defaultAdminCode),
+                            rate: 1.0,
+                        });
+                    }
+                    setCurrencies(mapped);
+                }
+            } catch (err) {
+                console.warn('Could not load dynamic currency rates:', err);
+            }
+        })();
+
         if (typeof window !== 'undefined') {
             const saved = localStorage.getItem('ebroker_selected_currency');
             if (saved) {
                 setSelectedCurrency(saved);
+            } else {
+                setSelectedCurrency(defaultAdminCode);
             }
         }
-    }, []);
+
+        return () => { mounted = false; };
+    }, [defaultAdminCode, defaultAdminSymbol]);
 
     const handleSelect = (code) => {
+        const curr = currencies.find(c => c.code === code) || { code, symbol: defaultAdminSymbol, rate: 1.0 };
         setSelectedCurrency(code);
         setIsOpen(false);
         if (typeof window !== 'undefined') {
             localStorage.setItem('ebroker_selected_currency', code);
+            localStorage.setItem('ebroker_currency_data', JSON.stringify({
+                code: curr.code,
+                symbol: curr.symbol,
+                rate: curr.rate,
+            }));
             window.dispatchEvent(new CustomEvent('currency-changed', { detail: code }));
+            window.dispatchEvent(new CustomEvent('ebroker:currency_changed', { detail: code }));
         }
         if (onCurrencyChange) {
             onCurrencyChange(code);
@@ -55,9 +98,9 @@ const GlobalCurrencySwitcher = ({ onCurrencyChange, className = '' }) => {
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-white shadow-xl border border-gray-100 py-1.5 z-50">
-                    <div className="px-3 py-1 border-b border-gray-100 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                        Select Display Currency
+                <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white shadow-xl border border-gray-100 py-1.5 z-50 max-h-72 overflow-y-auto">
+                    <div className="px-3 py-1.5 border-b border-gray-100 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                        Multi-Currency Switcher
                     </div>
                     {currencies.map(c => (
                         <button
@@ -80,5 +123,19 @@ const GlobalCurrencySwitcher = ({ onCurrencyChange, className = '' }) => {
         </div>
     );
 };
+
+function getCurrencyFlag(code) {
+    const flags = {
+        INR: '🇮🇳',
+        USD: '🇺🇸',
+        AED: '🇦🇪',
+        GBP: '🇬🇧',
+        CAD: '🇨🇦',
+        AUD: '🇦🇺',
+        EUR: '🇪🇺',
+        SGD: '🇸🇬',
+    };
+    return flags[code] || '🌐';
+}
 
 export default GlobalCurrencySwitcher;

@@ -1,67 +1,25 @@
 import React, { useState } from 'react';
 import { ZoomIn, ZoomOut, Maximize2, Download, Layers, Ruler, CheckCircle2 } from 'lucide-react';
 
-const SAMPLE_PLANS = [
-  {
-    id: '2bhk-opt1',
-    name: '2 BHK - Smart Luxury',
-    carpetAreaSqft: 785,
-    superBuiltUpSqft: 1080,
-    balconies: 2,
-    bathrooms: 2,
-    facing: 'East',
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-    dimensions: [
-      { room: 'Living / Dining', size: "18'0\" x 11'6\"", area: '207 sq.ft' },
-      { room: 'Master Bedroom', size: "12'0\" x 13'6\"", area: '162 sq.ft' },
-      { room: 'Bedroom 2', size: "11'0\" x 11'0\"", area: '121 sq.ft' },
-      { room: 'Kitchen', size: "8'0\" x 10'0\"", area: '80 sq.ft' },
-      { room: 'Balcony 1', size: "5'0\" x 10'6\"", area: '52 sq.ft' }
-    ]
-  },
-  {
-    id: '3bhk-opt1',
-    name: '3 BHK - Grande Vista',
-    carpetAreaSqft: 1120,
-    superBuiltUpSqft: 1540,
-    balconies: 3,
-    bathrooms: 3,
-    facing: 'North-East',
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-    dimensions: [
-      { room: 'Living Room', size: "20'0\" x 14'0\"", area: '280 sq.ft' },
-      { room: 'Master Suite', size: "14'0\" x 15'0\"", area: '210 sq.ft' },
-      { room: 'Bedroom 2', size: "12'0\" x 12'0\"", area: '144 sq.ft' },
-      { room: 'Bedroom 3', size: "11'0\" x 12'0\"", area: '132 sq.ft' },
-      { room: 'Kitchen & Utility', size: "10'0\" x 11'0\"", area: '110 sq.ft' },
-      { room: 'Deck Balcony', size: "6'0\" x 14'0\"", area: '84 sq.ft' }
-    ]
-  },
-  {
-    id: '4bhk-opt1',
-    name: '4 BHK - Royal Penthouse',
-    carpetAreaSqft: 1850,
-    superBuiltUpSqft: 2450,
-    balconies: 4,
-    bathrooms: 4,
-    facing: 'East',
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
-    dimensions: [
-      { room: 'Formal Living & Dining', size: "26'0\" x 16'0\"", area: '416 sq.ft' },
-      { room: 'Master Presidential Suite', size: "16'0\" x 18'0\"", area: '288 sq.ft' },
-      { room: 'Bedroom 2', size: "14'0\" x 14'0\"", area: '196 sq.ft' },
-      { room: 'Bedroom 3', size: "13'0\" x 14'0\"", area: '182 sq.ft' },
-      { room: 'Guest Bedroom', size: "12'0\" x 12'0\"", area: '144 sq.ft' },
-      { room: 'Designer Kitchen & Store', size: "12'0\" x 13'0\"", area: '156 sq.ft' }
-    ]
-  }
-];
-
-export default function FloorPlanViewer({ plans = SAMPLE_PLANS, onInquire }) {
+export default function FloorPlanViewer({ plans = [], onInquire }) {
   const [selectedPlanIndex, setSelectedPlanIndex] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [activeTab, setActiveTab] = useState('2d'); // '2d' or '3d'
   const [highlightedRoom, setHighlightedRoom] = useState(null);
+
+  if (!plans || plans.length === 0) {
+    return (
+      <div className="p-12 text-center bg-gray-50 rounded-2xl border border-gray-200/60 space-y-3">
+        <div className="p-3 bg-amber-50 text-amber-600 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+          <Layers className="w-6 h-6" />
+        </div>
+        <h3 className="text-base font-semibold text-gray-900">No Floor Plans Uploaded Yet</h3>
+        <p className="text-xs text-gray-500 max-w-md mx-auto">
+          Upload 2BHK, 3BHK, or Penthouse unit floor plans with carpet area dimensions to display architectural blueprints to prospective buyers.
+        </p>
+      </div>
+    );
+  }
 
   const plan = plans[selectedPlanIndex] || plans[0];
 

@@ -4,7 +4,7 @@ import { PackageTypes } from "@/utils/checkPackages/packageTypes";
 import { showLoginSwal } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
@@ -35,22 +35,35 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
     return state.User;
   });
 
-  const CurrencySymbol = webSettings?.currency_symbol || "$";
+  const CurrencySymbol = webSettings?.currency_symbol || "₹";
   const userCurrentId = isLoggedIn?.data?.id;
-  const themeColor = webSettings?.system_color;
+  const themeColor = webSettings?.system_color || "#0453fb";
 
   const minRateInterest = 1;
   const maxRateInterest = 100;
   const maxInterestYears = 30;
 
-  const [interestRate, setInterestRate] = useState("");
-  const [downPayment, setDownPayment] = useState("");
+  const propPrice = Number(propertyDetails?.price) || 5000000;
+  const [interestRate, setInterestRate] = useState("8.5");
+  const [downPayment, setDownPayment] = useState(String(Math.round(propPrice * 0.2)));
   const [downPaymentType, setDownPaymentType] = useState("price");
-  const [years, setYears] = useState("");
+  const [years, setYears] = useState("20");
   const [showModal, setShowModal] = useState(false);
-  // const [showLoginModal, setShowLoginModal] = useState(false);
   const [totalEmiData, setTotalEmiData] = useState();
   const [totalEmiYearlyData, setTotalEmiYearlyData] = useState([]);
+
+  const loanPrincipal = Math.max(0, (propertyDetails?.price || 0) - (downPaymentType === "price" ? (Number(downPayment) || 0) : (((Number(downPayment) || 0) / 100) * (propertyDetails?.price || 0))));
+  const monthlyRate = (Number(interestRate) || 8.5) / 12 / 100;
+  const totalMonths = (Number(years) || 20) * 12;
+
+  const instantEmi = useMemo(() => {
+    if (loanPrincipal <= 0 || monthlyRate <= 0 || totalMonths <= 0) return 0;
+    const factor = Math.pow(1 + monthlyRate, totalMonths);
+    return (loanPrincipal * monthlyRate * factor) / (factor - 1);
+  }, [loanPrincipal, monthlyRate, totalMonths]);
+
+  const instantTotalPayment = instantEmi * totalMonths;
+  const instantInterest = Math.max(0, instantTotalPayment - loanPrincipal);
 
   const handleInputChangeforInterest = (event) => {
     let value = parseFloat(event.target.value.trim()) || 0;
@@ -186,6 +199,20 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
           {formatPrice(propertyDetails?.price, getListingCurrencyCode(propertyDetails), getListingCurrencySymbol(propertyDetails))}
         </p>
       </div>
+      {instantEmi > 0 && (
+        <div className="mx-5 rounded-xl bg-emerald-50/80 border border-emerald-200/60 p-4">
+          <div className="flex justify-between items-center mb-1.5">
+            <span className="text-xs font-semibold text-emerald-800">Estimated Monthly EMI</span>
+            <span className="text-lg font-black text-emerald-700">
+              {CurrencySymbol}{Math.round(instantEmi).toLocaleString('en-IN')}<span className="text-xs font-medium text-emerald-600">/mo</span>
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-600 mt-2 pt-2 border-t border-emerald-200/60">
+            <div>Principal Loan: <strong className="text-gray-800 block text-xs">{CurrencySymbol}{Math.round(loanPrincipal).toLocaleString('en-IN')}</strong></div>
+            <div>Total Interest: <strong className="text-gray-800 block text-xs">{CurrencySymbol}{Math.round(instantInterest).toLocaleString('en-IN')}</strong></div>
+          </div>
+        </div>
+      )}
       <div className="flex flex-col gap-4 px-5 pb-5">
         <div className="flex flex-col gap-2">
           <label htmlFor="downPayment" className="text-sm font-medium">

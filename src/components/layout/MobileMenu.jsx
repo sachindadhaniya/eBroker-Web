@@ -29,6 +29,7 @@ import { useQuery } from "@tanstack/react-query";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { canAccessRoleProgram } from "@/utils/roleExclusivity";
 
 const MobileMenu = ({
   isMenuOpen,
@@ -265,6 +266,9 @@ const MobileMenu = ({
                               onClick={() => {
                                 if (link.name === "areaConverter") {
                                   handleShowAreaConverter();
+                                } else if (link.open_new_tab || (link.route && link.route.startsWith('http'))) {
+                                  window.open(link.route, '_blank');
+                                  toggleMenu();
                                 } else {
                                   handleMenuClick(link.name || link.title, link.route);
                                 }
@@ -492,13 +496,17 @@ const MobileMenu = ({
                   </ul>
                 </li>
               )}
-              {/* Partner with Us Mobile Section */}
+              {/* Partner with Us Mobile Section (1 Account = 1 Exclusive Access) */}
+              {(canAccessRoleProgram(userData, "agent") ||
+                canAccessRoleProgram(userData, "builder") ||
+                canAccessRoleProgram(userData, "agency")) && (
               <li className="mt-3 pt-3 border-t border-gray-100 px-3">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
                   <MdOutlineHandshake className="size-4 text-primary" />
                   <span>{t("partnerWithUs") || "Partner with Us"}</span>
                 </div>
                 <div className="flex flex-col gap-1.5">
+                  {canAccessRoleProgram(userData, "agent") && (
                   <button
                     onClick={() => {
                       handleNavigation("/become-agent");
@@ -509,6 +517,8 @@ const MobileMenu = ({
                     <MdOutlineVerifiedUser className="size-4 text-emerald-600" />
                     <span>{t("becomeAgent") || "Become an Agent"}</span>
                   </button>
+                  )}
+                  {canAccessRoleProgram(userData, "builder") && (
                   <button
                     onClick={() => {
                       handleNavigation("/become-builder");
@@ -519,6 +529,8 @@ const MobileMenu = ({
                     <BiBuildingHouse className="size-4 text-blue-600" />
                     <span>{t("becomeBuilder") || "Become a Builder"}</span>
                   </button>
+                  )}
+                  {canAccessRoleProgram(userData, "agency") && (
                   <button
                     onClick={() => {
                       handleNavigation("/become-agency");
@@ -529,8 +541,10 @@ const MobileMenu = ({
                     <HiOutlineOfficeBuilding className="size-4 text-purple-600" />
                     <span>{t("becomeAgency") || "Become an Agency"}</span>
                   </button>
+                  )}
                 </div>
               </li>
+              )}
             </ul>
           </div>
         </SheetContent>

@@ -3,6 +3,9 @@
 import React from "react";
 import PortalLeadDesk from '@/components/portal/PortalLeadDesk';
 import PortalBookingDesk from '@/components/portal/PortalBookingDesk';
+import PortalQuoteDesk from '@/components/portal/PortalQuoteDesk';
+import PortalCollectionDesk from '@/components/portal/PortalCollectionDesk';
+import PortalCommissionDesk from '@/components/portal/PortalCommissionDesk';
 import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
 
@@ -17,6 +20,7 @@ const BuilderClpPage = dynamic(() => import("./BuilderClpPage"), { ssr: false })
 const BuilderTeamPage = dynamic(() => import("./BuilderTeamPage"), { ssr: false });
 const BuilderPartnersPage = dynamic(() => import("./BuilderPartnersPage"), { ssr: false });
 const BuilderAppointmentsPage = dynamic(() => import("./BuilderAppointmentsPage"), { ssr: false });
+const BuilderCrmWebhooksPage = dynamic(() => import("./BuilderCrmWebhooksPage"), { ssr: false });
 const BuilderStoriesPage = dynamic(() => import("./BuilderStoriesPage"), { ssr: false });
 const BuilderWatermarkPage = dynamic(() => import("./BuilderWatermarkPage"), { ssr: false });
 
@@ -63,8 +67,12 @@ export default function BuilderRoot({ notificationData }) {
     "timeline": BuilderTimelinePage,
     "clp": BuilderClpPage,
     "bookings": () => <PortalBookingDesk role="builder" />,
+    "quotes": () => <PortalQuoteDesk role="builder" />,
+    "collections": () => <PortalCollectionDesk role="builder" />,
+    "commissions": () => <PortalCommissionDesk role="builder" />,
     "team": BuilderTeamPage,
     "channel-partners": BuilderPartnersPage,
+    "webhooks": BuilderCrmWebhooksPage,
     "sla-leads": AgentSlaLeadsPage,
     "lead-access": AgentBuyerUnlocksPage,
     "nri-concierge": AgentNriConciergePage,

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { 
   Building, 
@@ -12,31 +12,77 @@ import {
   Edit3, 
   Save, 
   CheckCircle2, 
-  AlertCircle 
+  AlertCircle,
+  Loader2
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { v1Get, v1Post, portalError } from "@/api/portalApi";
 
 export default function AgencyProfilePage() {
   const userData = useSelector((state) => state?.User?.data);
 
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState({
-    name: userData?.name || "Gujarat Apex Realty",
-    rera_number: userData?.rera_number || "RERA-AGENCY-GJ-2026-0041",
-    email: userData?.email || "agency@square29.com",
-    mobile: userData?.mobile || "+91 98250 00000",
-    city: userData?.city || "Ahmedabad",
-    address: userData?.address || "SG Highway, Corporate Road, Ahmedabad, Gujarat",
-    about: userData?.about || "Leading corporate real estate agency specializing in luxury residential high-rises and commercial office leasing across Gujarat.",
-    cin_number: "U70109GJ2022PTC132456",
-    gstin: "24AAACG1234F1Z8",
+    name: userData?.name || "",
+    rera_number: userData?.rera_number || "",
+    email: userData?.email || "",
+    mobile: userData?.mobile || "",
+    city: userData?.city || "",
+    address: userData?.address || "",
+    about: userData?.about || "",
+    cin_number: "",
+    gstin: "",
     is_verified: Boolean(userData?.is_agency_verified)
   });
 
-  const handleSave = (e) => {
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+    setLoading(true);
+    try {
+      const data = await v1Get("agency/profile");
+      if (data) {
+        setProfile((prev) => ({
+          ...prev,
+          name: data.name || prev.name,
+          rera_number: data.rera_number || prev.rera_number,
+          email: data.email || prev.email,
+          mobile: data.phone || data.mobile || prev.mobile,
+          address: data.address || prev.address,
+          about: data.about || prev.about,
+          is_verified: Boolean(data.status === "ACTIVE" || data.status === "APPROVED" || prev.is_verified)
+        }));
+      }
+    } catch (err) {
+      // Keep existing data or user fallback
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSave = async (e) => {
     e.preventDefault();
-    setIsEditing(false);
-    toast.success("Brokerage profile updated successfully!");
+    setSaving(true);
+    try {
+      await v1Post("agency/profile", {
+        name: profile.name,
+        rera_number: profile.rera_number,
+        email: profile.email,
+        phone: profile.mobile,
+        address: profile.address,
+        about: profile.about
+      });
+      setIsEditing(false);
+      toast.success("Brokerage profile updated successfully!");
+    } catch (err) {
+      toast.error(portalError(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -197,9 +243,11 @@ export default function AgencyProfilePage() {
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs shadow-sm"
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs shadow-sm disabled:opacity-50"
               >
-                <Save className="w-3.5 h-3.5" /> Save Changes
+                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                {saving ? "Saving..." : "Save Changes"}
               </button>
             </div>
           )}

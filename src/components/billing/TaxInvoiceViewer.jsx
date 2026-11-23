@@ -128,6 +128,16 @@ export default function TaxInvoiceViewer({ invoice, onPrint }) {
 
       {/* Print / Download Button */}
       <div className="mt-6 flex justify-end gap-3 no-print">
+        {invoice.id && (
+          <a
+            href={`${process.env.NEXT_PUBLIC_API_URL || ''}/api/v1/billing/invoices/${invoice.id}/pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-2.5 text-xs font-bold text-indigo-700 shadow-sm hover:bg-indigo-100"
+          >
+            ⬇ Download Official GST PDF
+          </a>
+        )}
         <button
           onClick={onPrint || (() => window.print())}
           className="rounded-xl bg-gray-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-black"

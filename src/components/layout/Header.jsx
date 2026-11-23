@@ -18,6 +18,7 @@ import {
   requestNotificationPermission,
 } from "@/firebase/messaging";
 import FirebaseData from "@/utils/Firebase";
+import GlobalCurrencySwitcher from "@/components/common/GlobalCurrencySwitcher";
 import { showLoginSwal, truncate } from "@/utils/helperFunction";
 import { buildLanguageSwitchUrl } from "@/utils/buildLanguageSwitchUrl";
 import { buildLocalizedPath } from "@/utils/buildLocalizedPath";
@@ -46,6 +47,7 @@ import UserDropDown from "../reusable-components/UserDropDown";
 import WorkspaceRoleSwitcher from "../common/WorkspaceRoleSwitcher";
 import { IoCaretDownSharp } from "react-icons/io5";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { canAccessRoleProgram } from "@/utils/roleExclusivity";
 
 const LoginModal = dynamic(() => import("../modal/LoginModal"), { ssr: false });
 const AreaConverter = dynamic(() => import("../area-converter/AreaConverter"), { ssr: false });
@@ -100,6 +102,7 @@ const activeLang = useActiveLocale();
   const languages = webSettings?.languages || [];
   const defaultLang = webSettings?.default_language;
   const currentLang = activeLang || defaultLang;
+  const isStickyNavbar = webSettings?.sticky_navbar_enabled !== "0" && webSettings?.sticky_navbar_enabled !== false;
 
 
   const isAgent = userData?.become_agent_status === "approved" && userData?.is_agent === true;
@@ -285,8 +288,65 @@ const activeLang = useActiveLocale();
     refetchOnReconnect: false,
   });
 
+  // Dynamic header and top bar options
+  const topBarEnabled = webSettings?.top_bar_enabled !== '0' && webSettings?.top_bar_enabled !== 0;
+  const topBarAudienceEnabled = webSettings?.top_bar_audience_links_enabled !== '0' && webSettings?.top_bar_audience_links_enabled !== 0;
+  const topBarShowContact = webSettings?.top_bar_show_contact !== '0' && webSettings?.top_bar_show_contact !== 0;
+  const topBarShowSocial = webSettings?.top_bar_show_social !== '0' && webSettings?.top_bar_show_social !== 0;
+  const showLocationPicker = webSettings?.header_show_location_picker !== '0' && webSettings?.header_show_location_picker !== 0;
+  const showReels = webSettings?.header_show_reels !== '0' && webSettings?.header_show_reels !== 0;
+  const showPartnerDropdownBtn = webSettings?.header_show_partner_dropdown !== '0' && webSettings?.header_show_partner_dropdown !== 0;
+  const showPostPropertyBtn = webSettings?.header_show_post_property !== '0' && webSettings?.header_show_post_property !== 0;
+
+  const topBarLinks = useMemo(() => {
+    const resolveRoleKey = (item) => {
+      const id = String(item?.id || '').toLowerCase();
+      const route = String(item?.route || '').toLowerCase();
+      if (id === 'tb_owners' || route.includes('/post-property') || route.includes('/owner')) return 'owner';
+      if (id === 'tb_agents' || route.includes('/become-agent') || route.includes('/agent')) return 'agent';
+      if (id === 'tb_builders' || route.includes('/become-builder') || route.includes('/builder') || route.includes('/developer')) return 'builder';
+      if (id === 'tb_agencies' || route.includes('/become-agency') || route.includes('/agency')) return 'agency';
+      return null;
+    };
+
+    let raw = webSettings?.top_bar_navigation_menu;
+    if (typeof raw === 'string') {
+      try {
+        raw = JSON.parse(raw);
+      } catch (e) {
+        raw = null;
+      }
+    }
+    const items = Array.isArray(raw) && raw.length > 0
+      ? raw.filter(item => item.is_active !== false && item.is_active !== 0 && item.is_active !== '0')
+      : [
+          { id: 'tb_buyers', title: 'For Buyers', route: '/properties?action=sell' },
+          { id: 'tb_tenants', title: 'For Tenants', route: '/properties?action=rent' },
+          { id: 'tb_owners', title: 'For Owners', route: '/post-property' },
+          { id: 'tb_agents', title: 'For Agents', route: '/become-agent' },
+          { id: 'tb_builders', title: 'For Builders', route: '/become-builder' },
+          { id: 'tb_agencies', title: 'For Agencies', route: '/become-agency' },
+          { id: 'tb_insights', title: 'Insights', route: '/all/articles' },
+        ];
+
+    return items.filter((item) => {
+      const roleKey = resolveRoleKey(item);
+      return !roleKey || canAccessRoleProgram(userData, roleKey);
+    });
+  }, [webSettings?.top_bar_navigation_menu, userData]);
+
   // Dynamic header menu from Admin settings
-  const adminMenus = webSettings?.header_navigation_menu;
+  const adminMenus = useMemo(() => {
+    let raw = webSettings?.header_navigation_menu;
+    if (typeof raw === 'string') {
+      try {
+        raw = JSON.parse(raw);
+      } catch (e) {
+        raw = null;
+      }
+    }
+    return Array.isArray(raw) && raw.length > 0 ? raw : null;
+  }, [webSettings?.header_navigation_menu]);
 
   const resolvedNavItems = useMemo(() => {
     if (Array.isArray(adminMenus) && adminMenus.length > 0) {
@@ -299,6 +359,7 @@ const activeLang = useActiveLocale();
               name: sub.id || sub.title,
               title: sub.title,
               route: sub.route,
+              open_new_tab: sub.open_new_tab || false,
               filters: sub.id === 'featured_projects' ? { flags: { promoted: 1 } }
                 : sub.id === 'most_viewed_projects' ? { flags: { most_views: 1 } }
                 : sub.id === 'most_favourite_projects' ? { flags: { most_liked: 1 } }
@@ -324,13 +385,9 @@ const activeLang = useActiveLocale();
         });
     }
 
-    // Default static navigation fallback
+    // Default streamlined, spacious navigation fallback
     return [
       { id: 'home', name: 'home', title: 'Home', route: '/', type: 'link', is_active: true },
-      { id: 'rera_verify', name: 'reraVerify', title: 'RERA Verify', route: '/rera-verify', badge: 'RERA', badge_color: 'emerald', type: 'link', is_active: true },
-      { id: 'calculators', name: 'calculators', title: 'Calculators', route: '/calculators', badge: 'EMI', badge_color: 'indigo', type: 'link', is_active: true },
-      { id: 'developers', name: 'developers', title: 'Developers', route: '/developers', badge: 'DEV', badge_color: 'amber', type: 'link', is_active: true },
-      { id: 'agencies', name: 'agencies', title: 'Agencies', route: '/agencies', badge: 'AGENCY', badge_color: 'purple', type: 'link', is_active: true },
       {
         id: 'properties',
         name: 'properties',
@@ -339,12 +396,11 @@ const activeLang = useActiveLocale();
         is_active: true,
         links: [
           { name: 'allProperties', title: 'All Properties', route: '/properties' },
+          { name: 'featuredProperties', title: 'Featured Properties', route: '/properties', filters: { flags: { promoted: 1 } } },
           { name: 'bankAuctions', title: 'Bank Auctions Hub', route: '/bank-auctions' },
           { name: 'rentAgreement', title: 'Digital Rent Agreement', route: '/rent-agreement' },
-          { name: 'featuredProperties', title: 'Featured Properties', route: '/properties/featured-properties' },
-          { name: 'mostViewedProperties', title: 'Most Viewed Properties', route: '/properties/most-viewed-properties' },
-          { name: 'mostFavouriteProperties', title: 'Most Favourite Properties', route: '/properties/most-favourite-properties' },
-          { name: 'propertiesByCities', title: 'Properties By Cities', route: '/properties/properties-nearby-city' },
+          { name: 'mostViewedProperties', title: 'Most Viewed Properties', route: '/properties', filters: { flags: { most_views: 1 } } },
+          { name: 'propertiesByCities', title: 'Properties By Cities', route: '/properties', filters: { flags: { nearby: 1 } } },
         ]
       },
       {
@@ -355,31 +411,51 @@ const activeLang = useActiveLocale();
         is_active: true,
         links: [
           { name: 'allProjects', title: 'All Projects', route: '/projects' },
-          { name: 'featuredProjects', title: 'Featured Projects', route: '/projects/featured-projects', filters: { flags: { promoted: 1 } } },
-          { name: 'mostViewedProjects', title: 'Most Viewed Projects', route: '/projects/most-viewed-projects', filters: { flags: { most_views: 1 } } },
-          { name: 'mostFavouriteProjects', title: 'Most Favourite Projects', route: '/projects/most-favourite-projects', filters: { flags: { most_liked: 1 } } },
+          { name: 'featuredProjects', title: 'Featured Projects', route: '/projects', filters: { flags: { promoted: 1 } } },
+          { name: 'mostViewedProjects', title: 'Most Viewed Projects', route: '/projects', filters: { flags: { most_views: 1 } } },
+          { name: 'mostFavouriteProjects', title: 'Most Favourite Projects', route: '/projects', filters: { flags: { most_liked: 1 } } },
+        ]
+      },
+      {
+        id: 'developers_agencies',
+        name: 'developersAgencies',
+        title: 'Developers & Agencies',
+        type: 'dropdown',
+        is_active: true,
+        links: [
+          { name: 'developers', title: 'Developers Directory', route: '/developers' },
+          { name: 'agencies', title: 'Agencies Directory', route: '/agencies' },
+        ]
+      },
+      {
+        id: 'services_tools',
+        name: 'servicesTools',
+        title: 'Services & Tools',
+        type: 'dropdown',
+        is_active: true,
+        links: [
+          { name: 'reraVerify', title: 'RERA Verification', route: '/rera-verify' },
+          { name: 'calculators', title: 'EMI Calculators', route: '/calculators' },
+          { name: 'nriCorner', title: 'NRI Investment Corner', route: '/nri-corner' },
+          { name: 'aiFintechHub', title: 'AI & Fintech Hub', route: '/ai-fintech-hub' },
+          { name: 'globalProptechLab', title: 'Global PropTech Lab', route: '/global-proptech-lab' },
+          ...(!router?.asPath?.includes("/agent/") ? [{ name: 'areaConverter', title: 'Area Converter', route: '/area-converter' }] : []),
         ]
       },
       {
         id: 'pages',
         name: 'pages',
-        title: 'Pages',
+        title: 'More Pages',
         type: 'dropdown',
         is_active: true,
         links: [
-          { name: 'subscriptionPlan', title: 'Subscription Plan', route: '/subscription-plan' },
-          { name: 'becomeBuilder', title: 'Become a Builder', route: '/become-builder' },
-          { name: 'becomeAgent', title: 'Become an Agent', route: '/become-agent' },
-          { name: 'becomeAgency', title: 'Become an Agency', route: '/become-agency' },
-          { name: 'articles', title: 'Articles', route: '/all/articles' },
+          { name: 'subscriptionPlan', title: 'Subscription Plans', route: '/subscription-plan' },
+          { name: 'articles', title: 'Articles & Insights', route: '/all/articles' },
           { name: 'faqs', title: 'FAQs', route: '/faqs' },
-          { name: 'calculators', title: 'Calculators', route: '/calculators' },
-          { name: 'reraVerify', title: 'RERA Verify', route: '/rera-verify' },
-          ...(!router?.asPath?.includes("/agent/") ? [{ name: 'areaConverter', title: 'Area Converter', route: '/area-converter' }] : []),
-          { name: 'termsAndConditions', title: 'Terms & Conditions', route: '/terms-and-conditions' },
-          { name: 'privacyPolicy', title: 'Privacy Policy', route: '/privacy-policy' },
           { name: 'aboutUs', title: 'About Us', route: '/about-us' },
           { name: 'contactUs', title: 'Contact Us', route: '/contact-us' },
+          { name: 'termsAndConditions', title: 'Terms & Conditions', route: '/terms-and-conditions' },
+          { name: 'privacyPolicy', title: 'Privacy Policy', route: '/privacy-policy' },
           ...(customPages?.data?.map((page) => ({
             name: page?.translated_title || page?.title,
             title: page?.translated_title || page?.title,
@@ -550,78 +626,74 @@ const activeLang = useActiveLocale();
   return (
     <>
       <div
-        className={`flex flex-col w-full ${isScrolled ? "h-20 bg-white shadow-md fixed left-0 top-0 z-50 animate-headerSlideDown" : "h-20 md:h-32"}`}
+        className={`flex flex-col w-full ${isStickyNavbar && isScrolled ? "h-20 bg-white shadow-md fixed left-0 top-0 z-50 animate-headerSlideDown" : (topBarEnabled ? "h-20 md:h-32" : "h-20")}`}
       >
-        <div className={`primaryBg h-12 p-2 text-white ${isScrolled ? "hidden" : "hidden md:block"}`}>
-          <div className="container h-8 px-3 md:px-2 lg:px-0">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 lg:gap-4">
-                {webSettings?.company_email && (
-                  <Link
-                    href={`mailto:${webSettings?.company_email}`}
-                    className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
-                  >
-                    <MdEmail
-                      className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
-                    />
-                    {webSettings?.company_email}
-                  </Link>
-                )}
-                {webSettings?.company_tel1 && (
-                  <Link
-                    href={`tel:${webSettings?.company_tel1}`}
-                    className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
-                  >
-                    <FaPhone
-                      className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
-                    />
-                    <span className="ltr-number">{webSettings?.company_tel1}</span>
-                  </Link>
-                )}
-                {webSettings?.company_tel2 && (
-                  <Link
-                    href={`tel:${webSettings?.company_tel2}`}
-                    className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
-                  >
-                    <FaPhone
-                      className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
-                    />
-                    <span className="ltr-number">{webSettings?.company_tel2}</span>
-                  </Link>
-                )}
-              </div>
-              <div className="flex items-center gap-4">
+        {topBarEnabled && (
+          <div
+            className={`primaryBg h-12 p-2 text-white ${isStickyNavbar && isScrolled ? "hidden" : "hidden md:block"}`}
+            style={{
+              backgroundColor: webSettings?.top_bar_background_color || undefined,
+              color: webSettings?.top_bar_text_color || undefined,
+            }}
+          >
+            <div className="container h-8 px-3 md:px-2 lg:px-0">
+              <div className="flex items-center justify-between">
+                {topBarShowContact ? (
+                  <div className="flex items-center gap-2.5 lg:gap-4">
+                    {webSettings?.company_email && (
+                      <Link
+                        href={`mailto:${webSettings?.company_email}`}
+                        className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
+                      >
+                        <MdEmail
+                          className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
+                        />
+                        {webSettings?.company_email}
+                      </Link>
+                    )}
+                    {webSettings?.company_tel1 && (
+                      <Link
+                        href={`tel:${webSettings?.company_tel1}`}
+                        className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
+                      >
+                        <FaPhone
+                          className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
+                        />
+                        <span className="ltr-number">{webSettings?.company_tel1}</span>
+                      </Link>
+                    )}
+                    {webSettings?.company_tel2 && (
+                      <Link
+                        href={`tel:${webSettings?.company_tel2}`}
+                        className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
+                      >
+                        <FaPhone
+                          className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
+                        />
+                        <span className="ltr-number">{webSettings?.company_tel2}</span>
+                      </Link>
+                    )}
+                  </div>
+                ) : <div /> }
+                <div className="flex items-center gap-4">
 
-                {/* 99acres-Style Audience Navigation Links */}
-                <div className="hidden xl:flex items-center gap-3 text-xs font-medium text-white/90">
-                  <Link href="/properties?action=sell" className="hover:text-white transition-colors">
-                    {t("forBuyers")}
-                  </Link>
-                  <span className="text-white/40">|</span>
-                  <Link href="/properties?action=rent" className="hover:text-white transition-colors">
-                    {t("forTenants")}
-                  </Link>
-                  <span className="text-white/40">|</span>
-                  <Link href="/post-property" className="hover:text-white transition-colors">
-                    {t("forOwners")}
-                  </Link>
-                  <span className="text-white/40">|</span>
-                  <Link href="/become-agent" className="hover:text-white transition-colors">
-                    {t("forAgents") || "For Agents"}
-                  </Link>
-                  <span className="text-white/40">|</span>
-                  <Link href="/become-builder" className="hover:text-white transition-colors">
-                    {t("forBuilders") || "For Builders"}
-                  </Link>
-                  <span className="text-white/40">|</span>
-                  <Link href="/become-agency" className="hover:text-white transition-colors">
-                    {t("forAgencies") || "For Agencies"}
-                  </Link>
-                  <span className="text-white/40">|</span>
-                  <Link href="/articles" className="hover:text-white transition-colors">
-                    {t("insights")}
-                  </Link>
-                </div>
+                  {/* Dynamic Top Bar Audience Links */}
+                  {topBarAudienceEnabled && topBarLinks.length > 0 && (
+                    <div className="hidden xl:flex items-center gap-3 text-xs font-medium text-white/90">
+                      {topBarLinks.map((tbLink, idx) => (
+                        <span key={tbLink.id || idx} className="flex items-center gap-3">
+                          <Link
+                            href={tbLink.route || '#'}
+                            target={tbLink.open_new_tab ? '_blank' : undefined}
+                            className="hover:text-white transition-colors"
+                          >
+                            {t(tbLink.id) && t(tbLink.id) !== tbLink.id ? t(tbLink.id) : tbLink.title}
+                          </Link>
+                          {idx < topBarLinks.length - 1 && <span className="text-white/40">|</span>}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                 <div
                   className="relative country-dropdown hidden lg:block"
@@ -669,6 +741,8 @@ const activeLang = useActiveLocale();
                     </div>
                   )}
                 </div>
+
+                <GlobalCurrencySwitcher className="hidden lg:block" />
 
                 <div
                   className="relative language-dropdown hidden lg:block"
@@ -756,12 +830,19 @@ const activeLang = useActiveLocale();
             </div>
           </div>
         </div>
+        )}
 
-        <header className="relative z-50 w-full h-20 bg-white">
+        <header
+          className="relative z-50 w-full h-20 bg-white"
+          style={{
+            backgroundColor: webSettings?.header_background_color || undefined,
+            color: webSettings?.header_text_color || undefined,
+          }}
+        >
           <div className="container px-2  h-14">
             <div className="my-3 flex items-center justify-between">
-              <div className="flex items-center gap-6">
-                <Link href={logoHref} title="Home" onClick={() => dispatch(setLockedFilter(null))}>
+              <div className="flex items-center gap-4 lg:gap-6 shrink-0">
+                <Link href={logoHref} title="Home" className="shrink-0 block min-w-[140px] md:min-w-[176px]" onClick={() => dispatch(setLockedFilter(null))}>
                   <ImageWithPlaceholder
                     src={webSettings?.web_logo ? webSettings?.web_logo : Logo}
                     alt="logo"
@@ -771,37 +852,41 @@ const activeLang = useActiveLocale();
                     priority={true}
                   />
                 </Link>
-                <div className="h-14 md:border-r border-gray-200 md:block"></div>
-                <div className="relative">
-                  <div
-                    className="relative hidden cursor-pointer transition-all md:block"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setIsLocationDialogOpen(true)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        setIsLocationDialogOpen(true);
-                      }
-                    }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="rounded bg-[#0000001A] p-2">
-                        <BiMapPin size={28} />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-1 text-gray-700">
-                          <span className="text-sm">{t("location")}</span>
-                          <FaChevronDown size={10} className="mb-0.5" />
-                        </div>
-                        <div className="mt-0.5 text-sm text-gray-600">
-                          {location && location?.filter(Boolean)?.length > 0
-                            ? location?.filter(Boolean)?.join(", ")
-                            : t("selectLocation")}
+                {showLocationPicker && (
+                  <>
+                    <div className="h-10 border-r border-gray-200 hidden md:block"></div>
+                    <div className="relative shrink-0">
+                      <div
+                        className="relative hidden cursor-pointer transition-all md:block"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setIsLocationDialogOpen(true)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            setIsLocationDialogOpen(true);
+                          }
+                        }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="rounded bg-[#0000001A] p-2">
+                            <BiMapPin size={28} />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-1 text-gray-700">
+                              <span className="text-sm">{t("location")}</span>
+                              <FaChevronDown size={10} className="mb-0.5" />
+                            </div>
+                            <div className="mt-0.5 text-sm text-gray-600">
+                              {location && location?.filter(Boolean)?.length > 0
+                                ? location?.filter(Boolean)?.join(", ")
+                                : t("selectLocation")}
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </div>
+                  </>
+                )}
               </div>
 
               <div className="flex items-center gap-3">
@@ -911,7 +996,9 @@ const activeLang = useActiveLocale();
                                       onClick={(e) => {
                                         e.preventDefault();
                                         e.stopPropagation();
-                                        if (link.name === "areaConverter") {
+                                        if (link.open_new_tab || (link.route && link.route.startsWith('http'))) {
+                                          window.open(link.route, '_blank');
+                                        } else if (link.name === "areaConverter") {
                                           setShowAreaConverter(true);
                                         } else {
                                           handleNavigateLinks(e, link);
@@ -977,17 +1064,23 @@ const activeLang = useActiveLocale();
                 </ul>
 
                 {/* 9:16 Vertical Property Reels Button */}
-                <button
-                  type="button"
-                  onClick={() => setIsReelsOpen(true)}
-                  className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 hover:bg-rose-100 px-3.5 py-1.5 text-xs font-bold text-rose-700 transition-all shadow-sm hover:shadow hover:scale-105 active:scale-95"
-                  title="Watch Property Shorts & Reels"
-                >
-                  <span className="text-sm">🎬</span>
-                  <span>{t("Reels") || "Reels"}</span>
-                </button>
+                {showReels && (
+                  <button
+                    type="button"
+                    onClick={() => setIsReelsOpen(true)}
+                    className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 hover:bg-rose-100 px-3.5 py-1.5 text-xs font-bold text-rose-700 transition-all shadow-sm hover:shadow hover:scale-105 active:scale-95"
+                    title="Watch Property Shorts & Reels"
+                  >
+                    <span className="text-sm">🎬</span>
+                    <span>{t("Reels") || "Reels"}</span>
+                  </button>
+                )}
 
-                {/* Partner with Us Dropdown (Agent | Builder | Agency) */}
+                {/* Partner with Us Dropdown (1 Account = 1 Exclusive Access) */}
+                {showPartnerDropdownBtn &&
+                  (canAccessRoleProgram(userData, "agent") ||
+                    canAccessRoleProgram(userData, "builder") ||
+                    canAccessRoleProgram(userData, "agency")) && (
                 <div className="relative partner-dropdown hidden xl:block">
                   <button
                     type="button"
@@ -1012,6 +1105,7 @@ const activeLang = useActiveLocale();
                       </div>
 
                       {/* Become an Agent */}
+                      {canAccessRoleProgram(userData, "agent") && (
                       <Link
                         href={getLocalizedHref("/become-agent")}
                         onClick={() => setShowPartnerDropdown(false)}
@@ -1041,8 +1135,10 @@ const activeLang = useActiveLocale();
                           </p>
                         </div>
                       </Link>
+                      )}
 
                       {/* Become a Builder */}
+                      {canAccessRoleProgram(userData, "builder") && (
                       <Link
                         href={getLocalizedHref("/become-builder")}
                         onClick={() => setShowPartnerDropdown(false)}
@@ -1072,8 +1168,10 @@ const activeLang = useActiveLocale();
                           </p>
                         </div>
                       </Link>
+                      )}
 
                       {/* Become an Agency */}
+                      {canAccessRoleProgram(userData, "agency") && (
                       <Link
                         href={getLocalizedHref("/become-agency")}
                         onClick={() => setShowPartnerDropdown(false)}
@@ -1103,20 +1201,24 @@ const activeLang = useActiveLocale();
                           </p>
                         </div>
                       </Link>
+                      )}
                     </div>
                   )}
                 </div>
+                )}
 
                 {/* 99acres Post Property FREE Button */}
-                <Link
-                  href="/post-property"
-                  className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-2 border-emerald-600 bg-white hover:bg-emerald-50 text-gray-800 text-xs font-semibold shadow-sm transition-all transform hover:scale-[1.02]"
-                >
-                  <span>{t("postProperty")}</span>
-                  <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
-                    {t("free")}
-                  </span>
-                </Link>
+                {showPostPropertyBtn && (
+                  <Link
+                    href="/post-property"
+                    className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-2 border-emerald-600 bg-white hover:bg-emerald-50 text-gray-800 text-xs font-semibold shadow-sm transition-all transform hover:scale-[1.02]"
+                  >
+                    <span>{t("postProperty")}</span>
+                    <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
+                      {t("free")}
+                    </span>
+                  </Link>
+                )}
 
                 {/* Workspace Role Switcher (Multi-Role RBAC) */}
                 <div className="hidden md:flex items-center">

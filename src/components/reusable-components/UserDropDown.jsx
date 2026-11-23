@@ -226,6 +226,42 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                 <WorkspaceRoleSwitcher isMobile={true} />
             </div>
 
+            {/* Quick Multi-Role Portal Navigation */}
+            <div className="px-3 md:px-4 py-2 border-b newBorderColor flex flex-wrap gap-1.5 flex-shrink-0">
+                {(userData?.is_super_admin || userData?.is_owner || userData?.is_owner_locked) && (
+                    <button
+                        className="text-xs font-semibold px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
+                        onClick={() => { onClose?.(); router.push(getLocalizedHref("/owner/dashboard")); }}
+                    >
+                        Owner Hub
+                    </button>
+                )}
+                {(userData?.is_super_admin || userData?.is_agent || isAgent) && (
+                    <button
+                        className="text-xs font-semibold px-2 py-1 rounded bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors"
+                        onClick={() => { onClose?.(); router.push(getLocalizedHref("/agent/dashboard")); }}
+                    >
+                        Agent CRM
+                    </button>
+                )}
+                {(userData?.is_super_admin || userData?.is_agency || userData?.become_agency_status === "approved") && (
+                    <button
+                        className="text-xs font-semibold px-2 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
+                        onClick={() => { onClose?.(); router.push(getLocalizedHref("/agency/dashboard")); }}
+                    >
+                        Agency Portal
+                    </button>
+                )}
+                {(userData?.is_super_admin || userData?.is_builder || userData?.become_builder_status === "approved") && (
+                    <button
+                        className="text-xs font-semibold px-2 py-1 rounded bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors"
+                        onClick={() => { onClose?.(); router.push(getLocalizedHref("/builder/dashboard")); }}
+                    >
+                        Builder Studio
+                    </button>
+                )}
+            </div>
+
             {showSwitchToAgentButton ? (
                 <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor flex-shrink-0">
                     <button className="w-full border leadBorder rounded-lg py-1 md:py-2 font-bold secondryTextColor" onClick={handleSwitchToAgentClick}>

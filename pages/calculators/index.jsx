@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Layout from "@/components/layout/Layout";
 import NewBreadcrumb from "@/components/breadcrumb/NewBreadCrumb";
 import FinancialCalculatorsModal from "@/components/calculators/FinancialCalculatorsModal";
+import CgdcrFsiCalculatorWidget from "@/components/calculators/CgdcrFsiCalculatorWidget";
+import HomeLoanMarketplaceWidget from "@/components/calculators/HomeLoanMarketplaceWidget";
 import MetaData from "@/components/meta/MetaData";
 import { FaCalculator, FaPercent, FaMoneyBillWave } from "react-icons/fa";
 
@@ -75,6 +77,11 @@ export default function CalculatorsPage() {
           initialTab={activeTab}
           propertyPrice={7500000}
         />
+
+        <div className="mt-10 space-y-8">
+          <CgdcrFsiCalculatorWidget />
+          <HomeLoanMarketplaceWidget propertyPrice={7500000} />
+        </div>
       </div>
     </Layout>
   );

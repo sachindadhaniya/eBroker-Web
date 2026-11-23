@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { useSelector } from "react-redux";
 import { HiMiniSlash } from "react-icons/hi2";
 import { useTranslation } from "../context/TranslationContext";
 import { LuHeart, LuShare2 } from "react-icons/lu";
@@ -21,6 +22,7 @@ const NewBreadcrumb = ({
 }) => {
   const router = useRouter();
   const t = useTranslation();
+  const webSettings = useSelector((state) => state.WebSetting?.data);
   const { activeLang, activeCountrySlug } = useRouteLocale();
   const defaultLang = useSiteDefaultLanguage();
   const mode = process.env.NEXT_PUBLIC_SEO === "false" ? "static" : "ssr";
@@ -58,13 +60,23 @@ const NewBreadcrumb = ({
   return (
     <div
       className={`flex w-full items-center justify-center bg-[#F5F5F4] ${layout === "default" ? "min-h-[98px]" : ""}`}
+      style={{
+        backgroundColor: webSettings?.breadcrumb_background_color || undefined,
+        backgroundImage: webSettings?.breadcrumb_background_image ? `url(${webSettings.breadcrumb_background_image})` : undefined,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
     >
       {/* Title Section */}
       {layout === "default" ? (
         <div className="container mx-auto px-4 md:px-6 xl:px-0 min-w-0">
           <div className="flex flex-col items-start justify-center md:flex-row md:items-center md:justify-between py-8 gap-2 min-w-0 w-full">
             <div className={title ? "flex flex-col items-start gap-2 min-w-0 flex-1 max-w-full" : ""}>
-              <h1 className="text-xl font-bold text-gray-900 sm:text-2xl sm:font-bold md:text-3xl truncate w-full" title={title}>
+              <h1
+                className="text-xl font-bold text-gray-900 sm:text-2xl sm:font-bold md:text-3xl truncate w-full"
+                title={title}
+                style={{ color: webSettings?.breadcrumb_text_color || undefined }}
+              >
                 {title}
               </h1>
               {subtitle && (
