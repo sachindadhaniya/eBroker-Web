@@ -31,7 +31,10 @@ const GoogleOneTap = () => {
   const fcmToken = useSelector((state) => state.WebSetting?.fcmToken);
   const settingsData = useSelector((state) => state.WebSetting?.data);
   const allowSocialLogin = settingsData?.social_login === "1";
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const rawClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const clientId = rawClientId && !/^x+$/i.test(rawClientId.trim()) && rawClientId.includes(".apps.googleusercontent.com")
+    ? rawClientId.trim()
+    : "";
 
   const initializedRef = useRef(false);
   // google.accounts.id.initialize() registers this callback once (see initializedRef below);

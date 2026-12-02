@@ -130,6 +130,13 @@ export default function ImageWithPlaceholder({
       loading={priority ? "eager" : loading}
       priority={priority}
       fetchPriority={priority ? "high" : undefined}
+      onError={() => {
+        if (currentSrc !== fallbackSrc && fallbackSrc) {
+          setCurrentSrc(fallbackSrc);
+        } else if (currentSrc !== DefaultLogo) {
+          setCurrentSrc(DefaultLogo);
+        }
+      }}
       className={`${isPlaceholder ? "opacity-40 !object-contain" : ""} ${className} `}
     />
   );

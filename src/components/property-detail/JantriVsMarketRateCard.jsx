@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { getHybridStateValuationApi } from '../../api/apiRoutes';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
  * JantriVsMarketRateCard - Pan-India Hybrid AVM + State Circle Rate / Jantri / Ready Reckoner Benchmark
@@ -46,7 +47,7 @@ const JantriVsMarketRateCard = ({
                     }
                 } catch {
                     const q = new URLSearchParams(params).toString();
-                    const raw = await fetch(`/api/v1/valuation/hybrid-state-valuation?${q}`);
+                    const raw = await fetch(`${getApiBaseUrl()}/v1/valuation/hybrid-state-valuation?${q}`);
                     const json = await raw.json();
                     if (!json.error && json.comparison) {
                         comparison = json.comparison;

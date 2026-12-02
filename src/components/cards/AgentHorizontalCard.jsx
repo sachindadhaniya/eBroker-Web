@@ -204,60 +204,80 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
 
             {/* Contact Information Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-              {/* Email */}
-              {email && (
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
-                    <FaEnvelope className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="brandColor font-bold text-xs sm:text-sm">{t("email")}</span>
-                    <Link
-                      href={`mailto:${email}`}
-                      className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
-                    >
-                      {email}
-                    </Link>
-                  </div>
-                </div>
-              )}
-
-              {/* Phone */}
-              {phone && phone !== "null" && (
-                <div className="flex items-center gap-3 min-w-0">
+              {!userData?.id ? (
+                <button
+                  type="button"
+                  onClick={() => setShowLoginModal(true)}
+                  className="flex items-center gap-3 min-w-0 text-left rounded-lg border border-dashed newBorderColor p-2.5 hover:bg-gray-50 transition-colors"
+                >
                   <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
                     <FaPhoneAlt className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="brandColor font-bold text-xs sm:text-sm">{t("call")}</span>
-                    <Link
-                      href={`tel:${phone}`}
-                      className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
-                    >
-                      {phone}
-                    </Link>
+                    <span className="brandColor font-bold text-xs sm:text-sm">{t("contactDetails") || "Contact Details"}</span>
+                    <span className="primaryColor text-xs sm:text-sm font-semibold truncate">
+                      {t("loginToViewContact") || "Login to view contact"}
+                    </span>
                   </div>
-                </div>
-              )}
+                </button>
+              ) : (
+                <>
+                  {/* Email */}
+                  {email && (
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                        <FaEnvelope className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="brandColor font-bold text-xs sm:text-sm">{t("email")}</span>
+                        <Link
+                          href={`mailto:${email}`}
+                          className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
+                        >
+                          {email}
+                        </Link>
+                      </div>
+                    </div>
+                  )}
 
-              {/* WhatsApp */}
-              {showWhatsappButton && whatsappNumber && (
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
-                    <FaWhatsapp className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="brandColor font-bold text-xs sm:text-sm">{t("whatsapp")}</span>
-                    <Link
-                      href={`https://wa.me/${whatsappNumber}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
-                    >
-                      {phone}
-                    </Link>
-                  </div>
-                </div>
+                  {/* Phone */}
+                  {phone && phone !== "null" && (
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                        <FaPhoneAlt className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="brandColor font-bold text-xs sm:text-sm">{t("call")}</span>
+                        <Link
+                          href={`tel:${phone}`}
+                          className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
+                        >
+                          {phone}
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* WhatsApp */}
+                  {showWhatsappButton && whatsappNumber && (
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                        <FaWhatsapp className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="brandColor font-bold text-xs sm:text-sm">{t("whatsapp")}</span>
+                        <Link
+                          href={`https://wa.me/${whatsappNumber}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
+                        >
+                          {phone}
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
 
               {/* Address */}

@@ -35,6 +35,7 @@ import toast from "react-hot-toast";
 import SomethingWentWrong from "../error/SomethingWentWrong";
 import AiSmartMatchModal from "../ai/AiSmartMatchModal";
 import PropertyAiCopilotModal from "../ai/PropertyAiCopilotModal";
+import UnifiedAiFab from "../ai/UnifiedAiFab";
 import { Sparkles } from "lucide-react";
 import { updateUserProfile } from "@/redux/slices/authSlice";
 import { useResolvedLocale } from "@/hooks/useResolvedLocale";
@@ -55,6 +56,7 @@ const Layout = ({ children }) => {
   const [isRouteChanging, setIsRouteChanging] = useState(false); // Only for route changes
   const [isError, setIsError] = useState(false);
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+  const [isSmartMatchOpen, setIsSmartMatchOpen] = useState(false);
 
   // Starts false on both server and the client's first render so SSR output matches exactly; only flips true after mount (effect below), keeping isPageNotReady from gating the very first paint (webSettings/language bootstrap can never be "ready" during SSR).
   const [hasMounted, setHasMounted] = useState(false);
@@ -121,6 +123,22 @@ const Layout = ({ children }) => {
     if (data?.primary_font_family) {
       document.documentElement.style.setProperty("--font-primary", `'${data.primary_font_family}', sans-serif`);
     }
+    const radiusMap = { sharp: "4px", rounded: "12px", pill: "20px" };
+    const shadowMap = {
+      flat: "none",
+      soft: "0 4px 20px -2px rgba(15, 23, 42, 0.08)",
+      elevated: "0 16px 36px -6px rgba(15, 23, 42, 0.16)",
+    };
+    const root = document.documentElement;
+    root.style.setProperty("--ui-radius", radiusMap[data?.ui_border_radius] || "12px");
+    root.style.setProperty("--card-shadow", shadowMap[data?.card_shadow_style] || shadowMap.soft);
+    if (data?.container_max_width) {
+      root.style.setProperty("--container-max-width", data.container_max_width);
+    }
+    if (data?.ui_border_radius) root.setAttribute("data-ui-radius", data.ui_border_radius);
+    if (data?.card_shadow_style) root.setAttribute("data-card-shadow", data.card_shadow_style);
+    if (data?.button_style) root.setAttribute("data-button-style", data.button_style);
+    if (data?.theme_mode) root.setAttribute("data-theme", data.theme_mode === "dark" ? "dark" : "light");
 
     document.documentElement.style.setProperty("--primary-category-background", data?.category_background);
     document.documentElement.style.setProperty("--primary-sell", data?.sell_web_color);
@@ -449,20 +467,20 @@ const Layout = ({ children }) => {
       {allowCookies && <CookieComponent />}
       {process.env.NEXT_PUBLIC_PWA_ENABLED === "true" && <PWAInstallButton />}
       {isPageNotReady && <FullScreenSpinLoader />}
-      <AiSmartMatchModal />
+      {/* Consolidated AI Assistant FAB Launcher & Modals */}
+      <UnifiedAiFab
+        onOpenSmartMatch={() => setIsSmartMatchOpen(true)}
+        onOpenCopilot={() => setIsCopilotOpen(true)}
+      />
 
-      {/* Floating Real Estate AI Copilot Launcher */}
-      <button
-        type="button"
-        onClick={() => setIsCopilotOpen(true)}
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-full shadow-xl hover:shadow-2xl transition duration-200 transform hover:scale-105"
-        title="Open Square29 AI Copilot"
-      >
-        <Sparkles className="w-5 h-5 text-amber-300 animate-spin-slow" />
-        <span className="text-xs font-bold tracking-wide">AI Copilot</span>
-      </button>
+      {/* AI Smart Match Vector & Voice Search Modal */}
+      <AiSmartMatchModal
+        isOpen={isSmartMatchOpen}
+        onClose={() => setIsSmartMatchOpen(false)}
+        showTrigger={false}
+      />
 
-      {/* AI Copilot Interactive Window */}
+      {/* AI Real Estate Copilot Interactive Advisor Modal */}
       <PropertyAiCopilotModal
         isOpen={isCopilotOpen}
         onClose={() => setIsCopilotOpen(false)}

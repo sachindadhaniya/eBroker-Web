@@ -97,7 +97,7 @@ const PaymentSelectionModalWrapper = ({
     }, [cleanupListener]);
 
     // Handle online payment selection — directly triggers the payment handler
-    const handleOnlinePayment = (selectedGateway) => {
+    const handleOnlinePayment = (selectedGateway, billingMetadata = {}) => {
         setShowPaymentSelection(false);
         switch (selectedGateway) {
             case "stripe":

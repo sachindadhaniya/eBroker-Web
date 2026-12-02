@@ -48,6 +48,8 @@ const OwnerDetailsCard = ({
   const webSettingsQuery = useQuery(webSettingsQueryDef());
   const webSettingsFromRedux = useSelector((state) => state?.WebSetting?.data);
   const webSettings = webSettingsQuery.data || webSettingsFromRedux;
+  const userData = useSelector((state) => state?.User?.data);
+  const isLoggedIn = Boolean(userCurrentId || userData?.id);
   const { lang } = router?.query;
   const [showLoginModal, setShowLoginModal] = useState(false);
   const isAgentOwner = ownerData?.role_context === "agent";
@@ -296,7 +298,7 @@ const OwnerDetailsCard = ({
             <h3 className="blackTextColor text-base font-bold sm:text-lg md:text-xl">
               {customer_name}
             </h3>
-            {email && (
+            {isLoggedIn && email && (
               <Link
                 href={`mailto:${email}`}
                 className="leadColor block min-w-0 flex-1 truncate text-xs font-medium sm:text-sm"
@@ -356,56 +358,78 @@ const OwnerDetailsCard = ({
           )}
 
 
-          {/* Call section */}
-          {mobile && mobile !== "null" && (
-            <div className="flex items-center gap-3 sm:gap-4">
+          {/* Call & WhatsApp sections (login required) */}
+          {!isLoggedIn ? (
+            <button
+              type="button"
+              onClick={() => setShowLoginModal(true)}
+              className="flex items-center gap-3 sm:gap-4 w-full text-left rounded-xl border border-dashed newBorderColor p-3 hover:bg-gray-50 transition-colors"
+            >
               <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
                 <BiPhone className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
               </div>
-              <div className="flex flex-col gap-1 sm:gap-2">
+              <div className="flex flex-col gap-0.5">
                 <span className="blackTextColor text-sm font-bold sm:text-base">
-                  {t("call")}
+                  {t("contactDetails") || "Contact Details"}
                 </span>
-                <Link
-                  href={`tel:${mobile}`}
-                  dir="ltr"
-                  className="leadColor text-xs font-medium sm:text-sm text-left rtl:text-right"
-                  onClick={() =>
-                    trackEvent(
-                      'generate_lead',
-                      { lead_source: 'tel', item_id: ownerData?.id },
-                      { clarity: true }
-                    )
-                  }
-
-                >
-                  {mobile}
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* WhatsApp section */}
-          {showWhatsappButton && whatsappNumber && (
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
-                <FaWhatsapp className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
-              </div>
-              <div className="flex flex-col gap-1 sm:gap-2">
-                <span className="blackTextColor text-sm font-bold sm:text-base">
-                  {t("whatsapp")}
+                <span className="primaryColor text-xs font-semibold sm:text-sm">
+                  {t("loginToViewContact") || "Login to view phone, email & WhatsApp"}
                 </span>
-                <Link
-                  href={`https://wa.me/${whatsappNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  dir="ltr"
-                  className="leadColor text-xs font-medium sm:text-sm text-left rtl:text-right"
-                >
-                  {mobile}
-                </Link>
               </div>
-            </div>
+            </button>
+          ) : (
+            <>
+              {mobile && mobile !== "null" && (
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
+                    <BiPhone className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
+                  </div>
+                  <div className="flex flex-col gap-1 sm:gap-2">
+                    <span className="blackTextColor text-sm font-bold sm:text-base">
+                      {t("call")}
+                    </span>
+                    <Link
+                      href={`tel:${mobile}`}
+                      dir="ltr"
+                      className="leadColor text-xs font-medium sm:text-sm text-left rtl:text-right"
+                      onClick={() =>
+                        trackEvent(
+                          'generate_lead',
+                          { lead_source: 'tel', item_id: ownerData?.id },
+                          { clarity: true }
+                        )
+                      }
+
+                    >
+                      {mobile}
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {/* WhatsApp section */}
+              {showWhatsappButton && whatsappNumber && (
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
+                    <FaWhatsapp className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
+                  </div>
+                  <div className="flex flex-col gap-1 sm:gap-2">
+                    <span className="blackTextColor text-sm font-bold sm:text-base">
+                      {t("whatsapp")}
+                    </span>
+                    <Link
+                      href={`https://wa.me/${whatsappNumber}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      dir="ltr"
+                      className="leadColor text-xs font-medium sm:text-sm text-left rtl:text-right"
+                    >
+                      {mobile}
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
 

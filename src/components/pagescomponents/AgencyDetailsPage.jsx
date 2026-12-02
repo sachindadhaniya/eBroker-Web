@@ -8,11 +8,16 @@ import Link from "next/link";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { FaShieldAlt, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaUsers, FaBuilding } from "react-icons/fa";
 import Layout from "@/components/layout/Layout";
+import { useSelector } from "react-redux";
+import LoginModal from "@/components/modal/LoginModal";
 
 const AgencyDetailsPage = ({ initialAgency = null }) => {
     const t = useTranslation();
     const router = useRouter();
     const { slug } = router.query;
+    const userData = useSelector((state) => state?.User?.data);
+    const isLoggedIn = Boolean(userData?.id);
+    const [showLoginModal, setShowLoginModal] = useState(false);
 
     const [agency, setAgency] = useState(initialAgency);
     const [loading, setLoading] = useState(!initialAgency);
@@ -119,17 +124,30 @@ const AgencyDetailsPage = ({ initialAgency = null }) => {
                             )}
 
                             <div className="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-gray-200">
-                                {agency.phone && (
-                                    <a href={`tel:${agency.phone}`} className="flex items-center space-x-1.5 hover:text-white transition">
+                                {isLoggedIn ? (
+                                    <>
+                                        {agency.phone && (
+                                            <a href={`tel:${agency.phone}`} className="flex items-center space-x-1.5 hover:text-white transition">
+                                                <FaPhoneAlt className="w-3 h-3 text-primary-light" />
+                                                <span>{agency.phone}</span>
+                                            </a>
+                                        )}
+                                        {agency.email && (
+                                            <a href={`mailto:${agency.email}`} className="flex items-center space-x-1.5 hover:text-white transition">
+                                                <FaEnvelope className="w-3 h-3 text-primary-light" />
+                                                <span>{agency.email}</span>
+                                            </a>
+                                        )}
+                                    </>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowLoginModal(true)}
+                                        className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white transition"
+                                    >
                                         <FaPhoneAlt className="w-3 h-3 text-primary-light" />
-                                        <span>{agency.phone}</span>
-                                    </a>
-                                )}
-                                {agency.email && (
-                                    <a href={`mailto:${agency.email}`} className="flex items-center space-x-1.5 hover:text-white transition">
-                                        <FaEnvelope className="w-3 h-3 text-primary-light" />
-                                        <span>{agency.email}</span>
-                                    </a>
+                                        <span>{t("loginToViewContact") || "Login to view contact details"}</span>
+                                    </button>
                                 )}
                                 {agency.address && (
                                     <span className="flex items-center space-x-1.5">
@@ -227,7 +245,7 @@ const AgencyDetailsPage = ({ initialAgency = null }) => {
                                         <div key={b.id} className="p-4 border border-gray-200 rounded-lg">
                                             <h4 className="font-bold text-sm text-gray-900">{b.name}</h4>
                                             <p className="text-xs text-gray-500 mt-1">{b.address || "Main City Center"}</p>
-                                            {b.phone && <p className="text-xs text-primary font-medium mt-2">{b.phone}</p>}
+                                            {isLoggedIn && b.phone && <p className="text-xs text-primary font-medium mt-2">{b.phone}</p>}
                                         </div>
                                     ))}
                                     {(!agency.branches || agency.branches.length === 0) && (
@@ -241,6 +259,9 @@ const AgencyDetailsPage = ({ initialAgency = null }) => {
                     </div>
                 </div>
             </div>
+            {showLoginModal && (
+                <LoginModal showLogin={showLoginModal} setShowLogin={setShowLoginModal} />
+            )}
         </Layout>
     );
 };

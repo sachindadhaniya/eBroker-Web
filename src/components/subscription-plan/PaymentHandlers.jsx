@@ -72,6 +72,11 @@ const PaymentHandlers = ({
     } else {
       params.package_id = priceData?.id;
     }
+    if (priceData?.billingMetadata) {
+      if (priceData.billingMetadata.buyer_state) params.buyer_state = priceData.billingMetadata.buyer_state;
+      if (priceData.billingMetadata.buyer_gstin) params.buyer_gstin = priceData.billingMetadata.buyer_gstin;
+      if (priceData.billingMetadata.coupon_code) params.coupon_code = priceData.billingMetadata.coupon_code;
+    }
     return params;
   };
 

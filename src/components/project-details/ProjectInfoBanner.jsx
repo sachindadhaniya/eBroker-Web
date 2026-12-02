@@ -120,8 +120,13 @@ const ProjectInfoBanner = ({ projectDetails }) => {
             </div>
           </div>
 
-          {/* Right - Premium Badge */}
+          {/* Right - Premium Badge & Land Area */}
           <div className="flex justify-center items-center gap-2 sm:gap-4 flex-shrink-0">
+            {projectDetails?.total_land_area ? (
+              <span className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">
+                {projectDetails.total_land_area} {projectDetails.total_land_area_unit || "Sq.Ft"}
+              </span>
+            ) : null}
             <span className="hidden md:block text-sm text-white font-medium">{t("projectId")} : {projectDetails?.id}</span>
 
             {projectDetails?.is_premium ?

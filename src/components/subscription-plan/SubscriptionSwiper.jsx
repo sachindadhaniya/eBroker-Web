@@ -375,8 +375,14 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
   };
 
   // Handle online payment selection — directly triggers the payment handler
-  const handleOnlinePayment = (selectedGateway) => {
+  const handleOnlinePayment = (selectedGateway, billingMetadata = {}) => {
     setShowPaymentSelection(false);
+    if (billingMetadata && priceData) {
+      setPriceData((prev) => ({
+        ...prev,
+        billingMetadata,
+      }));
+    }
 
     switch (selectedGateway) {
       case "stripe":

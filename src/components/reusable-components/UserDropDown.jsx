@@ -158,7 +158,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
         { icon: <BiBell className="size-4 md:size-5" />, label: t("notifications"), route: getLocalizedHref("/user/notifications") },
         ...(isMobileAndTabletScreen ? [{ icon: <BiNews className="size-4 md:size-5" />, label: t("personalizedFeeds"), route: getLocalizedHref("/user/personalized-feeds") }] : []),
         { icon: <BiCreditCard className="size-4 md:size-5" />, label: t("mySubscriptions"), route: getLocalizedHref("/user/my-subscriptions") },
-        ...(isMobileAndTabletScreen ? [{ icon: <BiDollarCircle className="size-4 md:size-5" />, label: t("transactionHistory"), route: getLocalizedHref("/user/transaction-history") }] : []),
+        ...(isMobileAndTabletScreen ? [{ icon: <BiDollarCircle className="size-4 md:size-5" />, label: t("billingAndInvoices") || t("transactionHistory") || "Billing & Invoices", route: getLocalizedHref("/user/transaction-history") }] : []),
         ...(isUserDashboardPages ? [{ icon: <BiUserX className="size-4 md:size-5" />, label: t("deleteAccount"), route: getLocalizedHref("/user/delete-account"), onClick: handleDeleteAccount }] : []),
     ];
 

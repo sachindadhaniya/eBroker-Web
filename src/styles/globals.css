@@ -3,48 +3,43 @@
 @tailwind utilities;
 
 :root {
-  --font-family: "Manrope", sans-serif;
-  --primary-color: #0453fb;
-  --primary-color-dark: #0346d8;
-  --primary-color-light: #6b9dff;
-  --primary-background: #f5f5f4;
-  --primary-category-background: #0453fb14;
-  --primary-sell: #0186d8;
-  --primary-rent: #db9305;
-  --primary-sell-bg: #d6ebf9;
-  --primary-rent-bg: #ffffff;
-  --border-color: #e1e1e1;
+  --font-family: var(--font-primary, "Public Sans", "Manrope", sans-serif);
+  --primary-color: #7367f0;
+  --primary-color-dark: #5e50ee;
+  --primary-color-light: #9e95f5;
+  --primary-background: #f8f7fa;
+  --primary-category-background: #7367f014;
+  --primary-sell: #00bad1;
+  --primary-rent: #ff9f43;
+  --primary-sell-bg: #d6f4f8;
+  --primary-rent-bg: #fff0e1;
+  --border-color: #e6e6e8;
   --primary-text-color01: #fff;
-  --primary-text-color02: #282f39;
-  --primary-text-color03: #000;
-  --card-bg-color: #fff;
+  --primary-text-color02: #2f2b3d;
+  --primary-text-color03: #2f2b3d;
+  --card-bg-color: #ffffff;
   --blue-color: #4267b2;
-  --green-color: #25d366;
-  --orange-color: #ff6b18;
-  --brand-color: #181818;
-  --lead-color: #595f65;
+  --green-color: #28c76f;
+  --orange-color: #ff9f43;
+  --brand-color: #2f3349;
+  --lead-color: #595564;
   --premium-color: #f9edd7;
-  --new-border-color: #e7e7e7;
+  --new-border-color: #e6e6e8;
   --featured-animated-color: #969696;
-  --facilities-icon-color: #595f65;
-  --shadow-color: #adb3b83d;
-  --red-color: #DB3D26;
-  --new-green-color: #83B807;
-  --red-color-light: #DB3D26;
-  --orange-color-light: #EA8900;
-
+  --facilities-icon-color: #595564;
+  --shadow-color: rgba(47, 43, 61, 0.12);
+  --red-color: #ea5455;
+  --new-green-color: #28c76f;
+  --red-color-light: #ea5455;
+  --orange-color-light: #ff9f43;
 }
-
-/* @media (prefers-color-scheme: dark) {
-  :root {}
-} */
 
 body {
   font-family: var(--font-family);
-  /* background-color: var(--primary-background); */
-  background-color: #ffffff;
+  background-color: var(--primary-background);
+  color: var(--primary-text-color02);
   pointer-events: auto !important;
-  /* overflow-x: hidden; */
+  -webkit-font-smoothing: antialiased;
 }
 
 body[data-scroll-locked].antialiased {
@@ -1015,4 +1010,33 @@ input[type="range"].location-slider::-moz-range-thumb {
   background-color: rgba(0, 186, 209, 0.12);
   color: #00BAD1;
   border: 1px solid rgba(0, 186, 209, 0.2);
+}
+
+
+/* ==========================================================================
+   Vuexy v10.11.1 Web Storefront Polish & Dark Mode Harmony
+   ========================================================================== */
+.cardBg {
+  background-color: var(--card-bg-color) !important;
+  box-shadow: var(--card-shadow, 0 0.1875rem 0.75rem 0 rgba(47, 43, 61, 0.08));
+  border-radius: var(--ui-radius, 12px);
+}
+
+.newBorder {
+  border-color: var(--new-border-color) !important;
+}
+
+html[data-theme="dark"] {
+  --primary-background: #25293c;
+  --card-bg-color: #2f3349;
+  --primary-text-color02: #e6e8f2;
+  --primary-text-color03: #cfd3ec;
+  --lead-color: #a8acc4;
+  --border-color: #44485e;
+  --new-border-color: #44485e;
+}
+
+html[data-theme="dark"] body {
+  background-color: #25293c;
+  color: #cfd3ec;
 }

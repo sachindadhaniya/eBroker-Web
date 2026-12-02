@@ -30,6 +30,7 @@ import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
 import { canAccessRoleProgram } from "@/utils/roleExclusivity";
+import { getMenuItemMeta } from "./headerStyleConfig";
 
 const MobileMenu = ({
   isMenuOpen,
@@ -246,38 +247,49 @@ const MobileMenu = ({
                     return (
                       <React.Fragment key={menuKey}>
                         <li
-                          className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === menuKey ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor`}
+                          className={`cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${activeMenu === menuKey ? "primaryBgLight primaryColor font-bold" : "text-slate-800 hover:bg-slate-100"}`}
                           onClick={() => toggleSubMenu(menuKey)}
                         >
                           <div className="flex items-center justify-between">
-                            {menuTitle}
+                            <span className="flex items-center gap-2">
+                              {item.icon && <span className="text-sm leading-none">{item.icon}</span>}
+                              <span>{menuTitle}</span>
+                            </span>
                             <MdKeyboardArrowRight size={18}
-                              className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menuKey ? "!-rotate-90 primaryColor" : ""}`}
+                              className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menuKey ? "!-rotate-90 primaryColor" : "text-slate-400"}`}
                             />
                           </div>
                         </li>
                         <ul
-                          className={`overflow-hidden transition-all duration-300 ${openSubMenu === menuKey ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}
+                          className={`overflow-hidden transition-all duration-300 border-l-2 primaryBorderColor ml-4 pl-2.5 space-y-0.5 ${openSubMenu === menuKey ? "max-h-[500px] opacity-100 py-1" : "max-h-0 opacity-0"}`}
                         >
-                          {(item.links || []).map((link) => (
-                            <li
-                              key={link.name || link.title}
-                              className={`flex cursor-pointer items-center justify-between p-4 py-2 font-medium ${activeMenu === (link.name || link.title) ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
-                              onClick={() => {
-                                if (link.name === "areaConverter") {
-                                  handleShowAreaConverter();
-                                } else if (link.open_new_tab || (link.route && link.route.startsWith('http'))) {
-                                  window.open(link.route, '_blank');
-                                  toggleMenu();
-                                } else {
-                                  handleMenuClick(link.name || link.title, link.route);
-                                }
-                              }}
-                            >
-                              {(t(link.name) && t(link.name) !== link.name) ? t(link.name) : (link.title || link.name)}
-                              <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
-                            </li>
-                          ))}
+                          {(item.links || []).map((link) => {
+                            const meta = getMenuItemMeta(link.id || link.name);
+                            return (
+                              <li
+                                key={link.name || link.title}
+                                className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeMenu === (link.name || link.title) ? "primaryBgLight primaryColor" : "text-slate-700 hover:primaryBgLight hover:primaryColor"}`}
+                                onClick={() => {
+                                  if (link.name === "areaConverter") {
+                                    handleShowAreaConverter();
+                                  } else if (link.open_new_tab || (link.route && link.route.startsWith('http'))) {
+                                    window.open(link.route, '_blank');
+                                    toggleMenu();
+                                  } else {
+                                    handleMenuClick(link.name || link.title, link.route);
+                                  }
+                                }}
+                              >
+                                <span className="flex items-center gap-2">
+                                  <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 ${meta.tint}`}>
+                                    {link.icon || meta.icon}
+                                  </span>
+                                  <span>{(t(link.name) && t(link.name) !== link.name) ? t(link.name) : (link.title || link.name)}</span>
+                                </span>
+                                <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
+                              </li>
+                            );
+                          })}
                         </ul>
                       </React.Fragment>
                     );
@@ -291,11 +303,12 @@ const MobileMenu = ({
                   return (
                     <li
                       key={itemKey}
-                      className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === itemKey ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor`}
+                      className={`cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${activeMenu === itemKey ? "primaryBg text-white font-bold shadow-sm" : "text-slate-800 hover:bg-slate-100"}`}
                       onClick={() => handleMenuClick(itemKey, item.route)}
                     >
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-2">
+                          {item.icon && <span className="text-sm leading-none">{item.icon}</span>}
                           {item.badge && (
                             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
                               item.badge_color === 'indigo' ? 'text-indigo-700 bg-indigo-50 border-indigo-200' :
@@ -309,7 +322,7 @@ const MobileMenu = ({
                           )}
                           {itemTitle}
                         </span>
-                        <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                        <MdKeyboardArrowRight size={18} className={activeMenu === itemKey ? "text-white rtl:rotate-180" : "text-slate-400 rtl:rotate-180"} />
                       </div>
                     </li>
                   );

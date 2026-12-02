@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { useSelector } from 'react-redux';
 import Layout from '@/components/layout/Layout';
 import NewBreadcrumb from '@/components/breadcrumb/NewBreadCrumb';
 import { 
@@ -27,6 +28,13 @@ import CheckoutModal from '@/components/billing/CheckoutModal';
 export default function MyBookedHomePage() {
   const t = useTranslation();
   const translate = (key, fallback) => (typeof t === 'function' ? t(key) : fallback) || fallback;
+  const webSettings = useSelector((state) => state.WebSetting?.data);
+  const isGstEnabled = Boolean(
+    webSettings?.gst_registered === true ||
+    webSettings?.gst_registered === '1' ||
+    webSettings?.gst_enabled === '1' ||
+    webSettings?.gst_enabled === true
+  );
 
   const [activeTab, setActiveTab] = useState('progress'); // progress | payments | documents
   const [isTdsOpen, setIsTdsOpen] = useState(false);
@@ -183,7 +191,9 @@ export default function MyBookedHomePage() {
             onClick={() => setShowTaxInvoice((prev) => !prev)}
             className="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition"
           >
-            {showTaxInvoice ? 'Hide 18% GST Invoice' : 'View 18% GST Invoice'}
+            {showTaxInvoice
+              ? (isGstEnabled ? 'Hide 18% GST Invoice' : 'Hide Bill of Supply')
+              : (isGstEnabled ? 'View 18% GST Invoice' : 'View Bill of Supply')}
           </button>
           <button
             type="button"
@@ -212,21 +222,25 @@ export default function MyBookedHomePage() {
           <div className="mb-8">
             <TaxInvoiceViewer
               invoice={{
-                invoice_number: 'INV-SQ29-2026-0042',
+                invoice_number: isGstEnabled ? 'INV-SQ29-2026-0042' : 'BOS-SQ29-2026-0042',
+                document_type: isGstEnabled ? 'TAX_INVOICE' : 'BILL_OF_SUPPLY',
                 created_at: new Date().toISOString(),
-                seller_gstin: '24AABCS2901K1Z5',
+                seller_legal_name: 'Square29 Realty Platforms Private Limited',
+                seller_pan: 'AABCS1429B',
+                seller_gstin: isGstEnabled ? '24AABCS2901K1Z5' : null,
                 seller_state: 'Gujarat',
+                seller_state_code: '24',
                 buyer_name: 'Verified Homebuyer',
                 buyer_state: 'Gujarat',
                 buyer_state_code: '24',
                 sac_code: '998365',
                 description: bookedHome.projectName + ' — ' + bookedHome.unitNumber,
                 taxable_amount: 50000,
-                cgst_amount: 4500,
-                sgst_amount: 4500,
+                cgst_amount: isGstEnabled ? 4500 : 0,
+                sgst_amount: isGstEnabled ? 4500 : 0,
                 igst_amount: 0,
-                total_tax_amount: 9000,
-                total_amount_payable: 59000,
+                total_tax_amount: isGstEnabled ? 9000 : 0,
+                total_amount_payable: isGstEnabled ? 59000 : 50000,
               }}
             />
           </div>

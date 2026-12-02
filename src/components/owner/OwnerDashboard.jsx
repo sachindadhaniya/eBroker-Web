@@ -1,5 +1,6 @@
 "use client";
 import ListingPerformanceCard from '@/components/analytics/ListingPerformanceCard';
+import OwnerOcrUploadWidget from './OwnerOcrUploadWidget';
 
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
@@ -422,6 +423,12 @@ export default function OwnerDashboard() {
           {/* Switch to Agent Card */}
           <div className="p-4 rounded-xl border border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/40 text-xs text-gray-600 dark:text-gray-300">
             <p className="font-semibold text-gray-800 dark:text-gray-200 mb-1">
+
+          {/* Owner OCR Verification Widget */}
+          <div className="mb-6">
+            <OwnerOcrUploadWidget />
+          </div>
+      
               Are you a professional commercial agent?
             </p>
             <p className="text-[11px] text-gray-500 mb-3">

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
  * RoomCategorizedPhotoGallery - AI Auto-Tagged Room Gallery with Virtual Staging
@@ -24,7 +25,7 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
         const loadGallery = async () => {
             setLoading(true);
             try {
-                const res = await fetch(`/api/v1/staging/properties/${propertyId}/gallery`);
+                const res = await fetch(`${getApiBaseUrl()}/v1/staging/properties/${propertyId}/gallery`);
                 const data = await res.json();
                 if (!data.error && data.data?.gallery) {
                     const allList = [];
@@ -61,7 +62,7 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
 
     const handleVirtualStage = async (photoTag) => {
         try {
-            const res = await fetch(`/api/v1/staging/${photoTag.id}/furnish`, {
+            const res = await fetch(`${getApiBaseUrl()}/v1/staging/${photoTag.id}/furnish`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ style: 'MODERN_INDIAN' })
@@ -81,7 +82,7 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
     const handleInteriorQuoteSubmit = async (e) => {
         e.preventDefault();
         try {
-            const res = await fetch('/api/v1/staging/interior-quote', {
+            const res = await fetch(`${getApiBaseUrl()}/v1/staging/interior-quote`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

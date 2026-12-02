@@ -105,11 +105,11 @@ const CustomLocationAutocomplete = ({
     const handlePlaceSelect = async (suggestion) => {
         setIsLoading(true);
         try {
-            // Get detailed place information
+            // Get detailed place information (pass suggestion coordinates when available so OSM fallback never loses position)
             const detailResponse = await getMapDetailsApi({
                 place_id: suggestion.placeId,
-                latitude: "",
-                longitude: "",
+                latitude: suggestion.lat != null ? String(suggestion.lat) : "",
+                longitude: suggestion.lng != null ? String(suggestion.lng) : "",
                 country_id
             });
 

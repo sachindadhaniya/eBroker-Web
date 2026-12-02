@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { 
-  Sparkles, MessageSquare, Send, X, Bot, User, 
-  ChevronDown, ExternalLink, ShieldCheck, RefreshCw 
+import {
+  Sparkles, Send, X, User,
+  ShieldCheck, RefreshCw
 } from "lucide-react";
 import { getApiBaseUrl } from "@/utils/apiBase";
 
@@ -16,9 +16,16 @@ export default function PropertyAiCopilotModal({ isOpen, onClose, initialContext
     {
       role: "assistant",
       content: "Hello! I am **Square29 AI Copilot**, your real estate intelligence assistant. Ask me about property prices, RERA compliance, carpet area calculations, or festive launch offers!",
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      timestamp: ""
     }
   ]);
+
+  useEffect(() => {
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setMessages((prev) =>
+      prev.map((m, idx) => (idx === 0 && !m.timestamp ? { ...m, timestamp: timeStr } : m))
+    );
+  }, []);
   const [inputQuery, setInputQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
@@ -55,7 +62,10 @@ export default function PropertyAiCopilotModal({ isOpen, onClose, initialContext
         })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || data?.error || data?.success === false) {
+        throw new Error(data?.message || `Copilot error (${res.status})`);
+      }
       const replyText = data?.response || "I have analyzed the current market data. How else can I assist your property search?";
 
       setMessages((prev) => [
@@ -63,7 +73,7 @@ export default function PropertyAiCopilotModal({ isOpen, onClose, initialContext
         {
           role: "assistant",
           content: replyText,
-          provider: data?.provider_used || "smart_router",
+          provider: data?.provider_used || "square29_live_db",
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -127,7 +137,19 @@ export default function PropertyAiCopilotModal({ isOpen, onClose, initialContext
                   : "bg-white text-gray-800 border border-gray-200/80 rounded-tl-none shadow-2xs"
               }`}
             >
-              <div className="whitespace-pre-line">{m.content}</div>
+              <div className="whitespace-pre-line">
+                {String(m.content || "")
+                  .split(/(\*\*[^*]+\*\*)/g)
+                  .map((part, pIdx) =>
+                    part.startsWith("**") && part.endsWith("**") ? (
+                      <strong key={pIdx} className="font-semibold">
+                        {part.slice(2, -2)}
+                      </strong>
+                    ) : (
+                      part
+                    )
+                  )}
+              </div>
               <div className="flex items-center justify-between gap-3 mt-1.5 pt-1 border-t border-black/5 text-[9px] opacity-70">
                 <span>{m.timestamp}</span>
                 {m.provider && <span className="font-mono uppercase">{m.provider}</span>}

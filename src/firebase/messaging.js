@@ -109,8 +109,7 @@ export const generateFCMToken = async (registration) => {
     }
 
     const vapidKey = process.env.NEXT_PUBLIC_VAPID_KEY;
-    if (!vapidKey) {
-      console.error("[FCMToken] NEXT_PUBLIC_VAPID_KEY is not set.");
+    if (!vapidKey || /^x+$/i.test(vapidKey.trim()) || vapidKey.trim().length < 20) {
       return null;
     }
 

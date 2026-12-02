@@ -225,8 +225,8 @@ export const BULK_IMPORT_PROJECTS = "bulk-import/projects";
 export const BULK_IMPORT_TEMPLATE = "bulk-import/template";
 
 // MagicBricks / 99acres Specification Endpoints (§ 2, § 5A, § 5B, § 6)
-export const FREE_LISTING_QUOTA_STATUS = "free-listing/quota-status";
-export const FREE_LISTING_UNLOCK_LEAD = "free-listing/unlock-lead";
+export const FREE_LISTING_QUOTA_STATUS = "v1/free-listing/quota-status";
+export const FREE_LISTING_UNLOCK_LEAD = "v1/free-listing/unlock-lead";
 export const CHECK_PROJECT_DUPLICATE = "v1/projects/check-duplicate";
 export const CHECK_SOCIETY_DUPLICATE = "v1/societies/check-duplicate";
 export const SUGGEST_PROJECT = "v1/projects/suggest";
@@ -248,3 +248,8 @@ export const PSEO_PROGRAMMATIC_ROUTES = "v1/seo/programmatic-routes";
 
 // Multi-Role Communication & Template Engine
 export const GET_COMMUNICATION_TEMPLATES = "v1/communication/templates";
+
+// Monetization, GST Invoicing & Dynamic Billing
+export const GET_BILLING_CONFIG = "v1/billing/config";
+export const APPLY_BILLING_COUPON = "v1/billing/coupons/apply";
+export const INITIATE_BILLING_CHECKOUT = "billing/checkout/initiate";

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { store } from "@/redux/store";
+import { store, getPersistor } from "@/redux/store";
 import { logout } from "@/redux/slices/authSlice";
 import Swal from "sweetalert2";
 import Cookies from "js-cookie";
@@ -146,17 +146,23 @@ api.interceptors.response.use(
             cancelButton: "Swal-cancel-buttons",
           },
           confirmButtonText: fileName["ok"] || "OK",
-        }).then((result) => {
+        }).then(async (result) => {
           if (result.isConfirmed) {
             store.dispatch(logout());
-            window.location.href = "/";
+            await getPersistor().flush().catch(() => {});
+            if (typeof window !== "undefined" && window.location.pathname !== "/") {
+              window.location.href = "/";
+            }
           }
           isHandlingAuthError = false;
         });
       } else {
         console.error("Unauthorized access - Logging out user");
         store.dispatch(logout());
-        window.location.href = "/";
+        await getPersistor().flush().catch(() => {});
+        if (typeof window !== "undefined" && window.location.pathname !== "/") {
+          window.location.href = "/";
+        }
         isHandlingAuthError = false;
       }
     }

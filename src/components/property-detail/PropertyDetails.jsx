@@ -1,4 +1,5 @@
 
+import PanoramaViewerModal from './PanoramaViewerModal';
 import ScheduleTourModal from '../tours/ScheduleTourModal';
 import PropertyFloorPlanTabs from './PropertyFloorPlanTabs';
 import PropertyReviewsSection from './PropertyReviewsSection';
@@ -28,6 +29,7 @@ import ShareDialog from "../reusable-components/ShareDialog";
 import { BiSolidErrorAlt } from "react-icons/bi";
 import SimilarPropertySlider from "./SimilarPropertySlider";
 import { PropertyDetailSkeleton } from "../skeletons/property-skeletons";
+import { Calendar, CreditCard, Lock, Calculator, Smartphone, Users, Map, AlertTriangle, ArrowRight } from "lucide-react";
 import { isSupported } from "firebase/messaging";
 import { capitalizeFirstLetter, showLoginSwal } from "@/utils/helperFunction";
 import LightBox from "./LightBox";
@@ -49,6 +51,7 @@ import { trackEvent } from "@/utils/analytics";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
 import { useActiveCountryId } from "@/hooks/useActiveCountryId";
+import { useIntelligenceConfig } from "@/hooks/useIntelligenceConfig";
 
 const TokenDepositModal = dynamic(() => import("@/components/builder/TokenDepositModal"), { ssr: false });
 const DocumentVaultModal = dynamic(() => import("@/components/vault/DocumentVaultModal"), { ssr: false });
@@ -56,12 +59,14 @@ const FinancialCalculatorsModal = dynamic(() => import("@/components/calculators
 const BankApprovalBadges = dynamic(() => import("@/components/builder/BankApprovalBadges"), { ssr: false });
 const ConstructionTimeline = dynamic(() => import("@/components/builder/ConstructionTimeline"), { ssr: false });
 const JantriVsMarketRateCard = dynamic(() => import("./JantriVsMarketRateCard"), { ssr: false });
+const NeighborhoodCommuteCard = dynamic(() => import("./NeighborhoodCommuteCard"), { ssr: false });
 const LandLegalSpecificationCard = dynamic(() => import("./LandLegalSpecificationCard"), { ssr: false });
 const PgAndCommercialRoiCard = dynamic(() => import("./PgAndCommercialRoiCard"), { ssr: false });
 const CommercialDukanSpecsCard = dynamic(() => import("@/components/commercial/CommercialDukanSpecsCard"), { ssr: false });
 const PhoneUnlockModal = dynamic(() => import("./PhoneUnlockModal"), { ssr: false });
 const RoomCategorizedPhotoGallery = dynamic(() => import("./RoomCategorizedPhotoGallery"), { ssr: false });
 const PropertyBrochureDownloadCard = dynamic(() => import("./PropertyBrochureDownloadCard"), { ssr: false });
+const LocationEnergyDetailsCard = dynamic(() => import("@/components/energy/LocationEnergyDetailsCard"), { ssr: false });
 const ReportListingSoldModal = dynamic(() => import("@/components/hygiene/ReportListingSoldModal"), { ssr: false });
 const BuyAbilityBadge = dynamic(() => import("@/components/affordability/BuyAbilityBadge"), { ssr: false });
 const FamilyCoShoppingRoomModal = dynamic(() => import("@/components/coshopping/FamilyCoShoppingRoomModal"), { ssr: false });
@@ -90,6 +95,7 @@ const PropertyDetails = () => {
   const [similarProperties, setSimilarProperties] = useState(() => propertyDetailQuery.data?.similar_properties || []);
   const [imageURL, setImageURL] = useState(() => propertyDetailQuery.data?.data?.[0]?.three_d_image || false);
   const [showMap, setShowMap] = useState(false);
+  const [showPanoramaModal, setShowPanoramaModal] = useState(false);
   const [isReportModal, setIsReportModal] = useState(false);
   const [interested, setInterested] = useState(() => propertyDetailQuery.data?.data?.[0]?.is_interested || false);
   const [isFavourite, setIsFavourite] = useState(() => Boolean(propertyDetailQuery.data?.data?.[0]?.is_favourite));
@@ -139,6 +145,7 @@ const PropertyDetails = () => {
   const isPremiumProperty = propertyDetails && propertyDetails?.is_premium;
   const PlaceHolderImg = webSettings?.web_placeholder_logo;
   const userCurrentId = userData?.id;
+  const { isModuleVisible } = useIntelligenceConfig();
 
   const showExactLocation = webSettings?.show_exact_location === "1";
   const userCompleteData = [
@@ -775,19 +782,20 @@ const PropertyDetails = () => {
                   </div>
                   <div className="p-5 flex flex-col gap-4">
                     {/* Interactive 360 Virtual Tour (Matterport, Kuula, or direct embed) */}
-                    {propertyDetails?.virtual_tour_url ? (
-                      <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner bg-black">
-                        <iframe
-                          src={propertyDetails.virtual_tour_url}
-                          title="360 Virtual Tour"
-                          className="w-full h-full border-0"
-                          allowFullScreen
-                          loading="lazy"
-                        />
-                      </div>
-                    ) : imageURL ? (
-                      <div className="flex h-[450px] justify-center rounded-xl p-2 bg-gray-50">
-                        <div id="panorama" className="w-full h-full rounded-lg"></div>
+                    {propertyDetails?.virtual_tour_url || imageURL ? (
+                      <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner bg-neutral-900 flex flex-col items-center justify-center p-6 text-center group cursor-pointer" onClick={() => setShowPanoramaModal(true)}>
+                        <div className="absolute inset-0 bg-cover bg-center opacity-40 group-hover:scale-105 transition duration-500" style={{ backgroundImage: `url(${imageURL || propertyDetails?.image})` }}></div>
+                        <div className="absolute inset-0 bg-black/50"></div>
+                        <div className="relative z-10 flex flex-col items-center space-y-3">
+                          <div className="w-14 h-14 rounded-full bg-emerald-600/90 text-white flex items-center justify-center shadow-lg group-hover:bg-emerald-500 transition">
+                            <span className="text-2xl">🌐</span>
+                          </div>
+                          <h4 className="text-white font-bold text-lg md:text-xl">Launch 360° Immersive Virtual Tour</h4>
+                          <p className="text-xs text-neutral-300 max-w-md">Explore room-by-room walkthroughs and 360-degree interactive panoramas in high definition.</p>
+                          <button className="mt-2 px-5 py-2.5 bg-white text-neutral-900 font-semibold text-xs rounded-xl shadow hover:bg-emerald-50 transition">
+                            Open 360° Explorer
+                          </button>
+                        </div>
                       </div>
                     ) : null}
 
@@ -815,11 +823,13 @@ const PropertyDetails = () => {
                 )}
 
               {/* Approved Project Home Loan Partners */}
-              <div className="mt-6 mb-6">
-                <BankApprovalBadges 
-                  approvals={propertyDetails?.bank_approvals || propertyDetails?.bankApprovals || ['SBI', 'HDFC', 'ICICI', 'Axis']} 
-                />
-              </div>
+              {isModuleVisible('apf_banks', Boolean(userCurrentId)) && (
+                <div className="mt-6 mb-6">
+                  <BankApprovalBadges
+                    propertyValue={propertyDetails?.price}
+                  />
+                </div>
+              )}
 
               {/* Construction Milestones / RERA Project Timeline */}
               {propertyDetails?.construction_milestones && (
@@ -845,9 +855,10 @@ const PropertyDetails = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowScheduleTourModal(true)}
-                                                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md hover:bg-emerald-700 transition flex items-center space-x-1.5 shrink-0"
+                                                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shrink-0"
                                                 >
-                                                    <span>📅 Schedule Showing</span>
+                                                    <Calendar className="w-4 h-4" />
+                                                    <span>Schedule Showing</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -859,12 +870,16 @@ const PropertyDetails = () => {
                                         />
 
                                         <PropertyFloorPlanTabs property={propertyDetails} />
-                                        <PropertyReviewsSection propertyId={propertyDetails?.id} propertyTitle={propertyDetails?.title} />
-                                        <PropertyValuationCard
-                    propertyId={propertyDetails?.id}
-                    askingPrice={propertyDetails?.price}
-                    city={propertyDetails?.city}
-                  />
+                                        {isModuleVisible('reviews', Boolean(userCurrentId)) && (
+                                          <PropertyReviewsSection propertyId={propertyDetails?.id} propertyTitle={propertyDetails?.title} />
+                                        )}
+                                        {isModuleVisible('avm', Boolean(userCurrentId)) && (
+                                          <PropertyValuationCard
+                                            propertyId={propertyDetails?.id}
+                                            askingPrice={propertyDetails?.price}
+                                            city={propertyDetails?.city}
+                                          />
+                                        )}
                                         <PropertyProptechActionBar
                                             propertyId={propertyDetails?.id}
                                             askingPrice={propertyDetails?.price}
@@ -876,10 +891,23 @@ const PropertyDetails = () => {
               )}
 
               {/* Next-Gen Livability & WalkScore Index */}
-              {propertyDetails && (
+              {propertyDetails && isModuleVisible('livability', Boolean(userCurrentId)) && (
                 <div className="mb-6">
                   <PropertyLivabilityCard propertyId={propertyDetails?.id} />
                 </div>
+              )}
+
+              {/* Location-Based Energy, Solar & Climate Insights */}
+              {propertyDetails && isModuleVisible('energy_solar', Boolean(userCurrentId)) && (
+                <LocationEnergyDetailsCard
+                  latitude={propertyDetails?.latitude}
+                  longitude={propertyDetails?.longitude}
+                  city={propertyDetails?.city}
+                  state={propertyDetails?.state}
+                  country={propertyDetails?.country}
+                  areaSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
+                  entityType="property"
+                />
               )}
 
               {/* State-by-State Stamp Duty, Registration Taxes & Mortgage Calculator */}
@@ -892,19 +920,30 @@ const PropertyDetails = () => {
                     propertyId={propertyDetails?.id}
                     initialPhotos={propertyDetails?.gallery || []}
                   />
-                  <JantriVsMarketRateCard
+                  {isModuleVisible('jantri', Boolean(userCurrentId)) && (
+                    <JantriVsMarketRateCard
+                      propertyId={propertyDetails?.id}
+                      state={propertyDetails?.state || ''}
+                      city={propertyDetails?.city || 'Ahmedabad'}
+                      locality={propertyDetails?.area || propertyDetails?.society || 'City Center'}
+                      askingPrice={propertyDetails?.price || 7500000}
+                      areaSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
+                    />
+                  )}
+                  <NeighborhoodCommuteCard
                     propertyId={propertyDetails?.id}
-                    state={propertyDetails?.state || ''}
                     city={propertyDetails?.city || 'Ahmedabad'}
                     locality={propertyDetails?.area || propertyDetails?.society || 'City Center'}
-                    askingPrice={propertyDetails?.price || 7500000}
-                    areaSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
+                    latitude={propertyDetails?.latitude}
+                    longitude={propertyDetails?.longitude}
                   />
-                  <LandLegalSpecificationCard
-                    legalData={propertyDetails?.land_legal_data}
-                    totalPrice={propertyDetails?.price || 0}
-                    baseSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
-                  />
+                  {isModuleVisible('land_legal', Boolean(userCurrentId)) && (
+                    <LandLegalSpecificationCard
+                      legalData={propertyDetails?.land_legal_data}
+                      totalPrice={propertyDetails?.price || 0}
+                      baseSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
+                    />
+                  )}
                   <PgAndCommercialRoiCard
                     propertyId={propertyDetails?.id}
                     propertyType={propertyDetails?.category?.category || 'RESIDENTIAL'}
@@ -912,10 +951,12 @@ const PropertyDetails = () => {
                   {(propertyDetails?.shutter_width_ft || propertyDetails?.commercial_dukan_specs) && (
                     <CommercialDukanSpecsCard specs={propertyDetails?.commercial_dukan_specs || propertyDetails} />
                   )}
-                  <PropertyBrochureDownloadCard
-                    propertyId={propertyDetails?.id}
-                    propertyTitle={propertyDetails?.title}
-                  />
+                  {isModuleVisible('brochure', Boolean(userCurrentId)) && (
+                    <PropertyBrochureDownloadCard
+                      propertyId={propertyDetails?.id}
+                      propertyTitle={propertyDetails?.title}
+                    />
+                  )}
                   <PropertyStampDutyCalculator
                     propertyPrice={propertyDetails?.price}
                     state={propertyDetails?.state || 'Gujarat'}
@@ -973,16 +1014,18 @@ const PropertyDetails = () => {
                       }
                       setIsTokenModalOpen(true);
                     }}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-sm shadow hover:from-emerald-700 hover:to-teal-700 transition"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-sm shadow-sm hover:from-emerald-700 hover:to-teal-700 transition"
                   >
-                    <div className="flex items-center gap-2 text-start">
-                      <span className="text-lg">💳</span>
+                    <div className="flex items-center gap-3 text-start">
+                      <span className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                        <CreditCard className="w-4 h-4 text-white" />
+                      </span>
                       <div>
-                        <div className="leading-tight font-bold">{t("Book with Token Deposit")}</div>
-                        <div className="text-[10px] text-emerald-100 font-normal">{t("7-Day 100% Refund Guarantee")}</div>
+                        <div className="leading-tight font-bold text-xs sm:text-sm">{t("Book with Token Deposit")}</div>
+                        <div className="text-[11px] text-emerald-100 font-normal">{t("Escrow-Tracked Token Booking")}</div>
                       </div>
                     </div>
-                    <span className="text-xs font-bold bg-white/20 px-2 py-0.5 rounded">₹21,000+</span>
+                    <span className="text-[11px] font-bold bg-white/20 px-2 py-0.5 rounded-md shrink-0">₹21,000+</span>
                   </button>
 
                   {/* Document Vault Button */}
@@ -991,14 +1034,18 @@ const PropertyDetails = () => {
                     onClick={() => setIsVaultModalOpen(true)}
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 text-gray-800 font-medium text-sm hover:bg-gray-50 hover:border-gray-300 transition"
                   >
-                    <div className="flex items-center gap-2 text-start">
-                      <span className="text-lg">🔒</span>
+                    <div className="flex items-center gap-3 text-start">
+                      <span className="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                        <Lock className="w-4 h-4" />
+                      </span>
                       <div>
-                        <div className="leading-tight font-semibold text-gray-900">{t("Document Title Vault")}</div>
-                        <div className="text-[10px] text-gray-500">{t("7/12 Satbara, Index II & Deeds")}</div>
+                        <div className="leading-tight font-semibold text-gray-900 text-xs sm:text-sm">{t("Document Title Vault")}</div>
+                        <div className="text-[11px] text-gray-500">{t("7/12 Satbara, Index II & Deeds")}</div>
                       </div>
                     </div>
-                    <span className="text-xs text-blue-600 font-bold">Inspect →</span>
+                    <span className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold shrink-0">
+                      Inspect <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
                   </button>
 
                   {/* Financial Calculators Button */}
@@ -1007,14 +1054,18 @@ const PropertyDetails = () => {
                     onClick={() => setIsCalcModalOpen(true)}
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 text-gray-800 font-medium text-sm hover:bg-gray-50 hover:border-gray-300 transition"
                   >
-                    <div className="flex items-center gap-2 text-start">
-                      <span className="text-lg">🧮</span>
+                    <div className="flex items-center gap-3 text-start">
+                      <span className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <Calculator className="w-4 h-4" />
+                      </span>
                       <div>
-                        <div className="leading-tight font-semibold text-gray-900">{t("EMI & Stamp Duty Calc")}</div>
-                        <div className="text-[10px] text-gray-500">{t("Gujarat/Maha Rates & Yield")}</div>
+                        <div className="leading-tight font-semibold text-gray-900 text-xs sm:text-sm">{t("EMI & Stamp Duty Calc")}</div>
+                        <div className="text-[11px] text-gray-500">{t("State Circle Rates & Yield")}</div>
                       </div>
                     </div>
-                    <span className="text-xs text-indigo-600 font-bold">Calculate →</span>
+                    <span className="inline-flex items-center gap-1 text-xs text-indigo-600 font-semibold shrink-0">
+                      Calculate <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
                   </button>
 
                   {/* Branded PDF Brochure & Dynamic QR */}
@@ -1028,14 +1079,18 @@ const PropertyDetails = () => {
                     onClick={() => setIsPhoneUnlockOpen(true)}
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-emerald-200 text-emerald-800 font-medium text-sm hover:bg-emerald-50 transition"
                   >
-                    <div className="flex items-center gap-2 text-start">
-                      <span className="text-lg">📱</span>
+                    <div className="flex items-center gap-3 text-start">
+                      <span className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <Smartphone className="w-4 h-4" />
+                      </span>
                       <div>
-                        <div className="leading-tight font-semibold">{t("Reveal Seller Phone (OTP)")}</div>
-                        <div className="text-[10px] text-emerald-600">{t("Anti-Spam Verified Contact")}</div>
+                        <div className="leading-tight font-semibold text-xs sm:text-sm">{t("Reveal Seller Phone (OTP)")}</div>
+                        <div className="text-[11px] text-emerald-600">{t("Anti-Spam Verified Contact")}</div>
                       </div>
                     </div>
-                    <span className="text-xs font-bold">Unlock →</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0">
+                      Unlock <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
                   </button>
 
                   {/* Family Co-Shopping Room */}
@@ -1044,14 +1099,18 @@ const PropertyDetails = () => {
                     onClick={() => setIsCoShoppingOpen(true)}
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-purple-200 text-purple-900 font-medium text-sm hover:bg-purple-50 transition"
                   >
-                    <div className="flex items-center gap-2 text-start">
-                      <span className="text-lg">👨‍👩‍👧</span>
+                    <div className="flex items-center gap-3 text-start">
+                      <span className="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                        <Users className="w-4 h-4" />
+                      </span>
                       <div>
-                        <div className="leading-tight font-semibold">{t("Family Co-Shopping Room")}</div>
-                        <div className="text-[10px] text-purple-600">{t("Vote & Share with Family")}</div>
+                        <div className="leading-tight font-semibold text-xs sm:text-sm">{t("Family Co-Shopping Room")}</div>
+                        <div className="text-[11px] text-purple-600">{t("Vote & Share with Family")}</div>
                       </div>
                     </div>
-                    <span className="text-xs font-bold">Open →</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0">
+                      Open <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
                   </button>
 
                   {/* Sunday Multi-Property Tour Planner */}
@@ -1060,14 +1119,18 @@ const PropertyDetails = () => {
                     onClick={() => setIsSundayTourOpen(true)}
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-blue-200 text-blue-900 font-medium text-sm hover:bg-blue-50 transition"
                   >
-                    <div className="flex items-center gap-2 text-start">
-                      <span className="text-lg">🗺️</span>
+                    <div className="flex items-center gap-3 text-start">
+                      <span className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                        <Map className="w-4 h-4" />
+                      </span>
                       <div>
-                        <div className="leading-tight font-semibold">{t("Sunday Tour Route Planner")}</div>
-                        <div className="text-[10px] text-blue-600">{t("Optimized Visit Itinerary")}</div>
+                        <div className="leading-tight font-semibold text-xs sm:text-sm">{t("Sunday Tour Route Planner")}</div>
+                        <div className="text-[11px] text-blue-600">{t("Optimized Visit Itinerary")}</div>
                       </div>
                     </div>
-                    <span className="text-xs font-bold">Plan →</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0">
+                      Plan <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
                   </button>
 
                   {/* Crowd Hygiene Sold-Out Flag */}
@@ -1076,8 +1139,11 @@ const PropertyDetails = () => {
                     onClick={() => setIsReportSoldOpen(true)}
                     className="w-full flex items-center justify-between p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-700 font-medium text-xs hover:bg-rose-100 transition"
                   >
-                    <span>⚠️ {t("Report Sold Out / Wrong Info")}</span>
-                    <span className="font-bold">Flag</span>
+                    <span className="inline-flex items-center gap-2">
+                      <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                      {t("Report Sold Out / Wrong Info")}
+                    </span>
+                    <span className="font-semibold">Flag</span>
                   </button>
                 </div>
               </div>
@@ -1273,6 +1339,16 @@ const PropertyDetails = () => {
           isOpen={isCoShoppingOpen}
           onClose={() => setIsCoShoppingOpen(false)}
           roomId={1}
+        />
+      )}
+
+      {/* 360 Panorama Modal */}
+      {showPanoramaModal && (
+        <PanoramaViewerModal
+          isOpen={showPanoramaModal}
+          onClose={() => setShowPanoramaModal(false)}
+          panoramaUrl={imageURL || propertyDetails?.virtual_tour_url}
+          title={propertyDetails?.title}
         />
       )}
 

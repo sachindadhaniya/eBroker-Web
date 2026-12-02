@@ -360,59 +360,79 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
 
           {/* Contact rows */}
           <div className="flex flex-col gap-4 items-start w-full">
-            {email && (
-              <div className="flex items-center gap-4 w-full min-w-0">
-                <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                  <FaEnvelope className="primaryColor h-6 w-6" />
-                </div>
-                <div className="flex flex-col gap-2 min-w-0 flex-1">
-                  <span className="brandColor font-bold text-sm sm:text-base">{t("email")}</span>
-                  <Link
-                    href={`mailto:${email}`}
-                    className="leadColor text-sm sm:text-base font-medium hover:underline truncate"
-                  >
-                    {email}
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {phone && phone !== "null" && (
-              <div className="flex items-center gap-4 w-full min-w-0">
+            {!userData?.id ? (
+              <button
+                type="button"
+                onClick={() => setShowLoginModal(true)}
+                className="flex items-center gap-4 w-full min-w-0 text-left rounded-xl border border-dashed newBorderColor p-3 hover:bg-gray-50 transition-colors"
+              >
                 <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
                   <FaPhoneAlt className="primaryColor h-6 w-6" />
                 </div>
-                <div className="flex flex-col gap-2 min-w-0 flex-1">
-                  <span className="brandColor font-bold text-sm sm:text-base">{t("call")}</span>
-                  <Link
-                    href={`tel:${phone}`}
-                    dir="ltr"
-                    className="leadColor text-sm sm:text-base font-medium hover:underline truncate text-left rtl:text-right"
-                  >
-                    {phone}
-                  </Link>
+                <div className="flex flex-col gap-1 min-w-0 flex-1">
+                  <span className="brandColor font-bold text-sm sm:text-base">{t("contactDetails") || "Contact Details"}</span>
+                  <span className="primaryColor text-xs sm:text-sm font-semibold">
+                    {t("loginToViewContact") || "Login to view contact"}
+                  </span>
                 </div>
-              </div>
-            )}
+              </button>
+            ) : (
+              <>
+                {email && (
+                  <div className="flex items-center gap-4 w-full min-w-0">
+                    <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
+                      <FaEnvelope className="primaryColor h-6 w-6" />
+                    </div>
+                    <div className="flex flex-col gap-2 min-w-0 flex-1">
+                      <span className="brandColor font-bold text-sm sm:text-base">{t("email")}</span>
+                      <Link
+                        href={`mailto:${email}`}
+                        className="leadColor text-sm sm:text-base font-medium hover:underline truncate"
+                      >
+                        {email}
+                      </Link>
+                    </div>
+                  </div>
+                )}
 
-            {showWhatsappButton && whatsappNumber && (
-              <div className="flex items-center gap-4 w-full min-w-0">
-                <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                  <FaWhatsapp className="primaryColor h-6 w-6" />
-                </div>
-                <div className="flex flex-col gap-2 min-w-0 flex-1">
-                  <span className="brandColor font-bold text-sm sm:text-base">{t("whatsapp")}</span>
-                  <Link
-                    href={`https://wa.me/${whatsappNumber}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    dir="ltr"
-                    className="leadColor text-sm sm:text-base font-medium hover:underline truncate text-left rtl:text-right"
-                  >
-                    {phone}
-                  </Link>
-                </div>
-              </div>
+                {phone && phone !== "null" && (
+                  <div className="flex items-center gap-4 w-full min-w-0">
+                    <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
+                      <FaPhoneAlt className="primaryColor h-6 w-6" />
+                    </div>
+                    <div className="flex flex-col gap-2 min-w-0 flex-1">
+                      <span className="brandColor font-bold text-sm sm:text-base">{t("call")}</span>
+                      <Link
+                        href={`tel:${phone}`}
+                        dir="ltr"
+                        className="leadColor text-sm sm:text-base font-medium hover:underline truncate text-left rtl:text-right"
+                      >
+                        {phone}
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {showWhatsappButton && whatsappNumber && (
+                  <div className="flex items-center gap-4 w-full min-w-0">
+                    <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
+                      <FaWhatsapp className="primaryColor h-6 w-6" />
+                    </div>
+                    <div className="flex flex-col gap-2 min-w-0 flex-1">
+                      <span className="brandColor font-bold text-sm sm:text-base">{t("whatsapp")}</span>
+                      <Link
+                        href={`https://wa.me/${whatsappNumber}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        dir="ltr"
+                        className="leadColor text-sm sm:text-base font-medium hover:underline truncate text-left rtl:text-right"
+                      >
+                        {phone}
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
 
             {address && (

@@ -43,6 +43,7 @@ const SearchBox = ({
     country = '',
     minPrice = '',
     maxPrice = '',
+    postedSince = 'anytime',
     showAdvancedFilters = false,
 
     // Handler functions for flat structure (new)
@@ -52,6 +53,7 @@ const SearchBox = ({
     onCityChange,
     onStateChange,
     onCountryChange,
+    onPostedSinceChange,
     onShowAdvancedFiltersChange,
     onApplyFilters,
     onClearFilters,

@@ -3069,5 +3069,19 @@ export const getProgrammaticRoutesApi = async () => {
 };
 
 /**
- * Multi-Role Communication & Template APIs (Customer, Owner, Buyer, Agent, Agency, Builder)
+ * Monetization, Dynamic GST & Billing APIs
  */
+export const getBillingConfigApi = async () => {
+  const res = await api.get(apiEndpoints.GET_BILLING_CONFIG);
+  return res.data;
+};
+
+export const applyBillingCouponApi = async ({ code, amount }) => {
+  const res = await api.post(apiEndpoints.APPLY_BILLING_COUPON, { code, amount });
+  return res.data;
+};
+
+export const initiateBillingCheckoutApi = async (data = {}) => {
+  const res = await api.post(apiEndpoints.INITIATE_BILLING_CHECKOUT, data);
+  return res.data;
+};

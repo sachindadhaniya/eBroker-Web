@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LuSparkles, LuSearch, LuX, LuArrowRight, LuMic } from 'react-icons/lu';
 import { useRouter } from 'next/router';
 import { getApiBaseUrl } from '@/utils/apiBase';
@@ -7,12 +7,32 @@ import { getApiBaseUrl } from '@/utils/apiBase';
  * Next-Gen Conversational Real Estate Assistant ("Square29 AI Semantic Copilot")
  * Natural language & Hinglish voice/text semantic property search powered by vector embeddings.
  */
-export default function AiSmartMatchModal() {
-    const [isOpen, setIsOpen] = useState(false);
+export default function AiSmartMatchModal({
+    isOpen: propIsOpen,
+    onClose: propOnClose,
+    showTrigger = true,
+} = {}) {
+    const [internalIsOpen, setInternalIsOpen] = useState(false);
+    const isControlled = propIsOpen !== undefined;
+    const isModalOpen = isControlled ? propIsOpen : internalIsOpen;
+
+    const handleClose = () => {
+        if (isControlled) {
+            propOnClose?.();
+        } else {
+            setInternalIsOpen(false);
+        }
+    };
+
+    const handleOpen = () => {
+        setInternalIsOpen(true);
+    };
+
     const [query, setQuery] = useState('');
     const [loading, setLoading] = useState(false);
     const [listening, setListening] = useState(false);
     const [results, setResults] = useState(null);
+    const [errorMsg, setErrorMsg] = useState('');
     const router = useRouter();
 
     const samplePrompts = [
@@ -27,19 +47,23 @@ export default function AiSmartMatchModal() {
         if (!q) return;
         setQuery(q);
         setLoading(true);
+        setErrorMsg('');
 
         fetch(`${getApiBaseUrl()}/v1/ai/copilot/search`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ q, limit: 6 }),
         })
-            .then(res => res.json())
-            .then(json => {
-                if (json && !json.error) {
-                    setResults(json);
+            .then(async (res) => {
+                const json = await res.json().catch(() => null);
+                if (!res.ok || !json || json.error) {
+                    throw new Error(json?.message || `Search request failed (${res.status})`);
                 }
+                setResults(json);
             })
-            .catch(() => {})
+            .catch((err) => {
+                setErrorMsg(err?.message || 'Unable to reach AI Smart Search. Please try again.');
+            })
             .finally(() => setLoading(false));
     };
 
@@ -67,25 +91,31 @@ export default function AiSmartMatchModal() {
         }
     };
 
-    const supportsVoice = typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+    const [supportsVoice, setSupportsVoice] = useState(false);
+
+    useEffect(() => {
+        setSupportsVoice(Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
+    }, []);
 
     return (
         <>
-            {/* Floating AI Match Button on Frontend */}
-            <button
-                onClick={() => setIsOpen(true)}
-                className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all"
-            >
-                <LuSparkles className="text-lg animate-pulse" />
-                <span>AI Smart Search</span>
-            </button>
+            {/* Floating AI Match Button (Only rendered when standalone/uncontrolled) */}
+            {showTrigger && !isControlled && (
+                <button
+                    onClick={handleOpen}
+                    className="fixed bottom-20 right-6 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all"
+                >
+                    <LuSparkles className="text-base animate-pulse" />
+                    <span>AI Smart Search</span>
+                </button>
+            )}
 
             {/* AI Assistant Modal */}
-            {isOpen && (
+            {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
                     <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative border border-gray-100 max-h-[90vh] flex flex-col">
                         <button
-                            onClick={() => setIsOpen(false)}
+                            onClick={handleClose}
                             className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 w-8 h-8 rounded-full flex items-center justify-center bg-gray-50"
                         >
                             <LuX className="text-lg" />
@@ -158,6 +188,11 @@ export default function AiSmartMatchModal() {
 
                         {/* Results View */}
                         <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                            {errorMsg && (
+                                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                                    {errorMsg}
+                                </div>
+                            )}
                             {results && results.results && (
                                 <div className="space-y-3">
                                     {results.copilot_summary && (

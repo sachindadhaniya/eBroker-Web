@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getApiBaseUrl } from '@/utils/apiBase';
+import { useIntelligenceConfig } from '@/hooks/useIntelligenceConfig';
 import AiLegalAuditorModal from '../legal/AiLegalAuditorModal';
 import NegotiationOfferRoomModal from '../negotiation/NegotiationOfferRoomModal';
 import PropertyMarketingKitModal from '../marketing/PropertyMarketingKitModal';
@@ -18,6 +19,7 @@ export default function PropertyProptechActionBar({
   const [showNegotiation, setShowNegotiation] = useState(false);
   const [showLegalModal, setShowLegalModal] = useState(false);
   const [showMarketingKit, setShowMarketingKit] = useState(false);
+  const { config } = useIntelligenceConfig();
 
   useEffect(() => {
     if (!propertyId) return;
@@ -43,6 +45,10 @@ export default function PropertyProptechActionBar({
     ...(latitude ? { lat: String(latitude) } : {}),
     ...(longitude ? { lng: String(longitude) } : {}),
   }).toString();
+
+  const hubBase = (config?.proptech_fintech_hub_url || '').replace(/\/+$/, '');
+  const fintechHref = `${hubBase}/ai-fintech-hub?tab=fintech&${queryParams}`;
+  const proptechHref = `${hubBase}/global-proptech-lab?tab=sun_iot&${queryParams}`;
 
   return (
     <div className="my-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
@@ -77,18 +83,40 @@ export default function PropertyProptechActionBar({
         >
           AI Legal Audit
         </button>
-        <Link
-          href={`/ai-fintech-hub?tab=fintech&${queryParams}`}
-          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs"
-        >
-          90s Pre-Approval &amp; 1% TDS
-        </Link>
-        <Link
-          href={`/global-proptech-lab?tab=sun_iot&${queryParams}`}
-          className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs"
-        >
-          Sunlight, Vastu &amp; Smart Tour
-        </Link>
+        {/^https?:\/\//i.test(fintechHref) ? (
+          <a
+            href={fintechHref}
+            target="_blank"
+            rel="noreferrer"
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs"
+          >
+            90s Pre-Approval &amp; 1% TDS
+          </a>
+        ) : (
+          <Link
+            href={fintechHref}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs"
+          >
+            90s Pre-Approval &amp; 1% TDS
+          </Link>
+        )}
+        {/^https?:\/\//i.test(proptechHref) ? (
+          <a
+            href={proptechHref}
+            target="_blank"
+            rel="noreferrer"
+            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs"
+          >
+            Sunlight, Vastu &amp; Smart Tour
+          </a>
+        ) : (
+          <Link
+            href={proptechHref}
+            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs"
+          >
+            Sunlight, Vastu &amp; Smart Tour
+          </Link>
+        )}
         <button
           type="button"
           onClick={() => setShowMarketingKit(true)}

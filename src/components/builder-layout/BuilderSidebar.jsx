@@ -256,7 +256,7 @@ export default function BuilderSidebar({ isMobile = false }) {
           url: "/builder/subscription",
         },
         {
-          title: "Transaction History",
+          title: "Billing & Invoices",
           icon: BiDollarCircle,
           url: "/builder/transaction-history",
         },

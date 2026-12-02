@@ -33,6 +33,9 @@ import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { trackEvent } from "@/utils/analytics";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useIntelligenceConfig } from "@/hooks/useIntelligenceConfig";
+
+const LocationEnergyDetailsCard = dynamic(() => import("@/components/energy/LocationEnergyDetailsCard"), { ssr: false });
 
 const FloorPlanViewer = dynamic(() => import("../builder/FloorPlanViewer"), { ssr: false });
 const UnitMatrixGrid = dynamic(() => import("../builder/UnitMatrixGrid"), { ssr: false });
@@ -53,6 +56,7 @@ const ProjectDetails = () => {
   const { slug, lang } = router.query;
   const t = useTranslation();
   const language = useActiveLocale();
+  const { isModuleVisible } = useIntelligenceConfig();
   const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
   const projectDetailQuery = useQuery(projectDetailQueryDef(slug, language));
   const [projectDetails, setProjectDetails] = useState(() => projectDetailQuery.data?.data || null);
@@ -82,7 +86,10 @@ const ProjectDetails = () => {
   // Lightbox states
   const [viewerIsOpen, setViewerIsOpen] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
-  const currentUrl = `${process.env.NEXT_PUBLIC_WEB_URL}/project-details/${slug}?share=true&lang=${lang}`;
+  const webBaseUrl =
+    process.env.NEXT_PUBLIC_WEB_URL ||
+    (typeof window !== "undefined" ? window.location.origin : "");
+  const currentUrl = `${webBaseUrl}/project-details/${slug}?share=true&lang=${lang}`;
   const isMobile = useIsMobile();
   const isShare = router?.query?.share === "true";
 
@@ -462,9 +469,13 @@ const ProjectDetails = () => {
               )}
 
               {/* Bank Pre-Approvals & Home Loan Desk */}
-              <div className="mb-6">
-                <BankApprovalBadges />
-              </div>
+              {isModuleVisible('apf_banks', Boolean(userCurrentId)) && (
+                <div className="mb-6">
+                  <BankApprovalBadges
+                    propertyValue={projectDetails?.price || projectDetails?.min_price}
+                  />
+                </div>
+              )}
 
               {/* State-by-State Stamp Duty, Registration & Financial Calculator */}
               <div className="mb-6">
@@ -540,6 +551,19 @@ const ProjectDetails = () => {
                     showExactLocation={showExactLocation}
                   />
                 )}
+
+              {/* Location-Based Energy, Solar & Climate Insights */}
+              {projectDetails && isModuleVisible('energy_solar', Boolean(userCurrentId)) && (
+                <LocationEnergyDetailsCard
+                  latitude={projectDetails?.latitude}
+                  longitude={projectDetails?.longitude}
+                  city={projectDetails?.city}
+                  state={projectDetails?.state}
+                  country={projectDetails?.country}
+                  areaSqft={projectDetails?.total_area || 25000}
+                  entityType="project"
+                />
+              )}
 
               {/* 360degree Virtual Tour */}
               {imageURL ? (

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function PropertyBrochureDownloadCard({ propertyId, propertyTitle }) {
     const [qrData, setQrData] = useState(null);
@@ -12,7 +13,7 @@ export default function PropertyBrochureDownloadCard({ propertyId, propertyTitle
         let isMounted = true;
         setLoadingQr(true);
 
-        fetch(`/api/v1/properties/${propertyId}/brochure/qr`)
+        fetch(`${getApiBaseUrl()}/v1/properties/${propertyId}/brochure/qr`)
             .then((res) => res.json())
             .then((data) => {
                 if (isMounted && data && !data.error && data.data) {
@@ -32,7 +33,7 @@ export default function PropertyBrochureDownloadCard({ propertyId, propertyTitle
     const handleDownloadPdf = () => {
         setDownloading(true);
         // Direct download via window.open or fetch
-        const pdfUrl = `/api/v1/properties/${propertyId}/brochure/pdf`;
+        const pdfUrl = `${getApiBaseUrl()}/v1/properties/${propertyId}/brochure/pdf`;
         window.open(pdfUrl, '_blank');
         setTimeout(() => setDownloading(false), 2000);
     };
@@ -87,7 +88,7 @@ export default function PropertyBrochureDownloadCard({ propertyId, propertyTitle
                     fontSize: '11px',
                     fontWeight: '600'
                 }}>
-                    ✓ Digital Anti-Tamper Seal
+                    ✓ Timestamped PDF Dossier
                 </span>
             </div>
 

@@ -1,34 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { FiStar, FiCheckCircle, FiUser, FiMessageSquare } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
-  const [reviews, setReviews] = useState([
-    {
-      id: 1,
-      reviewer_name: 'Ananya Sharma',
-      rating: 5,
-      rating_location: 5,
-      rating_value: 5,
-      rating_amenities: 4,
-      headline: 'Exceptional layout and serene neighborhood',
-      review_text: 'Visited the site last weekend. The carpet area utilization is top notch, and the approach road is remarkably wide. Excellent value for this price point.',
-      created_at: '2 days ago',
-      is_verified_buyer: true,
-    },
-    {
-      id: 2,
-      reviewer_name: 'Rajesh K. Varma',
-      rating: 4,
-      rating_location: 4,
-      rating_value: 5,
-      rating_amenities: 4,
-      headline: 'Solid construction quality, seamless RERA checks',
-      review_text: 'Verified the documentation and sanctioned blueprints. Very transparent builder and high livability score.',
-      created_at: '1 week ago',
-      is_verified_buyer: true,
-    },
-  ]);
+  const [reviews, setReviews] = useState([]);
 
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState('');
@@ -41,12 +17,12 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
   useEffect(() => {
     if (!propertyId) return;
     let isMounted = true;
-    fetch(`/api/proxy?endpoint=v1/properties/${propertyId}/reviews`)
+    fetch(`${getApiBaseUrl()}/v1/properties/${propertyId}/reviews`)
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!isMounted || !json) return;
         const apiReviews = json?.data?.data || json?.data || [];
-        if (Array.isArray(apiReviews) && apiReviews.length > 0) {
+        if (Array.isArray(apiReviews)) {
           const mapped = apiReviews.map((r) => ({
             id: r.id || Date.now(),
             reviewer_name: r.reviewer_name || 'Verified Resident',
@@ -93,33 +69,40 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
     };
 
     try {
-      if (propertyId) {
-        await fetch(`/api/proxy?endpoint=v1/properties/${propertyId}/reviews`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            reviewer_name: name.trim(),
-            reviewer_email: email.trim() || null,
-            rating: rating,
-            rating_location: rating,
-            rating_value: rating,
-            rating_amenities: rating,
-            headline: headline.trim() || 'Verified Resident Feedback',
-            review_text: reviewText.trim(),
-          }),
-        });
+      if (!propertyId) {
+        throw new Error('Property information is missing.');
       }
-    } catch (_) {
-      // Optimistic update handles UI presentation
-    } finally {
-      setReviews((prev) => [newRev, ...prev]);
+      const res = await fetch(`${getApiBaseUrl()}/v1/properties/${propertyId}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reviewer_name: name.trim(),
+          reviewer_email: email.trim() || null,
+          rating: rating,
+          rating_location: rating,
+          rating_value: rating,
+          rating_amenities: rating,
+          headline: headline.trim() || 'Verified Resident Feedback',
+          review_text: reviewText.trim(),
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || json?.error) {
+        throw new Error(json?.message || `Failed to submit review (${res.status})`);
+      }
+
+      const savedReview = json?.data ? { ...newRev, ...json.data } : newRev;
+      setReviews((prev) => [savedReview, ...prev]);
       setShowModal(false);
       setName('');
       setEmail('');
       setHeadline('');
       setReviewText('');
-      setSubmitting(false);
       toast.success('Thank you! Your verified review has been posted.');
+    } catch (err) {
+      toast.error(err?.message || 'Unable to submit your review. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 

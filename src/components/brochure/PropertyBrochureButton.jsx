@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LuDownload, LuQrCode, LuShare2, LuCheck } from 'react-icons/lu';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
  * 1-Click Digital Branded PDF Brochure & Dynamic QR Code Modal/Button
@@ -15,7 +16,7 @@ export default function PropertyBrochureButton({ propertyId, propertyTitle }) {
     const handleDownloadPdf = () => {
         if (!propertyId) return;
         setDownloading(true);
-        const downloadUrl = `/api/proxy?endpoint=properties/${propertyId}/brochure/pdf`;
+        const downloadUrl = `${getApiBaseUrl()}/v1/properties/${propertyId}/brochure/pdf`;
         window.open(downloadUrl, '_blank');
         setTimeout(() => setDownloading(false), 2000);
     };
@@ -24,7 +25,7 @@ export default function PropertyBrochureButton({ propertyId, propertyTitle }) {
         setShowQrModal(true);
         if (!qrData && propertyId) {
             setLoadingQr(true);
-            fetch(`/api/proxy?endpoint=properties/${propertyId}/brochure/qr`)
+            fetch(`${getApiBaseUrl()}/v1/properties/${propertyId}/brochure/qr`)
                 .then(res => res.json())
                 .then(json => {
                     if (json && json.status === 'success') {

@@ -51,37 +51,25 @@ export default function LandLegalSpecificationCard({
   const [selectedUnit, setSelectedUnit] = useState("SQYD_VAAR");
   const [showCalculator, setShowCalculator] = useState(false);
 
-  // Fallback data structure if not provided
-  const records = legalData?.legal_records || {
-    revenue_survey_no: "Survey #142/P2",
-    tp_scheme_no: "TP 28 (Mota Mava)",
-    final_plot_no: "FP 104",
-    seven_twelve_entry_no: "Entry #819",
-    eight_a_khata_no: "Khata #412",
-    na_status: "Title Clear NA",
-    is_title_clear_na: true,
-    zoning_type: "Residential Zone (R1)",
-    permissible_fsi: 2.7,
-    permissible_builtup_area_sqft: (baseSqft || 4500) * 2.7,
-    jantri_rate_sqft: 2200,
-  };
+  const records = legalData?.legal_records || null;
 
   const verification = legalData?.verification || {
     badge: {
-      status: records.is_title_clear_na ? "VERIFIED" : "PENDING",
-      badge_text: records.is_title_clear_na
+      status: records?.is_title_clear_na ? "VERIFIED" : "PENDING",
+      badge_text: records?.is_title_clear_na
         ? "Verified Title Clear NA"
         : "Verification Pending",
-      color: records.is_title_clear_na ? "success" : "warning",
-      description:
-        "7/12 & 8-A revenue records and NA orders cross-verified by legal cell.",
+      color: records?.is_title_clear_na ? "success" : "warning",
+      description: records?.is_title_clear_na
+        ? "Title Clear NA indicated on listing; verify original 7/12 & 8-A records with local revenue authorities."
+        : "Pending verification — confirm original 7/12, 8-A, and NA records before transaction.",
     },
   };
 
   // Compute rates for each unit dynamically based on totalPrice and baseSqft
   const priceStats = useMemo(() => {
     const price = Number(totalPrice) || 0;
-    const sqft = Number(baseSqft) || (records.permissible_builtup_area_sqft / (records.permissible_fsi || 1.8)) || 4500;
+    const sqft = Number(baseSqft) || ((records?.permissible_builtup_area_sqft || 0) / (records?.permissible_fsi || 1.8)) || 0;
 
     const stats = {};
     Object.keys(UNIT_INFO).forEach((key) => {
@@ -95,6 +83,10 @@ export default function LandLegalSpecificationCard({
     });
     return { stats, sqft, price };
   }, [totalPrice, baseSqft, records]);
+
+  if (!records) {
+    return null;
+  }
 
   const activeStat = priceStats.stats[selectedUnit] || { rate: 0, area: 0 };
   const activeUnitInfo = UNIT_INFO[selectedUnit];

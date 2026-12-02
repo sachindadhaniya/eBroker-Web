@@ -2,8 +2,11 @@ import axios from "axios";
 import * as api from "@/api/apiRoutes";
 import * as apiEndpoints from "@/api/apiEndpoints";
 
-// Server-only in-memory cache for the WEB_SETTINGS payload. Only one entry (not keyed by locale — the endpoint returns the same site-wide config regardless of locale), but otherwise mirrors languageDataCache.js exactly: same globalThis trick, same TTL source, same dedupe behavior. CACHE_TTL_MINUTES is shared with languageDataCache.js so both server-only caches expire on the same schedule and are configured from one place.
-const TTL_MS = (parseInt(process.env.CACHE_TTL_MINUTES, 10)) * 60 * 1000;
+// In development, keep SSR cache ultra-short (2s) so Admin Appearance changes reflect immediately on refresh.
+const TTL_MS =
+  process.env.NODE_ENV !== "production"
+    ? 2000
+    : (parseInt(process.env.CACHE_TTL_MINUTES, 10) || 1) * 60 * 1000;
 
 // Pages and API routes are separate compilation units in Next.js's Pages Router — each gets its own instance of this module, even within one Node process, so module-scoped state is NOT shared between the page reading the cache and the API route invalidating it. globalThis is the one thing every compilation unit shares, so the actual cache lives there. Namespaced by NEXT_PUBLIC_APPLICATION_NAME so multiple apps sharing one Node process (e.g. a monorepo) never collide on the same globalThis key.
 const GLOBAL_KEY = `__${process.env.NEXT_PUBLIC_APPLICATION_NAME}_webSettingsCacheStore`;

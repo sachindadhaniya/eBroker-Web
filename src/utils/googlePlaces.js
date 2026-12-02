@@ -13,6 +13,8 @@ export const parsePlaceSuggestions = (responseData, isOpenStreetMaps = false) =>
       mainText: prediction.structured_formatting?.main_text || prediction.description || "",
       secondaryText: prediction.structured_formatting?.secondary_text || "",
       types: prediction.types || [],
+      lat: prediction.lat ?? null,
+      lng: prediction.lng ?? null,
     }));
   }
 

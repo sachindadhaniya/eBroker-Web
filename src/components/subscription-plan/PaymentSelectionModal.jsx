@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import {
   FaUniversity,
   FaArrowLeft, FaCopy,
@@ -6,14 +7,19 @@ import {
   FaFileAlt,
   FaTimes,
   FaInfoCircle,
-  FaCreditCard
+  FaCreditCard,
+  FaCheckCircle,
+  FaTag,
+  FaShieldAlt
 } from "react-icons/fa";
 import Image from "next/image";
 import ImageWithPlaceholder from "@/components/image-with-placeholder/ImageWithPlaceholder";
 import toast from "react-hot-toast";
 import { useDropzone } from "react-dropzone";
 import {
-  initiateBankTransferApi
+  initiateBankTransferApi,
+  getBillingConfigApi,
+  applyBillingCouponApi
 } from "@/api/apiRoutes";
 import { useRouter } from "next/router";
 import { useTranslation } from "../context/TranslationContext";
@@ -67,6 +73,7 @@ const PaymentSelectionModal = ({
   const lang = router?.query?.lang;
 
   const isRtl = useSSRSafeIsRTL();
+  const webSettings = useSelector((state) => state.WebSetting?.data);
 
   const [showBankDetails, setShowBankDetails] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -77,6 +84,64 @@ const PaymentSelectionModal = ({
   const [isUploading, setIsUploading] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
   const [selectedPaymentType, setSelectedPaymentType] = useState(null); // 'online' or 'offline'
+
+  // Dynamic GST & Statutory Invoicing State
+  const [billingConfig, setBillingConfig] = useState(null);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponMsg, setCouponMsg] = useState({ text: "", type: "" });
+  const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
+  const [buyerState, setBuyerState] = useState("Gujarat");
+  const [isB2B, setIsB2B] = useState(false);
+  const [buyerGstin, setBuyerGstin] = useState("");
+  const [gstinError, setGstinError] = useState("");
+
+  // Fetch dynamic billing & GST configuration from backend when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    let isMounted = true;
+    getBillingConfigApi()
+      .then((res) => {
+        if (isMounted && res?.data) {
+          setBillingConfig(res.data);
+          if (res.data?.seller_state) {
+            setBuyerState(res.data.seller_state);
+          }
+        }
+      })
+      .catch((err) => {
+        // Fall back gracefully to webSettings or pre-GST defaults (0% tax)
+        console.warn("Using default billing configuration:", err?.message);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen]);
+
+  // Dynamic GST Determination:
+  // Pre-GST mode: gst_registered is false, 0, or missing (0% tax, statutory Bill of Supply)
+  // Post-GST mode: gst_registered is explicitly true/1
+  const isGstRegistered = Boolean(
+    billingConfig?.gst_registered ?? (
+      webSettings?.gst_registered === true ||
+      webSettings?.gst_registered === "1" ||
+      webSettings?.gst_enabled === "1" ||
+      webSettings?.gst_enabled === true
+    )
+  );
+
+  const gstRate = isGstRegistered ? Number(billingConfig?.tax_rate || 18) : 0;
+  const basePrice = Number(priceData?.price || 0);
+  const taxableAmount = Math.max(0, basePrice - couponDiscount);
+  const sellerState = billingConfig?.seller_state || "Gujarat";
+  const isInterstate = isGstRegistered && buyerState.toLowerCase().trim() !== sellerState.toLowerCase().trim();
+
+  const cgst = isGstRegistered && !isInterstate ? (taxableAmount * (gstRate / 2)) / 100 : 0;
+  const sgst = isGstRegistered && !isInterstate ? (taxableAmount * (gstRate / 2)) / 100 : 0;
+  const igst = isGstRegistered && isInterstate ? (taxableAmount * gstRate) / 100 : 0;
+  const totalTax = cgst + sgst + igst;
+  const totalPayable = taxableAmount + totalTax;
+  const sacCode = billingConfig?.sac_code || "997222";
 
   // Auto-show bank details if only bank transfer is active
   useEffect(() => {
@@ -97,6 +162,12 @@ const PaymentSelectionModal = ({
       setFileError("");
       setSelectedPaymentMethod(null);
       setSelectedPaymentType(null);
+      setCouponCode("");
+      setCouponDiscount(0);
+      setCouponMsg({ text: "", type: "" });
+      setBuyerGstin("");
+      setGstinError("");
+      setIsB2B(false);
     }
   }, [isOpen]);
 
@@ -108,11 +179,67 @@ const PaymentSelectionModal = ({
     setFileError("");
     setSelectedPaymentMethod(null);
     setSelectedPaymentType(null);
+    setCouponCode("");
+    setCouponDiscount(0);
+    setCouponMsg({ text: "", type: "" });
+    setBuyerGstin("");
+    setGstinError("");
+    setIsB2B(false);
     if (onDismiss) {
       onDismiss();
       return;
     }
     onClose();
+  };
+
+  const validateGstin = (value) => {
+    const regex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+    if (!value) {
+      setGstinError("");
+      return true;
+    }
+    if (!regex.test(value.toUpperCase())) {
+      setGstinError("Invalid Indian GSTIN format (e.g. 24AABCS1429B1Z2)");
+      return false;
+    }
+    setGstinError("");
+    return true;
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setIsVerifyingCoupon(true);
+    setCouponMsg({ text: "", type: "" });
+
+    try {
+      const res = await applyBillingCouponApi({
+        code: couponCode.trim(),
+        amount: basePrice,
+      });
+
+      if (res?.is_valid) {
+        const discount = Number(res.discount_amount || 0);
+        setCouponDiscount(discount);
+        setCouponMsg({
+          text: `Coupon '${couponCode.toUpperCase()}' applied! Saved ${CurrencySymbol || "₹"}${discount.toFixed(2)}`,
+          type: "success",
+        });
+      } else {
+        setCouponDiscount(0);
+        setCouponMsg({
+          text: res?.message || t("invalidCoupon") || "Invalid coupon code.",
+          type: "error",
+        });
+      }
+    } catch (err) {
+      setCouponDiscount(0);
+      setCouponMsg({
+        text: err?.response?.data?.message || err?.message || "Failed to validate coupon.",
+        type: "error",
+      });
+    } finally {
+      setIsVerifyingCoupon(false);
+    }
   };
 
   const handlePaymentSelection = (method, type) => {
@@ -127,10 +254,25 @@ const PaymentSelectionModal = ({
       return;
     }
 
+    if (isGstRegistered && isB2B && buyerGstin && !validateGstin(buyerGstin)) {
+      toast.error("Please enter a valid GSTIN format or uncheck B2B input tax credit.");
+      return;
+    }
+
+    const billingMetadata = {
+      buyer_state: buyerState,
+      buyer_gstin: isGstRegistered && isB2B && buyerGstin ? buyerGstin.toUpperCase().trim() : null,
+      coupon_code: couponDiscount > 0 ? couponCode.trim() : null,
+      total_payable: totalPayable,
+      base_amount: basePrice,
+      tax_amount: totalTax,
+      document_type: isGstRegistered ? "TAX_INVOICE" : "BILL_OF_SUPPLY",
+    };
+
     if (selectedPaymentType === "offline" && selectedPaymentMethod === "bank") {
       setShowBankDetails(true);
     } else if (selectedPaymentType === "online") {
-      onOnlinePayment(selectedPaymentMethod);
+      onOnlinePayment(selectedPaymentMethod, billingMetadata);
     }
   };
 
@@ -181,6 +323,9 @@ const PaymentSelectionModal = ({
         package_id: payAsYouGoId ? "" : packageId,
         pay_as_you_go_id: payAsYouGoId || "",
         file: file,
+        buyer_state: buyerState,
+        buyer_gstin: isGstRegistered && isB2B && buyerGstin ? buyerGstin.toUpperCase().trim() : null,
+        coupon_code: couponDiscount > 0 ? couponCode.trim() : null,
       });
 
       if (!initiateRes?.error) {
@@ -409,30 +554,199 @@ const PaymentSelectionModal = ({
 
             {/* Scrollable Content Body */}
             <div className="flex-1 overflow-y-auto p-6 relative w-full space-y-6 scrollbar-thin">
-              {/* Order Summary */}
+              {/* Dynamic Order & Invoicing Summary */}
               {priceData && (
-                <div className="primaryBackgroundBg newBorder border-solid flex flex-col items-start relative rounded-lg shrink-0 w-full">
-                  <div className="flex flex-col items-start justify-center p-4 relative shrink-0 w-full gap-4">
-                    <div className="flex flex-col md:flex-row font-bold items-center justify-between relative shrink-0 brandColor text-base w-full whitespace-pre-wrap">
-                      <p className="relative shrink-0">{t("subscriptionPlan")}</p>
-                      <p className="relative shrink-0 text-right">
-                        {priceData?.translated_name || priceData?.name} {priceData?.duration > 0 ? `(${Math.ceil(priceData.duration / 24)} ${t("days")})` : ""}
-                      </p>
+                <div className="primaryBackgroundBg newBorder border-solid flex flex-col items-start relative rounded-xl shrink-0 w-full overflow-hidden">
+                  <div className="flex flex-col items-start justify-center p-4 relative shrink-0 w-full gap-3.5">
+                    {/* Plan Title & Duration */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between relative shrink-0 w-full gap-1">
+                      <div className="flex flex-col">
+                        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                          {t("subscriptionPlan") || "Selected Plan"}
+                        </span>
+                        <h4 className="font-bold brandColor text-base sm:text-lg">
+                          {priceData?.translated_name || priceData?.name}
+                        </h4>
+                      </div>
+                      {priceData?.duration > 0 && (
+                        <span className="self-start sm:self-center text-xs font-medium px-2.5 py-1 rounded-full bg-blue-100/70 text-blue-800">
+                          {Math.ceil(priceData.duration / 24)} {t("days") || "Days"}
+                        </span>
+                      )}
                     </div>
 
-                    {/* Divider */}
-                    <div className="h-0 relative shrink-0 w-full border-t border-dashed newBorderColor"></div>
-
-                    <div className="bg-white flex flex-col items-start p-3 relative rounded-lg shrink-0 w-full">
-                      <div className="flex items-center justify-between relative shrink-0 w-full">
-                        <p className="font-bold relative brandColor text-base">
-                          {t("totalAmount")}
-                        </p>
-                        <div className="flex gap-2 items-center justify-end relative shrink-0 brandColor whitespace-nowrap">
-                          <p className="font-bold relative shrink-0 text-xl">
-                            {CurrencySymbol}{priceData?.price}
-                          </p>
+                    {/* Invoicing Mode Badge (Pre-GST Bill of Supply vs Post-GST Tax Invoice) */}
+                    <div className="w-full">
+                      {!isGstRegistered ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200/90 p-2.5 text-xs">
+                          <div className="flex items-center gap-1.5 font-bold text-emerald-800">
+                            <FaShieldAlt className="text-emerald-600 text-sm" />
+                            <span>Bill of Supply / Instant Receipt</span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                              0% GST
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-mono text-emerald-700 font-medium">
+                            SAC: {sacCode}
+                          </span>
                         </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-indigo-50 border border-indigo-200/90 p-2.5 text-xs">
+                          <div className="flex items-center gap-1.5 font-bold text-indigo-800">
+                            <FaCheckCircle className="text-indigo-600 text-sm" />
+                            <span>GST Tax Invoice</span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                              {gstRate}% GST
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-mono text-indigo-700 font-medium">
+                            SAC: {sacCode}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Coupon Promo Code Input */}
+                    <div className="w-full bg-white rounded-lg p-2.5 border border-gray-200/80 shadow-xs">
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <input
+                            type="text"
+                            placeholder="Have a promo code? (e.g. FESTIVE20)"
+                            value={couponCode}
+                            onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs uppercase font-medium focus:border-indigo-500 focus:outline-none"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleApplyCoupon}
+                          disabled={isVerifyingCoupon || !couponCode.trim()}
+                          className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                        >
+                          {isVerifyingCoupon ? "..." : "Apply"}
+                        </button>
+                      </div>
+                      {couponMsg.text && (
+                        <p className={`mt-1.5 text-[11px] font-medium ${couponMsg.type === "success" ? "text-green-600" : "text-red-500"}`}>
+                          {couponMsg.text}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* State & B2B GSTIN Section */}
+                    {isGstRegistered ? (
+                      <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white rounded-lg p-2.5 border border-gray-200/80">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-gray-700">Billing State</label>
+                          <select
+                            value={buyerState}
+                            onChange={(e) => setBuyerState(e.target.value)}
+                            className="mt-1 w-full rounded-md border border-gray-300 p-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                          >
+                            <option value="Gujarat">Gujarat (Intra-state: CGST+SGST)</option>
+                            <option value="Maharashtra">Maharashtra (Inter-state: IGST)</option>
+                            <option value="Karnataka">Karnataka (Inter-state: IGST)</option>
+                            <option value="Delhi">Delhi (Inter-state: IGST)</option>
+                            <option value="Haryana">Haryana (Inter-state: IGST)</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh (Inter-state: IGST)</option>
+                            <option value="Rajasthan">Rajasthan (Inter-state: IGST)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-gray-700">B2B Input Tax Credit</label>
+                          <div className="mt-2 flex items-center gap-1.5">
+                            <input
+                              type="checkbox"
+                              id="modalB2bToggle"
+                              checked={isB2B}
+                              onChange={(e) => setIsB2B(e.target.checked)}
+                              className="h-3.5 w-3.5 rounded text-indigo-600"
+                            />
+                            <label htmlFor="modalB2bToggle" className="text-xs text-gray-600 cursor-pointer">
+                              Claim B2B GST Credit
+                            </label>
+                          </div>
+                        </div>
+                        {isB2B && (
+                          <div className="col-span-full">
+                            <input
+                              type="text"
+                              placeholder="Buyer GSTIN (e.g. 24AABCS1429B1Z2)"
+                              value={buyerGstin}
+                              onChange={(e) => {
+                                setBuyerGstin(e.target.value.toUpperCase());
+                                validateGstin(e.target.value);
+                              }}
+                              className="w-full rounded-md border border-gray-300 p-1.5 text-xs font-mono uppercase focus:border-indigo-500 focus:outline-none"
+                            />
+                            {gstinError && <p className="mt-1 text-[11px] text-red-500">{gstinError}</p>}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      /* Statutory Pre-GST Exemption Disclaimer */
+                      <div className="w-full rounded-lg bg-amber-50/80 border border-amber-200/90 p-2.5 text-xs text-amber-900">
+                        <div className="flex items-center gap-1.5 font-bold text-amber-800">
+                          <span>ℹ️</span>
+                          <span>B2B Input Tax Credit Not Applicable</span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-amber-700 leading-relaxed">
+                          Supplier is unregistered under GST (threshold exemption). A statutory Bill of Supply / Instant Receipt is issued with 0% tax.
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Price Breakdown Details */}
+                    <div className="w-full bg-white rounded-lg p-3 border border-gray-200/80 space-y-1.5 text-xs">
+                      <div className="flex justify-between text-gray-600">
+                        <span>Base Plan Fee</span>
+                        <span>{CurrencySymbol || "₹"}{basePrice.toFixed(2)}</span>
+                      </div>
+
+                      {couponDiscount > 0 && (
+                        <div className="flex justify-between text-green-600 font-medium">
+                          <span>Promo Discount</span>
+                          <span>-{CurrencySymbol || "₹"}{couponDiscount.toFixed(2)}</span>
+                        </div>
+                      )}
+
+                      {isGstRegistered ? (
+                        <>
+                          <div className="flex justify-between text-gray-700 font-medium border-t border-gray-100 pt-1">
+                            <span>Taxable Value</span>
+                            <span>{CurrencySymbol || "₹"}{taxableAmount.toFixed(2)}</span>
+                          </div>
+                          {!isInterstate ? (
+                            <>
+                              <div className="flex justify-between text-gray-500 text-[11px]">
+                                <span>CGST ({gstRate / 2}%)</span>
+                                <span>{CurrencySymbol || "₹"}{cgst.toFixed(2)}</span>
+                              </div>
+                              <div className="flex justify-between text-gray-500 text-[11px]">
+                                <span>SGST ({gstRate / 2}%)</span>
+                                <span>{CurrencySymbol || "₹"}{sgst.toFixed(2)}</span>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="flex justify-between text-gray-500 text-[11px]">
+                              <span>IGST ({gstRate}%)</span>
+                              <span>{CurrencySymbol || "₹"}{igst.toFixed(2)}</span>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="flex justify-between text-gray-500 border-t border-gray-100 pt-1">
+                          <span>GST (0% - Bill of Supply)</span>
+                          <span className="font-medium text-emerald-600">{CurrencySymbol || "₹"}0.00</span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between border-t border-dashed border-gray-200 pt-2 text-sm font-bold brandColor">
+                        <span>{t("totalAmount") || "Total Payable"}</span>
+                        <span className="text-lg text-indigo-600">
+                          {CurrencySymbol || "₹"}{totalPayable.toFixed(2)}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -529,12 +843,17 @@ const PaymentSelectionModal = ({
             <div className="p-4 md:px-6 md:py-4 bg-white border-t newBorderColor shrink-0 w-full z-10">
               <button
                 onClick={handleContinue}
-                disabled={!selectedPaymentMethod}
-                className="primaryBg cursor-pointer flex gap-2 items-center justify-center min-w-px px-4 py-3 relative rounded-lg shrink-0 w-full disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+                disabled={!selectedPaymentMethod || (isGstRegistered && isB2B && !!gstinError)}
+                className="primaryBg cursor-pointer flex flex-col items-center justify-center min-w-px px-4 py-3 relative rounded-lg shrink-0 w-full disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
               >
-                <p className="font-medium relative shrink-0 text-base md:text-xl text-center text-white whitespace-nowrap">
-                  {t("completePayment")} {priceData?.price ? `- (${CurrencySymbol}${priceData.price})` : ""}
-                </p>
+                <div className="flex items-center justify-center gap-2">
+                  <p className="font-bold relative shrink-0 text-base md:text-lg text-center text-white whitespace-nowrap">
+                    {t("completePayment") || "Complete Payment"} - {CurrencySymbol || "₹"}{totalPayable.toFixed(2)}
+                  </p>
+                </div>
+                <span className="text-[10px] text-white/80 font-normal">
+                  {isGstRegistered ? "Includes GST Tax Invoice" : "Statutory Bill of Supply / Instant Receipt (0% GST)"}
+                </span>
               </button>
             </div>
           </div>

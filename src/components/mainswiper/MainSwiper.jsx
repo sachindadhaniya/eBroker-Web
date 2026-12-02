@@ -17,7 +17,10 @@ import { FaArrowRight } from "react-icons/fa";
 import CustomLink from "../context/CustomLink";
 import SearchBox from "./SearchBox";
 import { ReactSVG } from "react-svg";
+import { premiumIcon } from "@/assets/svg";
 import { useDispatch, useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
+import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { setRole } from "@/redux/slices/authSlice";
 import Swal from "sweetalert2";
 import Autoplay from "embla-carousel-autoplay";
@@ -52,6 +55,28 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const userData = useSelector((state) => state.User?.data);
+  const webSettings = useQuery(webSettingsQueryDef()).data;
+  const sliderStyle = webSettings?.web_slider_style || "glass_card";
+  const sliderHeight = webSettings?.web_slider_height || "medium";
+  const sliderAutoplay = webSettings?.web_slider_autoplay !== "0" && webSettings?.web_slider_autoplay !== false;
+  const sliderShowArrows = webSettings?.web_slider_show_arrows !== "0" && webSettings?.web_slider_show_arrows !== false;
+  const sliderOverlayOpacity = String(webSettings?.web_slider_overlay_opacity ?? "20");
+
+  const heightClass =
+    sliderHeight === "compact"
+      ? "h-[300px] sm:h-[340px] lg:h-[380px]"
+      : sliderHeight === "tall"
+      ? "h-[400px] sm:h-[520px] lg:h-[660px]"
+      : "h-[340px] sm:h-[440px] lg:h-[520px]";
+
+  const overlayClass =
+    sliderOverlayOpacity === "60"
+      ? "bg-black/60"
+      : sliderOverlayOpacity === "40"
+      ? "bg-black/40"
+      : sliderOverlayOpacity === "20"
+      ? "bg-black/20"
+      : "bg-transparent";
 
 
   const showAgentSwitchSwal = async () => {
@@ -87,6 +112,15 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
       router.push(resolveLocalizedUrl(`/property-details/${image.property.slug_id}`, router));
     } else if (image?.slider_type === "4") {
       window.open(`${image?.link}`, '_blank');
+    } else if (String(image?.type) === "5" || image?.slider_type === "5") {
+      const targetUrl = image?.custom_design?.cta_link || image?.link;
+      if (targetUrl) {
+        if (targetUrl.startsWith("http")) {
+          window.open(targetUrl, "_blank");
+        } else {
+          router?.push(resolveLocalizedUrl(targetUrl, router));
+        }
+      }
     } else if (image?.slider_type === "2") {
       router?.push(resolveLocalizedUrl(`/properties/category/${image?.category?.slug_id}`, router));
     }
@@ -218,42 +252,236 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
 
 
   // SearchBox renders once below, as a sibling of the carousel, not nested inside the showSwiper/hasSlides branch — hasSlides can flip after mount (otherSectionsQuery refetching once auth state rehydrates), and two separate <SearchBox> instances in mutually-exclusive branches made React unmount/remount it on every flip, resetting its fetch guard and causing a visible layout flicker.
+  // Use a subtle negative top margin (-mt-8 md:-mt-12) instead of absolute positioning so SearchBox never covers or hides the slider image/cards on any viewport.
   const searchBoxWrapperClassName = showSwiper && hasSlides
-    ? "absolute -bottom-2 md:-bottom-6 left-0 right-0 z-20 px-4"
+    ? "relative -mt-8 md:-mt-12 z-20 px-4 pb-4"
     : "px-4";
 
   return (
-    <div className={showSwiper && showSearchBox ? "relative w-full h-full pb-6 sm:pb-0" : showSearchBox ? "relative w-full pt-4" : "w-full h-full"}>
+    <div className={showSwiper && showSearchBox ? "relative w-full h-full" : showSearchBox ? "relative w-full pt-4" : "w-full h-full"}>
       {showSwiper && hasSlides && (
+        <div className={sliderStyle === "compact_banner" ? "container mx-auto px-3 pt-3" : "w-full"}>
         <Carousel
-          plugins={images.length > 1 ? [autoplayPlugin] : []}
+          plugins={sliderAutoplay && images.length > 1 ? [autoplayPlugin] : []}
           opts={{
             loop: images.length > 1,
             direction: isRtl ? "rtl" : "ltr",
           }}
-          onMouseEnter={images.length > 1 ? autoplayPlugin.stop : undefined}
-          onMouseLeave={images.length > 1 ? autoplayPlugin.play : undefined}
-          onTouchStart={images.length > 1 ? autoplayPlugin.stop : undefined}
-          onTouchEnd={images.length > 1 ? () => setTimeout(() => autoplayPlugin.play, 3000) : undefined}
-          className="w-full h-full relative [&>div]:!py-0"
+          onMouseEnter={sliderAutoplay && images.length > 1 ? autoplayPlugin.stop : undefined}
+          onMouseLeave={sliderAutoplay && images.length > 1 ? autoplayPlugin.play : undefined}
+          onTouchStart={sliderAutoplay && images.length > 1 ? autoplayPlugin.stop : undefined}
+          onTouchEnd={sliderAutoplay && images.length > 1 ? () => setTimeout(() => autoplayPlugin.play, 3000) : undefined}
+          className={`w-full h-full relative [&>div]:!py-0 ${sliderStyle === "compact_banner" ? "rounded-3xl overflow-hidden shadow-xl" : ""}`}
         >
           <CarouselContent>
             {images.map((image, index) => (
               <CarouselItem key={index} className="xl:pl-2">
-                <div className={`relative w-full h-full ${image?.slider_type === "4" || image?.slider_type === "2" ? "cursor-pointer" : ""}`} onClick={() => handleImageClick(image)} >
+                <div className={`relative w-full ${heightClass} ${image?.slider_type === "4" || image?.slider_type === "2" ? "cursor-pointer" : ""}`} onClick={() => handleImageClick(image)} >
                   <ImageWithPlaceholder
                     width={1920}
                     height={700}
                     src={image?.web_image}
                     alt={`Property ${index + 1}`}
-                    className="w-full h-full aspect-[1920/1080] lg:aspect-[1920/700] xl:aspect-[auto/700] object-cover"
+                    className="w-full h-full object-cover"
                     priority={true}
                   />
-                  {image?.property && image?.show_property_details && (
+                  {sliderOverlayOpacity !== "0" && (
+                    <div className={`absolute inset-0 pointer-events-none ${overlayClass}`} />
+                  )}
+                  {(String(image?.type) === "5" || image?.slider_type === "5") && image?.custom_design && (() => {
+                    const cd = image.custom_design;
+                    const posClass = cd.position === "center"
+                      ? "left-1/2 -translate-x-1/2 text-center items-center"
+                      : cd.position === "right"
+                      ? "right-4 md:right-8 text-left items-start"
+                      : "left-4 md:left-8 text-left items-start";
+                    const cardTheme = cd.card_style === "dark"
+                      ? "bg-slate-950/85 text-white border border-white/15 backdrop-blur-xl rounded-2xl shadow-2xl"
+                      : cd.card_style === "solid"
+                      ? "bg-white text-slate-900 rounded-2xl shadow-2xl"
+                      : cd.card_style === "transparent"
+                      ? "bg-transparent text-white drop-shadow-lg"
+                      : "bg-white/90 text-slate-900 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/50";
+                    const widthClass = cd.canvas_width === "sm"
+                      ? "max-w-md"
+                      : cd.canvas_width === "lg"
+                      ? "max-w-3xl"
+                      : cd.canvas_width === "full"
+                      ? "max-w-5xl"
+                      : "max-w-xl";
+                    const backdropClass = cd.overlay_bg === "dark"
+                      ? "bg-black/45"
+                      : cd.overlay_bg === "light"
+                      ? "bg-white/35"
+                      : cd.overlay_bg === "gradient"
+                      ? "bg-gradient-to-r from-black/65 via-black/30 to-transparent"
+                      : "";
+                    const hasBlocks = Array.isArray(cd.blocks) && cd.blocks.length > 0;
+                    const isFreeform = cd.canvas_mode === "freeform" && hasBlocks;
+                    const renderSlideBlock = (blk, bIdx) => {
+                      const alignCls = blk.align === "center" ? "text-center self-center" : blk.align === "right" ? "text-right self-end" : "text-left self-start";
+                      if (blk.type === "badge") {
+                        return (
+                          <span
+                            key={blk.id || bIdx}
+                            className={`inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${alignCls}`}
+                            style={{ backgroundColor: blk.bgColor || cd.accent_color || "#0453fb", color: blk.textColor || "#ffffff" }}
+                          >
+                            {blk.text || "NEW LAUNCH"}
+                          </span>
+                        );
+                      }
+                      if (blk.type === "heading") {
+                        const sizeCls = blk.fontSize === "xl" ? "text-2xl sm:text-3xl md:text-4xl" : blk.fontSize === "lg" ? "text-xl sm:text-2xl md:text-3xl" : blk.fontSize === "sm" ? "text-base sm:text-lg" : "text-lg sm:text-xl md:text-2xl";
+                        return (
+                          <h2 key={blk.id || bIdx} className={`${sizeCls} font-extrabold leading-tight w-full ${alignCls}`} style={{ color: blk.color || undefined }}>
+                            {blk.text}
+                          </h2>
+                        );
+                      }
+                      if (blk.type === "text") {
+                        const textSize = blk.fontSize === "lg" ? "text-sm sm:text-base" : blk.fontSize === "sm" ? "text-xs" : "text-xs sm:text-sm";
+                        return (
+                          <p key={blk.id || bIdx} className={`${textSize} leading-relaxed w-full ${alignCls} ${!blk.color && (cd.card_style === "dark" || cd.card_style === "transparent") ? "text-slate-200" : "text-slate-600"}`} style={{ color: blk.color || undefined }}>
+                            {blk.text}
+                          </p>
+                        );
+                      }
+                      if (blk.type === "image" && blk.url) {
+                        const radCls = blk.rounded === "full" ? "rounded-full" : blk.rounded === "xl" ? "rounded-2xl" : blk.rounded === "md" ? "rounded-lg" : "rounded-none";
+                        return (
+                          <img
+                            key={blk.id || bIdx}
+                            src={blk.url}
+                            alt={blk.alt || "Slide graphic"}
+                            onClick={(e) => e.stopPropagation()}
+                            className={`object-cover ${radCls} ${alignCls}`}
+                            style={{ width: blk.width || "100%", maxHeight: blk.height || "160px" }}
+                          />
+                        );
+                      }
+                      if (blk.type === "button") {
+                        const btnShape = blk.style === "pill" ? "rounded-full" : "rounded-xl";
+                        const isOutline = blk.style === "outline";
+                        return (
+                          <button
+                            key={blk.id || bIdx}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const target = blk.link || cd.cta_link || "/properties";
+                              if (target.startsWith("http")) window.open(target, "_blank", "noopener,noreferrer");
+                              else router.push(resolveLocalizedUrl(target, router));
+                            }}
+                            className={`mt-1 inline-flex items-center gap-2 px-5 py-2.5 ${btnShape} text-xs font-bold shadow-md transition hover:opacity-90 ${alignCls}`}
+                            style={isOutline ? { border: `2px solid ${blk.bgColor || cd.accent_color || "#0453fb"}`, color: blk.bgColor || cd.accent_color || "#0453fb", backgroundColor: "transparent" } : { backgroundColor: blk.bgColor || cd.accent_color || "#0453fb", color: blk.textColor || "#ffffff" }}
+                          >
+                            <span>{blk.text || "Explore Now"}</span>
+                            <FaArrowRight size={12} />
+                          </button>
+                        );
+                      }
+                      if (blk.type === "stats") {
+                        const items = String(blk.items || "").split("|").map((s) => s.trim()).filter(Boolean);
+                        return (
+                          <div key={blk.id || bIdx} className="flex flex-wrap gap-2 w-full pt-1">
+                            {items.map((stat, sIdx) => (
+                              <span key={sIdx} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${cd.card_style === "dark" || cd.card_style === "transparent" ? "bg-white/15 text-white" : "bg-slate-100 text-slate-800"}`}>
+                                {stat}
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      }
+                      if (blk.type === "spacer") {
+                        return <div key={blk.id || bIdx} style={{ height: blk.height || "16px" }} />;
+                      }
+                      if (blk.type === "divider") {
+                        return <hr key={blk.id || bIdx} className="w-full my-1 opacity-30" style={{ borderColor: blk.color || "currentColor" }} />;
+                      }
+                      return null;
+                    };
+
+                    return (
+                      <div className={`absolute inset-0 pointer-events-none ${backdropClass}`}>
+                        <div className="container mx-auto h-full relative">
+                          {isFreeform ? (
+                            <div className="relative w-full h-full">
+                              {cd.blocks.map((blk, bIdx) => (
+                                <div
+                                  key={blk.id || bIdx}
+                                  className="absolute pointer-events-auto"
+                                  style={{
+                                    left: `${Math.max(0, Math.min(92, Number(blk.x ?? 5)))}%`,
+                                    top: `${Math.max(0, Math.min(88, Number(blk.y ?? 15)))}%`,
+                                    width: blk.w ? `${Math.max(12, Math.min(96, Number(blk.w)))}%` : "auto",
+                                    zIndex: Number(blk.zIndex ?? (10 + bIdx)),
+                                    backgroundColor: blk.boxBg && blk.boxBg !== "transparent" ? blk.boxBg : undefined,
+                                    padding: blk.boxBg && blk.boxBg !== "transparent" ? "10px 14px" : undefined,
+                                    borderRadius: blk.boxBg && blk.boxBg !== "transparent" ? "12px" : undefined,
+                                  }}
+                                >
+                                  {renderSlideBlock(blk, bIdx)}
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                          <div className={`absolute top-1/2 -translate-y-1/2 z-10 w-[92%] ${widthClass} flex flex-col gap-2.5 p-5 md:p-7 pointer-events-auto ${posClass} ${cardTheme}`}>
+                            {hasBlocks ? (
+                              cd.blocks.map((blk, bIdx) => renderSlideBlock(blk, bIdx))
+                            ) : cd.custom_html ? (
+                              <div dangerouslySetInnerHTML={{ __html: cd.custom_html }} />
+                            ) : (
+                              <>
+                                {cd.badge && (
+                                  <span
+                                    className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider text-white"
+                                    style={{ backgroundColor: cd.accent_color || "#0453fb" }}
+                                  >
+                                    {cd.badge}
+                                  </span>
+                                )}
+                                {cd.title && (
+                                  <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold leading-tight">
+                                    {cd.title}
+                                  </h2>
+                                )}
+                                {cd.subtitle && (
+                                  <p className={`text-xs sm:text-sm ${cd.card_style === "dark" || cd.card_style === "transparent" ? "text-slate-200" : "text-slate-600"}`}>
+                                    {cd.subtitle}
+                                  </p>
+                                )}
+                                {cd.cta_text && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleImageClick(image);
+                                    }}
+                                    className="mt-1 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-md transition hover:opacity-90"
+                                    style={{ backgroundColor: cd.accent_color || "#0453fb" }}
+                                  >
+                                    <span>{cd.cta_text}</span>
+                                    <FaArrowRight size={12} />
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                  {sliderStyle !== "minimal_clean" && String(image?.type) !== "5" && image?.property && image?.show_property_details && (
                     <div className="absolute inset-0 pointer-events-none">
                       <div className="container mx-auto h-full relative">
                         <div className="absolute top-1/2 left-0 transform -translate-y-1/2 z-10 pl-9 lg:pl-9 xl:pl-0">
-                          <div className="flex flex-col items-start p-2 sm:p-4 md:p-5 bg-white w-[214px] md:w-[400px] lg:w-[550px] shadow-lg pointer-events-auto gap-1 md:gap-2">
+                          <div className={`flex flex-col items-start p-2 sm:p-4 md:p-5 w-[214px] md:w-[400px] lg:w-[550px] pointer-events-auto gap-1 md:gap-2 ${
+                            sliderStyle === "glass_card"
+                              ? "bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/50"
+                              : "bg-white shadow-lg"
+                          }`}>
                             <div className="flex w-full justify-between">
                               <h2 className="text-base line-clamp-2 sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900 leading-tight">
                                 {image.property.translated_title || image.property.title}
@@ -351,18 +579,19 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
             ))}
           </CarouselContent>
 
-          {images && images.length > 1 && (
+          {sliderShowArrows && images && images.length > 1 && (
             <>
               <CarouselPrevious className={"hidden md:absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-800 border-0 w-8 h-10 md:w-10 md:h-16 rounded-none"} />
               <CarouselNext className="hidden md:absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-800 border-0 w-8 h-10 md:w-10 md:h-16 rounded-none" />
             </>
           )}
         </Carousel>
+        </div>
       )}
 
       {showSearchBox && (
         <div className={searchBoxWrapperClassName}>
-          <div className="container mx-auto shadow-[0px_14px_36px_3px_#ADB3B852]">
+          <div className="container mx-auto shadow-[0px_14px_36px_3px_#ADB3B852] rounded-2xl">
             <SearchBox
               propertyType={propertyType}
               selectedCategory={selectedCategory}

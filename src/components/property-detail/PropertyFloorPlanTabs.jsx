@@ -1,13 +1,21 @@
 import React, { useState } from 'react';
-import { FiLayers, FiMaximize2, FiDollarSign, FiCheck, FiPrinter } from 'react-icons/fi';
+import { FiLayers, FiCheck, FiPrinter } from 'react-icons/fi';
 
 export default function PropertyFloorPlanTabs({ property }) {
   // Support either custom floor_plans array from backend or generate intuitive standard breakdown
-  const rawPlans = Array.isArray(property?.floor_plans) && property.floor_plans.length > 0 
-    ? property.floor_plans 
-    : (typeof property?.floor_plans === 'string' && property.floor_plans.startsWith('[') 
-        ? JSON.parse(property.floor_plans) 
-        : []);
+  let rawPlans = [];
+  if (Array.isArray(property?.floor_plans) && property.floor_plans.length > 0) {
+    rawPlans = property.floor_plans;
+  } else if (typeof property?.floor_plans === 'string' && property.floor_plans.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(property.floor_plans);
+      if (Array.isArray(parsed)) {
+        rawPlans = parsed;
+      }
+    } catch {
+      rawPlans = [];
+    }
+  }
 
   const normalizedPlans = rawPlans.map((p, i) => ({
     title: p.title || p.name || `Level ${i + 1} Layout`,
@@ -21,38 +29,12 @@ export default function PropertyFloorPlanTabs({ property }) {
       : (p.description ? p.description.split(',').map(s => s.trim()).filter(Boolean) : ['Verified Architectural Layout', 'Optimal Ventilation & Light', 'Vaastu Compliant Design']),
   }));
 
-  const defaultPlans = [
-    {
-      title: 'Ground Floor / Lower Level',
-      size: property?.carpet_area ? `${property.carpet_area} Sq.Ft` : '1,250 Sq.Ft',
-      beds: 'Living, Dining & Guest Suite',
-      baths: '2 Washrooms',
-      price: property?.price ? `₹${(property.price / 10000000).toFixed(2)} Cr` : 'Available on Request',
-      image: property?.title_image || '/assets/images/default-floor-plan.svg',
-      features: ['Double-Height Living Area', 'Modular Kitchen with Utility', 'Italian Marble Flooring', 'Private Lawn Access'],
-    },
-    {
-      title: 'First Floor / Master Suite',
-      size: property?.super_builtup_area ? `${property.super_builtup_area} Sq.Ft` : '1,680 Sq.Ft',
-      beds: 'Master Bedroom + 2 Children Suites',
-      baths: '3 Washrooms + Walk-in Wardrobes',
-      price: 'Inclusive in Total Outlay',
-      image: property?.title_image || '/assets/images/default-floor-plan.svg',
-      features: ['Wraparound Balcony', 'Spacious Master Dressing', 'Hardwood Finished Floors', 'Family Lounge'],
-    },
-    {
-      title: 'Terrace & Rooftop Deck',
-      size: '620 Sq.Ft Open Sky Deck',
-      beds: 'Entertainment & Barbeque Zone',
-      baths: 'Powder Room',
-      price: 'Exclusive Rooftop Rights',
-      image: property?.title_image || '/assets/images/default-floor-plan.svg',
-      features: ['Weatherproof Wooden Decking', 'Gazebo Pergola Setup', 'Solar Water Heating Provision'],
-    },
-  ];
-
-  const plans = normalizedPlans.length > 0 ? normalizedPlans : defaultPlans;
+  const plans = normalizedPlans;
   const [activeTab, setActiveTab] = useState(0);
+
+  if (plans.length === 0) {
+    return null;
+  }
 
   const currentPlan = plans[activeTab] || plans[0];
 

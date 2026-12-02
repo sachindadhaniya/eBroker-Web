@@ -1,13 +1,52 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import axios from 'axios';
+import {
+  getBillingConfigApi,
+  applyBillingCouponApi,
+  initiateBillingCheckoutApi,
+} from '@/api/apiRoutes';
 
-const GST_RATE = 18; // 18% standard Indian GST for real estate SaaS services
-const SAC_CODE = '998365';
+const DEFAULT_GST_RATE = 18; // 18% standard Indian GST for real estate SaaS services
+const DEFAULT_SAC_CODE = '997222'; // Real Estate & Portal Software Services
 
 export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess }) {
   const webSettings = useSelector((state) => state.WebSetting?.data);
-  const isGstEnabled = webSettings?.gst_enabled === '1' || webSettings?.gst_enabled === true;
+  const [billingConfig, setBillingConfig] = useState(null);
+
+  // Fetch dynamic billing & GST configuration from backend when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    let isMounted = true;
+    getBillingConfigApi()
+      .then((res) => {
+        if (isMounted && res?.data) {
+          setBillingConfig(res.data);
+          if (res.data?.seller_state) {
+            setBuyerState(res.data.seller_state);
+          }
+        }
+      })
+      .catch(() => {
+        // Fallback gracefully to webSettings or pre-GST defaults (0% tax)
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen]);
+
+  // Dynamic GST determination:
+  // Pre-GST mode: gst_registered is false or missing (defaults gracefully to unregistered: 0% tax)
+  // Post-GST mode: gst_registered is explicitly true, or gst_enabled is '1'/true with valid registration
+  const isGstRegistered = Boolean(
+    billingConfig?.gst_registered ?? (
+      webSettings?.gst_registered === true ||
+      webSettings?.gst_registered === '1' ||
+      webSettings?.gst_enabled === '1' ||
+      webSettings?.gst_enabled === true
+    )
+  );
+
+  const gstRate = isGstRegistered ? Number(billingConfig?.tax_rate ?? DEFAULT_GST_RATE) : 0;
 
   const [couponCode, setCouponCode] = useState('');
   const [couponDiscount, setCouponDiscount] = useState(0);
@@ -26,12 +65,16 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
   const taxableAmount = Math.max(0, basePrice - couponDiscount);
   const isInterstate = buyerState.toLowerCase().trim() !== 'gujarat';
 
-  // Tax calculation (Zero if GST disabled)
-  const cgst = isGstEnabled && !isInterstate ? (taxableAmount * 9) / 100 : 0;
-  const sgst = isGstEnabled && !isInterstate ? (taxableAmount * 9) / 100 : 0;
-  const igst = isGstEnabled && isInterstate ? (taxableAmount * 18) / 100 : 0;
+  // Tax calculation:
+  // In pre-GST mode: tax is 0.00%, do NOT add 18% GST to base price
+  // In post-GST mode: 18% GST split into CGST/SGST (intra-state) or IGST (inter-state)
+  const cgst = isGstRegistered && !isInterstate ? (taxableAmount * (gstRate / 2)) / 100 : 0;
+  const sgst = isGstRegistered && !isInterstate ? (taxableAmount * (gstRate / 2)) / 100 : 0;
+  const igst = isGstRegistered && isInterstate ? (taxableAmount * gstRate) / 100 : 0;
   const totalTax = cgst + sgst + igst;
   const totalPayable = taxableAmount + totalTax;
+
+  const sacCode = billingConfig?.sac_code || DEFAULT_SAC_CODE;
 
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -39,21 +82,21 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
     setCouponMsg({ text: '', type: '' });
 
     try {
-      const res = await axios.post('/api/v1/billing/coupons/apply', {
+      const res = await applyBillingCouponApi({
         code: couponCode.trim(),
         amount: basePrice,
       });
 
-      if (res.data?.is_valid) {
-        setCouponDiscount(Number(res.data.discount_amount || 0));
-        setCouponMsg({ text: `Coupon '${couponCode.toUpperCase()}' applied! Saved ₹${res.data.discount_amount}`, type: 'success' });
+      if (res?.is_valid) {
+        setCouponDiscount(Number(res.discount_amount || 0));
+        setCouponMsg({ text: `Coupon '${couponCode.toUpperCase()}' applied! Saved ₹${res.discount_amount}`, type: 'success' });
       } else {
         setCouponDiscount(0);
-        setCouponMsg({ text: res.data?.message || 'Invalid coupon code.', type: 'error' });
+        setCouponMsg({ text: res?.message || 'Invalid coupon code.', type: 'error' });
       }
     } catch (err) {
       setCouponDiscount(0);
-      setCouponMsg({ text: err.response?.data?.message || 'Failed to validate coupon.', type: 'error' });
+      setCouponMsg({ text: err?.response?.data?.message || err?.message || 'Failed to validate coupon.', type: 'error' });
     } finally {
       setIsVerifyingCoupon(false);
     }
@@ -74,26 +117,26 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
   };
 
   const handleInitiatePayment = async () => {
-    if (isB2B && buyerGstin && !validateGstin(buyerGstin)) {
+    if (isGstRegistered && isB2B && buyerGstin && !validateGstin(buyerGstin)) {
       return;
     }
 
     setIsProcessing(true);
     try {
-      const res = await axios.post('/api/v1/billing/checkout/initiate', {
+      const res = await initiateBillingCheckoutApi({
         package_id: packageData.id,
         base_amount: basePrice,
         coupon_code: couponDiscount > 0 ? couponCode.trim() : null,
         buyer_state: buyerState,
-        buyer_gstin: isB2B && buyerGstin ? buyerGstin.toUpperCase().trim() : null,
+        buyer_gstin: isGstRegistered && isB2B && buyerGstin ? buyerGstin.toUpperCase().trim() : null,
       });
 
-      if (res.data?.status === 'success') {
-        if (onSuccess) onSuccess(res.data);
+      if (res?.status === 'success') {
+        if (onSuccess) onSuccess(res);
         onClose();
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to initiate checkout.');
+      alert(err?.response?.data?.message || err?.message || 'Failed to initiate checkout.');
     } finally {
       setIsProcessing(false);
     }
@@ -105,8 +148,13 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
         {/* Header */}
         <div className="flex items-center justify-between border-b pb-4">
           <div>
-            <h3 className="text-xl font-bold text-gray-900">Checkout & GST Tax Invoice</h3>
-            <p className="text-xs text-gray-500">Service Accounting Code (SAC): {SAC_CODE}</p>
+            <h3 className="text-xl font-bold text-gray-900">
+              {isGstRegistered ? 'Checkout & GST Tax Invoice' : 'Checkout & Bill of Supply'}
+            </h3>
+            <p className="text-xs text-gray-500">
+              Service Accounting Code (SAC): {sacCode}
+              {!isGstRegistered && ' • Bill of Supply (0% GST)'}
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -145,14 +193,12 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
             </button>
           </div>
           {couponMsg.text && (
-            <p className={`mt-1 text-xs font-medium ${couponMsg.type === 'success' ? 'text-green-600' : 'text-red-500'}`}>
-              {couponMsg.text}
-            </p>
+            <p className={`mt-1 text-xs font-medium ${couponMsg.type === 'success' ? 'text-green-600' : 'text-red-500'}`}>{couponMsg.text}</p>
           )}
         </div>
 
         {/* State & B2B GSTIN */}
-        <div className={`mt-4 ${isGstEnabled ? 'grid grid-cols-2 gap-3' : ''}`}>
+        <div className={`mt-4 ${isGstRegistered ? 'grid grid-cols-2 gap-3' : ''}`}>
           <div>
             <label className="block text-xs font-semibold text-gray-700">Billing State</label>
             <select
@@ -160,16 +206,16 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
               onChange={(e) => setBuyerState(e.target.value)}
               className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs focus:border-indigo-500 focus:outline-none"
             >
-              <option value="Gujarat">Gujarat {isGstEnabled ? '(Intra-state: CGST+SGST)' : ''}</option>
-              <option value="Maharashtra">Maharashtra {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Karnataka">Karnataka {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Delhi">Delhi {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Haryana">Haryana {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Uttar Pradesh">Uttar Pradesh {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Rajasthan">Rajasthan {isGstEnabled ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Gujarat">Gujarat {isGstRegistered ? '(Intra-state: CGST+SGST)' : ''}</option>
+              <option value="Maharashtra">Maharashtra {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Karnataka">Karnataka {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Delhi">Delhi {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Haryana">Haryana {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Uttar Pradesh">Uttar Pradesh {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
+              <option value="Rajasthan">Rajasthan {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
             </select>
           </div>
-          {isGstEnabled && (
+          {isGstRegistered ? (
             <div>
               <label className="block text-xs font-semibold text-gray-700">GST Input Credit (B2B)</label>
               <div className="mt-2 flex items-center gap-2">
@@ -180,13 +226,26 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
                   onChange={(e) => setIsB2B(e.target.checked)}
                   className="h-4 w-4 rounded text-indigo-600"
                 />
-                <label htmlFor="b2bToggle" className="text-xs text-gray-600 cursor-pointer">Have GSTIN?</label>
+                <label htmlFor="b2bToggle" className="text-xs text-gray-600 cursor-pointer">Claim B2B Input Tax Credit (Have GSTIN?)</label>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
 
-        {isGstEnabled && isB2B && (
+        {/* Pre-GST Note: B2B ITC disclaimer */}
+        {!isGstRegistered && (
+          <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+            <div className="flex items-center gap-1.5 font-semibold text-amber-800">
+              <span>ℹ️</span>
+              <span>B2B Input Tax Credit Not Applicable</span>
+            </div>
+            <p className="mt-1 text-[11px] text-amber-700 leading-relaxed">
+              B2B Input Tax Credit is not applicable as supplier is currently unregistered under GST (turnover below threshold). A statutory Bill of Supply will be issued without tax.
+            </p>
+          </div>
+        )}
+
+        {isGstRegistered && isB2B && (
           <div className="mt-3">
             <label className="block text-xs font-semibold text-gray-700">Company GSTIN</label>
             <input
@@ -217,7 +276,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
             </div>
           )}
 
-          {isGstEnabled && (
+          {isGstRegistered ? (
             <>
               <div className="flex justify-between font-medium text-gray-700 border-t pt-1">
                 <span>Taxable Amount</span>
@@ -227,25 +286,30 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
               {!isInterstate ? (
                 <>
                   <div className="flex justify-between text-gray-500">
-                    <span>CGST (9%)</span>
+                    <span>CGST ({gstRate / 2}%)</span>
                     <span>₹{cgst.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-gray-500">
-                    <span>SGST (9%)</span>
+                    <span>SGST ({gstRate / 2}%)</span>
                     <span>₹{sgst.toFixed(2)}</span>
                   </div>
                 </>
               ) : (
                 <div className="flex justify-between text-gray-500">
-                  <span>IGST (18%)</span>
+                  <span>IGST ({gstRate}%)</span>
                   <span>₹{igst.toFixed(2)}</span>
                 </div>
               )}
             </>
+          ) : (
+            <div className="flex justify-between text-gray-500 border-t pt-1">
+              <span>GST (Unregistered Supplier - 0%)</span>
+              <span>₹0.00</span>
+            </div>
           )}
 
           <div className="flex justify-between border-t pt-2 text-sm font-bold text-gray-900">
-            <span>{isGstEnabled ? 'Total Payable (incl. 18% GST)' : 'Total Payable'}</span>
+            <span>{isGstRegistered ? `Total Payable (incl. ${gstRate}% GST)` : 'Total Payable'}</span>
             <span className="text-indigo-600">₹{totalPayable.toFixed(2)}</span>
           </div>
         </div>
@@ -260,7 +324,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
           </button>
           <button
             onClick={handleInitiatePayment}
-            disabled={isProcessing || (isB2B && !!gstinError)}
+            disabled={isProcessing || (isGstRegistered && isB2B && !!gstinError)}
             className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 py-3 text-sm font-bold text-white shadow-lg hover:from-indigo-700 hover:to-blue-700 disabled:opacity-50"
           >
             {isProcessing ? 'Processing...' : `Pay ₹${totalPayable.toFixed(2)}`}

@@ -177,6 +177,14 @@ if (isStaticExport) {
     }
     return defaultPathMap;
   };
+} else if (process.env.NEXT_PUBLIC_API_URL) {
+  const apiBase = process.env.NEXT_PUBLIC_API_URL.trim().replace(/\/+$/, "").replace(/\/api$/, "");
+  nextConfig.rewrites = async () => [
+    {
+      source: "/api/v1/:path*",
+      destination: `${apiBase}/api/v1/:path*`,
+    },
+  ];
 }
 
 if (process.env.NEXT_OUTPUT_STANDALONE === "true" || process.env.VERCEL === "1") {

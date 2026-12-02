@@ -17,64 +17,17 @@ export default function PropertyValuationCard({ propertyId, askingPrice, city })
         setLoading(true);
 
         fetch(`${getApiBaseUrl()}/v1/properties/${propertyId}/valuation`)
-            .then(res => res.json())
+            .then(res => (res.ok ? res.json() : null))
             .then(json => {
                 if (isMounted && json && json.status === 'success') {
                     setData(json);
                 } else if (isMounted) {
-                    // Fallback client computation if proxy endpoint not yet refreshed
-                    const est = askingPrice ? Number(askingPrice) * 1.05 : 5000000;
-                    setData({
-                        status: 'success',
-                        asking_price: Number(askingPrice || 5000000),
-                        avm: {
-                            estimated_value: Math.round(est),
-                            low_range: Math.round(est * 0.94),
-                            high_range: Math.round(est * 1.06),
-                            estimated_rate_sqft: 5800,
-                            confidence_score: 91,
-                            deal_label: 'Fair Market Valuation',
-                            deal_color: '#0453fb',
-                        },
-                        rental_metrics: {
-                            annual_yield_pct: 4.1,
-                            estimated_monthly_rent: Math.round((est * 0.041) / 12),
-                            estimated_annual_rent: Math.round(est * 0.041),
-                        },
-                        investment_forecast: {
-                            cagr_appreciation_pct: 8.5,
-                            projected_5yr_value: Math.round(est * Math.pow(1.085, 5)),
-                            projected_5yr_gain: Math.round(est * Math.pow(1.085, 5) - est),
-                        }
-                    });
+                    setData(null);
                 }
             })
             .catch(() => {
                 if (isMounted) {
-                    const est = askingPrice ? Number(askingPrice) * 1.05 : 5000000;
-                    setData({
-                        status: 'success',
-                        asking_price: Number(askingPrice || 5000000),
-                        avm: {
-                            estimated_value: Math.round(est),
-                            low_range: Math.round(est * 0.94),
-                            high_range: Math.round(est * 1.06),
-                            estimated_rate_sqft: 5800,
-                            confidence_score: 91,
-                            deal_label: 'Fair Market Valuation',
-                            deal_color: '#0453fb',
-                        },
-                        rental_metrics: {
-                            annual_yield_pct: 4.1,
-                            estimated_monthly_rent: Math.round((est * 0.041) / 12),
-                            estimated_annual_rent: Math.round(est * 0.041),
-                        },
-                        investment_forecast: {
-                            cagr_appreciation_pct: 8.5,
-                            projected_5yr_value: Math.round(est * Math.pow(1.085, 5)),
-                            projected_5yr_gain: Math.round(est * Math.pow(1.085, 5) - est),
-                        }
-                    });
+                    setData(null);
                 }
             })
             .finally(() => {

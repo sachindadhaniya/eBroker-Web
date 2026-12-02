@@ -24,7 +24,8 @@ export default function ProgrammaticSeoLocalityPage({
   initialData,
 }) {
   const router = useRouter();
-  const { city: queryCity, locality: queryLocality, propertyType: queryType } = router.query;
+  const { slug: querySlug, city: rawQueryCity, locality: queryLocality, propertyType: queryType } = router.query;
+  const queryCity = querySlug || rawQueryCity;
 
   const [isPassModalOpen, setIsPassModalOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState(null);
@@ -257,7 +258,7 @@ export default function ProgrammaticSeoLocalityPage({
 
 export async function getServerSideProps(context) {
   const { params } = context;
-  const city = params?.city || 'ahmedabad';
+  const city = params?.slug || params?.city || 'ahmedabad';
   const locality = params?.locality || 'bodakdev';
   const propertyType = params?.propertyType || 'apartments';
 

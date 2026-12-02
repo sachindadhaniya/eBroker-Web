@@ -186,11 +186,7 @@ const UserSidebar = ({ isLoading }) => {
         { icon: <BiBell className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("notifications"), route: `/user/notifications?lang=${lang}` },
         { icon: <BiNews className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("personalizedFeeds"), route: `/user/personalized-feeds?lang=${lang}` },
         { icon: <BiCreditCard className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("mySubscriptions"), route: `/user/my-subscriptions?lang=${lang}` },
-        { icon: <BiDollarCircle className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("transactionHistory"), route: `/user/transaction-history?lang=${lang}` },
-
-        { icon: <FaRegCircleUser className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("myProfile"), route: `/user/profile?lang=${lang}` },
-        { icon: <BiHeart className="size-4 md:size-5" />, label: t("favourites"), route: `/user/favourites?lang=${lang}` },
-        { icon: <BiUserCheck className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("followings"), route: `/user/followings?lang=${lang}` },
+        { icon: <BiDollarCircle className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("billingAndInvoices") || t("transactionHistory") || "Billing & Invoices", route: `/user/transaction-history?lang=${lang}` },
 
         { icon: <BiUpload className="w-4 h-4 xl:w-6 xl:h-6" />, label: t("importListings") || "Import Listings", route: `/user/import?lang=${lang}` },
 

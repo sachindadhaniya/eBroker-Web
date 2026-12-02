@@ -247,7 +247,7 @@ export default function AgencySidebar({ isMobile = false }) {
           url: "/agency/subscription",
         },
         {
-          title: "Transaction History",
+          title: "Billing & Invoices",
           icon: BiDollarCircle,
           url: "/agency/transaction-history",
         },

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
  * PgAndCommercialRoiCard — Domain D04 Specialized Listing Intelligence
@@ -17,15 +18,16 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
         const fetchData = async () => {
             setLoading(true);
             try {
+                const apiBase = getApiBaseUrl();
                 // Fetch Commercial ROI if applicable
-                const commRes = await fetch(`/api/v1/properties/${propertyId}/commercial-roi`);
+                const commRes = await fetch(`${apiBase}/v1/properties/${propertyId}/commercial-roi`);
                 if (commRes.ok) {
                     const json = await commRes.json();
                     if (!json.error) setCommercialData(json.data);
                 }
 
                 // Fetch PG Inventory if applicable
-                const pgRes = await fetch(`/api/v1/properties/${propertyId}/pg-inventory`);
+                const pgRes = await fetch(`${apiBase}/v1/properties/${propertyId}/pg-inventory`);
                 if (pgRes.ok) {
                     const json = await pgRes.json();
                     if (!json.error) setPgData(json.data);

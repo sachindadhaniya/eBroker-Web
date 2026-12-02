@@ -47,6 +47,45 @@ const renderIcon = (imgSrc, altText, keyPrefix) => {
   );
 };
 
+const AREA_UNIT_LABELS = {
+  SQFT: "Sq.Ft",
+  SQ_FT: "Sq.Ft",
+  SQYD: "Sq.Yd",
+  SQYD_VAAR: "Sq.Yd (Vaar)",
+  SQM: "Sq.M",
+  SQ_M: "Sq.M",
+  ACRE: "Acre",
+  GUNTHA: "Guntha",
+  VIGHA_GUJ: "Vigha",
+  HECTARE: "Hectare",
+};
+
+const formatAreaUnitLabel = (rawUnit) => {
+  if (!rawUnit || typeof rawUnit !== "string") return "Sq.Ft";
+  const key = rawUnit.trim().toUpperCase();
+  return AREA_UNIT_LABELS[key] || rawUnit.trim();
+};
+
+const formatParameterDisplayValue = (elem, parentData) => {
+  const displayVal = getDisplayValueForOption(elem);
+  if (displayVal === null || displayVal === undefined || displayVal === "") return displayVal;
+  const rawStr = String(displayVal).trim();
+  const paramName = String(elem?.translated_name || elem?.name || "").toLowerCase();
+  const isAreaParam = /(area|carpet|built[\s-]*up|super\s*built|plot\s*size|land\s*size|sqft|sq\.?\s*ft|sq\.?\s*yd|sq\.?\s*m)/i.test(paramName);
+  const isPurelyNumeric = /^[\d,]+(\.\d+)?$/.test(rawStr);
+  if (isAreaParam && isPurelyNumeric) {
+    const rawUnit =
+      elem?.unit ||
+      elem?.area_unit ||
+      parentData?.display_area_unit ||
+      parentData?.area_unit ||
+      parentData?.total_land_area_unit ||
+      parentData?.land_legal_data?.display_area_unit;
+    return `${rawStr} ${formatAreaUnitLabel(rawUnit)}`;
+  }
+  return displayVal;
+};
+
 const FeaturesAmenities = ({ data, themeEnabled, DistanceSymbol }) => {
   const t = useTranslation();
 
@@ -96,7 +135,7 @@ const FeaturesAmenities = ({ data, themeEnabled, DistanceSymbol }) => {
                           </Link>
                         ) : (
                           <>
-                            {getDisplayValueForOption(elem)}
+                            {formatParameterDisplayValue(elem, data)}
                           </>
                         )}
                       </span>

@@ -1,75 +1,64 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Landmark, ShieldCheck, CheckCircle2, Percent, ArrowUpRight, Calculator, Sparkles } from 'lucide-react';
-
-const APPROVED_BANKS = [
-  {
-    name: 'State Bank of India',
-    code: 'SBI',
-    apfNumber: 'APF/SBI/GUJ/2026/8941',
-    interestRate: '8.40%',
-    maxTenure: '30 Yrs',
-    maxLTV: 'Up to 80%',
-    tag: 'Govt. Benchmark',
-    logoColor: 'text-[#002B49]'
-  },
-  {
-    name: 'HDFC Bank',
-    code: 'HDFC',
-    apfNumber: 'APF/HDFC/WR/2026/4102',
-    interestRate: '8.50%',
-    maxTenure: '30 Yrs',
-    maxLTV: 'Up to 80%',
-    tag: 'Instant In-Principle',
-    logoColor: 'text-[#004C8F]'
-  },
-  {
-    name: 'ICICI Bank',
-    code: 'ICICI',
-    apfNumber: 'APF/ICICI/AHM/7743',
-    interestRate: '8.55%',
-    maxTenure: '30 Yrs',
-    maxLTV: 'Up to 80%',
-    tag: 'Zero Processing Fee Offer',
-    logoColor: 'text-[#B02A30]'
-  },
-  {
-    name: 'Bank of Baroda',
-    code: 'BOB',
-    apfNumber: 'APF/BOB/BRD/5521',
-    interestRate: '8.45%',
-    maxTenure: '30 Yrs',
-    maxLTV: 'Up to 80%',
-    tag: 'Special Concession for Women',
-    logoColor: 'text-[#F26522]'
-  },
-  {
-    name: 'Axis Bank',
-    code: 'AXIS',
-    apfNumber: 'APF/AXIS/RET/3920',
-    interestRate: '8.60%',
-    maxTenure: '30 Yrs',
-    maxLTV: 'Up to 75%',
-    tag: 'Fast Track Sanction',
-    logoColor: 'text-[#861F41]'
-  },
-  {
-    name: 'PNB Housing Finance',
-    code: 'PNB',
-    apfNumber: 'APF/PNBH/NOR/6612',
-    interestRate: '8.65%',
-    maxTenure: '25 Yrs',
-    maxLTV: 'Up to 75%',
-    tag: 'Flexible Repayment',
-    logoColor: 'text-[#A21D22]'
-  }
-];
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function BankApprovalBadges({
-  banks = APPROVED_BANKS,
+  banks: initialBanks,
+  propertyValue,
   onOpenCalculator,
   onApplyLoan
 }) {
+  const [banks, setBanks] = useState(Array.isArray(initialBanks) ? initialBanks : []);
+  const [loading, setLoading] = useState(!Array.isArray(initialBanks));
   const [selectedBank, setSelectedBank] = useState(null);
+
+  useEffect(() => {
+    if (Array.isArray(initialBanks)) {
+      setBanks(initialBanks);
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+    const params = new URLSearchParams();
+    if (propertyValue) params.set('property_value', String(propertyValue));
+
+    setLoading(true);
+    fetch(`${getApiBaseUrl()}/v1/home-loans/banks?${params.toString()}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json || json.error) return;
+        const rawList = Array.isArray(json.data)
+          ? json.data
+          : (Array.isArray(json.data?.offers) ? json.data.offers : []);
+        const mapped = rawList.map((b) => ({
+          name: b.bank_name || b.name,
+          code: b.bank_code || b.code || 'BANK',
+          apfNumber: b.dsa_partner_code || b.apf_number || `APF/${b.bank_code || 'VERIFIED'}`,
+          interestRate: b.min_interest_rate ? `${b.min_interest_rate}%` : (b.interestRate || '—'),
+          maxTenure: b.max_tenure_years ? `${b.max_tenure_years} Yrs` : (b.maxTenure || '30 Yrs'),
+          maxLTV: b.max_funding_percentage ? `Up to ${b.max_funding_percentage}%` : (b.maxLTV || 'Up to 80%'),
+          tag: Array.isArray(b.special_features) && b.special_features.length > 0
+            ? b.special_features[0]
+            : (b.processing_fee_text || b.tag || 'Approved Partner'),
+          logoColor: b.logoColor || 'text-[#002B49]',
+          monthlyEmi: b.monthly_emi || null,
+        }));
+        setBanks(mapped);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [initialBanks, propertyValue]);
+
+  if (!loading && banks.length === 0) {
+    return null;
+  }
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
@@ -78,13 +67,13 @@ export default function BankApprovalBadges({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
-              <ShieldCheck className="w-3.5 h-3.5" /> 100% Pre-Approved Title Clear
+              <ShieldCheck className="w-3.5 h-3.5" /> Live Home Loan Partners
             </span>
-            <span className="text-xs text-gray-500">• Faster Disbursement</span>
+            <span className="text-xs text-gray-500">• Instant EMI Comparison</span>
           </div>
-          <h3 className="text-xl font-bold text-gray-900">Approved Bank Partners & APF Verification</h3>
+          <h3 className="text-xl font-bold text-gray-900">Home Loan Partners &amp; Live Interest Rates</h3>
           <p className="text-xs text-gray-500 mt-1">
-            Legal, technical, and architectural documentation verified and approved by major Indian lenders.
+            Compare live interest rates, estimated monthly EMIs, and loan terms from active partner lenders.
           </p>
         </div>
 
@@ -130,12 +119,19 @@ export default function BankApprovalBadges({
               {/* Specs */}
               <div className="grid grid-cols-2 gap-2 my-2 py-2 border-t border-b border-gray-100 text-xs">
                 <div>
-                  <span className="text-[10px] text-gray-500 block">Interest Rate</span>
+                  <span className="text-[10px] text-gray-500 flex items-center gap-1">
+                    Live Rate
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" title="Live rate from Admin / Bank API" />
+                  </span>
                   <span className="font-extrabold text-blue-700">{b.interestRate} p.a.</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-gray-500 block">Max Tenure</span>
-                  <span className="font-bold text-gray-800">{b.maxTenure}</span>
+                  <span className="text-[10px] text-gray-500 block">
+                    {b.monthlyEmi ? 'Est. Monthly EMI' : 'Max Tenure'}
+                  </span>
+                  <span className="font-bold text-gray-800">
+                    {b.monthlyEmi ? `₹${Number(b.monthlyEmi).toLocaleString('en-IN')}/mo` : b.maxTenure}
+                  </span>
                 </div>
               </div>
             </div>
@@ -154,7 +150,7 @@ export default function BankApprovalBadges({
       <div className="mt-6 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-gray-500 gap-2">
         <span className="flex items-center gap-1.5">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          No separate title search required for APF-approved properties.
+          Final loan sanction, APF applicability, and legal title search are subject to lender verification for the specific property.
         </span>
         <span className="text-[11px] text-gray-400">
           *Interest rates are subject to applicant credit score (CIBIL 750+) and bank discretion.

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import axios from "axios";
+import { getApiBaseUrl } from "@/utils/apiBase";
 
 export default function PhoneUnlockModal({
   isOpen,
@@ -32,7 +33,7 @@ export default function PhoneUnlockModal({
 
     setLoading(true);
     try {
-      const res = await axios.post("/api/v1/leads/request-otp", { mobile });
+      const res = await axios.post(`${getApiBaseUrl()}/v1/leads/request-otp`, { mobile });
       if (!res.data.error) {
         setStep(2);
       } else {
@@ -55,7 +56,7 @@ export default function PhoneUnlockModal({
 
     setLoading(true);
     try {
-      const res = await axios.post("/api/v1/leads/unlock-contact", {
+      const res = await axios.post(`${getApiBaseUrl()}/v1/leads/unlock-contact`, {
         property_id: propertyId,
         mobile,
         otp,

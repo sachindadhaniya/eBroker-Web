@@ -33,7 +33,7 @@ import { AiFillInstagram } from "react-icons/ai";
 import { BiMapPin, BiBuildingHouse } from "react-icons/bi";
 import { FaChevronDown, FaExclamation, FaFacebookF, FaRegClock, FaRegUserCircle, FaYoutube } from "react-icons/fa";
 import { FaPhone, FaXTwitter } from "react-icons/fa6";
-import { MdEmail, MdOutlineVerifiedUser, MdOutlineHandshake } from "react-icons/md";
+import { MdEmail, MdOutlineVerifiedUser, MdOutlineHandshake, MdOutlinePlayCircle } from "react-icons/md";
 import { HiOutlineOfficeBuilding } from "react-icons/hi";
 import { useDispatch, useSelector } from "react-redux";
 import Swal from "sweetalert2";
@@ -48,6 +48,7 @@ import WorkspaceRoleSwitcher from "../common/WorkspaceRoleSwitcher";
 import { IoCaretDownSharp } from "react-icons/io5";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
 import { canAccessRoleProgram } from "@/utils/roleExclusivity";
+import { getHeaderStyleConfig, getMenuItemMeta } from "./headerStyleConfig";
 
 const LoginModal = dynamic(() => import("../modal/LoginModal"), { ssr: false });
 const AreaConverter = dynamic(() => import("../area-converter/AreaConverter"), { ssr: false });
@@ -89,6 +90,7 @@ const Header = () => {
   const [openMenu, setOpenMenu] = useState(null);
   const [showPartnerDropdown, setShowPartnerDropdown] = useState(false);
   const [isReelsOpen, setIsReelsOpen] = useState(false);
+  const [headerSearchQuery, setHeaderSearchQuery] = useState("");
 
 const activeLang = useActiveLocale();
   const activeCountry = useSelector((state) => state.CountrySettings?.active_country);
@@ -103,6 +105,20 @@ const activeLang = useActiveLocale();
   const defaultLang = webSettings?.default_language;
   const currentLang = activeLang || defaultLang;
   const isStickyNavbar = webSettings?.sticky_navbar_enabled !== "0" && webSettings?.sticky_navbar_enabled !== false;
+  const headerStyleKey = webSettings?.web_header_style || "option_1";
+  const headerCfg = useMemo(() => getHeaderStyleConfig(headerStyleKey), [headerStyleKey]);
+
+  const handleHeaderSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = headerSearchQuery.trim();
+    dispatch(setLockedFilter(null));
+    const target = getLocalizedHref("/properties");
+    if (q) {
+      router.push(`${target}${target.includes("?") ? "&" : "?"}search=${encodeURIComponent(q)}`);
+    } else {
+      router.push(target);
+    }
+  };
 
 
   const isAgent = userData?.become_agent_status === "approved" && userData?.is_agent === true;
@@ -290,6 +306,7 @@ const activeLang = useActiveLocale();
 
   // Dynamic header and top bar options
   const topBarEnabled = webSettings?.top_bar_enabled !== '0' && webSettings?.top_bar_enabled !== 0;
+  const showTopBar = topBarEnabled && headerCfg.topBarMode !== "none";
   const topBarAudienceEnabled = webSettings?.top_bar_audience_links_enabled !== '0' && webSettings?.top_bar_audience_links_enabled !== 0;
   const topBarShowContact = webSettings?.top_bar_show_contact !== '0' && webSettings?.top_bar_show_contact !== 0;
   const topBarShowSocial = webSettings?.top_bar_show_social !== '0' && webSettings?.top_bar_show_social !== 0;
@@ -356,9 +373,13 @@ const activeLang = useActiveLocale();
         .map(item => {
           if (item.type === 'dropdown') {
             let links = (item.children || []).filter(sub => sub.is_active !== false).map(sub => ({
+              id: sub.id || null,
               name: sub.id || sub.title,
               title: sub.title,
               route: sub.route,
+              icon: sub.icon || null,
+              column_index: Math.max(1, Math.min(4, Number(sub.column_index) || 1)),
+              row_group: sub.row_group || null,
               open_new_tab: sub.open_new_tab || false,
               filters: sub.id === 'featured_projects' ? { flags: { promoted: 1 } }
                 : sub.id === 'most_viewed_projects' ? { flags: { most_views: 1 } }
@@ -626,17 +647,45 @@ const activeLang = useActiveLocale();
   return (
     <>
       <div
-        className={`flex flex-col w-full ${isStickyNavbar && isScrolled ? "h-20 bg-white shadow-md fixed left-0 top-0 z-50 animate-headerSlideDown" : (topBarEnabled ? "h-20 md:h-32" : "h-20")}`}
+        className={`flex flex-col w-full ${isStickyNavbar && isScrolled ? "fixed left-0 top-0 z-50 animate-headerSlideDown" : ""} ${headerCfg.outerWrapClass || ""}`}
       >
-        {topBarEnabled && (
+        {showTopBar && headerCfg.topBarMode === "tabbed" && (
+          <div className={`bg-emerald-950 text-white text-xs px-4 border-b border-emerald-900 ${isStickyNavbar && isScrolled ? "hidden" : "hidden md:block"}`}>
+            <div className="container flex items-center justify-between">
+              <div className="flex items-center gap-1 pt-1.5">
+                <Link href={getLocalizedHref("/properties")} className="px-4 py-1.5 rounded-t-lg bg-white text-emerald-900 font-bold">{t("buy") || "Buy"}</Link>
+                <Link href={`${getLocalizedHref("/properties")}?property_type=rent`} className="px-4 py-1.5 rounded-t-lg text-emerald-200 hover:text-white transition">{t("rent") || "Rent"}</Link>
+                <Link href={getLocalizedHref("/projects")} className="px-4 py-1.5 rounded-t-lg text-emerald-200 hover:text-white transition">{t("projects") || "Projects"}</Link>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] text-emerald-200">
+                {webSettings?.company_tel1 && <span>{webSettings.company_tel1}</span>}
+                <GlobalCurrencySwitcher className="hidden lg:block" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showTopBar && headerCfg.topBarMode === "ticker" && (
+          <div className={`bg-slate-950 text-emerald-300 text-xs py-1.5 px-4 border-b border-slate-800 ${isStickyNavbar && isScrolled ? "hidden" : "hidden md:block"}`}>
+            <div className="container flex items-center justify-between">
+              <span>✨ {webSettings?.company_name || "Square29"} — {t("verifiedProperties") || "Verified Properties & RERA Projects"}</span>
+              <div className="flex items-center gap-3 text-slate-300">
+                {webSettings?.company_email && <span>{webSettings.company_email}</span>}
+                <GlobalCurrencySwitcher className="hidden lg:block" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showTopBar && (headerCfg.topBarMode === "default" || headerCfg.topBarMode === "dark") && (
           <div
-            className={`primaryBg h-12 p-2 text-white ${isStickyNavbar && isScrolled ? "hidden" : "hidden md:block"}`}
+            className={`${headerCfg.topBarMode === "dark" ? "bg-slate-900 text-slate-200" : "primaryBg text-white/95"} text-xs py-1.5 px-4 border-b border-white/10 transition-all ${isStickyNavbar && isScrolled ? "hidden" : "hidden md:block"}`}
             style={{
-              backgroundColor: webSettings?.top_bar_background_color || undefined,
-              color: webSettings?.top_bar_text_color || undefined,
+              backgroundColor: headerCfg.topBarMode === "dark" ? undefined : (webSettings?.top_bar_background_color || undefined),
+              color: headerCfg.topBarMode === "dark" ? undefined : (webSettings?.top_bar_text_color || undefined),
             }}
           >
-            <div className="container h-8 px-3 md:px-2 lg:px-0">
+            <div className="container px-3 md:px-2 lg:px-0">
               <div className="flex items-center justify-between">
                 {topBarShowContact ? (
                   <div className="flex items-center gap-2.5 lg:gap-4">
@@ -833,63 +882,69 @@ const activeLang = useActiveLocale();
         )}
 
         <header
-          className="relative z-50 w-full h-20 bg-white"
+          className={`relative z-50 w-full min-h-[76px] flex items-center transition-all duration-200 ${headerCfg.shellClass(isStickyNavbar && isScrolled)}`}
           style={{
-            backgroundColor: webSettings?.header_background_color || undefined,
-            color: webSettings?.header_text_color || undefined,
+            backgroundColor: (!headerCfg.isDark && !headerCfg.isBrandGradient && webSettings?.header_background_color) ? webSettings.header_background_color : undefined,
+            color: (!headerCfg.isDark && !headerCfg.isBrandGradient && webSettings?.header_text_color) ? webSettings.header_text_color : undefined,
           }}
         >
-          <div className="container px-2  h-14">
-            <div className="my-3 flex items-center justify-between">
-              <div className="flex items-center gap-4 lg:gap-6 shrink-0">
-                <Link href={logoHref} title="Home" className="shrink-0 block min-w-[140px] md:min-w-[176px]" onClick={() => dispatch(setLockedFilter(null))}>
+          <div className="container px-3 py-2.5 w-full">
+            <div className="flex items-center justify-between gap-3">
+              <div className={`flex items-center gap-3 lg:gap-4 shrink-0 ${headerCfg.isCenterLogo ? "xl:order-2" : ""}`}>
+                <Link href={logoHref} title="Home" className="shrink-0 block min-w-[130px] md:min-w-[164px]" onClick={() => dispatch(setLockedFilter(null))}>
                   <ImageWithPlaceholder
                     src={webSettings?.web_logo ? webSettings?.web_logo : Logo}
                     alt="logo"
                     width={176}
                     height={56}
-                    className="md:w-44 md:h-14 w-32 h-10 aspect-[176/56] object-cover"
+                    className="md:w-40 md:h-12 w-32 h-10 aspect-[176/56] object-contain"
                     priority={true}
                   />
                 </Link>
                 {showLocationPicker && (
-                  <>
-                    <div className="h-10 border-r border-gray-200 hidden md:block"></div>
-                    <div className="relative shrink-0">
-                      <div
-                        className="relative hidden cursor-pointer transition-all md:block"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => setIsLocationDialogOpen(true)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            setIsLocationDialogOpen(true);
-                          }
-                        }}
-                      >
-                        <div className="flex items-center gap-2">
-                          <div className="rounded bg-[#0000001A] p-2">
-                            <BiMapPin size={28} />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-1 text-gray-700">
-                              <span className="text-sm">{t("location")}</span>
-                              <FaChevronDown size={10} className="mb-0.5" />
-                            </div>
-                            <div className="mt-0.5 text-sm text-gray-600">
-                              {location && location?.filter(Boolean)?.length > 0
-                                ? location?.filter(Boolean)?.join(", ")
-                                : t("selectLocation")}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </>
+                  <div className="relative shrink-0 hidden md:block">
+                    <button
+                      type="button"
+                      onClick={() => setIsLocationDialogOpen(true)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-all ${headerCfg.locationPillClass}`}
+                    >
+                      <BiMapPin size={16} />
+                      <span className="max-w-[130px] truncate">
+                        {location && location?.filter(Boolean)?.length > 0
+                          ? location?.filter(Boolean)?.join(", ")
+                          : t("selectLocation")}
+                      </span>
+                      <FaChevronDown size={10} className="opacity-70" />
+                    </button>
+                  </div>
+                )}
+                {headerCfg.showInlineSearch && (
+                  <form onSubmit={handleHeaderSearchSubmit} className="hidden xl:flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 w-60">
+                    <input
+                      type="text"
+                      value={headerSearchQuery}
+                      onChange={(e) => setHeaderSearchQuery(e.target.value)}
+                      placeholder={t("search") || "Search city, project, ID..."}
+                      className="bg-transparent text-xs text-slate-800 outline-none w-full"
+                    />
+                    <button type="submit" className="text-xs font-bold text-emerald-700 hover:text-emerald-800">Go</button>
+                  </form>
+                )}
+                {headerCfg.showCommandK && (
+                  <form onSubmit={handleHeaderSearchSubmit} className="hidden xl:flex items-center justify-between gap-2 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 w-56">
+                    <input
+                      type="text"
+                      value={headerSearchQuery}
+                      onChange={(e) => setHeaderSearchQuery(e.target.value)}
+                      placeholder={t("search") || "Quick Search..."}
+                      className="bg-transparent text-xs text-slate-200 placeholder:text-slate-400 outline-none w-full"
+                    />
+                    <kbd className="px-1.5 py-0.5 rounded bg-slate-700 text-slate-200 text-[10px] font-mono">⌘K</kbd>
+                  </form>
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className={`flex items-center gap-2.5 ${headerCfg.isCenterLogo ? "xl:order-1 xl:flex-1" : ""}`}>
                 <div className="xl:hidden">
                   {userData ?
                     (
@@ -950,7 +1005,7 @@ const activeLang = useActiveLocale();
                   handleShowAreaConverter={handleShowAreaConverter}
                 />
 
-                <ul className="hidden items-center gap-4 xl:flex">
+                <ul className="hidden items-center gap-1.5 xl:flex">
 
                   {resolvedNavItems.map((item) => {
                     if (item.type === 'dropdown') {
@@ -962,59 +1017,87 @@ const activeLang = useActiveLocale();
                       return (
                         <li key={menuKey} className="relative dropdown-menu flex flex-col items-center">
                           <button
-                            className="dropdown-trigger hover:primaryColor flex items-center gap-1 bg-transparent p-0 text-base font-medium text-gray-700 transition-all"
+                            className={`dropdown-trigger flex items-center gap-1.5 whitespace-nowrap text-sm font-medium ${isSubActive ? headerCfg.activeNavClass : headerCfg.navLinkClass}`}
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
                               handleMenuToggle(menuKey);
                             }}
                           >
-                            <span className={isSubActive ? 'primaryColor font-bold' : ''}>
-                              {menuLabel}
-                            </span>
+                            {item.icon && <span className="text-sm leading-none">{item.icon}</span>}
+                            <span>{menuLabel}</span>
                             <FaChevronDown
                               size={10}
-                              className={`transition-transform duration-200 ${openMenu === menuKey ? 'rotate-180' : ''} ${isSubActive ? 'primaryColor' : ''}`}
+                              className={`transition-transform duration-200 ${openMenu === menuKey ? 'rotate-180' : ''}`}
                             />
                           </button>
 
-                          {isSubActive && (
-                            <div className="flex gap-1 mt-1">
-                              <div className="w-1 h-1 rounded-full primaryBg"></div>
-                              <div className="w-1 h-1 rounded-full primaryBg"></div>
-                              <div className="w-1 h-1 rounded-full primaryBg"></div>
-                            </div>
-                          )}
+                          {openMenu === menuKey && (() => {
+                            const cols = Math.max(1, Math.min(4, Number(item.columns) || 1));
+                            const widthClass = cols === 4 ? "w-[860px]" : cols === 3 ? "w-[680px]" : cols === 2 ? "w-[520px]" : "w-[300px]";
+                            const gridClass = cols === 4 ? "grid-cols-4" : cols === 3 ? "grid-cols-3" : cols === 2 ? "grid-cols-2" : "grid-cols-1";
+                            const colBuckets = Array.from({ length: cols }, (_, idx) =>
+                              (item?.links || []).filter((l) => Math.min(cols, Math.max(1, Number(l.column_index) || 1)) === idx + 1)
+                            );
 
-                          {openMenu === menuKey && (
-                            <div className="dropdown-content absolute left-0 top-full z-20 mt-2 w-[250px] rounded-md cardBg shadow-lg newBorder">
-                              <ul className="py-1 [&>li:last-child>button]:border-b-0">
-                                {item?.links?.map((link) => (
-                                  <li key={link.name || link.title}>
-                                    <button
-                                      className="hover:primaryColor hover:primaryBorderColor group block w-full cursor-pointer border-b-2 border-dashed px-3 py-2 text-left transition-all duration-150"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        if (link.open_new_tab || (link.route && link.route.startsWith('http'))) {
-                                          window.open(link.route, '_blank');
-                                        } else if (link.name === "areaConverter") {
-                                          setShowAreaConverter(true);
-                                        } else {
-                                          handleNavigateLinks(e, link);
-                                        }
-                                        setOpenMenu(null);
-                                      }}
-                                    >
-                                      <span className="transition-all duration-150 group-hover:ml-2">
-                                        {truncate((t(link.name) && t(link.name) !== link.name) ? t(link.name) : (link.title || link.name), 26)}
-                                      </span>
-                                    </button>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
+                            return (
+                              <div className={`dropdown-content absolute left-0 top-full z-30 mt-2.5 ${widthClass} max-w-[92vw] p-3 ${headerCfg.dropdownClass}`}>
+                                <div className={`grid ${gridClass} gap-3`}>
+                                  {colBuckets.map((colLinks, colIdx) => {
+                                    let lastGroup = null;
+                                    return (
+                                      <ul key={colIdx} className={`space-y-1 ${colIdx > 0 ? (headerCfg.isDark ? "border-l border-slate-800 pl-3" : "border-l border-slate-100 pl-3") : ""}`}>
+                                        {colLinks.map((link) => {
+                                          const meta = getMenuItemMeta(link.id || link.name);
+                                          const linkTitle = (t(link.name) && t(link.name) !== link.name) ? t(link.name) : (link.title || link.name);
+                                          const showGroupHeading = link.row_group && link.row_group !== lastGroup;
+                                          if (link.row_group) lastGroup = link.row_group;
+                                          return (
+                                            <li key={link.name || link.title}>
+                                              {showGroupHeading && (
+                                                <div className="px-2 pt-1 pb-1 text-[10px] font-extrabold uppercase tracking-wider primaryColor">
+                                                  {link.row_group}
+                                                </div>
+                                              )}
+                                              <button
+                                                className={`group flex w-full cursor-pointer items-start gap-2.5 p-2 text-left transition-all duration-150 ${headerCfg.dropdownItemClass}`}
+                                                onClick={(e) => {
+                                                  e.preventDefault();
+                                                  e.stopPropagation();
+                                                  if (link.open_new_tab || (link.route && link.route.startsWith('http'))) {
+                                                    window.open(link.route, '_blank');
+                                                  } else if (link.name === "areaConverter") {
+                                                    setShowAreaConverter(true);
+                                                  } else {
+                                                    handleNavigateLinks(e, link);
+                                                  }
+                                                  setOpenMenu(null);
+                                                }}
+                                              >
+                                                <span className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0 ${meta.tint}`}>
+                                                  {link.icon || meta.icon}
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                  <span className="block text-xs font-bold leading-snug">
+                                                    {truncate(linkTitle, 32)}
+                                                  </span>
+                                                  {meta.subtitle && (
+                                                    <span className="block text-[11px] opacity-70 truncate mt-0.5">
+                                                      {meta.subtitle}
+                                                    </span>
+                                                  )}
+                                                </span>
+                                              </button>
+                                            </li>
+                                          );
+                                        })}
+                                      </ul>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </li>
                       );
                     }
@@ -1028,34 +1111,26 @@ const activeLang = useActiveLocale();
                     const linkLabel = (translatedLink && translatedLink !== linkKey) ? translatedLink : (item.title || linkKey);
 
                     return (
-                      <li key={item.id} className="hover:primaryColor font-medium text-gray-700">
+                      <li key={item.id}>
                         <Link
                           href={item.route}
-                          className="flex flex-col items-center"
+                          className={`flex items-center gap-1.5 whitespace-nowrap text-sm font-medium ${isLinkActive ? headerCfg.activeNavClass : headerCfg.navLinkClass}`}
                           onClick={() => dispatch(setLockedFilter(null))}
                           target={item.open_new_tab ? "_blank" : undefined}
                         >
-                          <span className={`flex items-center gap-1 text-sm ${isLinkActive ? 'primaryColor font-bold' : ''}`}>
-                            {item.badge && (
-                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
-                                item.badge_color === 'indigo' ? 'text-indigo-700 bg-indigo-50 border-indigo-200' :
-                                item.badge_color === 'amber' ? 'text-amber-700 bg-amber-50 border-amber-200' :
-                                item.badge_color === 'purple' ? 'text-purple-700 bg-purple-50 border-purple-200' :
-                                item.badge_color === 'rose' ? 'text-rose-700 bg-rose-50 border-rose-200' :
-                                'text-emerald-700 bg-emerald-50 border-emerald-200'
-                              }`}>
-                                {item.badge}
-                              </span>
-                            )}
-                            {linkLabel}
-                          </span>
-                          {isLinkActive && (
-                            <div className="flex gap-1 mt-1">
-                              <div className="w-1 h-1 rounded-full primaryBg"></div>
-                              <div className="w-1 h-1 rounded-full primaryBg"></div>
-                              <div className="w-1 h-1 rounded-full primaryBg"></div>
-                            </div>
+                          {item.icon && <span className="text-sm leading-none">{item.icon}</span>}
+                          {item.badge && (
+                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                              item.badge_color === 'indigo' ? 'text-indigo-700 bg-indigo-50 border-indigo-200' :
+                              item.badge_color === 'amber' ? 'text-amber-700 bg-amber-50 border-amber-200' :
+                              item.badge_color === 'purple' ? 'text-purple-700 bg-purple-50 border-purple-200' :
+                              item.badge_color === 'rose' ? 'text-rose-700 bg-rose-50 border-rose-200' :
+                              'text-emerald-700 bg-emerald-50 border-emerald-200'
+                            }`}>
+                              {item.badge}
+                            </span>
                           )}
+                          <span>{linkLabel}</span>
                         </Link>
                       </li>
                     );
@@ -1068,10 +1143,14 @@ const activeLang = useActiveLocale();
                   <button
                     type="button"
                     onClick={() => setIsReelsOpen(true)}
-                    className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 hover:bg-rose-100 px-3.5 py-1.5 text-xs font-bold text-rose-700 transition-all shadow-sm hover:shadow hover:scale-105 active:scale-95"
+                    className={`hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-all shadow-sm hover:shadow active:scale-95 ${
+                      headerCfg.isDark
+                        ? "border-rose-400/30 bg-rose-500/20 text-rose-100 hover:bg-rose-500/30"
+                        : "border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
+                    }`}
                     title="Watch Property Shorts & Reels"
                   >
-                    <span className="text-sm">🎬</span>
+                    <MdOutlinePlayCircle className="size-4 shrink-0" />
                     <span>{t("Reels") || "Reels"}</span>
                   </button>
                 )}
@@ -1085,10 +1164,14 @@ const activeLang = useActiveLocale();
                   <button
                     type="button"
                     onClick={() => setShowPartnerDropdown((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 hover:bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-all shadow-sm hover:shadow"
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-all shadow-sm hover:shadow ${
+                      headerCfg.isDark
+                        ? "border-white/25 bg-white/10 hover:bg-white/20 text-white"
+                        : "primaryBorderColor primaryBgLight primaryColor hover:opacity-90"
+                    }`}
                     title={t("partnerWithUs") || "Partner with Us"}
                   >
-                    <MdOutlineHandshake className="size-4 text-primary" />
+                    <MdOutlineHandshake className={`size-4 shrink-0 ${headerCfg.isDark ? "text-white" : "primaryColor"}`} />
                     <span>{t("partnerWithUs") || "Partner with Us"}</span>
                     <FaChevronDown className={`size-2.5 transition-transform duration-200 ${showPartnerDropdown ? 'rotate-180' : ''}`} />
                   </button>
@@ -1211,7 +1294,7 @@ const activeLang = useActiveLocale();
                 {showPostPropertyBtn && (
                   <Link
                     href="/post-property"
-                    className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-2 border-emerald-600 bg-white hover:bg-emerald-50 text-gray-800 text-xs font-semibold shadow-sm transition-all transform hover:scale-[1.02]"
+                    className="hidden md:inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-full border-2 border-emerald-600 bg-white hover:bg-emerald-50 text-gray-800 text-xs font-semibold shadow-sm transition-all"
                   >
                     <span>{t("postProperty")}</span>
                     <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
@@ -1225,21 +1308,21 @@ const activeLang = useActiveLocale();
                   <WorkspaceRoleSwitcher />
                 </div>
 
-                <div className="hidden items-center gap-3 font-medium xl:flex">
+                <div className={`hidden items-center gap-3 font-medium xl:flex ${headerCfg.actionWrapClass || ""}`}>
                   {userData === null ? (
                     <button
-                      className="hover:primaryBg flex items-center gap-2 rounded bg-gray-900 px-4 py-2 text-white transition-all"
+                      className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-bold transition-all shadow-sm ${headerCfg.loginBtnClass}`}
                       onClick={handleShowLogin}
                     >
-                      <FaRegUserCircle size={16} />
-                      {t("login")}/{t("register")}
+                      <FaRegUserCircle size={15} className="shrink-0" />
+                      <span>{t("login")}/{t("register")}</span>
                     </button>
                   ) : (userData && userData?.name) ||
                     userData?.email ||
                     userData?.mobile ? (
                     <div className="relative dropdown-menu">
                       <button
-                        className="dropdown-trigger hover:primaryColor flex w-max items-center gap-1 bg-transparent p-0 text-base font-medium text-gray-700 transition-all"
+                        className={`dropdown-trigger flex w-max items-center gap-1 bg-transparent p-0 text-base font-medium transition-all ${headerCfg.isDark ? "text-white hover:text-emerald-300" : "hover:primaryColor text-gray-700"}`}
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -1279,6 +1362,17 @@ const activeLang = useActiveLocale();
             </div>
           </div>
         </header>
+        {headerCfg.showCategoryRibbon && !(isStickyNavbar && isScrolled) && (
+          <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 hidden md:block">
+            <div className="container flex items-center gap-2 overflow-x-auto text-xs font-semibold text-slate-700">
+              <Link href={getLocalizedHref("/properties")} className="px-3 py-1 rounded-full bg-emerald-600 text-white shrink-0">{t("allProperties") || "All Properties"}</Link>
+              <Link href={`${getLocalizedHref("/properties")}?property_type=sell`} className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-400 shrink-0">{t("buy") || "Buy"}</Link>
+              <Link href={`${getLocalizedHref("/properties")}?property_type=rent`} className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-400 shrink-0">{t("rent") || "Rent"}</Link>
+              <Link href={getLocalizedHref("/projects")} className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-400 shrink-0">{t("projects") || "New Projects"}</Link>
+              <Link href={getLocalizedHref("/properties-on-map")} className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-400 shrink-0">{t("mapExplorer") || "Map Explorer"}</Link>
+            </div>
+          </div>
+        )}
       </div>
 
       {showLogin && (

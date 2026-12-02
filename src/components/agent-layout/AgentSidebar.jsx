@@ -470,7 +470,7 @@ const AgentSidebar = ({ isMobile = false }) => {
           url: "/agent/subscription",
         },
         {
-          title: t("transactionHistory"),
+          title: t("billingAndInvoices") || t("transactionHistory") || "Billing & Invoices",
           icon: BiDollarCircle,
           url: "/agent/transaction-history",
         },

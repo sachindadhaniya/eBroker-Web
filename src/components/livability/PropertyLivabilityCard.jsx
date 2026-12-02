@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
  * Next-Gen Hyperlocal WalkScore & Livability Index Card
@@ -13,55 +14,18 @@ export default function PropertyLivabilityCard({ propertyId }) {
         let isMounted = true;
         setLoading(true);
 
-        fetch(`/api/proxy?endpoint=properties/${propertyId}/livability`)
-            .then(res => res.json())
+        fetch(`${getApiBaseUrl()}/v1/properties/${propertyId}/livability`)
+            .then(res => (res.ok ? res.json() : null))
             .then(json => {
                 if (isMounted && json && json.status === 'success') {
                     setData(json);
                 } else if (isMounted) {
-                    // Fallback baseline livability data
-                    setData({
-                        status: 'success',
-                        overall_score: 88,
-                        badge: 'Very Walkable',
-                        badge_description: 'Most errands can be accomplished on foot. Excellent connectivity.',
-                        badge_color: '#0453fb',
-                        categories: [
-                            { category: 'Transit & Connectivity', score: 85, items_count: 2 },
-                            { category: 'Schools & Education', score: 92, items_count: 3 },
-                            { category: 'Healthcare & Hospitals', score: 86, items_count: 2 },
-                            { category: 'Shopping & Daily Needs', score: 90, items_count: 4 },
-                            { category: 'Recreation & Lifestyle', score: 88, items_count: 3 },
-                        ],
-                        estimated_commute: {
-                            city_center_mins: 10,
-                            nearest_station: '6 mins drive',
-                            international_airport: '22 mins drive',
-                        }
-                    });
+                    setData(null);
                 }
             })
             .catch(() => {
                 if (isMounted) {
-                    setData({
-                        status: 'success',
-                        overall_score: 88,
-                        badge: 'Very Walkable',
-                        badge_description: 'Most errands can be accomplished on foot. Excellent connectivity.',
-                        badge_color: '#0453fb',
-                        categories: [
-                            { category: 'Transit & Connectivity', score: 85, items_count: 2 },
-                            { category: 'Schools & Education', score: 92, items_count: 3 },
-                            { category: 'Healthcare & Hospitals', score: 86, items_count: 2 },
-                            { category: 'Shopping & Daily Needs', score: 90, items_count: 4 },
-                            { category: 'Recreation & Lifestyle', score: 88, items_count: 3 },
-                        ],
-                        estimated_commute: {
-                            city_center_mins: 10,
-                            nearest_station: '6 mins drive',
-                            international_airport: '22 mins drive',
-                        }
-                    });
+                    setData(null);
                 }
             })
             .finally(() => {

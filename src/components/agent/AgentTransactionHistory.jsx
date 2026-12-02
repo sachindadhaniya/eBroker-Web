@@ -24,7 +24,7 @@ import {
 } from "@/api/apiRoutes";
 import { useSelector } from "react-redux";
 import { useTranslation } from "../context/TranslationContext";
-import { FileText } from "lucide-react";
+import { FileText, Eye } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -38,6 +38,65 @@ import { FaUpload } from "react-icons/fa";
 import { getFormattedDate, RejectionTooltip } from "@/utils/helperFunction";
 import UploadFileReceiptModal from "../ui/upload-recepit-modal";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
+import TaxInvoiceViewer from "@/components/billing/TaxInvoiceViewer";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+
+const buildInvoiceData = (transaction, systemSettings = {}, user = {}) => {
+  if (!transaction) return null;
+  const taxInv = transaction.tax_invoice || {};
+  const hasTaxAmount = Number(transaction.tax_amount || taxInv.total_tax_amount || 0) > 0;
+  const isTaxDoc = taxInv.document_type === 'TAX_INVOICE' || transaction.document_type === 'TAX_INVOICE' || hasTaxAmount;
+  const isGstRegistered = Boolean(systemSettings?.business_gstin || taxInv.seller_gstin);
+
+  const isPostGst = isTaxDoc || (isGstRegistered && hasTaxAmount);
+  const docType = isPostGst ? 'TAX_INVOICE' : 'BILL_OF_SUPPLY';
+
+  const invoiceNumber =
+    taxInv.invoice_number ||
+    transaction.invoice_number ||
+    (isPostGst
+      ? `INV-${String(transaction.id || 1).padStart(6, '0')}`
+      : `BOS-${String(transaction.id || 1).padStart(6, '0')}`);
+
+  const totalAmount = Number(taxInv.total_amount_payable ?? transaction.amount ?? 0);
+  const taxAmount = Number(taxInv.total_tax_amount ?? (isPostGst ? (totalAmount * 0.18 / 1.18) : 0));
+  const taxableAmount = Number(taxInv.taxable_amount ?? (isPostGst ? (totalAmount - taxAmount) : totalAmount));
+
+  return {
+    id: transaction.id,
+    invoice_number: invoiceNumber,
+    document_type: docType,
+    created_at: taxInv.created_at || transaction.created_at,
+    seller_legal_name: taxInv.seller_legal_name || systemSettings?.company_name || 'Square29 Realty Platforms Private Limited',
+    seller_address: taxInv.seller_address || systemSettings?.company_address || '101, Square29 Tech Park, SG Highway, Ahmedabad, Gujarat 380054',
+    seller_pan: taxInv.seller_pan || systemSettings?.business_pan || 'AAECS1234F',
+    seller_gstin: isPostGst ? (taxInv.seller_gstin || systemSettings?.business_gstin || '') : '',
+    seller_state: taxInv.seller_state || systemSettings?.company_state || 'Gujarat',
+    seller_state_code: taxInv.seller_state_code || systemSettings?.company_state_code || '24',
+    buyer_name: taxInv.buyer_name || transaction.customer?.name || user?.name || 'Valued Partner',
+    buyer_email: taxInv.buyer_email || transaction.customer?.email || user?.email || '',
+    buyer_phone: taxInv.buyer_phone || transaction.customer?.mobile || user?.mobile || '',
+    buyer_gstin: taxInv.buyer_gstin || user?.gstin || '',
+    buyer_state: taxInv.buyer_state || user?.state || 'Gujarat',
+    buyer_state_code: taxInv.buyer_state_code || user?.state_code || '24',
+    description: taxInv.description || (transaction.package?.name ? `${transaction.package.name} Partner Package` : (transaction.payment_type ? `Platform Fleet Subscription - ${transaction.payment_type}` : 'Real Estate Professional Services')),
+    sac_code: taxInv.sac_code || '998365',
+    taxable_amount: taxableAmount,
+    discount_amount: Number(taxInv.discount_amount || 0),
+    cgst_amount: Number(taxInv.cgst_amount ?? (isPostGst ? taxAmount / 2 : 0)),
+    sgst_amount: Number(taxInv.sgst_amount ?? (isPostGst ? taxAmount / 2 : 0)),
+    igst_amount: Number(taxInv.igst_amount ?? 0),
+    total_tax_amount: isPostGst ? taxAmount : 0,
+    total_amount_payable: totalAmount,
+    credit_note_number: taxInv.credit_note_number || null,
+  };
+};
 
 const AgentTransactionHistory = () => {
   const router = useRouter();
@@ -102,8 +161,11 @@ const AgentTransactionHistory = () => {
 
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [uploadFileReceiptModal, setUploadFileReceiptModal] = useState(false);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const [isInvoiceViewerOpen, setIsInvoiceViewerOpen] = useState(false);
 
   const systemSettings = useSelector((state) => state?.WebSetting?.data);
+  const userData = useSelector((state) => state?.User?.data);
   const currencySymbol = systemSettings?.currency_symbol;
 
   // Fetch transaction data
@@ -245,10 +307,13 @@ const AgentTransactionHistory = () => {
 
   return (
     <div className="">
-      <div className="mb-6 flex flex-col items-start justify-between md:flex-row md:items-center">
-        <h2 className="mb-4 text-2xl font-bold md:mb-0">
-          {t("transactionHistory")}
-        </h2>
+      <div className="mb-6 flex flex-col items-start justify-between md:flex-row md:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold">
+            {t("billingAndInvoices") || t("transactionHistory") || "Billing & Invoices"}
+          </h2>
+          <p className="text-xs text-gray-500 mt-0.5">View and download your official GST Tax Invoices and statutory Bills of Supply (0% GST)</p>
+        </div>
 
         <div className="w-full md:w-64">
           <Select value={paymentTypeFilter} onValueChange={handleFilterChange} >
@@ -361,12 +426,32 @@ const AgentTransactionHistory = () => {
                       </TableCell>
                       <TableCell className="text-center">
                         {transaction.payment_status === "success" ? (
-                          <div className="flex items-center justify-center">
+                          <div className="flex items-center justify-center gap-1.5">
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <button
-                                    className="primaryBgLight border primaryBorderColor primaryColor flex h-8 w-8 items-center justify-center rounded-md"
+                                    className="border border-indigo-200 bg-indigo-50 text-indigo-700 flex h-8 w-8 items-center justify-center rounded-md hover:bg-indigo-100 transition"
+                                    onClick={() => {
+                                      const inv = buildInvoiceData(transaction, systemSettings, userData);
+                                      setSelectedInvoice(inv);
+                                      setIsInvoiceViewerOpen(true);
+                                    }}
+                                  >
+                                    <Eye className="h-4 w-4" />
+                                  </button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>View Tax Invoice / Bill of Supply</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <button
+                                    className="primaryBgLight border primaryBorderColor primaryColor flex h-8 w-8 items-center justify-center rounded-md hover:opacity-90 transition"
                                     onClick={() => {
                                       handleDownloadInvoice(transaction);
                                     }}
@@ -451,6 +536,22 @@ const AgentTransactionHistory = () => {
           fetchTransactions(pagination.currentPage, paymentTypeFilter)
         }
       />
+
+      {/* Tax Invoice & Bill of Supply Viewer Modal */}
+      <Dialog open={isInvoiceViewerOpen} onOpenChange={setIsInvoiceViewerOpen}>
+        <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 bg-gray-50 rounded-2xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Tax Invoice & Bill of Supply Viewer</DialogTitle>
+            <DialogDescription>Statutory tax invoice and bill of supply details</DialogDescription>
+          </DialogHeader>
+          {selectedInvoice && (
+            <TaxInvoiceViewer
+              invoice={selectedInvoice}
+              onPrint={() => window.print()}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

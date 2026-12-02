@@ -14,7 +14,7 @@ import { Provider, useSelector } from "react-redux";
 import { QueryClient, QueryClientProvider, HydrationBoundary } from "@tanstack/react-query";
 import "react-phone-input-2/lib/style.css";
 import "leaflet/dist/leaflet.css";
-import { Manrope } from "next/font/google";
+import { Public_Sans } from "next/font/google";
 import dynamic from "next/dynamic";
 import { isGoogleMapsProvider } from "@/utils/mapProvider";
 import { hasAdvertisingConsent, hasAnalyticsConsent } from "@/utils/cookieConsent";
@@ -35,11 +35,11 @@ const FCMProvider = dynamic(
   { ssr: false }
 );
 
-const manrope = Manrope({
+const publicSans = Public_Sans({
   subsets: ["latin"],
   display: "swap",
-  weight: ["200", "300", "400", "500", "600", "700", "800"]
-})
+  weight: ["300", "400", "500", "600", "700", "800"],
+});
 
 const MapProviderAssets = () => {
   const webSettings = useSelector((state) => state.WebSetting?.data);
@@ -158,10 +158,10 @@ export default function App({ Component, pageProps }) {
     return () => Router.events.off("routeChangeError", onRouteError)
   }, [])
 
-  // Font
+  // Font (Vuexy Public Sans)
   useEffect(() => {
-    document.body.classList.add(manrope.className)
-  }, [])
+    document.body.classList.add(publicSans.className);
+  }, []);
 
   const router = useRouter();
   const [needsPannellum, setNeedsPannellum] = useState(false);
