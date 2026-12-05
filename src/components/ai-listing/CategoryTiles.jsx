@@ -12,19 +12,19 @@ const CategoryTile = ({ category, isSelected, onSelect }) => {
             type="button"
             onClick={() => onSelect(category)}
             aria-pressed={isSelected}
-            className={`h-16 w-full p-2 rounded-lg border transition-all duration-150 inline-flex items-center gap-3 sm:gap-4 text-start overflow-hidden cursor-pointer ${
+            className={`h-16 w-full p-2 rounded-xl border transition-all duration-150 inline-flex items-center gap-3 sm:gap-4 text-start overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isSelected
-                    ? "primaryBg primaryBorderColor text-white"
-                    : "bg-white newBorderColor hover:border-neutral-300 hover:bg-neutral-50/50 leadColor"
+                    ? "primaryBg primaryBorderColor text-white shadow-soft-sm"
+                    : "bg-card border-border hover:border-primary/40 hover:bg-muted/50 text-foreground"
             }`}
         >
-            <div className="w-12 h-12 rounded-lg bg-stone-100 flex items-center justify-center shrink-0">
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? "bg-white/15" : "bg-muted"}`}>
                 <div className="w-6 h-6 flex items-center justify-center">
                     <ImageWithPlaceholder src={category.image} alt={name} className="w-6 h-6 object-contain" />
                 </div>
             </div>
             <div className="flex flex-col justify-center items-start overflow-hidden min-w-0 flex-1">
-                <span className={`font-semibold text-sm sm:text-base truncate w-full ${isSelected ? "text-white" : "leadColor"}`}>{name}</span>
+                <span className={`font-semibold text-sm sm:text-base truncate w-full ${isSelected ? "text-white" : "text-foreground"}`}>{name}</span>
             </div>
         </button>
     );
@@ -40,7 +40,7 @@ const PagerArrow = ({ direction, disabled, onClick, label }) => (
         onClick={onClick}
         disabled={disabled}
         aria-label={label}
-        className="w-9 h-9 rounded-full border newBorderColor bg-white brandColor flex items-center justify-center transition-colors hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        className="w-9 h-9 rounded-full border border-border bg-card text-foreground flex items-center justify-center transition-colors hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
         {direction === "prev" ? <FiChevronLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" /> : <FiChevronRight className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />}
     </button>
@@ -109,7 +109,7 @@ const CategoryTiles = ({ categories = [], isLoading, selectedCategory, onSelect,
                                 disabled={isLoadingMore}
                                 aria-label={`${t("page")} ${index + 1}`}
                                 aria-current={index === currentPage}
-                                className={`h-2 rounded-full transition-all cursor-pointer ${index === currentPage ? "w-6 primaryBg" : "w-2 bg-neutral-300 hover:bg-neutral-400"}`}
+                                className={`h-2 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${index === currentPage ? "w-6 primaryBg" : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"}`}
                             />
                         ))}
                     </div>

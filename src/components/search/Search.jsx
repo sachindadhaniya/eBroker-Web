@@ -216,7 +216,7 @@ const Search = () => {
               alt="Ad Below Breadcrumb"
               width={1920}
               height={350}
-              className={`w-full h-full aspect-[1920/350] object-cover rounded-2xl ${belowBreadcrumbAdBanner?.external_link_url || belowBreadcrumbAdBanner?.property?.slug_id ? 'cursor-pointer' : ''}`}
+              className={`w-full h-full aspect-[1920/350] object-cover rounded-2xl border border-border shadow-card hover:shadow-card-hover transition-shadow ${belowBreadcrumbAdBanner?.external_link_url || belowBreadcrumbAdBanner?.property?.slug_id ? 'cursor-pointer' : ''}`}
 
             />
           </div>
@@ -291,7 +291,7 @@ const Search = () => {
                   alt="Ad Below Sidebar Filter"
                   width={387}
                   height={587}
-                  className={`w-full h-full aspect-[387/587] object-cover rounded-2xl ${belowSidebarFilterAdBanner?.external_link_url || belowSidebarFilterAdBanner?.property?.slug_id ? 'cursor-pointer' : ''}`}
+                  className={`w-full h-full aspect-[387/587] object-cover rounded-2xl border border-border shadow-card hover:shadow-card-hover transition-shadow ${belowSidebarFilterAdBanner?.external_link_url || belowSidebarFilterAdBanner?.property?.slug_id ? 'cursor-pointer' : ''}`}
                 />
               </div>
             )}
@@ -355,7 +355,7 @@ const Search = () => {
               <div className="mt-8 flex justify-center">
                 <Button
                   onClick={loadMore}
-                  className="border font-medium text-base brandBorder bg-transparent brandColor hover:primaryBg hover:text-white hover:border-none"
+                  className="border font-semibold text-base rounded-xl px-6 py-2.5 brandBorder bg-card brandColor shadow-soft-xs hover:primaryBg hover:text-white hover:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {t("loadMore")} {t("listing")}
                 </Button>
@@ -378,7 +378,7 @@ const Search = () => {
               alt="Ad Above Footer"
               width={1920}
               height={350}
-              className={`w-full h-full aspect-[1920/350] object-cover rounded-2xl ${aboveFooterAdBanner?.external_link_url || aboveFooterAdBanner?.property?.slug_id ? 'cursor-pointer' : ''}`}
+              className={`w-full h-full aspect-[1920/350] object-cover rounded-2xl border border-border shadow-card hover:shadow-card-hover transition-shadow ${aboveFooterAdBanner?.external_link_url || aboveFooterAdBanner?.property?.slug_id ? 'cursor-pointer' : ''}`}
             />
           </div>
         )}

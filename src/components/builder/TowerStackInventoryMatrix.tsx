@@ -16,42 +16,42 @@ export const STATUS_CONFIG: Record<string, { label: string; bg: string; text: st
     bg: 'bg-emerald-500 hover:bg-emerald-600',
     text: 'text-white',
     border: 'border-emerald-600',
-    badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
   },
   HOLD: {
     label: '60m Hold',
     bg: 'bg-amber-500 hover:bg-amber-600',
     text: 'text-white',
     border: 'border-amber-600',
-    badge: 'bg-amber-100 text-amber-800 border-amber-300',
+    badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
   },
   RESERVED: {
     label: 'Reserved',
     bg: 'bg-blue-500 hover:bg-blue-600',
     text: 'text-white',
     border: 'border-blue-600',
-    badge: 'bg-blue-100 text-blue-800 border-blue-300',
+    badge: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
   },
   BOOKED: {
     label: 'Booked',
     bg: 'bg-purple-600 hover:bg-purple-700',
     text: 'text-white',
     border: 'border-purple-700',
-    badge: 'bg-purple-100 text-purple-800 border-purple-300',
+    badge: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
   },
   SOLD: {
     label: 'Sold',
     bg: 'bg-rose-500',
     text: 'text-white',
     border: 'border-rose-600',
-    badge: 'bg-rose-100 text-rose-800 border-rose-300',
+    badge: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
   },
   BLOCKED: {
     label: 'Blocked',
-    bg: 'bg-slate-400',
+    bg: 'bg-slate-400 dark:bg-slate-600',
     text: 'text-white',
     border: 'border-slate-500',
-    badge: 'bg-slate-100 text-slate-800 border-slate-300',
+    badge: 'bg-muted text-muted-foreground border-border',
   },
 };
 
@@ -227,7 +227,7 @@ export default function TowerStackInventoryMatrix({
   const costSheet = activeUnit?.cost_sheet;
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
+    <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-soft-lg overflow-hidden">
       {/* Header Summary & Legend */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -362,21 +362,21 @@ export default function TowerStackInventoryMatrix({
       <div className="p-6 sm:p-8">
         {loading && !data ? (
           <div className="py-20 text-center">
-            <RefreshCw className="w-8 h-8 text-indigo-600 animate-spin mx-auto mb-3" />
-            <p className="text-sm font-bold text-gray-700">Loading Tower Stack Grid & Cost Sheets...</p>
+            <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
+            <p className="text-sm font-bold text-muted-foreground">Loading Tower Stack Grid & Cost Sheets...</p>
           </div>
         ) : activeTower ? (
           <div className="space-y-3">
             {/* Filter Controls Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 bg-slate-50 border border-slate-200 rounded-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 bg-muted/50 border border-border rounded-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-slate-500 uppercase tracking-wider text-[10px] font-bold">Filters:</span>
+                <span className="text-muted-foreground uppercase tracking-wider text-[10px] font-bold">Filters:</span>
                 
                 {/* Status Filter */}
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="text-xs font-semibold bg-background border border-input rounded-xl px-2.5 py-1.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="AVAILABLE">Available Only</option>
@@ -391,7 +391,7 @@ export default function TowerStackInventoryMatrix({
                 <select
                   value={bhkFilter}
                   onChange={(e) => setBhkFilter(e.target.value)}
-                  className="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="text-xs font-semibold bg-background border border-input rounded-xl px-2.5 py-1.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="ALL">All BHK Configurations</option>
                   <option value="1">1 BHK</option>
@@ -404,7 +404,7 @@ export default function TowerStackInventoryMatrix({
                 <select
                   value={facingFilter}
                   onChange={(e) => setFacingFilter(e.target.value)}
-                  className="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="text-xs font-semibold bg-background border border-input rounded-xl px-2.5 py-1.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="ALL">All Facings / Vastu</option>
                   <option value="North">North (Vastu Favorable)</option>
@@ -424,7 +424,7 @@ export default function TowerStackInventoryMatrix({
                     setBhkFilter('ALL');
                     setFacingFilter('ALL');
                   }}
-                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition"
+                  className="text-xs font-bold text-primary hover:text-primary/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                 >
                   Clear Filters
                 </button>
@@ -432,8 +432,8 @@ export default function TowerStackInventoryMatrix({
             </div>
 
             {/* Legend Bar */}
-            <div className="flex flex-wrap items-center gap-4 py-2 px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
-              <span className="text-slate-500 uppercase tracking-wider text-[10px]">Legend:</span>
+            <div className="flex flex-wrap items-center gap-4 py-2 px-4 bg-muted/50 border border-border rounded-xl text-xs font-semibold text-foreground">
+              <span className="text-muted-foreground uppercase tracking-wider text-[10px]">Legend:</span>
               {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
                 <div key={key} className="flex items-center gap-1.5">
                   <span className={`w-3 h-3 rounded ${cfg.bg}`} />
@@ -606,13 +606,13 @@ export default function TowerStackInventoryMatrix({
               </div>
             ) : (
               /* 2D Stack Matrix Grid */
-              <div className="border border-gray-200 rounded-2xl overflow-hidden divide-y divide-gray-100 bg-gray-50/50">
+              <div className="border border-border rounded-2xl overflow-hidden divide-y divide-border bg-muted/30">
                 {activeTower.floors && [...activeTower.floors].reverse().map((floor: any) => (
-                  <div key={floor.id} className="flex items-stretch bg-white hover:bg-slate-50/50 transition-colors">
+                  <div key={floor.id} className="flex items-stretch bg-card hover:bg-muted/40 transition-colors">
                     {/* Floor Label */}
-                    <div className="w-24 sm:w-28 flex-shrink-0 bg-slate-100 border-r border-gray-200 flex flex-col justify-center items-center p-2 text-center">
-                      <span className="text-[10px] uppercase font-bold text-slate-500">Floor</span>
-                      <span className="text-base font-black text-slate-800 font-mono">
+                    <div className="w-24 sm:w-28 flex-shrink-0 bg-muted border-e border-border flex flex-col justify-center items-center p-2 text-center">
+                      <span className="text-[10px] uppercase font-bold text-muted-foreground">Floor</span>
+                      <span className="text-base font-black text-foreground font-mono">
                         {floor.floor_number === 0 ? 'G' : floor.floor_number}
                       </span>
                     </div>
@@ -635,7 +635,7 @@ export default function TowerStackInventoryMatrix({
                             key={unit.id}
                             type="button"
                             onClick={() => setActiveUnit(unit)}
-                            className={`relative p-3 rounded-xl border text-left transition-all min-w-[110px] sm:min-w-[130px] flex-1 max-w-[180px] shadow-sm ${
+                            className={`relative p-3 rounded-xl border text-start transition-all min-w-[110px] sm:min-w-[130px] flex-1 max-w-[180px] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                               isSelected 
                                 ? 'ring-4 ring-indigo-500 scale-105 z-10' 
                                 : 'hover:scale-[1.02]'
@@ -675,7 +675,7 @@ export default function TowerStackInventoryMatrix({
             )}
           </div>
         ) : (
-          <div className="p-12 text-center text-gray-500">
+          <div className="p-12 text-center text-muted-foreground">
             No towers or units found for this project.
           </div>
         )}
@@ -684,9 +684,9 @@ export default function TowerStackInventoryMatrix({
       {/* Cost Sheet Slide-Out Drawer / Modal */}
       {activeUnit && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end animate-fadeIn">
-          <div className="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col overflow-hidden animate-slideInRight">
+          <div className="w-full max-w-lg bg-card text-card-foreground h-full shadow-soft-lg border-s border-border flex flex-col overflow-hidden animate-slideInRight">
             {/* Drawer Header */}
-            <div className="p-6 bg-slate-900 text-white flex items-center justify-between">
+            <div className="p-6 bg-slate-900 dark:bg-slate-950 text-white flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 bg-indigo-950 px-2.5 py-0.5 rounded-full border border-indigo-800">
                   Unit Cost Sheet Breakdown
@@ -703,7 +703,7 @@ export default function TowerStackInventoryMatrix({
               <button
                 type="button"
                 onClick={() => setActiveUnit(null)}
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300"
+                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -712,21 +712,21 @@ export default function TowerStackInventoryMatrix({
             {/* Cost Sheet Content */}
             <div className="p-6 overflow-y-auto flex-1 space-y-6">
               {/* Status & Quick Toggle */}
-              <div className="flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+              <div className="flex items-center justify-between p-3.5 bg-muted/50 rounded-2xl border border-border">
                 <div>
-                  <span className="text-[11px] text-slate-500 font-semibold block">Current Unit Status</span>
+                  <span className="text-[11px] text-muted-foreground font-semibold block">Current Unit Status</span>
                   <span className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-black border ${
-                    STATUS_CONFIG[activeUnit.status]?.badge || 'bg-gray-100 text-gray-800'
+                    STATUS_CONFIG[activeUnit.status]?.badge || 'bg-muted text-foreground'
                   }`}>
                     {STATUS_CONFIG[activeUnit.status]?.label || activeUnit.status}
                   </span>
                 </div>
                 {activeUnit.status === 'HOLD' && activeUnit.hold_expires_at && (
-                  <div className="text-right">
-                    <span className="text-[11px] text-amber-600 font-bold block flex items-center gap-1 justify-end">
+                  <div className="text-end">
+                    <span className="text-[11px] text-amber-600 dark:text-amber-400 font-bold block flex items-center gap-1 justify-end">
                       <Clock className="w-3.5 h-3.5" /> Hold Window
                     </span>
-                    <span className="text-xs font-mono font-bold text-slate-800">
+                    <span className="text-xs font-mono font-bold text-foreground">
                       {new Date(activeUnit.hold_expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -734,14 +734,14 @@ export default function TowerStackInventoryMatrix({
               </div>
 
               {/* Gender Toggle for Gujarat Registration Fee */}
-              <div className="flex items-center justify-between p-3 bg-indigo-50 border border-indigo-100 rounded-xl">
-                <span className="text-xs font-bold text-indigo-900">Buyer Registration Category:</span>
+              <div className="flex items-center justify-between p-3 bg-primary/10 border border-primary/20 rounded-xl">
+                <span className="text-xs font-bold text-foreground">Buyer Registration Category:</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setBuyerGender('MALE')}
-                    className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                      buyerGender === 'MALE' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-700 border'
+                    className={`px-3 py-1 text-xs font-bold rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      buyerGender === 'MALE' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-background text-foreground border border-border'
                     }`}
                   >
                     Male (1% Fee)
@@ -749,8 +749,8 @@ export default function TowerStackInventoryMatrix({
                   <button
                     type="button"
                     onClick={() => setBuyerGender('FEMALE')}
-                    className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                      buyerGender === 'FEMALE' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-700 border'
+                    className={`px-3 py-1 text-xs font-bold rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      buyerGender === 'FEMALE' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-background text-foreground border border-border'
                     }`}
                   >
                     Female (0% Exemption)
@@ -760,72 +760,72 @@ export default function TowerStackInventoryMatrix({
 
               {/* All-Inclusive Indian Price Breakdown Table */}
               {costSheet && (
-                <div className="border border-gray-200 rounded-2xl overflow-hidden divide-y divide-gray-100 text-xs">
-                  <div className="bg-slate-100 p-3 font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">
+                <div className="border border-border rounded-2xl overflow-hidden divide-y divide-border text-xs">
+                  <div className="bg-muted p-3 font-extrabold text-foreground uppercase tracking-wider text-[11px]">
                     1. Base Agreement Value
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">Base Unit Rate ({costSheet.super_builtup_area} sq.ft @ ₹{costSheet.base_rate_sqft}/sqft)</span>
-                    <span className="font-mono font-bold text-slate-900">₹{costSheet.base_price.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Base Unit Rate ({costSheet.super_builtup_area} sq.ft @ ₹{costSheet.base_rate_sqft}/sqft)</span>
+                    <span className="font-mono font-bold text-foreground">₹{costSheet.base_price.toLocaleString()}</span>
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">Floor Rise Charges (Floor {costSheet.floor_number})</span>
-                    <span className="font-mono font-bold text-slate-900">+₹{costSheet.floor_rise_total.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Floor Rise Charges (Floor {costSheet.floor_number})</span>
+                    <span className="font-mono font-bold text-foreground">+₹{costSheet.floor_rise_total.toLocaleString()}</span>
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">Preferential Location Charge (PLC)</span>
-                    <span className="font-mono font-bold text-slate-900">+₹{costSheet.plc_charge.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Preferential Location Charge (PLC)</span>
+                    <span className="font-mono font-bold text-foreground">+₹{costSheet.plc_charge.toLocaleString()}</span>
                   </div>
-                  <div className="p-3 bg-slate-50 flex justify-between font-bold text-slate-900">
+                  <div className="p-3 bg-muted/50 flex justify-between font-bold text-foreground">
                     <span>Agreement Value (A)</span>
-                    <span className="font-mono text-indigo-700 font-extrabold">₹{costSheet.agreement_value.toLocaleString()}</span>
+                    <span className="font-mono text-primary font-extrabold">₹{costSheet.agreement_value.toLocaleString()}</span>
                   </div>
 
-                  <div className="bg-slate-100 p-3 font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">
+                  <div className="bg-muted p-3 font-extrabold text-foreground uppercase tracking-wider text-[11px]">
                     2. Mandatory Development Charges (B)
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">Infrastructure / AEC / RUDA / Electricity / Gas</span>
-                    <span className="font-mono font-bold text-slate-900">₹{costSheet.infra_charges.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Infrastructure / AEC / RUDA / Electricity / Gas</span>
+                    <span className="font-mono font-bold text-foreground">₹{costSheet.infra_charges.toLocaleString()}</span>
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">Clubhouse & Community Amenities</span>
-                    <span className="font-mono font-bold text-slate-900">₹{costSheet.clubhouse_charges.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Clubhouse & Community Amenities</span>
+                    <span className="font-mono font-bold text-foreground">₹{costSheet.clubhouse_charges.toLocaleString()}</span>
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">Reserved Covered Parking Space</span>
-                    <span className="font-mono font-bold text-slate-900">₹{costSheet.parking_charges.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Reserved Covered Parking Space</span>
+                    <span className="font-mono font-bold text-foreground">₹{costSheet.parking_charges.toLocaleString()}</span>
                   </div>
 
-                  <div className="bg-slate-100 p-3 font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">
+                  <div className="bg-muted p-3 font-extrabold text-foreground uppercase tracking-wider text-[11px]">
                     3. Statutory Taxes & Government Duties (C)
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">Goods & Services Tax (GST @ {costSheet.gst_rate}%)</span>
-                    <span className="font-mono font-bold text-slate-900">₹{costSheet.gst_amount.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Goods & Services Tax (GST @ {costSheet.gst_rate}%)</span>
+                    <span className="font-mono font-bold text-foreground">₹{costSheet.gst_amount.toLocaleString()}</span>
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">Gujarat Stamp Duty ({costSheet.stamp_duty_pct}%)</span>
-                    <span className="font-mono font-bold text-slate-900">₹{costSheet.stamp_duty_amount.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Gujarat Stamp Duty ({costSheet.stamp_duty_pct}%)</span>
+                    <span className="font-mono font-bold text-foreground">₹{costSheet.stamp_duty_amount.toLocaleString()}</span>
                   </div>
                   <div className="p-3 flex justify-between">
-                    <span className="text-slate-600">
+                    <span className="text-muted-foreground">
                       Registration Fee ({buyerGender === 'FEMALE' ? '0% Gujarat Female Benefit' : `${costSheet.registration_fee_pct}%`})
                     </span>
-                    <span className="font-mono font-bold text-slate-900">
+                    <span className="font-mono font-bold text-foreground">
                       ₹{buyerGender === 'FEMALE' ? '0' : costSheet.registration_fee_amount.toLocaleString()}
                     </span>
                   </div>
 
                   {/* Grand Total Highlight Box */}
-                  <div className="p-4 bg-emerald-50 border-t-2 border-emerald-500 flex justify-between items-center text-emerald-900">
+                  <div className="p-4 bg-emerald-500/15 border-t-2 border-emerald-500 flex justify-between items-center text-emerald-800 dark:text-emerald-200">
                     <div>
                       <span className="font-black text-sm block">All-Inclusive Grand Total (A+B+C)</span>
-                      <span className="text-[11px] text-emerald-700">
+                      <span className="text-[11px] opacity-90">
                         Estimated EMI: ₹{costSheet.estimated_monthly_emi.toLocaleString()}/mo
                       </span>
                     </div>
-                    <span className="font-black text-lg font-mono text-emerald-800">
+                    <span className="font-black text-lg font-mono">
                       {costSheet.formatted_grand_total}
                     </span>
                   </div>
@@ -836,7 +836,7 @@ export default function TowerStackInventoryMatrix({
               <div className="space-y-3 pt-2">
                 {isStaff || userRole.startsWith('BUILDER') ? (
                   <>
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                       Builder Staff State Controls
                     </span>
                     <div className="grid grid-cols-2 gap-2.5">
@@ -844,7 +844,7 @@ export default function TowerStackInventoryMatrix({
                         type="button"
                         onClick={() => handleTransition('HOLD', 'Held by Sales Executive')}
                         disabled={transitioning || activeUnit.status === 'HOLD'}
-                        className="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs disabled:opacity-40 transition-all flex items-center justify-center gap-1.5"
+                        className="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs disabled:opacity-40 transition-all flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Clock className="w-4 h-4" /> Put on 60m Hold
                       </button>
@@ -853,7 +853,7 @@ export default function TowerStackInventoryMatrix({
                         type="button"
                         onClick={() => handleTransition('AVAILABLE', 'Released hold back to open inventory')}
                         disabled={transitioning || activeUnit.status === 'AVAILABLE'}
-                        className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs disabled:opacity-40 transition-all flex items-center justify-center gap-1.5"
+                        className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs disabled:opacity-40 transition-all flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <CheckCircle2 className="w-4 h-4" /> Release to Available
                       </button>
@@ -862,7 +862,7 @@ export default function TowerStackInventoryMatrix({
                         type="button"
                         onClick={() => handleTransition('BOOKED', 'Customer booking token confirmed')}
                         disabled={transitioning || activeUnit.status === 'BOOKED'}
-                        className="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs disabled:opacity-40 transition-all flex items-center justify-center gap-1.5"
+                        className="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs disabled:opacity-40 transition-all flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Bookmark className="w-4 h-4" /> Mark Booked
                       </button>
@@ -871,7 +871,7 @@ export default function TowerStackInventoryMatrix({
                         type="button"
                         onClick={() => handleTransition('BLOCKED', 'Management lock / VVIP reserved')}
                         disabled={transitioning || activeUnit.status === 'BLOCKED'}
-                        className="p-2.5 rounded-xl bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs disabled:opacity-40 transition-all flex items-center justify-center gap-1.5"
+                        className="p-2.5 rounded-xl bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs disabled:opacity-40 transition-all flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Lock className="w-4 h-4" /> Management Block
                       </button>
@@ -882,14 +882,14 @@ export default function TowerStackInventoryMatrix({
                     <button
                       type="button"
                       onClick={() => toast.success('Official PDF Cost Sheet downloaded!')}
-                      className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all"
+                      className="w-full py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Download className="w-4 h-4" /> Download Official Cost Sheet PDF
                     </button>
                     <button
                       type="button"
                       onClick={() => toast.success('Enquiry sent to builder sales desk!')}
-                      className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all"
+                      className="w-full py-2.5 bg-muted hover:bg-muted/80 text-foreground rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Building2 className="w-4 h-4" /> Request Site Visit for Unit {activeUnit.unit_number}
                     </button>

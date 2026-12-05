@@ -238,11 +238,11 @@ const ChatMessage = ({
         return (
           <div className="flex flex-col">
             <div className="mb-1 flex items-center gap-2">
-              <div className="rounded bg-gray-200 p-2">
+              <div className="rounded-lg bg-muted p-2 text-foreground">
                 <IoDocumentOutline className="h-5 w-5" />
               </div>
               <span
-                className="cursor-pointer text-blue-500 underline"
+                className="cursor-pointer primaryColor underline"
                 onClick={() =>
                   window.open(
                     file instanceof File ? URL.createObjectURL(file) : file,
@@ -272,8 +272,8 @@ const ChatMessage = ({
           <div className="flex">
             <div>
               <DropdownMenu>
-                <DropdownMenuTrigger className="focus:outline-none">
-                  <BsThreeDotsVertical className="text-sm text-gray-600" />
+                <DropdownMenuTrigger className="rounded-md p-1 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <BsThreeDotsVertical className="text-sm text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align={isRtl ? "end" : "start"} className="w-full">
                   <DropdownMenuItem
@@ -298,9 +298,9 @@ const ChatMessage = ({
         {/* Message Bubble */}
         <div className="flex w-auto max-w-[80%] flex-col md:max-w-[70%]">
           <div
-            className={`relative w-full rounded-lg p-1 text-base md:p-2 ${isUser
-              ? 'primaryBackgroundBg secondryTextColor ml-auto text-end after:absolute after:right-[-18px] after:top-[3px] after:border-[10px] after:border-transparent after:border-l-[var(--primary-background)] after:content-[""] md:after:right-[-20px] md:after:top-[8px] md:after:border-[12px]'
-              : 'primaryBgLight before:absolute before:left-[-18px] before:top-[2px] before:border-[10px] before:border-transparent before:border-r-[#f6fafa] before:content-[""] md:before:left-[-23px] md:before:top-[6px] md:before:border-[15px]'
+            className={`relative w-full rounded-2xl px-3 py-2 text-base shadow-soft-xs ${isUser
+              ? 'bg-muted text-foreground ms-auto text-end border border-border'
+              : 'primaryBgLight text-foreground border border-border'
               }`}
           >
             {/* Render Audio */}
@@ -334,7 +334,7 @@ const ChatMessage = ({
 
           {/* Time - only show time, not date */}
           <span
-            className={`${isUser ? "text-end" : "text-start"} mt-1 text-[10px] text-xs text-gray-500`}
+            className={`${isUser ? "text-end" : "text-start"} mt-1 text-xs text-muted-foreground`}
           >
             {formatTimeOnly(message.created_at)}
           </span>
@@ -343,7 +343,7 @@ const ChatMessage = ({
         {/* User Avatar */}
         {isUser && userData?.profile && (
           <div className="flex">
-            {/* <div className="flex h-8 w-8 items-center overflow-hidden rounded-full bg-gray-200 sm:h-10 sm:w-10 md:h-12 md:w-12">
+            {/* <div className="flex h-8 w-8 items-center overflow-hidden rounded-full bg-muted sm:h-10 sm:w-10 md:h-12 md:w-12">
               <ImageWithPlaceholder
                 src={message?.user_profile || userData?.profile}
                 alt="User"
@@ -352,8 +352,8 @@ const ChatMessage = ({
             </div> */}
             <div className="">
               <DropdownMenu>
-                <DropdownMenuTrigger className="focus:outline-none">
-                  <BsThreeDotsVertical className="text-sm text-gray-600" />
+                <DropdownMenuTrigger className="rounded-md p-1 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <BsThreeDotsVertical className="text-sm text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-full">
                   <DropdownMenuItem
@@ -380,7 +380,7 @@ const ChatMessage = ({
   // Render a date bubble
   const renderDateBubble = (dateString) => (
     <div className="flex justify-center my-4" key={dateString}>
-      <div className="px-4 py-1 bg-gray-100 rounded-full text-xs text-gray-600 shadow-sm">
+      <div className="px-4 py-1 bg-muted border border-border rounded-full text-xs text-muted-foreground shadow-soft-xs">
         {dateString}
       </div>
     </div>

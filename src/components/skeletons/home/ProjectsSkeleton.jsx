@@ -10,33 +10,33 @@ const ProjectCardSkeleton = () => {
                 <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
 
                 {/* Status badge skeleton - top left (Under Development) */}
-                <div className="absolute left-4 top-4 z-5">
-                    <Skeleton className="h-8 w-36 rounded" />
+                <div className="absolute start-4 top-4 z-5">
+                    <Skeleton className="h-8 w-36 rounded-xl" />
                 </div>
 
                 {/* Heart icon skeleton - top right */}
-                <div className="absolute right-4 top-4">
-                    <Skeleton className="h-9 w-9 rounded-lg" />
+                <div className="absolute end-4 top-4">
+                    <Skeleton className="h-9 w-9 rounded-xl" />
                 </div>
             </div>
 
             {/* Dark content section */}
-            <div className="rounded-t-2xl bg-zinc-900 p-4">
+            <div className="rounded-t-2xl bg-slate-900 p-4">
                 <div className="flex w-full flex-row gap-3 justify-between">
                     <div className="flex w-fit flex-col gap-6">
                         {/* Category badge skeleton */}
-                        <Skeleton className="h-9 w-28 rounded-lg bg-zinc-700" />
+                        <Skeleton className="h-9 w-28 rounded-xl bg-white/20" />
 
                         <div className="flex flex-col gap-2">
                             {/* Title skeleton */}
-                            <Skeleton className="h-6 w-44 bg-zinc-700" />
+                            <Skeleton className="h-6 w-44 bg-white/20" />
                             {/* Location skeleton */}
-                            <Skeleton className="h-5 w-36 bg-zinc-700" />
+                            <Skeleton className="h-5 w-36 bg-white/15" />
                         </div>
                     </div>
 
                     {/* Premium badge skeleton */}
-                    <Skeleton className="h-10 w-10 md:h-10 md:w-24 rounded-full bg-zinc-700 shrink-0" />
+                    <Skeleton className="h-10 w-10 md:h-10 md:w-24 rounded-full bg-white/20 shrink-0" />
                 </div>
             </div>
         </div>
@@ -46,7 +46,7 @@ const ProjectCardSkeleton = () => {
 // Skeleton for projects section - matches HomeNewSectionTwo layout with projects_section type
 const ProjectsSkeleton = () => {
     return (
-        <div className="bg-white h-[850px] md:h-[720px]">
+        <div className="bg-background h-[850px] md:h-[720px]">
             <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
                 <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
                     {/* Header section */}
@@ -57,7 +57,7 @@ const ProjectsSkeleton = () => {
                             <Skeleton className="h-6 md:h-9 w-56 md:w-72" />
                         </div>
                         {/* Button skeleton - hidden on mobile */}
-                        <Skeleton className="hidden md:block h-12 w-44 rounded-lg shrink-0" />
+                        <Skeleton className="hidden md:block h-12 w-44 rounded-xl shrink-0" />
                     </div>
 
                     {/* Mobile Carousel skeleton - single card */}
@@ -70,7 +70,7 @@ const ProjectsSkeleton = () => {
 
                         {/* Mobile button skeleton */}
                         <div className="flex justify-center mt-4 mb-4">
-                            <Skeleton className="h-10 w-40 rounded-lg" />
+                            <Skeleton className="h-10 w-40 rounded-xl" />
                         </div>
 
                         {/* Mobile navigation dots and arrows */}

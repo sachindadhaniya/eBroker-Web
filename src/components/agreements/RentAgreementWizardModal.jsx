@@ -168,10 +168,10 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-gray-100 my-8">
+            <div className="bg-card text-card-foreground rounded-2xl shadow-card max-w-3xl w-full overflow-hidden border border-border my-8">
                 {/* Header */}
                 <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-sky-900 text-white px-6 py-5">
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center gap-3">
                         <div>
                             <span className="text-xs font-semibold uppercase tracking-wider text-amber-300 bg-amber-400/20 px-2.5 py-0.5 rounded-full">
                                 Legal PropTech Suite
@@ -190,8 +190,8 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                     key={lang}
                                     type="button"
                                     onClick={() => setLanguage(lang)}
-                                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
-                                        language === lang ? 'bg-amber-400 text-gray-900 shadow' : 'text-white hover:bg-white/10'
+                                    className={`px-3 py-1 rounded-xl text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                        language === lang ? 'bg-amber-400 text-slate-900 shadow' : 'text-white hover:bg-white/10'
                                     }`}
                                 >
                                     {lang === 'en' ? 'English' : lang === 'gu' ? 'ગુજરાતી' : 'हिंदी'}
@@ -223,34 +223,34 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                 {/* Body Content */}
                 <div className="p-6 max-h-[68vh] overflow-y-auto">
                     {error && (
-                        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+                        <div className="mb-4 p-3 bg-destructive/10 border border-destructive/30 text-destructive rounded-xl text-sm">
                             {error}
                         </div>
                     )}
 
                     {executedAgreement && (
                         <div className="space-y-4">
-                            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-900">
+                            <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-300">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <h3 className="font-bold text-base">Official Agreement Executed &amp; Stamped</h3>
                                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
                                         {executedAgreement.esign_status || executedAgreement.status || 'STAMP_PAID'}
                                     </span>
                                 </div>
-                                <p className="text-xs text-emerald-800 mt-1">
+                                <p className="text-xs text-emerald-700/90 dark:text-emerald-300/90 mt-1">
                                     Code: <strong className="font-mono">{executedAgreement.agreement_code}</strong>
                                     {executedAgreement.estamp_certificate_no ? ` • Certificate: ${executedAgreement.estamp_certificate_no}` : ''}
                                 </p>
                             </div>
 
-                            <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-2">
+                            <div className="p-4 bg-muted/50 border border-border rounded-2xl text-xs space-y-2">
                                 <div className="flex justify-between gap-4">
-                                    <span className="text-gray-500">eSign Provider:</span>
-                                    <span className="font-semibold text-gray-900 uppercase">{executedAgreement.esign_provider || 'internal_pdf'}</span>
+                                    <span className="text-muted-foreground">eSign Provider:</span>
+                                    <span className="font-semibold text-foreground uppercase">{executedAgreement.esign_provider || 'internal_pdf'}</span>
                                 </div>
                                 <div className="flex justify-between gap-4">
-                                    <span className="text-gray-500">SHA-256 Digest:</span>
-                                    <span className="font-mono text-gray-900">
+                                    <span className="text-muted-foreground">SHA-256 Digest:</span>
+                                    <span className="font-mono text-foreground">
                                         {executedAgreement.document_hash
                                             ? `${executedAgreement.document_hash.slice(0, 16)}...${executedAgreement.document_hash.slice(-12)}`
                                             : 'Generated on PDF stream'}
@@ -268,7 +268,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                             'noopener,noreferrer'
                                         )
                                     }
-                                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow"
+                                    className="px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     Download Verified PDF
                                 </button>
@@ -276,7 +276,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                     type="button"
                                     disabled={verifying}
                                     onClick={handleVerifyIntegrity}
-                                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow disabled:opacity-50"
+                                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     {verifying ? 'Verifying...' : 'Verify Cryptographic Integrity'}
                                 </button>
@@ -286,8 +286,8 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                 <div
                                     className={`p-3 rounded-xl border text-xs ${
                                         verificationResult.hash_verified
-                                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                                            : 'bg-rose-50 border-rose-300 text-rose-900'
+                                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                                            : 'bg-destructive/10 border-destructive/30 text-destructive'
                                     }`}
                                 >
                                     <strong>
@@ -306,81 +306,81 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                     {/* Step 1: Parties */}
                     {step === 1 && (
                         <div className="space-y-4">
-                            <h3 className="font-semibold text-gray-800 text-sm border-b pb-2">
+                            <h3 className="font-semibold text-foreground text-sm border-b border-border pb-2">
                                 1. Landlord (Licensor) & Tenant (Licensee) Details
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Landlord Full Name</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Landlord Full Name</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.landlord_name}
                                         onChange={(e) => handleInputChange('landlord_name', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Landlord Mobile</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Landlord Mobile</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.landlord_phone}
                                         onChange={(e) => handleInputChange('landlord_phone', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Landlord Aadhaar</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Landlord Aadhaar</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.landlord_aadhar}
                                         onChange={(e) => handleInputChange('landlord_aadhar', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Landlord PAN</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Landlord PAN</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.landlord_pan}
                                         onChange={(e) => handleInputChange('landlord_pan', e.target.value)}
                                     />
                                 </div>
                             </div>
 
-                            <div className="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="border-t border-border pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Tenant Full Name</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Tenant Full Name</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.tenant_name}
                                         onChange={(e) => handleInputChange('tenant_name', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Tenant Mobile</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Tenant Mobile</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.tenant_phone}
                                         onChange={(e) => handleInputChange('tenant_phone', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Tenant Aadhaar</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Tenant Aadhaar</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.tenant_aadhar}
                                         onChange={(e) => handleInputChange('tenant_aadhar', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Tenant Occupation</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Tenant Occupation</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.tenant_occupation}
                                         onChange={(e) => handleInputChange('tenant_occupation', e.target.value)}
                                     />
@@ -392,32 +392,32 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                     {/* Step 2: Commercial Terms */}
                     {step === 2 && (
                         <div className="space-y-4">
-                            <h3 className="font-semibold text-gray-800 text-sm border-b pb-2">
+                            <h3 className="font-semibold text-foreground text-sm border-b border-border pb-2">
                                 2. Commercials & Tenancy Duration
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Monthly Rent (₹)</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Monthly Rent (₹)</label>
                                     <input
                                         type="number"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm font-semibold text-gray-900"
+                                        className="w-full mt-1 px-3 py-2 bg-background border border-input rounded-xl text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.monthly_rent}
                                         onChange={(e) => handleInputChange('monthly_rent', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Security Deposit (₹)</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Security Deposit (₹)</label>
                                     <input
                                         type="number"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm font-semibold text-gray-900"
+                                        className="w-full mt-1 px-3 py-2 bg-background border border-input rounded-xl text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.security_deposit}
                                         onChange={(e) => handleInputChange('security_deposit', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Agreement Duration</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Agreement Duration</label>
                                     <select
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.lease_duration_months}
                                         onChange={(e) => handleInputChange('lease_duration_months', e.target.value)}
                                     >
@@ -427,9 +427,9 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Notice Period</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Notice Period</label>
                                     <select
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.notice_period_days}
                                         onChange={(e) => handleInputChange('notice_period_days', e.target.value)}
                                     >
@@ -438,9 +438,9 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Lock-in Period</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Lock-in Period</label>
                                     <select
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.lock_in_months}
                                         onChange={(e) => handleInputChange('lock_in_months', e.target.value)}
                                     >
@@ -450,10 +450,10 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Annual Escalation %</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Annual Escalation %</label>
                                     <input
                                         type="number"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.escalation_pct}
                                         onChange={(e) => handleInputChange('escalation_pct', e.target.value)}
                                     />
@@ -465,14 +465,14 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                     {/* Step 3: Furniture & Meters Annexure */}
                     {step === 3 && (
                         <div className="space-y-4">
-                            <div className="flex justify-between items-center border-b pb-2">
-                                <h3 className="font-semibold text-gray-800 text-sm">
+                            <div className="flex justify-between items-center border-b border-border pb-2">
+                                <h3 className="font-semibold text-foreground text-sm">
                                     3. Furniture & Fixtures Schedule (Annexure A)
                                 </h3>
                                 <button
                                     type="button"
                                     onClick={handleAddAnnexureItem}
-                                    className="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg text-xs font-semibold hover:bg-blue-100"
+                                    className="px-2.5 py-1 bg-primary/10 text-primary rounded-xl text-xs font-semibold hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     + Add Item
                                 </button>
@@ -484,28 +484,28 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                         <input
                                             type="text"
                                             placeholder="Item name (e.g. Geyser)"
-                                            className="flex-1 px-3 py-1.5 border rounded-lg text-xs"
+                                            className="flex-1 px-3 py-1.5 bg-background text-foreground border border-input rounded-xl text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             value={item.item}
                                             onChange={(e) => handleAnnexureChange(idx, 'item', e.target.value)}
                                         />
                                         <input
                                             type="number"
                                             placeholder="Qty"
-                                            className="w-16 px-2 py-1.5 border rounded-lg text-xs text-center"
+                                            className="w-16 px-2 py-1.5 bg-background text-foreground border border-input rounded-xl text-xs text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             value={item.count}
                                             onChange={(e) => handleAnnexureChange(idx, 'count', e.target.value)}
                                         />
                                         <input
                                             type="text"
                                             placeholder="Brand (optional)"
-                                            className="w-28 px-2 py-1.5 border rounded-lg text-xs"
+                                            className="w-28 px-2 py-1.5 bg-background text-foreground border border-input rounded-xl text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             value={item.brand}
                                             onChange={(e) => handleAnnexureChange(idx, 'brand', e.target.value)}
                                         />
                                         <button
                                             type="button"
                                             onClick={() => handleRemoveAnnexureItem(idx)}
-                                            className="text-red-500 hover:text-red-700 text-xs px-2"
+                                            className="text-destructive hover:text-destructive/80 text-xs px-2 py-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             ✕
                                         </button>
@@ -513,21 +513,21 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                 ))}
                             </div>
 
-                            <div className="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="border-t border-border pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Electricity Meter Reading / Consumer No.</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Electricity Meter Reading / Consumer No.</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.electricity_meter_number}
                                         onChange={(e) => handleInputChange('electricity_meter_number', e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Piped Gas / PNG Customer ID</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Piped Gas / PNG Customer ID</label>
                                     <input
                                         type="text"
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={formData.gas_meter_number}
                                         onChange={(e) => handleInputChange('gas_meter_number', e.target.value)}
                                     />
@@ -539,15 +539,15 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                     {/* Step 4: e-Stamp Checkout */}
                     {step === 4 && (
                         <div className="space-y-4">
-                            <h3 className="font-semibold text-gray-800 text-sm border-b pb-2">
+                            <h3 className="font-semibold text-foreground text-sm border-b border-border pb-2">
                                 4. Select State & Instant e-Stamp Duty Generation
                             </h3>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Stamp Duty State</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Stamp Duty State</label>
                                     <select
-                                        className="w-full mt-1 px-3 py-2 border rounded-lg text-sm font-semibold"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={stampState}
                                         onChange={(e) => setStampState(e.target.value)}
                                     >
@@ -560,9 +560,9 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                 </div>
 
                                 <div>
-                                    <label className="text-xs font-medium text-gray-700">Agreement Draft Language</label>
+                                    <label className="text-xs font-medium text-muted-foreground">Agreement Draft Language</label>
                                     <div className="mt-1 flex gap-2">
-                                        <span className="px-3 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold border border-indigo-200">
+                                        <span className="px-3 py-2 bg-primary/10 text-primary rounded-xl text-xs font-bold border border-primary/30">
                                             {language === 'gu' ? 'ભાડા કરાર (Gujarati)' : language === 'hi' ? 'किरायानामा (Hindi)' : 'Leave & License (English)'}
                                         </span>
                                     </div>
@@ -570,22 +570,22 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                             </div>
 
                             {/* Cost Breakdown */}
-                            <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2 mt-4">
-                                <div className="flex justify-between text-xs text-gray-600">
+                            <div className="bg-muted/50 p-4 rounded-2xl border border-border space-y-2 mt-4">
+                                <div className="flex justify-between text-xs text-muted-foreground">
                                     <span>State Government e-Stamp Duty:</span>
-                                    <span className="font-semibold text-gray-900">₹ {stampDutyFees[stampState] || 300}.00</span>
+                                    <span className="font-semibold text-foreground">₹ {stampDutyFees[stampState] || 300}.00</span>
                                 </div>
-                                <div className="flex justify-between text-xs text-gray-600">
+                                <div className="flex justify-between text-xs text-muted-foreground">
                                     <span>SHCIL / Digital Drafting Convenience Fee:</span>
-                                    <span className="font-semibold text-gray-900">₹ {convenienceFee}.00</span>
+                                    <span className="font-semibold text-foreground">₹ {convenienceFee}.00</span>
                                 </div>
-                                <div className="border-t pt-2 flex justify-between text-sm font-bold text-gray-900">
+                                <div className="border-t border-border pt-2 flex justify-between text-sm font-bold text-foreground">
                                     <span>Total Payable:</span>
-                                    <span className="text-emerald-700 text-base">₹ {totalStampPayable}.00</span>
+                                    <span className="text-emerald-600 dark:text-emerald-400 text-base">₹ {totalStampPayable}.00</span>
                                 </div>
                             </div>
 
-                            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs flex items-center gap-2">
+                            <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
                                 <span>🔒</span>
                                 <span>Includes Instant Official Digital Stamp Paper generation and SHA-256 tamper-evident verification.</span>
                             </div>
@@ -594,16 +594,16 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                 </div>
 
                 {/* Footer Controls */}
-                <div className="bg-gray-50 px-6 py-4 border-t flex justify-between items-center">
+                <div className="bg-muted/50 px-6 py-4 border-t border-border flex justify-between items-center">
                     {executedAgreement ? (
                         <>
-                            <span className="text-xs text-emerald-700 font-semibold">
+                            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
                                 Executed Agreement Receipt Ready
                             </span>
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="px-5 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold shadow hover:bg-slate-800"
+                                className="px-5 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-bold shadow hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 Done &amp; Close
                             </button>
@@ -613,7 +613,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                             <button
                                 type="button"
                                 onClick={step === 1 ? onClose : handleBack}
-                                className="px-4 py-2 border rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-100"
+                                className="px-4 py-2 border border-border rounded-xl text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {step === 1 ? 'Cancel' : '← Back'}
                             </button>
@@ -623,7 +623,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                     <button
                                         type="button"
                                         onClick={handleNext}
-                                        className="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow hover:bg-indigo-700"
+                                        className="px-5 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-bold shadow hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         Next Step →
                                     </button>
@@ -632,7 +632,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                                         type="button"
                                         disabled={loading}
                                         onClick={handleFinalCheckout}
-                                        className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold shadow hover:bg-emerald-700 disabled:opacity-50"
+                                        className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold shadow hover:bg-emerald-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         {loading ? 'Processing...' : `Pay ₹${totalStampPayable} & Generate PDF`}
                                     </button>

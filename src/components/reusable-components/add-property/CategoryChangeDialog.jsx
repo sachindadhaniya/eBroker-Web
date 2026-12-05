@@ -17,28 +17,28 @@ const CategoryChangeDialog = ({ open, onConfirm, onCancel, title, description, c
 
     return (
         <Dialog open={open} onOpenChange={(next) => { if (!next) onCancel(); }}>
-            <DialogContent className="w-11/12 max-w-md rounded-2xl p-0 gap-0 border-none overflow-hidden [&>button]:hidden">
+            <DialogContent className="w-11/12 max-w-md rounded-2xl p-0 gap-0 border border-border shadow-card overflow-hidden [&>button]:hidden">
                 <DialogDescription className="sr-only">
                     {descriptionText}
                 </DialogDescription>
 
-                <div className="bg-white p-4 md:p-6">
-                    <DialogHeader className="flex flex-row items-center justify-between gap-4 text-left">
-                        <DialogTitle className="text-base sm:text-lg md:text-xl font-semibold text-gray-900">
+                <div className="bg-card text-card-foreground p-4 md:p-6">
+                    <DialogHeader className="flex flex-row items-center justify-between gap-4 text-start">
+                        <DialogTitle className="text-base sm:text-lg md:text-xl font-semibold text-foreground">
                             {titleText}
                         </DialogTitle>
                         <DialogClose asChild>
                             <button
                                 type="button"
                                 aria-label={t("close")}
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl primaryBackgroundBg leadColor transition hover:opacity-90"
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl primaryBackgroundBg leadColor transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <AiOutlineClose className="h-5 w-5" />
                             </button>
                         </DialogClose>
                     </DialogHeader>
 
-                    <p className="mt-3 sm:mt-4 text-sm md:text-base text-gray-600">
+                    <p className="mt-3 sm:mt-4 text-sm md:text-base text-muted-foreground">
                         {descriptionText}
                     </p>
 
@@ -46,14 +46,14 @@ const CategoryChangeDialog = ({ open, onConfirm, onCancel, title, description, c
                         <button
                             type="button"
                             onClick={onCancel}
-                            className="w-full sm:w-auto rounded-xl border border-gray-300 px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                            className="w-full sm:w-auto rounded-xl border border-border px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("cancel")}
                         </button>
                         <button
                             type="button"
                             onClick={onConfirm}
-                            className="w-full sm:w-auto rounded-xl primaryBg px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-white transition hover:brandBg"
+                            className="w-full sm:w-auto rounded-xl primaryBg px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-primary-foreground transition hover:brandBg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {confirmLabel || t("changeCategory")}
                         </button>

@@ -41,7 +41,7 @@ const formatAppointmentDate = (value) => {
 const getAppointmentDateLabel = (appointment) => formatAppointmentDate(appointment?.date || appointment?.start_at);
 
 const AppointmentCardSkeleton = () => (
-    <div className="border flex flex-col gap-4 rounded-[16px] border-gray-200 bg-white p-4">
+    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-card">
         <div className="flex flex-row items-start gap-[30px]">
             <div className="flex flex-1 items-center gap-3 lg:max-w-[450px] xl:max-w-[650px]">
                 <Skeleton className="h-[48px] w-[48px] shrink-0 rounded-[8px]" />
@@ -229,14 +229,14 @@ const UserAppointments = () => {
     const isError = appointmentsQuery.isError;
 
     return (
-        <div className="flex flex-col rounded-xl md:rounded-2xl border w-full newBorderColor bg-white overflow-hidden">
+        <div className="flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card">
             {/* Header */}
-            <div className="flex flex-wrap gap-2 items-center md:justify-between justify-center p-4 border-b brandColor">
-                <h1 className="text-base md:text-xl font-bold brandColor">{t("myAppointments")}</h1>
+            <div className="flex flex-wrap items-center justify-center gap-2 border-b border-border p-4 md:justify-between">
+                <h1 className="text-base font-bold text-foreground md:text-xl">{t("myAppointments")}</h1>
                 <div className="flex flex-wrap items-center gap-3">
                     {/* Status Filter */}
                     <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
-                        <SelectTrigger className="w-full xs:w-[160px] brandColor bg-white newBorder focus:ring-0">
+                        <SelectTrigger className="w-full rounded-xl border border-input bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xs:w-[160px]">
                             <SelectValue placeholder={t("status")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -252,7 +252,7 @@ const UserAppointments = () => {
 
                     {/* Meeting Type Filter */}
                     <Select value={meetingTypeFilter} onValueChange={handleMeetingTypeFilterChange}>
-                        <SelectTrigger className="w-full xs:w-[160px] brandColor bg-white newBorder focus:ring-0">
+                        <SelectTrigger className="w-full rounded-xl border border-input bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xs:w-[160px]">
                             <SelectValue placeholder={t("meetingType")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -263,13 +263,13 @@ const UserAppointments = () => {
                         </SelectContent>
                     </Select>
 
-                    <div className="flex w-full sm:w-auto primaryBackgroundBg border newBorderColor rounded-lg p-2 gap-2">
+                    <div className="flex w-full gap-2 rounded-xl border border-border bg-muted/60 p-1.5 sm:w-auto">
                         <button
                             type="button"
                             onClick={() => handleTabChange("upcoming")}
-                            className={`flex-1 sm:flex-none px-3 py-2 text-base font-medium rounded-lg transition-colors ${activeTab === "upcoming"
+                            className={`flex-1 rounded-xl px-3 py-2 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none ${activeTab === "upcoming"
                                 ? "primaryBg text-white"
-                                : "text-gray-600 hover:text-gray-900 hover:bg-white"
+                                : "text-muted-foreground hover:bg-card hover:text-foreground"
                                 }`}
                         >
                             {t("upcoming")}
@@ -277,9 +277,9 @@ const UserAppointments = () => {
                         <button
                             type="button"
                             onClick={() => handleTabChange("previous")}
-                            className={`flex-1 sm:flex-none px-3 py-2 text-base font-medium rounded-lg transition-colors ${activeTab === "previous"
+                            className={`flex-1 rounded-xl px-3 py-2 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none ${activeTab === "previous"
                                 ? "primaryBg text-white"
-                                : "text-gray-600 hover:text-gray-900 hover:bg-white"
+                                : "text-muted-foreground hover:bg-card hover:text-foreground"
                                 }`}
                         >
                             {t("previous")}
@@ -293,21 +293,21 @@ const UserAppointments = () => {
                 {isLoading ? (
                     <AppointmentListSkeleton itemLength={itemsPerPage} />
                 ) : isError ? (
-                    <div className="flex items-center justify-center py-16 text-gray-400 text-sm">
+                    <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
                         <SomethingWentWrong />
                     </div>
                 ) : totalItems === 0 ? (
-                    <div className="flex items-center justify-center py-16 text-gray-400 text-sm">
+                    <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
                         <NoDataFound title={t("noAppointmentsFoundTitle")} description={t("noAppointmentsFound")} />
                     </div>
                 ) : (
                     sortedGroupedEntries.map(([date, items]) => (
-                        <div key={date} className="flex flex-col gap-3 mb-6">
+                        <div key={date} className="mb-6 flex flex-col gap-3">
                             {/* Date header */}
-                            <div className="primaryBackgroundBg px-4 py-2 rounded-md">
-                                <p className="text-sm brandColor font-medium">
+                            <div className="rounded-xl bg-muted/60 px-4 py-2">
+                                <p className="text-sm font-medium text-muted-foreground">
                                     {t("date")} -{" "}
-                                    <span className="font-bold secondaryTextColor">{getAppointmentDateLabel(items[0])}</span>
+                                    <span className="font-bold text-foreground">{getAppointmentDateLabel(items[0])}</span>
                                 </p>
                             </div>
 
@@ -336,8 +336,8 @@ const UserAppointments = () => {
 
             {/* Pagination Footer */}
             {totalItems > 0 && (
-                <div className="flex items-center justify-between p-4 border-t newBorderColor mt-auto flex-wrap gap-4">
-                    <span className="text-[14px] brandColor font-medium">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border p-4">
+                    <span className="text-[14px] font-medium text-foreground">
                         {t("showing")} {startIndex + 1} {t("to")} {endIndex}{" "}
                         {t("of")} {totalItems} {t("entries")}
                     </span>
@@ -346,7 +346,7 @@ const UserAppointments = () => {
                             type="button"
                             onClick={() => handlePageChange(currentPage - 1)}
                             disabled={currentPage === 1}
-                            className={`w-8 h-8 flex items-center justify-center rounded border brandBorder text-gray-600 hover:bg-gray-50 transition-colors ${currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${currentPage === 1 ? "cursor-not-allowed opacity-50" : ""
                                 }`}
                         >
                             <BiChevronLeft size={20} className="rtl:rotate-180" />
@@ -356,9 +356,9 @@ const UserAppointments = () => {
                                 type="button"
                                 key={index + 1}
                                 onClick={() => handlePageChange(index + 1)}
-                                className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${currentPage === index + 1
-                                    ? "brandBg text-white"
-                                    : "border brandBorder text-gray-600 hover:bg-gray-50"
+                                className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${currentPage === index + 1
+                                    ? "primaryBg text-white"
+                                    : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
                                     }`}
                             >
                                 {index + 1}
@@ -368,7 +368,7 @@ const UserAppointments = () => {
                             type="button"
                             onClick={() => handlePageChange(currentPage + 1)}
                             disabled={currentPage === totalPages}
-                            className={`w-8 h-8 flex items-center justify-center rounded border brandBorder text-gray-600 hover:bg-gray-50 transition-colors ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${currentPage === totalPages ? "cursor-not-allowed opacity-50" : ""
                                 }`}
                         >
                             <BiChevronRight size={20} className="rtl:rotate-180" />

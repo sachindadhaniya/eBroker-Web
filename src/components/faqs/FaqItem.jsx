@@ -9,13 +9,16 @@ import { FiMinusCircle, FiPlusCircle } from 'react-icons/fi'
 const FaqItem = ({ faq, value }) => {
 
     return (
-        <AccordionItem value={faq?.id} className="border rounded-lg data-[state=open]:shadow-lg">
-            <AccordionTrigger className="data-[state=open]:brandBg data-[state=open]:text-white border-none flex justify-between items-center w-full hover:no-underline text-base py-4 px-5 rounded-t-lg transition-all duration-500 ease-in-out group gap-3 ">
-                <span className="break-words whitespace-normal max-w-full overflow-hidden">{faq?.translated_question || faq?.question}</span>
-                <FiPlusCircle size={24} className="group-data-[state=open]:hidden shrink-0" />
-                <FiMinusCircle size={24} className="group-data-[state=closed]:hidden shrink-0" />
+        <AccordionItem
+            value={faq?.id}
+            className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-card transition-shadow data-[state=open]:shadow-md"
+        >
+            <AccordionTrigger className="group flex w-full items-center justify-between gap-3 border-none px-5 py-4 text-start text-base font-semibold text-foreground transition-colors duration-300 hover:bg-muted/40 hover:no-underline data-[state=open]:bg-primary data-[state=open]:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="max-w-full overflow-hidden whitespace-normal break-words">{faq?.translated_question || faq?.question}</span>
+                <FiPlusCircle size={22} className="shrink-0 group-data-[state=open]:hidden" />
+                <FiMinusCircle size={22} className="shrink-0 group-data-[state=closed]:hidden" />
             </AccordionTrigger>
-            <AccordionContent className="py-2 px-5 text-base leadColor font-medium break-words whitespace-normal max-w-full overflow-hidden">
+            <AccordionContent className="max-w-full overflow-hidden whitespace-normal break-words px-5 py-4 text-base font-medium leading-relaxed text-muted-foreground">
                 {faq?.translated_answer || faq?.answer}
                 {/* <div dangerouslySetInnerHTML={{ __html: faq?.answer }} /> */}
             </AccordionContent>

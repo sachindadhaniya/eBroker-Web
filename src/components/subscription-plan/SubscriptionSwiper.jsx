@@ -489,7 +489,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/50 dark:bg-gray-950">
+    <div className="min-h-screen bg-background">
       {!isAgentSubscriptionSwiper && (
         <NewBreadcrumb
           title={t("subscriptionPlan")}
@@ -497,11 +497,11 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
         />
       )}
 
-      {/* 99acres-style Alert Banner */}
+      {/* Alert Banner */}
       {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
-        <div className="w-full bg-[#fff9ea] border-b border-[#ffe8b2] py-2.5 px-4 text-xs sm:text-sm text-[#8a5b00]">
+        <div className="w-full border-b border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 sm:text-sm">
           <div className="container mx-auto flex items-center gap-2">
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#f59e0b] text-white text-[10px] font-bold">i</span>
+            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white">i</span>
             <span>{t("viewingFinalPricesNotice")}</span>
           </div>
         </div>
@@ -509,55 +509,55 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
 
       {/* Role Plan Tabs (User, Agent, Agency, Builder) */}
       {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
-        <div className="container mx-auto pt-6 px-4">
+        <div className="container mx-auto px-4 pt-6">
           <div className="flex items-center justify-center sm:justify-start">
-            <div className="inline-flex flex-wrap bg-gray-100 dark:bg-gray-800 p-1.5 rounded-2xl shadow-inner border border-gray-200/80 dark:border-gray-700 gap-1">
+            <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-border bg-muted p-1.5 shadow-soft-xs">
               <button
                 type="button"
                 onClick={() => handleTabChange("user")}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                className={`flex select-none items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-base ${
                   activePlanTab === "user" || activePlanTab === "owner"
-                    ? "bg-white dark:bg-gray-900 text-[#0453fb] shadow-sm border border-gray-200/60 dark:border-gray-700"
-                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                    ? "primaryColor border border-border bg-card shadow-soft-xs"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <FaUser className={`w-4 h-4 ${activePlanTab === "user" || activePlanTab === "owner" ? "text-[#0453fb]" : "text-gray-400"}`} />
+                <FaUser className={`h-4 w-4 ${activePlanTab === "user" || activePlanTab === "owner" ? "primaryColor" : "text-muted-foreground"}`} />
                 <span>{t("userPlans") || "User Plans"}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleTabChange("agent")}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                className={`flex select-none items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-base ${
                   activePlanTab === "agent" || activePlanTab === "dealer"
-                    ? "bg-white dark:bg-gray-900 text-[#0453fb] shadow-sm border border-gray-200/60 dark:border-gray-700"
-                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                    ? "primaryColor border border-border bg-card shadow-soft-xs"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <FaStore className={`w-4 h-4 ${activePlanTab === "agent" || activePlanTab === "dealer" ? "text-[#0453fb]" : "text-gray-400"}`} />
+                <FaStore className={`h-4 w-4 ${activePlanTab === "agent" || activePlanTab === "dealer" ? "primaryColor" : "text-muted-foreground"}`} />
                 <span>{t("agentPlans") || t("dealerPlans") || "Agent Plans"}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleTabChange("agency")}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                className={`flex select-none items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-base ${
                   activePlanTab === "agency"
-                    ? "bg-white dark:bg-gray-900 text-[#0453fb] shadow-sm border border-gray-200/60 dark:border-gray-700"
-                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                    ? "primaryColor border border-border bg-card shadow-soft-xs"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <FaBriefcase className={`w-4 h-4 ${activePlanTab === "agency" ? "text-[#0453fb]" : "text-gray-400"}`} />
+                <FaBriefcase className={`h-4 w-4 ${activePlanTab === "agency" ? "primaryColor" : "text-muted-foreground"}`} />
                 <span>{t("agencyPlans") || "Agency Plans"}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleTabChange("builder")}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm md:text-base font-semibold transition-all select-none ${
+                className={`flex select-none items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-base ${
                   activePlanTab === "builder"
-                    ? "bg-white dark:bg-gray-900 text-[#0453fb] shadow-sm border border-gray-200/60 dark:border-gray-700"
-                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                    ? "primaryColor border border-border bg-card shadow-soft-xs"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <FaBuilding className={`w-4 h-4 ${activePlanTab === "builder" ? "text-[#0453fb]" : "text-gray-400"}`} />
+                <FaBuilding className={`h-4 w-4 ${activePlanTab === "builder" ? "primaryColor" : "text-muted-foreground"}`} />
                 <span>{t("builderPlans") || "Builder Plans"}</span>
               </button>
             </div>
@@ -565,19 +565,19 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
         </div>
       )}
 
-      <section id="subscription" className={`${page === "become-agent" || page === "subscription-plan" ? "px-4 py-6 sm:py-8 md:py-10 lg:py-12" : ""} ${isAgentSubscriptionSwiper ? "primaryBackgroundBg" : ""}`}>
+      <section id="subscription" className={`${page === "become-agent" || page === "subscription-plan" ? "px-4 py-6 sm:py-8 md:py-10 lg:py-12" : ""} ${isAgentSubscriptionSwiper ? "bg-muted/40" : ""}`}>
         <div className="container mx-auto">
           <div className={`flex flex-col gap-6 sm:gap-8 md:gap-10 lg:gap-12 ${isAgentSubscriptionSwiper ? "items-center " : "items-start"} `}>
 
             {page === "become-agent" && (
-              <span className='flex items-center justify-center rounded-full border primaryBorderColor p-4 primaryBgLight08 text-sm md:text-base font-medium primaryColor'>{t("simpleTransparentPricing")}</span>
+              <span className='primaryBorderColor primaryBgLight08 primaryColor flex items-center justify-center rounded-full border p-4 text-sm font-medium md:text-base'>{t("simpleTransparentPricing")}</span>
             )}
 
-            {page === "become-agent" && (<div className={`flex flex-col gap-1 sm:gap-2 md:gap-3 lg:gap-4 ${isAgentSubscriptionSwiper ? "text-center mx-auto max-w-4xl" : ""}`}>
-              <div className="text-xl font-bold brandColor md:text-3xl lg:text-[32px]">
+            {page === "become-agent" && (<div className={`flex flex-col gap-1 sm:gap-2 md:gap-3 lg:gap-4 ${isAgentSubscriptionSwiper ? "mx-auto max-w-4xl text-center" : ""}`}>
+              <div className="text-xl font-bold text-foreground md:text-3xl lg:text-[32px]">
                 {t("subscriptionSectionTitle")}
               </div>
-              <div className="text-base leadColor">
+              <div className="text-base text-muted-foreground">
                 {t("subscriptionSectionDescription")}
               </div>
             </div>
@@ -586,7 +586,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
             {/* Header Info */}
             {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
               <div className="flex flex-col gap-1 sm:gap-2">
-                <span className="text-xs uppercase tracking-wider font-extrabold text-[#0453fb]">
+                <span className="primaryColor text-xs font-extrabold uppercase tracking-wider">
                   {activePlanTab === "builder"
                     ? (t("builderPlans") || "Builder Plans")
                     : (activePlanTab === "agency"
@@ -595,7 +595,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
                         ? (t("agentPlans") || t("dealerPlans") || "Agent Plans")
                         : (t("userPlans") || "User Plans")))}
                 </span>
-                <h1 className="text-2xl font-bold brandColor md:text-3xl lg:text-4xl">
+                <h1 className="text-2xl font-bold text-foreground md:text-3xl lg:text-4xl">
                   {activePlanTab === "builder"
                     ? (t("builderPlansHeadline") || "Tailored plans for builders and developers")
                     : (activePlanTab === "agency"
@@ -648,19 +648,19 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
             {!isAgentSubscriptionSwiper && page === "subscription-plan" && activePlanTab === "dealer" && (
               <>
                 {/* BOSS Promotion Banner (Broker Owner Supply Solution) */}
-                <div className="w-full rounded-2xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 border border-blue-200/80 p-5 sm:p-7 dark:from-sky-950/40 dark:to-blue-950/40 dark:border-blue-900/40 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex w-full flex-col items-center justify-between gap-6 rounded-2xl border border-primary/20 bg-primary/5 p-5 shadow-card md:flex-row sm:p-7">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0453fb] to-[#0346d8] text-white shadow-md">
+                    <div className="primaryBg flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white shadow-soft-md">
                       <FaKey className="h-6 w-6" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-extrabold text-lg sm:text-xl text-gray-900 dark:text-white">
+                        <span className="text-lg font-extrabold text-foreground sm:text-xl">
                           {t("bossTitle")}
                         </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider bg-sky-200/80 text-sky-800 px-2 py-0.5 rounded-full">New</span>
+                        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">New</span>
                       </div>
-                      <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 max-w-2xl">
+                      <p className="mt-1 max-w-2xl text-xs text-muted-foreground sm:text-sm">
                         {t("bossSubtitle")}
                       </p>
                     </div>
@@ -675,113 +675,113 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
                         toast.success("BOSS Plan details: 50 owner leads/month at ₹999/mo");
                       }
                     }}
-                    className="shrink-0 bg-[#0453fb] hover:bg-[#0346d8] text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow hover:shadow-md"
+                    className="primaryBg shrink-0 rounded-xl px-6 py-2.5 text-sm font-semibold text-white shadow-soft-sm transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {t("viewPlans")}
                   </button>
                 </div>
 
                 {/* Other Services for Dealers */}
-                <div className="w-full flex flex-col gap-5 pt-4">
+                <div className="flex w-full flex-col gap-5 pt-4">
                   <div>
-                    <h3 className="text-xl md:text-2xl font-bold brandColor">
+                    <h3 className="text-xl font-bold text-foreground md:text-2xl">
                       {t("otherServicesForDealers")}
                     </h3>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {/* 1. Banners */}
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-amber-500">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border border-t-4 border-t-amber-500 bg-card p-5 shadow-card transition-all hover:shadow-card-hover">
                       <div className="flex flex-col gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 mb-2">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
                           <FaBullhorn className="h-5 w-5" />
                         </div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceBannersTitle")}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceBannersDesc")}</p>
+                        <h4 className="text-base font-bold text-foreground">{t("serviceBannersTitle")}</h4>
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t("serviceBannersDesc")}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
-                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                      <div className="mt-4 border-t border-border pt-3">
+                        <span className="primaryColor inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline">
+                          {t("knowMore")} <FaArrowRight className="h-2.5 w-2.5 rtl:rotate-180" />
                         </span>
                       </div>
                     </div>
 
                     {/* 2. Featured Listing */}
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-blue-500">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border border-t-4 border-t-blue-500 bg-card p-5 shadow-card transition-all hover:shadow-card-hover">
                       <div className="flex flex-col gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 mb-2">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
                           <FaAward className="h-5 w-5" />
                         </div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceFeaturedListingTitle")}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedListingDesc")}</p>
+                        <h4 className="text-base font-bold text-foreground">{t("serviceFeaturedListingTitle")}</h4>
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t("serviceFeaturedListingDesc")}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
-                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                      <div className="mt-4 border-t border-border pt-3">
+                        <span className="primaryColor inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline">
+                          {t("knowMore")} <FaArrowRight className="h-2.5 w-2.5 rtl:rotate-180" />
                         </span>
                       </div>
                     </div>
 
                     {/* 3. Featured Project */}
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-teal-500">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border border-t-4 border-t-teal-500 bg-card p-5 shadow-card transition-all hover:shadow-card-hover">
                       <div className="flex flex-col gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 mb-2">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
                           <FaStar className="h-5 w-5" />
                         </div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceFeaturedProjectTitle")}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedProjectDesc")}</p>
+                        <h4 className="text-base font-bold text-foreground">{t("serviceFeaturedProjectTitle")}</h4>
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t("serviceFeaturedProjectDesc")}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
-                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                      <div className="mt-4 border-t border-border pt-3">
+                        <span className="primaryColor inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline">
+                          {t("knowMore")} <FaArrowRight className="h-2.5 w-2.5 rtl:rotate-180" />
                         </span>
                       </div>
                     </div>
 
                     {/* 4. Premium Plan */}
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-indigo-500">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border border-t-4 border-t-indigo-500 bg-card p-5 shadow-card transition-all hover:shadow-card-hover">
                       <div className="flex flex-col gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 mb-2">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                           <FaGem className="h-5 w-5" />
                         </div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("servicePremiumPlanTitle")}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("servicePremiumPlanDesc")}</p>
+                        <h4 className="text-base font-bold text-foreground">{t("servicePremiumPlanTitle")}</h4>
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t("servicePremiumPlanDesc")}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
-                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                      <div className="mt-4 border-t border-border pt-3">
+                        <span className="primaryColor inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline">
+                          {t("knowMore")} <FaArrowRight className="h-2.5 w-2.5 rtl:rotate-180" />
                         </span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Why Upgrade My Posting Benefits (Screenshot 4) */}
-                <div className="w-full flex flex-col gap-5 pt-6">
+                {/* Why Upgrade My Posting Benefits */}
+                <div className="flex w-full flex-col gap-5 pt-6">
                   <div>
-                    <span className="text-xs uppercase tracking-wider font-bold text-gray-500">WHY UPGRADE MY POSTING?</span>
-                    <h3 className="text-xl md:text-2xl font-bold brandColor mt-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">WHY UPGRADE MY POSTING?</span>
+                    <h3 className="mt-1 text-xl font-bold text-foreground md:text-2xl">
                       {t("whyUpgradeMyPosting")}
                     </h3>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 flex items-start gap-4 shadow-sm">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#0453fb] font-black text-lg">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="flex items-start gap-4 rounded-2xl border border-border bg-card p-6 shadow-card">
+                      <div className="primaryColor primaryBgLight08 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-black">
                         01
                       </div>
                       <div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("appearHigherInSearches")}</h4>
-                        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                        <h4 className="text-base font-bold text-foreground">{t("appearHigherInSearches")}</h4>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                           {t("appearHigherDesc")}
                         </p>
                       </div>
                     </div>
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 flex items-start gap-4 shadow-sm">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-[#0453fb] font-black text-lg">
+                    <div className="flex items-start gap-4 rounded-2xl border border-border bg-card p-6 shadow-card">
+                      <div className="primaryColor primaryBgLight08 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-black">
                         02
                       </div>
                       <div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("hassleFreeSelling")}</h4>
-                        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                        <h4 className="text-base font-bold text-foreground">{t("hassleFreeSelling")}</h4>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                           {t("hassleFreeDesc")}
                         </p>
                       </div>
@@ -794,74 +794,74 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
             {/* Builder Specific Sections (Curated Builder Services & Showcase) */}
             {!isAgentSubscriptionSwiper && page === "subscription-plan" && activePlanTab === "builder" && (
               <>
-                {/* Other Services for Builders (Screenshot 5) */}
-                <div className="w-full flex flex-col gap-5 pt-4">
+                {/* Other Services for Builders */}
+                <div className="flex w-full flex-col gap-5 pt-4">
                   <div>
-                    <h3 className="text-xl md:text-2xl font-bold brandColor">
+                    <h3 className="text-xl font-bold text-foreground md:text-2xl">
                       {t("otherServicesForBuilders")}
                     </h3>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {/* 1. Banners */}
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-amber-500">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border border-t-4 border-t-amber-500 bg-card p-5 shadow-card transition-all hover:shadow-card-hover">
                       <div className="flex flex-col gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 mb-2">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
                           <FaBullhorn className="h-5 w-5" />
                         </div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceBannersTitle")}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceBannersDesc")}</p>
+                        <h4 className="text-base font-bold text-foreground">{t("serviceBannersTitle")}</h4>
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t("serviceBannersDesc")}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
-                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                      <div className="mt-4 border-t border-border pt-3">
+                        <span className="primaryColor inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline">
+                          {t("knowMore")} <FaArrowRight className="h-2.5 w-2.5 rtl:rotate-180" />
                         </span>
                       </div>
                     </div>
 
                     {/* 2. Featured Project */}
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-teal-500">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border border-t-4 border-t-teal-500 bg-card p-5 shadow-card transition-all hover:shadow-card-hover">
                       <div className="flex flex-col gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 mb-2">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
                           <FaStar className="h-5 w-5" />
                         </div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceFeaturedProjectTitle")}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceFeaturedProjectDesc")}</p>
+                        <h4 className="text-base font-bold text-foreground">{t("serviceFeaturedProjectTitle")}</h4>
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t("serviceFeaturedProjectDesc")}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
-                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                      <div className="mt-4 border-t border-border pt-3">
+                        <span className="primaryColor inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline">
+                          {t("knowMore")} <FaArrowRight className="h-2.5 w-2.5 rtl:rotate-180" />
                         </span>
                       </div>
                     </div>
 
                     {/* 3. New Project */}
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-orange-500">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border border-t-4 border-t-orange-500 bg-card p-5 shadow-card transition-all hover:shadow-card-hover">
                       <div className="flex flex-col gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 mb-2">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400">
                           <FaBuilding className="h-5 w-5" />
                         </div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceNewProjectTitle")}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceNewProjectDesc")}</p>
+                        <h4 className="text-base font-bold text-foreground">{t("serviceNewProjectTitle")}</h4>
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t("serviceNewProjectDesc")}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
-                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                      <div className="mt-4 border-t border-border pt-3">
+                        <span className="primaryColor inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline">
+                          {t("knowMore")} <FaArrowRight className="h-2.5 w-2.5 rtl:rotate-180" />
                         </span>
                       </div>
                     </div>
 
                     {/* 4. Project Gallery */}
-                    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 flex flex-col justify-between hover:shadow-lg transition-all border-t-4 border-t-purple-500">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border border-t-4 border-t-purple-500 bg-card p-5 shadow-card transition-all hover:shadow-card-hover">
                       <div className="flex flex-col gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 mb-2">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
                           <FaImages className="h-5 w-5" />
                         </div>
-                        <h4 className="font-bold text-base text-gray-900 dark:text-white">{t("serviceProjectGalleryTitle")}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{t("serviceProjectGalleryDesc")}</p>
+                        <h4 className="text-base font-bold text-foreground">{t("serviceProjectGalleryTitle")}</h4>
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t("serviceProjectGalleryDesc")}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0453fb] hover:underline cursor-pointer">
-                          {t("knowMore")} <FaArrowRight className="w-2.5 h-2.5" />
+                      <div className="mt-4 border-t border-border pt-3">
+                        <span className="primaryColor inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold hover:underline">
+                          {t("knowMore")} <FaArrowRight className="h-2.5 w-2.5 rtl:rotate-180" />
                         </span>
                       </div>
                     </div>
@@ -872,53 +872,53 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
 
             {/* Testimonials snippet for both tabs */}
             {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
-              <div className="w-full flex flex-col gap-4 pt-6">
+              <div className="flex w-full flex-col gap-4 pt-6">
                 <div>
-                  <span className="text-xs uppercase tracking-wider font-bold text-gray-500">TESTIMONIALS</span>
-                  <h3 className="text-xl md:text-2xl font-bold brandColor mt-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">TESTIMONIALS</span>
+                  <h3 className="mt-1 text-xl font-bold text-foreground md:text-2xl">
                     {t("whatHappyCustomersSay")}
                   </h3>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col justify-between">
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 italic">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-card">
+                    <p className="text-xs italic text-muted-foreground sm:text-sm">
                       &quot;Upgrading to Dealer Sachet Pack tripled our verified buyer inquiries within the first week. The dedicated relationship manager support is outstanding.&quot;
                     </p>
-                    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-[#0453fb]/10 text-[#0453fb] flex items-center justify-center font-bold text-xs">
+                    <div className="mt-4 flex items-center gap-3 border-t border-border pt-3">
+                      <div className="primaryColor primaryBgLight08 flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold">
                         VS
                       </div>
                       <div>
-                        <h5 className="text-xs font-bold text-gray-900 dark:text-white">Vikramaditya S.</h5>
-                        <p className="text-[10px] text-gray-500">Principal Broker, Apex Realty</p>
+                        <h5 className="text-xs font-bold text-foreground">Vikramaditya S.</h5>
+                        <p className="text-[10px] text-muted-foreground">Principal Broker, Apex Realty</p>
                       </div>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col justify-between">
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 italic">
+                  <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-card">
+                    <p className="text-xs italic text-muted-foreground sm:text-sm">
                       &quot;BOSS lead subscriptions give us direct owner connects without intermediary delay. Our closing cycle decreased by 40%.&quot;
                     </p>
-                    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">
+                    <div className="mt-4 flex items-center gap-3 border-t border-border pt-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-500/10 text-xs font-bold text-blue-600 dark:text-blue-400">
                         RM
                       </div>
                       <div>
-                        <h5 className="text-xs font-bold text-gray-900 dark:text-white">Rajesh Mehta</h5>
-                        <p className="text-[10px] text-gray-500">Managing Director, Mehta Estates</p>
+                        <h5 className="text-xs font-bold text-foreground">Rajesh Mehta</h5>
+                        <p className="text-[10px] text-muted-foreground">Managing Director, Mehta Estates</p>
                       </div>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col justify-between">
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 italic">
+                  <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-card">
+                    <p className="text-xs italic text-muted-foreground sm:text-sm">
                       &quot;The Builder Enterprise Showcase provided exceptional high-intent buyer footfall for our Sobha Renaissance project.&quot;
                     </p>
-                    <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-xs">
+                    <div className="mt-4 flex items-center gap-3 border-t border-border pt-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-500/10 text-xs font-bold text-purple-600 dark:text-purple-400">
                         PG
                       </div>
                       <div>
-                        <h5 className="text-xs font-bold text-gray-900 dark:text-white">Pirojsha Godrej</h5>
-                        <p className="text-[10px] text-gray-500">Executive Director, Godrej Properties</p>
+                        <h5 className="text-xs font-bold text-foreground">Pirojsha Godrej</h5>
+                        <p className="text-[10px] text-muted-foreground">Executive Director, Godrej Properties</p>
                       </div>
                     </div>
                   </div>

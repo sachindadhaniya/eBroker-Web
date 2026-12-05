@@ -34,11 +34,11 @@ const ProjectDetailsSkeleton = () => {
       </div>
 
       {/* Main Content Section */}
-      <div className="bg-white">
+      <div className="bg-background">
         <div className="container mx-auto px-3 pt-8">
           <div className="grid grid-cols-12 gap-3">
             {/* Main Content Column */}
-            <div className="col-span-12 h-full w-full rounded-lg lg:col-span-9">
+            <div className="col-span-12 h-full w-full rounded-2xl lg:col-span-9">
               {/* About Property */}
               <AboutPropertySkeleton />
 

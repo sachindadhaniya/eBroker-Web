@@ -144,18 +144,18 @@ const PaymentCheck = () => {
   // Loading state while determining success/failure
   if (isSuccess === null || !lang) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center bg-background p-6">
         <motion.div
           initial={{ rotate: 0 }}
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="h-16 w-16 rounded-full border-t-4 border-solid border-blue-500"
+          className="h-16 w-16 rounded-full border-t-4 border-solid border-primary"
         />
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5 }}
-          className="mt-4 text-lg font-medium text-gray-700"
+          className="mt-4 text-lg font-medium text-muted-foreground"
         >
           {t("checkingPaymentStatus")}
         </motion.p>
@@ -182,7 +182,7 @@ const PaymentCheck = () => {
   };
 
   return (
-    <div className="relative flex h-screen flex-col items-center justify-center overflow-hidden bg-gray-50 p-6">
+    <div className="relative flex h-screen flex-col items-center justify-center overflow-hidden bg-background p-6">
       {/* Only render confetti when success is true */}
       <AnimatePresence>{isSuccess && <Confetti />}</AnimatePresence>
 
@@ -190,7 +190,7 @@ const PaymentCheck = () => {
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="relative z-10 w-full max-w-md rounded-lg bg-white p-8 shadow-xl"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-card"
       >
         {isSuccess ? (
           // Success UI
@@ -205,23 +205,23 @@ const PaymentCheck = () => {
               }}
               className="relative mb-6"
             >
-              <div className="absolute inset-0 scale-125 animate-pulse rounded-full bg-green-100" />
-              <FaCheckCircle className="relative z-10 h-24 w-24 text-green-500" />
+              <div className="absolute inset-0 scale-125 animate-pulse rounded-full bg-emerald-500/15" />
+              <FaCheckCircle className="relative z-10 h-24 w-24 text-emerald-500" />
             </motion.div>
 
             <motion.h2
               variants={itemVariants}
-              className="mb-2 text-3xl font-bold text-gray-800"
+              className="mb-2 text-3xl font-bold text-foreground"
             >
               {t("paymentSuccessful")}
             </motion.h2>
 
             <motion.div
               variants={itemVariants}
-              className="mb-4 h-1 w-16 rounded-full bg-green-500"
+              className="mb-4 h-1 w-16 rounded-full bg-emerald-500"
             />
 
-            <motion.p variants={itemVariants} className="mb-8 text-gray-600">
+            <motion.p variants={itemVariants} className="mb-8 text-muted-foreground">
               {t("paymentSuccessfulMessage")}
             </motion.p>
 
@@ -233,20 +233,20 @@ const PaymentCheck = () => {
             >
               {redirectTarget === "property" ? (
                 <Link href={`/user/add-property?resume=true&lang=${lang}`}>
-                  <Button className="primaryBg flex items-center gap-2 rounded-md px-6 py-5 text-lg text-white">
-                    <FaArrowRight className="mr-1" /> {t("returnToAddProperty") || "Return to Add Property"}
+                  <Button className="primaryBg flex items-center gap-2 rounded-xl px-6 py-5 text-lg text-white focus-visible:ring-2 focus-visible:ring-ring">
+                    <FaArrowRight className="me-1 rtl:rotate-180" /> {t("returnToAddProperty") || "Return to Add Property"}
                   </Button>
                 </Link>
               ) : redirectTarget === "project" ? (
                 <Link href={`/user/add-project?resume=true&lang=${lang}`}>
-                  <Button className="primaryBg flex items-center gap-2 rounded-md px-6 py-5 text-lg text-white">
-                    <FaArrowRight className="mr-1" /> {t("returnToAddProject") || "Return to Add Project"}
+                  <Button className="primaryBg flex items-center gap-2 rounded-xl px-6 py-5 text-lg text-white focus-visible:ring-2 focus-visible:ring-ring">
+                    <FaArrowRight className="me-1 rtl:rotate-180" /> {t("returnToAddProject") || "Return to Add Project"}
                   </Button>
                 </Link>
               ) : (
                 <Link href={`/?lang=${lang}`}>
-                  <Button className="primaryBg flex items-center gap-2 rounded-md px-6 py-5 text-lg text-white">
-                    <FaHome className="mr-1" /> {t("returnToHome")}
+                  <Button className="primaryBg flex items-center gap-2 rounded-xl px-6 py-5 text-lg text-white focus-visible:ring-2 focus-visible:ring-ring">
+                    <FaHome className="me-1" /> {t("returnToHome")}
                   </Button>
                 </Link>
               )}
@@ -264,23 +264,23 @@ const PaymentCheck = () => {
               }}
               className="relative mb-6"
             >
-              <div className="absolute inset-0 scale-125 rounded-full bg-red-100" />
-              <FaTimesCircle className="relative z-10 h-24 w-24 text-red-500" />
+              <div className="absolute inset-0 scale-125 rounded-full bg-destructive/15" />
+              <FaTimesCircle className="relative z-10 h-24 w-24 text-destructive" />
             </motion.div>
 
             <motion.h2
               variants={itemVariants}
-              className="mb-2 text-3xl font-bold text-gray-800"
+              className="mb-2 text-3xl font-bold text-foreground"
             >
               {t("paymentFailed")}
             </motion.h2>
 
             <motion.div
               variants={itemVariants}
-              className="mb-4 h-1 w-16 rounded-full bg-red-500"
+              className="mb-4 h-1 w-16 rounded-full bg-destructive"
             />
 
-            <motion.p variants={itemVariants} className="mb-8 text-gray-600">
+            <motion.p variants={itemVariants} className="mb-8 text-muted-foreground">
               {t("paymentFailedMessage")}
             </motion.p>
 
@@ -290,8 +290,8 @@ const PaymentCheck = () => {
               whileTap={{ scale: 0.95 }}
             >
               <Link href={`/?lang=${lang}`}>
-                <Button className="primaryBg flex items-center gap-2 rounded-md px-6 py-5 text-lg text-white">
-                  <FaHome className="mr-1" /> {t("returnToHome")}
+                <Button className="primaryBg flex items-center gap-2 rounded-xl px-6 py-5 text-lg text-white focus-visible:ring-2 focus-visible:ring-ring">
+                  <FaHome className="me-1" /> {t("returnToHome")}
                 </Button>
               </Link>
             </motion.div>

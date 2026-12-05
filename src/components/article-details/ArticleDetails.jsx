@@ -121,54 +121,55 @@ const ArticleDetails = () => {
         ]}
       />
       <div className="container mx-auto px-4 my-10">
-        <div className="mb-4 text-xl xl:text-4xl font-bold">{article?.translated_title || article?.title}</div>
-        <div className="primaryBackgroundBg mb-4 flex flex-col justify-between gap-3 rounded-2xl p-2 sm:flex-row md:gap-4 md:p-4">
+        <div className="mb-4 text-xl xl:text-4xl font-bold text-foreground">{article?.translated_title || article?.title}</div>
+        <div className="mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-card sm:flex-row sm:items-center md:gap-4 md:p-4">
           <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <ImageWithPlaceholder
                 src={settings?.data?.admin_image}
                 alt={article?.author_name || "Admin"}
-                className="h-10 w-10 rounded-full"
+                className="h-10 w-10 rounded-full object-cover"
                 loading="lazy"
               />
-              <span className="leadColor text-base font-medium">
+              <span className="text-base font-medium text-foreground">
                 {t("by")} {settings?.data?.admin_name}
               </span>
             </div>
-            {article?.created_at && <div className="h-6 border-r-2" />}
-            <div className="leadColor flex items-center gap-2">
+            {article?.created_at && <div className="h-6 border-e border-border" />}
+            <div className="flex items-center gap-2 text-muted-foreground">
               <FaRegCalendarAlt />
               <span className="text-xs sm:text-base">
                 {getFormattedDate(article?.created_at, t)}
               </span>
             </div>
-            {article?.view_count && <div className="h-6 border-r-2" />}
-            <div className="leadColor flex items-center gap-2">
+            {article?.view_count && <div className="h-6 border-e border-border" />}
+            <div className="flex items-center gap-2 text-muted-foreground">
               <FaRegEye />
               <span className="text-xs sm:text-base">
                 {article?.view_count}
               </span>
             </div>
           </div>
-          <div
-            className="group flex items-center gap-2 hover:cursor-pointer"
+          <button
+            type="button"
+            className="group flex items-center gap-2 rounded-xl px-2 py-1 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => setIsShareDialogOpen(true)}
           >
-            <div className="group-hover:primaryBorderColor flex h-10 w-10 items-center justify-center rounded-lg bg-white group-hover:border">
-              <LuShare2 className="group-hover:primaryColor" />
-            </div>
-            <span className="group-hover:primaryColor">{t("share")}</span>
-          </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted/50 transition-colors group-hover:border-primary/40 group-hover:bg-primary/10">
+              <LuShare2 className="text-foreground group-hover:text-primary" />
+            </span>
+            <span className="text-sm font-medium group-hover:text-primary">{t("share")}</span>
+          </button>
         </div>
-        <div className="grid grid-cols-12 gap-4">
+        <div className="grid grid-cols-12 gap-6">
           <div className="col-span-12 md:col-span-8 lg:col-span-9 h-max">
             <ImageWithPlaceholder
               src={article?.image}
               alt={article?.title}
-              className="h-[186px] md:h-full aspect-[300/186] lg:aspect-[1216/635] w-full rounded-lg md:rounded-2xl object-cover"
+              className="h-[186px] md:h-full aspect-[300/186] lg:aspect-[1216/635] w-full rounded-2xl object-cover"
               loading="lazy"
             />
-            <div className="mt-4 rounded-xl py-4">
+            <div className="mt-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-card md:p-6">
               <RichTextContent content={article?.translated_description || article?.description} />
             </div>
           </div>
@@ -181,10 +182,10 @@ const ArticleDetails = () => {
           </div>
         </div>
       </div>
-      <div className="primaryBackgroundBg mx-auto px-4 py-6">
+      <div className="bg-muted/40 border-t border-border mx-auto px-4 py-8">
         <div className="container">
-          <div className="my-4 text-3xl font-semibold">
-            {t("similar")} <span className="brandColor">{t("articles")}</span>
+          <div className="my-4 text-2xl md:text-3xl font-semibold text-foreground">
+            {t("similar")} <span className="text-primary">{t("articles")}</span>
           </div>
           <Carousel
             opts={{
@@ -196,10 +197,10 @@ const ArticleDetails = () => {
             setApi={setApi}
             className="w-full"
           >
-            <CarouselContent className="-ml-2 md:-ml-4">
+            <CarouselContent className="-ms-2 md:-ms-4">
               {similarArticles?.length > 0 && similarArticles.map((data) => {
                 return (
-                  <CarouselItem key={data.id} className="pl-2 md:pl-4 md:basis-1/2 lg:basis-1/2">
+                  <CarouselItem key={data.id} className="ps-2 md:ps-4 md:basis-1/2 lg:basis-1/2">
                     <div className="h-fit">
                       <ArticleHorizontalCard data={data} />
                     </div>
@@ -209,9 +210,9 @@ const ArticleDetails = () => {
             </CarouselContent>
 
             <div className="mt-6 flex justify-center gap-6">
-              <CarouselPrevious className="relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 rtl:rotate-180" />
-              <CarouselDots inactiveDotClassName="bg-[#181818]/[0.24]" />
-              <CarouselNext className="relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 rtl:rotate-180" />
+              <CarouselPrevious className="relative start-0 end-0 h-10 w-10 translate-y-0 rounded-xl border border-border bg-card text-foreground !shadow-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring rtl:rotate-180" />
+              <CarouselDots inactiveDotClassName="bg-muted-foreground/30" />
+              <CarouselNext className="relative start-0 end-0 h-10 w-10 translate-y-0 rounded-xl border border-border bg-card text-foreground !shadow-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring rtl:rotate-180" />
             </div>
           </Carousel>
         </div>

@@ -458,9 +458,9 @@ const ProjectDetails = () => {
           </div>
         </div>
       </div>
-      <div className="bg-white">
-        <div className="container mx-auto px-3 pt-8">
-          <div className="grid grid-cols-12 gap-3">
+      <div className="bg-background border-t border-surface-border">
+        <div className="container mx-auto px-3 pt-8 pb-6">
+          <div className="grid grid-cols-12 gap-5 lg:gap-6">
             {/* Project Details */}
             <div className="col-span-12 h-full w-full rounded-2xl lg:col-span-9">
               {/* About Property */}
@@ -567,8 +567,8 @@ const ProjectDetails = () => {
 
               {/* 360degree Virtual Tour */}
               {imageURL ? (
-                <div className="cardBg newBorder mb-5 flex flex-col rounded-2xl">
-                  <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl">
+                <div className="cardBg newBorder mb-6 flex flex-col overflow-hidden rounded-2xl border shadow-card">
+                  <div className="blackTextColor border-b border-surface-border p-5 text-base font-bold md:text-xl">
                     {t("virtualTour")}
                   </div>
                   <div className="flex h-[500px] justify-center rounded p-5">
@@ -591,8 +591,8 @@ const ProjectDetails = () => {
 
               {/* 360 Virtual Tour Embed */}
               {projectDetails?.virtual_tour_url && (
-                <div className="cardBg newBorder mb-6 flex flex-col rounded-2xl overflow-hidden">
-                  <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl">
+                <div className="cardBg newBorder mb-6 flex flex-col overflow-hidden rounded-2xl border shadow-card">
+                  <div className="blackTextColor border-b border-surface-border p-5 text-base font-bold md:text-xl">
                     {t("virtualTour") || "360° Virtual Tour"}
                   </div>
                   <div className="relative w-full aspect-video p-4">
@@ -620,7 +620,7 @@ const ProjectDetails = () => {
             </div>
 
             {/* Sidebar */}
-            <div className="col-span-12 h-full w-full lg:col-span-3">
+            <div className="col-span-12 h-full w-full lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
               {/* Property Owner */}
               {projectDetails && (
                 <OwnerDetailsCard
@@ -638,22 +638,27 @@ const ProjectDetails = () => {
               )}
 
               {/* Builder Sales Desk & Launch Portal */}
-              <div className="mt-4 rounded-2xl bg-white p-5 shadow-sm border border-emerald-100">
-                <div className="flex items-center gap-2 mb-3">
-                  <Building2 className="w-5 h-5 text-emerald-600" />
-                  <h3 className="font-bold text-gray-900 text-base">Builder Sales Desk</h3>
+              <div className="cardBg newBorder mt-4 rounded-2xl border p-5 shadow-card">
+                <div className="mb-2 flex items-center gap-2.5 border-b border-surface-border pb-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <Building2 className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="text-base font-bold text-s29-heading leading-tight">Builder Sales Desk</h3>
+                    <p className="text-xs text-s29-muted">Official launch portal direct with builder representatives.</p>
+                  </div>
                 </div>
-                <p className="text-xs text-gray-500 mb-4">Official launch portal direct with builder representatives.</p>
 
-                <div className="space-y-2.5">
+                <div className="mt-4 space-y-2.5">
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedUnitForDeposit({ configuration: 'Featured Project Unit' });
                       setIsTokenModalOpen(true);
                     }}
-                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-xs transition-all duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
-                    <CreditCard className="w-4 h-4" />
+                    <CreditCard className="h-4 w-4 shrink-0" />
                     Book Unit with Token Deposit
                   </button>
 
@@ -665,40 +670,44 @@ const ProjectDetails = () => {
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => setIsGatePassModalOpen(true)}
-                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-canvas/70 px-4 py-2.5 text-xs font-semibold text-s29-heading transition-all duration-200 hover:border-indigo-500/40 hover:bg-indigo-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-surface-elevated/70"
                   >
-                    <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
                     Get Digital QR Gate Pass
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => {
                       const phone = projectDetails?.customer?.mobile || "919876543210";
                       window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hi,%20I%20would%20like%20to%20book%20a%20VIP%20site%20visit%20for%20${encodeURIComponent(projectDetails?.title || 'this project')}.`, '_blank');
                     }}
-                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-canvas/70 px-4 py-2.5 text-xs font-semibold text-s29-heading transition-all duration-200 hover:border-blue-500/40 hover:bg-blue-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-surface-elevated/70"
                   >
-                    <Calendar className="w-4 h-4 text-blue-600" />
+                    <Calendar className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
                     Book VIP Site Visit
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => setIsVisitSchedulerOpen(true)}
-                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-canvas/70 px-4 py-2.5 text-xs font-semibold text-s29-heading transition-all duration-200 hover:border-amber-500/40 hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-surface-elevated/70"
                   >
-                    <Calendar className="w-4 h-4 text-amber-700" />
+                    <Calendar className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                     Schedule Guided Site Visit
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => {
                       const phone = projectDetails?.customer?.mobile || "919876543210";
                       window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hello,%20I%20am%20inquiring%20about%20${encodeURIComponent(projectDetails?.title || 'the project')}.`, '_blank');
                     }}
-                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-canvas/70 px-4 py-2.5 text-xs font-semibold text-s29-heading transition-all duration-200 hover:border-emerald-500/40 hover:bg-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-surface-elevated/70"
                   >
-                    <MessageSquare className="w-4 h-4 text-emerald-600" />
+                    <MessageSquare className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     WhatsApp Direct Sales Desk
                   </button>
                 </div>

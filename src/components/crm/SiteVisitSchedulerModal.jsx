@@ -61,11 +61,12 @@ export default function SiteVisitSchedulerModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 overflow-hidden relative">
+      <div className="bg-card text-card-foreground rounded-2xl max-w-lg w-full p-6 shadow-soft-lg border border-border overflow-hidden relative">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
+          aria-label="Close modal"
+          className="absolute top-4 end-4 p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="w-5 h-5" />
         </button>
@@ -73,36 +74,36 @@ export default function SiteVisitSchedulerModal({
         {bookingConfirmed ? (
           /* Confirmation Success Screen */
           <div className="text-center py-6">
-            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h4 className="text-xl font-extrabold text-gray-900 mb-2">
+            <h4 className="text-xl font-extrabold text-foreground mb-2">
               Site Visit Confirmed!
             </h4>
-            <p className="text-xs text-gray-600 max-w-sm mx-auto mb-6">
-              Your appointment for <span className="font-bold text-gray-800">{propertyTitle}</span> has been locked for <span className="font-bold text-blue-600">{selectedDate} ({selectedSlot})</span>.
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto mb-6">
+              Your appointment for <span className="font-bold text-foreground">{propertyTitle}</span> has been locked for <span className="font-bold text-primary">{selectedDate} ({selectedSlot})</span>.
             </p>
 
-            <div className="bg-gray-50 rounded-2xl p-4 text-left border border-gray-100 mb-6 space-y-2 text-xs">
+            <div className="bg-muted/60 rounded-2xl p-4 text-start border border-border mb-6 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-gray-500">Visitors:</span>
-                <span className="font-bold text-gray-800">{attendeesCount} Person(s)</span>
+                <span className="text-muted-foreground">Visitors:</span>
+                <span className="font-bold text-foreground">{attendeesCount} Person(s)</span>
               </div>
               {pickupRequired && (
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Cab Pickup:</span>
-                  <span className="font-bold text-emerald-700">Complimentary Cab Arranged</span>
+                  <span className="text-muted-foreground">Cab Pickup:</span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">Complimentary Cab Arranged</span>
                 </div>
               )}
-              <div className="flex items-center gap-2 pt-2 border-t border-gray-200 text-emerald-800">
-                <MessageSquare className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-2 pt-2 border-t border-border text-emerald-700 dark:text-emerald-300">
+                <MessageSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Confirmation details and property pass sent via WhatsApp!</span>
               </div>
             </div>
 
             <button
               onClick={onClose}
-              className="w-full py-3 rounded-xl font-bold text-sm bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-500/20"
+              className="w-full py-3 rounded-xl font-bold text-sm bg-primary text-primary-foreground hover:opacity-90 shadow-soft-md transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Done
             </button>
@@ -111,11 +112,11 @@ export default function SiteVisitSchedulerModal({
           /* Booking Form */
           <form onSubmit={handleBookingSubmit}>
             <div className="mb-4">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 mb-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300 mb-2">
                 <Sparkles className="w-3.5 h-3.5" /> Free Builder Guided Tour
               </span>
-              <h3 className="text-lg font-bold text-gray-900">Schedule Physical Site Visit</h3>
-              <p className="text-xs text-gray-500">
+              <h3 className="text-lg font-bold text-foreground">Schedule Physical Site Visit</h3>
+              <p className="text-xs text-muted-foreground">
                 {propertyTitle} • {propertyLocation}
               </p>
             </div>
@@ -123,23 +124,23 @@ export default function SiteVisitSchedulerModal({
             <div className="space-y-4">
               {/* Date Selection */}
               <div>
-                <label className="text-xs font-bold text-gray-700 block mb-1.5 flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-blue-600" /> Select Visit Date
+                <label className="text-xs font-bold text-foreground block mb-1.5 flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-primary" /> Select Visit Date
                 </label>
                 <input
                   type="date"
                   min={new Date().toISOString().split('T')[0]}
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-gray-200 focus:outline-blue-500 bg-gray-50/50"
+                  className="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-input bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   required
                 />
               </div>
 
               {/* Time Slot Radio Selection */}
               <div>
-                <label className="text-xs font-bold text-gray-700 block mb-1.5 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-blue-600" /> Choose Preferred Time Slot
+                <label className="text-xs font-bold text-foreground block mb-1.5 flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-primary" /> Choose Preferred Time Slot
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {TIME_SLOTS.map((slot) => {
@@ -150,12 +151,12 @@ export default function SiteVisitSchedulerModal({
                         onClick={() => setSelectedSlot(slot.label)}
                         className={`p-2.5 rounded-xl border cursor-pointer transition text-xs ${
                           isSelected
-                            ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-xs ring-1 ring-blue-500'
-                            : 'border-gray-200 bg-gray-50/50 text-gray-700 hover:bg-gray-100'
+                            ? 'border-primary bg-primary/10 text-primary shadow-soft-xs ring-1 ring-primary'
+                            : 'border-border bg-muted/40 text-foreground hover:bg-muted'
                         }`}
                       >
                         <div className="font-bold">{slot.label}</div>
-                        <div className="text-[10px] text-gray-500 truncate">{slot.period}</div>
+                        <div className="text-[10px] text-muted-foreground truncate">{slot.period}</div>
                       </div>
                     );
                   })}
@@ -163,27 +164,27 @@ export default function SiteVisitSchedulerModal({
               </div>
 
               {/* Number of Attendees */}
-              <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-200">
+              <div className="flex items-center justify-between bg-muted/50 p-3 rounded-xl border border-border">
                 <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-gray-600" />
+                  <Users className="w-4 h-4 text-muted-foreground" />
                   <div>
-                    <span className="text-xs font-bold text-gray-800 block">Number of Visitors</span>
-                    <span className="text-[10px] text-gray-500">Including family members</span>
+                    <span className="text-xs font-bold text-foreground block">Number of Visitors</span>
+                    <span className="text-[10px] text-muted-foreground">Including family members</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setAttendeesCount(prev => Math.max(1, prev - 1))}
-                    className="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-gray-700 hover:bg-gray-100"
+                    className="w-7 h-7 rounded-lg bg-card border border-border font-bold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     -
                   </button>
-                  <span className="text-xs font-bold font-mono px-1">{attendeesCount}</span>
+                  <span className="text-xs font-bold font-mono px-1 text-foreground">{attendeesCount}</span>
                   <button
                     type="button"
                     onClick={() => setAttendeesCount(prev => Math.min(8, prev + 1))}
-                    className="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-gray-700 hover:bg-gray-100"
+                    className="w-7 h-7 rounded-lg bg-card border border-border font-bold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     +
                   </button>
@@ -191,26 +192,26 @@ export default function SiteVisitSchedulerModal({
               </div>
 
               {/* Complimentary Cab Pickup Toggle */}
-              <div className="bg-gradient-to-r from-emerald-50/60 to-teal-50/60 p-3 rounded-xl border border-emerald-200/80">
+              <div className="bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/25">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <Car className="w-4 h-4 text-emerald-600" />
+                    <Car className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <div>
-                      <span className="text-xs font-bold text-emerald-950 block">Complimentary AC Cab Pickup</span>
-                      <span className="text-[10px] text-emerald-700">Free door-to-site cab service</span>
+                      <span className="text-xs font-bold text-foreground block">Complimentary AC Cab Pickup</span>
+                      <span className="text-[10px] text-emerald-700 dark:text-emerald-300">Free door-to-site cab service</span>
                     </div>
                   </div>
                   <input
                     type="checkbox"
                     checked={pickupRequired}
                     onChange={(e) => setPickupRequired(e.target.checked)}
-                    className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
+                    className="w-4 h-4 accent-emerald-600 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
 
                 {pickupRequired && (
-                  <div className="mt-2 pt-2 border-t border-emerald-100">
-                    <label className="text-[10px] font-bold text-emerald-900 block mb-1">
+                  <div className="mt-2 pt-2 border-t border-emerald-500/20">
+                    <label className="text-[10px] font-bold text-foreground block mb-1">
                       Your Pickup Location / Address
                     </label>
                     <input
@@ -218,7 +219,7 @@ export default function SiteVisitSchedulerModal({
                       placeholder="e.g. Near Iscon Cross Roads, Satellite"
                       value={pickupAddress}
                       onChange={(e) => setPickupAddress(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-lg border border-emerald-300 bg-white focus:outline-emerald-500"
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       required={pickupRequired}
                     />
                   </div>
@@ -227,11 +228,11 @@ export default function SiteVisitSchedulerModal({
             </div>
 
             {/* Submit Action */}
-            <div className="mt-6 pt-4 border-t border-gray-100">
+            <div className="mt-6 pt-4 border-t border-border">
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 rounded-xl font-bold text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 hover:from-blue-700 hover:to-indigo-700 transition disabled:opacity-50"
+                className="w-full py-3 rounded-xl font-bold text-xs bg-primary text-primary-foreground shadow-soft-md hover:opacity-90 transition-opacity disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isSubmitting ? 'Confirming Appointment...' : 'Confirm Free Site Visit'}
               </button>

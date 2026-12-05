@@ -149,11 +149,11 @@ const AudioPlayer = ({ audioSrc, fileName = "audio-file.mp4" }) => {
   };
 
   return (
-    <div className="flex w-full items-center rounded-full bg-gray-100">
+    <div className="flex w-full items-center rounded-full bg-muted/70 border border-border">
       <button
         type="button"
         onClick={togglePlay}
-        className="primaryBg mx-2 flex h-7 w-7 items-center justify-center rounded-full text-white focus:outline-none md:h-10 md:w-10"
+        className="primaryBg mx-2 flex h-7 w-7 items-center justify-center rounded-full text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:w-10"
         aria-label={isPlaying ? "Pause" : "Play"}
       >
         {isPlaying ? (
@@ -165,11 +165,11 @@ const AudioPlayer = ({ audioSrc, fileName = "audio-file.mp4" }) => {
 
       <div
         ref={progressBarRef}
-        className="relative mx-0 h-2 w-16 flex-grow cursor-pointer overflow-hidden rounded-full bg-gray-300 md:mx-3 md:w-20"
+        className="relative mx-0 h-2 w-16 flex-grow cursor-pointer overflow-hidden rounded-full bg-muted-foreground/25 md:mx-3 md:w-20"
         onClick={handleProgressBarClick}
       >
         <div
-          className="transition-width primaryBg absolute left-0 top-0 h-full rounded-full duration-75"
+          className="transition-width primaryBg absolute start-0 top-0 h-full rounded-full duration-75"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -177,7 +177,7 @@ const AudioPlayer = ({ audioSrc, fileName = "audio-file.mp4" }) => {
       <button
         type="button"
         onClick={handleMute}
-        className="secondryTextColor mx-1 flex h-4 items-center justify-center md:mx-2 md:my-2 md:h-8 md:w-8"
+        className="text-muted-foreground hover:text-foreground mx-1 flex h-4 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:mx-2 md:my-2 md:h-8 md:w-8"
         aria-label={audioMuted ? "Unmute" : "Mute"}
       >
         {audioMuted ? (
@@ -191,7 +191,7 @@ const AudioPlayer = ({ audioSrc, fileName = "audio-file.mp4" }) => {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="secondryTextColor flex h-6 w-6 items-center justify-center md:h-8 md:w-8"
+            className="text-muted-foreground hover:text-foreground flex h-6 w-6 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-8 md:w-8"
           >
             <ChevronDown className="h-4 w-4" />
           </button>
@@ -214,7 +214,7 @@ const AudioPlayer = ({ audioSrc, fileName = "audio-file.mp4" }) => {
             <DropdownMenuItem
               key={rate}
               onClick={() => setPlaybackRate(rate)}
-              className={`px-6 ${playbackRate === rate ? "bg-gray-100 font-medium" : ""}`}
+              className={`px-6 ${playbackRate === rate ? "bg-muted font-medium" : ""}`}
             >
               {rate}x
             </DropdownMenuItem>

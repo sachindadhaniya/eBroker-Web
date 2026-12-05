@@ -36,7 +36,7 @@ import RecordingBar from "./RecordingBar";
 const Spinner = () => {
   return (
     <svg
-      className="primaryColor h-4 w-4 animate-spin"
+      className="h-4 w-4 animate-spin text-current"
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"
@@ -243,7 +243,7 @@ const AgentChat = ({
 
   // Recording state owns its own hover — the idle button's brand-colour hover fought the red.
   const recordingButtonClass =
-    "border-transparent bg-red-600 text-white shadow-sm ring-2 ring-red-600/30 hover:bg-red-700 hover:ring-4 hover:ring-red-600/40 focus-visible:ring-4 focus-visible:ring-red-600/50";
+    "border-transparent bg-destructive text-destructive-foreground shadow-sm ring-2 ring-destructive/30 hover:bg-destructive/90 hover:ring-4 hover:ring-destructive/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   const stopRecordingTimer = () => {
     if (recordingTimerRef.current) {
@@ -1241,10 +1241,10 @@ const AgentChat = ({
     setShowChat(true);
   }
   return (
-    <div className={`flex w-full h-[700px] min-h-[90%] flex-col ${showRoundedBorders ? "rounded-xl md:rounded-2xl newBorder" : ""}`}>
+    <div className={`flex w-full h-[700px] min-h-[90%] flex-col ${showRoundedBorders ? "rounded-2xl border border-border bg-card shadow-card overflow-hidden" : ""}`}>
 
       <div>
-        <h1 className={`secondryTextColor pb-4 pt-2 text-2xl font-semibold ${showRoundedBorders ? "px-4 border-b newBorderColor bg-white rounded-t-xl" : ""}`}>
+        <h1 className={`text-foreground pb-4 pt-2 text-2xl font-semibold ${showRoundedBorders ? "px-4 border-b border-border bg-card rounded-t-2xl" : ""}`}>
           {t("messages")}
         </h1>
       </div>
@@ -1252,13 +1252,13 @@ const AgentChat = ({
       {loading ? (
         <UserChatSkeleton isMobile={isMobile} showTabs={allowedChatTabs?.length > 1} />
       ) : (
-        <div className={`flex h-full w-full bg-white ${showRoundedBorders ? "rounded-b-xl" : ""}`}>
+        <div className={`flex h-full w-full bg-card text-foreground ${showRoundedBorders ? "rounded-b-2xl" : ""}`}>
           {/* Chat List */}
           {(!isMobile || (isMobile && !showChat)) && (
-            <div className={`w-full overflow-y-auto ltr:border-r rtl:border-l sm:w-1/3 flex flex-col`}>
+            <div className={`w-full overflow-y-auto border-e border-border sm:w-1/3 flex flex-col`}>
               {allowedChatTabs?.length > 1 && (
-                <div className="flex min-h-16 items-center px-3 border-b newBorderColor bg-white md:min-h-20">
-                  <div className="grid w-full grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-xl">
+                <div className="flex min-h-16 items-center px-3 border-b border-border bg-card md:min-h-20">
+                  <div className="grid w-full grid-cols-2 gap-1.5 bg-muted p-1 rounded-xl">
                     {allowedChatTabs.map((tab) => (
                       <button
                         key={tab}
@@ -1267,10 +1267,10 @@ const AgentChat = ({
                           setActiveChat(null);
                           setChatTab(tab);
                         }}
-                        className={`py-1.5 px-3 text-sm font-medium rounded-lg transition-all text-center capitalize ${
+                        className={`py-1.5 px-3 text-sm font-medium rounded-xl transition-all text-center capitalize focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           chatTab === tab
-                            ? "bg-black text-white shadow-sm font-semibold"
-                            : "text-gray-600 hover:text-gray-900"
+                            ? "bg-primary text-primary-foreground shadow-sm font-semibold"
+                            : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {t(tab) || tab}
@@ -1288,7 +1288,7 @@ const AgentChat = ({
                   handleSelectChat={handleSelectChatWrapper}
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center p-8 text-center text-gray-400">
+                <div className="flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
                   <p className="text-sm">{t("noChatsAvailable")}</p>
                 </div>
               )}
@@ -1334,40 +1334,40 @@ const AgentChat = ({
 
                   {/* Message Input */}
                   {activeChat?.is_blocked_by_me ? (
-                    <div className="flex items-center bg-white newBorder justify-center border px-3 py-2 text-center">
-                      <p className="secondryTextColor">
+                    <div className="flex items-center justify-center border-t border-border bg-muted/50 px-3 py-3 text-center">
+                      <p className="text-sm font-medium text-muted-foreground">
                         {t("youHaveBlockedUser")}
                       </p>
                     </div>
                   ) : activeChat?.is_blocked_by_user ? (
-                    <div className="bg-white  newBorder flex items-center justify-center border-t px-3 py-2 text-center">
-                      <p className="secondryTextColor">
+                    <div className="flex items-center justify-center border-t border-border bg-muted/50 px-3 py-3 text-center">
+                      <p className="text-sm font-medium text-muted-foreground">
                         {t("userHavebeenBlockedYou")}
                       </p>
                     </div>
                   ) : (
                     <form
                       onSubmit={handleSendMessage}
-                      className="primaryBackgroundBg m-3 rounded-lg relative flex min-w-0 flex-col gap-3 p-3"
+                      className="bg-muted/60 border border-border m-3 rounded-2xl relative flex min-w-0 flex-col gap-3 p-3"
                     >
                       {/* File Preview */}
                       {selectedFile && (
-                        <div className="primaryBackgroundBg absolute bottom-[110px] left-3 rounded-lg border p-2 md:bottom-[70px]">
+                        <div className="bg-card border border-border shadow-card text-foreground absolute bottom-[110px] start-3 rounded-xl p-2 md:bottom-[70px]">
                           {selectedFile?.type?.startsWith("image/") ? (
                             <Image
                               src={URL.createObjectURL(selectedFile)}
                               alt={selectedFile.name}
-                              className="h-[150px] w-full rounded-lg"
+                              className="h-[150px] w-full rounded-xl object-cover"
                               width={0}
                               height={0}
                             />
                           ) : (
-                            <span>{selectedFile.name}</span>
+                            <span className="px-2 py-1 text-sm text-foreground">{selectedFile.name}</span>
                           )}
                           <button
                             type="button"
                             onClick={() => setSelectedFile(null)}
-                            className="secondaryTextBg absolute -right-2 -top-2 rounded-full text-white"
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute -end-2 -top-2 rounded-full p-0.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <IoIosCloseCircleOutline className="h-5 w-5" />
                           </button>
@@ -1376,12 +1376,12 @@ const AgentChat = ({
 
                       {/* Recorded Audio Preview */}
                       {audioPreviewUrl && (
-                        <div className="primaryBackgroundBg absolute bottom-[75px] left-3 right-3 rounded-lg border p-2 md:bottom-[70px] md:left-20 md:right-auto md:w-[360px]">
+                        <div className="bg-card border border-border shadow-card text-foreground absolute bottom-[75px] start-3 end-3 rounded-xl p-2 md:bottom-[70px] md:start-20 md:end-auto md:w-[360px]">
                           <AudioPlayer audioSrc={audioPreviewUrl} />
                           <button
                             type="button"
                             onClick={() => setAudioBlob(null)}
-                            className="secondaryTextBg absolute -right-2 -top-2 rounded-full text-white"
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute -end-2 -top-2 rounded-full p-0.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <IoIosCloseCircleOutline className="h-5 w-5" />
                           </button>
@@ -1393,9 +1393,9 @@ const AgentChat = ({
                         {!recording && (
                           <label
                             htmlFor="fileInputMobile"
-                            className="brandBg flex px-2 md:px-3 md:py-2 items-center hover:primaryBg justify-center rounded-md hover:cursor-pointer shrink-0"
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-10 px-2.5 items-center justify-center rounded-xl cursor-pointer shrink-0 transition-colors focus-within:outline-none focus-within:ring-2 focus-within:ring-ring"
                           >
-                            <BsPaperclip className="h-5 w-5 text-white rotate-90" />
+                            <BsPaperclip className="h-5 w-5 rotate-90" />
                             <input
                               id="fileInputMobile"
                               type="file"
@@ -1415,7 +1415,7 @@ const AgentChat = ({
                             placeholder={t("typeYourMessage")}
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
-                            className="w-full min-w-0 rounded-md md:rounded-full border-none p-1 focus:outline-none focus:ring-0"
+                            className="w-full min-w-0 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           />
                         )}
                         <div className="flex shrink-0 justify-center gap-2">
@@ -1426,7 +1426,7 @@ const AgentChat = ({
                             onClick={toggleRecording}
                             variant="outline"
                             aria-label={recording ? t("stopRecording") : t("startRecording")}
-                            className={`h-10 w-10 shrink-0 transition-all duration-200 ${recording ? recordingButtonClass : "secondryTextColor hover:brandBg border border-black hover:text-white"}`}
+                            className={`h-10 w-10 shrink-0 rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${recording ? recordingButtonClass : "border-border text-muted-foreground hover:bg-primary hover:text-primary-foreground"}`}
                           >
                             {recording ? (
                               <BsStopFill className="h-5 w-5" />
@@ -1437,7 +1437,7 @@ const AgentChat = ({
                           <button
                             type="submit"
                             disabled={isSending}
-                            className="flex h-10 w-fit shrink-0 items-center gap-1 rounded-lg bg-primary px-3 py-2 text-white hover:primaryBg"
+                            className="flex h-10 w-fit shrink-0 items-center gap-1 rounded-xl bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             {isSending ? (
                               <Spinner />
@@ -1456,9 +1456,9 @@ const AgentChat = ({
                         {!recording && (
                           <label
                             htmlFor="fileInputDesktop"
-                            className="brandBg flex px-3 py-2 hover:primaryBg items-center justify-center rounded-md hover:cursor-pointer shrink-0"
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-10 px-3 py-2 items-center justify-center rounded-xl cursor-pointer shrink-0 transition-colors focus-within:outline-none focus-within:ring-2 focus-within:ring-ring"
                           >
-                            <BsPaperclip className="h-5 w-5 text-white rotate-90" />
+                            <BsPaperclip className="h-5 w-5 rotate-90" />
                             <input
                               id="fileInputDesktop"
                               type="file"
@@ -1478,7 +1478,7 @@ const AgentChat = ({
                             placeholder={t("typeYourMessage")}
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
-                            className="w-full rounded-full border-none p-1.5 focus:outline-none focus:ring-0"
+                            className="w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           />
                         )}
                         <div className="flex shrink-0 justify-center gap-2">
@@ -1488,7 +1488,7 @@ const AgentChat = ({
                             onClick={toggleRecording}
                             variant="outline"
                             aria-label={recording ? t("stopRecording") : t("startRecording")}
-                            className={`h-10 w-10 shrink-0 transition-all duration-200 ${recording ? recordingButtonClass : "secondryTextColor"}`}
+                            className={`h-10 w-10 shrink-0 rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${recording ? recordingButtonClass : "border-border text-muted-foreground hover:bg-primary hover:text-primary-foreground"}`}
                           >
                             {recording ? (
                               <BsStopFill className="h-5 w-5" />
@@ -1499,7 +1499,7 @@ const AgentChat = ({
                           <button
                             type="submit"
                             disabled={isSending}
-                            className="flex h-10 w-fit items-center gap-1 rounded-lg bg-primary px-3 py-2 text-white hover:bg-primary/90"
+                            className="flex h-10 w-fit items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             {isSending ? (
                               <Spinner />
@@ -1522,13 +1522,13 @@ const AgentChat = ({
                       color={webSettings?.system_color}
                       className="w-[200px] h-[200px] md:w-[300px] md:h-[300px]"
                     />
-                    <p className="primaryColor text-2xl font-medium">
+                    <p className="text-primary text-2xl font-medium">
                       {t("noChatsAvailable")}
                     </p>
                   </div>
                 ) : (
                   <div className="flex flex-1 items-center justify-center text-center">
-                    <p className="secondryTextColor">
+                    <p className="text-muted-foreground">
                       {t("selectConversationToStartChatting")}
                     </p>
                   </div>

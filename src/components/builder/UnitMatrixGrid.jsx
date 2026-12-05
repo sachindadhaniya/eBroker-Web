@@ -10,42 +10,42 @@ const statusConfig = {
         label: "Available",
         bg: "bg-emerald-500 hover:bg-emerald-600 text-white",
         border: "border-emerald-600",
-        badge: "bg-emerald-100 text-emerald-800",
+        badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
         icon: FaCheckCircle,
     },
     HOLD: {
         label: "On Hold",
         bg: "bg-amber-500 hover:bg-amber-600 text-white",
         border: "border-amber-600",
-        badge: "bg-amber-100 text-amber-800",
+        badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
         icon: FaClock,
     },
     RESERVED: {
         label: "Reserved",
         bg: "bg-blue-500 hover:bg-blue-600 text-white",
         border: "border-blue-600",
-        badge: "bg-blue-100 text-blue-800",
+        badge: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
         icon: FaBookmark,
     },
     BOOKED: {
         label: "Booked",
         bg: "bg-purple-600 hover:bg-purple-700 text-white",
         border: "border-purple-700",
-        badge: "bg-purple-100 text-purple-800",
+        badge: "bg-purple-500/15 text-purple-700 dark:text-purple-300",
         icon: FaBuilding,
     },
     SOLD: {
         label: "Sold Out",
         bg: "bg-rose-500 text-white opacity-85",
         border: "border-rose-600",
-        badge: "bg-rose-100 text-rose-800",
+        badge: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
         icon: FaTimesCircle,
     },
     BLOCKED: {
         label: "Blocked",
-        bg: "bg-gray-400 text-white",
-        border: "border-gray-500",
-        badge: "bg-gray-100 text-gray-700",
+        bg: "bg-slate-400 dark:bg-slate-600 text-white",
+        border: "border-slate-500",
+        badge: "bg-muted text-muted-foreground",
         icon: FaLock,
     },
 };
@@ -96,9 +96,9 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
 
     if (!activeTower) {
         return (
-            <div className="p-8 text-center bg-gray-50 rounded-xl border border-gray-200">
-                <FaBuilding className="w-12 h-12 text-gray-300 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-gray-600">No project inventory configured yet.</p>
+            <div className="p-8 text-center bg-muted/50 rounded-2xl border border-border">
+                <FaBuilding className="w-12 h-12 text-muted-foreground/50 mx-auto mb-2" />
+                <p className="text-sm font-semibold text-muted-foreground">No project inventory configured yet.</p>
             </div>
         );
     }
@@ -107,16 +107,16 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
     const sortedFloors = [...(activeTower.floors || [])].sort((a, b) => b.floor_number - a.floor_number);
 
     return (
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+        <div className="bg-card text-card-foreground rounded-2xl shadow-card border border-border overflow-hidden">
             {/* Header & Tower Selector */}
-            <div className="p-5 border-b border-gray-200 bg-gray-50 flex flex-wrap justify-between items-center gap-4">
-                <div className="flex items-center space-x-2">
+            <div className="p-5 border-b border-border bg-muted/40 flex flex-wrap justify-between items-center gap-4">
+                <div className="flex items-center gap-2">
                     <FaBuilding className="w-5 h-5 text-primary" />
-                    <span className="font-bold text-gray-900 text-base">Interactive Inventory Matrix</span>
+                    <span className="font-bold text-foreground text-base">Interactive Inventory Matrix</span>
                 </div>
 
                 {/* Tower Tabs */}
-                <div className="flex space-x-2">
+                <div className="flex flex-wrap gap-2">
                     {towers.map((tower) => (
                         <button
                             key={tower.id}
@@ -124,10 +124,10 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
                                 setSelectedTowerId(tower.id);
                                 setSelectedUnit(null);
                             }}
-                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                 activeTower.id === tower.id
-                                    ? "bg-primary text-white shadow-sm"
-                                    : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-100"
+                                    ? "bg-primary text-primary-foreground shadow-sm"
+                                    : "bg-background text-foreground border border-border hover:bg-muted"
                             }`}
                         >
                             {tower.name}
@@ -137,8 +137,8 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
             </div>
 
             {/* Quick Stats Bar */}
-            <div className="bg-gray-900 text-white px-6 py-3 flex flex-wrap justify-between items-center text-xs">
-                <div className="flex space-x-6">
+            <div className="bg-slate-900 dark:bg-slate-950 text-white px-6 py-3 flex flex-wrap justify-between items-center text-xs gap-2">
+                <div className="flex flex-wrap gap-6">
                     <span>Total Units: <strong>{stats.total}</strong></span>
                     <span className="text-emerald-400">Available: <strong>{stats.available}</strong></span>
                     <span className="text-amber-400">Hold: <strong>{stats.hold}</strong></span>
@@ -146,11 +146,11 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
                 </div>
 
                 {/* Legend */}
-                <div className="flex items-center space-x-3 mt-2 sm:mt-0">
+                <div className="flex flex-wrap items-center gap-3 mt-2 sm:mt-0">
                     {Object.entries(statusConfig).map(([statusKey, cfg]) => (
-                        <div key={statusKey} className="flex items-center space-x-1">
+                        <div key={statusKey} className="flex items-center gap-1.5">
                             <span className={`w-3 h-3 rounded-sm ${cfg.bg}`} />
-                            <span className="text-gray-300 text-[11px]">{cfg.label}</span>
+                            <span className="text-slate-300 text-[11px]">{cfg.label}</span>
                         </div>
                     ))}
                 </div>
@@ -160,10 +160,10 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
             <div className="p-6 overflow-x-auto">
                 <div className="min-w-[640px] space-y-2">
                     {sortedFloors.map((floor) => (
-                        <div key={floor.id} className="flex items-center space-x-3">
+                        <div key={floor.id} className="flex items-center gap-3">
                             {/* Floor Label Badge */}
-                            <div className="w-16 flex-shrink-0 text-right pr-2">
-                                <span className="text-xs font-extrabold text-gray-500 font-mono">
+                            <div className="w-16 flex-shrink-0 text-end pe-2">
+                                <span className="text-xs font-extrabold text-muted-foreground font-mono">
                                     {floor.floor_number === 0 ? "GF" : `F-${floor.floor_number}`}
                                 </span>
                             </div>
@@ -181,9 +181,9 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
                                                 setSelectedUnit(unit);
                                                 if (onUnitSelect) onUnitSelect(unit);
                                             }}
-                                            className={`h-11 px-3 min-w-[70px] rounded-md font-mono text-xs font-bold transition flex flex-col items-center justify-center shadow-sm ${
+                                            className={`h-11 px-3 min-w-[70px] rounded-xl font-mono text-xs font-bold transition flex flex-col items-center justify-center shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                                 cfg.bg
-                                            } ${isSelected ? "ring-4 ring-primary ring-offset-2 scale-105" : ""}`}
+                                            } ${isSelected ? "ring-4 ring-primary ring-offset-2 ring-offset-background scale-105" : ""}`}
                                             title={`Unit ${unit.unit_number} - ${cfg.label}`}
                                         >
                                             <span className="leading-tight">{unit.unit_number}</span>
@@ -203,34 +203,34 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
 
             {/* Selected Unit Details Modal / Drawer Footer */}
             {selectedUnit && (
-                <div className="p-5 bg-gradient-to-r from-gray-50 to-blue-50/40 border-t border-gray-200 flex flex-wrap justify-between items-center gap-4">
-                    <div className="flex items-center space-x-4">
-                        <div className="w-12 h-12 rounded-xl bg-white shadow-md border border-gray-200 flex items-center justify-center font-bold text-gray-900 font-mono text-base">
+                <div className="p-5 bg-muted/40 border-t border-border flex flex-wrap justify-between items-center gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-card shadow-card border border-border flex items-center justify-center font-bold text-foreground font-mono text-base">
                             {selectedUnit.unit_number}
                         </div>
                         <div>
-                            <div className="flex items-center space-x-2">
-                                <h4 className="font-bold text-gray-900 text-sm">
+                            <div className="flex items-center gap-2">
+                                <h4 className="font-bold text-foreground text-sm">
                                     Unit {selectedUnit.unit_number} {selectedUnit.bhk ? `(${selectedUnit.bhk} BHK)` : ""}
                                 </h4>
                                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${statusConfig[selectedUnit.status]?.badge}`}>
                                     {statusConfig[selectedUnit.status]?.label}
                                 </span>
                             </div>
-                            <div className="flex space-x-4 text-xs text-gray-500 mt-1">
+                            <div className="flex gap-4 text-xs text-muted-foreground mt-1">
                                 {selectedUnit.carpet_area && <span>Carpet: {selectedUnit.carpet_area} sq.ft.</span>}
-                                <span>Total Price: <strong className="text-gray-900">{formatCurrency(selectedUnit.total_price)}</strong></span>
+                                <span>Total Price: <strong className="text-foreground">{formatCurrency(selectedUnit.total_price)}</strong></span>
                             </div>
                         </div>
                     </div>
 
                     {/* Action Buttons for Unit State Machine */}
-                    <div className="flex space-x-2">
+                    <div className="flex flex-wrap gap-2">
                         {selectedUnit.status === "AVAILABLE" && (
                             <Button
                                 size="sm"
                                 onClick={() => onStatusChange && onStatusChange(selectedUnit.id, "HOLD")}
-                                className="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold"
+                                className="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl"
                             >
                                 Place on 48h Hold
                             </Button>
@@ -239,7 +239,7 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
                             <Button
                                 size="sm"
                                 onClick={() => onStatusChange && onStatusChange(selectedUnit.id, "BOOKED")}
-                                className="bg-primary hover:bg-primary/90 text-white text-xs font-bold"
+                                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl"
                             >
                                 Mark Booked
                             </Button>
@@ -248,7 +248,7 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
                             <Button
                                 size="sm"
                                 onClick={() => onStatusChange && onStatusChange(selectedUnit.id, "SOLD")}
-                                className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                                className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl"
                             >
                                 Finalize Sale (Sold)
                             </Button>
@@ -258,7 +258,7 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => onStatusChange && onStatusChange(selectedUnit.id, "AVAILABLE")}
-                                className="text-xs"
+                                className="text-xs rounded-xl"
                             >
                                 Release to Available
                             </Button>

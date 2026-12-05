@@ -17,73 +17,73 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
   // Show loading skeleton for subscription content
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-4 md:gap-6 p-3 md:p-6">
+      <div className="flex flex-col gap-4 md:gap-6 p-3 md:p-6 animate-pulse">
         {/* Header Bar Skeleton */}
-        <div className="bg-gray-200 px-3 md:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between rounded-xl gap-2">
-          <div className="h-6 w-32 bg-gray-300 rounded"></div>
+        <div className="bg-muted px-3 md:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between rounded-xl gap-2">
+          <div className="h-6 w-32 bg-muted-foreground/20 rounded"></div>
           <div className="flex items-center gap-2">
-            <div className="h-6 w-16 bg-gray-300 rounded"></div>
-            <span className="text-gray-300">|</span>
-            <div className="h-4 w-12 bg-gray-300 rounded"></div>
+            <div className="h-6 w-16 bg-muted-foreground/20 rounded"></div>
+            <span className="text-muted-foreground/40">|</span>
+            <div className="h-4 w-12 bg-muted-foreground/20 rounded"></div>
           </div>
         </div>
 
         {/* Content Skeleton */}
         <div className="space-y-6">
           {/* Listing Section Skeleton */}
-          <div className="space-y-3 md:space-y-4 bg-gray-100 p-3 md:p-4 rounded-xl">
+          <div className="space-y-3 md:space-y-4 bg-muted/50 border border-border p-3 md:p-4 rounded-xl">
             <div className="flex items-center gap-2 md:gap-3">
-              <div className="w-5 h-5 bg-gray-300 rounded"></div>
-              <div className="h-4 w-20 bg-gray-300 rounded"></div>
+              <div className="w-5 h-5 bg-muted-foreground/20 rounded"></div>
+              <div className="h-4 w-20 bg-muted-foreground/20 rounded"></div>
             </div>
             <div className="space-y-2 md:space-y-3">
               {Array.from({ length: 2 }).map((_, index) => (
-                <div key={index} className="bg-white rounded-lg p-3 md:p-4">
+                <div key={index} className="bg-card border border-border rounded-xl p-3 md:p-4">
                   <div className="flex justify-between text-xs md:text-sm mb-2">
-                    <div className="h-4 w-16 bg-gray-200 rounded"></div>
-                    <div className="h-4 w-20 bg-gray-200 rounded"></div>
+                    <div className="h-4 w-16 bg-muted rounded"></div>
+                    <div className="h-4 w-20 bg-muted rounded"></div>
                   </div>
-                  <div className="h-2 bg-gray-100 rounded"></div>
+                  <div className="h-2 bg-muted rounded"></div>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Featured Ad Section Skeleton */}
-          <div className="space-y-3 md:space-y-4 bg-gray-100 p-3 md:p-4 rounded-xl">
+          <div className="space-y-3 md:space-y-4 bg-muted/50 border border-border p-3 md:p-4 rounded-xl">
             <div className="flex items-center gap-2 md:gap-3">
-              <div className="w-5 h-5 bg-gray-300 rounded"></div>
-              <div className="h-4 w-24 bg-gray-300 rounded"></div>
+              <div className="w-5 h-5 bg-muted-foreground/20 rounded"></div>
+              <div className="h-4 w-24 bg-muted-foreground/20 rounded"></div>
             </div>
             <div className="space-y-2 md:space-y-3">
               {Array.from({ length: 2 }).map((_, index) => (
-                <div key={index} className="bg-white rounded-lg p-3 md:p-4">
+                <div key={index} className="bg-card border border-border rounded-xl p-3 md:p-4">
                   <div className="flex justify-between text-xs md:text-sm mb-2">
-                    <div className="h-4 w-16 bg-gray-200 rounded"></div>
-                    <div className="h-4 w-20 bg-gray-200 rounded"></div>
+                    <div className="h-4 w-16 bg-muted rounded"></div>
+                    <div className="h-4 w-20 bg-muted rounded"></div>
                   </div>
-                  <div className="h-2 bg-gray-100 rounded"></div>
+                  <div className="h-2 bg-muted rounded"></div>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Subscription Dates Skeleton */}
-          <div className="bg-gray-100 rounded-xl p-3 md:p-4 space-y-3">
+          <div className="bg-muted/50 border border-border rounded-xl p-3 md:p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:justify-between gap-3 text-xs md:text-sm">
               <div>
-                <div className="h-3 w-16 bg-gray-200 rounded mb-1"></div>
-                <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                <div className="h-3 w-16 bg-muted rounded mb-1"></div>
+                <div className="h-4 w-24 bg-muted rounded"></div>
               </div>
-              <div className="text-left sm:text-right">
-                <div className="h-3 w-12 bg-gray-200 rounded mb-1"></div>
-                <div className="h-4 w-24 bg-gray-200 rounded"></div>
+              <div className="text-start sm:text-end">
+                <div className="h-3 w-12 bg-muted rounded mb-1"></div>
+                <div className="h-4 w-24 bg-muted rounded"></div>
               </div>
             </div>
-            <div className="border-t border-dashed border-gray-300 pt-3">
+            <div className="border-t border-dashed border-border pt-3">
               <div className="flex items-center justify-center gap-2 text-xs md:text-sm font-semibold">
-                <div className="w-4 h-4 bg-gray-300 rounded"></div>
-                <div className="h-4 w-20 bg-gray-200 rounded"></div>
+                <div className="w-4 h-4 bg-muted-foreground/20 rounded"></div>
+                <div className="h-4 w-20 bg-muted rounded"></div>
               </div>
             </div>
           </div>
@@ -114,17 +114,17 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
   if (!activeSubscriptionsData || !Array.isArray(activeSubscriptionsData) || activeSubscriptionsData.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 p-6 text-center h-full">
-        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-          <FaFileAlt className="w-8 h-8 text-gray-400" />
+        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
+          <FaFileAlt className="w-8 h-8 text-muted-foreground" />
         </div>
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-gray-900">{t("noActiveSubscriptions")}</h3>
-          <p className="text-gray-600 text-sm max-w-md">
+          <h3 className="text-lg font-semibold text-foreground">{t("noActiveSubscriptions")}</h3>
+          <p className="text-muted-foreground text-sm max-w-md">
             {t("noActiveSubscriptionsDescription")}
           </p>
         </div>
         <CustomLink href={"/agent/packages"}
-          className="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          className="px-6 py-3 primaryBg text-white rounded-xl hover:opacity-90 transition-opacity font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("explorePlans")}
         </CustomLink>
@@ -136,18 +136,18 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
   if (!currentPlan) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 p-6 text-center">
-        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-          <FaFileAlt className="w-8 h-8 text-gray-400" />
+        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center">
+          <FaFileAlt className="w-8 h-8 text-muted-foreground" />
         </div>
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-gray-900">{t("noActiveSubscriptions")}</h3>
-          <p className="text-gray-600 text-sm max-w-md">
+          <h3 className="text-lg font-semibold text-foreground">{t("noActiveSubscriptions")}</h3>
+          <p className="text-muted-foreground text-sm max-w-md">
             {t("noActiveSubscriptionsDescription")}
           </p>
         </div>
         <button 
           onClick={() => router?.push(`/agent/packages?lang=${lang}`)}
-          className="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium"
+          className="px-6 py-3 primaryBg text-white rounded-xl hover:opacity-90 transition-opacity font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("explorePlans")}
         </button>
@@ -266,10 +266,10 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
       // Not Included
       if (item.status === "not_included") {
         return (
-          <div className="bg-white rounded-lg p-3 md:p-4">
+          <div className="bg-card border border-border rounded-xl p-3 md:p-4">
             <div className="flex justify-between text-xs md:text-sm mb-2">
-              <span className="text-gray-600">{t(label)}</span>
-              <span className="font-bold">{t("notIncluded")}</span>
+              <span className="text-muted-foreground">{t(label)}</span>
+              <span className="font-bold text-foreground">{t("notIncluded")}</span>
             </div>
           </div>
         );
@@ -278,10 +278,10 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
       // Unlimited (progress bar full 100%)
       if (item.status === "unlimited") {
         return (
-          <div className="bg-white rounded-lg p-3 md:p-4">
+          <div className="bg-card border border-border rounded-xl p-3 md:p-4">
             <div className="flex justify-between text-xs md:text-sm mb-2">
-              <span className="text-gray-600">{t(label)}</span>
-              <span className="font-bold">{t("unlimited")}</span>
+              <span className="text-muted-foreground">{t(label)}</span>
+              <span className="font-bold text-foreground">{t("unlimited")}</span>
             </div>
             <div className="relative">
               <Progress
@@ -295,10 +295,10 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
 
       // Limited
       return (
-        <div className="bg-white rounded-lg p-3 md:p-4">
+        <div className="bg-card border border-border rounded-xl p-3 md:p-4">
           <div className="flex justify-between text-xs md:text-sm mb-2">
-            <span className="text-gray-600">{t(label)}</span>
-            <span className="font-bold text-gray-900">
+            <span className="text-muted-foreground">{t(label)}</span>
+            <span className="font-bold text-foreground">
               {item.used} / {item.total}
             </span>
           </div>
@@ -313,10 +313,10 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
     };
 
     return (
-      <div className="space-y-3 md:space-y-4 primaryBackgroundBg p-3 md:p-4 rounded-xl">
+      <div className="space-y-3 md:space-y-4 bg-muted/40 border border-border p-3 md:p-4 rounded-xl">
         <div className="flex items-center gap-2 md:gap-3">
           {icon}
-          <span className="font-medium text-sm md:text-base">{t(title)}</span>
+          <span className="font-medium text-foreground text-sm md:text-base">{t(title)}</span>
         </div>
 
         <div className="space-y-2 md:space-y-3">
@@ -336,14 +336,14 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
   return (
     <div className="flex flex-col gap-4 md:gap-6 p-3 md:p-6">
       {/* Header Bar */}
-      <div className="bg-black text-white px-3 md:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between rounded-xl gap-2">
-        <span className="font-semibold text-white capitalize text-sm md:text-base">{currentPlan?.translated_name}</span>
+      <div className="bg-foreground text-background px-3 md:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between rounded-xl gap-2">
+        <span className="font-semibold text-background capitalize text-sm md:text-base">{currentPlan?.translated_name}</span>
         <div className="flex items-center gap-2">
-          <span className="text-base md:text-lg font-bold text-white"> {currentPlan?.price ? `${CurrencySymbol}${currentPlan?.price}` : t("free")}</span>
+          <span className="text-base md:text-lg font-bold text-background"> {currentPlan?.price ? `${CurrencySymbol}${currentPlan?.price}` : t("free")}</span>
           {currentPlan?.duration &&
             <>
-              <span className="text-white">|</span>
-              <span className="text-xs md:text-sm text-white">{formatDuration(currentPlan?.duration)}</span>
+              <span className="text-background/60">|</span>
+              <span className="text-xs md:text-sm text-background/90">{formatDuration(currentPlan?.duration)}</span>
             </>
           }
         </div>
@@ -371,19 +371,19 @@ const ActiveSubscriptions = ({ selectedPlan, activeSubscriptionsData, isLoading 
 
 
         {/* Subscription Dates */}
-        <div className="primaryBgLight08 rounded-xl p-3 md:p-4 space-y-3">
+        <div className="primaryBgLight08 border border-border rounded-xl p-3 md:p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:justify-between gap-3 text-xs md:text-sm">
             <div>
-              <div className="text-gray-500 text-xs mb-1">{t("startedOn")}</div>
-              <div className="font-semibold text-gray-900 text-xs md:text-sm">{formatDate(currentPlan?.start_date)}</div>
+              <div className="text-muted-foreground text-xs mb-1">{t("startedOn")}</div>
+              <div className="font-semibold text-foreground text-xs md:text-sm">{formatDate(currentPlan?.start_date)}</div>
             </div>
-            <div className="text-left sm:text-right">
-              <div className="text-gray-500 text-xs mb-1">{t("endsOn")}</div>
-              <div className="font-semibold text-gray-900 text-xs md:text-sm">{formatDate(currentPlan?.end_date)}</div>
+            <div className="text-start sm:text-end">
+              <div className="text-muted-foreground text-xs mb-1">{t("endsOn")}</div>
+              <div className="font-semibold text-foreground text-xs md:text-sm">{formatDate(currentPlan?.end_date)}</div>
             </div>
           </div>
-          <div className="border-t border-dashed primaryBorderColor pt-3">
-            <div className="flex items-center justify-center gap-2 text-xs md:text-sm font-semibold">
+          <div className="border-t border-dashed border-primary/30 pt-3">
+            <div className="flex items-center justify-center gap-2 text-xs md:text-sm font-semibold text-foreground">
               <FaClock size={16} className='primaryColor md:w-5 md:h-5' />
               {calculateRemainingTime(currentPlan?.end_date, currentPlan?.duration)}
             </div>

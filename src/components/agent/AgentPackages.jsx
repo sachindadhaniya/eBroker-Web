@@ -23,7 +23,7 @@ const AgentPackages = ({ type }) => {
     return (
         <div>
             <div className="mb-4 sm:mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold">
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground">
                     {pageTitle}
                 </h2>
             </div>

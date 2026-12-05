@@ -352,13 +352,13 @@ const AgentPersonalizedFeed = () => {
 
   return (
     <div className="w-full">
-      <h2 className="mb-6 text-xl font-semibold text-gray-800">
+      <h2 className="mb-6 text-xl font-semibold text-foreground">
         {t("personalizeFeed")}
       </h2>
-      <div className="rounded-xl bg-white p-4 shadow-sm sm:p-6">
+      <div className="rounded-2xl bg-card border border-border p-4 shadow-card sm:p-6">
         {/* Choose Your Interest Section */}
         <div className="mb-6 sm:mb-8">
-          <h3 className="mb-3 text-base font-medium text-gray-700 sm:mb-4 sm:text-lg">
+          <h3 className="mb-3 text-base font-medium text-foreground sm:mb-4 sm:text-lg">
             {t("chooseYourInterest")}
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -377,20 +377,20 @@ const AgentPersonalizedFeed = () => {
                 categories.map((category) => (
                   <button
                     key={category.id}
-                    className={`flex items-center rounded-full border px-3 py-2 text-xs transition-colors sm:text-sm ${selectedInterests.includes(category.id)
-                      ? "primaryBg primaryBorderColor text-white"
-                      : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                    className={`flex items-center rounded-xl border px-3 py-2 text-xs transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedInterests.includes(category.id)
+                      ? "bg-primary border-primary text-primary-foreground"
+                      : "border-input bg-card text-foreground hover:bg-muted"
                       }`}
                     onClick={() => toggleInterest(category.id)}
                   >
                     {selectedInterests.includes(category.id) && (
-                      <FaCircleCheck size={16} className="mr-2 rtl:ml-2" />
+                      <FaCircleCheck size={16} className="me-2" />
                     )}
                     <span>{category.translated_name || category.category}</span>
                   </button>
                 )) : categories?.length === 0 && (
                   <div className="text-center">
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       {t("noCategoriesFound")}
                     </p>
                   </div>
@@ -400,10 +400,10 @@ const AgentPersonalizedFeed = () => {
 
         {/* Choose Nearby Places Section */}
         <div className="mb-6 sm:mb-8">
-          <h3 className="mb-2 text-base font-medium text-gray-700 sm:text-lg">
+          <h3 className="mb-2 text-base font-medium text-foreground sm:text-lg">
             {t("chooseNearbyPlaces")}
           </h3>
-          <p className="mb-3 text-xs text-gray-500 sm:mb-4 sm:text-sm">
+          <p className="mb-3 text-xs text-muted-foreground sm:mb-4 sm:text-sm">
             {t("getRecommendationForPropertiesThatAreCloseToTheseLocations")}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -421,20 +421,20 @@ const AgentPersonalizedFeed = () => {
                 facilities.map((place) => (
                   <button
                     key={place.id}
-                    className={`flex items-center rounded-full border px-3 py-2 text-xs transition-colors sm:text-sm ${selectedPlaces.includes(place.id)
-                      ? "primaryBg primaryBorderColor text-white"
-                      : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                    className={`flex items-center rounded-xl border px-3 py-2 text-xs transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedPlaces.includes(place.id)
+                      ? "bg-primary border-primary text-primary-foreground"
+                      : "border-input bg-card text-foreground hover:bg-muted"
                       }`}
                     onClick={() => togglePlace(place.id)}
                   >
                     {selectedPlaces.includes(place.id) && (
-                      <FaCircleCheck size={16} className="mr-2 rtl:ml-2" />
+                      <FaCircleCheck size={16} className="me-2" />
                     )}
                     <span>{place.translated_name || place.name}</span>
                   </button>
                 )) : facilities?.length === 0 && (
                   <div className="text-center">
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       {t("noFacilitiesFound")}
                     </p>
                   </div>
@@ -444,12 +444,12 @@ const AgentPersonalizedFeed = () => {
 
         {/* Choose Location and Property Type Section */}
         <div className="mb-6 sm:mb-8">
-          <h3 className="mb-3 text-base font-medium text-gray-700 sm:mb-4 sm:text-lg">
+          <h3 className="mb-3 text-base font-medium text-foreground sm:mb-4 sm:text-lg">
             {t("chooseYourPreferredLocationAndPropertyType")}
           </h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-600 sm:text-sm">
+              <label className="mb-1 block text-xs font-medium text-muted-foreground sm:text-sm">
                 {t("selectLocation")}
               </label>
               <div className="relative">
@@ -465,12 +465,12 @@ const AgentPersonalizedFeed = () => {
                   }}
                   onPlaceSelect={handleLocationSelect}
                   placeholder={t("searchLocation")}
-                  className="p-4 focus-visible:!primaryBorderColor h-10 w-full rounded border-0 bg-[#F7F7F7] transition-all duration-200 focus-visible:!ring-2 focus-visible:!ring-primary/20 sm:h-12 focus:outline-none"
+                  className="p-4 h-10 w-full rounded-xl border border-input bg-background text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12"
                 />
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-600 sm:text-sm">
+              <label className="mb-1 block text-xs font-medium text-muted-foreground sm:text-sm">
                 {t("listingType")}
               </label>
               <div className="relative">
@@ -479,7 +479,7 @@ const AgentPersonalizedFeed = () => {
                   onValueChange={(value) => setListingType(value)}
                   dir={isRtl ? "rtl" : "ltr"}
                 >
-                  <SelectTrigger className="h-10 w-full border-0 bg-[#F7F7F7] focus:ring-0 sm:h-12">
+                  <SelectTrigger className="h-10 w-full border border-input bg-background text-foreground rounded-xl focus:ring-0 sm:h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <SelectValue placeholder={t("selectListingType")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -497,30 +497,30 @@ const AgentPersonalizedFeed = () => {
 
         {/* Choose Budget Section */}
         <div className="mb-6 sm:mb-8">
-          <h3 className="mb-3 text-base font-medium text-gray-700 sm:mb-4 sm:text-lg">
+          <h3 className="mb-3 text-base font-medium text-foreground sm:mb-4 sm:text-lg">
             {t("chooseTheBudgetForTheProperty")}
           </h3>
           <div className="mb-4 grid grid-cols-1 gap-4 sm:mb-6 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-600 sm:text-sm">
+              <label className="mb-1 block text-xs font-medium text-muted-foreground sm:text-sm">
                 {t("minPrice")}
               </label>
               <Input
                 type="text"
                 placeholder={currency + " " + defaultMinPrice}
-                className="focus-visible:!primaryBorderColor h-10 w-full rounded border-0 bg-[#F7F7F7] transition-all duration-200 focus-visible:!ring-2 focus-visible:!ring-primary/20 sm:h-12"
+                className="h-10 w-full rounded-xl border border-input bg-background text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12"
                 value={minPrice}
                 onChange={handleMinPriceChange}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-600 sm:text-sm">
+              <label className="mb-1 block text-xs font-medium text-muted-foreground sm:text-sm">
                 {t("maxPrice")}
               </label>
               <Input
                 type="text"
                 placeholder={currency + " " + defaultMaxPrice}
-                className="focus-visible:!primaryBorderColor h-10 w-full rounded border-0 bg-[#F7F7F7] transition-all duration-200 focus-visible:!ring-2 focus-visible:!ring-primary/20 sm:h-12"
+                className="h-10 w-full rounded-xl border border-input bg-background text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12"
                 value={maxPrice}
                 onChange={handleMaxPriceChange}
               />
@@ -528,7 +528,7 @@ const AgentPersonalizedFeed = () => {
           </div>
 
           <div className="mb-2">
-            <div className="mb-1 flex justify-between text-xs text-gray-600 sm:text-sm">
+            <div className="mb-1 flex justify-between text-xs text-muted-foreground sm:text-sm">
               <span>
                 {t("priceRange")} {currency} {priceRange[0]}
                 <span className="ltr-number">
@@ -557,7 +557,7 @@ const AgentPersonalizedFeed = () => {
         <div className="mt-6 flex justify-end gap-2 sm:mt-8 sm:gap-3">
           <button
             type="button"
-            className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 sm:px-4 sm:py-2 sm:text-sm"
+            className="rounded-xl border border-input bg-card px-3 py-1.5 text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4 sm:py-2 sm:text-sm transition-colors"
             onClick={handleReset}
             disabled={loading}
           >
@@ -565,7 +565,7 @@ const AgentPersonalizedFeed = () => {
           </button>
           <button
             type="button"
-            className="primaryBg rounded-md px-3 py-1.5 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 sm:px-4 sm:py-2 sm:text-sm"
+            className="bg-primary text-primary-foreground rounded-xl px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4 sm:py-2 sm:text-sm hover:opacity-90 transition-opacity"
             onClick={handleSubmit}
             disabled={loading}
           >

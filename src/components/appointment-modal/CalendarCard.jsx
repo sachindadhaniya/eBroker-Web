@@ -117,9 +117,9 @@ const CalendarCard = ({
     };
 
     return (
-        <div className="newBorder rounded-2xl overflow-hidden bg-white">
+        <div className="border border-border rounded-2xl overflow-hidden bg-card">
             {/* Calendar Header */}
-            <div className="flex flex-col gap-4 p-4 border-b newBorderColor">
+            <div className="flex flex-col gap-4 p-4 border-b border-border">
                 <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 md:gap-0">
                     <div className="flex items-center gap-2">
                         <h2 className="text-sm md:text-base font-semibold brandColor">{t("chooseDate")}</h2>
@@ -178,8 +178,8 @@ const CalendarCard = ({
                             <span
                                 className={`
                     inline-flex items-center justify-center w-6 h-6 md:w-7 md:h-7 text-sm md:text-base rounded-full
-                    ${!day.isCurrentMonth ? 'text-gray-300' : ''}
-                    ${day.isAvailable && day.isCurrentMonth ? 'cursor-pointer hover:bg-gray-100' : 'cursor-not-allowed'}
+                    ${!day.isCurrentMonth ? 'text-muted-foreground/40' : ''}
+                    ${day.isAvailable && day.isCurrentMonth ? 'cursor-pointer hover:bg-muted' : 'cursor-not-allowed'}
                     ${selectedDayNumber === day.day && day.isCurrentMonth ? 'primaryBg !text-white' : ''}
                   `}
                                 onClick={() => handleDateClick(day)}

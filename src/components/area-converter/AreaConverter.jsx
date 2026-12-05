@@ -97,13 +97,17 @@ const AreaConverter = ({ isOpen, onClose }) => {
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="[&>button]:hidden p-0">
-                <DialogHeader className="flex flex-row justify-between items-center border-b p-4">
-                    <DialogTitle className="text-2xl font-medium">{t("areaConverter")}</DialogTitle>
-                    <AiOutlineClose
-                        className="primaryBackgroundBg leadColor font-bold rounded-xl h-6 w-6 flex-shrink-0 p-1 md:p-2 hover:cursor-pointer sm:h-7 sm:w-7 md:h-10 md:w-10"
+            <DialogContent className="[&>button]:hidden p-0 bg-card text-card-foreground border-border rounded-2xl shadow-card overflow-hidden">
+                <DialogHeader className="flex flex-row justify-between items-center border-b border-border p-4">
+                    <DialogTitle className="text-2xl font-medium text-foreground">{t("areaConverter")}</DialogTitle>
+                    <button
+                        type="button"
                         onClick={onClose}
-                    />
+                        aria-label="Close"
+                        className="p-2 rounded-xl bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <AiOutlineClose className="h-5 w-5" />
+                    </button>
                     <DialogDescription className="sr-only">
                         Area Converter
                     </DialogDescription>
@@ -111,13 +115,13 @@ const AreaConverter = ({ isOpen, onClose }) => {
 
                 <div className="space-y-6 p-4">
                     <div>
-                        <h4 className="text-xl font-bold">{t("convertArea")}</h4>
-                        <p className="text-left text-base font-light secondryTextColor">{t("desiredUnits")}</p>
+                        <h4 className="text-xl font-bold text-foreground">{t("convertArea")}</h4>
+                        <p className="text-start text-base font-light text-muted-foreground">{t("desiredUnits")}</p>
                     </div>
 
                     <div className="flex flex-col md:flex-row md:items-end gap-4">
                         <div className="w-full md:w-2/3 space-y-2">
-                            <label htmlFor="from-value" className="block text-sm md:text-base font-medium">
+                            <label htmlFor="from-value" className="block text-sm md:text-base font-medium text-foreground">
                                 {t("from")}:
                             </label>
                             <div className="flex gap-2">
@@ -133,10 +137,10 @@ const AreaConverter = ({ isOpen, onClose }) => {
                                             e.target.value = 0;
                                         }
                                     }}
-                                    className="areaConverterInput primaryBackgroundBg h-[5vh] w-full outline-none rounded-md px-2 py-2 text-sm md:text-base"
+                                    className="areaConverterInput bg-background text-foreground border border-input h-[5vh] w-full rounded-xl px-3 py-2 text-sm md:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                                 <Select value={fromUnit} onValueChange={handleFromUnitChange}>
-                                    <SelectTrigger className="w-full primaryBackgroundBg secondryTextColor h-[5vh] sm:min-w-[120px] outline-none focus:ring-0 text-sm md:text-base" id="from-unit">
+                                    <SelectTrigger className="w-full bg-background text-foreground border-input rounded-xl h-[5vh] sm:min-w-[120px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm md:text-base" id="from-unit">
                                         <SelectValue placeholder={unitData[fromUnit].name} />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -151,11 +155,11 @@ const AreaConverter = ({ isOpen, onClose }) => {
                         </div>
 
                         <div className="w-full md:w-1/3 space-y-2">
-                            <label htmlFor="to-unit" className="block text-sm md:text-base font-medium">
+                            <label htmlFor="to-unit" className="block text-sm md:text-base font-medium text-foreground">
                                 {t("to")}:
                             </label>
                             <Select value={toUnit} onValueChange={handleToUnitChange}>
-                                <SelectTrigger className="w-full primaryBackgroundBg secondryTextColor h-[5vh] sm:min-w-[120px] outline-none focus:ring-0 text-sm md:text-base" id="to-unit">
+                                <SelectTrigger className="w-full bg-background text-foreground border-input rounded-xl h-[5vh] sm:min-w-[120px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm md:text-base" id="to-unit">
                                     <SelectValue placeholder={unitData[toUnit].name} />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -174,7 +178,7 @@ const AreaConverter = ({ isOpen, onClose }) => {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3 }}
-                            className="p-4 rounded-md text-xl bg-teal-50 border primaryBorderColor text-center primaryBgLight08 primaryColor"
+                            className="p-4 rounded-2xl text-xl bg-primary/10 border border-primary/30 text-center text-primary"
                         >
                             <span className="font-medium">
                                 {value} {t(unitData[fromUnit].name)} = {convertedValue} {t(unitData[toUnit].name)}
@@ -183,10 +187,10 @@ const AreaConverter = ({ isOpen, onClose }) => {
                     )}
                 </div>
 
-                <DialogFooter className="sm:justify-center p-4 border-t">
+                <DialogFooter className="sm:justify-center p-4 border-t border-border">
                     <Button
                         onClick={convertValue}
-                        className="w-full text-base brandBg py-4 min-h-12 rounded-lg hover:primaryBg text-white"
+                        className="w-full text-base bg-primary py-4 min-h-12 rounded-xl hover:bg-primary/90 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("convert")}
                     </Button>

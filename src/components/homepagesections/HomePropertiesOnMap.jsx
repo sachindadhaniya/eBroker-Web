@@ -91,7 +91,7 @@ const HomePropertiesOnMap = ({
     if (!data?.length) return null;
 
     return (
-        <div className="relative bg-black text-white">
+        <div className="relative bg-slate-950 text-white">
             <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
                 <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center h-full">
@@ -103,7 +103,7 @@ const HomePropertiesOnMap = ({
                             <div className="flex items-center gap-4">
                                 <CustomLink
                                     href="/properties-on-map"
-                                    className="hidden md:flex justify-center items-center gap-2 bg-white brandColor border brandBorder hover:bg-gray-50 rounded-lg px-3.5 py-2 md:px-4 md:py-3 lg:px-4 lg:py-3 text-sm sm:text-base md:text-lg font-medium transition-colors duration-300"
+                                    className="hidden md:flex justify-center items-center gap-2 bg-white text-slate-900 border border-white/20 hover:bg-white/90 rounded-xl px-4 py-2.5 lg:px-5 lg:py-3 text-sm sm:text-base md:text-lg font-semibold shadow-soft-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                                 >
                                     {t(label)}
                                     <MdArrowForward className={isRtl ? "rotate-180" : ""} />
@@ -112,7 +112,7 @@ const HomePropertiesOnMap = ({
                         </div>
                     </div>
 
-                    <div className="w-full min-h-[400px] md:h-[600px] rounded-2xl overflow-hidden relative shadow-lg"
+                    <div className="w-full min-h-[400px] md:h-[600px] rounded-2xl border border-white/15 overflow-hidden relative shadow-soft-lg"
                         onMouseLeave={() => {
                             handleInfoWindowClose();
                         }}>
@@ -128,14 +128,14 @@ const HomePropertiesOnMap = ({
                                 />
                                 <button
                                     type="button"
-                                    className="absolute inset-0 z-10 flex items-center justify-center bg-black/10 px-4 text-center"
+                                    className="absolute inset-0 z-10 flex items-center justify-center bg-black/15 px-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
                                     onClick={() => {
                                         setShowMap(true);
                                         setIsMapInteractive(true);
                                     }}
                                     aria-label={t("clickToActivateMap")}
                                 >
-                                    <span className="text-base p-4 brandBg text-white rounded-md">
+                                    <span className="text-base font-semibold px-6 py-3.5 brandBg text-white rounded-xl shadow-soft-md hover:primaryBg transition-colors">
                                         {t("clickToActivateMap")}
                                     </span>
                                 </button>
@@ -162,7 +162,7 @@ const HomePropertiesOnMap = ({
 
                 <CustomLink
                     href="/properties-on-map"
-                    className="flex mt-6 md:mt-8 xl:mt-12 md:hidden w-fit mx-auto justify-center items-center gap-2 bg-white brandColor border brandBorder hover:bg-gray-50 rounded-lg px-3.5 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base font-medium transition-colors duration-300"
+                    className="flex mt-6 md:mt-8 xl:mt-12 md:hidden w-fit mx-auto justify-center items-center gap-2 bg-white text-slate-900 border border-white/20 hover:bg-white/90 rounded-xl px-4 py-2.5 text-sm sm:text-base font-semibold shadow-soft-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                     {t(label)}
                     <MdArrowForward className={isRtl ? "rotate-180" : ""} />

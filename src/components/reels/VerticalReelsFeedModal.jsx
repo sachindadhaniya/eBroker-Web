@@ -72,29 +72,30 @@ const VerticalReelsFeedModal = ({ isOpen, onClose, city = '' }) => {
             <button
                 type="button"
                 onClick={onClose}
-                className="absolute top-5 right-5 z-50 text-white text-2xl w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition"
+                aria-label="Close reels"
+                className="absolute top-5 end-5 z-50 text-white text-2xl w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 ✕
             </button>
 
             {loading ? (
                 <div className="text-white text-center">
-                    <div className="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-                    <p className="text-xs uppercase tracking-widest text-slate-300">Loading Property Shorts...</p>
+                    <div className="w-12 h-12 border-4 border-warning border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                    <p className="text-xs uppercase tracking-widest text-white/75">Loading Property Shorts...</p>
                 </div>
             ) : reels.length === 0 ? (
-                <div className="text-white text-center p-8 bg-white/10 rounded-2xl max-w-sm">
+                <div className="text-white text-center p-8 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-card max-w-sm">
                     <p className="text-base font-bold">No Property Shorts available yet in this city.</p>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="mt-4 px-4 py-2 bg-amber-400 text-black font-bold text-xs rounded-xl"
+                        className="mt-4 px-4 py-2 bg-warning text-warning-foreground font-bold text-xs rounded-xl transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         Close
                     </button>
                 </div>
             ) : (
-                <div className="relative w-full max-w-sm h-[88vh] bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/20 flex flex-col justify-between">
+                <div className="relative w-full max-w-sm h-[88vh] bg-black rounded-2xl overflow-hidden shadow-card border border-white/20 flex flex-col justify-between">
                     {/* Video Simulation / Backdrop */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/60 z-10 pointer-events-none"></div>
                     <video
@@ -110,7 +111,7 @@ const VerticalReelsFeedModal = ({ isOpen, onClose, city = '' }) => {
 
                     {/* Top Header Overlay */}
                     <div className="relative z-20 p-5 flex justify-between items-center text-white">
-                        <span className="text-xs font-black uppercase tracking-wider bg-red-600/90 px-2.5 py-1 rounded-full shadow">
+                        <span className="text-xs font-black uppercase tracking-wider bg-destructive/90 text-destructive-foreground px-2.5 py-1 rounded-xl shadow-soft-sm">
                             ⚡ LIVE SHORTS
                         </span>
                         <div className="text-xs text-white/80 font-mono">
@@ -119,15 +120,15 @@ const VerticalReelsFeedModal = ({ isOpen, onClose, city = '' }) => {
                     </div>
 
                     {/* Right-Side Action Controls */}
-                    <div className="absolute right-4 bottom-28 z-30 flex flex-col items-center gap-4 text-white">
+                    <div className="absolute end-4 bottom-28 z-30 flex flex-col items-center gap-4 text-white">
                         {/* Like Button */}
                         <button
                             type="button"
                             onClick={() => handleLike(currentReel.id)}
-                            className="flex flex-col items-center"
+                            className="flex flex-col items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            <div className={`w-11 h-11 rounded-full flex items-center justify-center text-xl transition ${
-                                likedReels[currentReel.id] ? 'bg-red-500 text-white' : 'bg-black/50 text-white hover:bg-black/70'
+                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl transition ${
+                                likedReels[currentReel.id] ? 'bg-destructive text-destructive-foreground' : 'bg-black/50 text-white hover:bg-black/70'
                             }`}>
                                 ♥
                             </div>
@@ -140,26 +141,26 @@ const VerticalReelsFeedModal = ({ isOpen, onClose, city = '' }) => {
                         <button
                             type="button"
                             onClick={() => handleWhatsAppInquiry(currentReel.id)}
-                            className="flex flex-col items-center"
+                            className="flex flex-col items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            <div className="w-11 h-11 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-xl shadow-lg transition">
+                            <div className="w-11 h-11 rounded-xl bg-success hover:bg-success/90 text-success-foreground flex items-center justify-center text-xl shadow-soft-md transition">
                                 💬
                             </div>
-                            <span className="text-[11px] font-bold mt-1 text-emerald-400">Enquire</span>
+                            <span className="text-[11px] font-bold mt-1 text-success">Enquire</span>
                         </button>
                     </div>
 
                     {/* Bottom Metadata & Interactive Pills */}
                     <div className="relative z-20 p-5 text-white space-y-2.5">
                         <div className="flex flex-wrap gap-1.5 items-center">
-                            <span className="text-xs font-black bg-amber-400 text-black px-2.5 py-0.5 rounded-lg shadow">
+                            <span className="text-xs font-black bg-warning text-warning-foreground px-2.5 py-0.5 rounded-xl shadow-soft-sm">
                                 ₹ {Number(currentReel.price).toLocaleString('en-IN')}
                             </span>
-                            <span className="text-xs font-bold bg-white/20 backdrop-blur-md px-2.5 py-0.5 rounded-lg">
+                            <span className="text-xs font-bold bg-white/20 backdrop-blur-md px-2.5 py-0.5 rounded-xl">
                                 {currentReel.bhk}
                             </span>
                             {currentReel.rera_number && (
-                                <span className="text-[10px] font-semibold bg-emerald-500/80 px-2 py-0.5 rounded-lg">
+                                <span className="text-[10px] font-semibold bg-success/85 text-success-foreground px-2 py-0.5 rounded-xl">
                                     ✓ RERA Verified
                                 </span>
                             )}
@@ -178,19 +179,20 @@ const VerticalReelsFeedModal = ({ isOpen, onClose, city = '' }) => {
                         <button
                             type="button"
                             onClick={() => handleWhatsAppInquiry(currentReel.id)}
-                            className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black rounded-xl shadow-lg flex items-center justify-center gap-2 transition"
+                            className="w-full py-2.5 bg-success hover:bg-success/90 text-success-foreground text-xs font-black rounded-xl shadow-soft-md flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <span>💬</span> 1-Tap WhatsApp Tour Booking
                         </button>
                     </div>
 
                     {/* Vertical Navigation Arrows */}
-                    <div className="absolute inset-y-0 left-0 right-0 flex justify-between items-center pointer-events-none px-2 z-20">
+                    <div className="absolute inset-y-0 inset-x-0 flex justify-between items-center pointer-events-none px-2 z-20">
                         <button
                             type="button"
                             disabled={currentIndex === 0}
                             onClick={handlePrev}
-                            className={`pointer-events-auto w-8 h-8 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center text-xs disabled:opacity-0 transition`}
+                            aria-label="Previous reel"
+                            className="pointer-events-auto w-8 h-8 rounded-xl bg-white/20 hover:bg-white/40 text-white flex items-center justify-center text-xs disabled:opacity-0 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             ▲
                         </button>
@@ -198,7 +200,8 @@ const VerticalReelsFeedModal = ({ isOpen, onClose, city = '' }) => {
                             type="button"
                             disabled={currentIndex === reels.length - 1}
                             onClick={handleNext}
-                            className={`pointer-events-auto w-8 h-8 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center text-xs disabled:opacity-0 transition`}
+                            aria-label="Next reel"
+                            className="pointer-events-auto w-8 h-8 rounded-xl bg-white/20 hover:bg-white/40 text-white flex items-center justify-center text-xs disabled:opacity-0 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             ▼
                         </button>

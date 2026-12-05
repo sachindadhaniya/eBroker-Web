@@ -128,7 +128,7 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
               href={link.link}
               key={index}
               target="_blank"
-              className="bg-gray-100 text-gray-600 flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200 hover:bg-gray-200 hover:text-gray-900 hover:cursor-pointer"
+              className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white hover:cursor-pointer"
             >
               {link.icon}
             </Link>
@@ -139,18 +139,18 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
   };
 
   return (
-    <div className="w-full rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+    <div className="w-full rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-sm p-4 sm:p-6">
       <div className="flex flex-col gap-6 md:flex-row md:items-stretch">
         {/* Agent Image Section */}
         <div
           onClick={handleStoryRingClick}
           className={`h-full w-full md:max-h-[304px] md:max-w-[304px] rounded-2xl flex-shrink-0 relative ${
             hasStories
-              ? `p-[3px] border-[3px] bg-white ${hasUnseenStory ? "primaryBorderColor" : "border-gray-200"} cursor-pointer`
+              ? `p-[3px] border-[3px] bg-white dark:bg-slate-900 ${hasUnseenStory ? "primaryBorderColor" : "border-slate-200 dark:border-slate-700"} cursor-pointer`
               : ""
           }`}
         >
-          <div className="relative w-full h-full overflow-hidden rounded-xl">
+          <div className="relative w-full h-full overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
             <ImageWithPlaceholder
               src={imgSrc}
               alt={`${name} - Real Estate Agent`}
@@ -166,11 +166,11 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
             {/* Header Section: Name, Follower Pill, Follow Button and Share Button */}
             <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full pb-3">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="brandColor text-xl sm:text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-slate-900 dark:text-slate-100 text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
                   {name}
                   {isVerified && <VerifiedAgentBadge width={22} height={22} color={webSettings?.system_color} />}
                 </h2>
-                <div className="primaryBgLight12 rounded-lg px-2.5 py-1 flex items-center gap-1 shrink-0">
+                <div className="primaryBgLight12 dark:bg-primary/15 rounded-lg px-2.5 py-1 flex items-center gap-1 shrink-0">
                   <BiGroup className="w-4 h-4 primaryColor flex-shrink-0" />
                   <span className="text-xs font-semibold primaryColor leading-tight whitespace-nowrap">
                     {followersCount} {followersCount === 1 ? t("follower") : t("followers")}
@@ -190,9 +190,9 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
                 />
                 <button
                   onClick={() => setIsShareModalOpen && setIsShareModalOpen(true)}
-                  className="flex items-center gap-2 border border-gray-200 hover:bg-gray-50 px-3 py-1.5 rounded-lg text-sm leadColor transition-colors duration-200"
+                  className="flex items-center gap-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-1.5 rounded-xl text-sm text-slate-700 dark:text-slate-200 transition-colors duration-200"
                 >
-                  <FiShare2 className="h-4 w-4 text-gray-500" />
+                  <FiShare2 className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                   <span className="text-sm font-medium">{t("share")}</span>
                 </button>
               </div>
@@ -200,7 +200,7 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
 
 
             {/* Separator */}
-            <div className="w-full border-b border-gray-100 mb-4" />
+            <div className="w-full border-b border-slate-100 dark:border-slate-800 mb-4" />
 
             {/* Contact Information Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
@@ -208,13 +208,13 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
                 <button
                   type="button"
                   onClick={() => setShowLoginModal(true)}
-                  className="flex items-center gap-3 min-w-0 text-left rounded-lg border border-dashed newBorderColor p-2.5 hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-3 min-w-0 text-left rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors"
                 >
-                  <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                  <div className="primaryBgLight dark:bg-primary/15 flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-xl">
                     <FaPhoneAlt className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="brandColor font-bold text-xs sm:text-sm">{t("contactDetails") || "Contact Details"}</span>
+                    <span className="text-slate-900 dark:text-slate-100 font-bold text-xs sm:text-sm">{t("contactDetails") || "Contact Details"}</span>
                     <span className="primaryColor text-xs sm:text-sm font-semibold truncate">
                       {t("loginToViewContact") || "Login to view contact"}
                     </span>
@@ -225,14 +225,14 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
                   {/* Email */}
                   {email && (
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                      <div className="primaryBgLight dark:bg-primary/15 flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-xl">
                         <FaEnvelope className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="brandColor font-bold text-xs sm:text-sm">{t("email")}</span>
+                        <span className="text-slate-900 dark:text-slate-100 font-bold text-xs sm:text-sm">{t("email")}</span>
                         <Link
                           href={`mailto:${email}`}
-                          className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
+                          className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium hover:underline truncate"
                         >
                           {email}
                         </Link>
@@ -243,14 +243,14 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
                   {/* Phone */}
                   {phone && phone !== "null" && (
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                      <div className="primaryBgLight dark:bg-primary/15 flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-xl">
                         <FaPhoneAlt className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="brandColor font-bold text-xs sm:text-sm">{t("call")}</span>
+                        <span className="text-slate-900 dark:text-slate-100 font-bold text-xs sm:text-sm">{t("call")}</span>
                         <Link
                           href={`tel:${phone}`}
-                          className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
+                          className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium hover:underline truncate"
                         >
                           {phone}
                         </Link>
@@ -261,16 +261,16 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
                   {/* WhatsApp */}
                   {showWhatsappButton && whatsappNumber && (
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                      <div className="primaryBgLight dark:bg-primary/15 flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-xl">
                         <FaWhatsapp className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="brandColor font-bold text-xs sm:text-sm">{t("whatsapp")}</span>
+                        <span className="text-slate-900 dark:text-slate-100 font-bold text-xs sm:text-sm">{t("whatsapp")}</span>
                         <Link
                           href={`https://wa.me/${whatsappNumber}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="leadColor text-xs sm:text-sm font-medium hover:underline truncate"
+                          className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium hover:underline truncate"
                         >
                           {phone}
                         </Link>
@@ -283,12 +283,12 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
               {/* Address */}
               {address && (
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="primaryBgLight flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-lg">
+                  <div className="primaryBgLight dark:bg-primary/15 flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-xl">
                     <FaMapMarkerAlt className="primaryColor h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="brandColor font-bold text-xs sm:text-sm">{t("address")}</span>
-                    <span className="leadColor text-xs sm:text-sm font-medium truncate" title={address}>
+                    <span className="text-slate-900 dark:text-slate-100 font-bold text-xs sm:text-sm">{t("address")}</span>
+                    <span className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium truncate" title={address}>
                       {address}
                     </span>
                   </div>
@@ -298,7 +298,7 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
           </div>
 
           {/* Footer Section */}
-          <div className={`flex flex-wrap items-center w-full gap-4 mt-6 border-t pt-4 ${socialLinks.some((link) => link.link) ? "justify-center sm:justify-between" : "justify-end"}`}>
+          <div className={`flex flex-wrap items-center w-full gap-4 mt-6 border-t border-slate-100 dark:border-slate-800 pt-4 ${socialLinks.some((link) => link.link) ? "justify-center sm:justify-between" : "justify-end"}`}>
             {/* Social Media Links */}
             {socialLinks.some((link) => link.link) ? (
               <div className="flex items-center gap-3">
@@ -309,7 +309,7 @@ const AgentHorizontalCard = ({ agentDetails, isFeatureAvailable = false, setShow
             {userData?.id !== id && isAppointmentAvailable ? (
               <button
                 onClick={() => setShowAppointmentModule(true)}
-                className="flex primaryBg hover:opacity-95 text-white px-5 py-2.5 rounded-lg items-center gap-2 transition-all duration-200 flex-shrink-0 w-full sm:w-auto justify-center"
+                className="flex primaryBg hover:opacity-95 text-white px-5 py-2.5 rounded-xl items-center gap-2 transition-all duration-200 flex-shrink-0 w-full sm:w-auto justify-center shadow-sm"
               >
                 <RiUserVoiceLine className="w-4 h-4 sm:w-5 sm:h-5" />
                 <span className="font-semibold text-sm sm:text-base">{t("scheduleAnAppointment")}</span>

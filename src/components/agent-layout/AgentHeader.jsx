@@ -207,13 +207,13 @@ const AgentHeader = ({ isMobile }) => {
 
 
     return (
-        <header className="mx-4 sm:mx-6 mt-3 mb-1 px-4 py-2.5 bg-white/90 backdrop-blur-md rounded-xl border border-[#DBDADE] shadow-[0_2px_8px_rgba(47,43,61,0.06)] flex items-center justify-between relative z-50 transition-all duration-300 ease-out">
+        <header className="mx-4 sm:mx-6 mt-3 mb-1 px-4 py-2.5 bg-card/90 backdrop-blur-md rounded-2xl border border-border shadow-card flex items-center justify-between relative z-50 transition-all duration-300 ease-out">
             {/* Left Section - Sidebar Toggle */}
             <div className="flex-shrink-0">
                 {(sidebarIsMobile || sidebarState === "expanded") && (
                     <button
                         onClick={toggleSidebar}
-                        className="text-lg rounded-full h-10 w-10 flex items-center justify-center font-semibold primaryBgLight12 hover:bg-gray-100 transition-colors ml-2"
+                        className="text-lg rounded-full h-10 w-10 flex items-center justify-center font-semibold primaryBgLight12 hover:bg-muted transition-colors ms-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label="Collapse Sidebar"
                     >
                         <div className="block md:hidden">
@@ -232,7 +232,7 @@ const AgentHeader = ({ isMobile }) => {
                 {!isMobile && (
                     <div className="relative language-dropdown">
                         <button
-                            className="flex w-max items-center gap-2 bg-white border newBorderColor rounded-full p-1 transition-all hover:bg-gray-50"
+                            className="flex w-max items-center gap-2 bg-card border border-border rounded-full p-1 transition-all hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
@@ -241,34 +241,34 @@ const AgentHeader = ({ isMobile }) => {
                                 setIsLangDropdownOpen(!isLangDropdownOpen);
                             }}
                         >
-                            <span className="flex items-center justify-center w-8 h-8 rounded-full primaryBackgroundBg">
-                                <MdTranslate className="brandColor h-[18px] w-[18px]" />
+                            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-muted">
+                                <MdTranslate className="text-foreground h-[18px] w-[18px]" />
                             </span>
-                            <span className="hidden lg:inline text-[16px] font-medium brandColor">
+                            <span className="hidden lg:inline text-[15px] font-medium text-foreground">
                                 {languages?.find((lang) => lang.code === currentLang)?.name || t("language")}
                             </span>
                             <FaChevronDown
                                 size={12}
-                                className={`hidden lg:inline brandColor ltr:mr-2 rtl:ml-2 transition-transform duration-200 ${isLangDropdownOpen ? 'rotate-180' : ''
+                                className={`hidden lg:inline text-foreground me-2 transition-transform duration-200 ${isLangDropdownOpen ? 'rotate-180' : ''
                                     }`}
                             />
                         </button>
 
                         {isLangDropdownOpen && (
-                            <div className={`absolute ${isRtl ? "left-0" : "right-0"} rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto top-full z-[9999] mt-1 w-[140px] rounded-xl bg-white shadow-[0_4px_16px_rgba(47,43,61,0.12)] border border-[#DBDADE]`}>
+                            <div className={`absolute ${isRtl ? "left-0" : "right-0"} rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto top-full z-[9999] mt-1 w-[140px] rounded-2xl bg-popover text-popover-foreground shadow-card border border-border`}>
                                 <ul className="py-1 [&>li:last-child>button]:border-b-0">
                                     {languages &&
                                         languages.map((lang) => (
                                             <li key={lang.code}>
                                                 <button
-                                                    className="hover:primaryColor hover:primaryBorderColor group block w-full cursor-pointer border-b-2 border-dashed px-3 py-2 text-start transition-all duration-150"
+                                                    className="hover:text-primary hover:border-primary group block w-full cursor-pointer border-b-2 border-dashed border-border px-3 py-2 text-start transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     onClick={(e) => {
                                                         e.preventDefault();
                                                         e.stopPropagation();
                                                         handleLanguageChange(lang.code);
                                                     }}
                                                 >
-                                                    <span className="transition-all duration-150 ltr:group-hover:ml-2 rtl:group-hover:mr-2">
+                                                    <span className="transition-all duration-150 group-hover:ms-2">
                                                         {lang.name}
                                                     </span>
                                                 </button>
@@ -283,7 +283,7 @@ const AgentHeader = ({ isMobile }) => {
                 {/* Notification Bell */}
                 <div className="relative notification-dropdown">
                     <button
-                        className="relative flex items-center justify-center w-11 h-11 rounded-full primaryBackgroundBg border newBorderColor hover:bg-gray-100 transition-colors"
+                        className="relative flex items-center justify-center w-11 h-11 rounded-full bg-muted border border-border hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
@@ -293,35 +293,35 @@ const AgentHeader = ({ isMobile }) => {
                         }}
                         aria-label={t("notifications")}
                     >
-                        <FaBell className="text-gray-700 h-4 w-4" />
+                        <FaBell className="text-foreground h-4 w-4" />
                     </button>
 
                     {isNotificationDropdownOpen && (
-                        <div className={`fixed lg:absolute left-4 right-4 top-24 lg:top-full z-[9999] lg:mt-2 max-w-sm mx-auto lg:mx-0 lg:w-96 ${isRtl ? "lg:left-0 lg:right-auto" : "lg:right-0 lg:left-auto"} rtl:lg:left-0 rtl:lg:right-auto ltr:lg:right-0 ltr:lg:left-auto bg-white rounded-lg shadow-lg border overflow-hidden`}>
+                        <div className={`fixed lg:absolute left-4 right-4 top-24 lg:top-full z-[9999] lg:mt-2 max-w-sm mx-auto lg:mx-0 lg:w-96 ${isRtl ? "lg:left-0 lg:right-auto" : "lg:right-0 lg:left-auto"} rtl:lg:left-0 rtl:lg:right-auto ltr:lg:right-0 ltr:lg:left-auto bg-popover text-popover-foreground rounded-2xl shadow-card border border-border overflow-hidden`}>
                             {recentNotifications.length > 0 ? (
                                 <>
                                     <div className="max-h-[360px] overflow-y-auto">
                                         {recentNotifications.map((notification, index) => (
-                                            <div key={notification.id || index} className="border-b newBorderColor p-4 last:border-b-0 text-start">
+                                            <div key={notification.id || index} className="border-b border-border p-4 last:border-b-0 text-start">
                                                 <div className="flex items-center gap-2">
-                                                    <div className="flex items-center justify-center w-6 h-6 rounded-full primaryBg flex-shrink-0">
-                                                        <FaBell className="text-white" size={10} />
+                                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary flex-shrink-0">
+                                                        <FaBell className="text-primary-foreground" size={10} />
                                                     </div>
-                                                    <p className="flex-1 min-w-0 font-bold text-sm brandColor truncate text-start">
+                                                    <p className="flex-1 min-w-0 font-bold text-sm text-foreground truncate text-start">
                                                         {notification.title || t("notification")}
                                                     </p>
-                                                    <p className="flex-shrink-0 text-xs leadColor whitespace-nowrap">
+                                                    <p className="flex-shrink-0 text-xs text-muted-foreground whitespace-nowrap">
                                                         {timeAgo(notification.date || notification.created_at)}
                                                     </p>
                                                 </div>
-                                                <p className="mt-1.5 ltr:pl-8 rtl:pr-8 text-sm leadColor line-clamp-2 text-start">
+                                                <p className="mt-1.5 ps-8 text-sm text-muted-foreground line-clamp-2 text-start">
                                                     {notification.message || notification.description || ""}
                                                 </p>
                                             </div>
                                         ))}
                                     </div>
                                     <button
-                                        className="flex items-center justify-center gap-1 w-full py-2 px-3 primaryBg hover:opacity-90 transition-opacity primaryTextColor text-sm font-medium"
+                                        className="flex items-center justify-center gap-1 w-full py-2.5 px-3 bg-primary hover:opacity-90 transition-opacity text-primary-foreground text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={() => {
                                             setIsNotificationDropdownOpen(false);
                                             router.push(`/agent/notifications?lang=${lang}`);
@@ -333,8 +333,8 @@ const AgentHeader = ({ isMobile }) => {
                                 </>
                             ) : (
                                 <div className="flex flex-col items-center justify-center py-8 text-center px-4">
-                                    <FaBell className="text-gray-300 h-8 w-8 mb-2" />
-                                    <p className="text-gray-500 text-sm">{t("noNotificationsFound")}</p>
+                                    <FaBell className="text-muted-foreground/40 h-8 w-8 mb-2" />
+                                    <p className="text-muted-foreground text-sm">{t("noNotificationsFound")}</p>
                                 </div>
                             )}
                         </div>
@@ -345,7 +345,7 @@ const AgentHeader = ({ isMobile }) => {
 
                 <div className="relative profile-dropdown">
                     <button
-                        className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-lg transition-colors max-w-[200px]"
+                        className="flex items-center gap-2 p-1.5 hover:bg-muted rounded-xl transition-colors max-w-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
@@ -362,24 +362,24 @@ const AgentHeader = ({ isMobile }) => {
                                     src={userData?.agent_profile?.agent_profile_photo}
                                     alt={userData?.agent_profile?.agent_name}
                                 />
-                                <AvatarFallback className="bg-gray-300 text-gray-600 text-xs font-medium">
+                                <AvatarFallback className="bg-muted text-muted-foreground text-xs font-medium">
                                     {userData?.agent_profile?.agent_name ? userData?.agent_profile?.agent_name.charAt(0).toUpperCase() : "U"}
                                 </AvatarFallback>
                             </Avatar>
                             {/* Verified Badge */}
                             {userData?.is_agent_verified &&
-                                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center bg-white shadow-sm">
+                                <div className="absolute -bottom-0.5 -end-0.5 w-4 h-4 rounded-full flex items-center justify-center bg-card shadow-sm">
                                     <VerifiedAgentBadge color={webSettings?.system_color} width={12} height={12} />
                                 </div>
                             }
                         </div>
 
                         {!isMobile && (
-                            <div className="hidden lg:flex text-start flex-col ltr:items-end rtl:items-start min-w-0 flex-1">
-                                <div className="text-xs font-medium text-gray-900 truncate max-w-[120px]">
+                            <div className="hidden lg:flex text-start flex-col items-start min-w-0 flex-1">
+                                <div className="text-xs font-medium text-foreground truncate max-w-[120px]">
                                     {userData?.agent_profile?.agent_name}
                                 </div>
-                                <div className="text-xs text-gray-500 truncate">
+                                <div className="text-xs text-muted-foreground truncate">
                                     {userData?.is_agent ? t("agentPanel") : t("userPanel")}
                                 </div>
                             </div>
@@ -387,20 +387,20 @@ const AgentHeader = ({ isMobile }) => {
 
                         <FaChevronDown
                             size={8}
-                            className={`transition-transform duration-200 flex-shrink-0 ${isProfileDropdownOpen ? 'rotate-180' : ''
+                            className={`text-muted-foreground transition-transform duration-200 flex-shrink-0 ${isProfileDropdownOpen ? 'rotate-180' : ''
                                 }`}
                         />
                     </button>
 
                     {/* Profile Dropdown Menu */}
                     {isProfileDropdownOpen && (
-                        <div className={`absolute ${isRtl ? "left-0" : "right-0"} rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto top-full z-[9999] mt-2 ${!isMobile ? 'w-64' : 'w-52'} bg-white rounded-xl shadow-[0_4px_16px_rgba(47,43,61,0.12)] border border-[#DBDADE]`}>
+                        <div className={`absolute ${isRtl ? "left-0" : "right-0"} rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto top-full z-[9999] mt-2 ${!isMobile ? 'w-64' : 'w-52'} bg-popover text-popover-foreground rounded-2xl shadow-card border border-border`}>
                             {/* Welcome Header */}
-                            <div className="px-4 py-3 border-b border-gray-100">
-                                <div className="text-sm text-center font-medium text-gray-900">
+                            <div className="px-4 py-3 border-b border-border">
+                                <div className="text-sm text-center font-medium text-foreground">
                                     {t("welcome")}! {userData?.agent_profile?.agent_name?.split(" ")[0]}
                                 </div>
-                                <button className="mt-2 w-full border leadBorder rounded-lg py-1 md:py-2 font-bold secondryTextColor" onClick={handleSwitchToUserClick}>
+                                <button className="mt-2 w-full border border-border rounded-xl py-1.5 md:py-2 font-bold text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleSwitchToUserClick}>
                                     {t("switchToUser")}
                                 </button>
                             </div>
@@ -409,63 +409,52 @@ const AgentHeader = ({ isMobile }) => {
                             <div className="py-2">
                                 {userData?.is_agent && (
                                     <button
-                                        className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                        className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={() => handleProfileMenuClick('properties')}
                                     >
-                                        <IoHomeOutline size={16} className="text-gray-500" />
+                                        <IoHomeOutline size={16} className="text-muted-foreground" />
                                         <span>{t("myProperties")}</span>
                                     </button>
                                 )}
                                 {userData?.is_agent && (
                                     <button
-                                        className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                        className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={() => handleProfileMenuClick('project')}
                                     >
-                                        <BiBuildingHouse size={16} className="text-gray-500" />
+                                        <BiBuildingHouse size={16} className="text-muted-foreground" />
                                         <span>{t("myProject")}</span>
                                     </button>
                                 )}
 
                                 {userData?.is_agent && (
                                     <button
-                                        className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                        className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={() => handleProfileMenuClick('booking')}
                                     >
-                                        <FaCalendarAlt size={16} className="text-gray-500" />
+                                        <FaCalendarAlt size={16} className="text-muted-foreground" />
                                         <span>{t("booking")}</span>
                                     </button>
                                 )}
 
                                 <button
-                                    className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                    className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() => handleProfileMenuClick('profile')}
                                 >
-                                    <FaUser size={16} className="text-gray-500" />
+                                    <FaUser size={16} className="text-muted-foreground" />
                                     <span>{t("myProfile")}</span>
                                 </button>
 
                                 <button
-                                    className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                    className="flex items-center gap-3 w-full px-4 py-3 text-start text-sm text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() => handleProfileMenuClick('notifications')}
                                 >
-                                    <FaBell size={16} className="text-gray-500" />
+                                    <FaBell size={16} className="text-muted-foreground" />
                                     <span>{t("notifications")}</span>
                                 </button>
                             </div>
 
                             {/* Separator */}
-                            <div className="border-t border-gray-100"></div>
-
-                            {/* Logout Button */}
-                            {/* <div className="p-2">
-                                    <button
-                                        className="flex items-center gap-3 w-full px-4 py-3 text-left text-sm text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors"
-                                        onClick={handleLogout}
-                                    >
-                                        <FaSignOutAlt size={16} />
-                                        <span>{t("logout")}</span>
-                                    </button>
-                                </div> */}
+                            <div className="border-t border-border"></div>
                         </div>
                     )}
                 </div>
@@ -473,10 +462,10 @@ const AgentHeader = ({ isMobile }) => {
 
                 {/* Add Property/Project Button */}
                 {isAgent && (
-                    <div className="text-sm text-gray-500 flex-shrink-0">
+                    <div className="text-sm text-muted-foreground flex-shrink-0">
                         {router?.asPath?.includes("dashboard") || router?.asPath?.includes("properties") ?
                             <button
-                                className='flex items-center gap-1.5 px-2 py-1.5 secondaryTextBg primaryTextColor rounded-md hover:opacity-90 transition-opacity text-xs sm:text-sm'
+                                className='flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground rounded-xl hover:opacity-90 transition-opacity text-xs sm:text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                 onClick={(e) => handlePropertyAddCheck(e, router, t)}
                             >
                                 <MdAddCircleOutline size={16} className="lg:w-5 lg:h-5" />
@@ -486,7 +475,7 @@ const AgentHeader = ({ isMobile }) => {
                             :
                             router?.asPath?.includes("projects") ?
                                 <button
-                                    className='flex items-center gap-1.5 px-2 py-1.5 secondaryTextBg primaryTextColor rounded-md hover:opacity-90 transition-opacity text-xs sm:text-sm'
+                                    className='flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground rounded-xl hover:opacity-90 transition-opacity text-xs sm:text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                     onClick={(e) => handleProjectAddCheck(e, router, t)}
                                 >
                                     <MdAddCircleOutline size={16} className="lg:w-5 lg:h-5" />

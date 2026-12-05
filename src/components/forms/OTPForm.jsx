@@ -34,19 +34,20 @@ const OTPForm = ({
         <form>
             <div className="flex w-full flex-col justify-center gap-3 p-3 sm:gap-6 sm:p-3 md:p-4">
                 <div className="flex flex-col text-base sm:text-lg">
-                    <h4 className="text-base font-medium md:text-xl">
+                    <h4 className="text-base font-bold text-foreground md:text-xl">
                         {t("otpVerification")}
                     </h4>
-                    <span className="secondryTextColor text-sm font-light md:text-base">
+                    <span className="text-muted-foreground text-sm font-normal md:text-base">
                         {isEmailMode ? t("enterOtpSentToEmail") : t("enterOtp")} <span className="primaryColor text-base font-medium [unicode-bidi:bidi-override] [direction:ltr]">{isEmailMode ? email : phonenum}</span>
                     </span>
 
-                    <span
-                        className="brandColor w-fit text-sm font-semibold hover:cursor-pointer hover:underline"
+                    <button
+                        type="button"
+                        className="text-foreground w-fit text-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded mt-1"
                         onClick={isEmailMode ? wrongEmail : wrongNumber}
                     >
                         {isEmailMode ? t("wrongEmail") : t("wrongNumber")}
-                    </span>
+                    </button>
                 </div>
                 <div className="flex flex-col gap-1 sm:gap-6">
                     {/* OTP Input Fields */}
@@ -60,8 +61,7 @@ const OTPForm = ({
                                 <input
                                     {...props}
                                     autoComplete="one-time-code"
-                                    className="!w-10 !h-10 md:!w-[62px] md:!h-[62px] flex justify-center items-center !text-center rounded-lg border border-[--border-color] primaryBackgroundBg relative transition-all 
-                  focus:outline-none focus:border-[--primary-color] focus:shadow-[0_0_5px_rgba(135,199,204,0.5)]"
+                                    className="!w-10 !h-10 md:!w-[62px] md:!h-[62px] flex justify-center items-center !text-center rounded-xl border border-input bg-background text-foreground relative transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary"
                                 />
                             )}
                             containerStyle="w-full flex justify-between md:justify-center gap-2 md:gap-5"
@@ -105,7 +105,7 @@ const OTPForm = ({
                     {/* Continue Button */}
                     <button
                         type="submit"
-                        className="brandBg primaryTextColor w-full rounded p-2 text-sm transition-all hover:primaryBg sm:p-[10px] sm:text-base md:text-base"
+                        className="brandBg primaryTextColor w-full rounded-xl p-2.5 text-sm font-semibold transition-all hover:opacity-90 sm:p-3 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={(e) =>
                             isEmailMode
                                 ? handleEmailOtpVerification(e)

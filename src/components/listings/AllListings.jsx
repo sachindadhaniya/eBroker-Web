@@ -521,7 +521,7 @@ const AllListings = () => {
       />
       <section
         id="all-categories"
-        className={`${slug === "articles" ? "" : "bg-white"}`}
+        className="bg-background"
       >
         <div className="container mx-auto px-4 py-10">
           {/* <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4'> */}
@@ -645,7 +645,7 @@ const AllListings = () => {
         {hasMore && !listQuery.isLoading && (
           <div className="flex items-center justify-center pb-10">
             <button
-              className="brandColor brandBorder rounded-md hover:border-transparent border px-4 py-3 capitalize disabled:opacity-50 hover:primaryBg hover:text-white"
+              className="rounded-xl border border-border bg-card text-foreground px-6 py-3 text-sm font-semibold capitalize shadow-soft-xs transition-all duration-200 hover:border-transparent hover:primaryBg hover:text-white hover:shadow-soft-md disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={handleLoadMore}
               disabled={loading}
             >

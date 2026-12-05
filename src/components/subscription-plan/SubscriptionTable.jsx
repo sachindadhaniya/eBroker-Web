@@ -16,8 +16,8 @@ export const SubscriptionTable = ({ packages = [], features = [], currencySymbol
 
     const renderValue = (value) => {
         if (value === true) return <MdCheckCircleOutline className="mx-auto h-6 w-6 primaryColor" />;
-        if (value === false) return <BiXCircle className="mx-auto h-6 w-6 text-[#DB3D26]" />;
-        return <span className="break-all text-center text-sm font-medium leadColor">{value}</span>;
+        if (value === false) return <BiXCircle className="mx-auto h-6 w-6 text-destructive" />;
+        return <span className="break-all text-center text-sm font-medium text-muted-foreground">{value}</span>;
     };
 
     const getFeatureValue = (pkg, feature) => {
@@ -75,25 +75,25 @@ export const SubscriptionTable = ({ packages = [], features = [], currencySymbol
 
     return (
         <div className="container mx-auto pt-12 pb-20">
-            <div className="hidden overflow-x-auto brand-scrollbar rounded-xl border newBorderColor bg-white shadow-sm md:block" role="table" aria-label="Subscription Comparison Table">
+            <div className="hidden overflow-x-auto brand-scrollbar rounded-2xl border border-border bg-card shadow-card md:block" role="table" aria-label="Subscription Comparison Table">
                 <div className="w-full pb-0">
                     <div className="w-full min-w-max">
-                        <div className="flex min-w-full border-b newBorderColor" role="row">
-                            <div className="sticky left-0 z-20 w-[200px] md:w-[240px] shrink-0 border-r newBorderColor bg-white p-3 md:p-6" role="columnheader" />
+                        <div className="flex min-w-full border-b border-border" role="row">
+                            <div className="sticky start-0 z-20 w-[200px] md:w-[240px] shrink-0 border-e border-border bg-card p-3 md:p-6" role="columnheader" />
                             {activePackages.map((pkg, idx) => (
                                 <div
                                     key={pkg?.id ?? idx}
-                                    className={`flex-1 min-w-[150px] shrink-0 border-r newBorderColor p-3 text-center md:p-6 ${idx < activePackages.length - 1 ? "" : "border-r-0"}`}
+                                    className={`flex-1 min-w-[150px] shrink-0 border-e border-border p-3 text-center md:p-6 ${idx < activePackages.length - 1 ? "" : "border-e-0"}`}
                                     role="columnheader"
                                 >
                                     <div className="mb-2 flex min-h-[36px] items-center justify-center sm:min-h-[40px]">
-                                        <span className="text-[10px] font-bold uppercase tracking-wider brandColor sm:text-xs md:text-sm">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-foreground sm:text-xs md:text-sm">
                                             {pkg?.name}
                                         </span>
                                     </div>
                                     <div className="mt-1 flex flex-col gap-0.5 text-center sm:gap-1">
-                                        <span className="text-xl font-bold brandColor md:text-[28px]">{renderPrice(pkg)}</span>
-                                        <span className="font-medium leadColor text-xs md:text-sm">
+                                        <span className="text-xl font-bold text-foreground md:text-[28px]">{renderPrice(pkg)}</span>
+                                        <span className="font-medium text-muted-foreground text-xs md:text-sm">
                                             {renderDuration(pkg)}
                                         </span>
                                     </div>
@@ -105,16 +105,16 @@ export const SubscriptionTable = ({ packages = [], features = [], currencySymbol
                             {activeFeatures.map((feature, featureIndex) => (
                                 <div
                                     key={feature?.id ?? featureIndex}
-                                    className={`group flex min-w-full transition-colors hover:bg-gray-50 ${featureIndex < activeFeatures.length - 1 ? "border-b newBorderColor" : ""}`}
+                                    className={`group flex min-w-full transition-colors hover:bg-muted/40 ${featureIndex < activeFeatures.length - 1 ? "border-b border-border" : ""}`}
                                     role="row"
                                 >
-                                    <div className="sticky left-0 z-10 flex w-[200px] md:w-[240px] shrink-0 items-center border-r newBorderColor bg-white group-hover:bg-gray-50 p-3 text-xs font-bold brandColor sm:text-sm md:p-6 md:text-base" role="rowheader">
+                                    <div className="sticky start-0 z-10 flex w-[200px] md:w-[240px] shrink-0 items-center border-e border-border bg-card group-hover:bg-muted/40 p-3 text-xs font-bold text-foreground sm:text-sm md:p-6 md:text-base" role="rowheader">
                                         {feature?.translated_name || feature?.name}
                                     </div>
                                     {activePackages.map((pkg, packageIndex) => (
                                         <div
                                             key={`${pkg?.id ?? packageIndex}-${feature?.id ?? featureIndex}`}
-                                            className={`flex flex-1 min-w-[150px] shrink-0 items-center justify-center border-r newBorderColor p-3 text-center md:p-6 ${packageIndex < activePackages.length - 1 ? "" : "border-r-0"}`}
+                                            className={`flex flex-1 min-w-[150px] shrink-0 items-center justify-center border-e border-border p-3 text-center md:p-6 ${packageIndex < activePackages.length - 1 ? "" : "border-e-0"}`}
                                             role="cell"
                                         >
                                             {renderValue(getFeatureValue(pkg, feature))}
@@ -132,26 +132,26 @@ export const SubscriptionTable = ({ packages = [], features = [], currencySymbol
                     <CarouselContent className="">
                         {activePackages.map((pkg, index) => (
                             <CarouselItem key={pkg?.id ?? index} className="basis-[90%] sm:basis-[75%]">
-                                <div className="flex h-full min-h-[385px] flex-col overflow-hidden rounded-[20px] border newBorderColor bg-white shadow-sm">
-                                    <div className="border-b newBorderColor px-4 py-6 text-center">
+                                <div className="flex h-full min-h-[385px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+                                    <div className="border-b border-border px-4 py-6 text-center">
                                         <div className="mb-2 flex min-h-[36px] max-w-full items-center justify-center">
-                                            <span className="line-clamp-2 text-[10px] font-bold uppercase tracking-wider brandColor sm:text-xs">
+                                            <span className="line-clamp-2 text-[10px] font-bold uppercase tracking-wider text-foreground sm:text-xs">
                                                 {pkg?.name}
                                             </span>
                                         </div>
                                         <div className="mt-1 flex flex-col gap-1">
-                                            <span className="text-2xl font-bold brandColor">{renderPrice(pkg)}</span>
-                                            <span className="text-sm font-medium leadColor">{renderDuration(pkg)}</span>
+                                            <span className="text-2xl font-bold text-foreground">{renderPrice(pkg)}</span>
+                                            <span className="text-sm font-medium text-muted-foreground">{renderDuration(pkg)}</span>
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-1 flex-col divide-y divide-[#e7e7e7]">
+                                    <div className="flex flex-1 flex-col divide-y divide-border">
                                         {activeFeatures.map((feature) => (
                                             <div key={`${pkg?.id}-${feature?.id}`} className="flex min-h-[56px] items-center justify-between gap-4 px-4 py-3">
-                                                <span className="truncate text-sm font-semibold brandColor">
+                                                <span className="truncate text-sm font-semibold text-foreground">
                                                     {feature?.translated_name || feature?.name}
                                                 </span>
-                                                <span className="shrink-0 text-sm font-medium text-right leadColor">
+                                                <span className="shrink-0 text-sm font-medium text-end text-muted-foreground">
                                                     {renderValue(getFeatureValue(pkg, feature))}
                                                 </span>
                                             </div>
@@ -162,9 +162,9 @@ export const SubscriptionTable = ({ packages = [], features = [], currencySymbol
                         ))}
                     </CarouselContent>
                     <div className="mt-4 flex items-center justify-center gap-3 px-2">
-                        <CarouselPrevious className="static h-9 w-9 translate-x-0 translate-y-0 newBorder bg-white brandColor shadow-none flex-shrink-0" />
+                        <CarouselPrevious className="static h-9 w-9 translate-x-0 translate-y-0 border-border bg-card text-foreground shadow-none flex-shrink-0" />
                         <CarouselDots className="p-3 [&_div]:flex-wrap" />
-                        <CarouselNext className="static h-9 w-9 translate-x-0 translate-y-0 newBorder bg-white brandColor shadow-none flex-shrink-0" />
+                        <CarouselNext className="static h-9 w-9 translate-x-0 translate-y-0 border-border bg-card text-foreground shadow-none flex-shrink-0" />
                     </div>
                 </Carousel>
             </div>

@@ -56,24 +56,24 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-70 flex items-center justify-center p-3 sm:p-6 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden border border-gray-100">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 flex items-center justify-center p-3 sm:p-6 backdrop-blur-sm">
+      <div className="bg-card text-card-foreground rounded-2xl shadow-soft-lg w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden border border-border">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/50">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-600 text-white">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
                 4-Way Side-by-Side
               </span>
-              <h2 className="text-xl font-bold text-gray-900">Multi-Property Comparison Matrix</h2>
+              <h2 className="text-xl font-bold text-foreground">Multi-Property Comparison Matrix</h2>
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Comparing {items.length} of 4 selected listings across specifications, legal checks & valuation.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-800 shadow-sm transition"
+            className="w-9 h-9 rounded-full bg-card border border-border hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             ✕
           </button>
@@ -83,16 +83,16 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
         <div className="overflow-auto flex-1 p-6">
           <div className="min-w-[700px]">
             {/* Top Cards Row */}
-            <div className="grid grid-cols-5 gap-4 pb-6 border-b border-gray-200 sticky top-0 bg-white z-10">
+            <div className="grid grid-cols-5 gap-4 pb-6 border-b border-border sticky top-0 bg-card z-10">
               <div className="col-span-1 flex flex-col justify-end pb-2">
-                <span className="text-xs uppercase font-bold text-gray-400 tracking-wider">Property Card</span>
+                <span className="text-xs uppercase font-bold text-muted-foreground tracking-wider">Property Card</span>
               </div>
               {items.map((item) => (
-                <div key={item.id} className="col-span-1 bg-gray-50 rounded-xl p-3 border border-gray-200 relative group flex flex-col justify-between">
+                <div key={item.id} className="col-span-1 bg-muted/40 rounded-xl p-3 border border-border relative group flex flex-col justify-between">
                   {onRemoveItem && (
                     <button
                       onClick={() => onRemoveItem(item.id)}
-                      className="absolute top-2 right-2 bg-white/80 hover:bg-red-50 text-gray-400 hover:text-red-500 w-6 h-6 rounded-full text-xs flex items-center justify-center shadow transition"
+                      className="absolute top-2 end-2 bg-card/90 hover:bg-danger-soft text-muted-foreground hover:text-destructive w-6 h-6 rounded-full text-xs flex items-center justify-center shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       title="Remove from comparison"
                     >
                       ✕
@@ -100,7 +100,7 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
                   )}
 
                   <div>
-                    <div className="w-full h-24 bg-gray-200 rounded-lg overflow-hidden relative mb-2">
+                    <div className="w-full h-24 bg-muted rounded-lg overflow-hidden relative mb-2">
                       {item.title_image ? (
                         <img
                           src={item.title_image}
@@ -108,24 +108,24 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">No Image</div>
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">No Image</div>
                       )}
                       {item.is_rera_verified && (
-                        <span className="absolute bottom-1 left-1 bg-green-600 text-white text-[10px] px-1.5 py-0.5 rounded font-bold shadow">
+                        <span className="absolute bottom-1 start-1 bg-success text-success-foreground text-[10px] px-1.5 py-0.5 rounded font-bold shadow">
                           ✓ RERA
                         </span>
                       )}
                     </div>
-                    <h4 className="font-semibold text-gray-900 text-xs line-clamp-1">{item.title}</h4>
-                    <p className="text-[11px] text-gray-500">{item.city}</p>
+                    <h4 className="font-semibold text-foreground text-xs line-clamp-1">{item.title}</h4>
+                    <p className="text-[11px] text-muted-foreground">{item.city}</p>
                   </div>
 
-                  <div className="mt-2 pt-2 border-t border-gray-200">
-                    <p className="text-sm font-extrabold text-blue-700">{item.price_formatted}</p>
+                  <div className="mt-2 pt-2 border-t border-border">
+                    <p className="text-sm font-extrabold text-primary">{item.price_formatted}</p>
                     {highlights[item.id] && highlights[item.id].length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {highlights[item.id].map((badge, idx) => (
-                          <span key={idx} className="bg-amber-100 text-amber-800 text-[9px] px-1.5 py-0.2 rounded font-semibold">
+                          <span key={idx} className="bg-warning-soft text-warning text-[9px] px-1.5 py-0.5 rounded font-semibold">
                             ★ {badge}
                           </span>
                         ))}
@@ -136,9 +136,9 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
               ))}
               {/* Fill remaining empty columns if < 4 */}
               {Array.from({ length: Math.max(0, 4 - items.length) }).map((_, i) => (
-                <div key={`empty-${i}`} className="col-span-1 border-2 border-dashed border-gray-200 rounded-xl flex flex-col items-center justify-center p-4 text-center text-gray-400 text-xs">
+                <div key={`empty-${i}`} className="col-span-1 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center p-4 text-center text-muted-foreground text-xs">
                   <span>+ Empty Slot</span>
-                  <span className="text-[10px] text-gray-400 mt-1">Add property to compare</span>
+                  <span className="text-[10px] text-muted-foreground mt-1">Add property to compare</span>
                 </div>
               ))}
             </div>
@@ -146,7 +146,7 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
             {/* Matrix Categories & Rows */}
             {dimensions.map((category, catIdx) => (
               <div key={catIdx} className="mt-6">
-                <div className="bg-gray-100/80 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wide text-gray-700 mb-3">
+                <div className="bg-muted px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wide text-foreground mb-3">
                   {category.category}
                 </div>
                 <div className="space-y-1">
@@ -154,17 +154,17 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
                     <div
                       key={rowIdx}
                       className={`grid grid-cols-5 gap-4 px-4 py-2.5 rounded-lg text-xs items-center ${
-                        rowIdx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'
+                        rowIdx % 2 === 0 ? 'bg-card' : 'bg-muted/30'
                       }`}
                     >
-                      <div className="col-span-1 font-medium text-gray-500">{row.label}</div>
+                      <div className="col-span-1 font-medium text-muted-foreground">{row.label}</div>
                       {row.values.map((val, valIdx) => (
-                        <div key={valIdx} className="col-span-1 font-semibold text-gray-800 break-words">
+                        <div key={valIdx} className="col-span-1 font-semibold text-foreground break-words">
                           {val}
                         </div>
                       ))}
                       {Array.from({ length: Math.max(0, 4 - row.values.length) }).map((_, i) => (
-                        <div key={`empty-val-${i}`} className="col-span-1 text-gray-300">-</div>
+                        <div key={`empty-val-${i}`} className="col-span-1 text-muted-foreground/40">-</div>
                       ))}
                     </div>
                   ))}
@@ -175,20 +175,20 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
-          <p className="text-xs text-gray-500">
+        <div className="px-6 py-3 border-t border-border bg-muted/40 flex items-center justify-between">
+          <p className="text-xs text-muted-foreground">
             Export or share side-by-side specs with family or financial advisors.
           </p>
           <div className="flex gap-2">
             <button
               onClick={() => window.print()}
-              className="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-sm transition"
+              className="px-4 py-2 bg-card border border-border hover:bg-muted text-foreground text-xs font-semibold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Print / PDF
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow transition"
+              className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Done
             </button>

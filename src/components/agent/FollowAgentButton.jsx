@@ -30,9 +30,9 @@ const FollowAgentButton = ({
   if (currentUserId != null && Number(currentUserId) === Number(agentId)) return null;
 
   const baseClasses =
-    "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed";
-  const followingClasses = "!bg-transparent border brandBorder brandColor";
-  const notFollowingClasses = "primaryBg text-white hover:opacity-95";
+    "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const followingClasses = "!bg-transparent border border-primary text-primary";
+  const notFollowingClasses = "bg-primary text-primary-foreground hover:bg-primary/90";
 
   return (
     <button

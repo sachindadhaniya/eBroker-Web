@@ -62,9 +62,10 @@ export default function PropertyBrochureButton({ propertyId, propertyTitle }) {
             <div className="flex items-center gap-2">
                 {/* 1-Click PDF Brochure Button */}
                 <button
+                    type="button"
                     onClick={handleDownloadPdf}
                     disabled={downloading}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all active:scale-95 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs sm:text-sm shadow-sm transition-all active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     title="Download Official 2-Page Verified PDF Brochure"
                 >
                     <LuDownload className="text-base" />
@@ -73,11 +74,12 @@ export default function PropertyBrochureButton({ propertyId, propertyTitle }) {
 
                 {/* Dynamic QR Code Button */}
                 <button
+                    type="button"
                     onClick={handleOpenQr}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs sm:text-sm transition-all active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground border border-border font-semibold text-xs sm:text-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     title="View Instant Listing QR Code"
                 >
-                    <LuQrCode className="text-base text-gray-800" />
+                    <LuQrCode className="text-base text-foreground" />
                     <span className="hidden sm:inline">QR Pass</span>
                 </button>
             </div>
@@ -85,38 +87,42 @@ export default function PropertyBrochureButton({ propertyId, propertyTitle }) {
             {/* QR Modal */}
             {showQrModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-                    <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl text-center relative border border-gray-100">
+                    <div className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 max-w-sm w-full shadow-card text-center relative border border-border">
                         <button
+                            type="button"
                             onClick={() => setShowQrModal(false)}
-                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 w-8 h-8 rounded-full flex items-center justify-center bg-gray-50"
+                            aria-label="Close QR modal"
+                            className="absolute top-4 end-4 text-muted-foreground hover:text-foreground w-8 h-8 rounded-xl flex items-center justify-center bg-muted hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             ✕
                         </button>
 
-                        <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                        <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-3 text-xl font-bold">
                             <LuQrCode />
                         </div>
 
-                        <h3 className="text-lg font-bold text-gray-900 tracking-tight">
+                        <h3 className="text-lg font-bold text-foreground tracking-tight">
                             Instant Property QR Pass
                         </h3>
-                        <p className="text-xs text-gray-500 mt-1">
+                        <p className="text-xs text-muted-foreground mt-1">
                             Scan with any smartphone camera to open this listing directly.
                         </p>
 
-                        <div className="my-5 p-4 bg-gray-50 rounded-2xl inline-block border border-gray-100">
+                        <div className="my-5 p-4 bg-muted/50 rounded-2xl inline-block border border-border">
                             {loadingQr ? (
-                                <div className="w-48 h-48 flex items-center justify-center text-xs text-gray-400 animate-pulse">
+                                <div className="w-48 h-48 flex items-center justify-center text-xs text-muted-foreground animate-pulse">
                                     Generating Dynamic QR...
                                 </div>
                             ) : qrData?.qr_data_uri ? (
-                                <img
-                                    src={qrData.qr_data_uri}
-                                    alt="Property QR Code"
-                                    className="w-48 h-48 rounded-xl object-contain shadow-xs"
-                                />
+                                <div className="bg-white p-2 rounded-xl">
+                                    <img
+                                        src={qrData.qr_data_uri}
+                                        alt="Property QR Code"
+                                        className="w-44 h-44 rounded-lg object-contain"
+                                    />
+                                </div>
                             ) : (
-                                <div className="w-48 h-48 flex items-center justify-center text-xs text-gray-400">
+                                <div className="w-48 h-48 flex items-center justify-center text-xs text-muted-foreground">
                                     Unable to load QR
                                 </div>
                             )}
@@ -124,15 +130,17 @@ export default function PropertyBrochureButton({ propertyId, propertyTitle }) {
 
                         <div className="flex gap-2">
                             <button
+                                type="button"
                                 onClick={handleCopyLink}
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition-all"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-muted hover:bg-muted/80 text-foreground border border-border font-semibold text-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                {copied ? <LuCheck className="text-emerald-600" /> : <LuShare2 />}
+                                {copied ? <LuCheck className="text-success" /> : <LuShare2 />}
                                 <span>{copied ? 'Link Copied!' : 'Copy Link'}</span>
                             </button>
                             <button
+                                type="button"
                                 onClick={handleDownloadPdf}
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-all shadow-xs"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <LuDownload />
                                 <span>Download PDF</span>

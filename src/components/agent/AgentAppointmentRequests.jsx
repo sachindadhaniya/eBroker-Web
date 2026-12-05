@@ -137,7 +137,7 @@ const AgentAppointmentRequests = () => {
         <div className='flex flex-col'>
             {/* Breadcrumb with Filters */}
             <div className='pt-2 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
-                <h1 className='brandColor font-bold text-2xl'>
+                <h1 className='text-foreground font-bold text-2xl'>
                     {t("myRequestedAppointments")}
                 </h1>
 
@@ -148,7 +148,7 @@ const AgentAppointmentRequests = () => {
                         setStatusFilter(value);
                         setOffset(0); // Reset to first page when filter changes
                     }}>
-                        <SelectTrigger className="w-full xs:w-[180px] brandColor bg-white newBorder focus:ring-0">
+                        <SelectTrigger className="w-full xs:w-[180px] text-foreground bg-background border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <SelectValue placeholder={t("status")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -167,7 +167,7 @@ const AgentAppointmentRequests = () => {
                         setMeetingTypeFilter(value);
                         setOffset(0); // Reset to first page when filter changes
                     }}>
-                        <SelectTrigger className="w-full xs:w-[180px] brandColor bg-white newBorder focus:ring-0">
+                        <SelectTrigger className="w-full xs:w-[180px] text-foreground bg-background border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <SelectValue placeholder={t("meetingType")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -180,28 +180,28 @@ const AgentAppointmentRequests = () => {
                 </div>
             </div>
 
-            <div className='flex bg-white rounded-xl h-full px-4'>
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full bg-white">
-                    <div className="border-b newBorderColor overflow-x-auto">
+            <div className='flex bg-card border border-border rounded-2xl shadow-card h-full px-4'>
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full bg-card">
+                    <div className="border-b border-border overflow-x-auto">
                         <TabsList className="w-full h-auto bg-transparent p-0 gap-7 rounded-none justify-start">
                             <TabsTrigger
                                 value="upcoming"
-                                className="p-3 rounded-none border-b-2 border-transparent data-[state=active]:primaryBorderColor data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none"
+                                className="p-3 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <span className={`text-sm sm:text-base font-manrope whitespace-nowrap ${activeTab === 'upcoming'
-                                    ? 'font-bold primaryColor'
-                                    : 'font-medium brandColor'
+                                    ? 'font-bold text-primary'
+                                    : 'font-medium text-muted-foreground'
                                     }`}>
                                     {t("upcoming")}
                                 </span>
                             </TabsTrigger>
                             <TabsTrigger
                                 value="previous"
-                                className="p-3 rounded-none border-b-2 border-transparent data-[state=active]:primaryBorderColor data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none"
+                                className="p-3 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <span className={`text-sm sm:text-base font-manrope whitespace-nowrap ${activeTab === 'previous'
-                                    ? 'font-bold primaryColor'
-                                    : 'font-medium brandColor'
+                                    ? 'font-bold text-primary'
+                                    : 'font-medium text-muted-foreground'
                                     }`}>
                                     {t("previous")}
                                 </span>
@@ -216,12 +216,12 @@ const AgentAppointmentRequests = () => {
                                 return (
                                     <div key={date} className="flex flex-col gap-4">
                                         {/* Date Header */}
-                                        <div className="flex flex-col gap-2 py-4 px-6 primaryBackgroundBg rounded-lg border newBorder">
+                                        <div className="flex flex-col gap-2 py-4 px-6 bg-muted/50 rounded-xl border border-border">
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-3">
-                                                    <span className="text-sm font-medium brandColor opacity-75">{t("date")}</span>
-                                                    <span className="brandColor opacity-75">-</span>
-                                                    <h3 className="text-base font-bold brandColor">{getFormattedDate(date, t)}</h3>
+                                                    <span className="text-sm font-medium text-muted-foreground">{t("date")}</span>
+                                                    <span className="text-muted-foreground">-</span>
+                                                    <h3 className="text-base font-bold text-foreground">{getFormattedDate(date, t)}</h3>
                                                 </div>
                                             </div>
                                         </div>
@@ -246,7 +246,7 @@ const AgentAppointmentRequests = () => {
 
                             {appointments.length === 0 && (
                                 <div className="flex flex-col items-center justify-center py-12">
-                                    <p className="brandColor opacity-75 text-lg">{t("noUpcomingAppointments")}</p>
+                                    <p className="text-muted-foreground text-lg">{t("noUpcomingAppointments")}</p>
                                 </div>
                             )}
 
@@ -263,7 +263,7 @@ const AgentAppointmentRequests = () => {
                                         of: t("of"),
                                         entries: t("entries")
                                     }}
-                                    className='border-t rounded-tl-xl rounded-tr-xl mb-3'
+                                    className='border-t border-border rounded-tl-xl rounded-tr-xl mb-3'
                                 />
                             )}
                         </div>
@@ -276,12 +276,12 @@ const AgentAppointmentRequests = () => {
                                 return (
                                     <div key={date} className="flex flex-col gap-4">
                                         {/* Date Header */}
-                                        <div className="flex flex-col gap-2 py-4 px-6 primaryBackgroundBg rounded-lg border newBorder">
+                                        <div className="flex flex-col gap-2 py-4 px-6 bg-muted/50 rounded-xl border border-border">
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-3">
-                                                    <span className="text-sm font-medium brandColor opacity-75">{t("date")}</span>
-                                                    <span className="brandColor opacity-75">-</span>
-                                                    <h4 className="text-base font-bold brandColor">{getFormattedDate(date, t)}</h4>
+                                                    <span className="text-sm font-medium text-muted-foreground">{t("date")}</span>
+                                                    <span className="text-muted-foreground">-</span>
+                                                    <h4 className="text-base font-bold text-foreground">{getFormattedDate(date, t)}</h4>
                                                 </div>
                                             </div>
                                         </div>
@@ -306,7 +306,7 @@ const AgentAppointmentRequests = () => {
 
                             {appointments.length === 0 && (
                                 <div className="flex flex-col items-center justify-center py-12">
-                                    <p className="brandColor opacity-75 text-lg">{t("noPreviousAppointments")}</p>
+                                    <p className="text-muted-foreground text-lg">{t("noPreviousAppointments")}</p>
                                 </div>
                             )}
 
@@ -323,7 +323,7 @@ const AgentAppointmentRequests = () => {
                                         of: t("of"),
                                         entries: t("entries")
                                     }}
-                                    className='border-t rounded-tl-xl rounded-tr-xl mb-3'
+                                    className='border-t border-border rounded-tl-xl rounded-tr-xl mb-3'
                                 />
                             )}
                         </div>

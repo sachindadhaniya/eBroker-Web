@@ -295,11 +295,11 @@ const ProjectSideFilter = ({
 
   return (
     <div
-      className={`flex ${isMobileSheet ? "h-full justify-around" : "h-fit"} flex-col overflow-hidden rounded-lg ${showBorder ? "border bg-white" : ""}`}
+      className={`flex ${isMobileSheet ? "h-full justify-around" : "h-fit"} flex-col overflow-hidden rounded-2xl ${showBorder ? "border border-border bg-card text-card-foreground shadow-card" : ""}`}
     >
       {/* Header */}
       <div
-        className={`flex items-center justify-between ${showBorder ? "border-b" : ""} p-3 sm:p-4`}
+        className={`flex items-center justify-between ${showBorder ? "border-b border-border" : ""} p-3 sm:p-4`}
       >
         <h2 className="text-lg font-medium sm:text-xl">{t("filter")}</h2>
         <div className="flex items-center gap-2">
@@ -307,7 +307,7 @@ const ProjectSideFilter = ({
           {isAnyFilterApplied && !isMobileSheet && (
             <button
               onClick={handleClearFilterClick}
-              className="text-xs font-medium sm:text-sm text-red-600 hover:text-red-700 transition-colors"
+              className="text-xs font-medium sm:text-sm text-destructive hover:text-destructive/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
             >
               {t("clearFilter")}
             </button>
@@ -315,7 +315,7 @@ const ProjectSideFilter = ({
           {isMobileSheet && (
             <button
               onClick={() => setIsFilterSheetOpen(false)}
-              className="w-9 h-9 primaryBackgroundBg leadColor rounded-xl flex items-center justify-center"
+              className="w-9 h-9 primaryBackgroundBg leadColor rounded-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <IoCloseOutline size={20} />
             </button>
@@ -399,7 +399,7 @@ const ProjectSideFilter = ({
         <div className="mb-4 px-3 sm:mb-6 sm:px-4">
           <h3 className="mb-1.5 text-sm font-medium sm:mb-2 sm:text-base flex items-center gap-1.5">
             {t("location")}
-            {isLocationLocked && <FiLock className="text-xs text-gray-500" />}
+            {isLocationLocked && <FiLock className="text-xs text-muted-foreground" />}
           </h3>
           <CustomLocationAutocomplete
             value={locationInput?.formatted_address || ""}
@@ -474,16 +474,16 @@ const ProjectSideFilter = ({
         </div>
 
         {/* Smart Filter Collapsible */}
-        <div className="border-t p-3 sm:p-4">
+        <div className="border-t border-border p-3 sm:p-4">
           <button
             onClick={() => setIsSmartFilterOpen(!isSmartFilterOpen)}
-            className="brandBorder hover:brandBg group flex w-full items-center justify-between rounded-lg border-[1.5px] px-3 py-2.5 sm:px-5 sm:py-3"
+            className="brandBorder hover:brandBg group flex w-full items-center justify-between rounded-xl border-[1.5px] px-3 py-2.5 sm:px-5 sm:py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <div className="flex items-center">
-              <div className="mr-2">
+              <div className="me-2">
                 <IoFilterSharp className="text-base group-hover:fill-white sm:text-lg" />
               </div>
-              <span className="text-sm font-medium group-hover:text-white sm:text-base">
+              <span className="text-sm font-medium group-hover:text-primary-foreground sm:text-base">
                 {t("smartFilters")}
               </span>
             </div>
@@ -548,19 +548,19 @@ const ProjectSideFilter = ({
         {isMobileSheet && isAnyFilterApplied && (
           <button
             onClick={handleClearFilterClick}
-            className="flex-shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-100 hover:text-red-700 transition-colors sm:px-4 sm:py-3 sm:text-sm"
+            className="flex-shrink-0 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs font-medium text-destructive hover:bg-destructive/15 transition-colors sm:px-4 sm:py-3 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("clearFilter")}
           </button>
         )}
         <button
           onClick={handleApplyFilter}
-          className="brandBg hover:primaryBg flex w-full items-center justify-center rounded-lg py-2.5 text-white sm:py-3"
+          className="brandBg hover:primaryBg flex w-full items-center justify-center rounded-xl py-2.5 text-primary-foreground sm:py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Image
             src={searchIcon}
             alt="search"
-            className="mr-1.5 h-4 w-4 sm:mr-2 sm:h-5 sm:w-5"
+            className="me-1.5 h-4 w-4 sm:me-2 sm:h-5 sm:w-5"
           />
           <span className="text-sm sm:text-base">{t("search")}</span>
         </button>

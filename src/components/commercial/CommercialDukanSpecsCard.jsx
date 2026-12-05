@@ -42,27 +42,27 @@ export default function CommercialDukanSpecsCard({ specs }) {
   ];
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl text-slate-100 my-6">
-      <div className="flex items-center gap-2 pb-4 border-b border-slate-800">
+    <div className="bg-card border border-border rounded-2xl p-6 shadow-card text-card-foreground my-6">
+      <div className="flex items-center gap-2 pb-4 border-b border-border">
         <span className="text-xl">🏪</span>
         <div>
-          <h3 className="text-base font-bold text-white">Commercial Dukan / Showroom Micro-Specs</h3>
-          <p className="text-xs text-slate-400">Ground-reality shop measurements & commercial utilities</p>
+          <h3 className="text-base font-bold text-foreground">Commercial Dukan / Showroom Micro-Specs</h3>
+          <p className="text-xs text-muted-foreground">Ground-reality shop measurements & commercial utilities</p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 mt-5">
         {items.map((item, idx) => (
-          <div key={idx} className="p-3.5 bg-slate-800/40 border border-slate-800 rounded-xl">
+          <div key={idx} className="p-3.5 bg-muted/50 border border-border rounded-xl">
             <div className="flex items-center gap-2 mb-1">
               <span className="text-base">{item.icon}</span>
-              <span className="text-[11px] text-slate-400 font-medium">{item.label}</span>
+              <span className="text-[11px] text-muted-foreground font-medium">{item.label}</span>
             </div>
-            <div className="text-xs font-bold text-white">
+            <div className="text-xs font-bold text-foreground">
               {item.status === 'success' ? (
-                <span className="text-emerald-400">✓ {item.value}</span>
+                <span className="text-emerald-600 dark:text-emerald-400">✓ {item.value}</span>
               ) : item.highlight ? (
-                <span className="text-indigo-300">{item.value}</span>
+                <span className="text-primary">{item.value}</span>
               ) : (
                 item.value || '—'
               )}

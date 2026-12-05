@@ -43,7 +43,7 @@ const SimilarPropertySlider = ({ data, isLoading, currentPropertyId }) => {
       {data?.length > 0 ? (
         <>
           <div className="pb-8">
-            <span className="blackTextColor text-xl font-bold md:text-2xl">
+            <span className="text-foreground text-xl font-bold md:text-2xl">
               {t("compareWithSimilarProperties")}
             </span>
           </div>
@@ -85,9 +85,9 @@ const SimilarPropertySlider = ({ data, isLoading, currentPropertyId }) => {
                     {/* Carousel Dots - Must be inside Carousel component */}
                     {propertyCount > 3 && (
                       <div className="flex justify-center gap-6 mt-6">
-                        <CarouselPrevious className="shrink-0 relative rtl:rotate-180 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900" />
-                        <CarouselDots inactiveDotClassName={"bg-black opacity-10"} />
-                        <CarouselNext className="shrink-0 relative rtl:rotate-180 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900" />
+                        <CarouselPrevious className="shrink-0 relative rtl:rotate-180 left-0 right-0 h-10 w-10 translate-y-0 border border-border bg-card text-foreground shadow-soft-xs hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                        <CarouselDots inactiveDotClassName={"bg-foreground/15"} />
+                        <CarouselNext className="shrink-0 relative rtl:rotate-180 left-0 right-0 h-10 w-10 translate-y-0 border border-border bg-card text-foreground shadow-soft-xs hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                       </div>
                     )}
 
@@ -99,23 +99,23 @@ const SimilarPropertySlider = ({ data, isLoading, currentPropertyId }) => {
 
             {/* Compare Card - Takes 3 columns out of 12 */}
             <div className="col-span-12 md:col-span-12 lg:col-span-3 ">
-              <div className="cardBg newBorder flex h-full max-h-[420px] lg:max-h-[420px] xl:max-h-[400px] 2xl:max-h-[450px] flex-col items-center rounded-2xl p-4 md:p-6 text-center">
+              <div className="bg-card border border-border shadow-card flex h-full max-h-[420px] lg:max-h-[420px] xl:max-h-[400px] 2xl:max-h-[450px] flex-col items-center rounded-2xl p-4 md:p-6 text-center">
                 <div className="primaryBgLight08 flex w-full h-full flex-col gap-4 items-center justify-center rounded-2xl p-4">
                   {/* Compare Icon */}
                   <div className="primaryBgLight12 flex h-16 w-16 items-center justify-center rounded-2xl">
                     <FaArrowRightArrowLeft className="primaryColor" size={24} />
                   </div>
                   {/* Title */}
-                  <h3 className="blackTextColor text-sm lg:text-base font-bold">
+                  <h3 className="text-foreground text-sm lg:text-base font-bold">
                     {t("compareTitle")}
                   </h3>
                   {/* Description */}
-                  <p className="leadColor text-sm lg:text-base">
+                  <p className="text-muted-foreground text-sm lg:text-base">
                     {t("compareDesc")}
                   </p>
                   {/* Compare Button */}
                   <button
-                    className="primaryBg rounded-lg px-2 py-2 md:px-2 md:py-1 lg:px-3 lg:py-3 font-semibold text-sm lg:text-base text-white transition-all duration-200 hover:opacity-90 hover:shadow-lg"
+                    className="primaryBg rounded-xl px-4 py-2.5 font-semibold text-sm lg:text-base text-white transition-all duration-200 hover:opacity-90 hover:shadow-soft-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={handleOpenCompareModal}
                   >
                     {t("compareNow")}

@@ -131,18 +131,20 @@ const ProjectGallery = ({
                 e.preventDefault();
                 isRtl ? mobileApi?.scrollNext() : mobileApi?.scrollPrev();
               }}
-              className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 left-2 h-10 w-10 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+              aria-label="Previous image"
+              className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 start-3 h-10 w-10 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <MdKeyboardArrowLeft className="h-5 w-5 text-gray-800" />
+              <MdKeyboardArrowLeft className="h-5 w-5 text-s29-heading rtl:rotate-180" />
             </button>
             <button
               onClick={(e) => {
                 e.preventDefault();
                 isRtl ? mobileApi?.scrollPrev() : mobileApi?.scrollNext();
               }}
-              className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 right-2 h-10 w-10 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+              aria-label="Next image"
+              className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 end-3 h-10 w-10 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <MdKeyboardArrowRight className="h-5 w-5 text-gray-800" />
+              <MdKeyboardArrowRight className="h-5 w-5 text-s29-heading rtl:rotate-180" />
             </button>
           </Carousel>
         </div>
@@ -205,18 +207,20 @@ const ProjectGallery = ({
                         e.preventDefault();
                         isRtl ? desktopApi?.scrollNext() : desktopApi?.scrollPrev();
                       }}
-                      className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 left-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                      aria-label="Previous image"
+                      className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 start-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                      <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                     </button>
                     <button
                       onClick={(e) => {
                         e.preventDefault();
                         isRtl ? desktopApi?.scrollPrev() : desktopApi?.scrollNext();
                       }}
-                      className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 right-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                      aria-label="Next image"
+                      className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 end-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                      <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                     </button>
                   </Carousel>
                 ) : (
@@ -295,18 +299,20 @@ const ProjectGallery = ({
                       e.preventDefault();
                       isRtl ? desktopApi?.scrollNext() : desktopApi?.scrollPrev();
                     }}
-                    className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 left-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                    aria-label="Previous image"
+                    className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 start-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                    <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                   </button>
                   <button
                     onClick={(e) => {
                       e.preventDefault();
                       isRtl ? desktopApi?.scrollPrev() : desktopApi?.scrollNext();
                     }}
-                    className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 right-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                    aria-label="Next image"
+                    className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 end-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                    <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                   </button>
                 </Carousel>
               </div>
@@ -388,18 +394,20 @@ const ProjectGallery = ({
                       e.preventDefault();
                       isRtl ? desktopApi?.scrollNext() : desktopApi?.scrollPrev();
                     }}
-                    className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 left-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                    aria-label="Previous image"
+                    className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 start-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                    <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                   </button>
                   <button
                     onClick={(e) => {
                       e.preventDefault();
                       isRtl ? desktopApi?.scrollPrev() : desktopApi?.scrollNext();
                     }}
-                    className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 right-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                    aria-label="Next image"
+                    className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 end-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                    <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                   </button>
                 </Carousel>
               </div>
@@ -484,18 +492,20 @@ const ProjectGallery = ({
                       e.preventDefault();
                       isRtl ? desktopApi?.scrollNext() : desktopApi?.scrollPrev();
                     }}
-                    className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 left-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                    aria-label="Previous image"
+                    className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 start-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                    <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                   </button>
                   <button
                     onClick={(e) => {
                       e.preventDefault();
                       isRtl ? desktopApi?.scrollPrev() : desktopApi?.scrollNext();
                     }}
-                    className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 right-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                    aria-label="Next image"
+                    className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 end-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                    <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                   </button>
                 </Carousel>
               </div>
@@ -594,18 +604,20 @@ const ProjectGallery = ({
                       e.preventDefault();
                       isRtl ? desktopApi?.scrollNext() : desktopApi?.scrollPrev();
                     }}
-                    className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 left-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                    aria-label="Previous image"
+                    className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 start-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                    <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                   </button>
                   <button
                     onClick={(e) => {
                       e.preventDefault();
                       isRtl ? desktopApi?.scrollPrev() : desktopApi?.scrollNext();
                     }}
-                    className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 right-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                    aria-label="Next image"
+                    className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 end-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                    <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                   </button>
                 </Carousel>
               </div>
@@ -689,18 +701,20 @@ const ProjectGallery = ({
                     e.preventDefault();
                     isRtl ? desktopApi?.scrollNext() : desktopApi?.scrollPrev();
                   }}
-                  className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 left-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                  aria-label="Previous image"
+                  className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 start-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                  <MdKeyboardArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                 </button>
                 <button
                   onClick={(e) => {
                     e.preventDefault();
                     isRtl ? desktopApi?.scrollPrev() : desktopApi?.scrollNext();
                   }}
-                  className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 right-2 h-10 md:h-12 w-10 md:w-12 bg-white shadow-md rounded-full opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                  aria-label="Next image"
+                  className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 end-3 h-10 md:h-12 w-10 md:w-12 bg-surface/90 dark:bg-surface-elevated/90 backdrop-blur-md border border-surface-border shadow-soft-md rounded-full opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-gray-800" />
+                  <MdKeyboardArrowRight className="h-5 w-5 md:h-6 md:w-6 text-s29-heading rtl:rotate-180" />
                 </button>
               </Carousel>
             </div>
@@ -729,8 +743,8 @@ const ProjectGallery = ({
                     />
                     {/* Show "See All" overlay on the last visible thumbnail for 6+ images */}
                     {isLastThumbnail && (
-                      <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/50 text-white">
-                        <span className="brandColor rounded-lg py-2 px-4 bg-white font-medium flex items-center gap-2">
+                      <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/50 text-white backdrop-blur-[2px] transition-colors hover:bg-black/60">
+                        <span className="flex items-center gap-2 rounded-xl border border-surface-border bg-surface/95 px-4 py-2 text-sm font-semibold text-s29-primary shadow-soft-md backdrop-blur-sm dark:bg-surface-elevated/95">
                           {t("seeAll")}
                           <FaArrowRight className="flex-shrink-0 rtl:rotate-180" />
                         </span>

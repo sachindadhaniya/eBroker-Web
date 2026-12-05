@@ -155,7 +155,7 @@ const RescheduleAppointmentModal = ({
     const renderContent = () => (
         <>
             {/* Custom Header */}
-            <div className="flex items-center justify-between p-4 md:p-6 border-b newBorderColor bg-white sticky top-0 z-10">
+            <div className="flex items-center justify-between p-4 md:p-6 border-b border-border bg-card sticky top-0 z-10">
                 <div className="flex flex-col gap-2">
                     <h2 className="text-lg md:text-xl font-bold brandColor">
                         {t('rescheduleAppointment')}
@@ -205,7 +205,7 @@ const RescheduleAppointmentModal = ({
 
                 {/* Reason Card */}
                 <div className="w-full">
-                    <div className="bg-white rounded-2xl p-4 border newBorderColor">
+                    <div className="bg-card rounded-2xl p-4 border border-border">
                         <div className="flex flex-col gap-3">
                             <div className="flex items-center gap-2">
                                 <span className="text-base font-semibold brandColor">{t("reasonForReschedule")}</span>
@@ -215,11 +215,11 @@ const RescheduleAppointmentModal = ({
                                 value={rescheduleReason}
                                 onChange={(e) => setRescheduleReason(e.target.value)}
                                 placeholder={t("pleaseProvideReasonForReschedule") || "Please provide a reason for rescheduling..."}
-                                className="w-full p-3 border newBorderColor rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full p-3 border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 rows={3}
                                 maxLength={500}
                             />
-                            <div className="flex justify-between items-center text-sm text-gray-500">
+                            <div className="flex justify-between items-center text-sm text-muted-foreground">
 
                                 <span>{rescheduleReason.length}/500</span>
                             </div>
@@ -229,10 +229,10 @@ const RescheduleAppointmentModal = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-4 p-4 md:p-6 bg-white border-t newBorderColor">
+            <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-4 p-4 md:p-6 bg-card border-t border-border">
                 <button
                     onClick={handleCancel}
-                    className="w-full sm:w-auto px-6 py-3 rounded-lg newBorder brandColor font-medium hover:primaryBackgroundBg transition-colors"
+                    className="w-full sm:w-auto px-6 py-3 rounded-lg border border-border brandColor font-medium hover:primaryBackgroundBg transition-colors"
                     aria-label="Cancel"
                 >
                     {t('cancel')}
@@ -242,7 +242,7 @@ const RescheduleAppointmentModal = ({
                     disabled={!isFormValid || isLoading}
                     className={`w-full sm:w-auto px-6 py-3 rounded-lg font-medium transition-colors ${(isFormValid && !isLoading)
                         ? 'primaryBg primaryTextColor hover:opacity-90'
-                        : 'primaryBackgroundBg text-gray-400 cursor-not-allowed'
+                        : 'primaryBackgroundBg text-muted-foreground/60 cursor-not-allowed'
                         }`}
                     aria-label="Continue"
                 >
@@ -264,7 +264,7 @@ const RescheduleAppointmentModal = ({
         </Sheet>
     ) : (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-7xl w-full bg-white newBorder rounded-2xl p-0 gap-0 overflow-hidden">
+            <DialogContent className="max-w-7xl w-full bg-card border border-border rounded-2xl p-0 gap-0 overflow-hidden">
                 <DialogTitle className="sr-only">{t('rescheduleAppointment')}</DialogTitle>
                 {renderContent()}
             </DialogContent>

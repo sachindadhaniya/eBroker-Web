@@ -4,9 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const PropertySideFilterSkeleton = () => {
     return (
-        <div className="bg-white rounded-lg shadow-sm flex flex-col h-fit overflow-hidden border">
+        <div className="bg-card text-card-foreground rounded-2xl shadow-card flex flex-col h-fit overflow-hidden border border-border">
             {/* Header - matches exact structure */}
-            <div className="flex items-center justify-between p-3 sm:p-4 border-b">
+            <div className="flex items-center justify-between p-3 sm:p-4 border-b border-border">
                 <Skeleton className="h-5 sm:h-6 w-12" /> {/* "Filter" text */}
                 <Skeleton className="h-4 w-20" /> {/* "Clear Filter" button */}
             </div>
@@ -15,31 +15,31 @@ const PropertySideFilterSkeleton = () => {
                 {/* Keywords Filter Section */}
                 <div className="mb-4 sm:mb-6 mt-3 sm:mt-4 px-3 sm:px-4">
                     <Skeleton className="h-4 sm:h-5 w-16 mb-1.5 sm:mb-2" /> {/* "Keywords" label */}
-                    <Skeleton className="w-full h-10 sm:h-12 rounded-lg" /> {/* Input field */}
+                    <Skeleton className="w-full h-10 sm:h-12 rounded-xl" /> {/* Input field */}
                 </div>
 
                 {/* Property Type Filter Section */}
                 <div className="mb-4 sm:mb-6 px-3 sm:px-4">
                     <Skeleton className="h-4 sm:h-5 w-24 mb-1.5 sm:mb-2" /> {/* "Property Type" label */}
-                    <Skeleton className="w-full h-10 sm:h-12 rounded-lg" /> {/* Select dropdown */}
+                    <Skeleton className="w-full h-10 sm:h-12 rounded-xl" /> {/* Select dropdown */}
                 </div>
 
                 {/* Location Filter Section */}
                 <div className="mb-4 sm:mb-6 px-3 sm:px-4">
                     <Skeleton className="h-4 sm:h-5 w-16 mb-1.5 sm:mb-2" /> {/* "Location" label */}
-                    <Skeleton className="w-full h-10 sm:h-12 rounded-lg" /> {/* Google Maps input */}
+                    <Skeleton className="w-full h-10 sm:h-12 rounded-xl" /> {/* Google Maps input */}
                 </div>
 
                 {/* Sell / Rent Filter Section */}
                 <div className="mb-4 sm:mb-6 px-3 sm:px-4">
                     <Skeleton className="h-4 sm:h-5 w-20 mb-1.5 sm:mb-2" /> {/* "Sell or Rent" label */}
-                    <Skeleton className="w-full h-10 sm:h-12 rounded-lg" /> {/* Select dropdown */}
+                    <Skeleton className="w-full h-10 sm:h-12 rounded-xl" /> {/* Select dropdown */}
                 </div>
 
                 {/* Property Feature Toggles - with border */}
-                <div className="border-t mb-2">
+                <div className="border-t border-border mb-2">
                     {/* Featured Property Switch */}
-                    <div className="flex items-center justify-between border-b p-3 sm:p-4">
+                    <div className="flex items-center justify-between border-b border-border p-3 sm:p-4">
                         <Skeleton className="h-4 sm:h-5 w-32" /> {/* "Is Featured Property" text */}
                         <Skeleton className="w-8 sm:w-10 h-4 sm:h-5 rounded-full" /> {/* Toggle switch */}
                     </div>
@@ -52,11 +52,11 @@ const PropertySideFilterSkeleton = () => {
                 </div>
 
                 {/* Smart Filter Collapsible Section */}
-                <div className="border-t p-3 sm:p-4">
+                <div className="border-t border-border p-3 sm:p-4">
                     {/* Smart Filter Button */}
-                    <div className="w-full flex items-center justify-between rounded-lg border-[1.5px] px-3 sm:px-5 py-2.5 sm:py-3">
+                    <div className="w-full flex items-center justify-between rounded-xl border-[1.5px] border-border px-3 sm:px-5 py-2.5 sm:py-3">
                         <div className="flex items-center">
-                            <Skeleton className="w-4 h-4 sm:w-5 sm:h-5 mr-2" /> {/* Filter icon */}
+                            <Skeleton className="w-4 h-4 sm:w-5 sm:h-5 me-2" /> {/* Filter icon */}
                             <Skeleton className="h-4 sm:h-5 w-24" /> {/* "Smart Filters" text */}
                         </div>
                         <Skeleton className="w-5 h-5 sm:w-7 sm:h-7" /> {/* Arrow icon */}
@@ -68,15 +68,15 @@ const PropertySideFilterSkeleton = () => {
                         <div className="mb-4 sm:mb-5">
                             <Skeleton className="h-4 sm:h-5 w-28 mb-2 sm:mb-3" /> {/* "Property Budget" label */}
                             <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                                <Skeleton className="w-full h-10 sm:h-12 rounded-lg" /> {/* Min price input */}
-                                <Skeleton className="w-full h-10 sm:h-12 rounded-lg" /> {/* Max price input */}
+                                <Skeleton className="w-full h-10 sm:h-12 rounded-xl" /> {/* Min price input */}
+                                <Skeleton className="w-full h-10 sm:h-12 rounded-xl" /> {/* Max price input */}
                             </div>
                         </div>
 
                         {/* Posted Since Section */}
                         <div className="mb-4 sm:mb-5">
                             <Skeleton className="h-4 sm:h-5 w-20 mb-2 sm:mb-3" /> {/* "Posted Since" label */}
-                            <Skeleton className="w-full h-10 sm:h-12 rounded-lg" /> {/* Select dropdown */}
+                            <Skeleton className="w-full h-10 sm:h-12 rounded-xl" /> {/* Select dropdown */}
                         </div>
 
                         {/* Amenities Section */}
@@ -86,7 +86,7 @@ const PropertySideFilterSkeleton = () => {
                             {/* Amenities grid - 2 columns as in original */}
                             <div className="grid grid-cols-2 px-0 sm:px-2 gap-x-2 sm:gap-x-4 gap-y-2 sm:gap-y-3">
                                 {[...Array(8)].map((_, index) => (
-                                    <div key={index} className="flex items-center space-x-1.5 sm:space-x-2">
+                                    <div key={index} className="flex items-center gap-1.5 sm:gap-2">
                                         <Skeleton className="h-4 sm:h-5 w-4 sm:w-5 rounded" /> {/* Checkbox */}
                                         <Skeleton className="h-3 sm:h-4 w-16 sm:w-20" /> {/* Amenity name */}
                                     </div>
@@ -98,9 +98,9 @@ const PropertySideFilterSkeleton = () => {
             </div>
 
             {/* Footer / Search Button */}
-            <div className="p-3 sm:p-4 border-t mt-auto">
-                <div className="w-full py-2.5 sm:py-3 rounded-lg flex items-center justify-center bg-gray-100">
-                    <Skeleton className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2" /> {/* Search icon */}
+            <div className="p-3 sm:p-4 border-t border-border mt-auto">
+                <div className="w-full py-2.5 sm:py-3 rounded-xl flex items-center justify-center bg-muted">
+                    <Skeleton className="w-4 h-4 sm:w-5 sm:h-5 me-1.5 sm:me-2" /> {/* Search icon */}
                     <Skeleton className="h-4 sm:h-5 w-12" /> {/* "Search" text */}
                 </div>
             </div>

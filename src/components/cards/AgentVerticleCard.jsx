@@ -187,10 +187,10 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
   };
 
   return (
-    <div className="w-full bg-white rounded-2xl newBorder overflow-hidden flex flex-col items-center relative">
+    <div className="w-full bg-white dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col items-center relative">
       {/* Banner strip */}
       <div className="relative w-full h-[198px]">
-        <div className="absolute inset-0 bg-[#d9d9d9]">
+        <div className="absolute inset-0 bg-slate-200 dark:bg-slate-800">
           <ImageWithPlaceholder
             src={bannerSrc}
             alt={`${name || "Agent"} - Real Estate Agent`}
@@ -202,19 +202,19 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
           type="button"
           onClick={() => setIsShareModalOpen && setIsShareModalOpen(true)}
           aria-label={t("share")}
-          className="absolute top-3 right-3 rtl:right-auto rtl:left-3 h-9 w-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-md transition-colors"
+          className="absolute top-3 right-3 rtl:right-auto rtl:left-3 h-9 w-9 rounded-full bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 flex items-center justify-center shadow-md transition-colors ring-1 ring-slate-900/5 dark:ring-white/10"
         >
-          <FiShare2 className="h-4 w-4 brandColor" />
+          <FiShare2 className="h-4 w-4 text-slate-700 dark:text-slate-200" />
         </button>
       </div>
 
-      <div className="flex flex-col items-center gap-6 w-full px-4 pb-4 -mt-[88px]">
+      <div className="flex flex-col items-center gap-6 w-full px-4 pb-5 -mt-[88px]">
         {/* Avatar */}
         <div
           onClick={handleStoryRingClick}
           className={`relative w-[120px] h-[120px] shrink-0 ${hasStories ? "cursor-pointer" : ""}`}
         >
-          <div className={`w-full h-full rounded-2xl overflow-hidden border-[3px] border-white shadow-lg ${hasStories ? `${hasUnseenStory ? "primaryBorderColor" : "ring-gray-200"}` : ""}`}>
+          <div className={`w-full h-full rounded-2xl overflow-hidden border-[3px] border-white dark:border-slate-900 bg-slate-100 dark:bg-slate-800 shadow-lg ${hasStories ? `${hasUnseenStory ? "primaryBorderColor" : "ring-slate-200 dark:ring-slate-700"}` : ""}`}>
             <ImageWithPlaceholder
               src={imgSrc}
               alt={`${name || "Agent"} - Real Estate Agent`}
@@ -224,10 +224,10 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
           </div>
           {isVerified && (
             <div
-              className="absolute right-0 bottom-0 translate-x-1/2 translate-y-1/2 rtl:right-auto rtl:left-0 rtl:-translate-x-1/2 w-7 h-7 rounded-full bg-[#0186d8] border border-white flex items-center justify-center"
+              className="absolute right-0 bottom-0 translate-x-1/2 translate-y-1/2 rtl:right-auto rtl:left-0 rtl:-translate-x-1/2 w-7 h-7 rounded-full bg-[#0186d8] border-2 border-white dark:border-slate-900 flex items-center justify-center shadow-sm"
               title={t("verified")}
             >
-              <VerifiedAgentBadge width={18} height={18} color="#ffffff" />
+              <VerifiedAgentBadge width={16} height={16} color="#ffffff" />
             </div>
           )}
         </div>
@@ -236,12 +236,12 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
           {/* Name + followers + buttons */}
           <div className="flex flex-col gap-4 items-center w-full">
             <div className="flex flex-col gap-2 items-center w-full">
-              <h1 className="brandColor text-xl sm:text-2xl font-bold text-center leading-tight">
+              <h1 className="text-slate-900 dark:text-slate-100 text-xl sm:text-2xl font-bold tracking-tight text-center leading-tight">
                 {name}
               </h1>
-              <div className="primaryBackgroundBg rounded-full px-2 py-1 flex items-center gap-1">
-                <BiUserCheck className="leadColor h-5 w-5 shrink-0" />
-                <span className="leadColor text-sm sm:text-base font-medium">
+              <div className="bg-slate-100 dark:bg-slate-800 rounded-full px-3 py-1 flex items-center gap-1.5">
+                <BiUserCheck className="text-slate-600 dark:text-slate-300 h-4 w-4 shrink-0" />
+                <span className="text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold">
                   {followersCount} {followersCount === 1 ? t("follower") : t("followers")}
                 </span>
               </div>
@@ -255,13 +255,13 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
                 initialFollowersCount={initialFollowersCount}
                 onRequireLogin={() => setShowLoginModal(true)}
                 onFollowersCountChange={setFollowersCount}
-                className="h-11 w-full justify-center primaryBg text-white text-sm sm:text-base"
+                className="h-11 w-full justify-center primaryBg text-white text-sm sm:text-base rounded-xl shadow-sm"
               />
               {userData?.id !== id && (
                 <button
                   type="button"
                   onClick={handleChat}
-                  className="h-11 w-full border brandBorder rounded-lg flex items-center justify-center gap-1.5 brandColor font-medium text-sm sm:text-base hover:bg-gray-50"
+                  className="h-11 w-full border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center gap-1.5 text-slate-700 dark:text-slate-200 font-semibold text-sm sm:text-base hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <BiMessageSquareDetail className="h-4 w-4" />
                   {t("chat")}
@@ -272,27 +272,27 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
             {userData?.id !== id && isAppointmentAvailable && (
               <button
                 onClick={() => setShowAppointmentModule(true)}
-                className="w-full primaryBg hover:opacity-95 text-white px-4 py-3 rounded-lg flex items-center justify-center gap-2 transition-all duration-200"
+                className="w-full primaryBg hover:opacity-95 text-white px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 shadow-sm"
               >
-                <RiUserVoiceLine className="w-[22px] h-[22px]" />
-                <span className="font-medium text-sm sm:text-base">{t("scheduleAnAppointment")}</span>
+                <RiUserVoiceLine className="w-[20px] h-[20px]" />
+                <span className="font-semibold text-sm sm:text-base">{t("scheduleAnAppointment")}</span>
               </button>
             )}
           </div>
 
           {(years_of_experience || working_hours_start || working_hours_end) && (
             <>
-              <div className="w-full border-t newBorderColor" />
+              <div className="w-full border-t border-slate-100 dark:border-slate-800" />
               <div className="flex flex-col gap-4 items-start w-full">
                 {working_hours_start && working_hours_end && (
                   <div className="flex items-center gap-4 w-full min-w-0">
-                    <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                      <FaRegClock className="primaryColor h-6 w-6" />
+                    <div className="primaryBgLight08 dark:bg-primary/15 flex items-center justify-center p-3 rounded-xl shrink-0">
+                      <FaRegClock className="primaryColor h-5 w-5" />
                     </div>
-                    <div className="flex flex-col gap-1 min-w-0 flex-1">
-                      <span className="leadColor text-sm sm:text-base font-medium">{t("workingHours")}</span>
+                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                      <span className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium">{t("workingHours")}</span>
                       {/* dir="ltr" keeps the range in order — bidi otherwise reorders it around the neutral hyphen in RTL. */}
-                      <span dir="ltr" className="brandColor text-base sm:text-lg font-bold rtl:text-right">
+                      <span dir="ltr" className="text-slate-900 dark:text-slate-100 text-sm sm:text-base font-bold rtl:text-right">
                         {formatTimeToAMPM(working_hours_start)} - {formatTimeToAMPM(working_hours_end)}
                       </span>
                     </div>
@@ -301,12 +301,12 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
 
                 {years_of_experience ? (
                   <div className="flex items-center gap-4 w-full min-w-0">
-                    <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                      <FaRegCalendarAlt className="primaryColor h-6 w-6" />
+                    <div className="primaryBgLight08 dark:bg-primary/15 flex items-center justify-center p-3 rounded-xl shrink-0">
+                      <FaRegCalendarAlt className="primaryColor h-5 w-5" />
                     </div>
-                    <div className="flex flex-col gap-1 min-w-0 flex-1">
-                      <span className="leadColor text-sm sm:text-base font-medium">{t("yearsOfExperience")}</span>
-                      <span className="brandColor text-base sm:text-lg font-bold">
+                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                      <span className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium">{t("yearsOfExperience")}</span>
+                      <span className="text-slate-900 dark:text-slate-100 text-sm sm:text-base font-bold">
                         {years_of_experience} {t("years")}
                       </span>
                     </div>
@@ -318,14 +318,14 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
 
           {service_areas?.length > 0 && (
             <>
-              <div className="w-full border-t newBorderColor" />
+              <div className="w-full border-t border-slate-100 dark:border-slate-800" />
               <div className="flex flex-col gap-2 items-start w-full">
-                <span className="brandColor font-bold text-sm sm:text-base">{t("serviceAreas")}</span>
+                <span className="text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base">{t("serviceAreas")}</span>
                 <div className="flex flex-wrap gap-2">
                   {service_areas.map((area, index) => (
                     <span
                       key={`${area}_${index}`}
-                      className="primaryBackgroundBg leadColor text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5"
+                      className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5"
                     >
                       {area}
                     </span>
@@ -337,14 +337,14 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
 
           {languages_spoken?.length > 0 && (
             <>
-              <div className="w-full border-t newBorderColor" />
+              <div className="w-full border-t border-slate-100 dark:border-slate-800" />
               <div className="flex flex-col gap-2 items-start w-full">
-                <span className="brandColor font-bold text-sm sm:text-base">{t("languagesSpoken")}</span>
+                <span className="text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base">{t("languagesSpoken")}</span>
                 <div className="flex flex-wrap gap-2">
                   {languages_spoken.map((language, index) => (
                     <span
                       key={`${language}_${index}`}
-                      className="primaryBackgroundBg leadColor text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5"
+                      className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5"
                     >
                       {language}
                     </span>
@@ -355,7 +355,7 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
           )}
 
           {(email || (phone && phone !== "null") || (showWhatsappButton && whatsappNumber) || address) && (
-            <div className="w-full border-t newBorderColor" />
+            <div className="w-full border-t border-slate-100 dark:border-slate-800" />
           )}
 
           {/* Contact rows */}
@@ -364,13 +364,13 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
               <button
                 type="button"
                 onClick={() => setShowLoginModal(true)}
-                className="flex items-center gap-4 w-full min-w-0 text-left rounded-xl border border-dashed newBorderColor p-3 hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-4 w-full min-w-0 text-left rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors"
               >
-                <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                  <FaPhoneAlt className="primaryColor h-6 w-6" />
+                <div className="primaryBgLight08 dark:bg-primary/15 flex items-center justify-center p-3 rounded-xl shrink-0">
+                  <FaPhoneAlt className="primaryColor h-5 w-5" />
                 </div>
-                <div className="flex flex-col gap-1 min-w-0 flex-1">
-                  <span className="brandColor font-bold text-sm sm:text-base">{t("contactDetails") || "Contact Details"}</span>
+                <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                  <span className="text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base">{t("contactDetails") || "Contact Details"}</span>
                   <span className="primaryColor text-xs sm:text-sm font-semibold">
                     {t("loginToViewContact") || "Login to view contact"}
                   </span>
@@ -380,14 +380,14 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
               <>
                 {email && (
                   <div className="flex items-center gap-4 w-full min-w-0">
-                    <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                      <FaEnvelope className="primaryColor h-6 w-6" />
+                    <div className="primaryBgLight08 dark:bg-primary/15 flex items-center justify-center p-3 rounded-xl shrink-0">
+                      <FaEnvelope className="primaryColor h-5 w-5" />
                     </div>
-                    <div className="flex flex-col gap-2 min-w-0 flex-1">
-                      <span className="brandColor font-bold text-sm sm:text-base">{t("email")}</span>
+                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                      <span className="text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base">{t("email")}</span>
                       <Link
                         href={`mailto:${email}`}
-                        className="leadColor text-sm sm:text-base font-medium hover:underline truncate"
+                        className="text-slate-600 dark:text-slate-300 text-sm sm:text-base font-medium hover:underline truncate"
                       >
                         {email}
                       </Link>
@@ -397,15 +397,15 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
 
                 {phone && phone !== "null" && (
                   <div className="flex items-center gap-4 w-full min-w-0">
-                    <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                      <FaPhoneAlt className="primaryColor h-6 w-6" />
+                    <div className="primaryBgLight08 dark:bg-primary/15 flex items-center justify-center p-3 rounded-xl shrink-0">
+                      <FaPhoneAlt className="primaryColor h-5 w-5" />
                     </div>
-                    <div className="flex flex-col gap-2 min-w-0 flex-1">
-                      <span className="brandColor font-bold text-sm sm:text-base">{t("call")}</span>
+                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                      <span className="text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base">{t("call")}</span>
                       <Link
                         href={`tel:${phone}`}
                         dir="ltr"
-                        className="leadColor text-sm sm:text-base font-medium hover:underline truncate text-left rtl:text-right"
+                        className="text-slate-600 dark:text-slate-300 text-sm sm:text-base font-medium hover:underline truncate text-left rtl:text-right"
                       >
                         {phone}
                       </Link>
@@ -415,17 +415,17 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
 
                 {showWhatsappButton && whatsappNumber && (
                   <div className="flex items-center gap-4 w-full min-w-0">
-                    <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                      <FaWhatsapp className="primaryColor h-6 w-6" />
+                    <div className="primaryBgLight08 dark:bg-primary/15 flex items-center justify-center p-3 rounded-xl shrink-0">
+                      <FaWhatsapp className="primaryColor h-5 w-5" />
                     </div>
-                    <div className="flex flex-col gap-2 min-w-0 flex-1">
-                      <span className="brandColor font-bold text-sm sm:text-base">{t("whatsapp")}</span>
+                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                      <span className="text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base">{t("whatsapp")}</span>
                       <Link
                         href={`https://wa.me/${whatsappNumber}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         dir="ltr"
-                        className="leadColor text-sm sm:text-base font-medium hover:underline truncate text-left rtl:text-right"
+                        className="text-slate-600 dark:text-slate-300 text-sm sm:text-base font-medium hover:underline truncate text-left rtl:text-right"
                       >
                         {phone}
                       </Link>
@@ -437,12 +437,12 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
 
             {address && (
               <div className="flex items-start gap-4 w-full min-w-0">
-                <div className="primaryBgLight08 flex items-center justify-center p-3 rounded-lg shrink-0">
-                  <FaMapMarkerAlt className="primaryColor h-6 w-6" />
+                <div className="primaryBgLight08 dark:bg-primary/15 flex items-center justify-center p-3 rounded-xl shrink-0">
+                  <FaMapMarkerAlt className="primaryColor h-5 w-5" />
                 </div>
-                <div className="flex flex-col gap-2 min-w-0 flex-1">
-                  <span className="brandColor font-bold text-sm sm:text-base">{t("location")}</span>
-                  <span className="leadColor text-sm sm:text-base font-medium" title={address}>
+                <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                  <span className="text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base">{t("location")}</span>
+                  <span className="text-slate-600 dark:text-slate-300 text-sm sm:text-base font-medium" title={address}>
                     {address}
                   </span>
                 </div>
@@ -451,13 +451,13 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
           </div>
 
           {socialLinks.some((link) => link.link) && (
-            <div className="w-full border-t newBorderColor" />
+            <div className="w-full border-t border-slate-100 dark:border-slate-800" />
           )}
 
           {/* Footer: socials */}
           <div className="flex flex-col gap-6 items-start w-full">
             {socialLinks.some((link) => link.link) && (
-              <div className="flex items-center justify-center gap-4 w-full">
+              <div className="flex items-center justify-center gap-3 w-full">
                 {socialLinks.map((link, index) => {
                   if (!link.link) return null;
                   return (
@@ -465,7 +465,7 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
                       href={link.link}
                       key={index}
                       target="_blank"
-                      className="primaryBackgroundBg leadColor flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 hover:opacity-80"
+                      className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
                     >
                       {link.icon}
                     </Link>

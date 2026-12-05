@@ -33,18 +33,18 @@ const PropertyCityCard = ({ property }) => {
           ></div>
 
           {/* Card Content */}
-          <section className="cardBg absolute bottom-3 left-0 right-0 mx-auto flex w-[96%] justify-between rounded-lg p-4">
-            <header>
-              <h2 className="text-base font-bold">{property?.City}</h2>
-              <p className="leadColor text-sm font-medium">
+          <section className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 absolute bottom-3 left-0 right-0 mx-auto flex w-[94%] justify-between items-center rounded-xl p-3.5 shadow-lg">
+            <header className="min-w-0">
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">{property?.City}</h2>
+              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium">
                 {property?.Count} {t("propertiesAvailable")}
               </p>
             </header>
             <button
-              className="bg-white border brandBorder group-hover:brandBg group-hover:primaryTextColor rounded-md p-3 transition-all duration-500 ease-in-out"
+              className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 group-hover:primaryBg group-hover:border-transparent group-hover:text-white rounded-xl p-2.5 transition-all duration-300 ease-out shrink-0"
               aria-label={`View properties in ${property?.City}`}
             >
-              <FiArrowUpRight className={`flex-shrink-0 ${isRtl ? "-rotate-90" : ""}`} size={24} />
+              <FiArrowUpRight className={`flex-shrink-0 ${isRtl ? "-rotate-90" : ""}`} size={20} />
             </button>
           </section>
         </figure>

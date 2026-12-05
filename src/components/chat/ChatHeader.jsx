@@ -140,18 +140,18 @@ const ChatHeader = ({
 
   return (
     <>
-      <div className="flex min-h-16 items-center justify-between gap-3 border-b px-2 py-4 md:min-h-20 md:p-4">
+      <div className="flex min-h-16 items-center justify-between gap-3 border-b border-border bg-card px-2 py-4 md:min-h-20 md:p-4">
         <div className="flex min-w-0 flex-1 items-center rtl:gap-2">
           {isMobile && (
             <button
               onClick={handleBackToChatList}
-              className="mr-2 shrink-0 font-semibold text-primary"
+              className="me-2 shrink-0 rounded-lg p-1 font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <MdArrowBack className="h-5 w-5 rtl:rotate-180" />
             </button>
           )}
           <div className="relative shrink-0">
-            <div className="mr-3 flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-gray-200 md:h-12 md:w-12">
+            <div className="me-3 flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-muted md:h-12 md:w-12">
               {activeChat?.profile || activeChat?.title_image ? (
                 <ImageWithPlaceholder
                   src={activeChat?.profile || activeChat?.title_image}
@@ -160,17 +160,17 @@ const ChatHeader = ({
                   loading="lazy"
                 />
               ) : (
-                <span className="text-gray-500 font-medium">
+                <span className="text-muted-foreground font-medium">
                   {activeChat?.name?.charAt(0)}
                 </span>
               )}
             </div>
             {activeChat?.isActive && (
-              <div className="absolute -bottom-1 right-[10px] h-4 w-4 rounded-full border-2 border-white primaryBg"></div>
+              <div className="absolute -bottom-1 end-[10px] h-4 w-4 rounded-full border-2 border-card primaryBg"></div>
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="min-w-0 font-medium flex items-center gap-1">
+            <h3 className="min-w-0 font-medium text-foreground flex items-center gap-1">
               <span className="truncate">{activeChat?.name}</span>
               {/* /agent/chat: the other party is always a user, so just check is_user_verified —
                   no receiver_role_context to gate on there. /user/chat: gate by which role the
@@ -187,16 +187,16 @@ const ChatHeader = ({
             </h3>
             {activeChat?.has_property !== false && (activeChat?.translated_title || activeChat?.title) ? (
               <div className={`items-center gap-1 min-w-0 ${isReceivedMobilePropertyCard ? "hidden sm:flex" : "flex"}`}>
-                <div className="brandColor text-sm font-medium shrink-0">{t("property")} :</div>
+                <div className="text-foreground/80 text-sm font-medium shrink-0">{t("property")} :</div>
                 {propertyHref ? (
                   <Link
                     href={propertyHref}
-                    className="truncate text-sm text-gray-600 underline primaryColor"
+                    className="truncate text-sm text-muted-foreground underline primaryColor rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {activeChat?.translated_title || activeChat?.title}
                   </Link>
                 ) : (
-                  <p className="truncate text-sm text-gray-600">{activeChat?.translated_title || activeChat?.title}</p>
+                  <p className="truncate text-sm text-muted-foreground">{activeChat?.translated_title || activeChat?.title}</p>
                 )}
               </div>
             ) : null}
@@ -212,7 +212,7 @@ const ChatHeader = ({
               type="button"
               disabled={isFetchingAppointmentProperty}
               onClick={handleOpenAppointmentModal}
-              className="hidden sm:flex h-12 items-center gap-2 rounded-lg primaryBg px-4 text-sm font-medium text-white hover:brandBg"
+              className="hidden sm:flex h-12 items-center gap-2 rounded-xl primaryBg px-4 text-sm font-medium text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <MdCalendarMonth className="h-5 w-5" />
               {t("bookAppointment")}
@@ -224,7 +224,7 @@ const ChatHeader = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t("whatsapp")}
-              className="hidden sm:flex h-12 w-12 items-center justify-center rounded-lg primaryBgLight12 primaryColor"
+              className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl primaryBgLight12 primaryColor focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <FaWhatsapp className="h-5 w-5" />
             </Link>
@@ -233,15 +233,15 @@ const ChatHeader = ({
             <Link
               href={`tel:${phone}`}
               aria-label={t("call")}
-              className="hidden sm:flex primaryBgLight08 primaryColor h-12 w-12 items-center justify-center rounded-lg"
+              className="hidden sm:flex primaryBgLight08 primaryColor h-12 w-12 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <FaPhoneAlt className="h-5 w-5" />
             </Link>
           )}
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="focus:outline-none">
-              <BsThreeDotsVertical className="text-xl text-gray-600" />
+            <DropdownMenuTrigger className="rounded-lg p-1.5 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <BsThreeDotsVertical className="text-xl text-muted-foreground" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align={isRtl ? "start" : "end"} alignOffset={0} avoidCollisions={false} sideOffset={8} className="w-48">
               {showAgentDetails && agentSlug ? (
@@ -286,8 +286,8 @@ const ChatHeader = ({
       </div>
 
       {isReceivedMobilePropertyCard && (
-        <div className="flex sm:hidden items-center gap-3 border-b px-2 py-2">
-          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gray-200">
+        <div className="flex sm:hidden items-center gap-3 border-b border-border bg-card px-2 py-2">
+          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
             <ImageWithPlaceholder
               src={activeChat?.title_image}
               alt={activeChat?.translated_title || activeChat?.title || "Property"}
@@ -295,12 +295,12 @@ const ChatHeader = ({
               loading="lazy"
             />
           </div>
-          <p className="min-w-0 flex-1 truncate text-sm font-medium">
+          <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
             {activeChat?.translated_title || activeChat?.title}
           </p>
           <Link
             href={propertyHref}
-            className="shrink-0 rounded-lg brandBg px-4 py-2 text-sm font-medium text-white"
+            className="shrink-0 rounded-xl brandBg px-4 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("viewProperty")}
           </Link>
@@ -308,13 +308,13 @@ const ChatHeader = ({
       )}
 
       {(showBookAppointment || (showWhatsappButton && whatsappNumber) || (phone && phone !== "null")) && (
-        <div className="flex sm:hidden items-center gap-2 border-b px-2 py-2">
+        <div className="flex sm:hidden items-center gap-2 border-b border-border bg-card px-2 py-2">
           {showBookAppointment && (
             <button
               type="button"
               disabled={isFetchingAppointmentProperty}
               onClick={handleOpenAppointmentModal}
-              className="flex flex-1 h-10 items-center justify-center gap-2 rounded-lg brandBg px-3 text-sm font-medium text-white disabled:opacity-60"
+              className="flex flex-1 h-10 items-center justify-center gap-2 rounded-xl brandBg px-3 text-sm font-medium text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <MdCalendarMonth className="h-4 w-4" />
               {t("bookAppointment")}
@@ -326,7 +326,7 @@ const ChatHeader = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t("whatsapp")}
-              className={`flex h-10 items-center justify-center gap-2 rounded-lg primaryBg text-white ${showBookAppointment ? "w-10 shrink-0" : "flex-1 px-3 text-sm font-medium"}`}
+              className={`flex h-10 items-center justify-center gap-2 rounded-xl primaryBg text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${showBookAppointment ? "w-10 shrink-0" : "flex-1 px-3 text-sm font-medium"}`}
             >
               <FaWhatsapp className="h-4 w-4" />
               {!showBookAppointment && t("whatsapp")}
@@ -336,7 +336,7 @@ const ChatHeader = ({
             <Link
               href={`tel:${phone}`}
               aria-label={t("call")}
-              className={`flex h-10 items-center justify-center gap-2 rounded-lg primaryBgLight08 primaryColor ${showBookAppointment ? "w-10 shrink-0" : "flex-1 px-3 text-sm font-medium"}`}
+              className={`flex h-10 items-center justify-center gap-2 rounded-xl primaryBgLight08 primaryColor focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${showBookAppointment ? "w-10 shrink-0" : "flex-1 px-3 text-sm font-medium"}`}
             >
               <FaPhoneAlt className="h-4 w-4" />
               {!showBookAppointment && t("call")}

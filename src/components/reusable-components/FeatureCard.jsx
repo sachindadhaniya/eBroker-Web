@@ -37,15 +37,15 @@ const FeatureCard = ({ propertyId, isProject = false, handleRefresh }) => {
     };
 
     return (
-        <div className="w-full mb-7 overflow-hidden border border-gray-200 rounded-2xl">
-            <h2 className="text-base font-extrabold blackTextColor border-b p-5">
+        <div className="w-full mb-7 overflow-hidden border border-border bg-card text-card-foreground shadow-card rounded-2xl">
+            <h2 className="text-base font-extrabold blackTextColor border-b border-border p-5">
                 {isProject ? t("featuredAdProject") : t("featuredAdProperty")}
             </h2>
 
             <div className="p-4 space-y-4">
                 <div className="flex items-center gap-4">
                     <AdFeatureIcon color={webSettings?.system_color} className="h-12 w-12 object-contain" />
-                    <p className="text-sm font-medium text-gray-700">
+                    <p className="text-sm font-medium text-muted-foreground">
                         {isProject ? t("dontWaitFeatureYourProject") : t("dontWaitFeatureYourAd")}
                     </p>
                 </div>
@@ -53,7 +53,7 @@ const FeatureCard = ({ propertyId, isProject = false, handleRefresh }) => {
                 <button
                     onClick={handleFeatureClick}
                     disabled={isLoading}
-                    className="w-full h-11 text-base font-medium border-none text-white brandBg rounded-lg transition-all hover:opacity-90"
+                    className="w-full h-11 text-base font-medium border-none text-primary-foreground brandBg rounded-xl transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     {isLoading ? t("processing") : t("featureNow")}
                 </button>

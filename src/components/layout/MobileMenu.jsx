@@ -165,77 +165,81 @@ const MobileMenu = ({
     <>
       <Sheet open={isMenuOpen} onOpenChange={toggleMenu}>
         <SheetTrigger asChild>
-          <button className="xl:hidden" aria-label="MobileMenuToggler">
-            <GiHamburgerMenu
-              size={30}
-              className="text-black"
-            />
+          <button
+            type="button"
+            className="xl:hidden p-2 rounded-xl text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label="MobileMenuToggler"
+          >
+            <GiHamburgerMenu size={24} />
           </button>
         </SheetTrigger>
         <SheetContent
-          className="cardBg flex h-full flex-col justify-between p-0 overflow-y-auto [&>button]:hidden"
+          className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-800 flex h-full flex-col justify-between p-0 overflow-y-auto [&>button]:hidden"
           aria-describedby={"mobile-menu"}
           side={isRtl ? "left" : "right"}
         >
           <SheetTitle className="sr-only">Mobile Menu</SheetTitle>
           <SheetDescription className="sr-only"></SheetDescription>
-          <div>
-            <div className="flex items-center justify-between border-b p-3 md:p-4">
+          <div className="pb-6">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md px-4 py-3.5">
               <div
-                className="h-full max-w-[160px] w-full flex items-center cursor-pointer"
+                className="h-full max-w-[150px] w-full flex items-center cursor-pointer"
                 onClick={handleLogoClick}
               >
                 <ImageWithPlaceholder
                   src={webSettings?.web_logo || Logo}
                   alt="logo"
                   loading="lazy"
-                  className="w-full h-full"
+                  className="w-full h-full object-contain"
                 />
               </div>
-              <MdClose
-                size={30}
-                className="cursor-pointer primaryBackgroundBg leadColor font-bold rounded-xl p-2 h-9 w-9 sm:h-11 sm:w-11"
+              <button
+                type="button"
+                aria-label="Close Menu"
                 onClick={toggleMenu}
-              />
+                className="cursor-pointer bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl p-2 transition-colors"
+              >
+                <MdClose size={22} />
+              </button>
             </div>
-            <ul className="flex flex-col ">
+            <ul className="flex flex-col px-3 pt-3 space-y-1.5">
 
               {/* Location Selection */}
               <li
-                className="cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium hover:primaryBgLight hover:primaryColor"
+                className="cursor-pointer rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 p-3.5 font-medium hover:border-primary/40 transition-colors"
                 onClick={handleLocationClick}
               >
                 <div className="flex items-center gap-3">
-                  <div className="rounded bg-[#0000001A] p-2">
+                  <div className="rounded-xl bg-primary/10 text-primary p-2.5 shrink-0">
                     <BiMapPin size={20} />
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-1 text-gray-700">
-                      <span className="text-sm font-medium">{t("location")}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1 text-slate-900 dark:text-slate-100">
+                      <span className="text-sm font-semibold">{t("location")}</span>
                     </div>
-                    <div className="mt-0.5 text-xs text-gray-600">
+                    <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">
                       {location && location?.length > 0
                         ? location?.join(", ")
                         : t("selectLocation")}
                     </div>
                   </div>
                   <div>
-                    <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                    <MdKeyboardArrowRight size={18} className="text-slate-400 rtl:rotate-180" />
                   </div>
                 </div>
               </li>
 
               <li
-                className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === "postProperty" ? `primaryBgLight primaryColor` : ""
-                  } hover:primaryBgLight hover:primaryColor bg-emerald-50/50`}
+                className={`cursor-pointer rounded-xl border border-emerald-500/30 p-3.5 font-medium transition-colors ${activeMenu === "postProperty" ? `primaryBgLight primaryColor` : "bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60"
+                  }`}
                 onClick={() => handleMenuClick("postProperty", `/post-property`)}
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 font-semibold text-emerald-800">
-                    <span className="text-white text-[10px] font-extrabold bg-emerald-600 px-1.5 py-0.5 rounded tracking-wide">FREE</span>
+                  <span className="flex items-center gap-2 font-semibold text-sm text-emerald-800 dark:text-emerald-300">
+                    <span className="text-white text-[10px] font-extrabold bg-emerald-600 px-2 py-0.5 rounded-full tracking-wide">FREE</span>
                     {t("postProperty")}
                   </span>
-                  <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                  <MdKeyboardArrowRight size={18} className="text-emerald-600 dark:text-emerald-400 rtl:rotate-180" />
                 </div>
               </li>
 
@@ -247,7 +251,7 @@ const MobileMenu = ({
                     return (
                       <React.Fragment key={menuKey}>
                         <li
-                          className={`cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${activeMenu === menuKey ? "primaryBgLight primaryColor font-bold" : "text-slate-800 hover:bg-slate-100"}`}
+                          className={`cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${activeMenu === menuKey ? "primaryBgLight primaryColor font-bold" : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"}`}
                           onClick={() => toggleSubMenu(menuKey)}
                         >
                           <div className="flex items-center justify-between">
@@ -256,19 +260,19 @@ const MobileMenu = ({
                               <span>{menuTitle}</span>
                             </span>
                             <MdKeyboardArrowRight size={18}
-                              className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menuKey ? "!-rotate-90 primaryColor" : "text-slate-400"}`}
+                              className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menuKey ? "!rotate-90 primaryColor" : "text-slate-400"}`}
                             />
                           </div>
                         </li>
                         <ul
-                          className={`overflow-hidden transition-all duration-300 border-l-2 primaryBorderColor ml-4 pl-2.5 space-y-0.5 ${openSubMenu === menuKey ? "max-h-[500px] opacity-100 py-1" : "max-h-0 opacity-0"}`}
+                          className={`overflow-hidden transition-all duration-300 border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 ${openSubMenu === menuKey ? "max-h-[500px] opacity-100 py-1" : "max-h-0 opacity-0"}`}
                         >
                           {(item.links || []).map((link) => {
                             const meta = getMenuItemMeta(link.id || link.name);
                             return (
                               <li
                                 key={link.name || link.title}
-                                className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeMenu === (link.name || link.title) ? "primaryBgLight primaryColor" : "text-slate-700 hover:primaryBgLight hover:primaryColor"}`}
+                                className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeMenu === (link.name || link.title) ? "primaryBgLight primaryColor" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:primaryColor"}`}
                                 onClick={() => {
                                   if (link.name === "areaConverter") {
                                     handleShowAreaConverter();
@@ -303,7 +307,7 @@ const MobileMenu = ({
                   return (
                     <li
                       key={itemKey}
-                      className={`cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${activeMenu === itemKey ? "primaryBg text-white font-bold shadow-sm" : "text-slate-800 hover:bg-slate-100"}`}
+                      className={`cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${activeMenu === itemKey ? "primaryBg text-white font-bold shadow-sm" : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"}`}
                       onClick={() => handleMenuClick(itemKey, item.route)}
                     >
                       <div className="flex items-center justify-between">
@@ -331,23 +335,23 @@ const MobileMenu = ({
                 menus.map((menu) => (
                   <React.Fragment key={menu.name}>
                     <li
-                      className={`cursor-pointer border-b-2 border-dashed border-gray-300 p-4 font-medium ${activeMenu === menu.name ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor`}
+                      className={`cursor-pointer rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${activeMenu === menu.name ? `primaryBgLight primaryColor` : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"}`}
                       onClick={() => toggleSubMenu(menu.name)}
                     >
                       <div className="flex items-center justify-between">
                         {t(menu.name)}
                         <MdKeyboardArrowRight size={18}
-                          className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menu.name ? "!-rotate-90 primaryColor" : ""}`}
+                          className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menu.name ? "!rotate-90 primaryColor" : "text-slate-400"}`}
                         />
                       </div>
                     </li>
                     <ul
-                      className={`overflow-hidden transition-all duration-300 ${openSubMenu === menu.name ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}
+                      className={`overflow-hidden transition-all duration-300 border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 ${openSubMenu === menu.name ? "max-h-96 opacity-100 py-1" : "max-h-0 opacity-0"}`}
                     >
                       {menu.links.map((link) => (
                         <li
                           key={link.name}
-                          className={`flex cursor-pointer items-center justify-between p-4 py-2 font-medium ${activeMenu === link.name ? `primaryBgLight primaryColor` : ""} hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
+                          className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeMenu === link.name ? `primaryBgLight primaryColor` : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"}`}
                           onClick={() => {
                             if (link.name === "areaConverter") {
                               handleShowAreaConverter();
@@ -357,81 +361,33 @@ const MobileMenu = ({
                           }}
                         >
                           {t(link.name)}
-                          <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                          <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
                         </li>
                       ))}
                     </ul>
                   </React.Fragment>
                 ))
               )}
-              <li className="font-medium">
+
+              {/* Language Switcher */}
+              <li className="pt-2 mt-2 border-t border-slate-200/80 dark:border-slate-800 font-medium">
                 <div
-                  className="flex cursor-pointer items-center justify-between border-b-2 border-dashed border-gray-300 p-4 font-medium"
-                  onClick={() => toggleSubMenu("country")}
-                >
-                  {t("country")}:{" "}
-                  {activeCountry ? (activeCountry.id === null ? t("all") : activeCountry.name) : t("all")}
-                  <MdKeyboardArrowRight size={18}
-                    className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "country" ? "!-rotate-90" : ""
-                      }`}
-                  />
-                </div>
-                <ul
-                  className={`overflow-hidden transition-all duration-300 ${openSubMenu === "country"
-                    ? "max-h-96 opacity-100"
-                    : "max-h-0 opacity-0"
-                    }`}
-                >
-                  <li
-                    className={`flex cursor-pointer items-center justify-between p-4 py-2 ${activeCountry?.id === null
-                      ? "primaryColor font-semibold"
-                      : ""
-                      } hover:primaryBgLight hover:primaryColor`}
-                    onClick={() => {
-                      if (handleCountryChange) handleCountryChange({ id: null, name: t("all") });
-                      toggleSubMenu("country");
-                    }}
-                  >
-                    {t("all")}
-                    <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
-                  </li>
-                  {countries &&
-                    countries.map((country) => (
-                      <li
-                        key={country.id}
-                        className={`flex cursor-pointer items-center justify-between p-4 py-2 ${activeCountry?.id === country.id
-                          ? "primaryColor font-semibold"
-                          : ""
-                          } hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
-                        onClick={() => {
-                          if (handleCountryChange) handleCountryChange(country);
-                          toggleSubMenu("country");
-                        }}
-                      >
-                        {country.name}
-                        <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
-                      </li>
-                    ))}
-                </ul>
-              </li>
-              <li
-                className={`font-medium`}
-              >
-                <div
-                  className="flex cursor-pointer items-center justify-between border-b-2 border-dashed border-gray-300 p-4 font-medium"
+                  className="flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
                   onClick={() => toggleSubMenu("language")}
                 >
-                  {t("language")}:{" "}
-                  {languages &&
-                    languages.find((lang) => lang.code === currentLang)?.name}
+                  <span>
+                    {t("language")}:{" "}
+                    <span className="primaryColor">
+                      {languages && languages.find((lang) => lang.code === currentLang)?.name}
+                    </span>
+                  </span>
                   <MdKeyboardArrowRight size={18}
-                    className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "language" ? "!-rotate-90" : ""
-                      }`}
+                    className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "language" ? "!rotate-90 primaryColor" : "text-slate-400"}`}
                   />
                 </div>
                 <ul
-                  className={`overflow-hidden transition-all duration-300 ${openSubMenu === "language"
-                    ? "max-h-96 opacity-100"
+                  className={`overflow-hidden transition-all duration-300 border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 ${openSubMenu === "language"
+                    ? "max-h-96 opacity-100 py-1"
                     : "max-h-0 opacity-0"
                     }`}
                 >
@@ -439,119 +395,126 @@ const MobileMenu = ({
                     languages.map((lang) => (
                       <li
                         key={lang.code}
-                        className={`flex cursor-pointer items-center justify-between p-4 py-2 ${currentLang === lang.code
-                          ? "primaryColor font-semibold"
-                          : ""
-                          } hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
+                        className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${currentLang === lang.code
+                          ? "primaryBgLight primaryColor"
+                          : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                          }`}
                         onClick={() => {
                           handleLanguageChange(lang.code);
                           toggleSubMenu("language");
                         }}
                       >
                         {lang.name}
-                        <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                        <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
                       </li>
                     ))}
                 </ul>
               </li>
+
+              {/* Country Switcher */}
               {!hideCountrySwitch && (
-                <li
-                  className={`font-medium`}
-                >
+                <li className="font-medium">
                   <div
-                    className="flex cursor-pointer items-center justify-between border-b-2 border-dashed border-gray-300 p-4 font-medium"
+                    className="flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
                     onClick={() => toggleSubMenu("country")}
                   >
-                    {t("country")}:{" "}
-                    {activeCountry ? (activeCountry.id === null ? t("all") : activeCountry.name) : ""}
+                    <span>
+                      {t("country")}:{" "}
+                      <span className="primaryColor">
+                        {activeCountry ? (activeCountry.id === null ? t("all") : activeCountry.name) : t("all")}
+                      </span>
+                    </span>
                     <MdKeyboardArrowRight size={18}
-                      className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "country" ? "!-rotate-90" : ""
-                        }`}
+                      className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "country" ? "!rotate-90 primaryColor" : "text-slate-400"}`}
                     />
                   </div>
                   <ul
-                    className={`overflow-hidden transition-all duration-300 ${openSubMenu === "country"
-                      ? "max-h-96 opacity-100"
+                    className={`overflow-hidden transition-all duration-300 border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 ${openSubMenu === "country"
+                      ? "max-h-96 opacity-100 py-1"
                       : "max-h-0 opacity-0"
                       }`}
                   >
                     <li
                       key="all"
-                      className={`flex cursor-pointer items-center justify-between p-4 py-2 ${activeCountry?.id === null
-                        ? "primaryColor font-semibold"
-                        : ""
-                        } hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
+                      className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeCountry?.id === null
+                        ? "primaryBgLight primaryColor"
+                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                        }`}
                       onClick={() => {
-                        handleCountryChange({ id: null, name: t("all") });
+                        if (handleCountryChange) handleCountryChange({ id: null, name: t("all") });
                         toggleSubMenu("country");
                       }}
                     >
                       {t("all")}
-                      <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                      <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
                     </li>
                     {countries &&
                       countries.map((country) => (
                         <li
                           key={country.id}
-                          className={`flex cursor-pointer items-center justify-between p-4 py-2 ${activeCountry?.id === country.id
-                            ? "primaryColor font-semibold"
-                            : ""
-                            } hover:primaryBgLight hover:primaryColor last:border-b-2 last:border-dashed last:border-gray-300`}
+                          className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeCountry?.id === country.id
+                            ? "primaryBgLight primaryColor"
+                            : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                            }`}
                           onClick={() => {
-                            handleCountryChange(country);
+                            if (handleCountryChange) handleCountryChange(country);
                             toggleSubMenu("country");
                           }}
                         >
                           {country.name}
-                          <MdKeyboardArrowRight size={18} className="brandColor rtl:rotate-180" />
+                          <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
                         </li>
                       ))}
                   </ul>
                 </li>
               )}
+
               {/* Partner with Us Mobile Section (1 Account = 1 Exclusive Access) */}
               {(canAccessRoleProgram(userData, "agent") ||
                 canAccessRoleProgram(userData, "builder") ||
                 canAccessRoleProgram(userData, "agency")) && (
-              <li className="mt-3 pt-3 border-t border-gray-100 px-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+              <li className="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 px-1">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 px-2">
                   <MdOutlineHandshake className="size-4 text-primary" />
                   <span>{t("partnerWithUs") || "Partner with Us"}</span>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {canAccessRoleProgram(userData, "agent") && (
                   <button
+                    type="button"
                     onClick={() => {
                       handleNavigation("/become-agent");
                       toggleMenu();
                     }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 text-left transition-colors"
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-300 text-start transition-colors"
                   >
-                    <MdOutlineVerifiedUser className="size-4 text-emerald-600" />
+                    <MdOutlineVerifiedUser className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>{t("becomeAgent") || "Become an Agent"}</span>
                   </button>
                   )}
                   {canAccessRoleProgram(userData, "builder") && (
                   <button
+                    type="button"
                     onClick={() => {
                       handleNavigation("/become-builder");
                       toggleMenu();
                     }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-700 text-left transition-colors"
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-700 dark:hover:text-blue-300 text-start transition-colors"
                   >
-                    <BiBuildingHouse className="size-4 text-blue-600" />
+                    <BiBuildingHouse className="size-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     <span>{t("becomeBuilder") || "Become a Builder"}</span>
                   </button>
                   )}
                   {canAccessRoleProgram(userData, "agency") && (
                   <button
+                    type="button"
                     onClick={() => {
                       handleNavigation("/become-agency");
                       toggleMenu();
                     }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-purple-50 hover:text-purple-700 text-left transition-colors"
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-700 dark:hover:text-purple-300 text-start transition-colors"
                   >
-                    <HiOutlineOfficeBuilding className="size-4 text-purple-600" />
+                    <HiOutlineOfficeBuilding className="size-4 text-purple-600 dark:text-purple-400 shrink-0" />
                     <span>{t("becomeAgency") || "Become an Agency"}</span>
                   </button>
                   )}

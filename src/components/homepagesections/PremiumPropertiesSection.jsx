@@ -103,7 +103,7 @@ const PremiumPropertiesSection = ({
             <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
                 <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
                     {/* Section Title */}
-                    <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-center text-gray-800">{translated_title || title}</h2>
+                    <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-center text-foreground">{translated_title || title}</h2>
                     {/* Mobile Carousel (visible only up to md breakpoint) */}
                     <div className="lg:hidden relative">
                         <Carousel
@@ -137,7 +137,7 @@ const PremiumPropertiesSection = ({
                                                 dispatch(setLockedFilter(config.lock));
                                             }
                                         }}
-                                        className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 border border-black rounded-md text-black text-sm sm:text-base font-medium hover:brandBg hover:text-white transition-colors duration-200"
+                                        className="inline-flex items-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3 border border-border bg-card rounded-xl text-foreground text-sm sm:text-base font-semibold shadow-soft-xs hover:brandBg hover:text-white hover:border-transparent transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         {t(buttonText)}
                                         <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />
@@ -146,9 +146,9 @@ const PremiumPropertiesSection = ({
                             )}
                             {data?.length > 1 && (
                                 <div className="flex justify-center gap-6 mt-6 md:mt-8 xl:mt-12">
-                                    <CarouselPrevious className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
-                                    <CarouselDots inactiveDotClassName="bg-[#181818]/[0.24]" />
-                                    <CarouselNext className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
+                                    <CarouselPrevious className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border border-border bg-card text-foreground shadow-soft-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring ${isRtl ? "rotate-180" : ""}`} />
+                                    <CarouselDots inactiveDotClassName="bg-muted-foreground/30" />
+                                    <CarouselNext className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border border-border bg-card text-foreground shadow-soft-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring ${isRtl ? "rotate-180" : ""}`} />
                                 </div>
                             )}
                         </Carousel>
@@ -171,7 +171,7 @@ const PremiumPropertiesSection = ({
                                         dispatch(setLockedFilter(config.lock));
                                     }
                                 }}
-                                className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 border border-black rounded-md text-black text-sm sm:text-base md:text-lg font-medium hover:brandBg hover:text-white transition-colors duration-200"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3 border border-border bg-card rounded-xl text-foreground text-sm sm:text-base md:text-lg font-semibold shadow-soft-xs hover:brandBg hover:text-white hover:border-transparent transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {t(buttonText)}
                                 <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />

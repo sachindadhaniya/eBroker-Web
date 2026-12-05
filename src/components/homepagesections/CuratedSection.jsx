@@ -47,16 +47,16 @@ const CuratedSection = ({ translated_title, title, data, itemType }) => {
         );
 
     return (
-        <section className="bg-white">
+        <section className="bg-background">
             <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
                 <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
                     <div className="flex items-center justify-center md:justify-between gap-4 md:gap-12">
-                        <h2 className="max-w-2xl text-xl md:text-2xl lg:text-3xl font-bold text-center md:text-start">
+                        <h2 className="max-w-2xl text-xl md:text-2xl lg:text-3xl font-bold text-foreground text-center md:text-start">
                             {translated_title || title}
                         </h2>
                         <CustomLink
                             href={SEE_ALL_LINK[itemType]}
-                            className="hidden brandColor brandBorder md:flex items-center justify-center gap-2 rounded-lg border bg-white px-3.5 py-2 md:px-4 md:py-3 lg:px-4 lg:py-3 text-sm sm:text-base md:text-lg font-medium transition-colors duration-300 hover:bg-gray-50"
+                            className="hidden brandColor brandBorder md:flex items-center justify-center gap-2 rounded-xl border bg-card px-4 py-2.5 lg:px-5 lg:py-3 text-sm sm:text-base md:text-lg font-semibold shadow-soft-xs transition-all duration-200 hover:brandBg hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("seeAll")}
                             <MdArrowForward className={`${isRtl ? "rotate-180" : ""}`} />
@@ -79,7 +79,7 @@ const CuratedSection = ({ translated_title, title, data, itemType }) => {
                             onTouchStart={isMobile && items.length > 1 ? autoplayPlugin.current.stop : undefined}
                             onTouchEnd={isMobile && items.length > 1 ? () => setTimeout(() => autoplayPlugin.current.reset(), 1000) : undefined}
                         >
-                            <CarouselContent className={isMobile ? "-ml-8" : ""} containerClassName={isMobile ? "py-4" : "md:!py-0"}>
+                            <CarouselContent className={isMobile ? "-ms-8" : ""} containerClassName={isMobile ? "py-4" : "md:!py-0"}>
                                 {items.map((item, index) => (
                                     <CarouselItem
                                         key={item?.id || index}
@@ -91,9 +91,9 @@ const CuratedSection = ({ translated_title, title, data, itemType }) => {
                             </CarouselContent>
                             {items.length > 1 && (
                                 <div className="flex justify-center gap-6 mt-6 md:mt-8 xl:mt-12">
-                                    <CarouselPrevious className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
-                                    <CarouselDots inactiveDotClassName="bg-[#181818]/[0.24]" />
-                                    <CarouselNext className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900 ${isRtl ? "rotate-180" : ""}`} />
+                                    <CarouselPrevious className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border border-border bg-card text-foreground shadow-soft-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring ${isRtl ? "rotate-180" : ""}`} />
+                                    <CarouselDots inactiveDotClassName="bg-muted-foreground/30" />
+                                    <CarouselNext className={`relative shrink-0 left-0 right-0 h-10 w-10 translate-y-0 border border-border bg-card text-foreground shadow-soft-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring ${isRtl ? "rotate-180" : ""}`} />
                                 </div>
                             )}
                         </Carousel>
@@ -107,7 +107,7 @@ const CuratedSection = ({ translated_title, title, data, itemType }) => {
                     {hasMore && (
                         <CustomLink
                             href={SEE_ALL_LINK[itemType]}
-                            className="md:hidden mt-6 md:mt-8 xl:mt-12 w-fit mx-auto brandColor brandBorder flex items-center justify-center gap-2 rounded-lg border bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base text-nowrap font-medium transition-colors duration-300 hover:bg-gray-50"
+                            className="md:hidden mt-6 md:mt-8 xl:mt-12 w-fit mx-auto brandColor brandBorder flex items-center justify-center gap-2 rounded-xl border bg-card px-4 py-2.5 text-sm sm:text-base text-nowrap font-semibold shadow-soft-xs transition-all duration-200 hover:brandBg hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("seeAll")}
                             <MdArrowForward className={`${isRtl ? "rotate-180" : ""}`} />

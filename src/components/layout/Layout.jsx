@@ -138,7 +138,11 @@ const Layout = ({ children }) => {
     if (data?.ui_border_radius) root.setAttribute("data-ui-radius", data.ui_border_radius);
     if (data?.card_shadow_style) root.setAttribute("data-card-shadow", data.card_shadow_style);
     if (data?.button_style) root.setAttribute("data-button-style", data.button_style);
-    if (data?.theme_mode) root.setAttribute("data-theme", data.theme_mode === "dark" ? "dark" : "light");
+    if (data?.theme_mode) {
+      const isDarkMode = data.theme_mode === "dark";
+      root.setAttribute("data-theme", isDarkMode ? "dark" : "light");
+      root.classList.toggle("dark", isDarkMode);
+    }
 
     document.documentElement.style.setProperty("--primary-category-background", data?.category_background);
     document.documentElement.style.setProperty("--primary-sell", data?.sell_web_color);

@@ -95,105 +95,105 @@ export default function InstantPreApprovalAndEscrowPanel() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-start">
       {/* Left: 90-Second Open-Banking / AA Pre-Approval */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-4">
+      <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-card p-6 space-y-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-success bg-success-soft px-2.5 py-1 rounded-full border border-success/20">
             90-Second Open Banking / AA Pre-Approval
           </span>
-          <h3 className="text-lg font-extrabold text-slate-900 mt-1">Instant Underwritten Loan Certificate</h3>
+          <h3 className="text-lg font-extrabold text-foreground mt-1.5">Instant Underwritten Loan Certificate</h3>
         </div>
 
         <form onSubmit={handleIssuePreApproval} className="grid grid-cols-2 gap-3 text-xs">
           <div className="col-span-2">
-            <label className="font-bold text-slate-700">Applicant Name</label>
-            <input type="text" value={applicantName} onChange={(e) => setApplicantName(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Applicant Name</label>
+            <input type="text" value={applicantName} onChange={(e) => setApplicantName(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Monthly Income (₹)</label>
-            <input type="number" value={monthlyIncome} onChange={(e) => setMonthlyIncome(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Monthly Income (₹)</label>
+            <input type="number" value={monthlyIncome} onChange={(e) => setMonthlyIncome(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Existing EMIs (₹)</label>
-            <input type="number" value={existingEmi} onChange={(e) => setExistingEmi(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Existing EMIs (₹)</label>
+            <input type="number" value={existingEmi} onChange={(e) => setExistingEmi(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Credit Score (CIBIL)</label>
-            <input type="number" value={creditScore} onChange={(e) => setCreditScore(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Credit Score (CIBIL)</label>
+            <input type="number" value={creditScore} onChange={(e) => setCreditScore(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Target Property Value (₹)</label>
-            <input type="number" value={propertyValue} onChange={(e) => setPropertyValue(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Target Property Value (₹)</label>
+            <input type="number" value={propertyValue} onChange={(e) => setPropertyValue(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="col-span-2">
-            <button type="submit" disabled={loadingLoan} className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow">
+            <button type="submit" disabled={loadingLoan} className="px-5 py-2.5 bg-success hover:bg-success/90 text-success-foreground font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
               {loadingLoan ? 'Verifying AA Consent...' : 'Generate Instant Pre-Approval Certificate'}
             </button>
           </div>
         </form>
 
         {cert && (
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1.5">
-            <div className="flex justify-between font-bold text-emerald-900">
+          <div className="p-4 rounded-xl bg-success-soft border border-success/25 text-xs space-y-1.5">
+            <div className="flex justify-between font-bold text-success">
               <span>Certificate: {cert.certificate_code}</span>
               <span>{cert.recommended_bank_code} @ {cert.interest_rate}%</span>
             </div>
-            <div className="text-lg font-extrabold text-emerald-800">
+            <div className="text-lg font-extrabold text-success">
               Max Eligible Loan: ₹{Number(cert.max_eligible_loan).toLocaleString('en-IN')}
             </div>
-            <div className="text-slate-700">
+            <div className="text-foreground">
               Est. EMI: ₹{Number(cert.estimated_emi).toLocaleString('en-IN')} • FOIR: {cert.foir_pct}% • LTV: {cert.ltv_pct}%
             </div>
-            <div className="font-mono text-[10px] text-slate-500 break-all">SHA-256: {cert.certificate_hash}</div>
+            <div className="font-mono text-[10px] text-muted-foreground break-all">SHA-256: {cert.certificate_hash}</div>
           </div>
         )}
       </div>
 
       {/* Right: Section 194-IA 1% TDS Regulated Escrow Split Settlement */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-4">
+      <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-card p-6 space-y-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
             Regulated Escrow Split &amp; Section 194-IA 1% TDS
           </span>
-          <h3 className="text-lg font-extrabold text-slate-900 mt-1">Automated Multi-Party Disbursement</h3>
+          <h3 className="text-lg font-extrabold text-foreground mt-1.5">Automated Multi-Party Disbursement</h3>
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-xs">
           <div>
-            <label className="font-bold text-slate-700">Tranche Gross Amount (₹)</label>
-            <input type="number" value={grossAmount} onChange={(e) => setGrossAmount(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Tranche Gross Amount (₹)</label>
+            <input type="number" value={grossAmount} onChange={(e) => setGrossAmount(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Total Agreement Value (₹)</label>
-            <input type="number" value={splitPropValue} onChange={(e) => setSplitPropValue(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Total Agreement Value (₹)</label>
+            <input type="number" value={splitPropValue} onChange={(e) => setSplitPropValue(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={handlePreviewSplit} disabled={loadingSplit} className="px-4 py-2 bg-slate-800 text-white text-xs font-bold rounded-xl">
+          <button type="button" onClick={handlePreviewSplit} disabled={loadingSplit} className="px-4 py-2 bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border text-xs font-bold rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
             Preview 194-IA Split
           </button>
-          <button type="button" onClick={handleExecuteSplit} disabled={loadingSplit} className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">
+          <button type="button" onClick={handleExecuteSplit} disabled={loadingSplit} className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
             Execute Escrow Settlement
           </button>
         </div>
 
         {splitPreview && (
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <div className="p-3 rounded-xl bg-muted/50 border border-border text-xs space-y-1">
             {splitPreview.split_breakdown.map((line, idx) => (
               <div key={idx} className="flex justify-between">
-                <span className="font-medium text-slate-700">{line.purpose}</span>
-                <span className="font-bold text-slate-900">₹{Number(line.amount).toLocaleString('en-IN')}</span>
+                <span className="font-medium text-muted-foreground">{line.purpose}</span>
+                <span className="font-bold text-foreground">₹{Number(line.amount).toLocaleString('en-IN')}</span>
               </div>
             ))}
           </div>
         )}
 
         {settlement && (
-          <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
-            <strong>Settled: {settlement.settlement_code}</strong> ({settlement.gateway_provider} • Ref: {settlement.gateway_transfer_ref})
-            <div>194-IA TDS Withheld: ₹{Number(settlement.tds_194ia_amount).toLocaleString('en-IN')} • Net Seller Payout: ₹{Number(settlement.seller_net_amount).toLocaleString('en-IN')}</div>
+          <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 text-xs text-foreground">
+            <strong className="text-primary">Settled: {settlement.settlement_code}</strong> ({settlement.gateway_provider} • Ref: {settlement.gateway_transfer_ref})
+            <div className="mt-0.5 text-muted-foreground">194-IA TDS Withheld: ₹{Number(settlement.tds_194ia_amount).toLocaleString('en-IN')} • Net Seller Payout: ₹{Number(settlement.seller_net_amount).toLocaleString('en-IN')}</div>
           </div>
         )}
       </div>

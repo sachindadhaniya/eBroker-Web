@@ -19,7 +19,7 @@ const HelpIcon = ({ tooltip }) => {
     return (
         <Tooltip>
             <TooltipTrigger asChild>
-                <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                <HelpCircle className="w-4 h-4 text-muted-foreground cursor-help" />
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs">
                 <p>{tooltip}</p>
@@ -33,7 +33,7 @@ const BookingPreferencesSkeleton = () => {
     return (
         <div className="space-y-[30px]">
             {Array.from({ length: 7 }, (_, i) => (
-                <div key={i} className="border newBorderColor rounded-2xl p-4 space-y-4">
+                <div key={i} className="bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                     <div className="space-y-2">
                         <Skeleton className="h-4 w-40" />
                         <Skeleton className="h-4 w-full" />
@@ -116,7 +116,7 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                 errors.length > 1 ? (
                     <div className="space-y-2">
                         <p className="font-medium">{t("pleaseFixFollowingErrors")}:</p>
-                        <ul className="list-disc pl-4 space-y-1">
+                        <ul className="list-disc ps-4 space-y-1">
                             {errors.map((error, index) => (
                                 <li key={index} className="text-sm">{error}</li>
                             ))}
@@ -140,12 +140,12 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
         <TooltipProvider>
             <div className="space-y-[30px]">
                 {/* Auto Confirm */}
-                <div className="border newBorderColor rounded-2xl flex">
-                    <div className="flex-1 space-y-2 border-r newBorderColor p-4">
-                        <h3 className="text-base font-bold blackTextColor">
+                <div className="bg-card border border-border rounded-2xl shadow-card flex">
+                    <div className="flex-1 space-y-2 border-e border-border p-4">
+                        <h3 className="text-base font-bold text-foreground">
                             {t("autoConfirmBookings")}
                         </h3>
-                        <p className="text-sm font-medium blackTextColor opacity-75">
+                        <p className="text-sm font-medium text-muted-foreground">
                             {t("autoConfirmBookingsDescription")}
                         </p>
                     </div>
@@ -153,7 +153,7 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                         <Switch
                             checked={formData.autoConfirm}
                             onCheckedChange={(checked) => handleInputChange('autoConfirm', checked)}
-                            className="data-[state=checked]:primaryBg [&>span]:w-5 [&>span]:h-5 data-[state=unchecked]:bg-[#E7E7E7] h-[30px] w-[60px] [&>span]:data-[state=checked]:!translate-x-8 rtl:[&>span]:data-[state=unchecked]:translate-x-1"
+                            className="data-[state=checked]:bg-primary [&>span]:w-5 [&>span]:h-5 data-[state=unchecked]:bg-muted h-[30px] w-[60px] [&>span]:data-[state=checked]:!translate-x-8 rtl:[&>span]:data-[state=unchecked]:translate-x-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
                 </div>
@@ -161,15 +161,15 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                 {/* Row 1: Buffer Time & Meeting Duration */}
                 <div className="flex flex-col md:flex-row gap-[30px]">
                     {/* Buffer Time */}
-                    <div className="flex-1 border newBorderColor rounded-2xl p-4 space-y-4">
+                    <div className="flex-1 bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-base font-bold blackTextColor isRequired">
+                                <h3 className="text-base font-bold text-foreground isRequired">
                                     {t("setBufferTime")}
                                 </h3>
                                 <HelpIcon tooltip="Time between consecutive appointments (0-120 minutes)" />
                             </div>
-                            <p className="text-sm font-medium blackTextColor opacity-75">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 {t("setBufferTimeDescription")}
                             </p>
                         </div>
@@ -184,21 +184,21 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                                     }
                                 }}
                                 placeholder={t("enterTimeInMinutes")}
-                                className="h-[44px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 leadColor font-medium"
+                                className="h-[44px] bg-background border-input border-[1.5px] rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
                     </div>
 
                     {/* Default Meeting Duration */}
-                    <div className="flex-1 border newBorderColor rounded-2xl p-4 space-y-4">
+                    <div className="flex-1 bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-base font-bold blackTextColor isRequired">
+                                <h3 className="text-base font-bold text-foreground isRequired">
                                     {t("defaultMeetingDuration")}
                                 </h3>
                                 <HelpIcon tooltip="Duration of each appointment slot (15-480 minutes)" />
                             </div>
-                            <p className="text-sm font-medium blackTextColor opacity-75">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 {t("defaultMeetingDurationDescription")}
                             </p>
                         </div>
@@ -213,7 +213,7 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                                     }
                                 }}
                                 placeholder={t("enterTimeInMinutes")}
-                                className="h-[44px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 leadColor font-medium"
+                                className="h-[44px] bg-background border-input border-[1.5px] rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
                     </div>
@@ -222,15 +222,15 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                 {/* Row 2: Automatic Cancellation Time & Minimum Advance Booking Time */}
                 <div className="flex flex-col md:flex-row gap-[30px]">
                     {/* Automatic Cancellation Time */}
-                    <div className="flex-1 border newBorderColor rounded-2xl p-4 space-y-4">
+                    <div className="flex-1 bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-base font-bold blackTextColor isRequired">
+                                <h3 className="text-base font-bold text-foreground isRequired">
                                     {t("automaticCancellationTime")}
                                 </h3>
                                 <HelpIcon tooltip="Auto-cancel if not confirmed within this time (0-10080 minutes)" />
                             </div>
-                            <p className="text-sm font-medium blackTextColor opacity-75">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 {t("automaticCancellationTimeDescription")}
                             </p>
                         </div>
@@ -245,21 +245,21 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                                     }
                                 }}
                                 placeholder={t("enterTimeInMinutes")}
-                                className="h-[44px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 leadColor font-medium"
+                                className="h-[44px] bg-background border-input border-[1.5px] rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
                     </div>
 
                     {/* Minimum Advance Booking Time */}
-                    <div className="flex-1 border newBorderColor rounded-2xl p-4 space-y-4">
+                    <div className="flex-1 bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-base font-bold blackTextColor isRequired">
+                                <h3 className="text-base font-bold text-foreground isRequired">
                                     {t("minimumAdvanceBookingTime")}
                                 </h3>
                                 <HelpIcon tooltip="Minimum time required before booking (0-10080 minutes)" />
                             </div>
-                            <p className="text-sm font-medium blackTextColor opacity-75">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 {t("minimumAdvanceBookingTimeDescription")}
                             </p>
                         </div>
@@ -274,21 +274,21 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                                     }
                                 }}
                                 placeholder={t("enterTimeInMinutes")}
-                                className="h-[44px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 leadColor font-medium"
+                                className="h-[44px] bg-background border-input border-[1.5px] rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
                     </div>
 
                     {/* Cancel/Reschedule Buffer Time */}
-                    <div className="flex-1 border newBorderColor rounded-2xl p-4 space-y-4">
+                    <div className="flex-1 bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-base font-bold blackTextColor isRequired">
+                                <h3 className="text-base font-bold text-foreground isRequired">
                                     {t("cancelRescheduleBufferTime")}
                                 </h3>
                                 <HelpIcon tooltip="Minimum time before appointment to cancel/reschedule (0-1440 minutes)" />
                             </div>
-                            <p className="text-sm font-medium blackTextColor opacity-75">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 {t("cancelRescheduleBufferTimeDescription")}
                             </p>
                         </div>
@@ -303,7 +303,7 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                                     }
                                 }}
                                 placeholder={t("enterTimeInMinutes")}
-                                className="h-[44px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 leadColor font-medium"
+                                className="h-[44px] bg-background border-input border-[1.5px] rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
                     </div>
@@ -312,15 +312,15 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                 {/* Row 3: Max Booking Per Day & Select Meeting Type */}
                 <div className="flex flex-col md:flex-row gap-[30px]">
                     {/* Max Booking Per Day */}
-                    <div className="flex-1 border newBorderColor rounded-2xl p-4 space-y-4">
+                    <div className="flex-1 bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-base font-bold blackTextColor">
+                                <h3 className="text-base font-bold text-foreground">
                                     {t("maxBookingsPerDay")}
                                 </h3>
                                 <HelpIcon tooltip="Maximum appointments per day (1-100)" />
                             </div>
-                            <p className="text-sm font-medium blackTextColor opacity-75">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 {t("maxBookingsPerDayDescription")}
                             </p>
                         </div>
@@ -335,55 +335,55 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                                     }
                                 }}
                                 placeholder={t("enterMaxLimit")}
-                                className="h-[44px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 leadColor font-medium"
+                                className="h-[44px] bg-background border-input border-[1.5px] rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
                     </div>
 
                     {/* Select Meeting Type */}
-                    <div className="flex-1 border newBorderColor rounded-2xl p-4 space-y-4">
+                    <div className="flex-1 bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                         <div className="space-y-2">
-                            <h3 className="text-base font-bold blackTextColor isRequired">
+                            <h3 className="text-base font-bold text-foreground isRequired">
                                 {t("selectMeetingType")}
                             </h3>
-                            <p className="text-sm font-medium blackTextColor opacity-75">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 {t("selectMeetingTypeDescription")}
                             </p>
                         </div>
-                        <div className="flex flex-col md:flex-row  gap-4">
+                        <div className="flex flex-col md:flex-row gap-4">
                             <Label
                                 htmlFor="video"
-                                className="text-sm font-medium blackTextColor cursor-pointer flex items-center gap-3"
+                                className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-3"
                             >
                                 <Input
                                     type="checkbox"
                                     id="video"
                                     checked={formData.meetingTypes.video}
                                     onChange={(e) => onMeetingTypeChange('video', e.target.checked)}
-                                    className="h-5 w-5 border-[1.5px] blackTextColor border-black primaryCheckbox rounded-sm hover:cursor-pointer"
+                                    className="h-5 w-5 border-[1.5px] border-input text-primary accent-primary rounded-md hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                                 {t("video")}
                             </Label>
                             <Label
                                 htmlFor="phone"
-                                className="flex items-center gap-3 text-sm font-medium blackTextColor cursor-pointer"
+                                className="flex items-center gap-3 text-sm font-medium text-foreground cursor-pointer"
                             >
                                 <Input
                                     type="checkbox"
                                     id="phone"
                                     checked={formData.meetingTypes.phone}
                                     onChange={(e) => onMeetingTypeChange('phone', e.target.checked)}
-                                    className="h-5 w-5 border-[1.5px] border-black rounded-sm primaryCheckbox hover:cursor-pointer"
+                                    className="h-5 w-5 border-[1.5px] border-input text-primary accent-primary rounded-md hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                                 {t("phone")}
                             </Label>
-                            <Label htmlFor="inPerson" className="flex items-center gap-3 text-sm font-medium blackTextColor cursor-pointer">
+                            <Label htmlFor="inPerson" className="flex items-center gap-3 text-sm font-medium text-foreground cursor-pointer">
                                 <Input
                                     type="checkbox"
                                     id="inPerson"
                                     checked={formData.meetingTypes.inPerson}
                                     onChange={(e) => onMeetingTypeChange('inPerson', e.target.checked)}
-                                    className="h-5 w-5 border-[1.5px] border-black rounded-sm primaryCheckbox hover:cursor-pointer"
+                                    className="h-5 w-5 border-[1.5px] border-input text-primary accent-primary rounded-md hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                                 {t("inPerson")}
                             </Label>
@@ -392,12 +392,12 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                 </div>
 
                 {/* Cancellation Message */}
-                <div className="border newBorderColor rounded-2xl p-4 space-y-4">
+                <div className="bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                     <div className="space-y-2">
-                        <h3 className="text-base font-bold blackTextColor">
+                        <h3 className="text-base font-bold text-foreground">
                             {t("cancellationMessage")}
                         </h3>
-                        <p className="text-sm font-medium blackTextColor opacity-75">
+                        <p className="text-sm font-medium text-muted-foreground">
                             {t("cancellationMessageDescription")}
                         </p>
                     </div>
@@ -406,25 +406,25 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                             value={formData.cancellationMessage}
                             onChange={(e) => handleInputChange('cancellationMessage', e.target.value)}
                             placeholder={t("enterCancellationMessagePlaceholder")}
-                            className="h-[146px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 leadColor font-medium resize-none"
+                            className="h-[146px] bg-background border-input border-[1.5px] rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground font-medium resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
                 </div>
 
                 {/* Timezone */}
-                <div className="border newBorderColor rounded-2xl p-4 space-y-4">
+                <div className="bg-card border border-border rounded-2xl shadow-card p-4 space-y-4">
                     <div className="space-y-2">
-                        <h3 className="text-base font-bold blackTextColor">
+                        <h3 className="text-base font-bold text-foreground">
                             {t("timeZone")}
                         </h3>
-                        <p className="text-sm font-medium blackTextColor opacity-75">
+                        <p className="text-sm font-medium text-muted-foreground">
                             {t("timeZoneDescription")}
                         </p>
                     </div>
                     <div className="w-full max-w-[400px]">
                         <Select value={formData.timezone} onValueChange={(value) => handleInputChange('timezone', value)}>
-                            <SelectTrigger className="h-[44px] primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 py-3 focus:!ring-0">
-                                <SelectValue placeholder={t("selectTimezone")} className="leadColor font-medium" />
+                            <SelectTrigger className="h-[44px] bg-background border-input border-[1.5px] rounded-xl px-4 py-3 text-foreground font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                <SelectValue placeholder={t("selectTimezone")} className="text-muted-foreground font-medium" />
                             </SelectTrigger>
                             <SelectContent className="max-h-[200px]">
                                 {timezones.map((timezone) => (
@@ -442,7 +442,7 @@ const BookingPreferences = ({ loading = false, onSave, formData, saving, onFormD
                     <Button
                         onClick={handleSave}
                         disabled={saving}
-                        className="h-12 px-4 py-3 brandBg primaryTextColor font-medium rounded-lg hover:brandBg/90 disabled:opacity-50 text-base"
+                        className="h-12 px-5 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 disabled:opacity-50 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {saving ? t("saving") : t("savePreferences")}
                     </Button>

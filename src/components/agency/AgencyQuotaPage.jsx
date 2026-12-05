@@ -53,22 +53,22 @@ export default function AgencyQuotaPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pooled Listing Quota</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-200">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Pooled Listing Quota</h1>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
               {loading ? "Loading..." : `${quota.remaining} Available Slots`}
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Enterprise pool shared across all licensed agents in your brokerage fleet.
           </p>
         </div>
 
         <Link
           href="/subscription-plan"
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-purple-600 hover:bg-purple-700 text-white shadow-sm transition"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Zap className="w-3.5 h-3.5" /> Top-Up / Upgrade Plan
         </Link>
@@ -76,40 +76,40 @@ export default function AgencyQuotaPage() {
 
       {loading ? (
         <div className="py-12 flex justify-center items-center">
-          <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : (
         <>
           {/* Main Quota Status Card */}
-          <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div className="p-6 bg-card rounded-2xl border border-border shadow-card space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-600" />
-                  <h3 className="font-bold text-base text-slate-900">{quota.plan_name}</h3>
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <h3 className="font-bold text-base text-foreground">{quota.plan_name}</h3>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Validity: {quota.renewal_date}</p>
+                <p className="text-xs text-muted-foreground mt-1">Validity: {quota.renewal_date}</p>
               </div>
 
               <div className="flex items-center gap-6">
                 <div className="text-center">
-                  <div className="text-xs text-slate-400 font-medium">Total Capacity</div>
-                  <div className="text-2xl font-extrabold text-slate-900">{quota.total}</div>
+                  <div className="text-xs text-muted-foreground font-medium">Total Capacity</div>
+                  <div className="text-2xl font-extrabold text-foreground">{quota.total}</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-xs text-slate-400 font-medium">Used Slots</div>
-                  <div className="text-2xl font-extrabold text-purple-700">{quota.used}</div>
+                  <div className="text-xs text-muted-foreground font-medium">Used Slots</div>
+                  <div className="text-2xl font-extrabold text-primary">{quota.used}</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-xs text-slate-400 font-medium">Available Pool</div>
-                  <div className="text-2xl font-extrabold text-emerald-600">{quota.remaining}</div>
+                  <div className="text-xs text-muted-foreground font-medium">Available Pool</div>
+                  <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{quota.remaining}</div>
                 </div>
               </div>
             </div>
 
-            <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-purple-600 to-indigo-600 h-full rounded-full transition-all duration-500"
+                className="bg-primary h-full rounded-full transition-all duration-500"
                 style={{ width: `${percentUsed}%` }}
               />
             </div>
@@ -117,24 +117,24 @@ export default function AgencyQuotaPage() {
 
           {/* Additional Quotas Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-5 bg-white border border-slate-200 rounded-xl shadow-sm">
-              <span className="text-xs font-bold uppercase text-slate-400">Featured Listing Credits</span>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">{quota.featured_credits} Credits</div>
-              <p className="text-xs text-slate-500 mt-1">Homepage & priority banner placement</p>
+            <div className="p-5 bg-card border border-border rounded-2xl shadow-card">
+              <span className="text-xs font-bold uppercase text-muted-foreground">Featured Listing Credits</span>
+              <div className="text-2xl font-extrabold text-foreground mt-1">{quota.featured_credits} Credits</div>
+              <p className="text-xs text-muted-foreground mt-1">Homepage & priority banner placement</p>
             </div>
 
-            <div className="p-5 bg-white border border-slate-200 rounded-xl shadow-sm">
-              <span className="text-xs font-bold uppercase text-slate-400">Search Boost Duration</span>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">{quota.top_search_boosts} Boosts</div>
-              <p className="text-xs text-slate-500 mt-1">Top-of-search results placement</p>
+            <div className="p-5 bg-card border border-border rounded-2xl shadow-card">
+              <span className="text-xs font-bold uppercase text-muted-foreground">Search Boost Duration</span>
+              <div className="text-2xl font-extrabold text-foreground mt-1">{quota.top_search_boosts} Boosts</div>
+              <p className="text-xs text-muted-foreground mt-1">Top-of-search results placement</p>
             </div>
 
-            <div className="p-5 bg-white border border-slate-200 rounded-xl shadow-sm">
-              <span className="text-xs font-bold uppercase text-slate-400">Fleet Member Seats</span>
-              <div className="text-2xl font-extrabold text-purple-700 mt-1">
+            <div className="p-5 bg-card border border-border rounded-2xl shadow-card">
+              <span className="text-xs font-bold uppercase text-muted-foreground">Fleet Member Seats</span>
+              <div className="text-2xl font-extrabold text-primary mt-1">
                 {quota.team_seats_total > 0 ? `${quota.team_seats_used} / ${quota.team_seats_total} Active` : `${quota.team_seats_used} Active`}
               </div>
-              <p className="text-xs text-slate-500 mt-1">Active licensed agents enrolled in brokerage</p>
+              <p className="text-xs text-muted-foreground mt-1">Active licensed agents enrolled in brokerage</p>
             </div>
           </div>
         </>

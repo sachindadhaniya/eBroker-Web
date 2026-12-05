@@ -192,7 +192,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
 
     return (
-        <div className="dropdown-content absolute right-[-30px] md:right-0 rtl:-right-[150px] md:rtl:-right-[220px] xl:rtl:-right-[120px] top-full z-50 mt-1 md:mt-3 min-w-[250px] w-full md:min-w-[300px] max-h-[calc(100vh-100px)] md:max-h-[calc(100vh-120px)] flex flex-col rounded-b-2xl bg-white shadow-[0_10px_40px_rgba(0,0,0,0.1)] border border-gray-100 overflow-hidden">
+        <div className="dropdown-content absolute end-[-30px] md:end-0 top-full z-50 mt-1 md:mt-3 min-w-[250px] w-full md:min-w-[300px] max-h-[calc(100vh-100px)] md:max-h-[calc(100vh-120px)] flex flex-col rounded-b-2xl bg-popover text-popover-foreground shadow-card border border-border overflow-hidden">
             {/* User Info Section */}
             <div className={`flex items-center gap-3 p-3 md:p-4 flex-shrink-0 ${!isMobileAndTabletScreen && !showSwitchToAgentButton ? "border-b" : "border-b-0"} newBorderColor`}>
                 <div className=" border border-leadBorder p-0.5 flex-shrink-0 rounded-full">
@@ -205,7 +205,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                             className="rounded-full border aspect-[44/44] md:aspect-[56/56] h-11 w-11 md:h-14 md:w-14"
                         />
                     ) : (
-                        <div className="rounded-full md:h-14 md:w-14 h-10 w-10 flex items-center justify-center primaryBg text-white text-xl font-bold uppercase border  shrink-0">
+                        <div className="rounded-full md:h-14 md:w-14 h-10 w-10 flex items-center justify-center primaryBg text-primary-foreground text-xl font-bold uppercase border shrink-0">
                             {(user?.name || user?.email)?.charAt(0)}
                         </div>
                     )}
@@ -222,7 +222,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
             </div>
 
             {/* Multi-Role Workspace Switcher */}
-            <div className="px-3 md:px-4 py-2 bg-gray-50/70 border-b newBorderColor">
+            <div className="px-3 md:px-4 py-2 bg-muted/50 border-b newBorderColor">
                 <WorkspaceRoleSwitcher isMobile={true} />
             </div>
 
@@ -230,7 +230,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
             <div className="px-3 md:px-4 py-2 border-b newBorderColor flex flex-wrap gap-1.5 flex-shrink-0">
                 {(userData?.is_super_admin || userData?.is_owner || userData?.is_owner_locked) && (
                     <button
-                        className="text-xs font-semibold px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
+                        className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-info/10 text-info hover:bg-info/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/owner/dashboard")); }}
                     >
                         Owner Hub
@@ -238,7 +238,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                 )}
                 {(userData?.is_super_admin || userData?.is_agent || isAgent) && (
                     <button
-                        className="text-xs font-semibold px-2 py-1 rounded bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors"
+                        className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/agent/dashboard")); }}
                     >
                         Agent CRM
@@ -246,7 +246,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                 )}
                 {(userData?.is_super_admin || userData?.is_agency || userData?.become_agency_status === "approved") && (
                     <button
-                        className="text-xs font-semibold px-2 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
+                        className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/agency/dashboard")); }}
                     >
                         Agency Portal
@@ -254,7 +254,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                 )}
                 {(userData?.is_super_admin || userData?.is_builder || userData?.become_builder_status === "approved") && (
                     <button
-                        className="text-xs font-semibold px-2 py-1 rounded bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors"
+                        className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-warning/15 text-warning-foreground hover:bg-warning/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/builder/dashboard")); }}
                     >
                         Builder Studio
@@ -264,14 +264,14 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
             {showSwitchToAgentButton ? (
                 <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor flex-shrink-0">
-                    <button className="w-full border leadBorder rounded-lg py-1 md:py-2 font-bold secondryTextColor" onClick={handleSwitchToAgentClick}>
+                    <button className="w-full border leadBorder rounded-xl py-1 md:py-2 font-bold secondryTextColor focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleSwitchToAgentClick}>
                         {t("switchToAgent")}
                     </button>
                 </div>) : null}
 
             {isMobileAndTabletScreen && isAgentVerificationNotApplied && !isBecomeAgentPage ? (
                 <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor flex-shrink-0">
-                    <button className="w-full flex justify-center items-center gap-2 border leadBorder rounded-lg py-2 md:py-2 font-bold secondryTextColor hover:brandBg hover:text-white" onClick={handleSwitchToAgentClick}>
+                    <button className="w-full flex justify-center items-center gap-2 border leadBorder rounded-xl py-2 md:py-2 font-bold secondryTextColor hover:brandBg hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={handleSwitchToAgentClick}>
                         <MdOutlineVerifiedUser className="w-5 h-5" />
                         {t("becomeAgent")}
                     </button>
@@ -279,7 +279,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
             ) : isMobileAndTabletScreen && isAgentVerificationRejected && !isBecomeAgentPage ?
                 (
                     <div className="px-3 md:px-4 pb-3 md:pb-4 border-b newBorderColor flex-shrink-0">
-                        <button className="w-full flex justify-center items-center gap-2 border leadBorder rounded-lg py-2 md:py-2 font-bold secondryTextColor hover:brandBg hover:text-white" onClick={() => router?.push(getLocalizedHref("/become-agent"))}>
+                        <button className="w-full flex justify-center items-center gap-2 border leadBorder rounded-xl py-2 md:py-2 font-bold secondryTextColor hover:brandBg hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => router?.push(getLocalizedHref("/become-agent"))}>
                             <FaExclamation className="w-5 h-5" />
                             {t("requestRejected")}
                         </button>
@@ -299,7 +299,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                                 router.push(item.route);
                             }
                         }}
-                        className="w-full flex items-center gap-1 md:gap-2 p-2 md:p-3 brandColor rounded-lg hover:primaryBg hover:text-white transition-colors font-medium"
+                        className="w-full flex items-center gap-1 md:gap-2 p-2 md:p-3 brandColor rounded-xl hover:primaryBg hover:text-primary-foreground transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {item.icon}
                         <span className="text-base md:text-lg">{item.label}</span>
@@ -310,7 +310,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
             {!showAgentOwnListingMenu ? (
                 <div className="p-4 pt-2 border-t newBorderColor flex-shrink-0">
-                    <button className="w-full flex items-center text-white gap-2 rounded-lg p-2 md:p-3 bgRed font-bold" onClick={() => {
+                    <button className="w-full flex items-center text-destructive-foreground gap-2 rounded-xl p-2 md:p-3 bgRed font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => {
                         onClose?.();
                         handleLogout();
                     }}>

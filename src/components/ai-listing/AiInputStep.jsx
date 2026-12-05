@@ -30,7 +30,7 @@ const GenerateFooter = ({ isGenerating, hintKey, onBack, onGenerate }) => {
                     type="button"
                     onClick={onBack}
                     disabled={isGenerating}
-                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base flex items-center justify-center gap-1.5 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
+                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-border bg-card text-foreground font-medium text-sm sm:text-base flex items-center justify-center gap-1.5 hover:bg-muted transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180" aria-hidden="true" />
                     <span>{t("back")}</span>
@@ -39,7 +39,7 @@ const GenerateFooter = ({ isGenerating, hintKey, onBack, onGenerate }) => {
                     type="button"
                     onClick={onGenerate}
                     disabled={isGenerating || isBlocked}
-                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 brandBg rounded-lg text-white text-sm sm:text-base font-medium flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 brandBg rounded-xl text-white text-sm sm:text-base font-medium flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <HiOutlineSparkles className={`w-4 h-4 sm:w-5 sm:h-5 ${isGenerating ? "animate-pulse" : ""}`} aria-hidden="true" />
                     <span>{isGenerating ? t("generating") : t("aiGenerate")}</span>

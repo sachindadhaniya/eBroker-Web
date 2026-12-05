@@ -44,15 +44,15 @@ const VerifiedAgent = () => {
                                             <TooltipTrigger asChild>
                                                 <button
                                                     type='button'
-                                                    className='text-white/80 hover:text-white transition-colors focus:outline-none'
+                                                    className='text-white/80 hover:text-white transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                                     aria-label='View rejection reason'
                                                 >
                                                     <MdInfoOutline className="size-5 text-white" />
                                                 </button>
                                             </TooltipTrigger>
-                                            <TooltipContent side='right' className='bg-white text-gray-800 shadow-lg rounded-xl p-4 max-w-64'>
-                                                <p className='text-xs font-semibold text-red-500 mb-1'>{t("rejectionReason")}</p>
-                                                <p className='text-sm leadColor'>{rejectReason}</p>
+                                            <TooltipContent side='right' className='bg-popover text-popover-foreground border border-border shadow-soft-lg rounded-xl p-4 max-w-64'>
+                                                <p className='text-xs font-semibold text-destructive mb-1'>{t("rejectionReason")}</p>
+                                                <p className='text-sm text-muted-foreground'>{rejectReason}</p>
                                             </TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>
@@ -60,8 +60,8 @@ const VerifiedAgent = () => {
                             </h2>
                             <p className="text-xs sm:text-sm opacity-90">{t("verifyFailDesc")}</p>
                         </div>
-                        <CustomLink href="/agent/verification-form" className="w-full sm:w-auto shrink-0">
-                            <button className="w-full sm:w-auto text-sm md:text-base font-semibold bg-white primaryColor px-5 py-2.5 rounded-lg whitespace-nowrap">
+                        <CustomLink href="/agent/verification-form" className="w-full sm:w-auto shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            <button className="w-full sm:w-auto text-sm md:text-base font-semibold bg-background primaryColor px-5 py-2.5 rounded-xl whitespace-nowrap shadow-soft-xs hover:bg-background/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                 {t("reApply")}
                             </button>
                         </CustomLink>
@@ -88,8 +88,8 @@ const VerifiedAgent = () => {
                             </h2>
                             <p className="text-xs sm:text-sm opacity-90">{t("verifyIntialDesc")}</p>
                         </div>
-                        <CustomLink href="/agent/verification-form" className="w-full sm:w-auto shrink-0">
-                            <button className="w-full sm:w-auto bg-white primaryColor px-4 py-2.5 rounded-lg font-bold text-sm md:text-base whitespace-nowrap">
+                        <CustomLink href="/agent/verification-form" className="w-full sm:w-auto shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            <button className="w-full sm:w-auto bg-background primaryColor px-4 py-2.5 rounded-xl font-bold text-sm md:text-base whitespace-nowrap shadow-soft-xs hover:bg-background/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                 {t("apply")}
                             </button>
                         </CustomLink>
@@ -99,7 +99,7 @@ const VerifiedAgent = () => {
     };
 
     return (
-        <div className="h-full min-h-[130px] border primaryBg text-white rounded-2xl overflow-hidden flex flex-col justify-center">
+        <div className="h-full min-h-[130px] border border-border primaryBg text-white rounded-2xl shadow-card overflow-hidden flex flex-col justify-center">
             {renderVerificationContent()}
         </div>
     );

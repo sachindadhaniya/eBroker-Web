@@ -20,10 +20,10 @@ const SetAvailabilitySkeleton = () => {
             {/* Business Hours and Date Schedule - 2 Column Layout */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 {/* Business Hours Skeleton - Left Column */}
-                <div className="newBorder rounded-2xl">
-                    <div className="newBorderColor border-b p-6">
+                <div className="bg-card border border-border rounded-2xl shadow-card">
+                    <div className="border-border border-b p-6">
                         <div className="flex items-center gap-3">
-                            <Skeleton className="h-12 w-12 rounded-lg" />
+                            <Skeleton className="h-12 w-12 rounded-xl" />
                             <div className="space-y-2">
                                 <Skeleton className="h-5 w-40" />
                                 <Skeleton className="h-4 w-72" />
@@ -49,10 +49,10 @@ const SetAvailabilitySkeleton = () => {
                                         <Skeleton className="h-5 w-20" />
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <Skeleton className="h-12 w-full" />
-                                        <Skeleton className="h-12 w-full" />
+                                        <Skeleton className="h-12 w-full rounded-xl" />
+                                        <Skeleton className="h-12 w-full rounded-xl" />
                                     </div>
-                                    <Skeleton className="h-12 w-12" />
+                                    <Skeleton className="h-12 w-12 rounded-xl" />
                                 </div>
                             ))}
                         </div>
@@ -60,8 +60,8 @@ const SetAvailabilitySkeleton = () => {
                 </div>
 
                 {/* Date Schedule Skeleton - Right Column */}
-                <div className="newBorder rounded-xl">
-                    <div className="primaryBackgroundBg newBorderColor border-b rounded-t-xl p-4">
+                <div className="bg-card border border-border rounded-2xl shadow-card">
+                    <div className="bg-muted/50 border-border border-b rounded-t-2xl p-4">
                         <Skeleton className="h-5 w-32" />
                         <Skeleton className="h-4 w-96 mt-3" />
                     </div>
@@ -70,12 +70,12 @@ const SetAvailabilitySkeleton = () => {
                             {Array.from({ length: 6 }, (_, i) => (
                                 <div key={i} className="space-y-2">
                                     <Skeleton className="h-4 w-32" />
-                                    <div className="primaryBackgroundBg newBorder rounded-xl p-3">
+                                    <div className="bg-card border border-border rounded-2xl p-3">
                                         <div className="flex items-center gap-3 mb-3">
                                             <Skeleton className="h-5 w-5 rounded-full" />
                                             <Skeleton className="h-4 w-40" />
                                         </div>
-                                        <Skeleton className="h-10 w-full" />
+                                        <Skeleton className="h-10 w-full rounded-xl" />
                                     </div>
                                 </div>
                             ))}
@@ -578,26 +578,26 @@ const SetAvailability = ({ loading = false, onSave, preferencesData }) => {
     return (
         <div className="space-y-6">
             {/* Main Container - Business Hours with Date Schedule inside */}
-            <div className="newBorder rounded-lg sm:rounded-2xl">
+            <div className="bg-card border border-border rounded-2xl shadow-card">
                 {/* Header */}
-                <div className="newBorderColor border-b p-3 sm:p-6">
+                <div className="border-border border-b p-3 sm:p-6">
                     <div className="flex items-start sm:items-center gap-2 sm:gap-2.5">
-                        <div className="flex items-center justify-center w-8 h-8 sm:w-12 sm:h-12 primaryBgLight08 rounded-lg shrink-0">
-                            <IoTimeOutline className="w-4 h-4 sm:w-6 sm:h-6 brandColor" />
+                        <div className="flex items-center justify-center w-8 h-8 sm:w-12 sm:h-12 bg-primary/10 rounded-xl shrink-0">
+                            <IoTimeOutline className="w-4 h-4 sm:w-6 sm:h-6 text-primary" />
                         </div>
                         <div className="flex-1 min-w-0">
-                            <h3 className="text-sm sm:text-base font-bold brandColor truncate">
+                            <h3 className="text-sm sm:text-base font-bold text-foreground truncate">
                                 {t("setBusinessHours")}
                             </h3>
-                            <p className="text-xs sm:text-sm font-medium brandColor leading-tight mt-0.5 sm:mt-1">
+                            <p className="text-xs sm:text-sm font-medium text-muted-foreground leading-tight mt-0.5 sm:mt-1">
                                 {t("specifyYourOperatingHours")}
                             </p>
                             {/* Meeting preferences info */}
-                            <div className="flex flex-wrap gap-2 sm:gap-4 mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium opacity-75">
-                                <span className="brandColor whitespace-nowrap">
+                            <div className="flex flex-wrap gap-2 sm:gap-4 mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium">
+                                <span className="text-muted-foreground whitespace-nowrap">
                                     {t("meetingDuration")}: {meetingDurationMinutes} {t("min")}
                                 </span>
-                                <span className="brandColor whitespace-nowrap">
+                                <span className="text-muted-foreground whitespace-nowrap">
                                     {t("bufferTime")}: {bufferTimeMinutes} {t("min")}
                                 </span>
                             </div>
@@ -614,10 +614,10 @@ const SetAvailability = ({ loading = false, onSave, preferencesData }) => {
                             {/* Spacer for toggle + day name */}
                             <div className="w-[140px] sm:w-[180px]" /> 
                             <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:gap-10">
-                                <span className="text-xs sm:text-base font-bold leadColor text-center">
+                                <span className="text-xs sm:text-base font-bold text-muted-foreground text-center">
                                     {t("openHour")}
                                 </span>
-                                <span className="text-xs sm:text-base font-bold leadColor text-center">
+                                <span className="text-xs sm:text-base font-bold text-muted-foreground text-center">
                                     {t("closedHour")}
                                 </span>
                             </div>
@@ -645,17 +645,17 @@ const SetAvailability = ({ loading = false, onSave, preferencesData }) => {
                     </div>
 
                     {/* Divider */}
-                    {extraSlots?.length > 0 && <div className="hidden xl:block w-px bg-gray-200 mx-2"></div>}
+                    {extraSlots?.length > 0 && <div className="hidden xl:block w-px bg-border mx-2"></div>}
 
                     {/* Date Schedule Section */}
                     {extraSlots?.length > 0 && (
                         <div className="w-full xl:w-2/5 mt-4 sm:mt-6 xl:mt-0">
-                            <div className="newBorder rounded-lg sm:rounded-xl">
-                                <div className="primaryBackgroundBg newBorderColor border-b rounded-t-lg sm:rounded-t-xl p-3 sm:p-4">
-                                    <h3 className="text-sm sm:text-base font-bold brandColor">
+                            <div className="bg-card border border-border rounded-2xl shadow-card">
+                                <div className="bg-muted/50 border-border border-b rounded-t-2xl p-3 sm:p-4">
+                                    <h3 className="text-sm sm:text-base font-bold text-foreground">
                                         {t("dateSchedule")}
                                     </h3>
-                                    <p className="text-[10px] sm:text-sm font-medium brandColor mt-1.5 sm:mt-3 leading-tight">
+                                    <p className="text-[10px] sm:text-sm font-medium text-muted-foreground mt-1.5 sm:mt-3 leading-tight">
                                         {t("viewAllYourAppointmentsDesc")}
                                     </p>
                                 </div>
@@ -684,7 +684,7 @@ const SetAvailability = ({ loading = false, onSave, preferencesData }) => {
                 <Button
                     onClick={handleSave}
                     disabled={saving || !hasUnsavedChanges()}
-                    className="w-full sm:w-auto primaryBg primaryTextColor hover:bg-opacity-90 px-6 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl px-6 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     {saving ? t("saving") : t("saveChanges")}
                 </Button>

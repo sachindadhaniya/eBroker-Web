@@ -48,7 +48,7 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
 
     if (loading) {
         return (
-            <div style={{ padding: 16, backgroundColor: '#F9FAFB', borderRadius: 8, textAlign: 'center', color: '#9CA3AF', fontSize: 13 }}>
+            <div className="p-4 bg-card border border-border rounded-2xl text-center text-muted-foreground text-xs shadow-card animate-pulse">
                 Loading specialized property details...
             </div>
         );
@@ -59,86 +59,87 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
     }
 
     return (
-        <div style={{ fontFamily: 'Inter, system-ui, sans-serif', marginTop: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div className="mt-6 flex flex-col gap-5">
             {/* VIEW 1: PRE-LEASED COMMERCIAL INVESTMENT ROI CARD */}
             {commercialData && (
-                <div style={{ backgroundColor: '#FFF', border: '2px solid #10B981', borderRadius: 12, padding: 22, boxShadow: '0 4px 6px -1px rgba(16, 185, 129, 0.1)' }}>
+                <div className="bg-card border-2 border-emerald-500/60 rounded-2xl p-5 sm:p-6 shadow-card">
                     {/* Badge Pill Header */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+                    <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
                         <div>
-                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', padding: '4px 12px', borderRadius: 20, marginBottom: 8 }}>
-                                <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#10B981' }}></span>
-                                <span style={{ fontSize: 12, fontWeight: 800, color: '#047857', letterSpacing: 0.5 }}>
+                            <div className="inline-flex items-center gap-1.5 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full mb-2">
+                                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 tracking-wide">
                                     {commercialData.badge_text || `Pre-Leased ROI: ${commercialData.gross_rental_yield_pct}% | ${commercialData.tenant_brand_name}`}
                                 </span>
                             </div>
-                            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#111827' }}>
+                            <h3 className="text-lg font-extrabold text-foreground">
                                 Pre-Leased Commercial Investment Analysis
                             </h3>
-                            <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6B7280' }}>
-                                Tenant: <strong>{commercialData.tenant_brand_name}</strong> ({commercialData.tenant_category}) • Lock-in: <strong>{commercialData.lock_in_period_months} Months</strong>
+                            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+                                Tenant: <strong className="text-foreground">{commercialData.tenant_brand_name}</strong> ({commercialData.tenant_category}) • Lock-in: <strong className="text-foreground">{commercialData.lock_in_period_months} Months</strong>
                             </p>
                         </div>
 
-                        <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontSize: 11, color: '#6B7280', textTransform: 'uppercase' }}>Gross Rental Yield</div>
-                            <div style={{ fontSize: 26, fontWeight: 900, color: '#059669' }}>
+                        <div className="sm:text-end">
+                            <div className="text-[11px] text-muted-foreground uppercase font-semibold">Gross Rental Yield</div>
+                            <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
                                 {commercialData.gross_rental_yield_pct}%
                             </div>
                         </div>
                     </div>
 
                     {/* KPI Metrics Row */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, backgroundColor: '#F8FAFC', padding: 14, borderRadius: 8, marginBottom: 16 }}>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-muted/40 border border-border p-3.5 rounded-xl mb-4">
                         <div>
-                            <div style={{ fontSize: 11, color: '#6B7280' }}>Monthly Rent</div>
-                            <div style={{ fontSize: 16, fontWeight: 800, color: '#1E293B' }}>{formatINR(commercialData.monthly_rent)}</div>
+                            <div className="text-[11px] text-muted-foreground">Monthly Rent</div>
+                            <div className="text-base font-extrabold text-foreground">{formatINR(commercialData.monthly_rent)}</div>
                         </div>
                         <div>
-                            <div style={{ fontSize: 11, color: '#6B7280' }}>Annual Cashflow</div>
-                            <div style={{ fontSize: 16, fontWeight: 800, color: '#1E293B' }}>{formatINR(commercialData.annual_rent)}</div>
+                            <div className="text-[11px] text-muted-foreground">Annual Cashflow</div>
+                            <div className="text-base font-extrabold text-foreground">{formatINR(commercialData.annual_rent)}</div>
                         </div>
                         <div>
-                            <div style={{ fontSize: 11, color: '#6B7280' }}>Rent Escalation</div>
-                            <div style={{ fontSize: 15, fontWeight: 700, color: '#2563EB' }}>
+                            <div className="text-[11px] text-muted-foreground">Rent Escalation</div>
+                            <div className="text-sm font-bold text-blue-600 dark:text-blue-400">
                                 +{commercialData.escalation_percentage}% every {commercialData.escalation_frequency_years} yrs
                             </div>
                         </div>
                         <div>
-                            <div style={{ fontSize: 11, color: '#6B7280' }}>ROI Payback</div>
-                            <div style={{ fontSize: 15, fontWeight: 700, color: '#7C3AED' }}>
+                            <div className="text-[11px] text-muted-foreground">ROI Payback</div>
+                            <div className="text-sm font-bold text-purple-600 dark:text-purple-400">
                                 ~{commercialData.payback_period_years} Years
                             </div>
                         </div>
                     </div>
 
                     {/* Toggle: 10-Year Cashflow Escalation Projection */}
-                    <div style={{ borderTop: '1px solid #E5E7EB', paddingTop: 12 }}>
+                    <div className="border-t border-border pt-3">
                         <button
+                            type="button"
                             onClick={() => setActiveCashflowTab(!activeCashflowTab)}
-                            style={{ background: 'none', border: 'none', color: '#2563EB', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                            className="text-primary text-xs sm:text-sm font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                         >
                             {activeCashflowTab ? '▼ Hide 10-Year Cashflow Escalation Schedule' : '▶ View 10-Year Lease Cashflow Escalation Schedule'}
                         </button>
 
                         {activeCashflowTab && commercialData.cashflow_projection && (
-                            <div style={{ marginTop: 12, overflowX: 'auto' }}>
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, textAlign: 'left' }}>
+                            <div className="mt-3 overflow-x-auto">
+                                <table className="w-full border-collapse text-xs text-start">
                                     <thead>
-                                        <tr style={{ backgroundColor: '#F1F5F9', color: '#475569', textTransform: 'uppercase', fontSize: 11 }}>
-                                            <th style={{ padding: '8px 10px' }}>Year</th>
-                                            <th style={{ padding: '8px 10px' }}>Monthly Rent</th>
-                                            <th style={{ padding: '8px 10px' }}>Annual Inflow</th>
-                                            <th style={{ padding: '8px 10px' }}>Projected Yield</th>
+                                        <tr className="bg-muted text-muted-foreground uppercase text-[11px]">
+                                            <th className="px-2.5 py-2 text-start">Year</th>
+                                            <th className="px-2.5 py-2 text-start">Monthly Rent</th>
+                                            <th className="px-2.5 py-2 text-start">Annual Inflow</th>
+                                            <th className="px-2.5 py-2 text-start">Projected Yield</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {commercialData.cashflow_projection.map((row) => (
-                                            <tr key={row.year} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                                                <td style={{ padding: '8px 10px', fontWeight: 600 }}>Year {row.year}</td>
-                                                <td style={{ padding: '8px 10px' }}>{formatINR(row.monthly_rent)}</td>
-                                                <td style={{ padding: '8px 10px', fontWeight: 700, color: '#0F172A' }}>{formatINR(row.annual_rental_income)}</td>
-                                                <td style={{ padding: '8px 10px', color: '#059669', fontWeight: 700 }}>{row.projected_yield_pct}%</td>
+                                            <tr key={row.year} className="border-b border-border">
+                                                <td className="px-2.5 py-2 font-semibold text-foreground">Year {row.year}</td>
+                                                <td className="px-2.5 py-2 text-foreground">{formatINR(row.monthly_rent)}</td>
+                                                <td className="px-2.5 py-2 font-bold text-foreground">{formatINR(row.annual_rental_income)}</td>
+                                                <td className="px-2.5 py-2 text-emerald-600 dark:text-emerald-400 font-bold">{row.projected_yield_pct}%</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -151,72 +152,72 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
 
             {/* VIEW 2: PG & CO-LIVING BED INVENTORY & HOUSE RULES CARD */}
             {pgData && (
-                <div style={{ backgroundColor: '#FFF', border: '1px solid #E5E7EB', borderRadius: 12, padding: 22, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div className="bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-card">
+                    <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
                         <div>
-                            <span style={{ backgroundColor: '#FEF3C7', color: '#92400E', fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 12, textTransform: 'uppercase' }}>
+                            <span className="inline-block bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-extrabold px-2.5 py-1 rounded-full uppercase">
                                 🛏️ PG / Co-Living Accommodation
                             </span>
-                            <h3 style={{ margin: '8px 0 2px', fontSize: 18, fontWeight: 800, color: '#111827' }}>
+                            <h3 className="mt-2 text-lg font-extrabold text-foreground">
                                 Bed Sharing Inventory & House Guidelines
                             </h3>
-                            <p style={{ margin: 0, fontSize: 13, color: '#6B7280' }}>
-                                Gender: <strong>{pgData.gender_preference?.replace('_', ' ')}</strong> • Total Available: <strong>{pgData.available_beds} Beds</strong>
+                            <p className="text-xs sm:text-sm text-muted-foreground">
+                                Gender: <strong className="text-foreground">{pgData.gender_preference?.replace('_', ' ')}</strong> • Total Available: <strong className="text-foreground">{pgData.available_beds} Beds</strong>
                             </p>
                         </div>
                         {pgData.starting_bed_price && (
-                            <div style={{ textAlign: 'right' }}>
-                                <div style={{ fontSize: 11, color: '#6B7280', textTransform: 'uppercase' }}>Beds Starting From</div>
-                                <div style={{ fontSize: 22, fontWeight: 900, color: '#2563EB' }}>
-                                    {formatINR(pgData.starting_bed_price)}<span style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>/mo</span>
+                            <div className="sm:text-end">
+                                <div className="text-[11px] text-muted-foreground uppercase font-semibold">Beds Starting From</div>
+                                <div className="text-2xl font-black text-primary">
+                                    {formatINR(pgData.starting_bed_price)}<span className="text-xs font-semibold text-muted-foreground">/mo</span>
                                 </div>
                             </div>
                         )}
                     </div>
 
                     {/* Room Inventory Cards */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 18 }}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
                         {(pgData.rooms || []).map((room) => (
-                            <div key={room.id} style={{ border: '1px solid #E2E8F0', borderRadius: 8, padding: 14, backgroundColor: room.available_beds > 0 ? '#F8FAFC' : '#F1F5F9' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                                    <span style={{ fontSize: 12, fontWeight: 800, color: '#0F172A' }}>
+                            <div key={room.id} className={`border border-border rounded-xl p-3.5 ${room.available_beds > 0 ? 'bg-background' : 'bg-muted/60'}`}>
+                                <div className="flex justify-between items-center mb-1.5">
+                                    <span className="text-xs font-extrabold text-foreground">
                                         {room.occupancy_type?.replace('_', ' ')} SHARING
                                     </span>
-                                    <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 10, fontWeight: 700, backgroundColor: room.available_beds > 0 ? '#DCFCE7' : '#FEE2E2', color: room.available_beds > 0 ? '#15803D' : '#991B1B' }}>
+                                    <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${room.available_beds > 0 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-destructive/15 text-destructive'}`}>
                                         {room.available_beds > 0 ? `${room.available_beds} Left` : 'Full'}
                                     </span>
                                 </div>
-                                <div style={{ fontSize: 18, fontWeight: 800, color: '#1E293B', marginBottom: 6 }}>
-                                    {formatINR(room.monthly_rent_per_bed)}<span style={{ fontSize: 11, fontWeight: 400, color: '#6B7280' }}>/bed</span>
+                                <div className="text-lg font-extrabold text-foreground mb-1.5">
+                                    {formatINR(room.monthly_rent_per_bed)}<span className="text-[11px] font-normal text-muted-foreground">/bed</span>
                                 </div>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, fontSize: 10, color: '#64748B' }}>
-                                    {room.has_air_conditioning && <span style={{ backgroundColor: '#E0F2FE', color: '#0369A1', padding: '2px 6px', borderRadius: 4 }}>AC</span>}
-                                    {room.has_attached_washroom && <span style={{ backgroundColor: '#F1F5F9', padding: '2px 6px', borderRadius: 4 }}>Attached Bath</span>}
-                                    {room.has_balcony && <span style={{ backgroundColor: '#F1F5F9', padding: '2px 6px', borderRadius: 4 }}>Balcony</span>}
+                                <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
+                                    {room.has_air_conditioning && <span className="bg-blue-500/15 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded">AC</span>}
+                                    {room.has_attached_washroom && <span className="bg-muted px-1.5 py-0.5 rounded">Attached Bath</span>}
+                                    {room.has_balcony && <span className="bg-muted px-1.5 py-0.5 rounded">Balcony</span>}
                                 </div>
                             </div>
                         ))}
                     </div>
 
                     {/* Food Preferences & House Rules Highlights */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', padding: 14, borderRadius: 8, fontSize: 13 }}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-amber-500/10 border border-amber-500/25 p-3.5 rounded-xl text-xs sm:text-sm">
                         <div>
-                            <div style={{ fontWeight: 700, color: '#92400E', marginBottom: 4 }}>🍲 Food & Meals</div>
-                            <div style={{ color: '#78350F' }}>
+                            <div className="font-bold text-amber-800 dark:text-amber-300 mb-1">🍲 Food & Meals</div>
+                            <div className="text-foreground">
                                 Preference: <strong>{pgData.food_preference?.replace('_', ' ')}</strong>
                             </div>
-                            <div style={{ color: '#78350F', fontSize: 12, marginTop: 2 }}>
+                            <div className="text-muted-foreground text-xs mt-0.5">
                                 Meals Included: {(pgData.meal_offerings || ['None']).join(', ')}
                             </div>
                         </div>
 
                         <div>
-                            <div style={{ fontWeight: 700, color: '#92400E', marginBottom: 4 }}>⏱️ House Rules</div>
-                            <div style={{ color: '#78350F' }}>
+                            <div className="font-bold text-amber-800 dark:text-amber-300 mb-1">⏱️ House Rules</div>
+                            <div className="text-foreground">
                                 Curfew Time: <strong>{pgData.curfew_time || '10:30 PM'}</strong>
                             </div>
-                            <div style={{ color: '#78350F', fontSize: 12, marginTop: 2 }}>
-                                Notice: <strong>{pgData.notice_period_days} Days</strong> • Visitors: <strong>{pgData.visitor_policy?.replace('_', ' ')}</strong>
+                            <div className="text-muted-foreground text-xs mt-0.5">
+                                Notice: <strong className="text-foreground">{pgData.notice_period_days} Days</strong> • Visitors: <strong className="text-foreground">{pgData.visitor_policy?.replace('_', ' ')}</strong>
                             </div>
                         </div>
                     </div>

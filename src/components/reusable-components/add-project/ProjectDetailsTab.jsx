@@ -74,7 +74,7 @@ const ProjectDetailsTab = ({
 
     return (
         <div className="flex flex-col gap-4 sm:gap-6 w-full">
-            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+            <div className="w-full bg-card text-card-foreground rounded-2xl border newBorderColor shadow-card flex flex-col justify-start items-start overflow-hidden">
                 <div className="w-full p-3 sm:p-4 border-b newBorderColor flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                     <div className="flex items-center gap-3 sm:gap-4">
                         <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
@@ -102,12 +102,12 @@ const ProjectDetailsTab = ({
                                     if (country) setListingCountry(country);
                                 }}
                             >
-                                <SelectTrigger id="listing-country" className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-0 transition-colors">
+                                <SelectTrigger id="listing-country" className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-xl text-sm sm:text-base brandColor focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-0 transition-colors">
                                     <SelectValue placeholder={t("selectCountry") || t("listInCountry") || "Select Country"} />
                                 </SelectTrigger>
-                                <SelectContent className="bg-white border newBorderColor rounded-lg shadow-lg">
+                                <SelectContent className="bg-popover text-popover-foreground border newBorderColor rounded-2xl shadow-card">
                                     {countries.map((country) => (
-                                        <SelectItem key={country.id} value={String(country.id)} className="hover:bg-neutral-50 cursor-pointer">
+                                        <SelectItem key={country.id} value={String(country.id)} className="hover:bg-muted cursor-pointer">
                                             {country.name}
                                         </SelectItem>
                                     ))}
@@ -184,7 +184,7 @@ const ProjectDetailsTab = ({
                         <div className="flex items-center justify-between">
                             <Label htmlFor="reraNumber" className="brandColor text-sm sm:text-base font-bold flex items-center gap-1.5">
                                 <span>{t("RERA Registration Number")}</span>
-                                <span className="text-xs font-normal text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                <span className="text-xs font-normal text-success bg-success/10 px-2 py-0.5 rounded-md border border-success/20">
                                     {t("RERA Compliant")}
                                 </span>
                             </Label>
@@ -199,7 +199,7 @@ const ProjectDetailsTab = ({
                             placeholder="e.g. PR/GJ/AHMEDABAD/AUDA/RAA00001/010117"
                             value={projectFormData.reraNumber || ""}
                             onChange={(e) => handleUpdateProjectForm({ target: { name: "reraNumber", value: e.target.value } })}
-                            className="w-full px-3 py-2 border newBorderColor rounded-lg text-sm brandColor placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                            className="w-full px-3 py-2 border newBorderColor bg-background rounded-xl text-sm brandColor placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
 

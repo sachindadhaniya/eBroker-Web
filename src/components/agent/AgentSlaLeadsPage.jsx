@@ -34,7 +34,7 @@ export default function AgentSlaLeadsPage() {
       // 1. Try to fetch from SLA status endpoint if available
       let foundLeads = [];
       try {
-        const slaRes = await api.get("crm/leads/sla-status");
+        const slaRes = await api.get("v1/portal/crm/leads/sla-status");
         if (slaRes?.data?.data && Array.isArray(slaRes.data.data)) {
           foundLeads = slaRes.data.data.map((item) => ({
             id: item.id,
@@ -100,7 +100,7 @@ export default function AgentSlaLeadsPage() {
 
   const handleDispatchWhatsApp = async (leadId) => {
     try {
-      await api.post(`crm/leads/${leadId}/dispatch-whatsapp`).catch(() => {});
+      await api.post(`v1/portal/crm/leads/${leadId}/dispatch-whatsapp`).catch(() => {});
     } catch (e) {}
 
     setLeads(prev => prev.map(l => l.id === leadId ? { ...l, whatsapp_dispatched: true } : l));
@@ -109,7 +109,7 @@ export default function AgentSlaLeadsPage() {
 
   const handleRespondLead = async (leadId) => {
     try {
-      await api.post(`crm/leads/${leadId}/respond`).catch(() => {});
+      await api.post(`v1/portal/crm/leads/${leadId}/respond`).catch(() => {});
     } catch (e) {}
 
     setLeads(prev => prev.map(l => l.id === leadId ? { ...l, sla_status: "MET", remaining_mins: 0 } : l));
@@ -132,17 +132,17 @@ export default function AgentSlaLeadsPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-gray-200 dark:border-gray-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               Inbound Leads & 15m SLA Desk
             </h1>
-            <span className="px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 rounded-full flex items-center gap-1">
+            <span className="px-2.5 py-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" /> High Conversion SLA
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Real inquiries on your listings. Agents who respond within 15 minutes convert 7x more buyers.
           </p>
         </div>
@@ -150,7 +150,7 @@ export default function AgentSlaLeadsPage() {
         <button
           onClick={fetchRealLeads}
           disabled={isRefreshing}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 shadow-sm transition"
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-xl hover:bg-muted shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} /> Refresh Leads
         </button>
@@ -158,45 +158,45 @@ export default function AgentSlaLeadsPage() {
 
       {/* SLA Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-xl">
+        <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-2xl shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Urgent Action Required</span>
-            <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+            <span className="text-xs font-semibold text-destructive uppercase tracking-wider">Urgent Action Required</span>
+            <AlertCircle className="w-4 h-4 text-destructive" />
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-red-900 dark:text-red-100">{urgentCount}</div>
-          <div className="text-xs text-red-600 dark:text-red-400 mt-1">SLA expires in &lt; 5 minutes</div>
+          <div className="mt-2 text-3xl font-extrabold text-foreground">{urgentCount}</div>
+          <div className="text-xs text-destructive mt-1">SLA expires in &lt; 5 minutes</div>
         </div>
 
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-xl">
+        <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">Pending Response</span>
+            <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Pending Response</span>
             <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-amber-900 dark:text-amber-100">{pendingCount}</div>
+          <div className="mt-2 text-3xl font-extrabold text-foreground">{pendingCount}</div>
           <div className="text-xs text-amber-600 dark:text-amber-400 mt-1">5 – 15 minutes remaining</div>
         </div>
 
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 rounded-xl">
+        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">SLA Met & Connected</span>
+            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">SLA Met & Connected</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-emerald-900 dark:text-emerald-100">{metCount}</div>
+          <div className="mt-2 text-3xl font-extrabold text-foreground">{metCount}</div>
           <div className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">Fast response achieved</div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
+        <div className="flex bg-muted p-1 rounded-xl">
           {["ALL", "URGENT", "PENDING", "MET"].map((status) => (
             <button
               key={status}
               onClick={() => setFilter(status)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 filter === status
-                  ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
-                  : "text-gray-500 hover:text-gray-900 dark:text-gray-400"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {status} {status === "ALL" ? `(${leads.length})` : status === "URGENT" ? `(${urgentCount})` : status === "PENDING" ? `(${pendingCount})` : `(${metCount})`}
@@ -205,13 +205,13 @@ export default function AgentSlaLeadsPage() {
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-muted-foreground absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search buyer name, project, locality..."
-            className="w-full pl-9 pr-4 py-1.5 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-gray-900 dark:text-white"
+            className="w-full ps-9 pe-4 py-1.5 text-sm bg-card border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-foreground placeholder:text-muted-foreground"
           />
         </div>
       </div>
@@ -220,15 +220,15 @@ export default function AgentSlaLeadsPage() {
       {loading ? (
         <div className="py-20 text-center">
           <RefreshCw className="w-8 h-8 animate-spin text-primary mx-auto mb-2" />
-          <p className="text-sm text-gray-500">Loading real lead inquiries...</p>
+          <p className="text-sm text-muted-foreground">Loading real lead inquiries...</p>
         </div>
       ) : filteredLeads.length === 0 ? (
-        <div className="p-12 text-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl space-y-3">
-          <div className="p-3 bg-gray-100 dark:bg-gray-800 text-gray-400 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+        <div className="p-12 text-center bg-card border border-border rounded-2xl shadow-card space-y-3">
+          <div className="p-3 bg-muted text-muted-foreground w-12 h-12 rounded-full mx-auto flex items-center justify-center">
             <Inbox className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">No Inbound Leads Found</h3>
-          <p className="text-sm text-gray-500 max-w-md mx-auto">
+          <h3 className="text-base font-semibold text-foreground">No Inbound Leads Found</h3>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
             When buyers inquire or book appointments on your active listings, they will automatically appear here with a 15-minute response SLA countdown.
           </p>
         </div>
@@ -237,28 +237,28 @@ export default function AgentSlaLeadsPage() {
           {filteredLeads.map((lead) => (
             <div
               key={lead.id}
-              className={`p-5 rounded-xl border transition flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-gray-900 ${
+              className={`p-5 rounded-2xl border transition flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card shadow-card ${
                 lead.sla_status === "URGENT"
-                  ? "border-red-300 dark:border-red-900/60 shadow-sm shadow-red-100 dark:shadow-none"
+                  ? "border-destructive/40"
                   : lead.sla_status === "PENDING"
-                  ? "border-amber-300 dark:border-amber-900/60"
-                  : "border-gray-200 dark:border-gray-800 opacity-90"
+                  ? "border-amber-500/40"
+                  : "border-border opacity-90"
               }`}
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-bold text-gray-900 dark:text-white text-base">{lead.buyer_name}</h3>
-                  <span className="text-xs px-2 py-0.5 rounded font-mono bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+                  <h3 className="font-bold text-foreground text-base">{lead.buyer_name}</h3>
+                  <span className="text-xs px-2 py-0.5 rounded font-mono bg-muted text-foreground">
                     {lead.buyer_phone}
                   </span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                  <span className="text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">
                     {lead.source}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
-                  <span className="flex items-center gap-1 font-medium text-gray-700 dark:text-gray-300">
-                    <Building2 className="w-3.5 h-3.5 text-gray-400" /> {lead.project}
+                <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 font-medium text-foreground">
+                    <Building2 className="w-3.5 h-3.5 text-muted-foreground" /> {lead.project}
                   </span>
                   <span>•</span>
                   <span>{lead.locality}</span>
@@ -275,9 +275,9 @@ export default function AgentSlaLeadsPage() {
 
               {/* Status and Action Buttons */}
               <div className="flex flex-wrap items-center gap-3">
-                <div className="text-right">
+                <div className="text-end">
                   {lead.sla_status === "URGENT" && (
-                    <div className="flex items-center gap-1.5 text-red-600 dark:text-red-400 font-bold text-sm">
+                    <div className="flex items-center gap-1.5 text-destructive font-bold text-sm">
                       <Clock className="w-4 h-4 animate-pulse" /> {lead.remaining_mins}m Left
                     </div>
                   )}
@@ -297,9 +297,9 @@ export default function AgentSlaLeadsPage() {
                   <button
                     onClick={() => handleDispatchWhatsApp(lead.id)}
                     disabled={lead.whatsapp_dispatched}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg shadow-sm transition ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       lead.whatsapp_dispatched
-                        ? "bg-gray-100 text-gray-400 dark:bg-gray-800"
+                        ? "bg-muted text-muted-foreground"
                         : "bg-emerald-600 hover:bg-emerald-700 text-white"
                     }`}
                   >
@@ -310,7 +310,7 @@ export default function AgentSlaLeadsPage() {
                   {lead.sla_status !== "MET" && (
                     <button
                       onClick={() => handleRespondLead(lead.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-primary hover:bg-primary/90 text-white rounded-lg shadow-sm transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <PhoneCall className="w-3.5 h-3.5" /> Call & Complete SLA
                     </button>

@@ -449,11 +449,11 @@ const PaymentHandlers = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
     >
-      <div className="flex flex-col items-center gap-4 rounded-2xl bg-white px-8 py-6 shadow-xl">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-gray-900" />
-        <p className="text-base font-medium text-gray-700">{t("processingPayment")}</p>
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card px-8 py-6 text-card-foreground shadow-card">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-primary" />
+        <p className="text-base font-medium text-foreground">{t("processingPayment")}</p>
       </div>
     </div>
   ) : null;

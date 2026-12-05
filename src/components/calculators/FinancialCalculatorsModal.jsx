@@ -197,11 +197,11 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 bg-white rounded-xl shadow-2xl">
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 bg-card text-card-foreground rounded-2xl shadow-card border border-border">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-primary/95 to-primary p-6 text-white flex justify-between items-center rounded-t-xl">
-                    <div className="flex items-center space-x-3">
-                        <div className="p-2.5 bg-white/10 rounded-lg backdrop-blur-sm">
+                <div className="bg-gradient-to-r from-primary/95 to-primary p-6 text-primary-foreground flex justify-between items-center rounded-t-2xl">
+                    <div className="flex items-center gap-3">
+                        <div className="p-2.5 bg-white/10 rounded-xl backdrop-blur-sm">
                             <FaCalculator className="w-6 h-6 text-white" />
                         </div>
                         <div>
@@ -215,20 +215,21 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition"
+                        aria-label="Close"
+                        className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <AiOutlineClose className="w-5 h-5" />
                     </button>
                 </div>
 
                 {/* Tabs Bar */}
-                <div className="flex border-b border-gray-200 bg-gray-50 px-6 pt-3 space-x-4 text-sm font-medium">
+                <div className="flex overflow-x-auto border-b border-border bg-muted/50 px-6 pt-3 gap-4 text-sm font-medium">
                     <button
                         onClick={() => setActiveTab("emi")}
-                        className={`pb-3 px-2 flex items-center space-x-2 border-b-2 transition ${
+                        className={`pb-3 px-2 flex items-center gap-2 border-b-2 whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             activeTab === "emi"
                                 ? "border-primary text-primary font-semibold"
-                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
                         }`}
                     >
                         <FaMoneyBillWave className="w-4 h-4" />
@@ -236,10 +237,10 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                     </button>
                     <button
                         onClick={() => setActiveTab("stamp-duty")}
-                        className={`pb-3 px-2 flex items-center space-x-2 border-b-2 transition ${
+                        className={`pb-3 px-2 flex items-center gap-2 border-b-2 whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             activeTab === "stamp-duty"
                                 ? "border-primary text-primary font-semibold"
-                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
                         }`}
                     >
                         <FaBalanceScale className="w-4 h-4" />
@@ -247,10 +248,10 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                     </button>
                     <button
                         onClick={() => setActiveTab("rental-yield")}
-                        className={`pb-3 px-2 flex items-center space-x-2 border-b-2 transition ${
+                        className={`pb-3 px-2 flex items-center gap-2 border-b-2 whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             activeTab === "rental-yield"
                                 ? "border-primary text-primary font-semibold"
-                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
                         }`}
                     >
                         <FaPercent className="w-4 h-4" />
@@ -258,10 +259,10 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                     </button>
                     <button
                         onClick={() => setActiveTab("affordability")}
-                        className={`pb-3 px-2 flex items-center space-x-2 border-b-2 transition ${
+                        className={`pb-3 px-2 flex items-center gap-2 border-b-2 whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             activeTab === "affordability"
                                 ? "border-primary text-primary font-semibold"
-                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
                         }`}
                     >
                         <FaHome className="w-4 h-4" />
@@ -269,10 +270,10 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                     </button>
                     <button
                         onClick={() => setActiveTab("area-converter")}
-                        className={`pb-3 px-2 flex items-center space-x-2 border-b-2 transition ${
+                        className={`pb-3 px-2 flex items-center gap-2 border-b-2 whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             activeTab === "area-converter"
                                 ? "border-primary text-primary font-semibold"
-                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
                         }`}
                     >
                         <FaCalculator className="w-4 h-4" />
@@ -289,8 +290,8 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                             <div className="md:col-span-7 space-y-5">
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-600 font-medium">Loan Amount</span>
-                                        <span className="font-bold text-gray-900">{formatCurrency(loanAmount)}</span>
+                                        <span className="text-muted-foreground font-medium">Loan Amount</span>
+                                        <span className="font-bold text-foreground">{formatCurrency(loanAmount)}</span>
                                     </div>
                                     <input
                                         type="range"
@@ -301,7 +302,7 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                         onChange={(e) => setLoanAmount(Number(e.target.value))}
                                         className="w-full accent-primary cursor-pointer"
                                     />
-                                    <div className="flex justify-between text-xs text-gray-400 mt-1">
+                                    <div className="flex justify-between text-xs text-muted-foreground mt-1">
                                         <span>₹1 Lakh</span>
                                         <span>₹5 Crore</span>
                                     </div>
@@ -309,8 +310,8 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
 
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-600 font-medium">Interest Rate (p.a.)</span>
-                                        <span className="font-bold text-gray-900">{interestRate}%</span>
+                                        <span className="text-muted-foreground font-medium">Interest Rate (p.a.)</span>
+                                        <span className="font-bold text-foreground">{interestRate}%</span>
                                     </div>
                                     <input
                                         type="range"
@@ -321,7 +322,7 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                         onChange={(e) => setInterestRate(Number(e.target.value))}
                                         className="w-full accent-primary cursor-pointer"
                                     />
-                                    <div className="flex justify-between text-xs text-gray-400 mt-1">
+                                    <div className="flex justify-between text-xs text-muted-foreground mt-1">
                                         <span>6.5%</span>
                                         <span>15.0%</span>
                                     </div>
@@ -329,8 +330,8 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
 
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-600 font-medium">Loan Tenure</span>
-                                        <span className="font-bold text-gray-900">{tenureYears} Years</span>
+                                        <span className="text-muted-foreground font-medium">Loan Tenure</span>
+                                        <span className="font-bold text-foreground">{tenureYears} Years</span>
                                     </div>
                                     <input
                                         type="range"
@@ -341,7 +342,7 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                         onChange={(e) => setTenureYears(Number(e.target.value))}
                                         className="w-full accent-primary cursor-pointer"
                                     />
-                                    <div className="flex justify-between text-xs text-gray-400 mt-1">
+                                    <div className="flex justify-between text-xs text-muted-foreground mt-1">
                                         <span>1 Year</span>
                                         <span>30 Years</span>
                                     </div>
@@ -349,9 +350,9 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                             </div>
 
                             {/* Summary Card */}
-                            <div className="md:col-span-5 bg-gradient-to-br from-gray-50 to-blue-50/30 p-5 rounded-xl border border-gray-200 flex flex-col justify-between">
+                            <div className="md:col-span-5 bg-muted/50 p-5 rounded-2xl border border-border flex flex-col justify-between">
                                 <div>
-                                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                         Monthly Home Loan EMI
                                     </span>
                                     <div className="text-3xl font-extrabold text-primary mt-1">
@@ -360,7 +361,7 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
 
                                     {/* Breakdown Bar */}
                                     <div className="mt-4">
-                                        <div className="h-3 w-full bg-gray-200 rounded-full overflow-hidden flex">
+                                        <div className="h-3 w-full bg-muted rounded-full overflow-hidden flex">
                                             <div
                                                 style={{ width: `${emiResults.principalPct}%` }}
                                                 className="bg-primary"
@@ -368,32 +369,32 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                             />
                                             <div
                                                 style={{ width: `${emiResults.interestPct}%` }}
-                                                className="bg-orange-400"
+                                                className="bg-amber-500"
                                                 title={`Interest: ${emiResults.interestPct}%`}
                                             />
                                         </div>
                                         <div className="flex justify-between text-xs mt-2">
-                                            <span className="flex items-center space-x-1 text-gray-600">
+                                            <span className="flex items-center gap-1 text-muted-foreground">
                                                 <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
                                                 <span>Principal ({emiResults.principalPct}%)</span>
                                             </span>
-                                            <span className="flex items-center space-x-1 text-gray-600">
-                                                <span className="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block" />
+                                            <span className="flex items-center gap-1 text-muted-foreground">
+                                                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
                                                 <span>Interest ({emiResults.interestPct}%)</span>
                                             </span>
                                         </div>
                                     </div>
 
-                                    <div className="mt-5 space-y-2 text-sm border-t border-gray-200 pt-4">
+                                    <div className="mt-5 space-y-2 text-sm border-t border-border pt-4">
                                         <div className="flex justify-between">
-                                            <span className="text-gray-500">Total Interest Payable:</span>
-                                            <span className="font-semibold text-gray-800">
+                                            <span className="text-muted-foreground">Total Interest Payable:</span>
+                                            <span className="font-semibold text-foreground">
                                                 {formatCurrency(emiResults.totalInterest)}
                                             </span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-gray-500">Total Payment (P + I):</span>
-                                            <span className="font-semibold text-gray-900">
+                                            <span className="text-muted-foreground">Total Payment (P + I):</span>
+                                            <span className="font-semibold text-foreground">
                                                 {formatCurrency(emiResults.totalPayment)}
                                             </span>
                                         </div>
@@ -403,7 +404,7 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                 <Button
                                     variant="outline"
                                     onClick={() => setShowAmortization(!showAmortization)}
-                                    className="w-full mt-4 text-xs font-medium"
+                                    className="w-full mt-4 text-xs font-medium rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     {showAmortization ? "Hide Amortization Table" : "View Amortization Schedule"}
                                 </Button>
@@ -411,9 +412,9 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
 
                             {/* Full Amortization Schedule */}
                             {showAmortization && (
-                                <div className="md:col-span-12 mt-4 border border-gray-200 rounded-lg overflow-x-auto max-h-60">
-                                    <table className="w-full text-xs text-left">
-                                        <thead className="bg-gray-100 font-semibold text-gray-700 sticky top-0">
+                                <div className="md:col-span-12 mt-4 border border-border rounded-2xl overflow-x-auto max-h-60">
+                                    <table className="w-full text-xs text-start">
+                                        <thead className="bg-muted font-semibold text-foreground sticky top-0">
                                             <tr>
                                                 <th className="p-2.5">Year</th>
                                                 <th className="p-2.5">Principal Paid</th>
@@ -422,14 +423,14 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                                 <th className="p-2.5">Balance</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-border">
                                             {emiResults.schedule.map((row) => (
-                                                <tr key={row.year} className="hover:bg-gray-50">
-                                                    <td className="p-2.5 font-medium">Year {row.year}</td>
+                                                <tr key={row.year} className="hover:bg-muted/40">
+                                                    <td className="p-2.5 font-medium text-foreground">Year {row.year}</td>
                                                     <td className="p-2.5 text-primary">{formatCurrency(row.principal)}</td>
-                                                    <td className="p-2.5 text-orange-500">{formatCurrency(row.interest)}</td>
-                                                    <td className="p-2.5 font-medium">{formatCurrency(row.total)}</td>
-                                                    <td className="p-2.5 text-gray-600">{formatCurrency(row.balance)}</td>
+                                                    <td className="p-2.5 text-amber-600 dark:text-amber-400">{formatCurrency(row.interest)}</td>
+                                                    <td className="p-2.5 font-medium text-foreground">{formatCurrency(row.total)}</td>
+                                                    <td className="p-2.5 text-muted-foreground">{formatCurrency(row.balance)}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -444,26 +445,26 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                             <div className="md:col-span-7 space-y-5">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-foreground mb-1">
                                         Property Agreement Value
                                     </label>
                                     <input
                                         type="number"
                                         value={stampPropertyValue}
                                         onChange={(e) => setStampPropertyValue(Number(e.target.value))}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md font-semibold text-gray-900"
+                                        className="w-full px-3 py-2 bg-background border border-input rounded-xl font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-foreground mb-1">
                                             State
                                         </label>
                                         <select
                                             value={selectedState}
                                             onChange={(e) => setSelectedState(e.target.value)}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                            className="w-full px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             <option value="Gujarat">Gujarat</option>
                                             <option value="Maharashtra">Maharashtra</option>
@@ -471,13 +472,13 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                     </div>
 
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-foreground mb-1">
                                             Buyer Gender
                                         </label>
                                         <select
                                             value={buyerGender}
                                             onChange={(e) => setBuyerGender(e.target.value)}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                            className="w-full px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             <option value="MALE">Male</option>
                                             <option value="FEMALE">Female (Concession)</option>
@@ -487,31 +488,31 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                 </div>
                             </div>
 
-                            <div className="md:col-span-5 bg-gradient-to-br from-gray-50 to-green-50/30 p-5 rounded-xl border border-gray-200">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            <div className="md:col-span-5 bg-muted/50 p-5 rounded-2xl border border-border">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                     Total Government Charges
                                 </span>
-                                <div className="text-3xl font-extrabold text-green-700 mt-1">
+                                <div className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
                                     {formatCurrency(stampDutyResults.totalGovt)}
                                 </div>
 
-                                <div className="mt-5 space-y-2.5 text-sm border-t border-gray-200 pt-4">
+                                <div className="mt-5 space-y-2.5 text-sm border-t border-border pt-4">
                                     <div className="flex justify-between">
-                                        <span className="text-gray-600">Stamp Duty ({stampDutyResults.rate}%):</span>
-                                        <span className="font-semibold text-gray-900">{formatCurrency(stampDutyResults.stampDuty)}</span>
+                                        <span className="text-muted-foreground">Stamp Duty ({stampDutyResults.rate}%):</span>
+                                        <span className="font-semibold text-foreground">{formatCurrency(stampDutyResults.stampDuty)}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-gray-600">Registration ({stampDutyResults.regRate}%):</span>
-                                        <span className="font-semibold text-gray-900">{formatCurrency(stampDutyResults.regCharges)}</span>
+                                        <span className="text-muted-foreground">Registration ({stampDutyResults.regRate}%):</span>
+                                        <span className="font-semibold text-foreground">{formatCurrency(stampDutyResults.regCharges)}</span>
                                     </div>
                                     {stampDutyResults.cess > 0 && (
                                         <div className="flex justify-between">
-                                            <span className="text-gray-600">Metro / Local Cess ({stampDutyResults.cessRate}%):</span>
-                                            <span className="font-semibold text-gray-900">{formatCurrency(stampDutyResults.cess)}</span>
+                                            <span className="text-muted-foreground">Metro / Local Cess ({stampDutyResults.cessRate}%):</span>
+                                            <span className="font-semibold text-foreground">{formatCurrency(stampDutyResults.cess)}</span>
                                         </div>
                                     )}
-                                    <div className="flex justify-between border-t border-gray-200 pt-3 text-base">
-                                        <span className="font-bold text-gray-900">Total Outlay:</span>
+                                    <div className="flex justify-between border-t border-border pt-3 text-base">
+                                        <span className="font-bold text-foreground">Total Outlay:</span>
                                         <span className="font-bold text-primary">{formatCurrency(stampDutyResults.totalCost)}</span>
                                     </div>
                                 </div>
@@ -524,45 +525,45 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                             <div className="md:col-span-7 space-y-5">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-foreground mb-1">
                                         Property Purchase Price
                                     </label>
                                     <input
                                         type="number"
                                         value={yieldPrice}
                                         onChange={(e) => setYieldPrice(Number(e.target.value))}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md font-semibold text-gray-900"
+                                        className="w-full px-3 py-2 bg-background border border-input rounded-xl font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-foreground mb-1">
                                         Expected Monthly Rent
                                     </label>
                                     <input
                                         type="number"
                                         value={monthlyRent}
                                         onChange={(e) => setMonthlyRent(Number(e.target.value))}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md font-semibold text-gray-900"
+                                        className="w-full px-3 py-2 bg-background border border-input rounded-xl font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
                             </div>
 
-                            <div className="md:col-span-5 bg-gradient-to-br from-gray-50 to-purple-50/30 p-5 rounded-xl border border-gray-200 flex flex-col justify-between">
+                            <div className="md:col-span-5 bg-muted/50 p-5 rounded-2xl border border-border flex flex-col justify-between">
                                 <div>
-                                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                         Gross Rental Yield
                                     </span>
-                                    <div className="text-3xl font-extrabold text-purple-700 mt-1">
+                                    <div className="text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">
                                         {rentalYieldResults.grossYield}%
                                     </div>
-                                    <p className="text-xs text-gray-500 mt-1">
+                                    <p className="text-xs text-muted-foreground mt-1">
                                         Indian metro average is typically between 2.5% and 4.2% per annum.
                                     </p>
 
-                                    <div className="mt-5 space-y-2 text-sm border-t border-gray-200 pt-4">
+                                    <div className="mt-5 space-y-2 text-sm border-t border-border pt-4">
                                         <div className="flex justify-between">
-                                            <span className="text-gray-500">Annual Rental Income:</span>
-                                            <span className="font-semibold text-gray-900">{formatCurrency(rentalYieldResults.annualRent)}</span>
+                                            <span className="text-muted-foreground">Annual Rental Income:</span>
+                                            <span className="font-semibold text-foreground">{formatCurrency(rentalYieldResults.annualRent)}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -575,48 +576,48 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                             <div className="md:col-span-7 space-y-5">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-foreground mb-1">
                                         Net Monthly Household Income
                                     </label>
                                     <input
                                         type="number"
                                         value={monthlyIncome}
                                         onChange={(e) => setMonthlyIncome(Number(e.target.value))}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md font-semibold text-gray-900"
+                                        className="w-full px-3 py-2 bg-background border border-input rounded-xl font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-foreground mb-1">
                                         Existing Monthly Loan EMIs / Obligations
                                     </label>
                                     <input
                                         type="number"
                                         value={existingEmis}
                                         onChange={(e) => setExistingEmis(Number(e.target.value))}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md font-semibold text-gray-900"
+                                        className="w-full px-3 py-2 bg-background border border-input rounded-xl font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
                             </div>
 
-                            <div className="md:col-span-5 bg-gradient-to-br from-gray-50 to-emerald-50/30 p-5 rounded-xl border border-gray-200">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            <div className="md:col-span-5 bg-muted/50 p-5 rounded-2xl border border-border">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                     Maximum Property Budget
                                 </span>
-                                <div className="text-3xl font-extrabold text-emerald-700 mt-1">
+                                <div className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
                                     {formatCurrency(affordabilityResults.estimatedBudget)}
                                 </div>
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-muted-foreground mt-1">
                                     Based on 50% FOIR (Fixed Obligation to Income Ratio) and 20% downpayment.
                                 </p>
 
-                                <div className="mt-5 space-y-2 text-sm border-t border-gray-200 pt-4">
+                                <div className="mt-5 space-y-2 text-sm border-t border-border pt-4">
                                     <div className="flex justify-between">
-                                        <span className="text-gray-500">Max Loan Eligibility:</span>
-                                        <span className="font-semibold text-gray-900">{formatCurrency(affordabilityResults.maxLoan)}</span>
+                                        <span className="text-muted-foreground">Max Loan Eligibility:</span>
+                                        <span className="font-semibold text-foreground">{formatCurrency(affordabilityResults.maxLoan)}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-gray-500">Available Monthly EMI:</span>
-                                        <span className="font-semibold text-gray-900">{formatCurrency(affordabilityResults.availableEmi)}</span>
+                                        <span className="text-muted-foreground">Available Monthly EMI:</span>
+                                        <span className="font-semibold text-foreground">{formatCurrency(affordabilityResults.availableEmi)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -626,18 +627,18 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                     {/* TAB 5: INDIAN LAND AREA CONVERTER */}
                     {activeTab === "area-converter" && (
                         <div className="space-y-6">
-                            <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-200">
-                                <h3 className="text-sm font-bold text-amber-900 mb-1">
+                            <div className="bg-amber-500/10 p-4 rounded-2xl border border-amber-500/30">
+                                <h3 className="text-sm font-bold text-amber-800 dark:text-amber-300 mb-1">
                                     Indian Land Area Unit Converter
                                 </h3>
-                                <p className="text-xs text-amber-700">
+                                <p className="text-xs text-amber-700 dark:text-amber-300/90">
                                     Seamlessly convert between regional Indian land measurement units (Sq.Ft, Vaar, Guntha, Vigha, Sq.M & Acre).
                                 </p>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-foreground mb-1">
                                         Land Area Value
                                     </label>
                                     <input
@@ -645,17 +646,17 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                         min="0"
                                         value={areaInput}
                                         onChange={(e) => setAreaInput(Number(e.target.value))}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md font-semibold text-gray-900"
+                                        className="w-full px-3 py-2 bg-background border border-input rounded-xl font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-foreground mb-1">
                                         Input Unit
                                     </label>
                                     <select
                                         value={fromAreaUnit}
                                         onChange={(e) => setFromAreaUnit(e.target.value)}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md font-semibold text-gray-900 bg-white"
+                                        className="w-full px-3 py-2 border border-input rounded-xl font-semibold text-foreground bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         <option value="vaar">Vaar (Sq. Yards - Gujarat/West India)</option>
                                         <option value="sqft">Sq. Ft (Square Feet)</option>
@@ -670,54 +671,54 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
 
                             {/* Conversion Grid */}
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2">
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 text-center shadow-sm">
-                                    <span className="text-xs font-semibold uppercase text-gray-400">Square Feet</span>
-                                    <div className="text-lg font-bold text-gray-900 mt-1">
+                                <div className="bg-card p-3 rounded-2xl border border-border text-center shadow-xs">
+                                    <span className="text-xs font-semibold uppercase text-muted-foreground">Square Feet</span>
+                                    <div className="text-lg font-bold text-foreground mt-1">
                                         {convertedAreaUnits.sqft.toLocaleString()}
                                     </div>
-                                    <span className="text-[10px] text-gray-500">Sq.Ft</span>
+                                    <span className="text-[10px] text-muted-foreground">Sq.Ft</span>
                                 </div>
-                                <div className="bg-blue-50/60 p-3 rounded-xl border border-blue-200 text-center shadow-sm">
-                                    <span className="text-xs font-semibold uppercase text-blue-600">Vaar (Sq. Yards)</span>
-                                    <div className="text-lg font-bold text-blue-900 mt-1">
+                                <div className="bg-primary/10 p-3 rounded-2xl border border-primary/20 text-center shadow-xs">
+                                    <span className="text-xs font-semibold uppercase text-primary">Vaar (Sq. Yards)</span>
+                                    <div className="text-lg font-bold text-foreground mt-1">
                                         {convertedAreaUnits.vaar.toLocaleString()}
                                     </div>
-                                    <span className="text-[10px] text-blue-500">1 Vaar = 9 Sq.Ft</span>
+                                    <span className="text-[10px] text-muted-foreground">1 Vaar = 9 Sq.Ft</span>
                                 </div>
-                                <div className="bg-purple-50/60 p-3 rounded-xl border border-purple-200 text-center shadow-sm">
-                                    <span className="text-xs font-semibold uppercase text-purple-600">Guntha</span>
-                                    <div className="text-lg font-bold text-purple-900 mt-1">
+                                <div className="bg-purple-500/10 p-3 rounded-2xl border border-purple-500/20 text-center shadow-xs">
+                                    <span className="text-xs font-semibold uppercase text-purple-600 dark:text-purple-400">Guntha</span>
+                                    <div className="text-lg font-bold text-foreground mt-1">
                                         {convertedAreaUnits.guntha}
                                     </div>
-                                    <span className="text-[10px] text-purple-500">121 Vaar</span>
+                                    <span className="text-[10px] text-muted-foreground">121 Vaar</span>
                                 </div>
-                                <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200 text-center shadow-sm">
-                                    <span className="text-xs font-semibold uppercase text-emerald-600">Vigha (Gujarat)</span>
-                                    <div className="text-lg font-bold text-emerald-900 mt-1">
+                                <div className="bg-emerald-500/10 p-3 rounded-2xl border border-emerald-500/20 text-center shadow-xs">
+                                    <span className="text-xs font-semibold uppercase text-emerald-600 dark:text-emerald-400">Vigha (Gujarat)</span>
+                                    <div className="text-lg font-bold text-foreground mt-1">
                                         {convertedAreaUnits.vigha}
                                     </div>
-                                    <span className="text-[10px] text-emerald-500">16 Guntha</span>
+                                    <span className="text-[10px] text-muted-foreground">16 Guntha</span>
                                 </div>
-                                <div className="bg-amber-50/60 p-3 rounded-xl border border-amber-200 text-center shadow-sm">
-                                    <span className="text-xs font-semibold uppercase text-amber-700">Acre</span>
-                                    <div className="text-lg font-bold text-amber-900 mt-1">
+                                <div className="bg-amber-500/10 p-3 rounded-2xl border border-amber-500/20 text-center shadow-xs">
+                                    <span className="text-xs font-semibold uppercase text-amber-600 dark:text-amber-400">Acre</span>
+                                    <div className="text-lg font-bold text-foreground mt-1">
                                         {convertedAreaUnits.acre}
                                     </div>
-                                    <span className="text-[10px] text-amber-600">40 Guntha</span>
+                                    <span className="text-[10px] text-muted-foreground">40 Guntha</span>
                                 </div>
-                                <div className="bg-gray-50 p-3 rounded-xl border border-gray-200 text-center shadow-sm">
-                                    <span className="text-xs font-semibold uppercase text-gray-500">Sq. Meters</span>
-                                    <div className="text-lg font-bold text-gray-900 mt-1">
+                                <div className="bg-muted/50 p-3 rounded-2xl border border-border text-center shadow-xs">
+                                    <span className="text-xs font-semibold uppercase text-muted-foreground">Sq. Meters</span>
+                                    <div className="text-lg font-bold text-foreground mt-1">
                                         {convertedAreaUnits.sqm.toLocaleString()}
                                     </div>
-                                    <span className="text-[10px] text-gray-500">Sq.M</span>
+                                    <span className="text-[10px] text-muted-foreground">Sq.M</span>
                                 </div>
-                                <div className="bg-indigo-50/60 p-3 rounded-xl border border-indigo-200 text-center shadow-sm col-span-2 sm:col-span-1">
-                                    <span className="text-xs font-semibold uppercase text-indigo-700">Hectare</span>
-                                    <div className="text-lg font-bold text-indigo-900 mt-1">
+                                <div className="bg-indigo-500/10 p-3 rounded-2xl border border-indigo-500/20 text-center shadow-xs col-span-2 sm:col-span-1">
+                                    <span className="text-xs font-semibold uppercase text-indigo-600 dark:text-indigo-400">Hectare</span>
+                                    <div className="text-lg font-bold text-foreground mt-1">
                                         {convertedAreaUnits.hectare}
                                     </div>
-                                    <span className="text-[10px] text-indigo-500">2.471 Acre</span>
+                                    <span className="text-[10px] text-muted-foreground">2.471 Acre</span>
                                 </div>
                             </div>
                         </div>

@@ -17,8 +17,8 @@ const SectionShell = ({ Title, Description, title, onClose, onDone, doneLabel, c
     const t = useTranslation();
     return (
         <>
-            <div className="shrink-0 flex items-center gap-3 px-4 py-3 md:px-5 md:py-4 border-b newBorderColor">
-                <Title className="flex-1 min-w-0 truncate text-start brandColor text-base sm:text-lg md:text-xl font-bold leading-tight">
+            <div className="shrink-0 flex items-center gap-3 px-4 py-3 md:px-5 md:py-4 border-b border-border">
+                <Title className="flex-1 min-w-0 truncate text-start text-foreground text-base sm:text-lg md:text-xl font-bold leading-tight">
                     {title}
                 </Title>
                 <Description className="sr-only">{title}</Description>
@@ -26,17 +26,17 @@ const SectionShell = ({ Title, Description, title, onClose, onDone, doneLabel, c
                     type="button"
                     onClick={onClose}
                     aria-label={t("close")}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl primaryBackgroundBg leadColor transition hover:opacity-90 cursor-pointer"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <AiOutlineClose className="h-5 w-5" />
                 </button>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 md:p-5">{children}</div>
-            <div className="shrink-0 flex md:justify-end border-t newBorderColor p-3 md:px-5 md:py-4 bg-white">
+            <div className="shrink-0 flex md:justify-end border-t border-border p-3 md:px-5 md:py-4 bg-card">
                 <button
                     type="button"
                     onClick={onDone}
-                    className="w-full md:w-auto md:min-w-36 px-4 py-3 md:py-2.5 primaryBg rounded-lg text-white text-sm sm:text-base font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                    className="w-full md:w-auto md:min-w-36 px-4 py-3 md:py-2.5 bg-primary text-primary-foreground rounded-xl text-sm sm:text-base font-semibold hover:bg-primary/90 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     {doneLabel}
                 </button>
@@ -61,7 +61,7 @@ const EditSectionModal = ({ open, title, onClose, onDone, doneLabel, children })
             <Dialog open={open} onOpenChange={handleOpenChange}>
                 <DialogContent
                     onInteractOutside={handleInteractOutside}
-                    className="max-w-3xl w-[90%] max-h-[85vh] p-0 gap-0 flex flex-col overflow-hidden bg-white [&>button]:hidden"
+                    className="max-w-3xl w-[90%] max-h-[85vh] p-0 gap-0 flex flex-col overflow-hidden bg-card text-card-foreground border-border rounded-2xl [&>button]:hidden"
                 >
                     <SectionShell Title={DialogTitle} Description={DialogDescription} {...shellProps} />
                 </DialogContent>
@@ -74,7 +74,7 @@ const EditSectionModal = ({ open, title, onClose, onDone, doneLabel, children })
             <DrawerContent
                 dir={isRtl ? "rtl" : "ltr"}
                 onInteractOutside={handleInteractOutside}
-                className="max-h-[88vh] rounded-t-2xl border-0 bg-white"
+                className="max-h-[88vh] rounded-t-2xl border-0 bg-card text-card-foreground"
             >
                 <SectionShell Title={DrawerTitle} Description={DrawerDescription} {...shellProps} />
             </DrawerContent>

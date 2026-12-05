@@ -14,13 +14,13 @@ import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 const AgentAppointmentRowSkeleton = () => {
     return (
-        <div className="border border-gray-200 rounded-2xl overflow-hidden">
+        <div className="border border-border bg-card rounded-2xl overflow-hidden">
             <div className="md:overflow-x-auto no-scrollbar">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 md:gap-8 p-4 w-full no-scrollbar">
                     {/* User/Agent Info */}
                     <div className="flex justify-start items-center gap-4 w-full md:w-[300px] md:max-w-[300px]">
                         <div className="w-12 h-12 flex-shrink-0">
-                            <Skeleton className="w-12 h-12 rounded object-cover" />
+                            <Skeleton className="w-12 h-12 rounded-xl object-cover" />
                         </div>
                         <div className="flex flex-col gap-2 w-full md:w-[220px] md:max-w-[220px]">
                             <Skeleton className="h-4 w-28 rounded" />
@@ -31,7 +31,7 @@ const AgentAppointmentRowSkeleton = () => {
                     {/* Property Info */}
                     <div className="flex justify-start items-center gap-4 w-full md:w-[300px] md:max-w-[300px]">
                         <div className="w-12 h-12 flex-shrink-0">
-                            <Skeleton className="w-12 h-12 rounded-lg object-cover" />
+                            <Skeleton className="w-12 h-12 rounded-xl object-cover" />
                         </div>
                         <div className="flex flex-col gap-2 w-full">
                             <Skeleton className="h-3.5 w-24 rounded" />
@@ -59,8 +59,8 @@ const AgentAppointmentRowSkeleton = () => {
 
                     {/* Actions */}
                     <div className="flex flex-wrap md:flex-nowrap justify-start sm:justify-center items-start sm:items-center gap-2 md:gap-4 w-full md:w-auto">
-                        <Skeleton className="h-10 w-28 rounded" />
-                        <Skeleton className="h-10 w-10 rounded" />
+                        <Skeleton className="h-10 w-28 rounded-xl" />
+                        <Skeleton className="h-10 w-10 rounded-xl" />
                     </div>
                 </div>
             </div>
@@ -73,11 +73,11 @@ const AgentAppointmentListSkeleton = () => {
         <div className="flex flex-col gap-8">
             <div className="flex flex-col gap-4">
                 {/* Date Header Skeleton */}
-                <div className="flex flex-col gap-2 py-4 px-6 primaryBackgroundBg rounded-lg border newBorder">
+                <div className="flex flex-col gap-2 py-4 px-6 bg-muted/50 rounded-xl border border-border">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <Skeleton className="h-4 w-12 rounded" />
-                            <span className="brandColor opacity-75">-</span>
+                            <span className="text-muted-foreground">-</span>
                             <Skeleton className="h-5 w-36 rounded" />
                         </div>
                     </div>
@@ -254,12 +254,12 @@ const AgentAppointmentBookings = () => {
                     return (
                         <div key={date} className="flex flex-col gap-4">
                             {/* Date Header */}
-                            <div className="flex flex-col gap-2 py-4 px-6 primaryBackgroundBg rounded-lg border newBorder">
+                            <div className="flex flex-col gap-2 py-4 px-6 bg-muted/50 rounded-xl border border-border">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                        <span className="text-sm font-medium brandColor opacity-75">{t("date")}</span>
-                                        <span className="brandColor opacity-75">-</span>
-                                        <h3 className="text-base font-bold brandColor">{getFormattedDate(date, t)}</h3>
+                                        <span className="text-sm font-medium text-muted-foreground">{t("date")}</span>
+                                        <span className="text-muted-foreground">-</span>
+                                        <h3 className="text-base font-bold text-foreground">{getFormattedDate(date, t)}</h3>
                                     </div>
                                 </div>
                             </div>
@@ -286,7 +286,7 @@ const AgentAppointmentBookings = () => {
 
                 {appointments.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-12">
-                        <p className="brandColor opacity-75 text-lg">{emptyMessage}</p>
+                        <p className="text-muted-foreground text-lg">{emptyMessage}</p>
                     </div>
                 )}
 
@@ -303,7 +303,7 @@ const AgentAppointmentBookings = () => {
                             of: t("of"),
                             entries: t("entries")
                         }}
-                        className='border-t rounded-tl-xl rounded-tr-xl mb-3'
+                        className='border-t border-border rounded-tl-xl rounded-tr-xl mb-3'
                     />
                 )}
             </div>
@@ -314,7 +314,7 @@ const AgentAppointmentBookings = () => {
         <div className='flex flex-col '>
             {/* Breadcrumb with Filters */}
             <div className='pt-2 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
-                <h1 className='brandColor font-bold text-2xl'>
+                <h1 className='text-foreground font-bold text-2xl'>
                     {t("myAppointments")}
                 </h1>
 
@@ -325,7 +325,7 @@ const AgentAppointmentBookings = () => {
                         setStatusFilter(value);
                         setOffset(0); // Reset to first page when filter changes
                     }}>
-                        <SelectTrigger className="w-full xs:w-[180px] brandColor bg-white newBorder focus:ring-0">
+                        <SelectTrigger className="w-full xs:w-[180px] text-foreground bg-background border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <SelectValue placeholder={t("status")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -344,7 +344,7 @@ const AgentAppointmentBookings = () => {
                         setMeetingTypeFilter(value);
                         setOffset(0); // Reset to first page when filter changes
                     }}>
-                        <SelectTrigger className="w-full xs:w-[180px] brandColor bg-white newBorder focus:ring-0">
+                        <SelectTrigger className="w-full xs:w-[180px] text-foreground bg-background border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <SelectValue placeholder={t("meetingType")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -357,28 +357,28 @@ const AgentAppointmentBookings = () => {
                 </div>
             </div>
 
-            <div className='flex bg-white rounded-xl h-full px-4'>
-                <Tabs dir={isRtl ? "rtl" : "ltr"} value={activeTab} onValueChange={setActiveTab} className="w-full bg-white">
-                    <div className="border-b newBorderColor overflow-x-auto">
+            <div className='flex bg-card border border-border rounded-2xl shadow-card h-full px-4'>
+                <Tabs dir={isRtl ? "rtl" : "ltr"} value={activeTab} onValueChange={setActiveTab} className="w-full bg-card">
+                    <div className="border-b border-border overflow-x-auto">
                         <TabsList className="w-full h-auto bg-transparent p-0 gap-7 rounded-none justify-start">
                             <TabsTrigger
                                 value="upcoming"
-                                className="p-3 rounded-none border-b-2 border-transparent data-[state=active]:primaryBorderColor data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none"
+                                className="p-3 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <span className={`text-sm sm:text-base font-manrope whitespace-nowrap ${activeTab === 'upcoming'
-                                    ? 'font-bold primaryColor'
-                                    : 'font-medium brandColor'
+                                    ? 'font-bold text-primary'
+                                    : 'font-medium text-muted-foreground'
                                     }`}>
                                     {t("upcoming")}
                                 </span>
                             </TabsTrigger>
                             <TabsTrigger
                                 value="previous"
-                                className="p-3 rounded-none border-b-2 border-transparent data-[state=active]:primaryBorderColor data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none"
+                                className="p-3 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <span className={`text-sm sm:text-base font-manrope whitespace-nowrap ${activeTab === 'previous'
-                                    ? 'font-bold primaryColor'
-                                    : 'font-medium brandColor'
+                                    ? 'font-bold text-primary'
+                                    : 'font-medium text-muted-foreground'
                                     }`}>
                                     {t("previous")}
                                 </span>

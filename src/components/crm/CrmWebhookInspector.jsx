@@ -1,4 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { store } from '@/redux/store';
+
+const getAuthHeaders = (extra = {}) => {
+    const token = store.getState()?.User?.jwtToken;
+    return {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...extra,
+    };
+};
 
 /**
  * CrmWebhookInspector — Delivery Inspector & Outbound Webhook Manager for Builders
@@ -40,7 +49,9 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
     const loadWebhooks = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`/api/v1/builder/webhooks?builder_id=${builderId}`);
+            const res = await fetch(`/api/v1/builder/webhooks?builder_id=${builderId}`, {
+                headers: getAuthHeaders(),
+            });
             const json = await res.json();
             if (!json.error && Array.isArray(json.data)) {
                 setWebhooks(json.data);
@@ -62,7 +73,9 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
 
     const loadDeliveries = async (webhookId) => {
         try {
-            const res = await fetch(`/api/v1/builder/webhooks/${webhookId}/deliveries`);
+            const res = await fetch(`/api/v1/builder/webhooks/${webhookId}/deliveries`, {
+                headers: getAuthHeaders(),
+            });
             const json = await res.json();
             if (!json.error) {
                 setDeliveries(json.deliveries?.data || []);
@@ -78,7 +91,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
         try {
             const res = await fetch('/api/v1/builder/webhooks', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({ ...formData, builder_id: builderId }),
             });
             const json = await res.json();
@@ -108,7 +121,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
         setTestingWebhookId(webhookId);
         setTestResult(null);
         try {
-            const res = await fetch(`/api/v1/builder/webhooks/${webhookId}/test`, { method: 'POST' });
+            const res = await fetch(`/api/v1/builder/webhooks/${webhookId}/test`, { method: 'POST', headers: getAuthHeaders() });
             const json = await res.json();
             setTestResult(json);
             if (selectedWebhook?.id === webhookId) {
@@ -124,7 +137,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
     const handleRetryDelivery = async (deliveryId) => {
         setRetryingDeliveryId(deliveryId);
         try {
-            const res = await fetch(`/api/v1/builder/webhooks/deliveries/${deliveryId}/retry`, { method: 'POST' });
+            const res = await fetch(`/api/v1/builder/webhooks/deliveries/${deliveryId}/retry`, { method: 'POST', headers: getAuthHeaders() });
             const json = await res.json();
             if (selectedWebhook) {
                 await loadDeliveries(selectedWebhook.id);
@@ -140,80 +153,71 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
     const getStatusBadge = (status) => {
         switch (status) {
             case 'DELIVERED':
-                return <span style={{ padding: '3px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, backgroundColor: '#D1FAE5', color: '#065F46' }}>✓ DELIVERED</span>;
+                return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">✓ DELIVERED</span>;
             case 'RETRYING':
-                return <span style={{ padding: '3px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, backgroundColor: '#FEF3C7', color: '#92400E' }}>↻ RETRYING</span>;
+                return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400">↻ RETRYING</span>;
             case 'FAILED':
-                return <span style={{ padding: '3px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, backgroundColor: '#FEE2E2', color: '#991B1B' }}>✕ FAILED</span>;
+                return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-destructive/15 text-destructive">✕ FAILED</span>;
             default:
-                return <span style={{ padding: '3px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, backgroundColor: '#F3F4F6', color: '#4B5563' }}>⏳ PENDING</span>;
+                return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-muted text-muted-foreground">⏳ PENDING</span>;
         }
     };
 
     return (
-        <div style={{ fontFamily: 'Inter, system-ui, sans-serif', maxWidth: 1200, margin: '0 auto', padding: '24px 16px', color: '#1F2937' }}>
+        <div className="max-w-6xl mx-auto px-4 py-6 text-foreground font-sans">
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, borderBottom: '1px solid #E5E7EB', paddingBottom: 16 }}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-border">
                 <div>
-                    <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: '#111827' }}>
+                    <h1 className="text-2xl font-extrabold text-foreground m-0">
                         🔌 Enterprise Outbound CRM Webhook Hub
                     </h1>
-                    <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6B7280' }}>
+                    <p className="mt-1 text-sm text-muted-foreground">
                         Real-time lead push to external builder CRMs (Sell.Do, LeadSquared, Zoho CRM) with HMAC-SHA256 signing & 5-retry exponential backoff.
                     </p>
                 </div>
                 <button
                     onClick={() => setShowCreateModal(true)}
-                    style={{
-                        backgroundColor: '#2563EB',
-                        color: '#FFF',
-                        border: 'none',
-                        padding: '10px 18px',
-                        borderRadius: 8,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                    }}
+                    className="bg-primary text-primary-foreground hover:opacity-90 px-4 py-2.5 rounded-xl font-semibold text-sm shadow-card transition-opacity shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     + Add CRM Webhook
                 </button>
             </div>
 
             {/* Main Content Layout */}
-            <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 24 }}>
+            <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
                 {/* Left Sidebar: Webhook Endpoints List */}
                 <div>
-                    <h3 style={{ fontSize: 14, fontWeight: 700, textTransform: 'uppercase', color: '#6B7280', margin: '0 0 12px' }}>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">
                         Configured Webhooks ({webhooks.length})
                     </h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div className="flex flex-col gap-2.5">
                         {webhooks.map((wh) => {
                             const isSelected = selectedWebhook?.id === wh.id;
                             return (
                                 <div
                                     key={wh.id}
                                     onClick={() => selectWebhook(wh)}
-                                    style={{
-                                        padding: 14,
-                                        borderRadius: 8,
-                                        border: isSelected ? '2px solid #2563EB' : '1px solid #E5E7EB',
-                                        backgroundColor: isSelected ? '#EFF6FF' : '#FFF',
-                                        cursor: 'pointer',
-                                        transition: 'all 0.15s ease',
-                                    }}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') selectWebhook(wh); }}
+                                    className={`p-3.5 rounded-2xl border cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                        isSelected
+                                            ? 'border-2 border-primary bg-primary/10 shadow-card'
+                                            : 'border-border bg-card hover:border-primary/40 shadow-soft-xs'
+                                    }`}
                                 >
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                                        <span style={{ fontSize: 12, fontWeight: 800, color: '#1E40AF', backgroundColor: '#DBEAFE', padding: '2px 6px', borderRadius: 4 }}>
+                                    <div className="flex justify-between items-center mb-1.5">
+                                        <span className="text-xs font-extrabold text-primary bg-primary/10 px-2 py-0.5 rounded-lg">
                                             {wh.crm_type}
                                         </span>
-                                        <span style={{ fontSize: 11, fontWeight: 600, color: wh.is_active ? '#059669' : '#9CA3AF' }}>
+                                        <span className={`text-[11px] font-semibold ${wh.is_active ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>
                                             {wh.is_active ? '● Active' : '○ Inactive'}
                                         </span>
                                     </div>
-                                    <div style={{ fontSize: 13, fontWeight: 600, color: '#111827', wordBreak: 'break-all' }}>
+                                    <div className="text-[13px] font-semibold text-foreground break-all">
                                         {wh.webhook_url}
                                     </div>
-                                    <div style={{ fontSize: 11, color: '#6B7280', marginTop: 6, display: 'flex', justifyContent: 'space-between' }}>
+                                    <div className="text-[11px] text-muted-foreground mt-1.5 flex justify-between">
                                         <span>Retries: {wh.retry_limit ?? 5}</span>
                                         <span>Status: {wh.last_status ?? 'Idle'}</span>
                                     </div>
@@ -222,7 +226,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
                         })}
 
                         {webhooks.length === 0 && !loading && (
-                            <div style={{ padding: 24, textAlign: 'center', border: '1px dashed #D1D5DB', borderRadius: 8, color: '#6B7280', fontSize: 13 }}>
+                            <div className="p-6 text-center border border-dashed border-border rounded-2xl text-muted-foreground text-xs bg-card">
                                 No webhooks configured. Add your first CRM endpoint to begin syncing leads.
                             </div>
                         )}
@@ -231,46 +235,37 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
 
                 {/* Right Pane: Selected Webhook Details & Delivery Inspector */}
                 {selectedWebhook ? (
-                    <div>
+                    <div className="min-w-0">
                         {/* Selected Webhook Summary Card */}
-                        <div style={{ backgroundColor: '#FFF', border: '1px solid #E5E7EB', borderRadius: 10, padding: 18, marginBottom: 20 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                <div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>
+                        <div className="bg-card border border-border rounded-2xl p-5 mb-5 shadow-card">
+                            <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                        <h2 className="text-lg font-bold text-foreground m-0">
                                             {selectedWebhook.crm_type} Destination
                                         </h2>
-                                        <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 4, backgroundColor: '#E0E7FF', color: '#4338CA', fontWeight: 600 }}>
+                                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
                                             Max 5 Retries
                                         </span>
                                     </div>
-                                    <p style={{ margin: '4px 0 10px', fontSize: 13, color: '#4B5563', wordBreak: 'break-all' }}>
-                                        <strong>Endpoint:</strong> {selectedWebhook.webhook_url}
+                                    <p className="mt-1.5 mb-2.5 text-[13px] text-muted-foreground break-all">
+                                        <strong className="text-foreground">Endpoint:</strong> {selectedWebhook.webhook_url}
                                     </p>
-                                    <div style={{ display: 'flex', gap: 16, fontSize: 12, color: '#6B7280' }}>
+                                    <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
                                         <div>
-                                            <strong>HMAC Secret:</strong> <code style={{ backgroundColor: '#F3F4F6', padding: '2px 6px', borderRadius: 4 }}>{selectedWebhook.secret_key ? `${selectedWebhook.secret_key.substring(0, 14)}...` : 'whsec_••••'}</code>
+                                            <strong className="text-foreground">HMAC Secret:</strong> <code className="bg-muted px-1.5 py-0.5 rounded text-foreground">{selectedWebhook.secret_key ? `${selectedWebhook.secret_key.substring(0, 14)}...` : 'whsec_••••'}</code>
                                         </div>
                                         <div>
-                                            <strong>Events:</strong> {(selectedWebhook.events || ['lead.created']).join(', ')}
+                                            <strong className="text-foreground">Events:</strong> {(selectedWebhook.events || ['lead.created']).join(', ')}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div style={{ display: 'flex', gap: 8 }}>
+                                <div className="flex gap-2 shrink-0">
                                     <button
                                         onClick={() => handleSendTestPing(selectedWebhook.id)}
                                         disabled={testingWebhookId === selectedWebhook.id}
-                                        style={{
-                                            backgroundColor: '#4B5563',
-                                            color: '#FFF',
-                                            border: 'none',
-                                            padding: '8px 14px',
-                                            borderRadius: 6,
-                                            fontSize: 12,
-                                            fontWeight: 600,
-                                            cursor: 'pointer',
-                                        }}
+                                        className="bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         {testingWebhookId === selectedWebhook.id ? 'Sending Ping...' : '⚡ Test Connection'}
                                     </button>
@@ -279,80 +274,80 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
 
                             {/* Test Result Toast */}
                             {testResult && (
-                                <div style={{ marginTop: 12, padding: 10, borderRadius: 6, fontSize: 12, backgroundColor: testResult.error ? '#FEE2E2' : '#D1FAE5', color: testResult.error ? '#991B1B' : '#065F46' }}>
+                                <div className={`mt-3 p-3 rounded-xl text-xs font-medium ${testResult.error ? 'bg-destructive/15 text-destructive border border-destructive/30' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'}`}>
                                     {testResult.message}
                                 </div>
                             )}
                         </div>
 
                         {/* Delivery Metrics Bar */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
-                            <div style={{ backgroundColor: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: 8, padding: 12, textAlign: 'center' }}>
-                                <div style={{ fontSize: 20, fontWeight: 800, color: '#111827' }}>{metrics.total}</div>
-                                <div style={{ fontSize: 11, color: '#6B7280', textTransform: 'uppercase' }}>Total Attempts</div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                            <div className="bg-card border border-border rounded-2xl p-3.5 text-center shadow-card">
+                                <div className="text-xl font-extrabold text-foreground">{metrics.total}</div>
+                                <div className="text-[11px] text-muted-foreground uppercase font-semibold">Total Attempts</div>
                             </div>
-                            <div style={{ backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 8, padding: 12, textAlign: 'center' }}>
-                                <div style={{ fontSize: 20, fontWeight: 800, color: '#059669' }}>{metrics.delivered}</div>
-                                <div style={{ fontSize: 11, color: '#047857', textTransform: 'uppercase' }}>Delivered (2xx)</div>
+                            <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-2xl p-3.5 text-center shadow-card">
+                                <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">{metrics.delivered}</div>
+                                <div className="text-[11px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold">Delivered (2xx)</div>
                             </div>
-                            <div style={{ backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 8, padding: 12, textAlign: 'center' }}>
-                                <div style={{ fontSize: 20, fontWeight: 800, color: '#D97706' }}>{metrics.retrying}</div>
-                                <div style={{ fontSize: 11, color: '#B45309', textTransform: 'uppercase' }}>Retrying (Backoff)</div>
+                            <div className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 text-center shadow-card">
+                                <div className="text-xl font-extrabold text-amber-600 dark:text-amber-400">{metrics.retrying}</div>
+                                <div className="text-[11px] text-amber-700 dark:text-amber-300 uppercase font-semibold">Retrying (Backoff)</div>
                             </div>
-                            <div style={{ backgroundColor: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 8, padding: 12, textAlign: 'center' }}>
-                                <div style={{ fontSize: 20, fontWeight: 800, color: '#DC2626' }}>{metrics.failed}</div>
-                                <div style={{ fontSize: 11, color: '#B91C1C', textTransform: 'uppercase' }}>Failed / Dead</div>
+                            <div className="bg-destructive/10 border border-destructive/25 rounded-2xl p-3.5 text-center shadow-card">
+                                <div className="text-xl font-extrabold text-destructive">{metrics.failed}</div>
+                                <div className="text-[11px] text-destructive uppercase font-semibold">Failed / Dead</div>
                             </div>
                         </div>
 
                         {/* Real-Time Delivery Inspector Table */}
-                        <div style={{ backgroundColor: '#FFF', border: '1px solid #E5E7EB', borderRadius: 10, overflow: 'hidden' }}>
-                            <div style={{ padding: '14px 18px', borderBottom: '1px solid #E5E7EB', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>
+                        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-card">
+                            <div className="px-5 py-3.5 border-b border-border flex justify-between items-center">
+                                <h3 className="text-[15px] font-bold text-foreground m-0">
                                     🔍 Real-Time Delivery Inspector
                                 </h3>
                                 <button
                                     onClick={() => loadDeliveries(selectedWebhook.id)}
-                                    style={{ background: 'none', border: 'none', color: '#2563EB', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                                    className="text-primary hover:underline text-xs font-semibold cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     ↻ Refresh Logs
                                 </button>
                             </div>
 
-                            <div style={{ overflowX: 'auto' }}>
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, textAlign: 'left' }}>
+                            <div className="overflow-x-auto">
+                                <table className="w-full border-collapse text-[13px] text-start">
                                     <thead>
-                                        <tr style={{ backgroundColor: '#F9FAFB', borderBottom: '1px solid #E5E7EB', color: '#6B7280', fontSize: 11, textTransform: 'uppercase' }}>
-                                            <th style={{ padding: '10px 14px' }}>Status</th>
-                                            <th style={{ padding: '10px 14px' }}>HTTP Code</th>
-                                            <th style={{ padding: '10px 14px' }}>Event</th>
-                                            <th style={{ padding: '10px 14px' }}>Attempt</th>
-                                            <th style={{ padding: '10px 14px' }}>Latency</th>
-                                            <th style={{ padding: '10px 14px' }}>Timestamp</th>
-                                            <th style={{ padding: '10px 14px', textAlign: 'right' }}>Actions</th>
+                                        <tr className="bg-muted/60 border-b border-border text-muted-foreground text-[11px] uppercase">
+                                            <th className="px-3.5 py-2.5 text-start">Status</th>
+                                            <th className="px-3.5 py-2.5 text-start">HTTP Code</th>
+                                            <th className="px-3.5 py-2.5 text-start">Event</th>
+                                            <th className="px-3.5 py-2.5 text-start">Attempt</th>
+                                            <th className="px-3.5 py-2.5 text-start">Latency</th>
+                                            <th className="px-3.5 py-2.5 text-start">Timestamp</th>
+                                            <th className="px-3.5 py-2.5 text-end">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {deliveries.map((del) => (
-                                            <tr key={del.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
-                                                <td style={{ padding: '12px 14px' }}>{getStatusBadge(del.status)}</td>
-                                                <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 600 }}>
+                                            <tr key={del.id} className="border-b border-border/60 hover:bg-muted/30 transition-colors">
+                                                <td className="px-3.5 py-3">{getStatusBadge(del.status)}</td>
+                                                <td className="px-3.5 py-3 font-mono font-semibold text-foreground">
                                                     {del.response_status ? `${del.response_status}` : '—'}
                                                 </td>
-                                                <td style={{ padding: '12px 14px' }}>
-                                                    <span style={{ backgroundColor: '#F3F4F6', padding: '2px 6px', borderRadius: 4, fontSize: 11 }}>
+                                                <td className="px-3.5 py-3">
+                                                    <span className="bg-muted text-foreground px-2 py-0.5 rounded text-[11px]">
                                                         {del.event}
                                                     </span>
                                                 </td>
-                                                <td style={{ padding: '12px 14px' }}>{del.attempt} / 5</td>
-                                                <td style={{ padding: '12px 14px' }}>{del.duration_ms ? `${del.duration_ms}ms` : '—'}</td>
-                                                <td style={{ padding: '12px 14px', color: '#6B7280', fontSize: 12 }}>
+                                                <td className="px-3.5 py-3 text-foreground">{del.attempt} / 5</td>
+                                                <td className="px-3.5 py-3 text-foreground">{del.duration_ms ? `${del.duration_ms}ms` : '—'}</td>
+                                                <td className="px-3.5 py-3 text-muted-foreground text-xs">
                                                     {new Date(del.created_at).toLocaleTimeString()}
                                                 </td>
-                                                <td style={{ padding: '12px 14px', textAlign: 'right' }}>
+                                                <td className="px-3.5 py-3 text-end">
                                                     <button
                                                         onClick={() => setInspectPayload(del)}
-                                                        style={{ background: 'none', border: '1px solid #D1D5DB', borderRadius: 4, padding: '4px 8px', fontSize: 11, cursor: 'pointer', marginRight: 6 }}
+                                                        className="border border-border bg-background hover:bg-muted text-foreground rounded-lg px-2.5 py-1 text-[11px] font-medium me-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     >
                                                         Payload
                                                     </button>
@@ -360,7 +355,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
                                                         <button
                                                             onClick={() => handleRetryDelivery(del.id)}
                                                             disabled={retryingDeliveryId === del.id}
-                                                            style={{ backgroundColor: '#F59E0B', color: '#FFF', border: 'none', borderRadius: 4, padding: '4px 8px', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}
+                                                            className="bg-amber-500 hover:bg-amber-600 text-white rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                         >
                                                             {retryingDeliveryId === del.id ? '...' : '↻ Retry'}
                                                         </button>
@@ -371,7 +366,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
 
                                         {deliveries.length === 0 && (
                                             <tr>
-                                                <td colSpan={7} style={{ padding: 32, textAlign: 'center', color: '#9CA3AF' }}>
+                                                <td colSpan={7} className="p-8 text-center text-muted-foreground text-xs">
                                                     No webhook delivery logs recorded yet. Send a test ping or generate a new lead to inspect deliveries.
                                                 </td>
                                             </tr>
@@ -382,7 +377,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
                         </div>
                     </div>
                 ) : (
-                    <div style={{ backgroundColor: '#F9FAFB', border: '1px dashed #D1D5DB', borderRadius: 10, padding: 48, textAlign: 'center', color: '#6B7280' }}>
+                    <div className="bg-card border border-dashed border-border rounded-2xl p-12 text-center text-muted-foreground text-sm">
                         Select or configure a CRM webhook from the left pane to view deliveries and metrics.
                     </div>
                 )}
@@ -390,20 +385,20 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
 
             {/* Modal: Create Webhook */}
             {showCreateModal && (
-                <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
-                    <div style={{ backgroundColor: '#FFF', borderRadius: 12, padding: 24, maxWidth: 520, width: '100%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Connect Builder CRM</h3>
-                            <button onClick={() => setShowCreateModal(false)} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#9CA3AF' }}>✕</button>
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-[1000] p-4">
+                    <div className="bg-card text-card-foreground border border-border rounded-2xl p-6 max-w-lg w-full shadow-soft-lg">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="m-0 text-lg font-bold text-foreground">Connect Builder CRM</h3>
+                            <button onClick={() => setShowCreateModal(false)} className="text-muted-foreground hover:text-foreground text-lg p-1 rounded-lg hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">✕</button>
                         </div>
 
-                        <form onSubmit={handleCreateWebhook}>
-                            <div style={{ marginBottom: 14 }}>
-                                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>CRM Platform</label>
+                        <form onSubmit={handleCreateWebhook} className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-semibold text-foreground mb-1.5">CRM Platform</label>
                                 <select
                                     value={formData.crm_type}
                                     onChange={(e) => setFormData({ ...formData, crm_type: e.target.value })}
-                                    style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                    className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     {CRM_OPTIONS.map((opt) => (
                                         <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -411,40 +406,40 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
                                 </select>
                             </div>
 
-                            <div style={{ marginBottom: 14 }}>
-                                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Webhook Ingestion URL *</label>
+                            <div>
+                                <label className="block text-xs font-semibold text-foreground mb-1.5">Webhook Ingestion URL *</label>
                                 <input
                                     type="url"
                                     required
                                     placeholder="https://api.sell.do/api/leads or https://api-in.leadsquared.com/..."
                                     value={formData.webhook_url}
                                     onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })}
-                                    style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                    className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                             </div>
 
-                            <div style={{ marginBottom: 14 }}>
-                                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>API Key / Auth Token (Optional)</label>
+                            <div>
+                                <label className="block text-xs font-semibold text-foreground mb-1.5">API Key / Auth Token (Optional)</label>
                                 <input
                                     type="text"
                                     placeholder="Sell.Do API Key / LeadSquared AccessKey / Bearer Token"
                                     value={formData.api_key}
                                     onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
-                                    style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                    className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                             </div>
 
-                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
+                            <div className="flex justify-end gap-2.5 pt-2">
                                 <button
                                     type="button"
                                     onClick={() => setShowCreateModal(false)}
-                                    style={{ padding: '8px 14px', borderRadius: 6, border: '1px solid #D1D5DB', backgroundColor: '#FFF', cursor: 'pointer' }}
+                                    className="px-4 py-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
-                                    style={{ padding: '8px 18px', borderRadius: 6, border: 'none', backgroundColor: '#2563EB', color: '#FFF', fontWeight: 600, cursor: 'pointer' }}
+                                    className="px-5 py-2 rounded-xl bg-primary text-primary-foreground hover:opacity-90 font-semibold text-sm transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     Save & Connect
                                 </button>
@@ -456,33 +451,33 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
 
             {/* Modal: Inspect Payload */}
             {inspectPayload && (
-                <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
-                    <div style={{ backgroundColor: '#FFF', borderRadius: 12, padding: 24, maxWidth: 650, width: '100%', maxHeight: '85vh', overflowY: 'auto' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-[1000] p-4">
+                    <div className="bg-card text-card-foreground border border-border rounded-2xl p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-soft-lg space-y-4">
+                        <div className="flex justify-between items-center">
+                            <h3 className="m-0 text-base font-bold text-foreground">
                                 Delivery #{inspectPayload.id} Payload & Headers
                             </h3>
-                            <button onClick={() => setInspectPayload(null)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer' }}>✕</button>
+                            <button onClick={() => setInspectPayload(null)} className="text-muted-foreground hover:text-foreground text-lg p-1 rounded-lg hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">✕</button>
                         </div>
 
-                        <div style={{ marginBottom: 14 }}>
-                            <h4 style={{ fontSize: 12, textTransform: 'uppercase', color: '#6B7280', margin: '0 0 6px' }}>Request Headers (with HMAC)</h4>
-                            <pre style={{ backgroundColor: '#1E293B', color: '#E2E8F0', padding: 12, borderRadius: 6, fontSize: 11, overflowX: 'auto' }}>
+                        <div>
+                            <h4 className="text-xs uppercase font-bold text-muted-foreground mb-1.5">Request Headers (with HMAC)</h4>
+                            <pre className="bg-slate-900 text-slate-200 p-3 rounded-xl text-[11px] overflow-x-auto border border-border">
                                 {JSON.stringify(inspectPayload.request_headers, null, 2)}
                             </pre>
                         </div>
 
-                        <div style={{ marginBottom: 14 }}>
-                            <h4 style={{ fontSize: 12, textTransform: 'uppercase', color: '#6B7280', margin: '0 0 6px' }}>Request Body (Formatted for {inspectPayload.crm_type})</h4>
-                            <pre style={{ backgroundColor: '#1E293B', color: '#E2E8F0', padding: 12, borderRadius: 6, fontSize: 11, overflowX: 'auto' }}>
+                        <div>
+                            <h4 className="text-xs uppercase font-bold text-muted-foreground mb-1.5">Request Body (Formatted for {inspectPayload.crm_type})</h4>
+                            <pre className="bg-slate-900 text-slate-200 p-3 rounded-xl text-[11px] overflow-x-auto border border-border">
                                 {inspectPayload.request_payload}
                             </pre>
                         </div>
 
                         {inspectPayload.response_body && (
                             <div>
-                                <h4 style={{ fontSize: 12, textTransform: 'uppercase', color: '#6B7280', margin: '0 0 6px' }}>Response Body</h4>
-                                <pre style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', color: '#334155', padding: 12, borderRadius: 6, fontSize: 11, overflowX: 'auto' }}>
+                                <h4 className="text-xs uppercase font-bold text-muted-foreground mb-1.5">Response Body</h4>
+                                <pre className="bg-muted border border-border text-foreground p-3 rounded-xl text-[11px] overflow-x-auto">
                                     {inspectPayload.response_body}
                                 </pre>
                             </div>

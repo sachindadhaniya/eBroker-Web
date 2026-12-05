@@ -239,11 +239,11 @@ const LocationPicker = ({
     const getTypeBadge = (type) => {
         switch (type) {
             case "city":
-                return <span className="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-medium">City</span>;
+                return <span className="text-xs px-2 py-0.5 rounded-full bg-info/15 text-info font-medium">City</span>;
             case "locality":
-                return <span className="text-xs px-2 py-0.5 rounded bg-green-100 text-green-700 font-medium">Locality</span>;
+                return <span className="text-xs px-2 py-0.5 rounded-full bg-success/15 text-success font-medium">Locality</span>;
             case "society":
-                return <span className="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-700 font-medium">Society</span>;
+                return <span className="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">Society</span>;
             default:
                 return null;
         }
@@ -254,14 +254,14 @@ const LocationPicker = ({
             <div className={`grid grid-cols-1 md:grid-cols-3 gap-3 ${className}`}>
                 {/* City Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        City {required && <span className="text-red-500">*</span>}
+                    <label className="block text-sm font-medium text-foreground mb-1">
+                        City {required && <span className="text-destructive">*</span>}
                     </label>
                     <select
                         value={selectedCityId}
                         onChange={handleCityChange}
                         disabled={disabled}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                        className="w-full px-3 py-2 border border-input bg-background text-foreground rounded-xl shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                     >
                         <option value="">Select City</option>
                         {cities.map((c) => (
@@ -274,14 +274,14 @@ const LocationPicker = ({
 
                 {/* Locality Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-foreground mb-1">
                         Locality
                     </label>
                     <select
                         value={selectedLocalityId}
                         onChange={handleLocalityChange}
                         disabled={disabled || !selectedCityId}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:bg-gray-100"
+                        className="w-full px-3 py-2 border border-input bg-background text-foreground rounded-xl shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-muted disabled:opacity-60"
                     >
                         <option value="">Select Locality</option>
                         {localities.map((l) => (
@@ -294,14 +294,14 @@ const LocationPicker = ({
 
                 {/* Society Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-foreground mb-1">
                         Society / Project
                     </label>
                     <select
                         value={selectedSocietyId}
                         onChange={handleSocietyChange}
                         disabled={disabled || !selectedLocalityId}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:bg-gray-100"
+                        className="w-full px-3 py-2 border border-input bg-background text-foreground rounded-xl shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-muted disabled:opacity-60"
                     >
                         <option value="">Select Society / Building</option>
                         {societies.map((s) => (
@@ -318,7 +318,7 @@ const LocationPicker = ({
     return (
         <div ref={containerRef} className={`relative w-full ${className}`}>
             <div className="relative flex items-center">
-                <span className="absolute left-3 text-gray-400">
+                <span className="absolute start-3 text-muted-foreground pointer-events-none">
                     <IoLocationOutline className="w-5 h-5" />
                 </span>
 
@@ -330,11 +330,11 @@ const LocationPicker = ({
                     onKeyDown={handleKeyDown}
                     disabled={disabled}
                     placeholder={placeholder}
-                    className="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition duration-150"
+                    className="w-full ps-10 pe-10 py-2.5 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-input rounded-xl shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150"
                 />
 
                 {isLoading && (
-                    <span className="absolute right-3">
+                    <span className="absolute end-3">
                         <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent"></div>
                     </span>
                 )}
@@ -343,7 +343,8 @@ const LocationPicker = ({
                     <button
                         type="button"
                         onClick={clearSelection}
-                        className="absolute right-3 text-gray-400 hover:text-gray-600 transition"
+                        aria-label="Clear location"
+                        className="absolute end-3 text-muted-foreground hover:text-foreground transition rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <IoCloseCircleOutline className="w-5 h-5" />
                     </button>
@@ -352,24 +353,24 @@ const LocationPicker = ({
 
             {/* Suggestions Dropdown */}
             {isOpen && suggestions.length > 0 && (
-                <ul className="absolute z-50 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg divide-y divide-gray-100">
+                <ul className="absolute z-50 start-0 end-0 mt-1 max-h-64 overflow-y-auto bg-popover text-popover-foreground border border-border rounded-2xl shadow-card divide-y divide-border/60">
                     {suggestions.map((item, idx) => (
                         <li
                             key={`${item.type}-${item.id}`}
                             onClick={() => handleSelectSuggestion(item)}
                             onMouseEnter={() => setHighlightedIndex(idx)}
                             className={`px-4 py-2.5 flex items-center justify-between cursor-pointer text-sm transition ${
-                                highlightedIndex === idx ? "bg-gray-50 text-primary" : "text-gray-700"
+                                highlightedIndex === idx ? "bg-muted text-primary" : "text-foreground hover:bg-muted/60"
                             }`}
                         >
-                            <div className="flex items-center space-x-2 truncate">
-                                <IoLocationOutline className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                            <div className="flex items-center gap-2 truncate">
+                                <IoLocationOutline className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                                 <span className="font-medium truncate">{item.display_name}</span>
                                 {item.translated_name && item.translated_name !== item.name && (
-                                    <span className="text-xs text-gray-400">({item.translated_name})</span>
+                                    <span className="text-xs text-muted-foreground">({item.translated_name})</span>
                                 )}
                             </div>
-                            <div className="ml-2 flex-shrink-0">
+                            <div className="ms-2 flex-shrink-0">
                                 {getTypeBadge(item.type)}
                             </div>
                         </li>

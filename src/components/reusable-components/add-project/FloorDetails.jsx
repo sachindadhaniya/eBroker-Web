@@ -63,7 +63,7 @@ const FloorCard = ({
     const floorHeading = `${getOrdinal(index)} floor`;
 
     return (
-        <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col items-start overflow-hidden">
+        <div className="w-full bg-card text-card-foreground rounded-2xl border newBorderColor shadow-card flex flex-col items-start overflow-hidden">
             {/* Floor Card Header */}
             <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-3 sm:gap-4">
@@ -85,7 +85,7 @@ const FloorCard = ({
                         type="button"
                         onClick={() => handleRemoveFloor(index)}
                         aria-label={t("remove")}
-                        className="p-2 rounded-xl hover:bg-red-50 text-neutral-400 hover:text-red-500 transition-colors cursor-pointer"
+                        className="p-2 rounded-xl hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <HiOutlineTrash className="w-5 h-5" />
                     </button>
@@ -126,12 +126,12 @@ const FloorCard = ({
                             />
                             <button
                                 type="button"
-                                className="absolute top-2 right-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer"
+                                className="absolute top-2 end-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => removeFloorImgs(index)}
                             >
                                 <FaTimes size={12} />
                             </button>
-                            <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-3 py-2 flex justify-between items-center">
+                            <div className="absolute bottom-0 start-0 end-0 bg-black/60 text-white text-xs px-3 py-2 flex justify-between items-center">
                                 <span className="truncate max-w-[70%] font-medium">
                                     {typeof floor.floorImage === 'string'
                                         ? floor.floorImage.split('/').pop()
@@ -264,7 +264,7 @@ const FloorDetails = ({
                 <button
                     type="button"
                     onClick={handleAddFloor}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-lg primaryBg text-white font-medium text-sm sm:text-base hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl primaryBg text-primary-foreground font-medium text-sm sm:text-base hover:opacity-90 transition-opacity cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <HiOutlinePlusCircle className="w-5 h-5" />
                     <span>{t("addFloor")}</span>

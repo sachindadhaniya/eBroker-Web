@@ -86,7 +86,7 @@ export const SeoSummary = ({ meta, kind = "property", slug = "", title = "", ogI
                         <button
                             type="button"
                             onClick={handleAddOgClick}
-                            className="shrink-0 primaryBg text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                            className="shrink-0 bg-primary text-primary-foreground rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/90 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("ogImageNudgeAction")}
                         </button>
@@ -94,8 +94,8 @@ export const SeoSummary = ({ meta, kind = "property", slug = "", title = "", ogI
                     </div>
                 )}
                 <div className="flex flex-col gap-1 p-3 sm:p-4 min-w-0">
-                <span className="text-green-800 text-xs truncate" dir="ltr">{`${WEB_HOST}${buildListingPath(kind, slug, title)}`}</span>
-                {shownTitle && <span className="text-blue-800 text-sm sm:text-base font-semibold truncate">{shownTitle}</span>}
+                <span className="text-success text-xs truncate" dir="ltr">{`${WEB_HOST}${buildListingPath(kind, slug, title)}`}</span>
+                {shownTitle && <span className="text-primary text-sm sm:text-base font-semibold truncate">{shownTitle}</span>}
                 {shownDescription && <p className="leadColor text-xs sm:text-sm line-clamp-2 break-words">{shownDescription}</p>}
                 {!shownTitle && !shownDescription && onEditSeo && (
                     <div className="flex flex-col mt-1">

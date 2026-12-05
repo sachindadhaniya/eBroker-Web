@@ -686,27 +686,27 @@ const activeLang = useActiveLocale();
             }}
           >
             <div className="container px-3 md:px-2 lg:px-0">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 {topBarShowContact ? (
-                  <div className="flex items-center gap-2.5 lg:gap-4">
+                  <div className="flex items-center gap-3 lg:gap-5">
                     {webSettings?.company_email && (
                       <Link
                         href={`mailto:${webSettings?.company_email}`}
-                        className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
+                        className="flex items-center gap-2 text-xs font-medium text-white/90 hover:text-white transition-colors"
                       >
                         <MdEmail
-                          className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
+                          className="rounded-full bg-white/15 p-1 text-white w-6 h-6 shrink-0"
                         />
-                        {webSettings?.company_email}
+                        <span className="truncate">{webSettings?.company_email}</span>
                       </Link>
                     )}
                     {webSettings?.company_tel1 && (
                       <Link
                         href={`tel:${webSettings?.company_tel1}`}
-                        className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
+                        className="flex items-center gap-2 text-xs font-medium text-white/90 hover:text-white transition-colors"
                       >
                         <FaPhone
-                          className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
+                          className="rounded-full bg-white/15 p-1 text-white w-6 h-6 shrink-0"
                         />
                         <span className="ltr-number">{webSettings?.company_tel1}</span>
                       </Link>
@@ -714,23 +714,23 @@ const activeLang = useActiveLocale();
                     {webSettings?.company_tel2 && (
                       <Link
                         href={`tel:${webSettings?.company_tel2}`}
-                        className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm"
+                        className="flex items-center gap-2 text-xs font-medium text-white/90 hover:text-white transition-colors"
                       >
                         <FaPhone
-                          className="rounded-full bg-[#FFFFFF3D] p-0.5 lg:p-1 text-white w-5 h-5 lg:w-[26px] lg:h-[26px]"
+                          className="rounded-full bg-white/15 p-1 text-white w-6 h-6 shrink-0"
                         />
                         <span className="ltr-number">{webSettings?.company_tel2}</span>
                       </Link>
                     )}
                   </div>
                 ) : <div /> }
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
 
                   {/* Dynamic Top Bar Audience Links */}
                   {topBarAudienceEnabled && topBarLinks.length > 0 && (
-                    <div className="hidden xl:flex items-center gap-3 text-xs font-medium text-white/90">
+                    <div className="hidden xl:flex items-center gap-2.5 text-xs font-medium text-white/90">
                       {topBarLinks.map((tbLink, idx) => (
-                        <span key={tbLink.id || idx} className="flex items-center gap-3">
+                        <span key={tbLink.id || idx} className="flex items-center gap-2.5">
                           <Link
                             href={tbLink.route || '#'}
                             target={tbLink.open_new_tab ? '_blank' : undefined}
@@ -738,7 +738,7 @@ const activeLang = useActiveLocale();
                           >
                             {t(tbLink.id) && t(tbLink.id) !== tbLink.id ? t(tbLink.id) : tbLink.title}
                           </Link>
-                          {idx < topBarLinks.length - 1 && <span className="text-white/40">|</span>}
+                          {idx < topBarLinks.length - 1 && <span className="text-white/30">•</span>}
                         </span>
                       ))}
                     </div>
@@ -748,32 +748,34 @@ const activeLang = useActiveLocale();
                   className="relative country-dropdown hidden lg:block"
                   onClick={handleShowCountryDropdown}
                 >
-                  <button className="flex items-center gap-1 text-sm font-medium rounded-full bg-[#FFFFFF3D] px-2 py-1 text-white focus:outline-none">
+                  <button
+                    type="button"
+                    aria-expanded={showCountryDropdown}
+                    className="flex items-center gap-1.5 text-xs font-medium rounded-full bg-white/15 hover:bg-white/25 border border-white/15 px-2.5 py-1 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  >
                     {countries && activeCountry ? (activeCountry.id === null ? t("all") : activeCountry.name) : t("all")}
-                    {countries?.length > 0 && <FaChevronDown size={10} />}
+                    {countries?.length > 0 && <FaChevronDown size={10} className={`transition-transform duration-200 ${showCountryDropdown ? "rotate-180" : ""}`} />}
                   </button>
 
                   {showCountryDropdown && (
                     <div
-                      className="absolute right-0 top-3 z-[9999] mt-2 w-[140px] rounded-md border border-gray-100 bg-white shadow-lg"
+                      className="absolute end-0 top-full z-[9999] mt-2 w-[160px] rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 shadow-xl text-slate-800 dark:text-slate-100"
                     >
                       <div
                         key="all"
-                        className="hover:primaryColor hover:primaryBorderColor group block cursor-pointer border-b-2 border-dashed px-3 py-2 text-black transition-all duration-150 last:border-b-0"
+                        className="mx-1.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 hover:primaryColor transition-colors"
                         onClick={() => {
                           handleCountryChange({ id: null, name: t("all") });
                           setShowCountryDropdown(false);
                           setOpenMenu(null);
                         }}
                       >
-                        <span className="transition-all duration-150 group-hover:ml-2">
-                          {t("all")}
-                        </span>
+                        {t("all")}
                       </div>
                       {countries?.map((country) => (
                         <div
                           key={country.id}
-                          className="hover:primaryColor hover:primaryBorderColor group block cursor-pointer border-b-2 border-dashed px-3 py-2 text-black transition-all duration-150 last:border-b-0"
+                          className="mx-1.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 hover:primaryColor transition-colors"
                           onClick={() => {
                             handleCountryChange(country);
 
@@ -781,10 +783,7 @@ const activeLang = useActiveLocale();
                             setOpenMenu(null);
                           }}
                         >
-                          <span className="transition-all duration-150 group-hover:ml-2">
-
-                            {country.name}
-                          </span>
+                          {country.name}
                         </div>
                       ))}
                     </div>
@@ -797,29 +796,31 @@ const activeLang = useActiveLocale();
                   className="relative language-dropdown hidden lg:block"
                   onClick={handleShowLanguageDropdown}
                 >
-                  <button className="flex items-center gap-1 text-sm font-medium rounded-full bg-[#FFFFFF3D] px-2 py-1 text-white focus:outline-none">
+                  <button
+                    type="button"
+                    aria-expanded={showLangDropdown}
+                    className="flex items-center gap-1.5 text-xs font-medium rounded-full bg-white/15 hover:bg-white/25 border border-white/15 px-2.5 py-1 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  >
                     {languages.find((lang) => lang.code === currentLang)
                       ?.name || t("language")}
-                    {languages?.length > 1 && <FaChevronDown size={10} />}
+                    {languages?.length > 1 && <FaChevronDown size={10} className={`transition-transform duration-200 ${showLangDropdown ? "rotate-180" : ""}`} />}
                   </button>
 
                   {showLangDropdown && (
                     <div
-                      className="absolute right-0 top-3 z-[9999] mt-2 w-[110px] rounded-md border border-gray-100 bg-white shadow-lg"
+                      className="absolute end-0 top-full z-[9999] mt-2 w-[130px] rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 shadow-xl text-slate-800 dark:text-slate-100"
                     >
                       {languages.map((lang) => (
                         <div
                           key={lang.code}
-                          className="hover:primaryColor hover:primaryBorderColor group block cursor-pointer border-b-2 border-dashed px-3 py-2 text-black transition-all duration-150 last:border-b-0"
+                          className="mx-1.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 hover:primaryColor transition-colors"
                           onClick={() => {
                             handleLanguageChange(lang.code);
                             setShowLangDropdown(false);
                             setOpenMenu(null); // Close any open navigation menus
                           }}
                         >
-                          <span className="transition-all duration-150 group-hover:ml-2">
-                            {lang.name}
-                          </span>
+                          {lang.name}
                         </div>
                       ))}
                     </div>
@@ -827,48 +828,48 @@ const activeLang = useActiveLocale();
                 </div>
                 {(webSettings?.facebook_id || webSettings?.twitter_id || webSettings?.instagram_id || webSettings?.youtube_id) && (
                   <>
-                    <div className="h-4 border-r border-white/30 hidden lg:block"></div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs lg:text-sm font-medium">{t("followUs")}</span>
-                      <div className="ml-2 flex items-center gap-1">
+                    <div className="h-4 border-e border-white/25 hidden lg:block"></div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-medium text-white/90">{t("followUs")}</span>
+                      <div className="ms-1 flex items-center gap-1">
                         {webSettings?.facebook_id && (
                           <Link
                             href={webSettings.facebook_id}
                             target="_blank"
-                            className="flex items-center justify-center w-6 h-6 lg:w-8 lg:h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
+                            className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition-colors"
                             aria-label="FacebookSocialIcon"
                           >
-                            <FaFacebookF className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                            <FaFacebookF className="w-3.5 h-3.5" />
                           </Link>
                         )}
                         {webSettings?.twitter_id && (
                           <Link
                             href={webSettings.twitter_id}
                             target="_blank"
-                            className="flex items-center justify-center w-6 h-6 lg:w-8 lg:h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
+                            className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition-colors"
                             aria-label="TwitterSocialIcon"
                           >
-                            <FaXTwitter className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                            <FaXTwitter className="w-3.5 h-3.5" />
                           </Link>
                         )}
                         {webSettings?.instagram_id && (
                           <Link
                             href={webSettings.instagram_id}
                             target="_blank"
-                            className="flex items-center justify-center w-6 h-6 lg:w-8 lg:h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
+                            className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition-colors"
                             aria-label="InstagramSocialIcon"
                           >
-                            <AiFillInstagram className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                            <AiFillInstagram className="w-3.5 h-3.5" />
                           </Link>
                         )}
                         {webSettings?.youtube_id && (
                           <Link
                             href={webSettings.youtube_id}
                             target="_blank"
-                            className="flex items-center justify-center w-6 h-6 lg:w-8 lg:h-8 rounded-full hover:bg-white/20 text-white hover:text-gray-200 transition-colors"
+                            className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition-colors"
                             aria-label="YouTubeSocialIcon"
                           >
-                            <FaYoutube className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                            <FaYoutube className="w-3.5 h-3.5" />
                           </Link>
                         )}
                       </div>
@@ -919,15 +920,15 @@ const activeLang = useActiveLocale();
                   </div>
                 )}
                 {headerCfg.showInlineSearch && (
-                  <form onSubmit={handleHeaderSearchSubmit} className="hidden xl:flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 w-60">
+                  <form onSubmit={handleHeaderSearchSubmit} className="hidden xl:flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full px-3.5 py-1.5 w-60 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
                     <input
                       type="text"
                       value={headerSearchQuery}
                       onChange={(e) => setHeaderSearchQuery(e.target.value)}
                       placeholder={t("search") || "Search city, project, ID..."}
-                      className="bg-transparent text-xs text-slate-800 outline-none w-full"
+                      className="bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 outline-none w-full"
                     />
-                    <button type="submit" className="text-xs font-bold text-emerald-700 hover:text-emerald-800">Go</button>
+                    <button type="submit" className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300">Go</button>
                   </form>
                 )}
                 {headerCfg.showCommandK && (
@@ -970,7 +971,7 @@ const activeLang = useActiveLocale();
                       )}
                         <IoCaretDownSharp className={`size-4 transition-transform duration-200 ${openMenu === "user" ? "rotate-180" : ""}`} />
                         {openMenu === "user" && (
-                          <div className="absolute right-0 top-full z-20 mt-2">
+                          <div className="absolute end-0 top-full z-20 mt-2">
                             <UserDropDown user={userData} handleLogout={handleLogout} handleLanguageChange={handleLanguageChange} onClose={() => handleMenuToggle(null)} />
                           </div>
                         )}
@@ -1017,6 +1018,8 @@ const activeLang = useActiveLocale();
                       return (
                         <li key={menuKey} className="relative dropdown-menu flex flex-col items-center">
                           <button
+                            type="button"
+                            aria-expanded={openMenu === menuKey}
                             className={`dropdown-trigger flex items-center gap-1.5 whitespace-nowrap text-sm font-medium ${isSubActive ? headerCfg.activeNavClass : headerCfg.navLinkClass}`}
                             onClick={(e) => {
                               e.preventDefault();
@@ -1041,12 +1044,12 @@ const activeLang = useActiveLocale();
                             );
 
                             return (
-                              <div className={`dropdown-content absolute left-0 top-full z-30 mt-2.5 ${widthClass} max-w-[92vw] p-3 ${headerCfg.dropdownClass}`}>
+                              <div className={`dropdown-content absolute start-0 top-full z-30 mt-2.5 ${widthClass} max-w-[92vw] p-3.5 ${headerCfg.dropdownClass}`}>
                                 <div className={`grid ${gridClass} gap-3`}>
                                   {colBuckets.map((colLinks, colIdx) => {
                                     let lastGroup = null;
                                     return (
-                                      <ul key={colIdx} className={`space-y-1 ${colIdx > 0 ? (headerCfg.isDark ? "border-l border-slate-800 pl-3" : "border-l border-slate-100 pl-3") : ""}`}>
+                                      <ul key={colIdx} className={`space-y-1 ${colIdx > 0 ? (headerCfg.isDark ? "border-s border-slate-800 ps-3" : "border-s border-slate-100 dark:border-slate-800 ps-3") : ""}`}>
                                         {colLinks.map((link) => {
                                           const meta = getMenuItemMeta(link.id || link.name);
                                           const linkTitle = (t(link.name) && t(link.name) !== link.name) ? t(link.name) : (link.title || link.name);
@@ -1060,7 +1063,8 @@ const activeLang = useActiveLocale();
                                                 </div>
                                               )}
                                               <button
-                                                className={`group flex w-full cursor-pointer items-start gap-2.5 p-2 text-left transition-all duration-150 ${headerCfg.dropdownItemClass}`}
+                                                type="button"
+                                                className={`group flex w-full cursor-pointer items-start gap-2.5 p-2 text-start transition-all duration-150 ${headerCfg.dropdownItemClass}`}
                                                 onClick={(e) => {
                                                   e.preventDefault();
                                                   e.stopPropagation();
@@ -1074,15 +1078,15 @@ const activeLang = useActiveLocale();
                                                   setOpenMenu(null);
                                                 }}
                                               >
-                                                <span className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0 ${meta.tint}`}>
+                                                <span className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 transition-transform duration-150 group-hover:scale-105 ${meta.tint}`}>
                                                   {link.icon || meta.icon}
                                                 </span>
                                                 <span className="min-w-0 flex-1">
-                                                  <span className="block text-xs font-bold leading-snug">
+                                                  <span className="block text-[13px] font-semibold leading-snug">
                                                     {truncate(linkTitle, 32)}
                                                   </span>
                                                   {meta.subtitle && (
-                                                    <span className="block text-[11px] opacity-70 truncate mt-0.5">
+                                                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                                                       {meta.subtitle}
                                                     </span>
                                                   )}
@@ -1146,7 +1150,7 @@ const activeLang = useActiveLocale();
                     className={`hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-all shadow-sm hover:shadow active:scale-95 ${
                       headerCfg.isDark
                         ? "border-rose-400/30 bg-rose-500/20 text-rose-100 hover:bg-rose-500/30"
-                        : "border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
+                        : "border-rose-200/80 dark:border-rose-500/30 bg-rose-50/90 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-200"
                     }`}
                     title="Watch Property Shorts & Reels"
                   >
@@ -1163,11 +1167,12 @@ const activeLang = useActiveLocale();
                 <div className="relative partner-dropdown hidden xl:block">
                   <button
                     type="button"
+                    aria-expanded={showPartnerDropdown}
                     onClick={() => setShowPartnerDropdown((prev) => !prev)}
                     className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-all shadow-sm hover:shadow ${
                       headerCfg.isDark
                         ? "border-white/25 bg-white/10 hover:bg-white/20 text-white"
-                        : "primaryBorderColor primaryBgLight primaryColor hover:opacity-90"
+                        : "primaryBorderColor primaryBgLight dark:bg-primary/15 primaryColor hover:opacity-90"
                     }`}
                     title={t("partnerWithUs") || "Partner with Us"}
                   >
@@ -1177,12 +1182,12 @@ const activeLang = useActiveLocale();
                   </button>
 
                   {showPartnerDropdown && (
-                    <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-gray-100 bg-white p-2 shadow-2xl z-[9999]">
-                      <div className="px-3 py-2 border-b border-gray-100 mb-1">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                    <div className="absolute end-0 top-full mt-2.5 w-72 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-2 shadow-2xl z-[9999]">
+                      <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                           {t("growWithUs") || "Grow Your Real Estate Business"}
                         </p>
-                        <p className="text-xs text-gray-600 mt-0.5">
+                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                           Select your professional partnership program
                         </p>
                       </div>
@@ -1192,28 +1197,28 @@ const activeLang = useActiveLocale();
                       <Link
                         href={getLocalizedHref("/become-agent")}
                         onClick={() => setShowPartnerDropdown(false)}
-                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-emerald-50 transition-colors"
+                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
                       >
-                        <div className="size-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                        <div className="size-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                           <MdOutlineVerifiedUser className="size-5" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-gray-900 group-hover:text-emerald-700">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
                               {t("becomeAgent") || "Become an Agent"}
                             </span>
                             {isAgent && (
-                              <span className="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded-full">
                                 Active
                               </span>
                             )}
                             {isAgentRequestPending && (
-                              <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
                                 Pending
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                             List properties & receive direct buyer inquiries
                           </p>
                         </div>
@@ -1225,28 +1230,28 @@ const activeLang = useActiveLocale();
                       <Link
                         href={getLocalizedHref("/become-builder")}
                         onClick={() => setShowPartnerDropdown(false)}
-                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-blue-50 transition-colors"
+                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors"
                       >
-                        <div className="size-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <div className="size-9 rounded-xl bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                           <BiBuildingHouse className="size-5" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-gray-900 group-hover:text-blue-700">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-300">
                               {t("becomeBuilder") || "Become a Builder"}
                             </span>
                             {isBuilder && (
-                              <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-full">
                                 Active
                               </span>
                             )}
                             {isBuilderRequestPending && (
-                              <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
                                 Pending
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                             Showcase projects, towers & inventory matrix
                           </p>
                         </div>
@@ -1258,28 +1263,28 @@ const activeLang = useActiveLocale();
                       <Link
                         href={getLocalizedHref("/become-agency")}
                         onClick={() => setShowPartnerDropdown(false)}
-                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-purple-50 transition-colors"
+                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition-colors"
                       >
-                        <div className="size-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                        <div className="size-9 rounded-xl bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-purple-600 group-hover:text-white transition-colors">
                           <HiOutlineOfficeBuilding className="size-5" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-gray-900 group-hover:text-purple-700">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-purple-700 dark:group-hover:text-purple-300">
                               {t("becomeAgency") || "Become an Agency"}
                             </span>
                             {isAgency && (
-                              <span className="text-[10px] font-bold bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded-full">
                                 Active
                               </span>
                             )}
                             {isAgencyRequestPending && (
-                              <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
                                 Pending
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                             Manage agent teams & collective brokerage listings
                           </p>
                         </div>
@@ -1294,10 +1299,10 @@ const activeLang = useActiveLocale();
                 {showPostPropertyBtn && (
                   <Link
                     href="/post-property"
-                    className="hidden md:inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-full border-2 border-emerald-600 bg-white hover:bg-emerald-50 text-gray-800 text-xs font-semibold shadow-sm transition-all"
+                    className="hidden md:inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-full border border-emerald-600/80 dark:border-emerald-500/60 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-800 dark:text-slate-100 text-xs font-semibold shadow-sm hover:shadow transition-all"
                   >
                     <span>{t("postProperty")}</span>
-                    <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
+                    <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                       {t("free")}
                     </span>
                   </Link>
@@ -1311,6 +1316,7 @@ const activeLang = useActiveLocale();
                 <div className={`hidden items-center gap-3 font-medium xl:flex ${headerCfg.actionWrapClass || ""}`}>
                   {userData === null ? (
                     <button
+                      type="button"
                       className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-bold transition-all shadow-sm ${headerCfg.loginBtnClass}`}
                       onClick={handleShowLogin}
                     >
@@ -1322,7 +1328,9 @@ const activeLang = useActiveLocale();
                     userData?.mobile ? (
                     <div className="relative dropdown-menu">
                       <button
-                        className={`dropdown-trigger flex w-max items-center gap-1 bg-transparent p-0 text-base font-medium transition-all ${headerCfg.isDark ? "text-white hover:text-emerald-300" : "hover:primaryColor text-gray-700"}`}
+                        type="button"
+                        aria-expanded={openMenu === "user"}
+                        className={`dropdown-trigger flex w-max items-center gap-1.5 bg-transparent p-0 text-sm font-semibold transition-all ${headerCfg.isDark ? "text-white hover:text-emerald-300" : "hover:primaryColor text-slate-700 dark:text-slate-200"}`}
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -1333,18 +1341,20 @@ const activeLang = useActiveLocale();
                           <ImageWithPlaceholder
                             src={userData?.profile}
                             alt={userData?.name}
-                            width={44}
-                            height={44}
-                            className="rounded-full aspect-[44/44] h-11 w-11 border newBorderColor p-0.5"
+                            width={40}
+                            height={40}
+                            className="rounded-full aspect-square h-10 w-10 border newBorderColor p-0.5 object-cover"
                           />
                         ) : (
-                          <div className="rounded-full aspect-[44/44] h-11 w-11 flex items-center justify-center primaryBg text-white text-xl font-bold uppercase border newBorderColor">
+                          <div className="rounded-full aspect-square h-10 w-10 flex items-center justify-center primaryBg text-white text-base font-bold uppercase border newBorderColor">
                             {(userData?.name)?.charAt(0) || t("user")}
                           </div>
                         )}
-                        {userData?.name
-                          ? truncate(userData?.name, 15)
-                          : t("welcomeUser")}
+                        <span>
+                          {userData?.name
+                            ? truncate(userData?.name, 15)
+                            : t("welcomeUser")}
+                        </span>
                         <FaChevronDown
                           size={10}
                           className={`transition-transform duration-200 ${openMenu === "user" ? 'rotate-180' : ''
@@ -1363,13 +1373,13 @@ const activeLang = useActiveLocale();
           </div>
         </header>
         {headerCfg.showCategoryRibbon && !(isStickyNavbar && isScrolled) && (
-          <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 hidden md:block">
-            <div className="container flex items-center gap-2 overflow-x-auto text-xs font-semibold text-slate-700">
-              <Link href={getLocalizedHref("/properties")} className="px-3 py-1 rounded-full bg-emerald-600 text-white shrink-0">{t("allProperties") || "All Properties"}</Link>
-              <Link href={`${getLocalizedHref("/properties")}?property_type=sell`} className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-400 shrink-0">{t("buy") || "Buy"}</Link>
-              <Link href={`${getLocalizedHref("/properties")}?property_type=rent`} className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-400 shrink-0">{t("rent") || "Rent"}</Link>
-              <Link href={getLocalizedHref("/projects")} className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-400 shrink-0">{t("projects") || "New Projects"}</Link>
-              <Link href={getLocalizedHref("/properties-on-map")} className="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-400 shrink-0">{t("mapExplorer") || "Map Explorer"}</Link>
+          <div className="bg-slate-50/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 px-4 py-2 hidden md:block">
+            <div className="container flex items-center gap-2 overflow-x-auto no-scrollbar text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <Link href={getLocalizedHref("/properties")} className="px-3 py-1 rounded-full bg-emerald-600 text-white shrink-0 shadow-xs">{t("allProperties") || "All Properties"}</Link>
+              <Link href={`${getLocalizedHref("/properties")}?property_type=sell`} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("buy") || "Buy"}</Link>
+              <Link href={`${getLocalizedHref("/properties")}?property_type=rent`} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("rent") || "Rent"}</Link>
+              <Link href={getLocalizedHref("/projects")} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("projects") || "New Projects"}</Link>
+              <Link href={getLocalizedHref("/properties-on-map")} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("mapExplorer") || "Map Explorer"}</Link>
             </div>
           </div>
         )}

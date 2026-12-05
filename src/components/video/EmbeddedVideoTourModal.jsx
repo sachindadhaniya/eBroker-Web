@@ -63,49 +63,49 @@ export default function EmbeddedVideoTourModal({ isOpen, onClose, visitId, parti
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
-        <div className="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-card text-card-foreground rounded-2xl shadow-card w-full max-w-5xl overflow-hidden border border-border flex flex-col max-h-[92vh]">
+        <div className="bg-slate-900 dark:bg-slate-950 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-border">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-success/20 text-success border border-success/30">
                 {session?.webrtc_provider ? String(session.webrtc_provider).toUpperCase() : 'WEBRTC'}
               </span>
               {session?.room_name && (
-                <span className="text-xs font-mono text-slate-300">Room: {session.room_name}</span>
+                <span className="text-xs font-mono text-white/75">Room: {session.room_name}</span>
               )}
             </div>
             <h3 className="text-lg font-extrabold mt-1">Built-In NRI Live Video Tour Room</h3>
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-xs text-white/85 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={consent}
                 disabled={savingConsent}
                 onChange={(e) => handleConsentToggle(e.target.checked)}
-                className="rounded border-slate-500 text-emerald-500"
+                className="rounded border-white/30 text-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               <span>Recording Consent ({savingConsent ? 'Saving...' : consent ? 'Granted' : 'Off'})</span>
             </label>
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white"
+              className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Close
             </button>
           </div>
         </div>
 
-        <div className="p-4 bg-slate-950 flex-1 min-h-[420px] flex flex-col">
+        <div className="p-4 bg-black flex-1 min-h-[420px] flex flex-col">
           {loading ? (
-            <div className="flex-1 flex items-center justify-center text-slate-300 text-sm">
+            <div className="flex-1 flex items-center justify-center text-white/80 text-sm">
               Provisioning encrypted WebRTC video room &amp; signing join token...
             </div>
           ) : error ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-rose-300 text-sm gap-2">
+            <div className="flex-1 flex flex-col items-center justify-center text-destructive text-sm gap-2">
               <span>{error}</span>
             </div>
           ) : session?.embed_url ? (
@@ -113,18 +113,18 @@ export default function EmbeddedVideoTourModal({ isOpen, onClose, visitId, parti
               title="NRI Live Video Tour Room"
               src={session.embed_url}
               allow="camera; microphone; fullscreen; display-capture; autoplay"
-              className="w-full flex-1 min-h-[420px] rounded-2xl border border-slate-800 bg-black"
+              className="w-full flex-1 min-h-[420px] rounded-2xl border border-white/15 bg-black"
             />
           ) : (
-            <div className="flex-1 flex items-center justify-center text-slate-300 text-sm">
+            <div className="flex-1 flex items-center justify-center text-white/80 text-sm">
               No embed URL returned by room provider.
             </div>
           )}
         </div>
 
-        <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="px-6 py-3 bg-muted/40 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>
-            Schedule Code: <strong>{session?.schedule_code || `#${visitId}`}</strong>
+            Schedule Code: <strong className="text-foreground">{session?.schedule_code || `#${visitId}`}</strong>
             {session?.ws_url ? ` • LiveKit WS: ${session.ws_url}` : ''}
           </span>
           {session?.external_meeting_link && (
@@ -132,7 +132,7 @@ export default function EmbeddedVideoTourModal({ isOpen, onClose, visitId, parti
               href={session.external_meeting_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-indigo-600 hover:underline"
+              className="font-bold text-primary hover:underline rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Open External Fallback Link →
             </a>

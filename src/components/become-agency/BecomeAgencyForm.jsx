@@ -366,7 +366,7 @@ const BecomeAgencyForm = () => {
 
     if (formQuery.isLoading) {
         return (
-            <div className="min-h-screen bg-gray-50/50 py-12 px-4 sm:px-6 lg:px-8">
+            <div className="min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto space-y-8">
                     <Skeleton className="h-16 w-full rounded-2xl" />
                     <Skeleton className="h-96 w-full rounded-2xl" />
@@ -378,21 +378,21 @@ const BecomeAgencyForm = () => {
     // Login Gate for visitors
     if (!userData) {
         return (
-            <div className="min-h-screen bg-gray-50/50 py-12 px-4 sm:px-6 lg:px-8">
-                <div className="max-w-2xl mx-auto text-center bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-gray-100">
-                    <div className="size-16 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+            <div className="min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-8 sm:p-12 shadow-card border border-border">
+                    <div className="size-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 text-2xl">
                         <FiLock className="size-8" />
                     </div>
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                    <h2 className="text-2xl font-bold text-foreground mb-2">
                         {t("signInToApplyAgency") || "Sign In to Register Your Agency"}
                     </h2>
-                    <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
+                    <p className="text-muted-foreground text-sm mb-6 max-w-md mx-auto">
                         {t("signInToApplyAgencyDesc") || "You need an active user account to submit an agency registration and manage your brokerage team."}
                     </p>
                     <button
                         type="button"
                         onClick={() => setShowLogin(true)}
-                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm transition-all shadow-lg shadow-purple-200"
+                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-all shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("loginOrRegister") || "Login / Register"}
                     </button>
@@ -403,7 +403,7 @@ const BecomeAgencyForm = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50/50 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
                 <BecomeAgencyHeader
                     steps={steps}
@@ -413,17 +413,17 @@ const BecomeAgencyForm = () => {
                     }}
                 />
 
-                <div className="bg-white rounded-3xl p-6 sm:p-10 shadow-xl shadow-gray-100 border border-gray-100 mt-8 transition-all">
+                <div className="bg-card rounded-2xl p-6 sm:p-10 shadow-card border border-border mt-8 transition-all">
                     {steps.length > 0 && steps[stepIndex] ? (
                         <div>
-                            <div className="mb-8 border-b border-gray-100 pb-5">
+                            <div className="mb-8 border-b border-border pb-5">
                                 <span className="text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full">
                                     Step {stepIndex + 1} of {steps.length}
                                 </span>
-                                <h2 className="text-2xl font-bold text-gray-900 mt-2">
+                                <h2 className="text-2xl font-bold text-foreground mt-2">
                                     {steps[stepIndex].title}
                                 </h2>
-                                <p className="text-sm text-gray-500 mt-1">
+                                <p className="text-sm text-muted-foreground mt-1">
                                     {steps[stepIndex].id === 'agency_profile'
                                         ? "Provide your legal agency identity and corporate contact details."
                                         : "Complete required regulatory license and office verification."}
@@ -441,24 +441,24 @@ const BecomeAgencyForm = () => {
                         </div>
                     ) : (
                         <div className="text-center py-12 space-y-4">
-                            <div className="size-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-2xl">
+                            <div className="size-16 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto text-2xl">
                                 🏢
                             </div>
-                            <h3 className="text-xl font-bold text-gray-900">Agency Application Form</h3>
-                            <p className="text-gray-500 max-w-md mx-auto text-sm">
+                            <h3 className="text-xl font-bold text-foreground">Agency Application Form</h3>
+                            <p className="text-muted-foreground max-w-md mx-auto text-sm">
                                 Standard agency onboarding questions. Click below to submit your agency verification request.
                             </p>
                         </div>
                     )}
 
-                    <div className="mt-10 pt-6 border-t border-gray-100 flex items-center justify-between">
+                    <div className="mt-10 pt-6 border-t border-border flex items-center justify-between">
                         {stepIndex > 0 ? (
                             <button
                                 type="button"
                                 onClick={handleBack}
-                                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-border bg-card text-sm font-semibold text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <FiArrowLeft className="size-4" />
+                                <FiArrowLeft className="size-4 rtl:rotate-180" />
                                 {t("back") || "Back"}
                             </button>
                         ) : <div />}
@@ -468,7 +468,7 @@ const BecomeAgencyForm = () => {
                                 type="button"
                                 disabled={isSubmitting}
                                 onClick={handleSubmit}
-                                className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-all shadow-md shadow-primary/20 disabled:opacity-50"
+                                className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {isSubmitting ? (
                                     <span>{t("submitting") || "Submitting..."}</span>
@@ -483,10 +483,10 @@ const BecomeAgencyForm = () => {
                             <button
                                 type="button"
                                 onClick={handleNext}
-                                className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-all shadow-md shadow-primary/20"
+                                className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {t("continue") || "Continue"}
-                                <FiArrowRight className="size-4" />
+                                <FiArrowRight className="size-4 rtl:rotate-180" />
                             </button>
                         )}
                     </div>

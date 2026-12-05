@@ -27,7 +27,7 @@ import { portalGet, portalPost, portalPostRaw, portalError } from "@/api/portalA
 
 const label = (value) => value?.replaceAll("_", " ") || "—";
 const inputClass =
-  "w-full rounded-lg border border-[#DBDADE] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#7367F0]";
+  "w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Modal to capture new walk-in / incoming buyer enquiries with 30-day duplicate detection */
 function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
@@ -72,22 +72,22 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-lead-title"
     >
-      <div className="w-full max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="w-full max-w-xl space-y-4 rounded-2xl border border-border bg-card text-card-foreground p-6 shadow-soft-lg max-h-[92vh] overflow-y-auto">
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-[#7367F0]/10 text-[#7367F0] flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
               <Plus size={20} />
             </div>
             <div>
-              <h2 id="add-lead-title" className="text-lg font-bold text-[#2F2B3D]">
+              <h2 id="add-lead-title" className="text-lg font-bold text-foreground">
                 Capture Buyer Enquiry / Walk-in
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 15-minute SLA timer begins automatically on submission.
               </p>
             </div>
@@ -96,26 +96,26 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="text-slate-400 hover:text-slate-600"
+            className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X size={20} />
           </button>
         </div>
 
         {duplicateAlert && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 flex items-start gap-3">
-            <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={18} />
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-300 flex items-start gap-3">
+            <AlertTriangle className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" size={18} />
             <div>
-              <p className="font-semibold text-amber-900">Repeat Customer Detected</p>
-              <p className="mt-0.5 text-xs text-amber-700">{duplicateAlert}</p>
-              <p className="mt-1 text-[11px] font-medium text-amber-900">Merging requirements & updating lead profile…</p>
+              <p className="font-semibold text-amber-900 dark:text-amber-200">Repeat Customer Detected</p>
+              <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-300">{duplicateAlert}</p>
+              <p className="mt-1 text-[11px] font-medium text-amber-900 dark:text-amber-200">Merging requirements & updating lead profile…</p>
             </div>
           </div>
         )}
 
         {errorMessage && (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 flex items-start gap-2">
-            <AlertTriangle className="text-red-600 shrink-0 mt-0.5" size={16} />
+          <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive flex items-start gap-2">
+            <AlertTriangle className="text-destructive shrink-0 mt-0.5" size={16} />
             <span className="text-xs">{errorMessage}</span>
           </div>
         )}
@@ -123,7 +123,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Source Platform Selector */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Enquiry Source / Touchpoint *
             </label>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -138,10 +138,10 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
                   key={s.id}
                   type="button"
                   onClick={() => setFormData((prev) => ({ ...prev, source_platform: s.id }))}
-                  className={`rounded-lg py-2 px-1 text-xs font-semibold border transition-all text-center ${
+                  className={`rounded-xl py-2 px-1 text-xs font-semibold border transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     formData.source_platform === s.id
-                      ? "bg-[#7367F0] text-white border-[#7367F0] shadow-sm"
-                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-muted/50 text-foreground border-border hover:bg-muted"
                   }`}
                 >
                   {s.label}
@@ -152,7 +152,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Buyer Name *
               </label>
               <input
@@ -165,7 +165,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Mobile Number *
               </label>
               <input
@@ -181,7 +181,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Email Address
               </label>
               <input
@@ -194,7 +194,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
             </div>
             {assignees?.length > 0 ? (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Assign Agent / Sales Rep
                 </label>
                 <select
@@ -216,7 +216,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
           {/* Requirements: BHK & Location */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Preferred BHK / Type
               </label>
               <select
@@ -234,7 +234,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Preferred Location
               </label>
               <input
@@ -250,7 +250,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
           {/* Budget Range */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Budget Min (₹)
               </label>
               <input
@@ -263,7 +263,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Budget Max (₹)
               </label>
               <input
@@ -279,7 +279,7 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Requirements & Notes
             </label>
             <textarea
@@ -291,19 +291,19 @@ function AddLeadModal({ role, stages, assignees, onClose, onSaved }) {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm text-slate-600 hover:text-slate-800"
+              className="rounded-xl px-4 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-[#7367F0] px-5 py-2 text-sm font-semibold text-white hover:bg-[#685dd8] shadow-sm disabled:opacity-50"
+              className="rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {isSubmitting ? "Capturing…" : "Capture & Dispatch SLA"}
             </button>
@@ -396,22 +396,26 @@ function SiteVisitsSection({ lead, role }) {
   return (
     <div className="space-y-4">
       {actionError && (
-        <div className="rounded-lg bg-red-50 p-2 text-xs text-red-600 flex items-center justify-between">
+        <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive flex items-center justify-between">
           <span>{actionError}</span>
-          <button onClick={() => setActionError(null)} className="text-red-400 hover:text-red-700">
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="text-destructive/80 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+          >
             <X size={14} />
           </button>
         </div>
       )}
 
       {/* Header bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <QrCode size={16} className="text-[#7367F0]" />
+          <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+            <QrCode size={16} className="text-primary" />
             Site Visits & Gate Passes
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             QR gate passes allow security check-in and automated feedback tracking.
           </p>
         </div>
@@ -419,7 +423,7 @@ function SiteVisitsSection({ lead, role }) {
           <button
             type="button"
             onClick={() => setIsScheduling(true)}
-            className="flex items-center gap-1 rounded-lg bg-[#7367F0]/10 px-3 py-1.5 text-xs font-bold text-[#7367F0] hover:bg-[#7367F0]/20"
+            className="flex items-center gap-1 rounded-xl bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus size={14} />
             Schedule Visit
@@ -429,20 +433,20 @@ function SiteVisitsSection({ lead, role }) {
 
       {/* Schedule Form */}
       {isScheduling && (
-        <div className="rounded-xl border border-[#7367F0]/30 bg-[#7367F0]/5 p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-[#7367F0]/20 pb-2">
-            <span className="text-xs font-bold text-[#7367F0]">Generate New Gate Pass</span>
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-primary/20 pb-2">
+            <span className="text-xs font-bold text-primary">Generate New Gate Pass</span>
             <button
               type="button"
               onClick={() => setIsScheduling(false)}
-              className="text-slate-400 hover:text-slate-600 text-xs"
+              className="text-muted-foreground hover:text-foreground text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
             >
               Cancel
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+              <label className="block text-[11px] font-semibold text-foreground mb-1">
                 Visit Date
               </label>
               <input
@@ -454,7 +458,7 @@ function SiteVisitsSection({ lead, role }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+              <label className="block text-[11px] font-semibold text-foreground mb-1">
                 Time Slot
               </label>
               <select
@@ -473,7 +477,7 @@ function SiteVisitsSection({ lead, role }) {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+              <label className="block text-[11px] font-semibold text-foreground mb-1">
                 Number of Attendees
               </label>
               <input
@@ -486,7 +490,7 @@ function SiteVisitsSection({ lead, role }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+              <label className="block text-[11px] font-semibold text-foreground mb-1">
                 Visitor Notes
               </label>
               <input
@@ -503,7 +507,7 @@ function SiteVisitsSection({ lead, role }) {
               type="button"
               disabled={scheduleMutation.isPending}
               onClick={() => scheduleMutation.mutate()}
-              className="rounded-lg bg-[#7367F0] px-4 py-2 text-xs font-bold text-white hover:bg-[#685dd8] shadow-sm disabled:opacity-50"
+              className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {scheduleMutation.isPending ? "Generating…" : "Generate Digital Gate Pass"}
             </button>
@@ -513,51 +517,51 @@ function SiteVisitsSection({ lead, role }) {
 
       {/* Record Feedback Modal */}
       {feedbackVisit && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-emerald-200 pb-2">
-            <span className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-emerald-500/20 pb-2">
+            <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
               <Star size={14} className="text-amber-500 fill-amber-500" />
               Record Post-Visit Feedback (Gate Pass #{feedbackVisit.gate_pass_qr_token})
             </span>
             <button
               type="button"
               onClick={() => setFeedbackVisit(null)}
-              className="text-slate-400 hover:text-slate-600 text-xs"
+              className="text-muted-foreground hover:text-foreground text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
             >
               Cancel
             </button>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Buyer Rating (1 to 5 Stars)
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   type="button"
                   onClick={() => setFeedbackScore(star)}
-                  className={`p-1.5 rounded-lg border text-base transition-transform ${
+                  className={`p-1.5 rounded-lg border text-base transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     feedbackScore >= star
-                      ? "bg-amber-100 border-amber-300 text-amber-500 scale-105"
-                      : "bg-white border-slate-200 text-slate-300"
+                      ? "bg-amber-500/15 border-amber-500/40 text-amber-500 scale-105"
+                      : "bg-card border-border text-muted-foreground/40"
                   }`}
                 >
                   ★
                 </button>
               ))}
-              <span className="ml-2 text-xs font-bold text-slate-700">
+              <span className="ms-2 text-xs font-bold text-foreground">
                 {feedbackScore} of 5 Stars
               </span>
               {feedbackScore >= 4 && (
-                <span className="ml-2 text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                <span className="ms-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full">
                   ⚡ Auto-advances lead to Negotiation
                 </span>
               )}
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Feedback Remarks
             </label>
             <textarea
@@ -573,7 +577,7 @@ function SiteVisitsSection({ lead, role }) {
               type="button"
               disabled={feedbackMutation.isPending}
               onClick={() => feedbackMutation.mutate()}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm disabled:opacity-50"
+              className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {feedbackMutation.isPending ? "Saving…" : "Save Feedback & Advance"}
             </button>
@@ -583,12 +587,12 @@ function SiteVisitsSection({ lead, role }) {
 
       {/* Visits List */}
       {visitsQuery.isPending ? (
-        <p className="text-xs text-slate-400 py-3">Loading site visits…</p>
+        <p className="text-xs text-muted-foreground py-3">Loading site visits…</p>
       ) : visits.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-slate-400">
-          <QrCode className="mx-auto text-slate-300 mb-2" size={28} />
-          <p className="text-xs font-semibold">No site visits scheduled yet.</p>
-          <p className="text-[11px] text-slate-400 mt-0.5">
+        <div className="rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground">
+          <QrCode className="mx-auto text-muted-foreground/50 mb-2" size={28} />
+          <p className="text-xs font-semibold text-foreground">No site visits scheduled yet.</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
             Click &quot;Schedule Visit&quot; above to generate a visitor gate pass.
           </p>
         </div>
@@ -603,15 +607,15 @@ function SiteVisitsSection({ lead, role }) {
             return (
               <div
                 key={visit.id}
-                className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs hover:border-[#7367F0]/40 transition-colors"
+                className="rounded-xl border border-border bg-card p-3 shadow-xs hover:border-primary/40 transition-colors"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#7367F0] bg-[#7367F0]/10 px-2 py-0.5 rounded">
+                    <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
                       {visit.gate_pass_qr_token || "GATE-PASS"}
                     </span>
                     {visit.gate_pass_pin && (
-                      <span className="font-mono text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                      <span className="font-mono text-xs font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded">
                         PIN: {visit.gate_pass_pin}
                       </span>
                     )}
@@ -619,62 +623,62 @@ function SiteVisitsSection({ lead, role }) {
                   <span
                     className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                       isCompleted
-                        ? "bg-purple-100 text-purple-700"
+                        ? "bg-purple-500/15 text-purple-700 dark:text-purple-300"
                         : isVerified
-                        ? "bg-emerald-100 text-emerald-700"
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                         : isConfirmed
-                        ? "bg-blue-100 text-blue-700"
+                        ? "bg-blue-500/15 text-blue-700 dark:text-blue-300"
                         : isCancelled
-                        ? "bg-red-100 text-red-700"
-                        : "bg-slate-100 text-slate-600"
+                        ? "bg-destructive/15 text-destructive"
+                        : "bg-muted text-muted-foreground"
                     }`}
                   >
                     {label(visit.status)}
                   </span>
                 </div>
 
-                <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-600">
+                <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-muted-foreground">
                   <div className="flex items-center gap-1.5">
-                    <Calendar size={13} className="text-slate-400" />
+                    <Calendar size={13} className="text-muted-foreground" />
                     <span>{visit.visit_date}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Clock size={13} className="text-slate-400" />
+                    <Clock size={13} className="text-muted-foreground" />
                     <span>{visit.time_slot}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Users size={13} className="text-slate-400" />
+                    <Users size={13} className="text-muted-foreground" />
                     <span>{visit.attendees_count || 1} visitor(s)</span>
                   </div>
                 </div>
 
                 {visit.notes && (
-                  <p className="mt-1.5 text-[11px] text-slate-500 bg-slate-50 p-1.5 rounded">
+                  <p className="mt-1.5 text-[11px] text-muted-foreground bg-muted p-1.5 rounded">
                     {visit.notes}
                   </p>
                 )}
 
                 {visit.feedback_score ? (
-                  <div className="mt-2 p-2 rounded-lg bg-amber-50/70 border border-amber-200 text-xs text-amber-900">
+                  <div className="mt-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300">
                     <div className="flex items-center gap-1 font-bold">
                       <Star size={13} className="text-amber-500 fill-amber-500" />
                       Feedback: {visit.feedback_score}/5 Stars
                     </div>
                     {visit.feedback_remarks && (
-                      <p className="mt-0.5 text-[11px] text-amber-800">{visit.feedback_remarks}</p>
+                      <p className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">{visit.feedback_remarks}</p>
                     )}
                   </div>
                 ) : null}
 
                 {/* Actions */}
-                <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-slate-50 pt-2">
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-2">
                   {isConfirmed && (
                     <>
                       <button
                         type="button"
                         disabled={verifyMutation.isPending}
                         onClick={() => verifyMutation.mutate(visit.id)}
-                        className="flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                        className="flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Check size={12} />
                         Verify Gate Check-in
@@ -683,7 +687,7 @@ function SiteVisitsSection({ lead, role }) {
                         type="button"
                         disabled={cancelMutation.isPending}
                         onClick={() => cancelMutation.mutate(visit.id)}
-                        className="rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-500 hover:text-red-600"
+                        className="rounded-lg border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         Cancel
                       </button>
@@ -696,7 +700,7 @@ function SiteVisitsSection({ lead, role }) {
                         setFeedbackVisit(visit);
                         setFeedbackScore(5);
                       }}
-                      className="flex items-center gap-1 rounded-md bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-600"
+                      className="flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Star size={12} />
                       Record Feedback
@@ -722,12 +726,12 @@ function MatchingInventorySection({ lead, role, onScheduleVisit }) {
   const matchingProperties = query.data?.matching_properties || [];
 
   if (query.isPending) {
-    return <p className="text-xs text-slate-500 py-4 text-center">Finding matching inventory…</p>;
+    return <p className="text-xs text-muted-foreground py-4 text-center">Finding matching inventory…</p>;
   }
 
   if (query.isError) {
     return (
-      <div className="rounded-lg bg-red-50 p-2 text-xs text-red-600">
+      <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive">
         {portalError(query.error)}
       </div>
     );
@@ -735,10 +739,10 @@ function MatchingInventorySection({ lead, role, onScheduleVisit }) {
 
   if (!matchingUnits.length && !matchingProperties.length) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center text-xs text-slate-500">
-        <Building className="mx-auto mb-2 text-slate-400" size={24} />
-        <p className="font-semibold text-slate-700">No Direct Inventory Match Found</p>
-        <p className="text-[11px] text-slate-400 mt-1">
+      <div className="rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center text-xs text-muted-foreground">
+        <Building className="mx-auto mb-2 text-muted-foreground/60" size={24} />
+        <p className="font-semibold text-foreground">No Direct Inventory Match Found</p>
+        <p className="text-[11px] text-muted-foreground mt-1">
           Adjust the buyer&apos;s BHK preference or budget range in Follow-up to widen inventory matching.
         </p>
       </div>
@@ -749,38 +753,38 @@ function MatchingInventorySection({ lead, role, onScheduleVisit }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-            <Building size={14} className="text-[#7367F0]" />
+          <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
+            <Building size={14} className="text-primary" />
             Matching Project Units ({matchingUnits.length})
           </h4>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-muted-foreground">
             Available units matching buyer&apos;s budget and BHK configuration.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pe-1">
         {matchingUnits.map((unit) => (
-          <div key={unit.id} className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs space-y-1.5 hover:border-[#7367F0]/40 transition-colors">
+          <div key={unit.id} className="rounded-xl border border-border bg-card p-3 shadow-xs space-y-1.5 hover:border-primary/40 transition-colors">
             <div className="flex items-start justify-between gap-1">
               <div>
-                <span className="font-bold text-xs text-slate-800">Unit #{unit.unit_number}</span>
-                <span className="ml-1.5 text-[11px] font-semibold text-[#7367F0] bg-[#7367F0]/10 px-1.5 py-0.5 rounded">
+                <span className="font-bold text-xs text-foreground">Unit #{unit.unit_number}</span>
+                <span className="ms-1.5 text-[11px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
                   {unit.bhk} BHK ({unit.configuration || "Standard"})
                 </span>
               </div>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded">
                 Available
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="text-[11px] text-muted-foreground truncate">
               {unit.project?.title || "Active Project"}
             </p>
-            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
-              <span className="font-extrabold text-slate-900">
+            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border">
+              <span className="font-extrabold text-foreground">
                 ₹{Number(unit.total_price || unit.base_price || 0).toLocaleString("en-IN")}
               </span>
-              <span className="text-slate-400">
+              <span className="text-muted-foreground">
                 {unit.carpet_area ? `${unit.carpet_area} sq.ft` : ""}
               </span>
             </div>
@@ -788,7 +792,7 @@ function MatchingInventorySection({ lead, role, onScheduleVisit }) {
               <button
                 type="button"
                 onClick={() => onScheduleVisit(unit)}
-                className="w-full rounded-lg bg-[#7367F0]/10 hover:bg-[#7367F0]/20 text-[#7367F0] text-[11px] font-bold py-1 px-2 text-center transition-colors"
+                className="w-full rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold py-1.5 px-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Schedule Visit for Unit
               </button>
@@ -826,41 +830,41 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lead-editor-title"
     >
-      <div className="w-full max-w-2xl space-y-4 rounded-2xl bg-white p-6 shadow-xl max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="w-full max-w-2xl space-y-4 rounded-2xl border border-border bg-card text-card-foreground p-6 shadow-soft-lg max-h-[92vh] overflow-y-auto">
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
           <div>
-            <h2 id="lead-editor-title" className="text-lg font-bold text-[#2F2B3D]">
+            <h2 id="lead-editor-title" className="text-lg font-bold text-foreground">
               {lead.buyer_name || "Buyer enquiry"}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               {lead.buyer_phone || "No phone"} · Lead #{lead.id} · Stage:{" "}
-              <span className="font-semibold text-[#7367F0]">{label(lead.stage)}</span>
+              <span className="font-semibold text-primary">{label(lead.stage)}</span>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close lead editor"
-            className="text-slate-400 hover:text-slate-600"
+            className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Tab switcher */}
-        <div className="flex border-b border-slate-200">
+        <div className="flex overflow-x-auto border-b border-border">
           <button
             type="button"
             onClick={() => setActiveTab("followup")}
-            className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-colors ${
+            className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === "followup"
-                ? "border-[#7367F0] text-[#7367F0]"
-                : "border-transparent text-slate-500 hover:text-slate-700"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             Follow-up & Stage
@@ -868,10 +872,10 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
           <button
             type="button"
             onClick={() => setActiveTab("visits")}
-            className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
+            className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === "visits"
-                ? "border-[#7367F0] text-[#7367F0]"
-                : "border-transparent text-slate-500 hover:text-slate-700"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             <QrCode size={13} />
@@ -880,10 +884,10 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
           <button
             type="button"
             onClick={() => setActiveTab("inventory")}
-            className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
+            className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === "inventory"
-                ? "border-[#7367F0] text-[#7367F0]"
-                : "border-transparent text-slate-500 hover:text-slate-700"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             <Building size={13} />
@@ -892,10 +896,10 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
           <button
             type="button"
             onClick={() => setActiveTab("history")}
-            className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-colors ${
+            className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === "history"
-                ? "border-[#7367F0] text-[#7367F0]"
-                : "border-transparent text-slate-500 hover:text-slate-700"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             Activity Timeline
@@ -911,7 +915,7 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
             className="space-y-4"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-foreground">
                 Pipeline Stage
                 <select
                   value={stage}
@@ -927,7 +931,7 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
               </label>
 
               {assignees.length > 0 && (
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-foreground">
                   Assign To
                   <select
                     value={assignee}
@@ -948,7 +952,7 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
               )}
             </div>
 
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-foreground">
               Next Follow-up Scheduled
               <input
                 type="datetime-local"
@@ -958,7 +962,7 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
               />
             </label>
 
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-foreground">
               Activity / Meeting Notes
               <textarea
                 rows={3}
@@ -971,18 +975,22 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
             </label>
 
             {mutation.isError && (
-              <p role="alert" className="text-xs text-red-600">
+              <p role="alert" className="text-xs text-destructive">
                 {portalError(mutation.error)}
               </p>
             )}
 
             <div className="flex justify-end gap-3 pt-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-600">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 Close
               </button>
               <button
                 disabled={mutation.isPending}
-                className="rounded-lg bg-[#7367F0] px-4 py-2 text-xs font-bold text-white hover:bg-[#685dd8] shadow-sm disabled:opacity-50"
+                className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {mutation.isPending ? "Saving…" : "Save Changes"}
               </button>
@@ -1003,30 +1011,30 @@ function LeadEditor({ lead, role, stages, assignees, onClose, onSaved }) {
         )}
 
         {activeTab === "history" && (
-          <div className="rounded-xl bg-slate-50 p-4 max-h-72 overflow-y-auto">
+          <div className="rounded-xl bg-muted/50 p-4 max-h-72 overflow-y-auto">
             {history.isPending ? (
-              <p className="text-xs text-slate-500">Loading activity…</p>
+              <p className="text-xs text-muted-foreground">Loading activity…</p>
             ) : history.isError ? (
-              <p role="alert" className="text-xs text-red-600">
+              <p role="alert" className="text-xs text-destructive">
                 {portalError(history.error)}
               </p>
             ) : (
               <ul className="space-y-3">
                 {history.data?.map((activity) => (
-                  <li key={activity.id} className="text-xs border-l-2 border-[#7367F0]/40 pl-3">
-                    <p className="font-bold text-slate-800">{activity.summary}</p>
+                  <li key={activity.id} className="text-xs border-s-2 border-primary/40 ps-3">
+                    <p className="font-bold text-foreground">{activity.summary}</p>
                     {activity.description && (
-                      <p className="mt-0.5 whitespace-pre-wrap text-slate-600 text-[11px]">
+                      <p className="mt-0.5 whitespace-pre-wrap text-muted-foreground text-[11px]">
                         {activity.description}
                       </p>
                     )}
-                    <p className="mt-1 text-[10px] text-slate-400">
+                    <p className="mt-1 text-[10px] text-muted-foreground">
                       {new Date(activity.created_at).toLocaleString()}
                     </p>
                   </li>
                 ))}
                 {!history.data?.length && (
-                  <li className="text-xs text-slate-500">
+                  <li className="text-xs text-muted-foreground">
                     No activity recorded yet.
                   </li>
                 )}
@@ -1087,18 +1095,18 @@ export default function PortalLeadDesk({ role = "agent" }) {
     <section id="leads" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-[#2F2B3D]">
-            <Users className="text-[#7367F0]" size={22} />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-foreground">
+            <Users className="text-primary" size={22} />
             Lead CRM & Walk-in Desk
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Capture buyer enquiries, schedule QR gate pass visits, and track conversions.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-[#7367F0] px-4 py-2 text-sm font-semibold text-white hover:bg-[#685dd8] shadow-sm transition-all"
+            className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus size={16} />
             + Add Walk-in / New Lead
@@ -1106,7 +1114,7 @@ export default function PortalLeadDesk({ role = "agent" }) {
           <button
             onClick={() => query.refetch()}
             disabled={!token || query.isFetching}
-            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <RefreshCw
               size={15}
@@ -1122,19 +1130,22 @@ export default function PortalLeadDesk({ role = "agent" }) {
           role="status"
           className={`rounded-xl p-3 text-sm flex items-center justify-between shadow-xs ${
             feedbackBanner.type === "amber"
-              ? "bg-amber-50 text-amber-800 border border-amber-200"
-              : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+              ? "bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30"
+              : "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30"
           }`}
         >
           <div className="flex items-center gap-2">
             {feedbackBanner.type === "amber" ? (
-              <AlertTriangle size={16} className="text-amber-600" />
+              <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400" />
             ) : (
-              <CheckCircle2 size={16} className="text-emerald-600" />
+              <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
             )}
             <span className="font-medium text-xs sm:text-sm">{feedbackBanner.message}</span>
           </div>
-          <button onClick={() => setFeedbackBanner(null)} className="opacity-60 hover:opacity-100">
+          <button
+            onClick={() => setFeedbackBanner(null)}
+            className="opacity-60 hover:opacity-100 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <X size={15} />
           </button>
         </div>
@@ -1158,7 +1169,7 @@ export default function PortalLeadDesk({ role = "agent" }) {
           />
           <button
             aria-label="Search"
-            className="rounded-lg bg-[#7367F0] px-3.5 text-white hover:bg-[#685dd8]"
+            className="rounded-xl bg-primary px-3.5 text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Search size={18} />
           </button>
@@ -1182,25 +1193,25 @@ export default function PortalLeadDesk({ role = "agent" }) {
       </div>
 
       {!token ? (
-        <p className="p-8 text-center text-slate-500">
+        <p className="p-8 text-center text-muted-foreground">
           Sign in to view your workspace leads.
         </p>
       ) : query.isPending ? (
-        <p role="status" className="p-8 text-center text-slate-500">
+        <p role="status" className="p-8 text-center text-muted-foreground">
           Loading leads…
         </p>
       ) : query.isError ? (
         <p
           role="alert"
-          className="rounded-lg bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
         >
           {portalError(query.error)}
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-[#DBDADE] bg-white shadow-xs">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-100">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+            <table className="w-full text-start text-sm">
+              <thead className="bg-muted/60 text-xs uppercase text-muted-foreground border-b border-border">
                 <tr>
                   {[
                     "Buyer",
@@ -1210,23 +1221,23 @@ export default function PortalLeadDesk({ role = "agent" }) {
                     "Next follow-up",
                     "Actions",
                   ].map((h) => (
-                    <th key={h} className="px-4 py-3 font-semibold">
+                    <th key={h} className="px-4 py-3 font-semibold text-start">
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {leads?.data?.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-slate-50/70 transition-colors">
+                  <tr key={lead.id} className="hover:bg-muted/40 transition-colors">
                     <td className="px-4 py-3.5">
-                      <div className="font-bold text-[#2F2B3D]">
+                      <div className="font-bold text-foreground">
                         {lead.buyer_name || "Buyer enquiry"}
                       </div>
                       {lead.buyer_phone && (
                         <a
                           href={`tel:${lead.buyer_phone.replace(/[^+\d]/g, "")}`}
-                          className="mt-0.5 inline-flex items-center gap-1 text-xs text-[#7367F0] font-medium"
+                          className="mt-0.5 inline-flex items-center gap-1 text-xs text-primary font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                         >
                           <Phone size={11} />
                           {lead.buyer_phone}
@@ -1234,46 +1245,46 @@ export default function PortalLeadDesk({ role = "agent" }) {
                       )}
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="rounded-md bg-[#7367F0]/10 px-2 py-1 text-xs font-semibold text-[#7367F0]">
+                      <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
                         {label(lead.stage)}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
-                      <div className="font-semibold text-slate-700">
+                    <td className="px-4 py-3.5 text-xs text-muted-foreground">
+                      <div className="font-semibold text-foreground">
                         {lead.preferred_bhk || "BHK not specified"}
                         {lead.preferred_location ? ` · ${lead.preferred_location}` : ""}
                       </div>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-muted-foreground">
                         via {lead.source_platform || lead.source || "Direct"}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-500">
+                    <td className="px-4 py-3.5 text-xs text-muted-foreground">
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full font-bold text-[11px] ${
                           (lead.merged_inquiries_count || 1) > 1
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-slate-100 text-slate-600"
+                            ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                            : "bg-muted text-muted-foreground"
                         }`}
                       >
                         {(lead.merged_inquiries_count || 1) > 1 ? `⚡ ${lead.merged_inquiries_count} inquiries` : "1st inquiry"}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-500">
+                    <td className="px-4 py-3.5 text-xs text-muted-foreground">
                       {lead.metadata?.follow_up_at ? (
                         <span
                           className={
                             new Date(lead.metadata.follow_up_at) < new Date()
-                              ? "text-red-600 font-semibold"
+                              ? "text-destructive font-semibold"
                               : ""
                           }
                         >
-                          <CalendarClock size={13} className="mr-1 inline" />
+                          <CalendarClock size={13} className="me-1 inline" />
                           {new Date(
                             lead.metadata.follow_up_at,
                           ).toLocaleString()}
                         </span>
                       ) : (
-                        <span className="text-slate-400 text-[11px]">Not scheduled</span>
+                        <span className="text-muted-foreground text-[11px]">Not scheduled</span>
                       )}
                     </td>
                     <td className="px-4 py-3.5">
@@ -1281,9 +1292,9 @@ export default function PortalLeadDesk({ role = "agent" }) {
                         onClick={() => {
                           setSelected(lead);
                         }}
-                        className="rounded-lg bg-[#7367F0]/10 px-3 py-1.5 text-xs font-bold text-[#7367F0] hover:bg-[#7367F0]/20 transition-colors"
+                        className="rounded-xl bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        View & Manage &rarr;
+                        View & Manage <span className="inline-block rtl:rotate-180">&rarr;</span>
                       </button>
                     </td>
                   </tr>
@@ -1291,12 +1302,12 @@ export default function PortalLeadDesk({ role = "agent" }) {
               </tbody>
             </table>
             {!leads?.data?.length && (
-              <p className="p-10 text-center text-sm text-slate-500">
+              <p className="p-10 text-center text-sm text-muted-foreground">
                 No leads match this view.
               </p>
             )}
           </div>
-          <div className="flex items-center justify-between text-sm text-slate-500 pt-1">
+          <div className="flex items-center justify-between text-sm text-muted-foreground pt-1">
             <span>
               {leads?.total || 0} leads · Page {leads?.current_page || 1} of{" "}
               {leads?.last_page || 1}
@@ -1305,14 +1316,14 @@ export default function PortalLeadDesk({ role = "agent" }) {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage(page - 1)}
-                className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-40 hover:bg-slate-50"
+                className="px-3 py-1.5 rounded-xl border border-border bg-card text-foreground text-xs font-semibold disabled:opacity-40 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Previous
               </button>
               <button
                 disabled={page >= (leads?.last_page || 1)}
                 onClick={() => setPage(page + 1)}
-                className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-40 hover:bg-slate-50"
+                className="px-3 py-1.5 rounded-xl border border-border bg-card text-foreground text-xs font-semibold disabled:opacity-40 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Next
               </button>

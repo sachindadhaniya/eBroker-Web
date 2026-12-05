@@ -18,13 +18,11 @@ import {
   FaCheckCircle,
   FaClock,
   FaRedoAlt,
-  FaPhoneAlt,
   FaWhatsapp,
   FaShieldAlt,
   FaRocket,
   FaCrown,
   FaPlus,
-  FaEye,
   FaLock,
 } from "react-icons/fa";
 
@@ -165,22 +163,23 @@ export default function OwnerDashboard() {
   if (userData && !isOwnerAllowed) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 shadow-sm text-amber-950">
+        <div className="bg-warning/10 border border-warning/30 rounded-2xl p-6 shadow-card text-foreground">
           <div className="flex items-start gap-3">
-            <FaLock className="w-6 h-6 text-amber-600 mt-0.5 shrink-0" />
+            <FaLock className="w-6 h-6 text-warning mt-0.5 shrink-0" />
             <div>
-              <h2 className="text-lg font-bold">
+              <h2 className="text-lg font-bold text-foreground">
                 Owner Dashboard Locked Under Single-Role Policy
               </h2>
-              <p className="text-sm text-amber-900 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Your account is currently assigned to{" "}
-                <strong>{getRoleDisplayName(lockedRole)}</strong> access. Under the
+                <strong className="text-foreground">{getRoleDisplayName(lockedRole)}</strong> access. Under the
                 1 Account = 1 Exclusive Role policy, only Buyer browsing and your{" "}
                 {getRoleDisplayName(lockedRole)} workspace are enabled.
               </p>
               <button
+                type="button"
                 onClick={() => router.push(lockedPortalRoute)}
-                className="mt-4 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition"
+                className="mt-4 px-5 py-2.5 bg-warning hover:bg-warning/90 text-warning-foreground text-xs font-bold rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Go to {getRoleDisplayName(lockedRole)} Portal →
               </button>
@@ -194,8 +193,8 @@ export default function OwnerDashboard() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-teal-700 via-teal-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
-        <div className="absolute right-0 top-0 bottom-0 opacity-10 flex items-center pr-10 pointer-events-none">
+      <div className="bg-gradient-to-r from-teal-700 via-teal-800 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-card mb-8 relative overflow-hidden">
+        <div className="absolute end-0 top-0 bottom-0 opacity-10 flex items-center pe-10 pointer-events-none">
           <FaShieldAlt className="w-64 h-64" />
         </div>
 
@@ -215,14 +214,16 @@ export default function OwnerDashboard() {
 
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => router.push("/developer/crm")}
-              className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-2xl font-bold text-sm backdrop-blur-md flex items-center gap-2 transition"
+              className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl font-bold text-sm backdrop-blur-md flex items-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>📊 Pipeline CRM</span>
             </button>
             <button
+              type="button"
               onClick={() => router.push("/post-property")}
-              className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm shadow-lg shadow-emerald-900/30 flex items-center gap-2 transition"
+              className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-900/30 flex items-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <FaPlus /> Post Free Property
             </button>
@@ -237,21 +238,21 @@ export default function OwnerDashboard() {
           <ListingPerformanceCard property={ownerProperties[0]} />
 
           {/* Free Quota Meter Card */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+          <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <FaHome className="text-teal-600" /> Free Listing Quota Meter
+              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <FaHome className="text-teal-600 dark:text-teal-400" /> Free Listing Quota Meter
               </h2>
-              <span className="text-xs px-2.5 py-1 rounded-full font-bold bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300 border border-teal-200">
+              <span className="text-xs px-2.5 py-1 rounded-full font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25">
                 {quotaData.active_listings_count} of {quotaData.max_free_listings} Free Slots Used
               </span>
             </div>
 
             {/* Progress Bar */}
-            <div className="w-full bg-gray-100 dark:bg-gray-800 h-3.5 rounded-full overflow-hidden mb-3">
+            <div className="w-full bg-muted h-3.5 rounded-full overflow-hidden mb-3">
               <div
                 className={`h-full transition-all duration-500 ${
-                  quotaData.remaining_free_slots > 0 ? "bg-teal-500" : "bg-amber-500"
+                  quotaData.remaining_free_slots > 0 ? "bg-teal-500" : "bg-warning"
                 }`}
                 style={{
                   width: `${(quotaData.active_listings_count / quotaData.max_free_listings) * 100}%`,
@@ -259,7 +260,7 @@ export default function OwnerDashboard() {
               ></div>
             </div>
 
-            <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+            <div className="flex justify-between text-xs text-muted-foreground">
               <span>
                 {quotaData.remaining_free_slots > 0
                   ? `✨ You have ${quotaData.remaining_free_slots} free listing slot remaining.`
@@ -270,23 +271,24 @@ export default function OwnerDashboard() {
           </div>
 
           {/* Active Listings List */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+          <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
+            <h2 className="text-lg font-bold text-foreground mb-4">
               My Active Resale / Rental Properties
             </h2>
 
             {ownerProperties.length === 0 ? (
-              <div className="text-center py-10 border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-2xl">
-                <FaHome className="w-12 h-12 text-gray-300 dark:text-gray-700 mx-auto mb-3" />
-                <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+              <div className="text-center py-10 border-2 border-dashed border-border rounded-2xl">
+                <FaHome className="w-12 h-12 text-muted-foreground/40 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-foreground">
                   No active properties listed yet.
                 </p>
-                <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                   Use your free quota to list your flat, villa, or plot directly to verified buyers.
                 </p>
                 <button
+                  type="button"
                   onClick={() => router.push("/post-property")}
-                  className="mt-4 px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition"
+                  className="mt-4 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Post Your 1st Property Free
                 </button>
@@ -296,25 +298,25 @@ export default function OwnerDashboard() {
                 {ownerProperties.map((prop) => (
                   <div
                     key={prop.id}
-                    className="p-4 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-teal-200 dark:hover:border-teal-800 transition bg-slate-50/50 dark:bg-gray-800/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                    className="p-4 rounded-xl border border-border hover:border-primary/40 transition bg-muted/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
                   >
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                        <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-success/15 text-success">
                           Active Free Listing
                         </span>
-                        <span className="text-xs text-gray-400">Ref #{prop.id}</span>
+                        <span className="text-xs text-muted-foreground">Ref #{prop.id}</span>
                       </div>
-                      <h3 className="font-bold text-sm text-gray-900 dark:text-white line-clamp-1">
+                      <h3 className="font-bold text-sm text-foreground line-clamp-1">
                         {prop.title}
                       </h3>
-                      <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground mt-1">
                         <span>₹{Number(prop.price).toLocaleString()}</span>
                         <span className="flex items-center gap-1">
-                          <FaClock className="text-gray-400" />
+                          <FaClock className="text-muted-foreground" />
                           Expires in ~58 days
                         </span>
-                        <span className="flex items-center gap-1 text-teal-600 font-medium">
+                        <span className="flex items-center gap-1 text-teal-600 dark:text-teal-400 font-medium">
                           <FaWhatsapp /> {prop.whatsapp_leads_count || 3} Leads
                         </span>
                       </div>
@@ -324,13 +326,14 @@ export default function OwnerDashboard() {
                     <div className="flex items-center gap-2 w-full sm:w-auto">
                       {/* Privacy toggle */}
                       <button
+                        type="button"
                         onClick={() => handleTogglePrivacy(prop.id, prop.mask_phone_number)}
                         disabled={updatingPrivacyId === prop.id}
                         title="Toggle Phone Number Masking"
-                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           prop.mask_phone_number
-                            ? "bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
-                            : "border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300"
+                            ? "bg-primary/10 border-primary/30 text-primary"
+                            : "border-border bg-card text-foreground hover:bg-muted"
                         }`}
                       >
                         <FaLock className="w-3 h-3" />
@@ -339,9 +342,10 @@ export default function OwnerDashboard() {
 
                       {/* 1-Click 60-day renewal */}
                       <button
+                        type="button"
                         onClick={() => handleRenewListing(prop.id)}
                         disabled={renewingId === prop.id}
-                        className="px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-200 text-xs font-bold flex items-center gap-1.5 transition"
+                        className="px-3.5 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 text-xs font-bold flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <FaRedoAlt className={renewingId === prop.id ? "animate-spin" : ""} />
                         <span>Renew 60 Days</span>
@@ -357,7 +361,7 @@ export default function OwnerDashboard() {
         {/* Right Column: Upsell & Boost Cards (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
           {/* Boost Card (₹99) */}
-          <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+          <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-6 text-white shadow-card relative overflow-hidden">
             <div className="flex justify-between items-start mb-3">
               <span className="px-2.5 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-wider">
                 Instant Visibility
@@ -373,32 +377,33 @@ export default function OwnerDashboard() {
               <span className="text-xs opacity-80">/ one-time</span>
             </div>
             <button
+              type="button"
               onClick={() => router.push("/payment?plan=boost_listing")}
-              className="mt-4 w-full py-2.5 bg-white text-orange-600 hover:bg-orange-50 font-bold text-xs rounded-xl transition shadow"
+              className="mt-4 w-full py-2.5 bg-white text-orange-600 hover:bg-orange-50 font-bold text-xs rounded-xl transition shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Boost Active Property Now
             </button>
           </div>
 
           {/* Owner Plus Card (₹299/mo) */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+          <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
             <div className="flex justify-between items-center mb-3">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">
                 RECOMMENDED
               </span>
-              <FaCrown className="w-5 h-5 text-amber-500" />
+              <FaCrown className="w-5 h-5 text-warning" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+            <h3 className="text-lg font-bold text-foreground">
               Owner Plus Plan
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               For property owners with multiple flats or villas.
             </p>
             <div className="mt-3 flex items-baseline gap-1">
-              <span className="text-2xl font-extrabold text-gray-900 dark:text-white">₹299</span>
-              <span className="text-xs text-gray-400">/ month</span>
+              <span className="text-2xl font-extrabold text-foreground">₹299</span>
+              <span className="text-xs text-muted-foreground">/ month</span>
             </div>
-            <ul className="mt-4 space-y-2 text-xs text-gray-600 dark:text-gray-300">
+            <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
               <li className="flex items-center gap-2">
                 <FaCheckCircle className="text-teal-500 w-3.5 h-3.5" />
                 <span>Post up to 5 properties simultaneously</span>
@@ -413,30 +418,29 @@ export default function OwnerDashboard() {
               </li>
             </ul>
             <button
+              type="button"
               onClick={() => router.push("/payment?plan=owner_plus")}
-              className="mt-5 w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition"
+              className="mt-5 w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Upgrade to Owner Plus
             </button>
           </div>
 
-          {/* Switch to Agent Card */}
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/40 text-xs text-gray-600 dark:text-gray-300">
-            <p className="font-semibold text-gray-800 dark:text-gray-200 mb-1">
-
           {/* Owner OCR Verification Widget */}
-          <div className="mb-6">
-            <OwnerOcrUploadWidget />
-          </div>
-      
+          <OwnerOcrUploadWidget />
+
+          {/* Switch to Agent Card */}
+          <div className="p-4 rounded-2xl border border-border bg-muted/40 text-xs text-muted-foreground">
+            <p className="font-semibold text-foreground mb-1">
               Are you a professional commercial agent?
             </p>
-            <p className="text-[11px] text-gray-500 mb-3">
+            <p className="text-[11px] text-muted-foreground mb-3">
               Commercial brokers masquerading as home owners are automatically converted by our anti-abuse engine.
             </p>
             <button
+              type="button"
               onClick={() => router.push("/become-agent")}
-              className="text-teal-600 dark:text-teal-400 font-bold hover:underline"
+              className="text-teal-600 dark:text-teal-400 font-bold hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Enroll as Verified Channel Partner →
             </button>

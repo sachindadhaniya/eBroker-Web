@@ -80,7 +80,7 @@ const AdvancedDataCard = ({
   };
 
   return (
-    <div className="relative bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+    <div className="relative bg-card rounded-2xl p-6 shadow-card border border-border">
       {/* Header with icon and change indicator */}
       <div className="flex items-start justify-between mb-6">
         {/* Left side - Icon and main content */}
@@ -92,17 +92,17 @@ const AdvancedDataCard = ({
 
           {/* Main value and title */}
           <div>
-            <div className="text-2xl font-bold text-gray-900">{mainValue}</div>
-            <div className="text-sm text-gray-500 font-medium">{title}</div>
+            <div className="text-2xl font-bold text-foreground">{mainValue}</div>
+            <div className="text-sm text-muted-foreground font-medium">{title}</div>
           </div>
         </div>
 
         {/* Change indicator */}
-        <div className="text-right">
-          <div className="text-white font-semibold bg-black px-3 py-1 rounded-full text-sm inline-block">
+        <div className="text-end">
+          <div className="text-background font-semibold bg-foreground px-3 py-1 rounded-full text-sm inline-block">
             {changeValue}
           </div>
-          <div className="text-sm text-gray-500 mt-2">{changeTimeframe}</div>
+          <div className="text-sm text-muted-foreground mt-2">{changeTimeframe}</div>
         </div>
       </div>
 
@@ -110,7 +110,7 @@ const AdvancedDataCard = ({
       {/* Tooltip - positioned on the hovered bar */}
       {tooltipData && hoveredBar !== null && (
         <div
-          className="absolute bg-white border border-gray-200 rounded-lg shadow-lg z-10"
+          className="absolute bg-popover text-popover-foreground border border-border rounded-xl shadow-soft-lg z-10"
           style={{
             bottom: '6rem', // Position on the bar area
             ...(isRtl ? { right: `calc(${(hoveredBar / chartValues.length) * 100}% - 100px)` } : { left: `${(hoveredBar / chartValues.length) * 100}%` }),
@@ -118,12 +118,12 @@ const AdvancedDataCard = ({
             minWidth: '120px'
           }}
         >
-          <div className="text-sm font-semibold text-black bg-[#F5F5F4] border-b border-gray-200 p-2 rounded-t-lg">
+          <div className="text-sm font-semibold text-foreground bg-muted/60 border-b border-border p-2 rounded-t-xl">
             {tooltipData?.month}
           </div>
           <div className="flex items-center gap-2 p-2">
             <div className="w-3 h-3 primaryBg rounded-full"></div>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted-foreground">
               {tooltipData?.title}: {tooltipData?.value}
             </span>
           </div>
@@ -139,8 +139,8 @@ const AdvancedDataCard = ({
           return (
             <div
               key={index}
-              className={`flex-1 rounded-md transition-all duration-200 cursor-pointer ${isHovered ? "primaryBg" : "bg-gray-200"
-                } ${isHovered ? "ring-2 ring-[#0453fb]/20" : ""}`}
+              className={`flex-1 rounded-md transition-all duration-200 cursor-pointer ${isHovered ? "primaryBg" : "bg-muted"
+                } ${isHovered ? "ring-2 ring-primary/25" : ""}`}
               style={{ height: `${height}%` }}
               onMouseEnter={() =>
                 handleMouseEnter(index, value, chartLabels[index])

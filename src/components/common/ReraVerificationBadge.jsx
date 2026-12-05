@@ -16,62 +16,65 @@ export default function ReraVerificationBadge({
     <>
       {/* Clickable Badge */}
       <button
+        type="button"
         onClick={() => setShowModal(true)}
-        className={`inline-flex items-center gap-1.5 rounded-full font-bold transition-all shadow-2xs hover:shadow-sm ${
+        className={`inline-flex items-center gap-1.5 rounded-full font-bold transition-all shadow-xs hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           size === 'sm'
-            ? 'px-2 py-0.5 text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+            ? 'px-2 py-0.5 text-[10px] bg-success/10 text-success border border-success/25 hover:bg-success/15'
             : size === 'lg'
-            ? 'px-4 py-2 text-sm bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-emerald-500/20 hover:from-emerald-700 hover:to-teal-800'
-            : 'px-3 py-1 text-xs bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100'
+            ? 'px-4 py-2 text-sm bg-success text-success-foreground hover:bg-success/90 shadow-sm'
+            : 'px-3 py-1 text-xs bg-success/10 text-success border border-success/30 hover:bg-success/15'
         }`}
         title="View Government RERA Verification Certificate"
       >
-        <ShieldCheck className={size === 'sm' ? 'w-3.5 h-3.5 text-emerald-600' : 'w-4 h-4'} />
+        <ShieldCheck className={size === 'sm' ? 'w-3.5 h-3.5 text-success' : 'w-4 h-4'} />
         <span>RERA VERIFIED</span>
-        <span className="font-mono text-[10px] opacity-75">#{reraNumber.split('/').pop() || reraNumber}</span>
+        <span className="font-mono text-[10px] opacity-80">#{reraNumber.split('/').pop() || reraNumber}</span>
       </button>
 
       {/* Details & Official Certificate Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 relative">
+          <div className="bg-card text-card-foreground rounded-2xl max-w-md w-full p-6 shadow-card border border-border relative">
             <button
+              type="button"
               onClick={() => setShowModal(false)}
-              className="absolute top-4 right-4 p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
+              aria-label="Close RERA details"
+              className="absolute top-4 end-4 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-success/15 text-success flex items-center justify-center">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-success bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
                   Government Certified Project
                 </span>
-                <h4 className="text-base font-bold text-gray-900 mt-1">Official RERA Verification</h4>
+                <h4 className="text-base font-bold text-foreground mt-1">Official RERA Verification</h4>
               </div>
             </div>
 
-            <p className="text-xs text-gray-600 mb-4 leading-relaxed">
+            <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
               This property has been officially validated against the Real Estate Regulatory Authority registry.
             </p>
 
             {/* Verification Specs */}
-            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 space-y-2.5 text-xs mb-4">
+            <div className="bg-muted/50 rounded-2xl p-4 border border-border space-y-2.5 text-xs mb-4">
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-semibold">Registration Number</span>
-                <span className="font-mono font-bold text-gray-900 break-all">{reraNumber}</span>
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Registration Number</span>
+                <span className="font-mono font-bold text-foreground break-all">{reraNumber}</span>
               </div>
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-200">
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
                 <div>
-                  <span className="text-gray-400 block text-[10px] uppercase font-semibold">Promoter / Developer</span>
-                  <span className="font-semibold text-gray-800">{promoterName}</span>
+                  <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Promoter / Developer</span>
+                  <span className="font-semibold text-foreground">{promoterName}</span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block text-[10px] uppercase font-semibold">Validity Until</span>
-                  <span className="font-semibold text-emerald-700">{validUntil}</span>
+                  <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Validity Until</span>
+                  <span className="font-semibold text-success">{validUntil}</span>
                 </div>
               </div>
             </div>
@@ -82,13 +85,14 @@ export default function ReraVerificationBadge({
                 href={certificateUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center gap-2 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <FileText className="w-4 h-4" /> Download Official RERA Certificate (PDF) <ExternalLink className="w-3.5 h-3.5" />
               </a>
               <button
+                type="button"
                 onClick={() => setShowModal(false)}
-                className="w-full py-2.5 rounded-xl text-xs font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition"
+                className="w-full py-2.5 rounded-xl text-xs font-semibold border border-border bg-card text-foreground hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Close
               </button>

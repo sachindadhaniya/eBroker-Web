@@ -259,17 +259,17 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
               Builder Channel Partner & Commission Hub
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               B2B Empanelments & Sec 194H TDS
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Empanel with verified builders, share your 30-day CP protection links, and track developer brokerage accruals & payouts.
           </p>
         </div>
@@ -278,14 +278,14 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
           {activeTab === "COMMISSIONS" && (
             <button
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 shadow-sm transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl border border-border bg-card hover:bg-muted text-foreground shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Download className="w-3.5 h-3.5" /> Export CSV Ledger
             </button>
           )}
           <button
             onClick={() => setActiveTab("DISCOVER")}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <PlusCircle className="w-3.5 h-3.5" /> Empanel with Builder
           </button>
@@ -293,7 +293,7 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-border pb-3">
         {[
           { id: "COMMISSIONS", label: "CP Commission Ledger (Sec 194H)" },
           { id: "EMPANELMENTS", label: "My Builder Empanelments & Tracking Links" },
@@ -303,10 +303,10 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
           <button
             key={t.id}
             onClick={() => setActiveTab(t.id)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === t.id
-                ? "bg-slate-900 text-white shadow-sm"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-card text-muted-foreground border border-border hover:bg-muted hover:text-foreground"
             }`}
           >
             {t.label}
@@ -318,82 +318,82 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
       {activeTab === "COMMISSIONS" && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="p-5 bg-white border border-slate-200 rounded-xl shadow-sm">
-              <span className="text-xs font-bold uppercase text-slate-400">
+            <div className="p-5 bg-card border border-border rounded-2xl shadow-card">
+              <span className="text-xs font-bold uppercase text-muted-foreground">
                 Total Gross Brokerage
               </span>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">
+              <div className="text-2xl font-extrabold text-foreground mt-1">
                 {formatCurrency(summary.total_accrued_gross)}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Accrued from verified builder bookings
               </p>
             </div>
 
-            <div className="p-5 bg-white border border-slate-200 rounded-xl shadow-sm">
-              <span className="text-xs font-bold uppercase text-slate-400">
+            <div className="p-5 bg-card border border-border rounded-2xl shadow-card">
+              <span className="text-xs font-bold uppercase text-muted-foreground">
                 TDS Deducted (Sec 194H)
               </span>
-              <div className="text-2xl font-extrabold text-amber-600 mt-1">
+              <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">
                 {formatCurrency(summary.total_tds_deducted)}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 5% Statutory Tax Deducted at Source
               </p>
             </div>
 
-            <div className="p-5 bg-white border border-slate-200 rounded-xl shadow-sm">
-              <span className="text-xs font-bold uppercase text-slate-400">
+            <div className="p-5 bg-card border border-border rounded-2xl shadow-card">
+              <span className="text-xs font-bold uppercase text-muted-foreground">
                 Total Net Received
               </span>
-              <div className="text-2xl font-extrabold text-emerald-600 mt-1">
+              <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
                 {formatCurrency(summary.total_paid)}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Cleared disbursements into agency account
               </p>
             </div>
 
-            <div className="p-5 bg-white border border-slate-200 rounded-xl shadow-sm">
-              <span className="text-xs font-bold uppercase text-slate-400">
+            <div className="p-5 bg-card border border-border rounded-2xl shadow-card">
+              <span className="text-xs font-bold uppercase text-muted-foreground">
                 Pending Clearance
               </span>
-              <div className="text-2xl font-extrabold text-blue-600 mt-1">
+              <div className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">
                 {formatCurrency(summary.total_pending)}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Approved commissions awaiting bank payout
               </p>
             </div>
           </div>
 
           {loading ? (
-            <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
-              <RefreshCw className="w-6 h-6 animate-spin text-emerald-600 mx-auto" />
-              <p className="text-xs text-slate-500">Loading commission records...</p>
+            <div className="p-12 text-center bg-card rounded-2xl border border-border shadow-card space-y-3">
+              <RefreshCw className="w-6 h-6 animate-spin text-emerald-600 dark:text-emerald-400 mx-auto" />
+              <p className="text-xs text-muted-foreground">Loading commission records...</p>
             </div>
           ) : commissions.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
-              <div className="p-3 bg-emerald-50 text-emerald-600 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+            <div className="p-12 text-center bg-card rounded-2xl border border-border shadow-card space-y-3">
+              <div className="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
                 <DollarSign className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="text-base font-semibold text-foreground">
                 No Commission Records Yet
               </h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+              <p className="text-xs text-muted-foreground max-w-md mx-auto">
                 When you register as an authorized Channel Partner (CP) with builders and book units on behalf of your buyers, your brokerage vouchers will appear here.
               </p>
               <button
                 onClick={() => setActiveTab("DISCOVER")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Browse Builders for Empanelment
               </button>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 uppercase font-semibold border-b">
+            <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-card">
+              <table className="w-full text-start text-xs">
+                <thead className="bg-muted text-muted-foreground uppercase font-semibold border-b border-border">
                   <tr>
                     <th className="py-3 px-4">Booking Ref</th>
                     <th className="py-3 px-4">Developer & Project</th>
@@ -406,46 +406,46 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                     <th className="py-3 px-4">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border">
                   {commissions.map((c) => {
                     const isPaid = c.status === "PAID";
                     return (
-                      <tr key={c.id} className="hover:bg-slate-50/60 transition">
-                        <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                      <tr key={c.id} className="hover:bg-muted/60 transition">
+                        <td className="py-3 px-4 font-mono font-bold text-foreground">
                           {c.booking?.booking_reference || `BKG-${c.booking_id}`}
                         </td>
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-slate-900">
+                          <div className="font-semibold text-foreground">
                             {c.builder?.name || "Developer"}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-muted-foreground">
                             {c.project?.title || "Project"}
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-medium text-slate-700">
+                        <td className="py-3 px-4 font-medium text-foreground">
                           {c.unit?.unit_number || `Unit #${c.unit_id}`}
                         </td>
-                        <td className="py-3 px-4 font-semibold text-slate-700">
+                        <td className="py-3 px-4 font-semibold text-foreground">
                           {c.commission_percentage || 2.0}%
                         </td>
-                        <td className="py-3 px-4 font-bold text-slate-900">
+                        <td className="py-3 px-4 font-bold text-foreground">
                           {formatCurrency(c.gross_commission)}
                         </td>
-                        <td className="py-3 px-4 text-amber-700 font-semibold">
+                        <td className="py-3 px-4 text-amber-600 dark:text-amber-400 font-semibold">
                           {formatCurrency(c.tds_amount)}
                         </td>
-                        <td className="py-3 px-4 text-emerald-700 font-bold">
+                        <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-bold">
                           {formatCurrency(c.net_commission_payable)}
                         </td>
-                        <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
+                        <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground">
                           {c.payout_reference || "—"}
                         </td>
                         <td className="py-3 px-4">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                               isPaid
-                                ? "bg-emerald-100 text-emerald-800 border-emerald-200"
-                                : "bg-amber-100 text-amber-800 border-amber-200"
+                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                                : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                             }`}
                           >
                             {c.status}
@@ -465,24 +465,24 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
       {activeTab === "EMPANELMENTS" && (
         <div className="space-y-4">
           {loading ? (
-            <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
-              <RefreshCw className="w-6 h-6 animate-spin text-indigo-600 mx-auto" />
-              <p className="text-xs text-slate-500">Loading your builder empanelments...</p>
+            <div className="p-12 text-center bg-card rounded-2xl border border-border shadow-card space-y-3">
+              <RefreshCw className="w-6 h-6 animate-spin text-primary mx-auto" />
+              <p className="text-xs text-muted-foreground">Loading your builder empanelments...</p>
             </div>
           ) : empanelments.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
-              <div className="p-3 bg-indigo-50 text-indigo-600 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+            <div className="p-12 text-center bg-card rounded-2xl border border-border shadow-card space-y-3">
+              <div className="p-3 bg-primary/10 text-primary w-12 h-12 rounded-full mx-auto flex items-center justify-center">
                 <Handshake className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="text-base font-semibold text-foreground">
                 No Active Builder Empanelments
               </h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+              <p className="text-xs text-muted-foreground max-w-md mx-auto">
                 Apply to become an official Channel Partner with builders to receive your unique CP code, marketing kit, and automatic 30-day client visit protection.
               </p>
               <button
                 onClick={() => setActiveTab("DISCOVER")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <PlusCircle className="w-3.5 h-3.5" /> Discover Builders
               </button>
@@ -494,69 +494,69 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                 return (
                   <div
                     key={emp.id}
-                    className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4"
+                    className="p-5 bg-card rounded-2xl border border-border shadow-card flex flex-col justify-between gap-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-base font-bold text-slate-900">
+                          <h3 className="text-base font-bold text-foreground">
                             {emp.builder?.brand_name || emp.builder?.name || "Builder"}
                           </h3>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                               isApproved
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                                 : emp.status === "REJECTED"
-                                ? "bg-rose-50 text-rose-700 border-rose-200"
-                                : "bg-amber-50 text-amber-700 border-amber-200"
+                                ? "bg-destructive/10 text-destructive border-destructive/20"
+                                : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                             }`}
                           >
                             {emp.status}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Project Scope:{" "}
-                          <span className="font-semibold text-slate-700">
+                          <span className="font-semibold text-foreground">
                             {emp.project?.title || "All Developer Projects"}
                           </span>
                         </p>
                       </div>
 
-                      <div className="text-right">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <div className="text-end">
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground block">
                           Agreed Slab
                         </span>
-                        <span className="text-lg font-black text-emerald-700">
+                        <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
                           {emp.commission_percentage || 2.0}%
                         </span>
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                    <div className="p-3 rounded-xl bg-muted border border-border flex items-center justify-between gap-2">
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground block">
                           Unique CP Referral Code
                         </span>
-                        <span className="font-mono text-xs font-bold text-indigo-900">
+                        <span className="font-mono text-xs font-bold text-primary">
                           {emp.cp_code}
                         </span>
                       </div>
                       <button
                         onClick={() => handleCopyText(emp.cp_code, "CP Code")}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card border border-border hover:bg-muted text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Copy className="w-3.5 h-3.5" /> Copy Code
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                      <span className="text-[11px] text-slate-500">
-                        RERA: <strong className="font-mono">{emp.rera_number || "Verified"}</strong>
+                    <div className="flex items-center justify-between pt-2 border-t border-border">
+                      <span className="text-[11px] text-muted-foreground">
+                        RERA: <strong className="font-mono text-foreground">{emp.rera_number || "Verified"}</strong>
                       </span>
                       <button
                         onClick={() => handleOpenMarketingKit(emp.id)}
                         disabled={kitLoading}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-primary/10 text-primary hover:bg-primary/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Share2 className="w-3.5 h-3.5" /> Marketing Kit & Links
                       </button>
@@ -574,34 +574,34 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-muted-foreground absolute start-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={builderSearch}
                 onChange={(e) => setBuilderSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fetchAvailableBuilders()}
                 placeholder="Search builders by developer name, brand, or city..."
-                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500"
+                className="w-full ps-10 pe-4 py-2.5 text-xs rounded-xl border border-input bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
             <button
               onClick={fetchAvailableBuilders}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Search Developers
             </button>
           </div>
 
           {loading ? (
-            <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
-              <RefreshCw className="w-6 h-6 animate-spin text-indigo-600 mx-auto" />
-              <p className="text-xs text-slate-500">Loading verified developers...</p>
+            <div className="p-12 text-center bg-card rounded-2xl border border-border shadow-card space-y-3">
+              <RefreshCw className="w-6 h-6 animate-spin text-primary mx-auto" />
+              <p className="text-xs text-muted-foreground">Loading verified developers...</p>
             </div>
           ) : availableBuilders.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-2">
-              <Building2 className="w-8 h-8 text-slate-400 mx-auto" />
-              <h3 className="text-sm font-bold text-slate-800">No Developers Found</h3>
-              <p className="text-xs text-slate-500">
+            <div className="p-12 text-center bg-card rounded-2xl border border-border shadow-card space-y-2">
+              <Building2 className="w-8 h-8 text-muted-foreground mx-auto" />
+              <h3 className="text-sm font-bold text-foreground">No Developers Found</h3>
+              <p className="text-xs text-muted-foreground">
                 Try clearing your search filter to view all available builders.
               </p>
             </div>
@@ -610,39 +610,39 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
               {availableBuilders.map((b) => (
                 <div
                   key={b.id}
-                  className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4"
+                  className="p-5 bg-card rounded-2xl border border-border shadow-card flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="text-base font-bold text-slate-900">
+                        <h3 className="text-base font-bold text-foreground">
                           {b.brand_name || b.name}
                         </h3>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                           {b.city || "India"} • RERA: {b.rera_number || "Registered"}
                         </p>
                       </div>
                       {b.is_empaneled && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                           Empaneled / Applied
                         </span>
                       )}
                     </div>
                     {b.description && (
-                      <p className="text-xs text-slate-600 mt-2 line-clamp-2">
+                      <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
                         {b.description}
                       </p>
                     )}
                     {Array.isArray(b.projects) && b.projects.length > 0 && (
                       <div className="mt-3">
-                        <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                        <span className="text-[10px] font-bold uppercase text-muted-foreground block mb-1">
                           Active Projects ({b.projects.length})
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {b.projects.slice(0, 4).map((p) => (
                             <span
                               key={p.id}
-                              className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700"
+                              className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-muted text-foreground"
                             >
                               {p.title}
                             </span>
@@ -652,13 +652,13 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex justify-end">
+                  <div className="pt-3 border-t border-border flex justify-end">
                     <button
                       onClick={() => {
                         setApplyModalBuilder(b);
                         setApplyForm({ project_id: "", rera_number: "", notes: "" });
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Handshake className="w-3.5 h-3.5" /> Apply for CP Empanelment
                     </button>
@@ -672,7 +672,7 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
 
       {/* TAB 4: BOOKING SPLITS (PortalCommissionDesk) */}
       {activeTab === "BOOKING_SPLITS" && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+        <div className="bg-card rounded-2xl border border-border shadow-card p-4">
           <PortalCommissionDesk
             role="agency"
             title="Agency & Fleet Agent Booking Split Statements (30/70 Split)"
@@ -682,21 +682,21 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
 
       {/* MODAL: MARKETING KIT & TRACKING LINK */}
       {kitModalData && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card rounded-2xl max-w-lg w-full p-6 shadow-card border border-border space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-foreground">
                   CP Marketing Kit & Referral Links
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   {kitModalData.builder?.brand_name || kitModalData.builder?.name} • Code:{" "}
-                  <strong className="font-mono text-indigo-700">{kitModalData.cp_code}</strong>
+                  <strong className="font-mono text-primary">{kitModalData.cp_code}</strong>
                 </p>
               </div>
               <button
                 onClick={() => setKitModalData(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -704,8 +704,8 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
 
             <div className="space-y-3 text-xs">
               {kitModalData.project?.tracking_link && (
-                <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase text-indigo-700 block">
+                <div className="p-3.5 rounded-xl bg-primary/10 border border-primary/20 space-y-1.5">
+                  <span className="text-[10px] font-bold uppercase text-primary block">
                     Project Microsite CP Attribution Link ({kitModalData.project.title})
                   </span>
                   <div className="flex items-center gap-2">
@@ -713,13 +713,13 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                       type="text"
                       readOnly
                       value={kitModalData.project.tracking_link}
-                      className="w-full bg-white px-2.5 py-1.5 rounded-lg border border-indigo-200 font-mono text-[11px] text-slate-800"
+                      className="w-full bg-background px-2.5 py-1.5 rounded-xl border border-input font-mono text-[11px] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                     <button
                       onClick={() =>
                         handleCopyText(kitModalData.project.tracking_link, "Project CP link")
                       }
-                      className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold shrink-0 hover:bg-indigo-700"
+                      className="px-3 py-1.5 rounded-xl bg-primary text-primary-foreground font-bold shrink-0 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {copiedUrl ? <Check className="w-3.5 h-3.5" /> : "Copy"}
                     </button>
@@ -727,8 +727,8 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                 </div>
               )}
 
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <span className="text-[10px] font-bold uppercase text-slate-500 block">
+              <div className="p-3.5 rounded-xl bg-muted border border-border space-y-1.5">
+                <span className="text-[10px] font-bold uppercase text-muted-foreground block">
                   Developer Portfolio CP Tracking Link
                 </span>
                 <div className="flex items-center gap-2">
@@ -736,24 +736,24 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                     type="text"
                     readOnly
                     value={kitModalData.general_tracking_link}
-                    className="w-full bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-[11px] text-slate-800"
+                    className="w-full bg-background px-2.5 py-1.5 rounded-xl border border-input font-mono text-[11px] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                   <button
                     onClick={() =>
                       handleCopyText(kitModalData.general_tracking_link, "Developer CP link")
                     }
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold shrink-0 hover:bg-slate-800"
+                    className="px-3 py-1.5 rounded-xl bg-primary text-primary-foreground font-bold shrink-0 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Copy
                   </button>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-foreground flex items-start gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold">30-Day Gate-Pass Brokerage Protection</div>
-                  <p className="text-[11px] text-emerald-800 mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     {kitModalData.qr_gate_pass_notice}
                   </p>
                 </div>
@@ -763,7 +763,7 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setKitModalData(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-muted text-foreground hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Close
               </button>
@@ -774,24 +774,24 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
 
       {/* MODAL: APPLY FOR BUILDER EMPANELMENT */}
       {applyModalBuilder && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleApplyEmpanelment}
-            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+            className="bg-card rounded-2xl max-w-md w-full p-6 shadow-card border border-border space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-foreground">
                   Apply for Channel Partner Empanelment
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Developer: <strong>{applyModalBuilder.brand_name || applyModalBuilder.name}</strong>
+                <p className="text-xs text-muted-foreground">
+                  Developer: <strong className="text-foreground">{applyModalBuilder.brand_name || applyModalBuilder.name}</strong>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setApplyModalBuilder(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -799,13 +799,13 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-foreground mb-1">
                   Target Project (Optional)
                 </label>
                 <select
                   value={applyForm.project_id}
                   onChange={(e) => setApplyForm({ ...applyForm, project_id: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="">All Projects under this Builder</option>
                   {Array.isArray(applyModalBuilder.projects) &&
@@ -818,7 +818,7 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-foreground mb-1">
                   Agency / Agent RERA Registration No.
                 </label>
                 <input
@@ -826,12 +826,12 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                   value={applyForm.rera_number}
                   onChange={(e) => setApplyForm({ ...applyForm, rera_number: e.target.value })}
                   placeholder="e.g., AG/GJ/AHMEDABAD/..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                  className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-foreground mb-1">
                   Empanelment Notes / Fleet Strength
                 </label>
                 <textarea
@@ -839,7 +839,7 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                   value={applyForm.notes}
                   onChange={(e) => setApplyForm({ ...applyForm, notes: e.target.value })}
                   placeholder="Share your agency locality focus or team size..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                  className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </div>
@@ -848,14 +848,14 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
               <button
                 type="button"
                 onClick={() => setApplyModalBuilder(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-muted text-foreground hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={applying}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {applying ? "Submitting..." : "Submit CP Application"}
               </button>

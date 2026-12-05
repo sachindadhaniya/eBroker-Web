@@ -586,7 +586,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
             }
         }}>
             <DialogContent
-                className="md:max-w-2xl p-0 rounded-xl max-h-screen overflow-y-auto custom-scrollbar"
+                className="md:max-w-2xl p-0 rounded-2xl bg-card text-card-foreground border-border max-h-screen overflow-y-auto custom-scrollbar"
                 onPointerDownOutside={(e) => {
                     // Prevent closing when clicking on the autocomplete dropdown
                     if (e.target.closest('.pac-container')) {
@@ -608,14 +608,14 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
 
                 <div className="p-4">
                     {/* Search and Find My Location */}
-                    <div className="flex justify-center primaryBackgroundBg items-center border rounded-lg p-1 mb-4 relative z-[9999]">
+                    <div className="flex justify-center bg-muted/60 items-center border border-border rounded-xl p-1.5 mb-4 relative z-[9999]">
                         <div className="w-full">
                             <CustomLocationAutocomplete
                                 value={searchInput}
                                 onChange={handleSearchInputChange}
                                 onPlaceSelect={handlePlaceSelect}
                                 placeholder={t("enterLocation")}
-                                className="w-full flex-grow rounded-l-lg primaryBackgroundBg px-2 py-2 focus:outline-none border-0"
+                                className="w-full flex-grow rounded-s-xl bg-transparent text-foreground placeholder:text-muted-foreground px-2.5 py-2 focus:outline-none border-0"
                                 showFindMyLocation={false}
                                 debounceMs={1000}
                                 maxResults={10}
@@ -651,7 +651,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                             type="button"
                             onClick={handleFindMyLocation}
                             disabled={isFetchingAddress}
-                            className={`flex items-center text-nowrap justify-center px-2.5 py-2 primaryBg text-white rounded-md hover:opacity-80 gap-2 ${isFetchingAddress ? 'opacity-70 cursor-not-allowed' : ''}`}
+                            className={`flex items-center text-nowrap justify-center px-3 py-2 primaryBg text-white rounded-xl hover:opacity-90 gap-2 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isFetchingAddress ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                             <MdOutlineMyLocation className={`fill-white ${isFetchingAddress ? 'animate-pulse' : ''}`} />
                             {!isMobile ? t("findMyLocation") : null}
@@ -660,9 +660,9 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
 
                     {/* Map */}
                     <div className="mb-4">
-                        <div className="relative rounded-lg overflow-hidden h-[13rem] md:h-[21rem]" >
+                        <div className="relative rounded-2xl border border-border overflow-hidden h-[13rem] md:h-[21rem]" >
                             {isFetchingAddress && (
-                                <div className="absolute top-3 right-3 rtl:left-3 rtl:right-auto z-[1000] flex items-center justify-center h-8 md:w-10 w-8 md:h-10 rounded-full bg-white/90 shadow-md backdrop-blur-sm border border-gray-100 pointer-events-none">
+                                <div className="absolute top-3 end-3 z-[1000] flex items-center justify-center h-8 md:w-10 w-8 md:h-10 rounded-full bg-card/90 shadow-soft-md backdrop-blur-sm border border-border pointer-events-none">
                                     <svg className="animate-spin h-4 md:h-6 w-4 md:w-6 primaryColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -683,7 +683,7 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                                     onMarkerDragEnd={handleMarkerDragEnd}
                                 />
                             ) : !isGoogleReady ? (
-                                <div className="flex h-full w-full items-center justify-center bg-gray-100 text-sm text-gray-500">
+                                <div className="flex h-full w-full items-center justify-center bg-muted text-sm text-muted-foreground">
                                     {t("loading")}
                                 </div>
                             ) : (
@@ -737,9 +737,9 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                     </div>
 
                     {/* KM Range Slider */}
-                    <div className="mb-3 primaryBackgroundBg px-4 py-3 rounded-lg">
+                    <div className="mb-3 bg-muted/50 border border-border px-4 py-3 rounded-xl">
                         <div className="flex items-center justify-between mb-1">
-                            <h3 className="font-medium text-gray-800">{t("kmRange")}</h3>
+                            <h3 className="font-semibold text-foreground">{t("kmRange")}</h3>
                         </div>
                         <div className="relative w-full" dir={isRtl ? "rtl" : "ltr"}>
                             <div className="relative w-full">
@@ -778,16 +778,16 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                     </div>
                 </div>
 
-                <DialogFooter className={`!flex-row px-4 pb-4 ${isRtl ? 'justify-start' : 'justify-end'}`}>
+                <DialogFooter className={`!flex-row gap-2 px-4 pb-4 ${isRtl ? 'justify-start' : 'justify-end'}`}>
                     <button
                         onClick={handleClear}
-                        className="px-6 py-2 rounded-lg hover:bg-gray-50"
+                        className="px-5 py-2 rounded-xl border border-border text-foreground hover:bg-muted font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("clear")}
                     </button>
                     <button
                         onClick={handleSaveLocation}
-                        className="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700"
+                        className="px-5 py-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 font-semibold shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("saveLocation")}
                     </button>

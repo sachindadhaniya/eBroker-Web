@@ -25,7 +25,7 @@ const BecomeAgentHeader = () => {
                     </div>
                     <button
                         onClick={() => router.back()}
-                        className="w-10 h-10 md:w-12 md:h-12 shrink-0 border-2 bg-white border-gray-200 rounded-lg flex items-center justify-center leadColor hover:bg-gray-50 transition-colors"
+                        className="w-10 h-10 md:w-12 md:h-12 shrink-0 border border-border bg-card rounded-xl flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <FiX className="w-4 h-4 md:w-5 md:h-5" />
                     </button>

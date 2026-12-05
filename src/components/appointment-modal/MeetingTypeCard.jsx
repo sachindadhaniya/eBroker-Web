@@ -30,10 +30,10 @@ const MeetingTypeCard = ({
 }) => {
     const t = useTranslation();
     return (
-        <div className="newBorder bg-white rounded-2xl overflow-hidden">
+        <div className="border border-border bg-card rounded-2xl shadow-card overflow-hidden">
             {/* Card Header */}
-            <div className="flex justify-between items-center p-4 border-b newBorderColor">
-                <h2 className="text-base font-semibold secondryTextColor">{t("selectMeetingType")}</h2>
+            <div className="flex justify-between items-center p-4 border-b border-border">
+                <h2 className="text-base font-semibold text-foreground">{t("selectMeetingType")}</h2>
             </div>
 
             {/* Meeting Type Options */}

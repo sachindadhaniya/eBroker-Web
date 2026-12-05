@@ -562,7 +562,7 @@ const Home = () => {
                         alt="Ad Below Slider"
                         width={1920}
                         height={350}
-                        className="w-full aspect-[1920/350] cursor-pointer rounded-lg lg:rounded-2xl object-cover"
+                        className="w-full aspect-[1920/350] cursor-pointer rounded-2xl border border-border shadow-card hover:shadow-card-hover transition-shadow duration-200 object-cover"
                         loading="lazy"
                     />
                 </div>
@@ -672,7 +672,7 @@ const Home = () => {
                         alt="Ad Above Footer"
                         width={1920}
                         height={350}
-                        className="w-full aspect-[1920/350] cursor-pointer rounded-lg lg:rounded-2xl object-cover"
+                        className="w-full aspect-[1920/350] cursor-pointer rounded-2xl border border-border shadow-card hover:shadow-card-hover transition-shadow duration-200 object-cover"
                         loading="lazy"
                     />
                 </div>

@@ -79,25 +79,25 @@ const ChangePropertyType = ({
     if (statusOptions.length === 0) return null;
 
     return (
-        <div className={"w-full rounded-2xl border bg-white mb-4"}>
-            <div className="px-4 py-3 border-b">
-                <h2 className="text-base font-extrabold blackTextColor">
+        <div className={"w-full rounded-2xl border border-border bg-card shadow-card mb-4"}>
+            <div className="px-4 py-3 border-b border-border">
+                <h2 className="text-base font-extrabold text-foreground">
                     {t("changePropertyType")}
                 </h2>
             </div>
             <div className="p-4 space-y-4">
                 <div>
-                    <label htmlFor="status" className="block text-sm font-normal secondryTextColor mb-2">
+                    <label htmlFor="status" className="block text-sm font-normal text-muted-foreground mb-2">
                         {t("status")}
                     </label>
                     <Select defaultValue={"0"} value={status} onValueChange={handleStatusChange}>
                         <SelectTrigger
-                            className="w-full !secondryTextColor bg-white border rounded-md h-10 focus:ring-0 focus:ring-offset-0">
+                            className="w-full text-foreground bg-background border border-input rounded-xl h-10 focus:ring-2 focus:ring-ring focus:ring-offset-0">
                             <SelectValue placeholder="Select Property Type" />
                         </SelectTrigger>
                         <SelectContent>
                             {statusOptions.map((option) => (
-                                <SelectItem className="hover:!primaryBgLight hover:!secondryTextColor hover:cursor-pointer" key={option?.value} value={option?.value}>
+                                <SelectItem className="hover:!primaryBgLight hover:text-foreground hover:cursor-pointer" key={option?.value} value={option?.value}>
                                     {option?.label}
                                 </SelectItem>
                             ))}
@@ -106,7 +106,7 @@ const ChangePropertyType = ({
                 </div>
                 <button
                     onClick={handleSave}
-                    className="w-full h-11 brandBg text-white font-medium rounded-md transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-90"
+                    className="w-full h-11 brandBg text-white font-medium rounded-xl transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     disabled={status === propertyType}
                 >
                     {t("save")}

@@ -142,7 +142,7 @@ const PropertyDetailsTab = ({
 
     return (
         <div className="flex flex-col gap-4 sm:gap-6 w-full">
-            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+            <div className="w-full bg-card text-card-foreground rounded-2xl border newBorderColor shadow-card flex flex-col justify-start items-start overflow-hidden">
                 <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
                     <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
                         <HiOutlineInformationCircle className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" />

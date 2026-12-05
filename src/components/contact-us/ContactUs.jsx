@@ -47,7 +47,7 @@ const ContactUs = () => {
       placeholder: "enterFirstName",
       colSpan: "md:col-span-1",
       required: true,
-      icon: <FaRegUserCircle className="leadColor text-xl" />,
+      icon: <FaRegUserCircle className="text-muted-foreground text-xl" />,
     },
     {
       name: "lastName",
@@ -56,7 +56,7 @@ const ContactUs = () => {
       placeholder: "enterLastName",
       colSpan: "md:col-span-1",
       required: true,
-      icon: <FaRegUserCircle className="leadColor text-xl" />,
+      icon: <FaRegUserCircle className="text-muted-foreground text-xl" />,
     },
     {
       name: "email",
@@ -65,7 +65,7 @@ const ContactUs = () => {
       placeholder: "enterEmail",
       colSpan: "md:col-span-1",
       required: true,
-      icon: <BiMailSend className="leadColor text-xl" />,
+      icon: <BiMailSend className="text-muted-foreground text-xl" />,
     },
     {
       name: "subject",
@@ -74,7 +74,7 @@ const ContactUs = () => {
       placeholder: "enterSubject",
       colSpan: "md:col-span-1",
       required: true,
-      icon: <BiListCheck className="leadColor text-xl" />,
+      icon: <BiListCheck className="text-muted-foreground text-xl" />,
     },
   ];
 
@@ -282,15 +282,15 @@ const ContactUs = () => {
         <div className="mb-12">
           <div className="mb-10 flex flex-col items-center gap-4 md:flex-row md:gap-8">
             <div className="flex w-full flex-col gap-2 md:w-1/2">
-              <h2 className="primaryColor text-base font-bold md:text-xl">
+              <h2 className="text-primary text-base font-bold md:text-xl">
                 {t("getInTouch")}
               </h2>
-              <h4 className="brandColor text-xl font-bold sm:text-2xl lg:text-3xl">
+              <h4 className="text-foreground text-xl font-bold sm:text-2xl lg:text-3xl">
                 {t("needHelpWithRealEstate")}
               </h4>
             </div>
             <div className="w-full md:w-1/2">
-              <p className="leadColor text-base font-medium">
+              <p className="text-muted-foreground text-base font-medium leading-relaxed">
                 {t("haveQuestionsDescription")}
               </p>
             </div>
@@ -299,73 +299,73 @@ const ContactUs = () => {
           <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {/* Office Address Card */}
             {webSettings?.company_address && (
-              <div className="primaryBackgroundBg flex flex-col justify-between gap-6 rounded-lg p-6 shadow-sm transition-all duration-300 hover:shadow-md md:rounded-2xl">
-                <div className="flex flex-col gap-4">
-                  <h3 className="text-base font-semibold">
+              <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-card transition-all duration-300 hover:shadow-md">
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-base font-semibold text-foreground">
                     {t("officeAddress")}
                   </h3>
                   <Link
                     href={`https://www.google.com/maps?q=${webSettings?.latitude},${webSettings?.longitude}` || "#"}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block transition-colors duration-300 hover:text-primary"
+                    className="block rounded-lg transition-colors duration-300 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <p className="leadColor text-base">
+                    <p className="text-muted-foreground text-base">
                       {webSettings?.company_address}
                     </p>
                   </Link>
                 </div>
-                <div className="inline-flex h-12 w-12 md:h-[72px] md:w-[72px] p-4 items-center justify-center rounded-full bg-white">
-                  <FiMapPin className="leadColor text-3xl" />
+                <div className="inline-flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <FiMapPin className="text-2xl md:text-3xl" />
                 </div>
               </div>
             )}
 
             {/* Phone Number Card */}
             {(webSettings?.company_tel1 || webSettings?.company_tel2) &&
-              <div className="primaryBackgroundBg justify-between flex flex-col gap-6 rounded-lg p-6 shadow-sm transition-all duration-300 hover:shadow-md md:rounded-2xl">
-                <div className="flex flex-col gap-4">
-                  <h3 className="text-base font-semibold">{t("phoneNumber")}</h3>
+              <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-card transition-all duration-300 hover:shadow-md">
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-base font-semibold text-foreground">{t("phoneNumber")}</h3>
                   <div className="flex flex-col gap-2">
                     <Link
                       href={`tel:${webSettings?.company_tel1}`}
-                      className="block transition-colors duration-300 hover:text-primary"
+                      className="block rounded-lg transition-colors duration-300 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <p className="leadColor text-base">
+                      <p className="text-muted-foreground text-base">
                         {webSettings?.company_tel1}
                       </p>
                     </Link>
                     <Link
                       href={`tel:${webSettings?.company_tel2}`}
-                      className="block transition-colors duration-300 hover:text-primary"
+                      className="block rounded-lg transition-colors duration-300 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <p className="leadColor text-base">
+                      <p className="text-muted-foreground text-base">
                         {webSettings?.company_tel2}
                       </p>
                     </Link>
                   </div>
                 </div>
-                <div className="inline-flex h-12 w-12 md:h-[72px] md:w-[72px] p-4 items-center justify-center rounded-full bg-white">
-                  <LuPhoneCall className="leadColor text-3xl" />
+                <div className="inline-flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <LuPhoneCall className="text-2xl md:text-3xl" />
                 </div>
               </div>}
 
             {/* Email Us Card */}
             {webSettings?.company_email &&
-              <div className="primaryBackgroundBg flex flex-col justify-between rounded-lg p-6 shadow-sm transition-all duration-300 hover:shadow-md md:rounded-2xl gap-6">
-                <div className="flex flex-col gap-4">
-                  <h3 className="text-base font-semibold">{t("emailUs")}</h3>
+              <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-card transition-all duration-300 hover:shadow-md">
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-base font-semibold text-foreground">{t("emailUs")}</h3>
                   <Link
                     href={`mailto:${webSettings?.company_email}`}
-                    className="block transition-colors duration-300 hover:text-primary"
+                    className="block rounded-lg transition-colors duration-300 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <p className="leadColor text-base">
+                    <p className="text-muted-foreground text-base">
                       {webSettings?.company_email}
                     </p>
                   </Link>
                 </div>
-                <div className="inline-flex h-12 w-12 md:h-[72px] md:w-[72px] p-4 items-center justify-center rounded-full bg-white">
-                  <BiMailSend className="leadColor text-3xl" />
+                <div className="inline-flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <BiMailSend className="text-2xl md:text-3xl" />
                 </div>
               </div>}
           </div>
@@ -383,22 +383,22 @@ const ContactUs = () => {
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             title="Office Location Map"
-            className="h-full w-full rounded-lg"
+            className="h-full w-full"
           ></iframe>
         </motion.div>}
       <div className="container mx-auto px-4 py-12">
-        <div className={`cardBg relative mx-auto ${webSettings?.iframe_link ? "mt-[-200px]" : "mt-0"} rounded-2xl`}>
+        <div className={`relative mx-auto ${webSettings?.iframe_link ? "mt-[-200px]" : "mt-0"} rounded-2xl`}>
           <motion.div
-            className="rounded-2xl bg-white p-3 cardHoverShadow md:p-8"
+            className="rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-card md:p-8"
             variants={formVariants}
           >
             <motion.h2
-              className="mb-2 text-base font-semibold md:text-2xl"
+              className="mb-2 text-lg font-semibold text-foreground md:text-2xl"
               variants={itemVariants}
             >
               {t("sendUsMessage")}
             </motion.h2>
-            <motion.p className="mb-6 text-gray-500" variants={itemVariants}>
+            <motion.p className="mb-6 text-muted-foreground" variants={itemVariants}>
               {t("sendUsMessageDescription")}
             </motion.p>
             <form className="space-y-4" onSubmit={handleSubmit} noValidate>
@@ -416,10 +416,10 @@ const ContactUs = () => {
                     initial="hidden"
                     animate="visible"
                   >
-                    <label className="mb-1 block text-sm">
+                    <label className="mb-1.5 block text-sm font-medium text-foreground">
                       {t(field.label)}{" "}
                       {field.required && (
-                        <span className="text-red-500">*</span>
+                        <span className="text-destructive">*</span>
                       )}
                     </label>
                     <div className="relative">
@@ -429,11 +429,11 @@ const ContactUs = () => {
                         value={formData[field.name]}
                         onChange={handleChange}
                         placeholder={t(field.placeholder)}
-                        className={`primaryBackgroundBg w-full rounded-lg border p-3 pl-10 ${errors[field.name] ? "border-red-500" : "border-gray-200"} focus:primaryBorderColor rounded transition-all duration-200 focus:outline-none`}
+                        className={`w-full rounded-xl border bg-background p-3 ps-10 text-foreground placeholder:text-muted-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? "border-destructive" : "border-input"}`}
                         required={field.required}
                       />
                       {field.icon && (
-                        <div className="absolute left-3 top-4 pointer-events-none" tabIndex={-1}>
+                        <div className="pointer-events-none absolute start-3 top-3.5" tabIndex={-1}>
                           {field.icon}
                         </div>
                       )}
@@ -453,7 +453,7 @@ const ContactUs = () => {
                             ease: "easeInOut",
                           }}
                         >
-                          <p className="mt-1 text-xs text-red-500">
+                          <p className="mt-1 text-xs text-destructive">
                             {errors[field.name]}
                           </p>
                         </motion.div>
@@ -464,8 +464,8 @@ const ContactUs = () => {
               </motion.div>
               {/* Message textarea */}
               <motion.div variants={itemVariants}>
-                <label className="mb-1 block text-sm">
-                  {t("message")} <span className="text-red-500">*</span>
+                <label className="mb-1.5 block text-sm font-medium text-foreground">
+                  {t("message")} <span className="text-destructive">*</span>
                 </label>
                 <div className="relative">
                   <textarea
@@ -474,10 +474,10 @@ const ContactUs = () => {
                     value={formData.message}
                     onChange={handleChange}
                     placeholder={t("enterMessage")}
-                    className={`primaryBackgroundBg relative w-full rounded-lg border p-3 pl-10 ${errors.message ? "border-red-500" : "border-gray-200"} focus:primaryBorderColor resize-none rounded transition-all duration-200 focus:outline-none`}
+                    className={`relative w-full resize-none rounded-xl border bg-background p-3 ps-10 text-foreground placeholder:text-muted-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors.message ? "border-destructive" : "border-input"}`}
                     required
                   ></textarea>
-                  <BiMessageEdit className="leadColor absolute left-3 top-4 text-xl pointer-events-none" />
+                  <BiMessageEdit className="pointer-events-none absolute start-3 top-3.5 text-xl text-muted-foreground" />
                 </div>
                 {/* Message error with auto-hiding animation */}
                 <AnimatePresence mode="wait">
@@ -494,7 +494,7 @@ const ContactUs = () => {
                         ease: "easeInOut",
                       }}
                     >
-                      <p className="mt-1 text-xs text-red-500">
+                      <p className="mt-1 text-xs text-destructive">
                         {errors.message}
                       </p>
                     </motion.div>
@@ -506,7 +506,7 @@ const ContactUs = () => {
                 <motion.button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-black w-full sm:w-fit flex min-w-[120px] items-center justify-center overflow-hidden rounded-lg p-4 text-white transition duration-300"
+                  className="flex w-full min-w-[140px] items-center justify-center overflow-hidden rounded-xl bg-primary px-6 py-3.5 font-semibold text-primary-foreground transition duration-300 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-fit"
                   // whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                 >
@@ -517,7 +517,7 @@ const ContactUs = () => {
                       className="flex items-center"
                     >
                       <svg
-                        className="-ml-1 mr-2 h-4 w-4 animate-spin text-white"
+                        className="-ms-1 me-2 h-4 w-4 animate-spin"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"

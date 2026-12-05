@@ -43,20 +43,20 @@ export default function PropertyFloorPlanTabs({ property }) {
   };
 
   return (
-    <div className="mt-8 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+    <div className="mt-8 rounded-2xl border border-border bg-card p-6 shadow-card">
       {/* Header with Print Spec Sheet Button */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-emerald-600">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
             <FiLayers className="h-4 w-4" />
             <span>Architectural Layouts</span>
           </div>
-          <h3 className="mt-1 text-lg font-bold text-gray-900">Floor Plans & Spatial Breakdown</h3>
+          <h3 className="mt-1 text-lg font-bold text-foreground">Floor Plans & Spatial Breakdown</h3>
         </div>
         <button
           type="button"
           onClick={handlePrintSpecSheet}
-          className="flex items-center space-x-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 transition"
+          className="flex items-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:border-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <FiPrinter className="h-4 w-4" />
           <span>Print Spec Sheet</span>
@@ -64,16 +64,16 @@ export default function PropertyFloorPlanTabs({ property }) {
       </div>
 
       {/* Floor Selection Tabs */}
-      <div className="mt-5 flex space-x-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="mt-5 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
         {plans.map((plan, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => setActiveTab(idx)}
-            className={`flex items-center space-x-2 rounded-xl px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === idx
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-emerald-600 text-white shadow-soft-sm'
+                : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-accent'
             }`}
           >
             <span>{plan.title}</span>
@@ -82,39 +82,39 @@ export default function PropertyFloorPlanTabs({ property }) {
       </div>
 
       {/* Selected Floor Details Card */}
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 rounded-xl border border-gray-100 bg-gray-50/60 p-5">
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 rounded-xl border border-border bg-background p-5">
         {/* Specs Table */}
         <div className="md:col-span-1 space-y-3">
-          <h4 className="text-sm font-bold text-gray-900">{currentPlan.title}</h4>
+          <h4 className="text-sm font-bold text-foreground">{currentPlan.title}</h4>
 
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between border-b border-gray-200/60 pb-1.5">
-              <span className="text-gray-500">Usable Carpet:</span>
-              <span className="font-semibold text-gray-800">{currentPlan.size}</span>
+            <div className="flex justify-between border-b border-border/60 pb-1.5">
+              <span className="text-muted-foreground">Usable Carpet:</span>
+              <span className="font-semibold text-foreground">{currentPlan.size}</span>
             </div>
-            <div className="flex justify-between border-b border-gray-200/60 pb-1.5">
-              <span className="text-gray-500">Rooms & Living:</span>
-              <span className="font-semibold text-gray-800">{currentPlan.beds}</span>
+            <div className="flex justify-between border-b border-border/60 pb-1.5">
+              <span className="text-muted-foreground">Rooms & Living:</span>
+              <span className="font-semibold text-foreground">{currentPlan.beds}</span>
             </div>
-            <div className="flex justify-between border-b border-gray-200/60 pb-1.5">
-              <span className="text-gray-500">Bathrooms:</span>
-              <span className="font-semibold text-gray-800">{currentPlan.baths}</span>
+            <div className="flex justify-between border-b border-border/60 pb-1.5">
+              <span className="text-muted-foreground">Bathrooms:</span>
+              <span className="font-semibold text-foreground">{currentPlan.baths}</span>
             </div>
             <div className="flex justify-between pb-1">
-              <span className="text-gray-500">Valuation Contribution:</span>
-              <span className="font-semibold text-emerald-700">{currentPlan.price}</span>
+              <span className="text-muted-foreground">Valuation Contribution:</span>
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">{currentPlan.price}</span>
             </div>
           </div>
 
           {currentPlan.features && (
-            <div className="mt-4 pt-3 border-t border-gray-200/60">
-              <span className="text-[11px] font-semibold text-gray-600 uppercase tracking-wider block mb-2">
+            <div className="mt-4 pt-3 border-t border-border/60">
+              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-2">
                 Level Highlights
               </span>
               <ul className="space-y-1.5">
                 {currentPlan.features.map((feat, i) => (
-                  <li key={i} className="flex items-center space-x-1.5 text-xs text-gray-700">
-                    <FiCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <li key={i} className="flex items-center gap-1.5 text-xs text-foreground">
+                    <FiCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -124,7 +124,7 @@ export default function PropertyFloorPlanTabs({ property }) {
         </div>
 
         {/* Blueprint Visual Preview */}
-        <div className="md:col-span-2 flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white p-4">
+        <div className="md:col-span-2 flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-4">
           <div className="relative w-full max-h-72 overflow-hidden rounded-lg flex items-center justify-center">
             <img
               src={currentPlan.image}
@@ -135,7 +135,7 @@ export default function PropertyFloorPlanTabs({ property }) {
               }}
             />
           </div>
-          <span className="mt-3 text-[11px] text-gray-400">
+          <span className="mt-3 text-[11px] text-muted-foreground text-center">
             *Architectural dimensions and 2D schematic layouts are verified as per approved builder sanctions.
           </span>
         </div>

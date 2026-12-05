@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FiStar, FiCheckCircle, FiUser, FiMessageSquare } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
+import api from '@/api/axiosMiddleware';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
@@ -15,6 +16,7 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    setReviews([]);
     if (!propertyId) return;
     let isMounted = true;
     fetch(`${getApiBaseUrl()}/v1/properties/${propertyId}/reviews`)
@@ -25,7 +27,7 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
         if (Array.isArray(apiReviews)) {
           const mapped = apiReviews.map((r) => ({
             id: r.id || Date.now(),
-            reviewer_name: r.reviewer_name || 'Verified Resident',
+            reviewer_name: r.reviewer_name || 'Resident',
             rating: r.rating || 5,
             rating_location: r.rating_location || 5,
             rating_value: r.rating_value || 5,
@@ -33,7 +35,7 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
             headline: r.headline || 'Resident Feedback',
             review_text: r.review_text || '',
             created_at: r.created_at ? new Date(r.created_at).toLocaleDateString() : 'Recently',
-            is_verified_buyer: r.is_verified_buyer ?? true,
+            is_verified_buyer: [true, 1, '1'].includes(r.is_verified_buyer),
           }));
           setReviews(mapped);
         }
@@ -55,50 +57,36 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
     }
 
     setSubmitting(true);
-    const newRev = {
-      id: Date.now(),
-      reviewer_name: name.trim(),
-      rating: rating,
-      rating_location: rating,
-      rating_value: rating,
-      rating_amenities: rating,
-      headline: headline.trim() || 'Verified Resident Feedback',
-      review_text: reviewText.trim(),
-      created_at: 'Just now',
-      is_verified_buyer: true,
-    };
-
     try {
-      if (!propertyId) {
-        throw new Error('Property information is missing.');
-      }
-      const res = await fetch(`${getApiBaseUrl()}/v1/properties/${propertyId}/reviews`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          reviewer_name: name.trim(),
-          reviewer_email: email.trim() || null,
-          rating: rating,
-          rating_location: rating,
-          rating_value: rating,
-          rating_amenities: rating,
-          headline: headline.trim() || 'Verified Resident Feedback',
-          review_text: reviewText.trim(),
-        }),
+      if (!propertyId) throw new Error('Property information is missing.');
+      const { data } = await api.post('/v1/properties/' + propertyId + '/reviews', {
+        reviewer_name: name.trim(),
+        reviewer_email: email.trim() || null,
+        rating,
+        rating_location: rating,
+        rating_value: rating,
+        rating_amenities: rating,
+        headline: headline.trim() || null,
+        review_text: reviewText.trim(),
       });
-      const json = await res.json().catch(() => null);
-      if (!res.ok || json?.error) {
-        throw new Error(json?.message || `Failed to submit review (${res.status})`);
+      if (data?.error || !data?.data?.id) {
+        throw new Error(data?.message || 'Unable to submit your review.');
       }
 
-      const savedReview = json?.data ? { ...newRev, ...json.data } : newRev;
-      setReviews((prev) => [savedReview, ...prev]);
+      if (data.data.status === 'approved') {
+        const review = data.data;
+        setReviews((prev) => [{
+          ...review,
+          created_at: new Date(review.created_at).toLocaleDateString(),
+          is_verified_buyer: [true, 1, '1'].includes(review.is_verified_buyer),
+        }, ...prev]);
+      }
       setShowModal(false);
       setName('');
       setEmail('');
       setHeadline('');
       setReviewText('');
-      toast.success('Thank you! Your verified review has been posted.');
+      toast.success(data.message || 'Review submitted.');
     } catch (err) {
       toast.error(err?.message || 'Unable to submit your review. Please try again.');
     } finally {
@@ -111,31 +99,31 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
   ).toFixed(1);
 
   return (
-    <div className="mt-8 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+    <div className="mt-8 rounded-2xl border border-border bg-card p-6 shadow-card">
       {/* Header & Overall Score */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
-          <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-emerald-600">
+          <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
             <FiMessageSquare className="h-4 w-4" />
             <span>Community Feedback & Ratings</span>
           </div>
-          <h3 className="mt-1 text-lg font-bold text-gray-900">Buyer & Resident Reviews</h3>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Verified ratings for {propertyTitle || 'this listing'}
+          <h3 className="mt-1 text-lg font-bold text-foreground">Buyer & Resident Reviews</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Reviews for {propertyTitle || 'this listing'}
           </p>
         </div>
 
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2 rounded-xl bg-amber-50 px-3.5 py-2 border border-amber-200">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center space-x-2 rounded-xl bg-amber-500/15 px-3.5 py-2 border border-amber-500/30">
             <FiStar className="h-5 w-5 fill-amber-400 text-amber-400" />
-            <span className="text-lg font-bold text-gray-900">{averageRating}</span>
-            <span className="text-xs text-gray-500">({reviews.length} reviews)</span>
+            <span className="text-lg font-bold text-foreground">{reviews.length ? averageRating : '—'}</span>
+            <span className="text-xs text-muted-foreground">({reviews.length} reviews)</span>
           </div>
 
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md hover:bg-emerald-700 transition"
+            className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm hover:bg-emerald-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             ⭐ Write a Review
           </button>
@@ -145,23 +133,23 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
       {/* Reviews List */}
       <div className="mt-6 space-y-4">
         {reviews.map((rev) => (
-          <div key={rev.id} className="rounded-xl border border-gray-100 bg-gray-50/50 p-4">
-            <div className="flex items-center justify-between">
+          <div key={rev.id} className="rounded-xl border border-border bg-background p-4">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center space-x-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold text-xs shrink-0">
                   {rev.reviewer_name.charAt(0)}
                 </div>
                 <div>
                   <div className="flex items-center space-x-1.5">
-                    <span className="text-xs font-bold text-gray-900">{rev.reviewer_name}</span>
+                    <span className="text-xs font-bold text-foreground">{rev.reviewer_name}</span>
                     {rev.is_verified_buyer && (
-                      <span className="flex items-center space-x-0.5 rounded-full bg-emerald-100 px-1.5 py-0.2 text-[9px] font-semibold text-emerald-700">
+                      <span className="flex items-center space-x-0.5 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-300">
                         <FiCheckCircle className="h-2.5 w-2.5" />
                         <span>Verified Buyer</span>
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-gray-400">{rev.created_at}</span>
+                  <span className="text-[10px] text-muted-foreground">{rev.created_at}</span>
                 </div>
               </div>
 
@@ -173,7 +161,7 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
                     className={`h-3.5 w-3.5 ${
                       star <= rev.rating
                         ? 'fill-amber-400 text-amber-400'
-                        : 'text-gray-300'
+                        : 'text-muted-foreground/40'
                     }`}
                   />
                 ))}
@@ -181,9 +169,9 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
             </div>
 
             {rev.headline && (
-              <h5 className="mt-2 text-xs font-bold text-gray-800">{rev.headline}</h5>
+              <h5 className="mt-2 text-xs font-bold text-foreground">{rev.headline}</h5>
             )}
-            <p className="mt-1 text-xs text-gray-600 leading-relaxed">{rev.review_text}</p>
+            <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{rev.review_text}</p>
           </div>
         ))}
       </div>
@@ -191,15 +179,15 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
       {/* Review Submission Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <h4 className="text-base font-bold text-gray-900">Write a Resident Review</h4>
-            <p className="text-xs text-gray-500 mt-1">
+          <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-soft-lg">
+            <h4 className="text-base font-bold text-foreground">Write a Resident Review</h4>
+            <p className="text-xs text-muted-foreground mt-1">
               Share your insights regarding location, pricing, and infrastructure quality.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-3">
               <div>
-                <label className="text-xs font-semibold text-gray-700 block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Overall Rating
                 </label>
                 <div className="flex items-center space-x-1.5">
@@ -208,25 +196,25 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
                       key={s}
                       type="button"
                       onClick={() => setRating(s)}
-                      className="p-1 hover:scale-110 transition"
+                      className="p-1 hover:scale-110 transition rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <FiStar
                         className={`h-6 w-6 ${
                           s <= rating
                             ? 'fill-amber-400 text-amber-400'
-                            : 'text-gray-300'
+                            : 'text-muted-foreground/40'
                         }`}
                       />
                     </button>
                   ))}
-                  <span className="text-xs font-bold text-amber-600 ml-2">
+                  <span className="text-xs font-bold text-amber-600 dark:text-amber-400 ms-2">
                     {rating} Star{rating > 1 ? 's' : ''}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Your Full Name
                 </label>
                 <input
@@ -235,12 +223,12 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. S. Narayanan"
-                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-800 focus:border-emerald-500"
+                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Headline / Title
                 </label>
                 <input
@@ -248,12 +236,12 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
                   value={headline}
                   onChange={(e) => setHeadline(e.target.value)}
                   placeholder="e.g. Excellent gated community & amenities"
-                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-800 focus:border-emerald-500"
+                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Detailed Experience
                 </label>
                 <textarea
@@ -262,7 +250,7 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
                   value={reviewText}
                   onChange={(e) => setReviewText(e.target.value)}
                   placeholder="Tell others about the neighborhood vibe, parking, maintenance, and water supply..."
-                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-800 focus:border-emerald-500"
+                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
 
@@ -270,15 +258,16 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100"
+                  className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow hover:bg-emerald-700"
+                  disabled={submitting}
+                  className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-soft-sm hover:bg-emerald-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  Post Review
+                  {submitting ? 'Posting...' : 'Post Review'}
                 </button>
               </div>
             </form>

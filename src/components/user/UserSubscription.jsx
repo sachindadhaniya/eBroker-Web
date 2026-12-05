@@ -256,10 +256,10 @@ const UserSubscription = ({ isUser = true }) => {
     }, [cleanupListener]);
 
     return (
-        <div className="w-full h-full lg:mx-auto relative bg-white rounded-xl md:rounded-2xl newBorder" ref={containerRef}>
+        <div className="w-full h-full lg:mx-auto relative bg-card text-card-foreground rounded-2xl border border-border shadow-card" ref={containerRef}>
 
-            <div className="mb-4 sm:mb-6 px-4 bg-white py-3 border-b newBorderColor rounded-t-2xl">
-                <h2 className="text-base sm:text-xl font-bold">
+            <div className="mb-4 sm:mb-6 px-4 sm:px-6 bg-card py-4 border-b border-border rounded-t-2xl">
+                <h2 className="text-base sm:text-xl font-bold text-foreground">
                     {t("mySubscriptions")}
                 </h2>
             </div>
@@ -326,11 +326,11 @@ const UserSubscription = ({ isUser = true }) => {
                         height={200}
                         color={webSettings?.system_color}
                     />
-                    <div className="flex flex-col items-center justify-center">
-                        <h3 className="primaryColor text-base md:text-2xl font-medium">{t("noActiveSubscriptions")}</h3>
-                        <span className='text-center text-sm md:text-base font-normal secondryTextColor'>{t("noActiveSubscriptionsDescription")}</span>
+                    <div className="flex flex-col items-center justify-center gap-1">
+                        <h3 className="primaryColor text-base md:text-2xl font-semibold">{t("noActiveSubscriptions")}</h3>
+                        <span className='text-center text-sm md:text-base font-normal text-muted-foreground'>{t("noActiveSubscriptionsDescription")}</span>
                     </div>
-                    <CustomLink href={`${isUser ? "/subscription-plan" : "/agent/packages"}`} className="primaryBg justify-self-center w-fit text-white px-4 py-2 font-bold rounded-md">
+                    <CustomLink href={`${isUser ? "/subscription-plan" : "/agent/packages"}`} className="primaryBg justify-self-center w-fit text-white px-5 py-2.5 font-semibold rounded-xl transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         {t("viewPlans")}
                     </CustomLink>
                 </motion.div>

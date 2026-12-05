@@ -50,22 +50,24 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-gray-100">
+      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-card border border-border">
         
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+        <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 text-purple-700 font-bold text-lg">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold text-lg">
               ✨
             </span>
             <div>
-              <h2 className="text-lg font-black text-gray-900 tracking-tight">AI Listing Assistant (Trilingual)</h2>
-              <p className="text-xs text-gray-500">Draft grounded, high-converting property descriptions in EN, HI, or GU.</p>
+              <h2 className="text-lg font-black text-foreground tracking-tight">AI Listing Assistant (Trilingual)</h2>
+              <p className="text-xs text-muted-foreground">Draft grounded, high-converting property descriptions in EN, HI, or GU.</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition"
+            aria-label="Close modal"
+            className="rounded-xl p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             ✕
           </button>
@@ -75,11 +77,11 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
         <form onSubmit={handleGenerate} className="mt-4 space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">Configuration (BHK)</label>
+              <label className="block font-semibold text-foreground mb-1">Configuration (BHK)</label>
               <select
                 value={bhk}
                 onChange={(e) => setBhk(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 p-2 font-medium"
+                className="w-full rounded-xl border border-input bg-background text-foreground p-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="1">1 BHK</option>
                 <option value="2">2 BHK</option>
@@ -89,11 +91,11 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">Property Type</label>
+              <label className="block font-semibold text-foreground mb-1">Property Type</label>
               <select
                 value={propertyType}
                 onChange={(e) => setPropertyType(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 p-2 font-medium"
+                className="w-full rounded-xl border border-input bg-background text-foreground p-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="Apartment">Apartment</option>
                 <option value="Villa">Villa / Bungalow</option>
@@ -102,11 +104,11 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">Output Language</label>
+              <label className="block font-semibold text-foreground mb-1">Output Language</label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="w-full rounded-xl border border-purple-200 bg-purple-50/50 p-2 font-bold text-purple-900"
+                className="w-full rounded-xl border border-primary/30 bg-primary/10 p-2 font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="en">English</option>
                 <option value="hi">हिंदी (Hindi)</option>
@@ -117,32 +119,32 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">Locality / Area</label>
+              <label className="block font-semibold text-foreground mb-1">Locality / Area</label>
               <input
                 type="text"
                 value={locality}
                 onChange={(e) => setLocality(e.target.value)}
                 placeholder="e.g. SG Highway, Gota"
-                className="w-full rounded-xl border border-gray-200 p-2"
+                className="w-full rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 required
               />
             </div>
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">Carpet Area (Sq.Ft)</label>
+              <label className="block font-semibold text-foreground mb-1">Carpet Area (Sq.Ft)</label>
               <input
                 type="number"
                 value={carpetArea}
                 onChange={(e) => setCarpetArea(e.target.value)}
                 placeholder="e.g. 1450"
-                className="w-full rounded-xl border border-gray-200 p-2"
+                className="w-full rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">Facing</label>
+              <label className="block font-semibold text-foreground mb-1">Facing</label>
               <select
                 value={facing}
                 onChange={(e) => setFacing(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 p-2 font-medium"
+                className="w-full rounded-xl border border-input bg-background text-foreground p-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="East">East (Vastu Preferred)</option>
                 <option value="North">North</option>
@@ -154,13 +156,13 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
           </div>
 
           <div className="text-xs">
-            <label className="block font-semibold text-gray-700 mb-1">Amenities (Comma separated)</label>
+            <label className="block font-semibold text-foreground mb-1">Amenities (Comma separated)</label>
             <input
               type="text"
               value={amenitiesInput}
               onChange={(e) => setAmenitiesInput(e.target.value)}
               placeholder="e.g. Gym, Clubhouse, 24/7 Security"
-              className="w-full rounded-xl border border-gray-200 p-2 text-gray-700"
+              className="w-full rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
 
@@ -168,7 +170,7 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
             <button
               type="submit"
               disabled={isLoading || !locality}
-              className="rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-purple-700 transition disabled:opacity-50"
+              className="rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {isLoading ? 'Generating Draft...' : '✨ Generate AI Listing Draft'}
             </button>
@@ -177,25 +179,26 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
 
         {/* Output Preview */}
         {generatedDraft && (
-          <div className="mt-5 rounded-2xl border border-purple-200 bg-purple-50/40 p-4 space-y-3">
+          <div className="mt-5 rounded-2xl border border-primary/25 bg-primary/5 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-purple-800">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
                 Generated Draft ({generatedDraft.language.toUpperCase()})
               </span>
               <button
+                type="button"
                 onClick={() => {
                   if (onApplyDraft) onApplyDraft(generatedDraft);
                   onClose();
                 }}
-                className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700 transition"
+                className="rounded-xl bg-success px-3 py-1.5 text-xs font-bold text-success-foreground hover:bg-success/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Use This Draft
               </button>
             </div>
 
             <div>
-              <p className="text-xs font-bold text-gray-900">{generatedDraft.title}</p>
-              <p className="mt-2 text-xs leading-relaxed text-gray-700 whitespace-pre-line bg-white p-3 rounded-xl border border-purple-100">
+              <p className="text-xs font-bold text-foreground">{generatedDraft.title}</p>
+              <p className="mt-2 text-xs leading-relaxed text-foreground/90 whitespace-pre-line bg-background p-3 rounded-xl border border-border">
                 {generatedDraft.description}
               </p>
             </div>

@@ -22,11 +22,11 @@ import {
 } from "@/components/ui/dialog";
 
 const statusClasses = {
-    success: "newGreenBgLight newGreenTextColor",
-    approved: "blueBgLight blueTextColor",
-    pending: "orangeBgLight orangeTextColor",
-    rejected: "redColorLightBg redColorText",
-    failed: "redColorLightBg redColorText",
+    success: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    approved: "bg-sky-500/10 text-sky-700 dark:text-sky-400",
+    pending: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+    rejected: "bg-destructive/10 text-destructive",
+    failed: "bg-destructive/10 text-destructive",
 };
 
 const buildInvoiceData = (transaction, systemSettings = {}, user = {}) => {
@@ -241,28 +241,28 @@ const UserTransactionHistory = () => {
     }, [activeLang]);
 
     return (
-        <div className="overflow-hidden w-full h-full rounded-2xl border cardBorder bg-white">
-            <div className="border-b border-gray-200 px-4 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="overflow-hidden w-full h-full rounded-2xl border border-border bg-card text-card-foreground shadow-card flex flex-col">
+            <div className="border-b border-border px-4 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                    <h2 className="text-base font-semibold text-gray-900 md:text-xl">{t("billingAndInvoices") || t("transactionHistory") || "Billing & Invoices"}</h2>
-                    <p className="text-xs text-gray-500 mt-0.5">View and download your official GST Tax Invoices and Bills of Supply (0% GST)</p>
+                    <h2 className="text-base font-semibold text-foreground md:text-xl">{t("billingAndInvoices") || t("transactionHistory") || "Billing & Invoices"}</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">View and download your official GST Tax Invoices and Bills of Supply (0% GST)</p>
                 </div>
             </div>
 
             <div className="overflow-x-auto px-2 pb-2 pt-3 sm:px-4">
                 <Table className="hidden lg:table" parentclassname="!border-none">
                     {transactions?.length > 0 ? (
-                        <TableHeader className="bg-gray-100">
+                        <TableHeader className="bg-muted/70">
                             <TableRow className="!border-b-0 hover:bg-transparent">
-                                <TableHead className="w-12 text-left text-sm font-bold brandColor rounded-l-lg">{t("id")}</TableHead>
-                                <TableHead className="w-48 text-left text-sm font-bold brandColor">{t("transactionId")}</TableHead>
-                                <TableHead className="w-24 text-left text-sm font-bold brandColor">{t("orderId")}</TableHead>
-                                <TableHead className="w-44 text-left text-sm font-bold brandColor">{t("invoice") || "Invoice / Receipt"}</TableHead>
-                                <TableHead className="w-28 text-left text-sm font-bold brandColor">{t("date")}</TableHead>
-                                <TableHead className="w-20 text-left text-sm font-bold brandColor">{t("price")}</TableHead>
-                                <TableHead className="w-36 text-left text-sm font-bold brandColor">{t("paymentMethod")}</TableHead>
-                                <TableHead className="w-28 text-left text-sm font-bold brandColor">{t("status")}</TableHead>
-                                <TableHead className="w-28 text-left text-sm font-bold brandColor rounded-r-lg">{t("action")}</TableHead>
+                                <TableHead className="w-12 text-start text-sm font-bold text-foreground rounded-s-xl">{t("id")}</TableHead>
+                                <TableHead className="w-48 text-start text-sm font-bold text-foreground">{t("transactionId")}</TableHead>
+                                <TableHead className="w-24 text-start text-sm font-bold text-foreground">{t("orderId")}</TableHead>
+                                <TableHead className="w-44 text-start text-sm font-bold text-foreground">{t("invoice") || "Invoice / Receipt"}</TableHead>
+                                <TableHead className="w-28 text-start text-sm font-bold text-foreground">{t("date")}</TableHead>
+                                <TableHead className="w-20 text-start text-sm font-bold text-foreground">{t("price")}</TableHead>
+                                <TableHead className="w-36 text-start text-sm font-bold text-foreground">{t("paymentMethod")}</TableHead>
+                                <TableHead className="w-28 text-start text-sm font-bold text-foreground">{t("status")}</TableHead>
+                                <TableHead className="w-28 text-start text-sm font-bold text-foreground rounded-e-xl">{t("action")}</TableHead>
                             </TableRow>
                         </TableHeader>
                     ) : null}
@@ -270,7 +270,7 @@ const UserTransactionHistory = () => {
                     <TableBody>
                         {isLoading ? (
                             Array.from({ length: 4 }).map((_, rowIndex) => (
-                                <TableRow key={rowIndex} className="border-b border-gray-200 hover:bg-transparent">
+                                <TableRow key={rowIndex} className="border-b border-border hover:bg-transparent">
                                     {Array.from({ length: 9 }).map((_, cellIndex) => (
                                         <TableCell key={cellIndex} className="py-6">
                                             <Skeleton className="h-5 w-full" />
@@ -281,7 +281,7 @@ const UserTransactionHistory = () => {
                         ) : transactions?.length > 0 ? (
                             transactions.map((transaction, index) => {
                                 const paymentStatus = transaction?.payment_status?.toLowerCase();
-                                const badgeClassName = statusClasses[paymentStatus] || "bg-gray-100 text-gray-500";
+                                const badgeClassName = statusClasses[paymentStatus] || "bg-muted text-muted-foreground";
                                 const isSuccess = paymentStatus === "success";
                                 const isTaxDoc = transaction?.document_type === 'TAX_INVOICE' ||
                                                  transaction?.tax_invoice?.document_type === 'TAX_INVOICE' ||
@@ -289,36 +289,36 @@ const UserTransactionHistory = () => {
                                 const invoiceNo = transaction?.tax_invoice?.invoice_number || transaction?.invoice_number || (isTaxDoc ? `INV-${String(transaction?.id || index + 1).padStart(6, '0')}` : `BOS-${String(transaction?.id || index + 1).padStart(6, '0')}`);
 
                                 return (
-                                    <TableRow key={transaction?.id || index} className="border-b border-gray-200 hover:bg-transparent">
-                                        <TableCell className="py-5 text-left text-sm font-medium secondaryTextColor">{String(transaction?.id || index + 1).padStart(2, "0")}</TableCell>
-                                        <TableCell className="py-5 text-left text-sm break-all secondaryTextColor">{transaction?.transaction_id || "-"}</TableCell>
-                                        <TableCell className="py-5 text-left text-sm font-medium blueTextColor">{transaction?.order_id || "-"}</TableCell>
-                                        <TableCell className="py-5 text-left text-sm">
+                                    <TableRow key={transaction?.id || index} className="border-b border-border hover:bg-muted/30 transition-colors">
+                                        <TableCell className="py-5 text-start text-sm font-medium text-muted-foreground">{String(transaction?.id || index + 1).padStart(2, "0")}</TableCell>
+                                        <TableCell className="py-5 text-start text-sm break-all text-muted-foreground">{transaction?.transaction_id || "-"}</TableCell>
+                                        <TableCell className="py-5 text-start text-sm font-medium text-sky-600 dark:text-sky-400">{transaction?.order_id || "-"}</TableCell>
+                                        <TableCell className="py-5 text-start text-sm">
                                             {isSuccess ? (
                                                 <div className="flex flex-col gap-1 items-start">
-                                                    <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full ${isTaxDoc ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                                                    <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border ${isTaxDoc ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'}`}>
                                                         {isTaxDoc ? 'Tax Invoice' : 'Bill of Supply (0% GST)'}
                                                     </span>
-                                                    <span className="font-mono text-xs text-gray-700 font-medium">{invoiceNo}</span>
+                                                    <span className="font-mono text-xs text-foreground font-medium">{invoiceNo}</span>
                                                 </div>
                                             ) : (
-                                                <span className="text-gray-400 text-xs">-</span>
+                                                <span className="text-muted-foreground text-xs">-</span>
                                             )}
                                         </TableCell>
-                                        <TableCell className="py-5 text-left text-sm secondaryTextColor">{getFormattedDate(transaction?.created_at, t)}</TableCell>
-                                        <TableCell className="py-5 text-left text-sm secondaryTextColor font-semibold">{currencySymbol || ""}{transaction?.amount ?? "-"}</TableCell>
-                                        <TableCell className="py-5 text-left text-sm secondaryTextColor">
+                                        <TableCell className="py-5 text-start text-sm text-muted-foreground">{getFormattedDate(transaction?.created_at, t)}</TableCell>
+                                        <TableCell className="py-5 text-start text-sm text-foreground font-semibold">{currencySymbol || ""}{transaction?.amount ?? "-"}</TableCell>
+                                        <TableCell className="py-5 text-start text-sm text-muted-foreground">
                                             <div className="flex flex-col gap-0.5">
-                                                <span>{getPaymentTypeLabel(transaction?.payment_type, t)}</span>
-                                                <span className="text-xs leadColor">{transaction?.payment_gateway || "-"}</span>
+                                                <span className="text-foreground">{getPaymentTypeLabel(transaction?.payment_type, t)}</span>
+                                                <span className="text-xs text-muted-foreground">{transaction?.payment_gateway || "-"}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="py-5 text-left text-sm">
-                                            <span className={`inline-flex rounded-md px-3 py-1 text-xs font-medium capitalize ${badgeClassName}`}>
+                                        <TableCell className="py-5 text-start text-sm">
+                                            <span className={`inline-flex rounded-lg px-3 py-1 text-xs font-medium capitalize ${badgeClassName}`}>
                                                 {paymentStatus ? t(paymentStatus) : "-"}
                                             </span>
                                         </TableCell>
-                                        <TableCell className="py-5 text-left text-sm">
+                                        <TableCell className="py-5 text-start text-sm">
                                             <div className="flex items-center gap-2">
                                                 {isSuccess ? (
                                                     <>
@@ -327,7 +327,7 @@ const UserTransactionHistory = () => {
                                                             aria-label="View Tax Invoice / Bill of Supply"
                                                             title="View Tax Invoice / Bill of Supply"
                                                             onClick={() => handleViewInvoice(transaction)}
-                                                            className="flex h-9 w-9 items-center justify-center rounded-md border border-indigo-200 bg-indigo-50 text-indigo-700 transition hover:bg-indigo-100"
+                                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 transition hover:bg-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                         >
                                                             <Eye className="h-4 w-4" />
                                                         </button>
@@ -336,7 +336,7 @@ const UserTransactionHistory = () => {
                                                             aria-label={t("downloadInvoice")}
                                                             title={t("downloadInvoice")}
                                                             onClick={() => handleActionClick(transaction)}
-                                                            className="flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-gray-100 text-gray-900 transition hover:bg-gray-200"
+                                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-muted text-foreground transition hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                         >
                                                             <CircleArrowDown className="h-4 w-4" />
                                                         </button>
@@ -347,12 +347,12 @@ const UserTransactionHistory = () => {
                                                         aria-label={paymentStatus === "pending" ? t("uploadReceipt") : t("reuploadReceipt")}
                                                         title={paymentStatus === "pending" ? t("uploadReceipt") : t("reuploadReceipt")}
                                                         onClick={() => handleActionClick(transaction)}
-                                                        className="flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-gray-100 text-gray-900 transition hover:bg-gray-200"
+                                                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-muted text-foreground transition hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     >
                                                         <CircleArrowUp className="h-4 w-4" />
                                                     </button>
                                                 ) : (
-                                                    <span className="text-gray-400">-</span>
+                                                    <span className="text-muted-foreground">-</span>
                                                 )}
                                             </div>
                                         </TableCell>
@@ -370,7 +370,7 @@ const UserTransactionHistory = () => {
                 <div className="flex flex-col gap-4 lg:hidden">
                     {isLoading ? (
                         Array.from({ length: 4 }).map((_, index) => (
-                            <div key={index} className="rounded-xl border border-gray-200 p-4">
+                            <div key={index} className="rounded-xl border border-border bg-card p-4">
                                 <div className="flex flex-col gap-3">
                                     {Array.from({ length: 6 }).map((_, rowIndex) => (
                                         <Skeleton key={rowIndex} className="h-5 w-full" />
@@ -381,55 +381,55 @@ const UserTransactionHistory = () => {
                     ) : transactions?.length > 0 ? (
                         transactions.map((transaction, index) => {
                             const paymentStatus = transaction?.payment_status?.toLowerCase();
-                            const badgeClassName = statusClasses[paymentStatus] || "secondaryTextColor secondaryTextBg";
+                            const badgeClassName = statusClasses[paymentStatus] || "bg-muted text-muted-foreground";
 
                             return (
-                                <div key={transaction?.id || index} className="rounded-xl border border-gray-200 p-4">
+                                <div key={transaction?.id || index} className="rounded-xl border border-border bg-card p-4 shadow-soft-xs">
                                     <div className="flex flex-col gap-3 text-sm">
-                                        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                                            <span className="secondaryTextColor">{t("id")}</span>
-                                            <span className="font-medium text-gray-900">
+                                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                                            <span className="text-muted-foreground">{t("id")}</span>
+                                            <span className="font-medium text-foreground">
                                                 {String(transaction?.id || index + 1).padStart(2, "0")}
                                             </span>
                                         </div>
 
-                                        <div className="flex items-center justify-between gap-4 border-b border-gray-100 pb-2">
-                                            <span className="secondaryTextColor">{t("transactionId")}</span>
-                                            <span className="max-w-[65%] break-all text-right text-gray-700">{transaction?.transaction_id || "-"}</span>
+                                        <div className="flex items-center justify-between gap-4 border-b border-border/60 pb-2">
+                                            <span className="text-muted-foreground">{t("transactionId")}</span>
+                                            <span className="max-w-[65%] break-all text-end text-foreground">{transaction?.transaction_id || "-"}</span>
                                         </div>
 
-                                        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                                            <span className="secondaryTextColor">{t("orderId")}</span>
-                                            <span className="text-right font-medium blueTextColor">{transaction?.order_id || "-"}</span>
+                                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                                            <span className="text-muted-foreground">{t("orderId")}</span>
+                                            <span className="text-end font-medium text-sky-600 dark:text-sky-400">{transaction?.order_id || "-"}</span>
                                         </div>
 
-                                        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                                            <span className="secondaryTextColor">{t("date")}</span>
-                                            <span className="text-gray-700">{getFormattedDate(transaction?.created_at, t)}</span>
+                                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                                            <span className="text-muted-foreground">{t("date")}</span>
+                                            <span className="text-foreground">{getFormattedDate(transaction?.created_at, t)}</span>
                                         </div>
 
-                                        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                                            <span className="secondaryTextColor">{t("price")}</span>
-                                            <span className="text-gray-700">{currencySymbol || ""}{transaction?.amount ?? "-"}</span>
+                                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                                            <span className="text-muted-foreground">{t("price")}</span>
+                                            <span className="font-semibold text-foreground">{currencySymbol || ""}{transaction?.amount ?? "-"}</span>
                                         </div>
 
-                                        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                                            <span className="secondaryTextColor">{t("paymentMethod")}</span>
-                                            <div className="flex max-w-[65%] flex-col items-end gap-1 text-right">
-                                                <span className="leadColor">{getPaymentTypeLabel(transaction?.payment_type, t)}</span>
-                                                <span className="secondaryTextColor">{transaction?.payment_gateway || "-"}</span>
+                                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                                            <span className="text-muted-foreground">{t("paymentMethod")}</span>
+                                            <div className="flex max-w-[65%] flex-col items-end gap-1 text-end">
+                                                <span className="text-foreground font-medium">{getPaymentTypeLabel(transaction?.payment_type, t)}</span>
+                                                <span className="text-muted-foreground text-xs">{transaction?.payment_gateway || "-"}</span>
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                                            <span className="secondaryTextColor">{t("status")}</span>
-                                            <span className={`inline-flex rounded-md px-3 py-1 font-medium capitalize ${badgeClassName}`}>
+                                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                                            <span className="text-muted-foreground">{t("status")}</span>
+                                            <span className={`inline-flex rounded-lg px-3 py-1 font-medium capitalize ${badgeClassName}`}>
                                                 {paymentStatus ? t(paymentStatus) : "-"}
                                             </span>
                                         </div>
 
                                         <div className="flex items-center justify-between pt-1">
-                                            <span className="secondaryTextColor">{t("action")}</span>
+                                            <span className="text-muted-foreground">{t("action")}</span>
                                             <div className="flex items-center gap-2">
                                                 {paymentStatus === "success" ? (
                                                     <>
@@ -438,7 +438,7 @@ const UserTransactionHistory = () => {
                                                             aria-label="View Tax Invoice / Bill of Supply"
                                                             title="View Tax Invoice / Bill of Supply"
                                                             onClick={() => handleViewInvoice(transaction)}
-                                                            className="flex h-9 w-9 items-center justify-center rounded-md border border-indigo-200 bg-indigo-50 text-indigo-700 transition hover:bg-indigo-100"
+                                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 transition hover:bg-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                         >
                                                             <Eye className="h-4 w-4" />
                                                         </button>
@@ -447,7 +447,7 @@ const UserTransactionHistory = () => {
                                                             aria-label={t("downloadInvoice")}
                                                             title={t("downloadInvoice")}
                                                             onClick={() => handleActionClick(transaction)}
-                                                            className="flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-gray-100 text-gray-900 transition hover:bg-gray-200"
+                                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-muted text-foreground transition hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                         >
                                                             <CircleArrowDown className="h-4 w-4" />
                                                         </button>
@@ -458,12 +458,12 @@ const UserTransactionHistory = () => {
                                                         aria-label={paymentStatus === "pending" ? t("uploadReceipt") : t("reuploadReceipt")}
                                                         title={paymentStatus === "pending" ? t("uploadReceipt") : t("reuploadReceipt")}
                                                         onClick={() => handleActionClick(transaction)}
-                                                        className="flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-gray-100 text-gray-900 transition hover:bg-gray-200"
+                                                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-muted text-foreground transition hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     >
                                                         <CircleArrowUp className="h-4 w-4" />
                                                     </button>
                                                 ) : (
-                                                    <span className="text-gray-400">-</span>
+                                                    <span className="text-muted-foreground">-</span>
                                                 )}
                                             </div>
                                         </div>
@@ -480,7 +480,7 @@ const UserTransactionHistory = () => {
             </div>
 
             {!isLoading && transactions?.length > 0 && (
-                <div className={`border-t mt-auto border-gray-200 px-4 ${isPageLoading ? "opacity-50" : "opacity-100"}`}>
+                <div className={`border-t mt-auto border-border px-4 ${isPageLoading ? "opacity-50" : "opacity-100"}`}>
                     <CustomPagination
                         currentPage={pagination.currentPage}
                         totalItems={pagination.totalRecords}
@@ -507,7 +507,7 @@ const UserTransactionHistory = () => {
 
             {/* Tax Invoice & Bill of Supply Viewer Modal */}
             <Dialog open={isInvoiceViewerOpen} onOpenChange={setIsInvoiceViewerOpen}>
-                <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 bg-gray-50 rounded-2xl">
+                <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 bg-background border border-border rounded-2xl">
                     <DialogHeader className="sr-only">
                         <DialogTitle>Tax Invoice & Bill of Supply Viewer</DialogTitle>
                         <DialogDescription>Statutory tax invoice and bill of supply details</DialogDescription>

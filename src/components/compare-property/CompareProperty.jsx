@@ -9,7 +9,7 @@ import { comparePropertiesAPI } from "@/api/apiRoutes";
 import ReusableTable from "../ui/reusable-table";
 import { useSelector } from "react-redux";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
-import { ReactSVG } from "react-svg";
+import CardSvgIcon from "../cards/CardSvgIcon";
 import { featuredIcon } from "@/assets/svg";
 import toast from "react-hot-toast";
 
@@ -286,12 +286,12 @@ const CompareProperty = () => {
   const loadingData = Array(8)
     .fill(0)
     .map((_, idx) => ({
-      label: <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200" />,
+      label: <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />,
       propertyA: (
-        <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
+        <div className="h-4 w-full animate-pulse rounded bg-muted" />
       ),
       propertyB: (
-        <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
+        <div className="h-4 w-full animate-pulse rounded bg-muted" />
       ),
     }));
 
@@ -308,22 +308,22 @@ const CompareProperty = () => {
       />
       <div className="container mx-auto py-10 md:py-[60px]">
         {loading ? (
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-8 px-4">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {[0, 1].map((i) => (
                 <div
                   key={i}
-                  className="compare-property-card bg-primaryCatBg border-primaryCatBg flex animate-pulse gap-4 rounded-2xl border p-6"
+                  className="compare-property-card bg-card border-border flex animate-pulse flex-col lg:flex-row gap-4 rounded-2xl border p-4 md:p-6 shadow-card"
                 >
-                  <div className="compare-property-image h-48 w-full rounded-2xl bg-gray-200" />
+                  <div className="compare-property-image h-48 w-full rounded-xl bg-muted" />
                   <div className="flex w-full flex-col gap-3">
-                    <div className="proeprtyTag bg-primaryColor w-full rounded-lg px-4 py-2 text-lg font-medium text-white" />
-                    <div className="main-details border-primaryColor flex flex-col gap-2 rounded-lg bg-white p-4">
-                      <div className="property-location bg-primaryCatBg text-primaryColor w-1/2 rounded-lg px-2 py-1" />
-                      <div className="property-title border-primaryColor border-l-2 pl-2 text-lg font-medium" />
-                      <div className="price-and-type flex justify-between">
-                        <span className="price text-lg font-bold" />
-                        <span className="property-type min-w-[66px] rounded-full" />
+                    <div className="h-10 w-full rounded-xl bg-muted" />
+                    <div className="flex flex-col gap-2 rounded-xl border border-border bg-background p-4">
+                      <div className="h-5 w-1/2 rounded-lg bg-muted" />
+                      <div className="h-6 w-3/4 rounded-lg bg-muted" />
+                      <div className="flex justify-between pt-2">
+                        <span className="h-5 w-24 rounded bg-muted" />
+                        <span className="h-5 w-16 rounded-full bg-muted" />
                       </div>
                     </div>
                   </div>
@@ -336,10 +336,10 @@ const CompareProperty = () => {
                 columns={columns}
                 data={loadingData}
                 isLoading={false}
-                tableClassName="rounded-lg newBorder"
+                tableClassName="rounded-2xl border border-border"
                 headerClassName="[&_tr]:!brandBg [&_tr_th]:!text-white"
                 rowClassName={(_, idx) =>
-                  idx % 2 === 1 ? "primaryBackgroundBg" : ""
+                  idx % 2 === 1 ? "primaryBackgroundBg" : "bg-card"
                 }
               />
             </div>
@@ -351,18 +351,18 @@ const CompareProperty = () => {
                 .map((_, idx) => (
                   <div
                     key={idx}
-                    className={`newBorder animate-pulse rounded-lg p-4 ${idx % 2 === 1 ? "primaryBackgroundBg" : "bg-white"
+                    className={`border border-border animate-pulse rounded-2xl p-4 ${idx % 2 === 1 ? "primaryBackgroundBg" : "bg-card"
                       }`}
                   >
-                    <div className="mb-3 h-4 w-1/2 rounded bg-gray-200" />
+                    <div className="mb-3 h-4 w-1/2 rounded bg-muted" />
                     <div className="space-y-3">
                       <div className="flex flex-col gap-2">
-                        <div className="h-6 w-20 rounded bg-gray-200" />
-                        <div className="h-4 w-full rounded bg-gray-200" />
+                        <div className="h-6 w-20 rounded bg-muted" />
+                        <div className="h-4 w-full rounded bg-muted" />
                       </div>
                       <div className="flex flex-col gap-2">
-                        <div className="h-6 w-20 rounded bg-gray-200" />
-                        <div className="h-4 w-full rounded bg-gray-200" />
+                        <div className="h-6 w-20 rounded bg-muted" />
+                        <div className="h-4 w-full rounded bg-muted" />
                       </div>
                     </div>
                   </div>
@@ -372,12 +372,12 @@ const CompareProperty = () => {
         ) : error ||
           !properties?.source_property ||
           !properties?.target_property ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <h3 className="text-xl font-semibold text-red-600">
+          <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+            <h3 className="text-xl font-semibold text-destructive">
               {error || t("comparePropertiesError")}
             </h3>
             <button
-              className="btn btn-primary mt-4"
+              className="mt-4 rounded-xl primaryBg px-5 py-2.5 text-sm font-semibold text-white shadow-soft-xs transition-all duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => router.back()}
             >
               {t("goBack") || "Go Back"}
@@ -391,52 +391,35 @@ const CompareProperty = () => {
                 (prop, idx) => (
                   <div
                     key={idx}
-                    className="newBorder flex flex-col gap-4 rounded-2xl p-3 lg:flex-row md:p-6"
+                    className="bg-card border border-border shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col gap-4 rounded-2xl p-4 lg:flex-row md:p-5"
                   >
-                    <div className="relative h-[251px] w-full overflow-hidden rounded-2xl">
+                    <div className="relative h-[240px] w-full lg:w-[240px] shrink-0 overflow-hidden rounded-xl">
                       <ImageWithPlaceholder
                         src={prop?.title_image}
                         alt={prop?.translated_title || prop.title}
-                        className="h-full w-full rounded-2xl object-cover"
+                        className="h-full w-full rounded-xl object-cover transition-transform duration-300 hover:scale-105"
                         loading="lazy"
                       />
                       {prop.promoted && (
-                        <span className="absolute bottom-3 left-3 z-20 flex items-center gap-1 rounded-[8px] bg-black bg-opacity-75 px-2 py-1 text-sm font-semibold text-white backdrop-blur-sm">
+                        <span className="absolute bottom-3 start-3 z-20 flex items-center gap-1.5 rounded-lg bg-black/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
                           <div className="h-4 w-4">{featuredIcon()}</div>
                           {t("featured")}
                         </span>
                       )}
                     </div>
-                    <div className="flex w-full flex-col gap-3">
-                      <div className="brandBg w-full rounded-lg px-4 py-2 text-base font-medium text-white md:text-lg">
+                    <div className="flex w-full min-w-0 flex-col gap-3">
+                      <div className="brandBg w-full rounded-xl px-4 py-2 text-sm font-semibold text-white md:text-base">
                         {idx === 0 ? t("propertyA") : t("propertyB")}
                       </div>
-                      <div className="newBorder flex flex-col rounded-lg bg-white ">
-                        <div className="flex flex-col gap-2 p-3 md:p-4">
+                      <div className="border border-border flex flex-1 flex-col justify-between rounded-xl bg-background">
+                        <div className="flex flex-col gap-2.5 p-3.5 md:p-4">
                           <div className="flex justify-between gap-2 items-center">
-                            <div className="flex gap-2 items-center w-fit p-2 rounded-md primaryBackgroundBg">
-                              <ReactSVG
+                            <div className="flex gap-2 items-center w-fit px-2.5 py-1.5 rounded-lg primaryBackgroundBg border border-border/60">
+                              <CardSvgIcon
                                 src={prop?.category?.image}
-                                beforeInjection={(svg) => {
-                                  svg.setAttribute(
-                                    "style",
-                                    `height: 100%; width: 100%;`,
-                                  );
-                                  svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-                                    const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
-                                    const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-                                    if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
-                                      el.style.stroke = "var(--facilities-icon-color)";
-                                      el.style.fill = "none";
-                                    } else {
-                                      el.style.fill = "var(--facilities-icon-color)";
-                                    }
-                                  });
-                                }}
-                                className="w-5 h-5 flex items-center justify-center object-contain shrink-0"
                                 alt={prop?.category?.translated_name || prop?.category?.name || 'parameter icon'}
                               />
-                              <span className="text-sm font-bold leadColor">
+                              <span className="text-xs font-semibold text-muted-foreground">
                                 {prop?.category?.translated_name || prop?.category?.name}
                               </span>
                             </div>
@@ -444,28 +427,27 @@ const CompareProperty = () => {
                               className={`${prop.property_type === "rent"
                                 ? "primaryRentBg primaryRentText"
                                 : "primarySellBg primarySellText"
-                                } flex items-center justify-center rounded-lg px-3 py-2 text-sm font-medium md:rounded-[100px]`}
+                                } flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide`}
                             >
                               {t(prop.property_type)}
                             </div>
                           </div>
-                          <div className="brandColor flex items-center justify-between text-base font-bold capitalize">
+                          <div className="text-foreground flex items-center justify-between text-base font-bold capitalize">
                             <span className="line-clamp-1">{prop.translated_title || prop.title}</span>
-
                           </div>
-                          <div className="brandColor flex w-fit items-center rounded-lg">
-                            <span className="text-xs line-clamp-1 leadColor font-medium md:text-sm">
+                          <div className="flex w-fit items-center">
+                            <span className="text-xs line-clamp-1 text-muted-foreground font-medium md:text-sm">
                               {(prop?.city ? prop.city + ", " : "") +
                                 (prop?.state ? prop.state + ", " : "") +
                                 (prop?.country || "")}
                             </span>
                           </div>
                         </div>
-                        <div className="flex gap-1 w-full items-center p-4 border-t">
-                          <span className="text-lg font-bold">
+                        <div className="flex gap-1 w-full items-center px-4 py-3 border-t border-border bg-card/50 rounded-b-xl">
+                          <span className="text-lg font-bold text-foreground">
                             {formatPrice(prop.price, getListingCurrencyCode(prop), getListingCurrencySymbol(prop))}
                           </span>
-                          <span className="text-sm leading-none truncate font-normal">{prop?.property_type === "rent" && prop?.rentduration ? "/ " + t(prop?.rentduration?.toLowerCase()) : ""}</span>
+                          <span className="text-sm leading-none truncate font-normal text-muted-foreground">{prop?.property_type === "rent" && prop?.rentduration ? "/ " + t(prop?.rentduration?.toLowerCase()) : ""}</span>
                         </div>
                       </div>
                     </div>
@@ -475,51 +457,51 @@ const CompareProperty = () => {
             </div>
 
             {/* Comparison Table - Desktop */}
-            <div className="hidden md:block">
+            <div className="hidden md:block rounded-2xl overflow-hidden border border-border shadow-card bg-card">
               <ReusableTable
-                parentclassname="rounded-xl"
+                parentclassname="rounded-2xl"
                 columns={columns}
                 data={tableRows}
                 isLoading={false}
                 emptyMessage={t("noDataAvailable")}
-                tableClassName="rounded-b-md"
+                tableClassName="rounded-b-2xl"
                 headerClassName="[&_tr]:!brandBg [&_tr_th]:!text-white"
                 rowClassName={(_, idx) =>
-                  idx % 2 === 1 ? "primaryBackgroundBg" : ""
+                  idx % 2 === 1 ? "primaryBackgroundBg" : "bg-card"
                 }
               />
             </div>
 
             {/* Mobile Comparison Cards */}
             <div className="block md:hidden">
-              <div className="">
-                <div className="px-4 py-6 rounded-t-2xl brandBg text-white">{t("comparisonDetails")}</div>
+              <div className="rounded-2xl overflow-hidden border border-border shadow-card">
+                <div className="px-4 py-4 font-bold text-base brandBg text-white">{t("comparisonDetails")}</div>
                 {tableRows.map((row, idx) => (
                   <div
                     key={idx}
-                    className={`newBorderColor ${idx === tableRows.length - 1 ? "rounded-b-2xl" : ""} border-b border-x p-4 ${idx % 2 === 1 ? "primaryBackgroundBg" : "bg-white"
+                    className={`border-border ${idx === tableRows.length - 1 ? "rounded-b-2xl" : "border-b"} p-4 ${idx % 2 === 1 ? "primaryBackgroundBg" : "bg-card"
                       }`}
                   >
-                    <h3 className="brandColor mb-3 text-left text-base font-semibold pb-2 border-b newBorderColor">
+                    <h3 className="text-foreground mb-3 text-start text-base font-semibold pb-2 border-b border-border">
                       {typeof row.label === "string" ? row.label : ""}
                     </h3>
                     <div className="space-y-3">
-                      <div className="flex flex-col gap-2">
-                        <div className="flex justify-between items-center gap-2 border-b pb-2">
-                          <span className="brandColor w-full text-left py-2 text-base text-nowrap font-bold text-white">
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex justify-between items-center gap-2 border-b border-border/60 pb-2">
+                          <span className="text-foreground w-full text-start py-1 text-sm text-nowrap font-bold">
                             {t("propertyA")}
                           </span>
-                          <div className="text-sm  w-full text-left">
+                          <div className="text-sm text-muted-foreground w-full text-start">
                             {typeof row.propertyA === "string" ? row.propertyA : row.propertyA}
                           </div>
                         </div>
                       </div>
-                      <div className="flex flex-col gap-2">
-                        <div className={`flex justify-between items-center gap-2 ${idx < tableRows.length - 1 ? "border-b" : ""} pb-2`}>
-                          <span className="brandColor w-full text-left py-2 text-base font-bold text-white">
+                      <div className="flex flex-col gap-1.5">
+                        <div className={`flex justify-between items-center gap-2 ${idx < tableRows.length - 1 ? "border-b border-border/60" : ""} pb-2`}>
+                          <span className="text-foreground w-full text-start py-1 text-sm font-bold">
                             {t("propertyB")}
                           </span>
-                          <div className="text-sm break-words w-full  text-left">
+                          <div className="text-sm text-muted-foreground break-words w-full text-start">
                             {typeof row.propertyB === "string" ? row.propertyB : row.propertyB}
                           </div>
                         </div>

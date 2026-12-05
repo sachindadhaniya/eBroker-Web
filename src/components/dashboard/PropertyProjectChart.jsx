@@ -39,16 +39,16 @@ const PropertyProjectChart = ({ selectedTimeframe = 'weekly', selectedType = 'pr
     // Show loading skeleton for chart content
     if (isLoading) {
         return (
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 bg-white rounded-2xl">
+            <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 bg-card rounded-2xl animate-pulse">
                 {/* Left Section - Data Cards Skeleton */}
-                <div className="xl:col-span-1 space-y-4 border-r p-5">
+                <div className="xl:col-span-1 space-y-4 xl:border-e border-border p-5">
                     {Array.from({ length: 3 }).map((_, index) => (
-                        <div key={index} className="shadow-sm border border-gray-100 rounded-[8px] p-4">
+                        <div key={index} className="shadow-soft-xs border border-border rounded-xl p-4">
                             <div className="flex flex-col justify-center items-center gap-2">
-                                <div className="w-12 h-12 bg-gray-200 rounded-xl"></div>
+                                <div className="w-12 h-12 bg-muted rounded-xl"></div>
                                 <div className='flex flex-col justify-center items-center gap-2'>
-                                    <div className="h-8 w-16 bg-gray-200 rounded"></div>
-                                    <div className="h-4 w-20 bg-gray-100 rounded"></div>
+                                    <div className="h-8 w-16 bg-muted rounded"></div>
+                                    <div className="h-4 w-20 bg-muted rounded"></div>
                                 </div>
                             </div>
                         </div>
@@ -58,7 +58,7 @@ const PropertyProjectChart = ({ selectedTimeframe = 'weekly', selectedType = 'pr
                 {/* Right Section - Chart Skeleton */}
                 <div className="xl:col-span-3">
                     <div className="h-full p-2">
-                        <div className="h-80 bg-gray-100 rounded-lg"></div>
+                        <div className="h-80 bg-muted rounded-xl"></div>
                     </div>
                 </div>
             </div>
@@ -560,23 +560,23 @@ const PropertyProjectChart = ({ selectedTimeframe = 'weekly', selectedType = 'pr
     chartOptions.scales.y.ticks.stepSize = dynamicYScale.stepSize;
 
     return (
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 bg-white rounded-2xl ">
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 bg-card rounded-2xl ">
             {/* Left Section - Data Cards */}
-            <div className="xl:col-span-1 space-y-4  border-r p-5">
+            <div className="xl:col-span-1 space-y-4 xl:border-e border-border p-5">
                 {currentCards.map((card, index) => (
-                    <div key={index} className="shadow-sm border border-gray-100 rounded-[8px] p-4">
+                    <div key={index} className="shadow-soft-xs border border-border bg-background/40 rounded-xl p-4">
                         <div className="flex flex-col justify-center items-center gap-2">
                             <div className={`w-14 h-14 ${card.color} rounded-xl flex items-center justify-center relative overflow-hidden`}>
-                                {/* Left half with white overlay */}
-                                <div className="absolute left-0 top-0 w-1/2 h-full bg-white/20 bg-opacity-50 z-10"></div>
+                                {/* Start half with white overlay */}
+                                <div className="absolute start-0 top-0 w-1/2 h-full bg-white/20 z-10"></div>
                                 {/* Icon */}
                                 <div className="relative z-20">
                                     {card.icon}
                                 </div>
                             </div>
                             <div className='flex flex-col justify-center items-center gap-2'>
-                                <div className="text-2xl font-bold text-gray-900">{card.value}</div>
-                                <div className="text-sm text-gray-500 font-medium">{card.label}</div>
+                                <div className="text-2xl font-bold text-foreground">{card.value}</div>
+                                <div className="text-sm text-muted-foreground font-medium">{card.label}</div>
                             </div>
                         </div>
                     </div>

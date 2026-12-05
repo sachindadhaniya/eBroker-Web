@@ -11,15 +11,15 @@ import { Skeleton } from "../ui/skeleton";
  */
 const ArticleHorizontalCardSkeleton = () => {
   return (
-    <article className="group flex cursor-pointer flex-col gap-4 overflow-hidden rounded-lg bg-white shadow-sm transition-all duration-300 md:flex-row mb-4">
+    <article className="group flex cursor-pointer flex-col gap-4 overflow-hidden rounded-2xl bg-card text-card-foreground shadow-card transition-all duration-300 md:flex-row mb-4">
       <div className="flex h-full max-h-[300px] w-full flex-col gap-3 md:flex-row">
         {" "}
         {/* Article Image Skeleton */}
         <div className="relative w-full max-w-[524px] overflow-hidden">
-          <Skeleton className="h-[200px] w-full max-w-[524px] rounded-md md:h-[300px] md:rounded-2xl" />
+          <Skeleton className="h-[200px] w-full max-w-[524px] rounded-xl md:h-[300px] md:rounded-2xl" />
         </div>
         {/* Article Content Skeleton */}
-        <div className="flex max-h-[300px] w-full flex-col justify-between rounded-md border p-2 md:rounded-2xl md:p-6">
+        <div className="flex max-h-[300px] w-full flex-col justify-between rounded-xl border border-border p-2 md:rounded-2xl md:p-6">
           {/* Article Header Skeleton */}
           <div className="space-y-2 md:space-y-3">
             {/* Category and Date Skeleton */}

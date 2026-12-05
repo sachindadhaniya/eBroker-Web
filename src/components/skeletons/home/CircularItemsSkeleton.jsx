@@ -4,9 +4,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Category card skeleton - matches CategoryCard layout (mobile: vertical centered, desktop: horizontal)
 const CategoryCardSkeleton = () => {
   return (
-    <div className="bg-white rounded-2xl p-4 border border-gray-200 flex flex-col lg:flex-row justify-center items-center gap-4 lg:gap-6 min-h-[180px] lg:min-h-0">
+    <div className="bg-card text-card-foreground shadow-card rounded-2xl p-4 border border-border flex flex-col lg:flex-row justify-center items-center gap-4 lg:gap-6 min-h-[180px] lg:min-h-0">
       {/* Icon box skeleton - centered on mobile, left on desktop */}
-      <Skeleton className="w-16 h-16 lg:w-[72px] lg:h-[72px] rounded-lg shrink-0" />
+      <Skeleton className="w-16 h-16 lg:w-[72px] lg:h-[72px] rounded-xl shrink-0" />
 
       {/* Text content - centered on mobile, left-aligned on desktop */}
       <div className="flex flex-col items-center lg:items-start gap-2 lg:gap-3 w-full">
@@ -51,7 +51,7 @@ const CircularItemsSkeleton = () => {
           </div>
 
           {/* View All Categories Button skeleton */}
-          <Skeleton className="h-10 md:h-12 w-44 md:w-52 rounded-lg" />
+          <Skeleton className="h-10 md:h-12 w-44 md:w-52 rounded-xl" />
         </div>
       </div>
     </div>

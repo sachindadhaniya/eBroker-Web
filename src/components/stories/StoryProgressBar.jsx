@@ -51,7 +51,7 @@ const StoryProgressBar = ({
   }, [currentStory, isPaused, duration, isPremiumLocked, isGuestLimitReached, onComplete, restartTick]);
 
   return (
-    <div className="absolute top-4 left-4 right-4 flex gap-1.5 z-40">
+    <div className="absolute top-4 inset-x-4 flex gap-1.5 z-40">
       {stories?.map((s, idx) => {
         let widthPercent = 0;
         if (idx < activeStoryIndex) {

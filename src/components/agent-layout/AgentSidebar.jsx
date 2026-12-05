@@ -491,8 +491,8 @@ const AgentSidebar = ({ isMobile = false }) => {
   return (
     <>
       {/* Header Section */}
-      <SidebarHeader className="relative border-b border-[#DBDADE] bg-white" >
-        <div className={`flex items-center justify-between !bg-white transition-all duration-300 ${sidebarState === "collapsed" ? "px-2 py-7" : "p-5"}`}>
+      <SidebarHeader className="relative border-b border-border bg-card" >
+        <div className={`flex items-center justify-between bg-card transition-all duration-300 ${sidebarState === "collapsed" ? "px-2 py-7" : "p-5"}`}>
           {/* Logo and Collapse button - Show when expanded */}
           {sidebarState === "expanded" && (
             <div className="flex items-center justify-between w-full">
@@ -511,7 +511,7 @@ const AgentSidebar = ({ isMobile = false }) => {
           {sidebarState === "collapsed" && !sidebarIsMobile && (
             <button
               onClick={toggleSidebar}
-              className="text-lg rounded-full h-10 w-10 flex items-center justify-center font-semibold primaryBgLight12 hover:bg-gray-100 transition-colors"
+              className="text-lg rounded-full h-10 w-10 flex items-center justify-center font-semibold primaryBgLight12 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Expand Sidebar"
             >
               <BiExpand className="primaryColor h-5 w-5 shrink-0" aria-hidden="true" />
@@ -537,12 +537,12 @@ const AgentSidebar = ({ isMobile = false }) => {
       </SidebarHeader>
 
       {/* Navigation Content */}
-      <SidebarContent className="flex flex-col overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+      <SidebarContent className="flex flex-col overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/30 scrollbar-track-transparent">
         <TooltipProvider>
           {sidebarSections.map((section, sectionIndex) => (
             <SidebarGroup key={section.title}>
               {/* Section Header */}
-              <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-[#8E8A99] px-3 py-2 my-2.5 text-left w-full">
+              <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-3 py-2 my-2.5 text-start w-full">
                 {section.title}
               </SidebarGroupLabel>
 
@@ -574,7 +574,7 @@ const AgentSidebar = ({ isMobile = false }) => {
                             className={`
                               ${isActive
                                 ? "vuexy-menu-active font-semibold shadow-[0_2px_6px_rgba(115,103,240,0.4)]"
-                                : "text-[#2F2B3D] hover:bg-[#7367F0]/[0.08] hover:text-[#7367F0] font-medium"
+                                : "text-foreground hover:bg-primary/10 hover:text-primary font-medium"
                               }
                             `}
                             tooltip={sidebarState === "collapsed" ? item.title : undefined}
@@ -618,7 +618,7 @@ const AgentSidebar = ({ isMobile = false }) => {
                                     className={`
                                       ${subItem.isActive
                                         ? "primaryColor primaryBgLight08 font-medium"
-                                        : "text-gray-600 hover:bg-gray-100"
+                                        : "text-muted-foreground hover:bg-muted"
                                       }
                                     `}
                                   >
@@ -642,7 +642,7 @@ const AgentSidebar = ({ isMobile = false }) => {
                           className={`
                             ${isActive
                               ? "vuexy-menu-active font-semibold shadow-[0_2px_6px_rgba(115,103,240,0.4)]"
-                              : "text-[#2F2B3D] hover:bg-[#7367F0]/[0.08] hover:text-[#7367F0] font-medium"
+                              : "text-foreground hover:bg-primary/10 hover:text-primary font-medium"
                             }
                           `}
                           tooltip={sidebarState === "collapsed" ? item.title : undefined}
@@ -675,7 +675,7 @@ const AgentSidebar = ({ isMobile = false }) => {
 
           {/* Mobile-only Settings Section */}
           <SidebarGroup className="block md:hidden">
-            <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-[#8E8A99] px-3 py-2 text-start w-full">
+            <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-3 py-2 text-start w-full">
               {t("settings")}
             </SidebarGroupLabel>
 
@@ -692,7 +692,7 @@ const AgentSidebar = ({ isMobile = false }) => {
                     className={`
                       ${isLanguageSubmenuOpen
                         ? "vuexy-menu-active font-semibold shadow-[0_2px_6px_rgba(115,103,240,0.4)]"
-                        : "text-[#2F2B3D] hover:bg-[#7367F0]/[0.08] hover:text-[#7367F0] font-medium"
+                        : "text-foreground hover:bg-primary/10 hover:text-primary font-medium"
                       }
                     `}
                     tooltip={sidebarState === "collapsed" ? t("language") : undefined}
@@ -719,7 +719,7 @@ const AgentSidebar = ({ isMobile = false }) => {
                             className={`
                               ${lang.code === currentLang
                                 ? "primaryColor primaryBgLight08 font-medium"
-                                : "text-gray-600 hover:bg-gray-100"
+                                : "text-muted-foreground hover:bg-muted"
                               }
                             `}
                           >

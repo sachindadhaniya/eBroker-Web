@@ -266,17 +266,17 @@ const UserPersonalizedFeeds = () => {
         { value: "rent", label: t("rent") },
     ];
 
-    const sectionTitleClass = "text-lg font-semibold text-gray-900 sm:text-xl";
+    const sectionTitleClass = "text-lg font-semibold text-foreground sm:text-xl";
     const pillBaseClass =
-        "inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20";
+        "inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
     const fieldClass =
-        "h-11 w-full rounded-lg border newBorderColor primaryBackgroundBg px-4 text-sm text-gray-900 shadow-none transition-all duration-200 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-brand sm:h-12";
+        "h-11 w-full rounded-xl border border-input bg-background px-4 text-sm text-foreground shadow-none transition-all duration-200 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12";
 
     return (
         <div className="w-full">
-            <div className="overflow-hidden rounded-xl md:rounded-2xl border newBorder bg-white shadow-sm">
-                <div className="border-b newBorderColor px-4 py-4 sm:px-6">
-                    <h2 className="text-base font-semibold text-gray-900 md:text-xl">
+            <div className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-card">
+                <div className="border-b border-border px-4 py-4 sm:px-6">
+                    <h2 className="text-base font-semibold text-foreground md:text-xl">
                         {t("personalizeFeed")}
                     </h2>
                 </div>
@@ -303,19 +303,19 @@ const UserPersonalizedFeeds = () => {
                                                 aria-pressed={isSelected}
                                                 className={`${pillBaseClass} ${isSelected
                                                     ? "primaryBg primaryBorderColor text-white"
-                                                    : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-white hover:border-gray-300"
+                                                    : "border-border bg-muted/60 text-foreground hover:bg-muted"
                                                     }`}
                                                 onClick={() => toggleInterest(category.id)}
                                             >
                                                 {isSelected && (
-                                                    <FaCircleCheck size={16} className="mr-2 rtl:ml-2" />
+                                                    <FaCircleCheck size={16} className="me-2" />
                                                 )}
                                                 <span>{category.translated_name || category.category}</span>
                                             </button>
                                         );
                                     })
                                     : (
-                                        <p className="text-sm text-gray-500">{t("noCategoriesFound")}</p>
+                                        <p className="text-sm text-muted-foreground">{t("noCategoriesFound")}</p>
                                     )}
                         </div>
                     </section>
@@ -334,19 +334,19 @@ const UserPersonalizedFeeds = () => {
                                             aria-pressed={isSelected}
                                             className={`${pillBaseClass} ${isSelected
                                                 ? "primaryBg primaryBorderColor text-white"
-                                                : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-white hover:border-gray-300"
+                                                : "border-border bg-muted/60 text-foreground hover:bg-muted"
                                                 }`}
                                             onClick={() => toggleCountry(country.id)}
                                         >
                                             {isSelected && (
-                                                <FaCircleCheck size={16} className="mr-2 rtl:ml-2" />
+                                                <FaCircleCheck size={16} className="me-2" />
                                             )}
                                             <span>{country.name}</span>
                                         </button>
                                     );
                                 })
                             ) : (
-                                <p className="text-sm text-gray-500">{t("noCountriesFound")}</p>
+                                <p className="text-sm text-muted-foreground">{t("noCountriesFound")}</p>
                             )}
                         </div>
                     </section>
@@ -354,7 +354,7 @@ const UserPersonalizedFeeds = () => {
                     <section className="space-y-4">
                         <div className="space-y-1">
                             <h3 className={sectionTitleClass}>{t("chooseNearbyPlaces")}</h3>
-                            <p className="text-sm leading-6 text-gray-500">
+                            <p className="text-sm leading-6 text-muted-foreground">
                                 {t("getRecommendationForPropertiesThatAreCloseToTheseLocations")}
                             </p>
                         </div>
@@ -377,19 +377,19 @@ const UserPersonalizedFeeds = () => {
                                                 aria-pressed={isSelected}
                                                 className={`${pillBaseClass} ${isSelected
                                                     ? "primaryBg primaryBorderColor text-white"
-                                                    : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-white hover:border-gray-300"
+                                                    : "border-border bg-muted/60 text-foreground hover:bg-muted"
                                                     }`}
                                                 onClick={() => togglePlace(place.id)}
                                             >
                                                 {isSelected && (
-                                                    <FaCircleCheck size={16} className="mr-2 rtl:ml-2" />
+                                                    <FaCircleCheck size={16} className="me-2" />
                                                 )}
                                                 <span>{place.translated_name || place.name}</span>
                                             </button>
                                         );
                                     })
                                     : (
-                                        <p className="text-sm text-gray-500">{t("noFacilitiesFound")}</p>
+                                        <p className="text-sm text-muted-foreground">{t("noFacilitiesFound")}</p>
                                     )}
                         </div>
                     </section>
@@ -399,7 +399,7 @@ const UserPersonalizedFeeds = () => {
                             {t("chooseYourPreferredPropertyType")}
                         </h3>
                         <div className="max-w-md space-y-2">
-                            <label className="block text-sm font-medium text-gray-700">
+                            <label className="block text-sm font-medium text-foreground">
                                 {t("listingType")}
                             </label>
                             <Select
@@ -425,7 +425,7 @@ const UserPersonalizedFeeds = () => {
                         <h3 className={sectionTitleClass}>{t("chooseTheBudgetForTheProperty")}</h3>
                         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                             <div className="space-y-2">
-                                <label className="block text-sm font-medium text-gray-700">
+                                <label className="block text-sm font-medium text-foreground">
                                     {t("minPrice")}
                                 </label>
                                 <Input
@@ -437,7 +437,7 @@ const UserPersonalizedFeeds = () => {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="block text-sm font-medium text-gray-700">
+                                <label className="block text-sm font-medium text-foreground">
                                     {t("maxPrice")}
                                 </label>
                                 <Input
@@ -451,7 +451,7 @@ const UserPersonalizedFeeds = () => {
                         </div>
 
                         <div className="space-y-3 pt-1">
-                            <div className="text-sm font-semibold text-gray-900">
+                            <div className="text-sm font-semibold text-foreground">
                                 {t("priceRange")} {currency} {priceRange[0]} {t("to")} {currency} {priceRange[1]}
                             </div>
                             <div className="py-1">
@@ -470,10 +470,10 @@ const UserPersonalizedFeeds = () => {
                     </section>
                 </div>
 
-                <div className="flex flex-col gap-3 border-t newBorderColor px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+                <div className="flex flex-col gap-3 border-t border-border px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
                     <button
                         type="button"
-                        className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
                         onClick={handleReset}
                         disabled={loading}
                     >
@@ -481,7 +481,7 @@ const UserPersonalizedFeeds = () => {
                     </button>
                     <button
                         type="button"
-                        className="primaryBg rounded-md px-4 py-2 text-sm font-semibold text-white transition-colors hover:opacity-95 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                        className="primaryBg rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
                         onClick={handleSubmit}
                         disabled={loading}
                     >

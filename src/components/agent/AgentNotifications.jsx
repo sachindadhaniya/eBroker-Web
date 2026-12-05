@@ -30,8 +30,8 @@ const NotificationSkeleton = ({ count = 3 }) => (
                         </div>
                     </div>
                 </TableCell>
-                <TableCell className="text-right py-4 px-2 sm:p-6 align-top">
-                    <Skeleton className="h-4 w-16 sm:w-24 ml-auto" />
+                <TableCell className="text-end py-4 px-2 sm:p-6 align-top">
+                    <Skeleton className="h-4 w-16 sm:w-24 ms-auto" />
                 </TableCell>
             </TableRow>
         ))}
@@ -108,11 +108,11 @@ const AgentNotifications = () => {
 
     return (
         <div className="space-y-2 sm:space-y-4 w-full">
-            <h1 className="text-xl sm:text-2xl font-semibold px-2 sm:px-0">{t("agentNotification")}</h1>
+            <h1 className="text-xl sm:text-2xl font-semibold text-foreground px-2 sm:px-0">{t("agentNotification")}</h1>
 
-            <div className="bg-white rounded-xl overflow-hidden">
+            <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
                 <Table>
-                    <TableHeader className="bg-gray-50 rounded-t-xl">
+                    <TableHeader className="bg-muted/50">
                         <TableRow>
                             <TableHead className="font-medium text-xs sm:text-base w-3/4 py-4 px-2 sm:p-6">
                                 {t("notifications")}
@@ -128,7 +128,7 @@ const AgentNotifications = () => {
                     ) : error ? (
                         <TableBody>
                             <TableRow>
-                                <TableCell colSpan={2} className="p-6 text-center text-gray-500">
+                                <TableCell colSpan={2} className="p-6 text-center text-muted-foreground">
                                     {error}
                                 </TableCell>
                             </TableRow>
@@ -138,8 +138,8 @@ const AgentNotifications = () => {
                             <TableRow>
                                 <TableCell colSpan={2} className="p-0">
                                     <div className="flex flex-col items-center justify-center py-12 text-center">
-                                        <FaBell className="text-gray-300 h-8 w-8 sm:h-12 sm:w-12 mb-4" />
-                                        <p className="text-gray-500">{t("noNotificationsFound")}</p>
+                                        <FaBell className="text-muted-foreground/40 h-8 w-8 sm:h-12 sm:w-12 mb-4" />
+                                        <p className="text-muted-foreground">{t("noNotificationsFound")}</p>
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -147,7 +147,7 @@ const AgentNotifications = () => {
                     ) : (
                         <TableBody className={`transition-opacity duration-200 ${isPageLoading ? 'opacity-50' : 'opacity-100'}`}>
                             {notifications.map((notification, index) => (
-                                <TableRow key={index} className="hover:bg-gray-50 transition-colors">
+                                <TableRow key={index} className="hover:bg-muted/40 transition-colors">
                                     <TableCell className="py-4 px-2 sm:p-6">
                                         <div className="flex items-start gap-2 sm:gap-4">
                                             <div className="flex-shrink-0">
@@ -157,26 +157,26 @@ const AgentNotifications = () => {
                                                         alt={notification.title || "Notification"}
                                                         width={48}
                                                         height={48}
-                                                        className="rounded-md h-14 w-14 sm:h-20 sm:w-20 object-cover"
+                                                        className="rounded-xl h-14 w-14 sm:h-20 sm:w-20 object-cover"
                                                     />
                                                 ) : (
-                                                    <div className="h-14 w-14 sm:h-20 sm:w-20 rounded-md bg-gray-200 flex items-center justify-center">
+                                                    <div className="h-14 w-14 sm:h-20 sm:w-20 rounded-xl bg-muted text-muted-foreground flex items-center justify-center">
                                                         {/* {getNotificationIcon(notification)} */}
                                                         <FaBell size={30} />
                                                     </div>
                                                 )}
                                             </div>
                                             <div className="flex-1 min-w-0 max-w-full overflow-hidden">
-                                                <p className="font-medium text-sm sm:text-base text-gray-900 truncate break-words">
+                                                <p className="font-medium text-sm sm:text-base text-foreground truncate break-words">
                                                     {notification.title || t("notification")}
                                                 </p>
-                                                <p className="text-xs sm:text-sm text-gray-500 mt-1 line-clamp-2 sm:line-clamp-3 break-words">
+                                                <p className="text-xs sm:text-sm text-muted-foreground mt-1 line-clamp-2 sm:line-clamp-3 break-words">
                                                     {notification.message || notification.description || ""}
                                                 </p>
                                             </div>
                                         </div>
                                     </TableCell>
-                                    <TableCell className="text-center py-4 px-2 sm:p-6 text-xs sm:text-sm text-gray-500 align-top whitespace-nowrap">
+                                    <TableCell className="text-center py-4 px-2 sm:p-6 text-xs sm:text-sm text-muted-foreground align-top whitespace-nowrap">
                                         {formatDate(notification.date || notification.created_at)}
                                     </TableCell>
                                 </TableRow>

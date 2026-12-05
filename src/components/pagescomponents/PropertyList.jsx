@@ -634,7 +634,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
                 <button
                   onClick={handleLoadMore}
                   disabled={loadingMore}
-                  className="brandColor brandBorder hover:border-transparent hover:primaryBg hover:text-white my-5 rounded-lg border bg-transparent px-4 py-3"
+                  className="brandColor brandBorder hover:border-transparent hover:primaryBg hover:text-primary-foreground my-5 rounded-xl border bg-transparent px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {loadingMore ? t("loadingMore") : t("loadMore")}
                 </button>

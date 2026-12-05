@@ -103,10 +103,10 @@ const AgentStats = ({ agentDetails, projectsCount = 0, propertiesCount = 0 }) =>
   ];
 
   return (
-    <div className="w-full rounded-2xl newBorder bg-white overflow-hidden">
+    <div className="w-full rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       {/* Header */}
-      <div className="border-b border-gray-100 p-4 sm:p-5">
-        <h3 className="text-lg font-bold brandColor">
+      <div className="border-b border-border p-4 sm:p-5">
+        <h3 className="text-lg font-bold text-foreground">
           {t("overview")}
         </h3>
       </div>
@@ -116,7 +116,7 @@ const AgentStats = ({ agentDetails, projectsCount = 0, propertiesCount = 0 }) =>
         {stats.map((stat, index) => (
           <div
             key={index}
-            className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 bg-white"
+            className="flex items-center gap-4 p-4 rounded-xl border border-border bg-card"
           >
             {/* Icon Wrapper */}
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${stat.bgColor}`}>
@@ -125,10 +125,10 @@ const AgentStats = ({ agentDetails, projectsCount = 0, propertiesCount = 0 }) =>
 
             {/* Content */}
             <div className="flex flex-col">
-              <span className="text-base md:text-2xl font-bold brandColor">
+              <span className="text-base md:text-2xl font-bold text-foreground">
                 {stat.value}
               </span>
-              <span className="text-sm text-gray-500 font-medium">
+              <span className="text-sm text-muted-foreground font-medium">
                 {stat.label}
               </span>
             </div>

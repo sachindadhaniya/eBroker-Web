@@ -19,7 +19,7 @@ import { featuredIcon } from '@/assets/svg';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
-import { ReactSVG } from 'react-svg';
+import CardSvgIcon from './CardSvgIcon';
 
 
 const MapPropertyCard = ({ property, removeCard = null }) => {
@@ -153,30 +153,30 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
 
 
     return (
-        <div className="w-full h-fit cardBg rounded-2xl newBorder">
+        <div className="group w-full h-fit bg-white dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-900/[0.06] dark:hover:shadow-black/40 hover:border-slate-300/90 dark:hover:border-slate-700">
             {/* Property Image */}
             {/* Image & Favorite Button */}
-            <div className="relative rounded-t-2xl">
+            <div className="relative overflow-hidden bg-slate-100 dark:bg-slate-800">
                 <CustomLink
                     href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`}
                     aria-label={property.title}
-                    className="rounded-t-2xl"
+                    className="block"
                     onClick={handlePropertyClick}
                     tabIndex={-1}
                 >
                     <ImageWithPlaceholder
                         src={property.title_image}
                         alt={property.title}
-                        className="h-56 w-full rounded-t-2xl object-cover"
+                        className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                         loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-black opacity-0 rounded-t-2xl transition-opacity duration-300 ease-in-out group-hover:opacity-45"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-slate-950/15 opacity-60 transition-opacity duration-300 ease-in-out group-hover:opacity-80"></div>
                 </CustomLink>
 
-                <div className="absolute left-3 right-3 top-3 flex items-start justify-between">
+                <div className="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
                     {property.promoted && (
-                        <span className="flex items-center gap-1 rounded-[8px] bg-black bg-opacity-75 px-2 py-1 text-sm font-semibold text-white backdrop-blur-sm">
-                            <div className="h-4 w-4">{featuredIcon()}</div>
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900/80 dark:bg-slate-950/85 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/15 shadow-sm">
+                            <div className="h-3.5 w-3.5">{featuredIcon()}</div>
                             {t("featured")}
                         </span>
                     )}
@@ -186,39 +186,22 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
                         onClick={isLiked ? handleDislike : handleLike}
                         disabled={isLoading}
                         aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
-                        className={`rounded-md bg-[#00000080] p-1.5 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#00000090] ${isLoading ? "cursor-not-allowed opacity-50" : "hover:scale-110"}`}
+                        className={`flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/55 text-white backdrop-blur-md ring-1 ring-white/20 transition-all duration-200 hover:bg-slate-900/80 ${isLoading ? "cursor-not-allowed opacity-50" : "hover:scale-105"}`}
                     >
                         {isLiked ? (
-                            <FaHeart className="text-lg text-white" />
+                            <FaHeart className="text-sm text-rose-500" />
                         ) : (
-                            <FiHeart className="text-lg text-white" />
+                            <FiHeart className="text-sm text-white" />
                         )}
                     </button>
                 </div>
 
-                <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 shadow">
-                    <ReactSVG
+                <span className="absolute bottom-3 left-3 rtl:left-auto rtl:right-3 flex items-center gap-1.5 rounded-lg bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10">
+                    <CardSvgIcon
                         src={property?.category?.image}
-                        beforeInjection={(svg) => {
-                            svg.setAttribute(
-                                "style",
-                                `height: 100%; width: 100%;`,
-                            );
-                            svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-                                const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
-                                const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-                                if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
-                                    el.style.stroke = "var(--facilities-icon-color)";
-                                    el.style.fill = "none";
-                                } else {
-                                    el.style.fill = "var(--facilities-icon-color)";
-                                }
-                            });
-                        }}
-                        className="w-5 h-5 flex items-center justify-center object-contain shrink-0"
                         alt={property?.category?.translated_name || property?.category?.name || 'category icon'}
                     />
-                    <span className="line-clamp-1 text-sm font-bold leadColor">
+                    <span className="line-clamp-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
                         {property.category?.translated_name || property.category?.category}
                     </span>
                 </span>
@@ -227,17 +210,17 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
 
             {/* Property details */}
             <div className="">
-                <div className="md:space-y-1.5">
+                <div className="space-y-1">
                     {/* Title and rent tag */}
-                    <div className="p-2 md:p-3 flex flex-col gap-1">
+                    <div className="p-3.5 pb-2.5 flex flex-col gap-1">
 
-                        <div className="flex justify-between items-start">
-                            <h3 className="font-semibold text-base text-gray-900 truncate pr-2">
+                        <div className="flex justify-between items-start gap-2">
+                            <h3 className="font-bold tracking-tight text-base text-slate-900 dark:text-slate-100 truncate">
                                 {property?.translated_title || property?.title}
                             </h3>
                             {property.property_type && (
                                 <span
-                                    className={`rounded-md px-3 py-1 text-sm font-bold ${property.property_type === "sell" ? "primarySellBg primarySellText" : "primaryRentBg primaryRentText"}`}
+                                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${property.property_type === "sell" ? "primarySellBg primarySellText dark:bg-cyan-500/15 dark:text-cyan-300" : "primaryRentBg primaryRentText dark:bg-amber-500/15 dark:text-amber-300"}`}
                                 >
                                     {t(property.property_type)}
                                 </span>
@@ -246,18 +229,18 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
 
                         {/* Location */}
                         <p
-                            className="text-sm text-gray-500"
+                            className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate"
                             itemProp="addressLocality"
                         >{[property?.society, property?.area, property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}</p>
                     </div>
 
                     {/* Divider */}
-                    <hr className="border-gray-100 border" />
+                    <hr className="border-slate-100 dark:border-slate-800/80" />
 
                     {/* Price and details button */}
-                    <div className="flex justify-between items-center pt-1 p-2 md:p-3">
+                    <div className="flex justify-between items-center px-3.5 py-2.5">
                         <span
-                            className="text-lg font-bold text-black"
+                            className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white"
                             itemProp="price"
                             content={property?.price}
                         >
@@ -268,7 +251,7 @@ const MapPropertyCard = ({ property, removeCard = null }) => {
                                 : ""}
                         </span>
                         <CustomLink href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`} title={property?.translated_title || property?.title} onClick={handlePropertyClick}>
-                            <div className="border brandBorder rounded-md py-1.5 px-3 text-center text-sm brandColor hover:bg-gray-50 transition-colors">
+                            <div className="border border-slate-200 dark:border-slate-700 rounded-lg py-1.5 px-3 text-center text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                                 {t("details")}
                             </div>
                         </CustomLink>

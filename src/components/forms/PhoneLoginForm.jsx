@@ -61,20 +61,20 @@ const PhoneLoginForm = ({
         >
             <div className="flex w-full flex-col justify-center gap-3 p-3 sm:gap-6 sm:p-3 md:p-4">
                 <div className="flex flex-col text-base sm:text-lg">
-                    <h4 className="text-base font-medium md:text-2xl">
+                    <h4 className="text-base font-semibold text-foreground md:text-2xl">
                         {t("enterMobile")}
                     </h4>
-                    <div className="secondryTextColor text-sm font-light md:text-base">
+                    <div className="text-muted-foreground text-sm font-normal md:text-base">
                         {t("sendCode")}
                     </div>
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                     <label
                         htmlFor="phoneNumber"
-                        className="text-sm font-medium sm:text-base"
+                        className="text-sm font-medium text-foreground sm:text-base"
                     >
                         {t("phoneNumber")}
-                        <span className="ms-1 text-red-600">*</span>
+                        <span className="ms-1 text-destructive">*</span>
                     </label>
                     <div className="mobile-number">
                         <PhoneInput
@@ -93,9 +93,9 @@ const PhoneLoginForm = ({
                             value={value.number}
                             onChange={(phone, data) => handleInputChange(phone, data)}
                             containerClass="w-full"
-                            inputClass="!primaryBackgroundBg !w-full !rounded-lg !h-14 !border !newBorderColor "
-                            dropdownClass="!primaryBackgroundBg"
-                            buttonClass="!primaryBackgroundBg !w-10 h-14 !rounded-tl-lg !rounded-bl-lg !newBorderColor "
+                            inputClass="!bg-background !text-foreground !w-full !rounded-xl !h-14 !border !border-input"
+                            dropdownClass="!bg-card !text-card-foreground !border-border"
+                            buttonClass="!bg-background !w-10 h-14 !rounded-s-xl !border-input"
                             disabled={showPasswordInput}
                         />
                     </div>
@@ -104,17 +104,17 @@ const PhoneLoginForm = ({
                     <div className="flex flex-col gap-2">
                         <label
                             htmlFor="password"
-                            className="text-sm font-medium sm:text-base"
+                            className="text-sm font-medium text-foreground sm:text-base"
                         >
                             {t("password")}
-                            <span className="ms-1 text-red-600">*</span>
+                            <span className="ms-1 text-destructive">*</span>
                         </label>
                         <div className="mobile-number relative">
                             <input
                                 type={showPassword ? "text" : "password"}
                                 id="password"
                                 name="password"
-                                className="primaryBackgroundBg w-full rounded-lg h-14 border newBorderColor p-2 text-sm outline-none sm:p-[10px] sm:text-base md:text-base"
+                                className="bg-background text-foreground w-full rounded-xl h-14 border border-input p-2.5 pe-12 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                                 placeholder={t("enterYourPassword")}
                                 value={phonePassword}
                                 onChange={(e) => setPhonePassword(e.target.value)}
@@ -122,37 +122,30 @@ const PhoneLoginForm = ({
                             />
                             <button
                                 type="button"
-                                className={`absolute w-8 h-8 md:w-10 md:h-10 flex items-center justify-center primaryBackgroundBg ${isRtl ? "left-1 top-1/2 -translate-y-1/2" : "right-2 top-1/2 -translate-y-1/2 sm:right-1"}`}
+                                className="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => setShowPassword(!showPassword)}
                                 aria-label={showPassword ? "Hide password" : "Show password"}
                             >
                                 {showPassword ? (
-                                    <FaEyeSlash className="h-4 w-4 opacity-50 hover:opacity-100 sm:h-5 sm:w-5" />
+                                    <FaEyeSlash className="h-4 w-4 sm:h-5 sm:w-5" />
                                 ) : (
-                                    <FaEye className="h-4 w-4 opacity-50 hover:opacity-100 sm:h-5 sm:w-5" />
+                                    <FaEye className="h-4 w-4 sm:h-5 sm:w-5" />
                                 )}
                             </button>
                         </div>
-                        <div
-                            className="flex justify-end items-center text-base font-medium hover:cursor-pointer brandColor"
+                        <button
+                            type="button"
+                            className="self-end text-sm font-medium hover:underline brandColor focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
                             onClick={handlePhoneForgotPassword}
-                            role="button"
-                            tabIndex="0"
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
-                                    handlePhoneForgotPassword();
-                                }
-                            }}
                             aria-label={t("forgotPassword")}
                         >
                             {t("forgotPassword")}
-                        </div>
+                        </button>
                     </div>
                 )}
                 <button
                     type="submit"
-                    className="brandBg primaryTextColor w-full rounded-lg p-2 text-sm transition-all hover:primaryBg sm:p-[10px] sm:text-base md:text-base"
+                    className="brandBg primaryTextColor w-full rounded-xl p-2.5 text-sm font-semibold transition-all hover:primaryBg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3 sm:text-base"
                     disabled={showLoader}
                 >
                     {showLoader ? (
@@ -161,23 +154,24 @@ const PhoneLoginForm = ({
                         t("continue")
                     )}
                 </button>
-                <div className="flex flex-wrap justify-center text-sm sm:text-base">
-                    <p className="me-1 text-[#555]">{t("dontHaveAccount")}</p>
-                    <div
-                        className="secondryTextColor font-bold transition-colors hover:cursor-pointer"
+                <div className="flex flex-wrap justify-center items-center gap-1 text-sm sm:text-base">
+                    <p className="text-muted-foreground">{t("dontHaveAccount")}</p>
+                    <button
+                        type="button"
+                        className="text-primary font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
                         onClick={handlesignUp}
                     >
                         {t("registerNow")}
-                    </div>
+                    </button>
                 </div>
                 {(AllowSocialLogin || ShowEmailLogin) && (
                     <>
-                        <div className="flex items-center justify-between ">
-                            <hr className="secondryTextColor flex-grow border-0 border-t-[1.5px] border-dashed sm:border-t-[1.9px]" />
-                            <div className="primaryBackgroundBg mx-2 rounded-full p-1 text-sm font-medium capitalize sm:mx-4 sm:p-2 md:p-3">
+                        <div className="flex items-center justify-between">
+                            <hr className="border-border flex-grow border-0 border-t-[1.5px] border-dashed sm:border-t-[1.9px]" />
+                            <div className="bg-muted text-muted-foreground mx-2 rounded-full px-3 py-1 text-xs font-medium capitalize sm:mx-4">
                                 {t("OR")}
                             </div>
-                            <hr className="secondryTextColor flex-grow border-0 border-t-[1.5px] border-dashed sm:border-t-[1.9px]" />
+                            <hr className="border-border flex-grow border-0 border-t-[1.5px] border-dashed sm:border-t-[1.9px]" />
                         </div>
                     </>
                 )}

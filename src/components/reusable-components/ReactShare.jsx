@@ -57,7 +57,7 @@ const ReactShare = ({ currentUrl, handleCopyUrl, data, CompanyName }) => {
                     <TooltipTrigger asChild>
                         <button
                             onClick={handleCopyUrl}
-                            className="bg-gray-200 rounded-full p-1.5 flex items-center justify-center hover:bg-gray-300 transition-colors"
+                            className="bg-muted text-foreground rounded-full p-1.5 flex items-center justify-center hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <CiLink size={17} />
                         </button>

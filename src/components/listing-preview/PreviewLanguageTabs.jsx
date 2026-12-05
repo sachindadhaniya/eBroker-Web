@@ -19,8 +19,8 @@ const LanguagePill = ({ label, isActive, onClick }) => (
         type="button"
         onClick={onClick}
         aria-pressed={isActive}
-        className={`shrink-0 px-3.5 sm:px-4 h-9 sm:h-10 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-            isActive ? "primaryBg text-white" : "bg-white border newBorderColor brandColor hover:bg-neutral-50"
+        className={`shrink-0 px-3.5 sm:px-4 h-9 sm:h-10 rounded-xl text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            isActive ? "bg-primary text-primary-foreground shadow-sm" : "bg-card border border-border text-foreground hover:bg-muted"
         }`}
     >
         {label}

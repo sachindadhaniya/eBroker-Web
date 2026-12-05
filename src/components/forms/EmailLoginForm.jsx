@@ -34,16 +34,16 @@ const EmailLoginForm = ({
                 {showEmailLoginForm && showEmailContent ? (
                     <>
                         <div className="flex flex-col gap-1 sm:gap-2">
-                            <label htmlFor="email" className="text-sm font-medium sm:text-base">
+                            <label htmlFor="email" className="text-sm font-medium text-foreground sm:text-base">
                                 {t("email")}
-                                <span className="ms-1 text-red-600">*</span>
+                                <span className="ms-1 text-destructive">*</span>
                             </label>
                             <input
                                 type="email"
                                 name="email"
                                 id="email"
                                 placeholder={t("enterYourEmail")}
-                                className="primaryBackgroundBg w-full rounded border-none p-2 text-sm outline-none sm:p-[10px] sm:text-base md:text-base"
+                                className="bg-background text-foreground placeholder:text-muted-foreground border border-input w-full rounded-xl p-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3 sm:text-base"
                                 value={signInFormData?.email}
                                 onChange={handleSignInInputChange}
                                 required
@@ -52,10 +52,10 @@ const EmailLoginForm = ({
                         <div className="flex flex-col gap-1 sm:gap-2">
                             <label
                                 htmlFor="password"
-                                className="text-sm font-medium sm:text-base"
+                                className="text-sm font-medium text-foreground sm:text-base"
                             >
                                 {t("password")}
-                                <span className="ms-1 text-red-600">*</span>
+                                <span className="ms-1 text-destructive">*</span>
                             </label>
                             <div className="relative">
                                 <input
@@ -63,37 +63,38 @@ const EmailLoginForm = ({
                                     name="password"
                                     id="password"
                                     placeholder={t("enterYourPassword")}
-                                    className="primaryBackgroundBg w-full rounded border-none p-2 text-sm outline-none sm:p-[10px] sm:text-base md:text-base"
+                                    className="bg-background text-foreground placeholder:text-muted-foreground border border-input w-full rounded-xl p-2.5 pe-11 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3 sm:pe-12 sm:text-base"
                                     value={signInFormData?.password}
                                     onChange={handleSignInInputChange}
                                     required
                                 />
                                 <button
                                     type="button"
-                                    className={`absolute w-8 h-8 md:w-10 md:h-10 flex items-center justify-center primaryBackgroundBg ${isRtl ? "left-1 top-1/2 -translate-y-1/2" : "right-2 top-1/2 -translate-y-1/2 sm:right-1"}`}
+                                    className="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-9 md:h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() => setShowPassword(!showPassword)}
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                 >
                                     {showPassword ? (
-                                        <FaEyeSlash className="h-4 w-4 opacity-50 hover:opacity-100 sm:h-5 sm:w-5" />
+                                        <FaEyeSlash className="h-4 w-4 sm:h-5 sm:w-5" />
                                     ) : (
-                                        <FaEye className="h-4 w-4 opacity-50 hover:opacity-100 sm:h-5 sm:w-5" />
+                                        <FaEye className="h-4 w-4 sm:h-5 sm:w-5" />
                                     )}
                                 </button>
                             </div>
                         </div>
                         <div className="flex justify-end">
-                            <div
-                                className="text-sm font-bold underline transition-colors hover:cursor-pointer sm:text-base"
+                            <button
+                                type="button"
+                                className="text-sm font-bold text-primary underline transition-colors hover:opacity-80 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                                 onClick={onForgotPasswordClick}
                             >
                                 {t("forgotPasswd")}
-                            </div>
+                            </button>
                         </div>
                         {emailReverify ? (
                             <button
                                 type="button"
-                                className="brandBg primaryTextColor w-full rounded-lg p-2 text-sm transition-all hover:primaryBg sm:p-[10px] sm:text-base md:text-base"
+                                className="brandBg primaryTextColor w-full rounded-xl p-2.5 text-sm font-semibold transition-all hover:opacity-90 sm:p-3 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={handleResendOTP}
                                 disabled={showLoader}
                             >
@@ -105,7 +106,7 @@ const EmailLoginForm = ({
                             </button>
                         ) : (
                             <button
-                                className="brandBg primaryTextColor w-full rounded-lg p-2 text-sm transition-all hover:primaryBg sm:p-[10px] sm:text-base md:text-base"
+                                className="brandBg primaryTextColor w-full rounded-xl p-2.5 text-sm font-semibold transition-all hover:opacity-90 sm:p-3 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={(e) => SignInWithEmail(e)}
                             >
                                 {t("signIn")}
@@ -115,22 +116,23 @@ const EmailLoginForm = ({
                 ) : null}
                 {(ShowPhoneLogin || showEmailLoginForm) ? (
                     <div className="flex flex-wrap justify-center text-sm sm:text-base">
-                        <p className="me-1 text-[#555]">{t("dontHaveAccount")}</p>
-                        <div
-                            className="secondryTextColor font-bold transition-colors hover:cursor-pointer"
+                        <p className="me-1 text-muted-foreground">{t("dontHaveAccount")}</p>
+                        <button
+                            type="button"
+                            className="text-primary font-bold transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                             onClick={handlesignUp}
                         >
                             {t("registerNow")}
-                        </div>
+                        </button>
                     </div>
                 ) : null}
                 {(AllowSocialLogin || ShowPhoneLogin) && (
                     <div className="mt-1 flex items-center justify-between sm:mt-2">
-                        <hr className="secondryTextColor flex-grow border-0 border-t-[1.5px] border-dashed sm:border-t-[1.9px]" />
-                        <div className="primaryBackgroundBg mx-2 rounded-full p-1 text-sm font-medium capitalize sm:mx-4 sm:p-2 md:p-3">
+                        <hr className="border-border flex-grow border-0 border-t-[1.5px] border-dashed sm:border-t-[1.9px]" />
+                        <div className="bg-muted text-muted-foreground mx-2 rounded-full px-3 py-1 text-sm font-medium capitalize sm:mx-4">
                             {t("OR")}
                         </div>
-                        <hr className="secondryTextColor flex-grow border-0 border-t-[1.5px] border-dashed sm:border-t-[1.9px]" />
+                        <hr className="border-border flex-grow border-0 border-t-[1.5px] border-dashed sm:border-t-[1.9px]" />
                     </div>
                 )}
                 {ShowPhoneLogin && (

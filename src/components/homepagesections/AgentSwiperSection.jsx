@@ -31,11 +31,11 @@ const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
   );
 
   return (
-    <div className="bg-white">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
-        <div className="primaryBgLight px-4 py-5 md:py-10 lg:py-[60px] md:px-[55px] lg:px-[75px] rounded-2xl">
+        <div className="primaryBgLight border border-border/60 px-4 py-5 md:py-10 lg:py-[60px] md:px-[55px] lg:px-[75px] rounded-2xl shadow-soft-sm">
           <div className="w-full flex flex-col gap-4 md:gap-6 xl:gap-12 items-center relative">
-            <h2 className="mx-auto max-w-2xl text-xl md:text-2xl lg:text-3xl font-bold text-center text-gray-800">
+            <h2 className="mx-auto max-w-2xl text-xl md:text-2xl lg:text-3xl font-bold text-center text-foreground">
               {translated_title || title}
             </h2>
             <Carousel
@@ -57,7 +57,7 @@ const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
                 {data.map((agent) => (
                   <CarouselItem
                     key={agent?.id}
-                    className={`pl-6 sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4 ${isMobile ? "flex justify-center" : ""}`}
+                    className={`ps-6 sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4 ${isMobile ? "flex justify-center" : ""}`}
                   >
                     <AgentProfileCard agent={agent} showChatAppointment={false} />
                   </CarouselItem>
@@ -69,7 +69,7 @@ const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
             <div className="flex justify-center">
               <CustomLink
                 href="/all/agents"
-                className="flex items-center gap-2 rounded-md bg-black px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 text-sm sm:text-base md:text-lg font-medium text-white transition-colors hover:bg-gray-800"
+                className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 lg:px-5 lg:py-3 text-sm sm:text-base md:text-lg font-semibold text-primary-foreground shadow-soft-sm transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {t("findYourAgent")}
               <MdArrowForward className={`${isRtl ? "rotate-180" : ""}`} />
@@ -82,20 +82,20 @@ const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
                   e.preventDefault();
                   isRtl ? api?.scrollNext() : api?.scrollPrev();
                 }}
-                className="shrink-0 carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 -left-2 md:left-4 h-10 md:h-16 w-10 md:w-16 bg-white rounded-md shadow-md border border-gray-100 opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                className="shrink-0 carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 -start-2 md:start-4 h-10 md:h-12 w-10 md:w-12 bg-card text-foreground rounded-xl shadow-soft-md border border-border opacity-90 hover:opacity-100 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="PrevSlideBtn"
               >
-                <MdKeyboardArrowLeft className="h-6 w-6 md:h-8 md:w-8 text-gray-800" />
+                <MdKeyboardArrowLeft className="h-6 w-6 md:h-7 md:w-7 text-foreground" />
               </button>
               <button
                 onClick={(e) => {
                   e.preventDefault();
                   isRtl ? api?.scrollPrev() : api?.scrollNext();
                 }}
-                className="shrink-0 carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 -right-2 md:right-4 h-10 md:h-16 w-10 md:w-16 bg-white rounded-md shadow-md border border-gray-100 opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                className="shrink-0 carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 -end-2 md:end-4 h-10 md:h-12 w-10 md:w-12 bg-card text-foreground rounded-xl shadow-soft-md border border-border opacity-90 hover:opacity-100 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="NextSlideBtn"
               >
-                <MdKeyboardArrowRight className="h-6 w-6 md:h-8 md:w-8 text-gray-800" />
+                <MdKeyboardArrowRight className="h-6 w-6 md:h-7 md:w-7 text-foreground" />
               </button>
             </>
           ) : data?.length > 4 ? (
@@ -105,20 +105,20 @@ const AgentSwiperSection = ({ translated_title, title, data = [] }) => {
                   e.preventDefault();
                   isRtl ? api?.scrollNext() : api?.scrollPrev();
                 }}
-                className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 left-0 md:left-0 h-10 md:h-16 w-10 md:w-10 bg-white rounded-md shadow-md border border-gray-100 opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                className="carousel-arrow carousel-arrow-prev absolute top-1/2 -translate-y-1/2 start-0 h-10 md:h-14 w-10 bg-card text-foreground rounded-xl shadow-soft-md border border-border opacity-90 hover:opacity-100 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="PrevSlideBtn"
               >
-                <MdKeyboardArrowLeft className="h-6 w-6 md:h-8 md:w-8 text-gray-800" />
+                <MdKeyboardArrowLeft className="h-6 w-6 md:h-7 md:w-7 text-foreground" />
               </button>
               <button
                 onClick={(e) => {
                   e.preventDefault();
                   isRtl ? api?.scrollPrev() : api?.scrollNext();
                 }}
-                className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 right-0 md:right-0 h-10 md:h-16 w-10 md:w-10 bg-white rounded-md shadow-md border border-gray-100 opacity-80 hover:opacity-100 flex items-center justify-center z-10 focus:outline-none"
+                className="carousel-arrow carousel-arrow-next absolute top-1/2 -translate-y-1/2 end-0 h-10 md:h-14 w-10 bg-card text-foreground rounded-xl shadow-soft-md border border-border opacity-90 hover:opacity-100 flex items-center justify-center z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="NextSlideBtn"
               >
-                <MdKeyboardArrowRight className="h-6 w-6 md:h-8 md:w-8 text-gray-800" />
+                <MdKeyboardArrowRight className="h-6 w-6 md:h-7 md:w-7 text-foreground" />
               </button>
             </>
           ) : null}

@@ -103,7 +103,7 @@ export default function AiSmartMatchModal({
             {showTrigger && !isControlled && (
                 <button
                     onClick={handleOpen}
-                    className="fixed bottom-20 right-6 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all"
+                    className="fixed bottom-20 end-6 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-primary to-indigo-600 text-primary-foreground font-bold text-xs shadow-card hover:shadow-xl hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <LuSparkles className="text-base animate-pulse" />
                     <span>AI Smart Search</span>
@@ -113,23 +113,24 @@ export default function AiSmartMatchModal({
             {/* AI Assistant Modal */}
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-                    <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative border border-gray-100 max-h-[90vh] flex flex-col">
+                    <div className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-card relative border border-border max-h-[90vh] flex flex-col">
                         <button
                             onClick={handleClose}
-                            className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 w-8 h-8 rounded-full flex items-center justify-center bg-gray-50"
+                            aria-label="Close"
+                            className="absolute top-5 end-5 text-muted-foreground hover:text-foreground w-8 h-8 rounded-xl flex items-center justify-center bg-muted hover:bg-muted/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <LuX className="text-lg" />
                         </button>
 
                         <div className="flex items-center gap-2.5 mb-2">
-                            <span className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                            <span className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-lg">
                                 <LuSparkles />
                             </span>
-                            <h3 className="text-xl font-bold text-gray-900 tracking-tight">
+                            <h3 className="text-xl font-bold text-foreground tracking-tight">
                                 Square29 AI Smart Match
                             </h3>
                         </div>
-                        <p className="text-xs text-gray-500 mb-5">
+                        <p className="text-xs text-muted-foreground mb-5">
                             Search naturally in plain English (e.g. budget, locality, bedrooms, amenities).
                         </p>
 
@@ -141,19 +142,19 @@ export default function AiSmartMatchModal({
                                 onChange={(e) => setQuery(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                                 placeholder="e.g. 3 BHK vastu east facing in Ahmedabad under 60 lakh..."
-                                className="w-full bg-gray-50 border border-gray-200 rounded-2xl pl-11 pr-36 py-3.5 text-sm font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all"
+                                className="w-full bg-background border border-input rounded-xl ps-11 pe-36 py-3.5 text-sm font-medium text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all"
                             />
-                            <LuSearch className="absolute left-4 top-4 text-gray-400 text-lg" />
-                            <div className="absolute right-2 top-2 flex items-center gap-1.5">
+                            <LuSearch className="absolute start-4 top-4 text-muted-foreground text-lg" />
+                            <div className="absolute end-2 top-2 flex items-center gap-1.5">
                                 <button
                                     type="button"
                                     onClick={handleVoiceInput}
                                     disabled={!supportsVoice}
                                     title={supportsVoice ? 'Voice Search (Hinglish/English)' : 'Voice input unsupported in this browser'}
-                                    className={`p-2 rounded-xl border text-xs transition-all disabled:opacity-40 ${
+                                    className={`p-2 rounded-xl border text-xs transition-all disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                         listening
-                                            ? 'bg-rose-500 text-white border-rose-500 animate-pulse'
-                                            : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-100'
+                                            ? 'bg-destructive text-destructive-foreground border-destructive animate-pulse'
+                                            : 'bg-card text-muted-foreground border-border hover:bg-muted hover:text-foreground'
                                     }`}
                                 >
                                     <LuMic className="text-base" />
@@ -161,7 +162,7 @@ export default function AiSmartMatchModal({
                                 <button
                                     onClick={() => handleSearch()}
                                     disabled={loading}
-                                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-all disabled:opacity-50"
+                                    className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-semibold shadow-xs transition-all disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     {loading ? 'Thinking...' : 'Match'}
                                 </button>
@@ -171,13 +172,13 @@ export default function AiSmartMatchModal({
                         {/* Sample Prompt Pills */}
                         {!results && (
                             <div className="space-y-2 mb-4">
-                                <span className="text-xs font-semibold text-gray-400">Try asking:</span>
+                                <span className="text-xs font-semibold text-muted-foreground">Try asking:</span>
                                 <div className="flex flex-wrap gap-2">
                                     {samplePrompts.map((p, idx) => (
                                         <button
                                             key={idx}
                                             onClick={() => handleSearch(p)}
-                                            className="text-xs bg-gray-50 hover:bg-blue-50 hover:text-blue-600 border border-gray-200/60 rounded-xl px-3 py-1.5 text-gray-600 font-medium transition-all text-left"
+                                            className="text-xs bg-muted/50 hover:bg-primary/10 hover:text-primary border border-border rounded-xl px-3 py-1.5 text-muted-foreground font-medium transition-all text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             &ldquo;{p}&rdquo;
                                         </button>
@@ -187,25 +188,25 @@ export default function AiSmartMatchModal({
                         )}
 
                         {/* Results View */}
-                        <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                        <div className="flex-1 overflow-y-auto space-y-3 pe-1">
                             {errorMsg && (
-                                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                                <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-xs text-destructive font-medium">
                                     {errorMsg}
                                 </div>
                             )}
                             {results && results.results && (
                                 <div className="space-y-3">
                                     {results.copilot_summary && (
-                                        <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-900 font-medium flex flex-wrap justify-between gap-2">
+                                        <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 text-xs text-foreground font-medium flex flex-wrap justify-between gap-2">
                                             <span>{results.copilot_summary}</span>
                                             {results.embedding_provider && (
-                                                <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white border border-blue-200">
+                                                <span className="font-mono text-[10px] px-2 py-0.5 rounded-lg bg-card border border-border text-muted-foreground">
                                                     {results.embedding_provider}
                                                 </span>
                                             )}
                                         </div>
                                     )}
-                                    <div className="flex justify-between items-center text-xs font-semibold text-gray-500 px-1">
+                                    <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground px-1">
                                         <span>Found {results.results.length} Semantic Matches</span>
                                         {results.parsed_intent?.city && <span>City: {results.parsed_intent.city}</span>}
                                     </div>
@@ -219,34 +220,34 @@ export default function AiSmartMatchModal({
                                             <div
                                                 key={prop.id || idx}
                                                 onClick={() => {
-                                                    setIsOpen(false);
+                                                    handleClose();
                                                     if (prop.slug_id) {
                                                         router.push(`/property-details/${prop.slug_id}`);
                                                     } else if (prop.id) {
                                                         router.push(`/property-details/${prop.id}`);
                                                     }
                                                 }}
-                                                className="p-4 rounded-2xl border border-gray-100 hover:border-blue-200 bg-white hover:bg-blue-50/20 cursor-pointer transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-xs"
+                                                className="p-4 rounded-2xl border border-border hover:border-primary/40 bg-card hover:bg-muted/40 cursor-pointer transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-xs"
                                             >
                                                 <div className="flex-1">
                                                     <div className="flex items-center gap-2">
-                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                                                             {scorePct}% Semantic Match
                                                         </span>
-                                                        <h4 className="text-sm font-bold text-gray-900 line-clamp-1">
+                                                        <h4 className="text-sm font-bold text-foreground line-clamp-1">
                                                             {prop.title}
                                                         </h4>
                                                     </div>
-                                                    <p className="text-xs text-gray-500 mt-1 line-clamp-1">
+                                                    <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
                                                         {prop.city} • {Array.isArray(reasons) ? reasons.join(' • ') : ''}
                                                     </p>
                                                 </div>
                                                 <div className="flex items-center gap-3 shrink-0">
-                                                    <span className="text-sm font-extrabold text-blue-600">
+                                                    <span className="text-sm font-extrabold text-primary">
                                                         ₹{Number(prop.price || 0).toLocaleString('en-IN')}
                                                     </span>
-                                                    <span className="w-7 h-7 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
-                                                        <LuArrowRight className="text-sm" />
+                                                    <span className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                                                        <LuArrowRight className="text-sm rtl:rotate-180" />
                                                     </span>
                                                 </div>
                                             </div>
@@ -259,7 +260,7 @@ export default function AiSmartMatchModal({
                                                     key={fIdx}
                                                     type="button"
                                                     onClick={() => handleSearch(fp)}
-                                                    className="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 font-medium"
+                                                    className="text-[11px] px-2.5 py-1 rounded-xl bg-muted hover:bg-primary/10 hover:text-primary text-foreground font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 >
                                                     {fp}
                                                 </button>

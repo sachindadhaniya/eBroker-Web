@@ -47,19 +47,19 @@ const BecomeAgencyHeroSection = ({ agencyBenefitCards = [] }) => {
                                     <button
                                         type='button'
                                         onClick={() => router?.push(`/agency/dashboard?lang=${lang || 'en'}`)}
-                                        className={`rounded-lg bg-white flex items-center gap-2 p-4 cursor-pointer hover:bg-gray-100 transition-colors shadow-lg`}
+                                        className='rounded-xl bg-card text-card-foreground flex items-center gap-2 p-4 cursor-pointer hover:bg-muted transition-colors shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                     >
-                                        <span className="text-base font-bold brandColor">{t("goToAgencyDashboard") || "Go to Agency Dashboard"}</span>
-                                        <LuArrowRight className='w-5 h-5 brandColor' />
+                                        <span className="text-base font-bold text-primary">{t("goToAgencyDashboard") || "Go to Agency Dashboard"}</span>
+                                        <LuArrowRight className='w-5 h-5 text-primary rtl:rotate-180' />
                                     </button>
                                 ) : (
                                     <button
                                         type='button'
                                         disabled={isAgencyFormPending || isLockedToOtherRole}
                                         onClick={() => router?.push(`/become-agency-form?lang=${lang || 'en'}`)}
-                                        className={`rounded-lg bg-white flex items-center gap-2 p-4 ${(isAgencyFormPending || isLockedToOtherRole) ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-100 cursor-pointer'} transition-colors`}
+                                        className={`rounded-xl bg-card text-card-foreground flex items-center gap-2 p-4 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${(isAgencyFormPending || isLockedToOtherRole) ? 'opacity-60 cursor-not-allowed' : 'hover:bg-muted cursor-pointer'} transition-colors`}
                                     >
-                                        <span className="text-base font-medium brandColor">
+                                        <span className="text-base font-medium text-primary">
                                             {isLockedToOtherRole
                                                 ? `Locked (${getRoleDisplayName(lockedRole)})`
                                                 : isAgencyFormRejected 
@@ -69,7 +69,7 @@ const BecomeAgencyHeroSection = ({ agencyBenefitCards = [] }) => {
                                                         : (t("registerAgencyNow") || "Register Agency Now")
                                             }
                                         </span>
-                                        {!isAgencyFormPending && !isLockedToOtherRole && <LuArrowRight className='w-5 h-5 text-black' />}
+                                        {!isAgencyFormPending && !isLockedToOtherRole && <LuArrowRight className='w-5 h-5 text-foreground rtl:rotate-180' />}
                                     </button>
                                 )}
                                 {isAgencyFormRejected && rejectReason && (
@@ -78,22 +78,22 @@ const BecomeAgencyHeroSection = ({ agencyBenefitCards = [] }) => {
                                             <TooltipTrigger asChild>
                                                 <button
                                                     type='button'
-                                                    className='text-white/80 hover:text-white transition-colors focus:outline-none'
+                                                    className='text-white/80 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg'
                                                     aria-label='View rejection reason'
                                                 >
                                                     <MdInfoOutline className='w-6 h-6' />
                                                 </button>
                                             </TooltipTrigger>
-                                            <TooltipContent side='bottom' className='max-w-xs bg-white text-gray-800 p-3 shadow-lg rounded-md text-sm'>
+                                            <TooltipContent side='bottom' className='max-w-xs bg-card text-card-foreground border border-border p-3 shadow-card rounded-xl text-sm'>
                                                 <p className='font-semibold mb-1'>{t("rejectionReason") || "Rejection Reason"}:</p>
-                                                <p>{rejectReason}</p>
+                                                <p className='text-muted-foreground'>{rejectReason}</p>
                                             </TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>
                                 )}
                             </div>
                             {isLockedToOtherRole && (
-                                <p className='text-xs font-medium text-amber-200 bg-amber-900/40 border border-amber-300/40 rounded-lg px-3 py-2 max-w-md'>
+                                <p className='text-xs font-medium text-amber-200 bg-amber-950/50 border border-amber-300/40 rounded-xl px-3 py-2 max-w-md'>
                                     {`This account is locked to ${getRoleDisplayName(lockedRole)} access. One account can only hold one role (Owner, Agent, Agency, Builder, or Builder Team).`}
                                 </p>
                             )}

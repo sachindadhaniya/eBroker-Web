@@ -599,19 +599,20 @@ const AddExtraTimeSlotModal = ({
     const MobileContent = () => (
         <div className="flex flex-col h-full">
             {/* Header */}
-            <div className="flex items-center justify-between w-full px-4 py-4 border-b newBorderColor shrink-0">
+            <div className="flex items-center justify-between w-full px-4 py-4 border-b border-border shrink-0">
                 <div className="flex flex-col md:flex-row items-start md:items-center gap-2">
-                    <span className="text-base font-bold brandColor">{t("addATimeSlot")}</span>
-                    <span className="text-base font-bold brandColor md:block hidden">-</span>
-                    <span className="text-base font-bold brandColor">{getFormattedDate(date?.toString(), t)}</span>
+                    <span className="text-base font-bold text-foreground">{t("addATimeSlot")}</span>
+                    <span className="text-base font-bold text-foreground md:block hidden">-</span>
+                    <span className="text-base font-bold text-foreground">{getFormattedDate(date?.toString(), t)}</span>
                 </div>
-                <div
-                    className='flex items-center justify-center w-10 h-10 primaryBackgroundBg rounded-xl hover:cursor-pointer'
+                <button
+                    type="button"
+                    className='flex items-center justify-center w-10 h-10 bg-muted hover:bg-muted/80 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                     onClick={onClose}
                     aria-label='Close'
                 >
-                    <IoMdClose size={16} className='text-black' aria-hidden='true' />
-                </div>
+                    <IoMdClose size={16} className='text-foreground' aria-hidden='true' />
+                </button>
             </div>
 
             {/* Content */}
@@ -619,13 +620,13 @@ const AddExtraTimeSlotModal = ({
                 <div className="p-4">
                     {newTimeSlots.length === 0 ? (
                         // Empty State
-                        <div className="flex flex-col items-center justify-center gap-6 p-4 primaryBackgroundBg rounded-2xl newBorder">
-                            <p className="text-sm leadColor text-center">
+                        <div className="flex flex-col items-center justify-center gap-6 p-4 bg-card rounded-2xl border border-border shadow-card">
+                            <p className="text-sm text-muted-foreground text-center">
                                 {t("noTimeSlotsAvailable")}
                             </p>
                             <button
                                 onClick={handleAddTimeSlot}
-                                className="flex items-center gap-1 px-3 py-2 primaryBg text-white rounded-lg hover:opacity-90 transition-opacity"
+                                className="flex items-center gap-1 px-4 py-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 aria-label="Add time slot"
                             >
                                 <MdAddCircleOutline className="w-5 h-5" />
@@ -645,8 +646,8 @@ const AddExtraTimeSlotModal = ({
                                         <div className="flex items-center gap-1">
                                             {index === 0 && (
                                                 <>
-                                                    <IoMdTime className="w-5 h-5 brandColor" />
-                                                    <span className="text-sm font-bold brandColor">{t("time")}:</span>
+                                                    <IoMdTime className="w-5 h-5 text-foreground" />
+                                                    <span className="text-sm font-bold text-foreground">{t("time")}:</span>
                                                 </>
                                             )}
                                         </div>
@@ -655,14 +656,14 @@ const AddExtraTimeSlotModal = ({
                                         <div className="grid grid-cols-2 gap-2 w-full">
                                             {/* Start Time */}
                                             <div className="flex flex-col gap-1">
-                                                <span className="text-xs font-medium leadColor">{t("openHour")}</span>
+                                                <span className="text-xs font-medium text-muted-foreground">{t("openHour")}</span>
                                                 {isNewSlot(slot) ? (
                                                     <TimePicker
                                                         value={formatTimeToAMPM(slot.start_time || slot.start)}
                                                         onChange={(newTime) =>
                                                             handleNewSlotTimeChange(index, "start", newTime)
                                                         }
-                                                        className="h-10 w-full [&>button]:h-full [&>button]:primaryBackgroundBg [&>button]:newBorderColor [&>button]:border-[1.5px] [&>button]:rounded-lg"
+                                                        className="h-10 w-full [&>button]:h-full [&>button]:bg-background [&>button]:border-input [&>button]:border-[1.5px] [&>button]:rounded-xl [&>button]:text-foreground [&>button]:focus-visible:outline-none [&>button]:focus-visible:ring-2 [&>button]:focus-visible:ring-ring"
                                                         placeholder="Select start time"
                                                         format12Hour
                                                         aria-label="Select start time"
@@ -671,8 +672,8 @@ const AddExtraTimeSlotModal = ({
                                                         maxTime="23:59"
                                                     />
                                                 ) : (
-                                                    <div className="h-10 w-full primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-3 text-xs flex items-center bg-gray-50">
-                                                        <span className="text-gray-700 font-medium">
+                                                    <div className="h-10 w-full bg-muted border-border border-[1.5px] rounded-xl px-3 text-xs flex items-center">
+                                                        <span className="text-foreground font-medium">
                                                             {formatTimeToAMPM(slot.start_time || slot.start)}
                                                         </span>
                                                     </div>
@@ -681,14 +682,14 @@ const AddExtraTimeSlotModal = ({
 
                                             {/* End Time */}
                                             <div className="flex flex-col gap-1">
-                                                <span className="text-xs font-medium leadColor">{t("closedHour")}</span>
+                                                <span className="text-xs font-medium text-muted-foreground">{t("closedHour")}</span>
                                                 {isNewSlot(slot) ? (
                                                     <TimePicker
                                                         value={formatTimeToAMPM(slot.end_time || slot.end)}
                                                         onChange={(newTime) =>
                                                             handleNewSlotTimeChange(index, "end", newTime)
                                                         }
-                                                        className="h-10 w-full [&>button]:h-full [&>button]:primaryBackgroundBg [&>button]:newBorderColor [&>button]:border-[1.5px] [&>button]:rounded-lg"
+                                                        className="h-10 w-full [&>button]:h-full [&>button]:bg-background [&>button]:border-input [&>button]:border-[1.5px] [&>button]:rounded-xl [&>button]:text-foreground [&>button]:focus-visible:outline-none [&>button]:focus-visible:ring-2 [&>button]:focus-visible:ring-ring"
                                                         placeholder="Select end time"
                                                         format12Hour
                                                         aria-label="Select end time"
@@ -697,8 +698,8 @@ const AddExtraTimeSlotModal = ({
                                                         maxTime="23:59"
                                                     />
                                                 ) : (
-                                                    <div className="h-10 w-full primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-3 text-xs flex items-center bg-gray-50">
-                                                        <span className="text-gray-700 font-medium">
+                                                    <div className="h-10 w-full bg-muted border-border border-[1.5px] rounded-xl px-3 text-xs flex items-center">
+                                                        <span className="text-foreground font-medium">
                                                             {formatTimeToAMPM(slot.end_time || slot.end)}
                                                         </span>
                                                     </div>
@@ -709,23 +710,28 @@ const AddExtraTimeSlotModal = ({
                                         {/* Actions */}
                                         <div className="flex justify-end gap-2 w-full">
                                             {showUndo && !slot.id.toString().startsWith("new-") ?
-                                                <button>
-                                                    <IoMdUndo className="w-5 h-5 primaryColor" />
+                                                <button
+                                                    type="button"
+                                                    className="w-8 h-8 flex items-center justify-center rounded-xl text-primary hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                >
+                                                    <IoMdUndo className="w-5 h-5 text-primary" />
                                                 </button>
                                                 :
                                                 <button
+                                                    type="button"
                                                     onClick={() => handleRemoveSlot(slot.id)}
-                                                    className="w-8 h-8 flex items-center justify-center rounded-lg redBgLight12"
+                                                    className="w-8 h-8 flex items-center justify-center rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     aria-label="Remove time slot"
                                                 >
-                                                    <FaMinus className="w-3 h-3 redColor" />
+                                                    <FaMinus className="w-3 h-3" />
                                                 </button>}
                                             <button
+                                                type="button"
                                                 onClick={handleAddTimeSlot}
-                                                className="w-8 h-8 flex items-center justify-center rounded-lg primaryBgLight12"
+                                                className="w-8 h-8 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 aria-label="Add time slot"
                                             >
-                                                <FaPlus className="w-3 h-3 primaryColor" />
+                                                <FaPlus className="w-3 h-3" />
                                             </button>
                                         </div>
                                     </div>
@@ -738,18 +744,20 @@ const AddExtraTimeSlotModal = ({
 
             {/* Footer - Only show when there are time slots */}
             {newTimeSlots.length > 0 && (
-                <div className="flex items-center justify-center gap-3 px-4 py-4 border-t newBorderColor mt-auto shrink-0">
+                <div className="flex items-center justify-center gap-3 px-4 py-4 border-t border-border mt-auto shrink-0">
                     <button
+                        type="button"
                         onClick={handleSave}
-                        className="flex items-center justify-center gap-1 px-3 py-2 flex-1 primaryBg text-white rounded-lg hover:opacity-90 transition-opacity"
+                        className="flex items-center justify-center gap-1 px-3 py-2 flex-1 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <span className="text-sm font-medium">{t("save")}</span>
                     </button>
                     <button
+                        type="button"
                         onClick={handleCancel}
-                        className="flex items-center justify-center gap-1 px-3 py-2 flex-1 bg-transparent border brandBorder rounded-lg hover:bg-gray-50 transition-colors"
+                        className="flex items-center justify-center gap-1 px-3 py-2 flex-1 bg-transparent border border-border text-foreground rounded-xl hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        <span className="text-sm font-medium brandColor">{t("cancel")}</span>
+                        <span className="text-sm font-medium text-foreground">{t("cancel")}</span>
                     </button>
                 </div>
             )}
@@ -760,29 +768,35 @@ const AddExtraTimeSlotModal = ({
     const DesktopContent = () => (
         <>
             {/* Modal Header */}
-            <DialogHeader className="flex items-center justify-between px-6 py-4 border-b newBorderColor w-full">
-                <DialogTitle className="flex items-center justify-between w-full text-xl font-bold brandColor">
+            <DialogHeader className="flex items-center justify-between px-6 py-4 border-b border-border w-full">
+                <DialogTitle className="flex items-center justify-between w-full text-xl font-bold text-foreground">
                     <div className="flex items-center gap-2">
                         <span>{t("addATimeSlot")}</span>
                         <span>-</span>
                         <span>{getFormattedDate(date?.toString(), t)}</span>
                     </div>
-                    <div className='flex items-center justify-center w-12 h-12 primaryBackgroundBg rounded-xl hover:cursor-pointer' onClick={onClose} aria-label='Close'>
-                        <IoMdClose size={20} className='text-black' aria-hidden='true' />
-                    </div>
+                    <button
+                        type="button"
+                        className='flex items-center justify-center w-12 h-12 bg-muted hover:bg-muted/80 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                        onClick={onClose}
+                        aria-label='Close'
+                    >
+                        <IoMdClose size={20} className='text-foreground' aria-hidden='true' />
+                    </button>
                 </DialogTitle>
             </DialogHeader>
 
             <div className="p-4 overflow-y-scroll max-h-[calc(90vh-200px)]">
                 {newTimeSlots.length === 0 ? (
                     // Empty State
-                    <div className="flex flex-col items-center justify-center gap-6 p-4 primaryBackgroundBg rounded-2xl newBorder">
-                        <p className="text-sm leadColor text-center">
+                    <div className="flex flex-col items-center justify-center gap-6 p-4 bg-card rounded-2xl border border-border shadow-card">
+                        <p className="text-sm text-muted-foreground text-center">
                             {t("noTimeSlotsAvailable")}
                         </p>
                         <button
+                            type="button"
                             onClick={handleAddTimeSlot}
-                            className="flex items-center gap-1 px-3 py-2 primaryBg text-white rounded-lg hover:opacity-90 transition-opacity"
+                            className="flex items-center gap-1 px-4 py-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label="Add time slot"
                         >
                             <MdAddCircleOutline className="w-5 h-5" />
@@ -794,8 +808,8 @@ const AddExtraTimeSlotModal = ({
                         {/* Header Row */}
                         <div className="grid grid-cols-[100px_1fr_1fr_100px] items-center gap-4">
                             <div></div>
-                            <h3 className="text-base font-bold leadColor text-center">{t("openHour")}</h3>
-                            <h3 className="text-base font-bold leadColor text-center">{t("closedHour")}</h3>
+                            <h3 className="text-base font-bold text-muted-foreground text-center">{t("openHour")}</h3>
+                            <h3 className="text-base font-bold text-muted-foreground text-center">{t("closedHour")}</h3>
                             <div></div>
                         </div>
 
@@ -810,8 +824,8 @@ const AddExtraTimeSlotModal = ({
                                     <div className="flex items-center gap-1">
                                         {index === 0 && (
                                             <>
-                                                <IoMdTime className="w-6 h-6 brandColor" />
-                                                <span className="text-base font-bold brandColor">{t("time")}:</span>
+                                                <IoMdTime className="w-6 h-6 text-foreground" />
+                                                <span className="text-base font-bold text-foreground">{t("time")}:</span>
                                             </>
                                         )}
                                     </div>
@@ -824,7 +838,7 @@ const AddExtraTimeSlotModal = ({
                                                 onChange={(newTime) =>
                                                     handleNewSlotTimeChange(index, "start", newTime)
                                                 }
-                                                className="h-12 w-full [&>button]:h-full [&>button]:primaryBackgroundBg [&>button]:newBorderColor [&>button]:border-[1.5px] [&>button]:rounded-lg"
+                                                className="h-12 w-full [&>button]:h-full [&>button]:bg-background [&>button]:border-input [&>button]:border-[1.5px] [&>button]:rounded-xl [&>button]:text-foreground [&>button]:focus-visible:outline-none [&>button]:focus-visible:ring-2 [&>button]:focus-visible:ring-ring"
                                                 placeholder="Select start time"
                                                 format12Hour
                                                 aria-label="Select start time"
@@ -833,8 +847,8 @@ const AddExtraTimeSlotModal = ({
                                                 maxTime="23:59"
                                             />
                                         ) : (
-                                            <div className="h-12 w-full primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 text-sm flex items-center bg-gray-50">
-                                                <span className="text-gray-700 font-medium">
+                                            <div className="h-12 w-full bg-muted border-border border-[1.5px] rounded-xl px-4 text-sm flex items-center">
+                                                <span className="text-foreground font-medium">
                                                     {formatTimeToAMPM(slot.start_time || slot.start)}
                                                 </span>
                                             </div>
@@ -849,7 +863,7 @@ const AddExtraTimeSlotModal = ({
                                                 onChange={(newTime) =>
                                                     handleNewSlotTimeChange(index, "end", newTime)
                                                 }
-                                                className="h-12 w-full [&>button]:h-full [&>button]:primaryBackgroundBg [&>button]:newBorderColor [&>button]:border-[1.5px] [&>button]:rounded-lg"
+                                                className="h-12 w-full [&>button]:h-full [&>button]:bg-background [&>button]:border-input [&>button]:border-[1.5px] [&>button]:rounded-xl [&>button]:text-foreground [&>button]:focus-visible:outline-none [&>button]:focus-visible:ring-2 [&>button]:focus-visible:ring-ring"
                                                 placeholder="Select end time"
                                                 format12Hour
                                                 aria-label="Select end time"
@@ -858,8 +872,8 @@ const AddExtraTimeSlotModal = ({
                                                 maxTime="23:59"
                                             />
                                         ) : (
-                                            <div className="h-12 w-full primaryBackgroundBg newBorderColor border-[1.5px] rounded-lg px-4 text-sm flex items-center bg-gray-50">
-                                                <span className="text-gray-700 font-medium">
+                                            <div className="h-12 w-full bg-muted border-border border-[1.5px] rounded-xl px-4 text-sm flex items-center">
+                                                <span className="text-foreground font-medium">
                                                     {formatTimeToAMPM(slot.end_time || slot.end)}
                                                 </span>
                                             </div>
@@ -869,23 +883,28 @@ const AddExtraTimeSlotModal = ({
                                     {/* Actions */}
                                     <div className="flex justify-end gap-2">
                                         {showUndo && !slot.id.toString().startsWith("new-") ?
-                                            <button>
-                                                <IoMdUndo className="w-6 h-6 primaryColor" />
+                                            <button
+                                                type="button"
+                                                className="w-9 h-9 flex items-center justify-center rounded-xl text-primary hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            >
+                                                <IoMdUndo className="w-6 h-6 text-primary" />
                                             </button>
                                             :
                                             <button
+                                                type="button"
                                                 onClick={() => handleRemoveSlot(slot.id)}
-                                                className="w-9 h-9 flex items-center justify-center rounded-lg redBgLight12"
+                                                className="w-9 h-9 flex items-center justify-center rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 aria-label="Remove time slot"
                                             >
-                                                <FaMinus className="w-3.5 h-3.5 redColor" />
+                                                <FaMinus className="w-3.5 h-3.5" />
                                             </button>}
                                         <button
+                                            type="button"
                                             onClick={handleAddTimeSlot}
-                                            className="w-9 h-9 flex items-center justify-center rounded-lg primaryBgLight12"
+                                            className="w-9 h-9 flex items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             aria-label="Add time slot"
                                         >
-                                            <FaPlus className="w-3.5 h-3.5 primaryColor" />
+                                            <FaPlus className="w-3.5 h-3.5" />
                                         </button>
                                     </div>
                                 </div>
@@ -897,18 +916,20 @@ const AddExtraTimeSlotModal = ({
 
             {/* Modal Footer - Only show when there are time slots */}
             {newTimeSlots.length > 0 && (
-                <div className="flex items-center justify-center gap-4 px-6 py-4 border-t newBorderColor">
+                <div className="flex items-center justify-center gap-4 px-6 py-4 border-t border-border">
                     <button
+                        type="button"
                         onClick={handleSave}
-                        className="flex items-center justify-center gap-1 px-3 py-2 w-[181px] primaryBg text-white rounded-lg hover:opacity-90 transition-opacity"
+                        className="flex items-center justify-center gap-1 px-3 py-2 w-[181px] bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <span className="text-base font-medium">{t("save")}</span>
                     </button>
                     <button
+                        type="button"
                         onClick={handleCancel}
-                        className="flex items-center justify-center gap-1 px-3 py-2 w-[181px] bg-transparent border brandBorder rounded-lg hover:bg-gray-50 transition-colors"
+                        className="flex items-center justify-center gap-1 px-3 py-2 w-[181px] bg-transparent border border-border text-foreground rounded-xl hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        <span className="text-base font-medium brandColor">{t("cancel")}</span>
+                        <span className="text-base font-medium text-foreground">{t("cancel")}</span>
                     </button>
                 </div>
             )}
@@ -917,13 +938,13 @@ const AddExtraTimeSlotModal = ({
 
     return isMobile ? (
         <Sheet open={isOpen} onOpenChange={onClose}>
-            <SheetContent side="bottom" className="h-[90vh] p-0 gap-0 [&>button]:hidden">
+            <SheetContent side="bottom" className="h-[90vh] p-0 gap-0 bg-card text-foreground border-border [&>button]:hidden">
                 <MobileContent />
             </SheetContent>
         </Sheet>
     ) : (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="p-0 gap-0 overflow-visible [&>button]:hidden max-w-xl">
+            <DialogContent className="p-0 gap-0 overflow-visible bg-card text-foreground border border-border rounded-2xl shadow-card [&>button]:hidden max-w-xl">
                 <DesktopContent />
             </DialogContent>
         </Dialog>

@@ -136,47 +136,39 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
     };
 
     return (
-        <div style={{ fontFamily: 'Inter, system-ui, sans-serif', backgroundColor: '#FFF', borderRadius: 12, border: '1px solid #E5E7EB', padding: 24, boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
+        <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+            <div className="flex flex-wrap justify-between items-center gap-4 mb-5">
                 <div>
-                    <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: '#111827' }}>
+                    <h2 className="text-xl font-extrabold text-foreground m-0">
                         🏦 Multi-Bank Home Loan Offers & 60-Second Eligibility
                     </h2>
-                    <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6B7280' }}>
+                    <p className="mt-1 text-xs text-muted-foreground">
                         Compare live interest rates from India&apos;s top lenders and apply to up to 3 banks simultaneously with zero paperwork.
                     </p>
                 </div>
 
                 {/* Tabs */}
-                <div style={{ display: 'flex', gap: 6, backgroundColor: '#F3F4F6', padding: 4, borderRadius: 8 }}>
+                <div className="flex gap-1.5 bg-muted p-1 rounded-xl border border-border">
                     <button
+                        type="button"
                         onClick={() => setActiveTab('OFFERS')}
-                        style={{
-                            padding: '6px 14px',
-                            borderRadius: 6,
-                            border: 'none',
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            backgroundColor: activeTab === 'OFFERS' ? '#2563EB' : 'transparent',
-                            color: activeTab === 'OFFERS' ? '#FFF' : '#4B5563',
-                        }}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            activeTab === 'OFFERS'
+                                ? 'bg-primary text-primary-foreground shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
                     >
                         📊 Bank Offers
                     </button>
                     <button
+                        type="button"
                         onClick={() => setActiveTab('ELIGIBILITY')}
-                        style={{
-                            padding: '6px 14px',
-                            borderRadius: 6,
-                            border: 'none',
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            backgroundColor: activeTab === 'ELIGIBILITY' ? '#2563EB' : 'transparent',
-                            color: activeTab === 'ELIGIBILITY' ? '#FFF' : '#4B5563',
-                        }}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            activeTab === 'ELIGIBILITY'
+                                ? 'bg-primary text-primary-foreground shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
                     >
                         ⚡ 60-Sec Eligibility
                     </button>
@@ -187,11 +179,11 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
             {activeTab === 'OFFERS' && (
                 <div>
                     {/* Controls Row */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 24, padding: 16, backgroundColor: '#F9FAFB', borderRadius: 8 }}>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6 p-4 bg-muted/50 border border-border rounded-2xl">
                         <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                                <label style={{ fontSize: 13, fontWeight: 600 }}>Loan Amount</label>
-                                <span style={{ fontSize: 14, fontWeight: 800, color: '#2563EB' }}>{formatINR(loanAmount)}</span>
+                            <div className="flex justify-between mb-1.5">
+                                <label className="text-xs font-semibold text-foreground">Loan Amount</label>
+                                <span className="text-sm font-extrabold text-primary">{formatINR(loanAmount)}</span>
                             </div>
                             <input
                                 type="range"
@@ -200,18 +192,18 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
                                 step={500000}
                                 value={loanAmount}
                                 onChange={(e) => setLoanAmount(Number(e.target.value))}
-                                style={{ width: '100%', accentColor: '#2563EB', cursor: 'pointer' }}
+                                className="w-full accent-primary cursor-pointer"
                             />
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#9CA3AF' }}>
+                            <div className="flex justify-between text-[11px] text-muted-foreground mt-1">
                                 <span>₹10 Lakh</span>
                                 <span>₹5 Crore</span>
                             </div>
                         </div>
 
                         <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                                <label style={{ fontSize: 13, fontWeight: 600 }}>Loan Tenure</label>
-                                <span style={{ fontSize: 14, fontWeight: 800, color: '#2563EB' }}>{tenureYears} Years</span>
+                            <div className="flex justify-between mb-1.5">
+                                <label className="text-xs font-semibold text-foreground">Loan Tenure</label>
+                                <span className="text-sm font-extrabold text-primary">{tenureYears} Years</span>
                             </div>
                             <input
                                 type="range"
@@ -220,9 +212,9 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
                                 step={1}
                                 value={tenureYears}
                                 onChange={(e) => setTenureYears(Number(e.target.value))}
-                                style={{ width: '100%', accentColor: '#2563EB', cursor: 'pointer' }}
+                                className="w-full accent-primary cursor-pointer"
                             />
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#9CA3AF' }}>
+                            <div className="flex justify-between text-[11px] text-muted-foreground mt-1">
                                 <span>5 Years</span>
                                 <span>30 Years</span>
                             </div>
@@ -230,83 +222,69 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
                     </div>
 
                     {/* Multi-Bank Action Bar */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, padding: '10px 14px', backgroundColor: '#EFF6FF', borderRadius: 8, border: '1px solid #BFDBFE' }}>
-                        <div style={{ fontSize: 13, color: '#1E40AF', fontWeight: 600 }}>
-                            Selected for 1-Click Multi-Bank Application: <strong>{selectedBankIds.length} / 3 Banks</strong>
+                    <div className="flex flex-wrap justify-between items-center gap-3 mb-4 px-4 py-3 bg-primary/10 rounded-2xl border border-primary/20">
+                        <div className="text-xs text-foreground font-semibold">
+                            Selected for 1-Click Multi-Bank Application: <strong className="text-primary">{selectedBankIds.length} / 3 Banks</strong>
                         </div>
                         <button
+                            type="button"
                             onClick={() => setShowApplyModal(true)}
                             disabled={selectedBankIds.length === 0}
-                            style={{
-                                backgroundColor: selectedBankIds.length > 0 ? '#1D4ED8' : '#9CA3AF',
-                                color: '#FFF',
-                                border: 'none',
-                                padding: '8px 16px',
-                                borderRadius: 6,
-                                fontWeight: 700,
-                                fontSize: 13,
-                                cursor: selectedBankIds.length > 0 ? 'pointer' : 'not-allowed',
-                            }}
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 rounded-xl font-bold text-xs shadow-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             🚀 Apply to {selectedBankIds.length} Selected Banks
                         </button>
                     </div>
 
                     {/* Bank Offers Grid */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {bankOffers.map((offer) => {
                             const isSelected = selectedBankIds.includes(offer.id);
                             return (
                                 <div
                                     key={offer.id}
-                                    style={{
-                                        border: isSelected ? '2px solid #2563EB' : '1px solid #E5E7EB',
-                                        borderRadius: 10,
-                                        padding: 16,
-                                        backgroundColor: isSelected ? '#F8FAFC' : '#FFF',
-                                        transition: 'all 0.15s ease',
-                                    }}
+                                    className={`rounded-2xl p-4 transition-all ${
+                                        isSelected
+                                            ? 'border-2 border-primary bg-primary/5 shadow-sm'
+                                            : 'border border-border bg-card'
+                                    }`}
                                 >
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                                    <div className="flex justify-between items-start mb-3">
                                         <div>
-                                            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#111827' }}>{offer.bank_name}</h3>
-                                            <span style={{ fontSize: 11, color: '#6B7280' }}>Code: {offer.bank_code}</span>
+                                            <h3 className="m-0 text-sm font-bold text-foreground">{offer.bank_name}</h3>
+                                            <span className="text-[11px] text-muted-foreground">Code: {offer.bank_code}</span>
                                         </div>
                                         <button
+                                            type="button"
                                             onClick={() => toggleBankSelection(offer.id)}
-                                            style={{
-                                                padding: '4px 10px',
-                                                borderRadius: 20,
-                                                border: isSelected ? '1px solid #2563EB' : '1px solid #D1D5DB',
-                                                backgroundColor: isSelected ? '#2563EB' : '#FFF',
-                                                color: isSelected ? '#FFF' : '#374151',
-                                                fontSize: 11,
-                                                fontWeight: 700,
-                                                cursor: 'pointer',
-                                            }}
+                                            className={`px-2.5 py-1 rounded-xl border text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                                isSelected
+                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                    : 'border-border bg-background text-foreground hover:bg-muted'
+                                            }`}
                                         >
                                             {isSelected ? '✓ Selected' : '+ Select'}
                                         </button>
                                     </div>
 
                                     {/* Monthly EMI & Interest Highlight */}
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', backgroundColor: '#F3F4F6', padding: '10px 12px', borderRadius: 8, marginBottom: 12 }}>
+                                    <div className="flex justify-between bg-muted/50 border border-border px-3 py-2.5 rounded-xl mb-3">
                                         <div>
-                                            <div style={{ fontSize: 11, color: '#6B7280', textTransform: 'uppercase' }}>Monthly EMI</div>
-                                            <div style={{ fontSize: 17, fontWeight: 800, color: '#16A34A' }}>{formatINR(offer.monthly_emi)}</div>
+                                            <div className="text-[11px] text-muted-foreground uppercase">Monthly EMI</div>
+                                            <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">{formatINR(offer.monthly_emi)}</div>
                                         </div>
-                                        <div style={{ textAlign: 'right' }}>
-                                            <div style={{ fontSize: 11, color: '#6B7280', textTransform: 'uppercase' }}>Interest Rate</div>
-                                            <div style={{ fontSize: 16, fontWeight: 800, color: '#1F2937' }}>{offer.min_interest_rate}% p.a.</div>
+                                        <div className="text-end">
+                                            <div className="text-[11px] text-muted-foreground uppercase">Interest Rate</div>
+                                            <div className="text-base font-extrabold text-foreground">{offer.min_interest_rate}% p.a.</div>
                                         </div>
                                     </div>
 
-                                    <div style={{ fontSize: 12, color: '#4B5563', marginBottom: 8 }}>
-                                        <strong>Processing Fee:</strong> {offer.processing_fee_text}
+                                    <div className="text-xs text-muted-foreground mb-2">
+                                        <strong className="text-foreground">Processing Fee:</strong> {offer.processing_fee_text}
                                     </div>
 
                                     {/* Special Features */}
-                                    <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: 11, color: '#6B7280' }}>
+                                    <ul className="mt-2 ps-4 list-disc text-[11px] text-muted-foreground space-y-0.5">
                                         {(offer.special_features || []).slice(0, 2).map((feat, i) => (
                                             <li key={i}>{feat}</li>
                                         ))}
@@ -320,40 +298,40 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
 
             {/* TAB 2: 60-Second Instant Eligibility Engine */}
             {activeTab === 'ELIGIBILITY' && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Eligibility Form */}
-                    <form onSubmit={handleCalculateEligibility} style={{ backgroundColor: '#F9FAFB', padding: 20, borderRadius: 10, border: '1px solid #E5E7EB' }}>
-                        <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 16px' }}>Calculate Max Borrowing Power</h3>
+                    <form onSubmit={handleCalculateEligibility} className="bg-muted/50 p-5 rounded-2xl border border-border space-y-4">
+                        <h3 className="text-base font-bold text-foreground m-0">Calculate Max Borrowing Power</h3>
 
-                        <div style={{ marginBottom: 14 }}>
-                            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Monthly Net In-Hand Income (₹) *</label>
+                        <div>
+                            <label className="block text-xs font-semibold text-muted-foreground mb-1">Monthly Net In-Hand Income (₹) *</label>
                             <input
                                 type="number"
                                 required
                                 min="10000"
                                 value={eligibilityData.monthly_net_income}
                                 onChange={(e) => setEligibilityData({ ...eligibilityData, monthly_net_income: Number(e.target.value) })}
-                                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
 
-                        <div style={{ marginBottom: 14 }}>
-                            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Current Existing Monthly EMIs (₹)</label>
+                        <div>
+                            <label className="block text-xs font-semibold text-muted-foreground mb-1">Current Existing Monthly EMIs (₹)</label>
                             <input
                                 type="number"
                                 min="0"
                                 value={eligibilityData.current_total_emi}
                                 onChange={(e) => setEligibilityData({ ...eligibilityData, current_total_emi: Number(e.target.value) })}
-                                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
 
-                        <div style={{ marginBottom: 18 }}>
-                            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Desired Loan Tenure (Years)</label>
+                        <div>
+                            <label className="block text-xs font-semibold text-muted-foreground mb-1">Desired Loan Tenure (Years)</label>
                             <select
                                 value={eligibilityData.preferred_tenure}
                                 onChange={(e) => setEligibilityData({ ...eligibilityData, preferred_tenure: Number(e.target.value) })}
-                                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <option value="15">15 Years</option>
                                 <option value="20">20 Years (Recommended)</option>
@@ -365,59 +343,60 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
                         <button
                             type="submit"
                             disabled={eligibilityLoading}
-                            style={{ width: '100%', backgroundColor: '#2563EB', color: '#FFF', padding: '10px 0', border: 'none', borderRadius: 6, fontWeight: 700, cursor: 'pointer' }}
+                            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-2.5 rounded-xl font-bold text-sm transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {eligibilityLoading ? 'Calculating...' : '⚡ Check 60-Second Eligibility'}
                         </button>
                     </form>
 
                     {/* Eligibility Output Card */}
-                    <div style={{ backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 10, padding: 24, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                    <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-6 flex flex-col justify-center">
                         {eligibilityResult ? (
                             eligibilityResult.eligible ? (
                                 <div>
-                                    <span style={{ backgroundColor: '#DCFCE7', color: '#15803D', fontSize: 11, fontWeight: 800, padding: '3px 8px', borderRadius: 12, textTransform: 'uppercase' }}>
+                                    <span className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full uppercase">
                                         ✓ Permissible FOIR: {eligibilityResult.foir_percentage}%
                                     </span>
-                                    <h3 style={{ margin: '12px 0 4px', fontSize: 26, fontWeight: 800, color: '#166534' }}>
+                                    <h3 className="mt-3 mb-1 text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
                                         {formatINR(eligibilityResult.max_eligible_loan)}
                                     </h3>
-                                    <p style={{ margin: '0 0 16px', fontSize: 13, color: '#15803D' }}>
+                                    <p className="mb-4 text-xs text-emerald-700/90 dark:text-emerald-300/90">
                                         Estimated Maximum Eligible Home Loan Amount
                                     </p>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, backgroundColor: '#FFF', padding: 14, borderRadius: 8, fontSize: 12 }}>
+                                    <div className="grid grid-cols-2 gap-3 bg-card border border-border p-3.5 rounded-xl text-xs">
                                         <div>
-                                            <div style={{ color: '#6B7280' }}>Max Allowable EMI</div>
-                                            <div style={{ fontWeight: 700, fontSize: 14, color: '#111827' }}>{formatINR(eligibilityResult.max_allowable_emi)}/mo</div>
+                                            <div className="text-muted-foreground">Max Allowable EMI</div>
+                                            <div className="font-bold text-sm text-foreground">{formatINR(eligibilityResult.max_allowable_emi)}/mo</div>
                                         </div>
                                         <div>
-                                            <div style={{ color: '#6B7280' }}>Assumed Rate</div>
-                                            <div style={{ fontWeight: 700, fontSize: 14, color: '#111827' }}>{eligibilityResult.assumed_interest_rate}% p.a.</div>
+                                            <div className="text-muted-foreground">Assumed Rate</div>
+                                            <div className="font-bold text-sm text-foreground">{eligibilityResult.assumed_interest_rate}% p.a.</div>
                                         </div>
                                     </div>
 
                                     <button
+                                        type="button"
                                         onClick={() => {
                                             setActiveTab('OFFERS');
                                             setShowApplyModal(true);
                                         }}
-                                        style={{ marginTop: 20, width: '100%', backgroundColor: '#16A34A', color: '#FFF', padding: '10px 0', border: 'none', borderRadius: 6, fontWeight: 700, cursor: 'pointer' }}
+                                        className="mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         Apply for this Loan with 3 Banks →
                                     </button>
                                 </div>
                             ) : (
-                                <div style={{ color: '#991B1B' }}>
-                                    <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Eligibility Limit Exceeded</h3>
-                                    <p style={{ fontSize: 13, marginTop: 8 }}>{eligibilityResult.reason}</p>
+                                <div className="text-destructive">
+                                    <h3 className="m-0 text-lg font-bold">Eligibility Limit Exceeded</h3>
+                                    <p className="text-xs mt-2">{eligibilityResult.reason}</p>
                                 </div>
                             )
                         ) : (
-                            <div style={{ textAlign: 'center', color: '#15803D' }}>
-                                <div style={{ fontSize: 32, marginBottom: 8 }}>📋</div>
-                                <h4 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 700 }}>Instant 60-Second Sanction Estimate</h4>
-                                <p style={{ margin: 0, fontSize: 13, color: '#4B5563' }}>
+                            <div className="text-center text-emerald-700 dark:text-emerald-300">
+                                <div className="text-3xl mb-2">📋</div>
+                                <h4 className="mb-1.5 text-sm font-bold">Instant 60-Second Sanction Estimate</h4>
+                                <p className="m-0 text-xs text-muted-foreground">
                                     Fill in your net income and existing EMIs to instantly compute your RBI FOIR-compliant borrowing power.
                                 </p>
                             </div>
@@ -428,62 +407,69 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
 
             {/* Modal: 1-Click Multi-Bank Application */}
             {showApplyModal && (
-                <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
-                    <div style={{ backgroundColor: '#FFF', borderRadius: 12, padding: 24, maxWidth: 500, width: '100%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Apply to 3 Banks Simultaneously</h3>
-                            <button onClick={() => { setShowApplyModal(false); setApplySuccess(null); }} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer' }}>✕</button>
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-card text-card-foreground border border-border rounded-2xl p-6 max-w-md w-full shadow-card">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="m-0 text-lg font-bold text-foreground">Apply to 3 Banks Simultaneously</h3>
+                            <button
+                                type="button"
+                                aria-label="Close"
+                                onClick={() => { setShowApplyModal(false); setApplySuccess(null); }}
+                                className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                ✕
+                            </button>
                         </div>
 
                         {!applySuccess ? (
-                            <form onSubmit={handleMultiBankApplySubmit}>
-                                <div style={{ backgroundColor: '#EFF6FF', padding: 10, borderRadius: 6, marginBottom: 14, fontSize: 12, color: '#1E40AF' }}>
-                                    Applying for <strong>{formatINR(loanAmount)}</strong> across <strong>{selectedBankIds.length} chosen banks</strong>.
+                            <form onSubmit={handleMultiBankApplySubmit} className="space-y-3">
+                                <div className="bg-primary/10 border border-primary/20 p-2.5 rounded-xl text-xs text-foreground">
+                                    Applying for <strong className="text-primary">{formatINR(loanAmount)}</strong> across <strong>{selectedBankIds.length} chosen banks</strong>.
                                 </div>
 
-                                <div style={{ marginBottom: 12 }}>
-                                    <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Full Name (as per PAN Card) *</label>
+                                <div>
+                                    <label className="block text-xs font-semibold text-muted-foreground mb-1">Full Name (as per PAN Card) *</label>
                                     <input
                                         type="text"
                                         required
                                         placeholder="e.g. Hardik Mehta"
                                         value={applyFormData.applicant_name}
                                         onChange={(e) => setApplyFormData({ ...applyFormData, applicant_name: e.target.value })}
-                                        style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                        className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
 
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+                                <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Mobile Number *</label>
+                                        <label className="block text-xs font-semibold text-muted-foreground mb-1">Mobile Number *</label>
                                         <input
                                             type="tel"
                                             required
                                             placeholder="98250 12345"
                                             value={applyFormData.mobile}
                                             onChange={(e) => setApplyFormData({ ...applyFormData, mobile: e.target.value })}
-                                            style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                            className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         />
                                     </div>
                                     <div>
-                                        <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Email Address</label>
+                                        <label className="block text-xs font-semibold text-muted-foreground mb-1">Email Address</label>
                                         <input
                                             type="email"
                                             placeholder="hardik@example.com"
                                             value={applyFormData.email}
                                             onChange={(e) => setApplyFormData({ ...applyFormData, email: e.target.value })}
-                                            style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                            className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         />
                                     </div>
                                 </div>
 
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+                                <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Employment Type</label>
+                                        <label className="block text-xs font-semibold text-muted-foreground mb-1">Employment Type</label>
                                         <select
                                             value={applyFormData.employment_type}
                                             onChange={(e) => setApplyFormData({ ...applyFormData, employment_type: e.target.value })}
-                                            style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                            className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             <option value="SALARIED">Salaried Employee</option>
                                             <option value="SELF_EMPLOYED_BUSINESS">Self-Employed (Business)</option>
@@ -492,49 +478,50 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
                                         </select>
                                     </div>
                                     <div>
-                                        <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>City</label>
+                                        <label className="block text-xs font-semibold text-muted-foreground mb-1">City</label>
                                         <input
                                             type="text"
                                             value={applyFormData.city}
                                             onChange={(e) => setApplyFormData({ ...applyFormData, city: e.target.value })}
-                                            style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #D1D5DB' }}
+                                            className="w-full px-3 py-2 rounded-xl border border-input bg-background text-foreground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         />
                                     </div>
                                 </div>
 
-                                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                                <div className="flex justify-end gap-2.5 pt-2">
                                     <button
                                         type="button"
                                         onClick={() => setShowApplyModal(false)}
-                                        style={{ padding: '8px 14px', borderRadius: 6, border: '1px solid #D1D5DB', backgroundColor: '#FFF', cursor: 'pointer' }}
+                                        className="px-4 py-2 rounded-xl border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={applySubmitting}
-                                        style={{ padding: '8px 18px', borderRadius: 6, border: 'none', backgroundColor: '#2563EB', color: '#FFF', fontWeight: 600, cursor: 'pointer' }}
+                                        className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         {applySubmitting ? 'Submitting...' : 'Submit Application'}
                                     </button>
                                 </div>
                             </form>
                         ) : (
-                            <div style={{ textAlign: 'center', padding: '16px 0' }}>
-                                <div style={{ fontSize: 44, color: '#16A34A', marginBottom: 12 }}>🎉</div>
-                                <h3 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 800 }}>Application Dispatched!</h3>
-                                <p style={{ margin: '0 0 16px', fontSize: 13, color: '#4B5563' }}>
+                            <div className="text-center py-4">
+                                <div className="text-4xl mb-3">🎉</div>
+                                <h3 className="mb-1.5 text-lg font-extrabold text-foreground">Application Dispatched!</h3>
+                                <p className="mb-4 text-xs text-muted-foreground">
                                     Your application has been routed to our dedicated multi-bank DSA partners.
                                 </p>
-                                <div style={{ backgroundColor: '#F3F4F6', padding: 14, borderRadius: 8, marginBottom: 16 }}>
-                                    <div style={{ fontSize: 11, color: '#6B7280', textTransform: 'uppercase' }}>DSA Tracking Reference</div>
-                                    <div style={{ fontSize: 18, fontWeight: 800, color: '#1D4ED8', letterSpacing: 1 }}>
+                                <div className="bg-muted/50 border border-border p-3.5 rounded-xl mb-4">
+                                    <div className="text-[11px] text-muted-foreground uppercase">DSA Tracking Reference</div>
+                                    <div className="text-lg font-extrabold text-primary tracking-wider mt-0.5">
                                         {applySuccess.dsa_reference_number}
                                     </div>
                                 </div>
                                 <button
+                                    type="button"
                                     onClick={() => { setShowApplyModal(false); setApplySuccess(null); }}
-                                    style={{ width: '100%', padding: '10px 0', borderRadius: 6, border: 'none', backgroundColor: '#16A34A', color: '#FFF', fontWeight: 700, cursor: 'pointer' }}
+                                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     Done
                                 </button>

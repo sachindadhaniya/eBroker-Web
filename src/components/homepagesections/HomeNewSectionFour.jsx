@@ -62,13 +62,13 @@ const HomeNewSectionFour = ({
   }
 
   return (
-    <div className="bg-black text-white">
+    <div className="bg-slate-950 text-white">
       <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
         <div className="flex flex-col gap-4 md:gap-6 xl:gap-12">
           {/* Header: stacked/centered on mobile, row + justified-between from md up */}
-          <div className="flex flex-col items-center text-center gap-4 md:flex-row md:items-center md:justify-between md:text-left">
-            <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:gap-4 md:text-left">
-              <div className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full brandBg p-1 text-white shadow-[0_4.2px_10.8px_2.4px_rgba(255,255,255,0.2)]">
+          <div className="flex flex-col items-center text-center gap-4 md:flex-row md:items-center md:justify-between md:text-start">
+            <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:gap-4 md:text-start">
+              <div className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full brandBg p-1 text-white shadow-soft-md">
                 {featuredIcon()}
               </div>
               <h2 className="text-xl md:text-2xl lg:text-3xl font-bold">{translated_title || title}</h2>
@@ -76,7 +76,7 @@ const HomeNewSectionFour = ({
             <Link
               href={featuredHref}
               onClick={() => dispatch(setLockedFilter("featured"))}
-              className="inline-flex items-center justify-center gap-2 w-full md:w-auto shrink-0 bg-white brandColor rounded-lg border border-white/30 px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 text-sm sm:text-base md:text-lg font-medium transition-colors duration-200 hover:bg-white/80"
+              className="inline-flex items-center justify-center gap-2 w-full md:w-auto shrink-0 bg-white text-slate-900 rounded-xl border border-white/20 px-4 py-2.5 lg:px-5 lg:py-3 text-sm sm:text-base md:text-lg font-semibold shadow-soft-sm transition-all duration-200 hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               aria-label={t(buttonText)}
             >
               {t(buttonText)}

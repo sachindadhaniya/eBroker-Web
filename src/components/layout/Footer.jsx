@@ -152,7 +152,7 @@ const Footer = () => {
 
   return (
     <footer
-      className="brandBg"
+      className="brandBg border-t border-white/10"
       style={{
         backgroundColor: webSettings?.footer_background_color || undefined,
         color: webSettings?.footer_text_color || undefined,
@@ -161,72 +161,75 @@ const Footer = () => {
         backgroundPosition: "center",
       }}
     >
-      <div className="container w-full min-h-[400px]">
+      <div className="container w-full">
         {/* Top Contact Bar */}
         <RenderIf
           condition={isContactBarEnabled && (displayAddress || displayEmail || (displayPhones && displayPhones.length))}
         >
-          <div className="grid grid-cols-1 gap-4 px-4 py-6 md:grid-cols-12 md:px-4 md:py-12">
-            <div className="col-span-12 flex flex-col gap-4 md:col-span-4 lg:col-span-12 xl:col-span-4">
-              <CustomLink href="/" className="flex items-center" aria-label={`${companyName || t("home")}`}>
+          <div className="grid grid-cols-1 gap-6 px-4 pt-10 pb-8 md:grid-cols-12 md:items-center border-b border-white/10">
+            <div className="col-span-12 flex flex-col gap-3.5 md:col-span-4 lg:col-span-12 xl:col-span-4">
+              <CustomLink href="/" className="flex items-center w-fit" aria-label={`${companyName || t("home")}`}>
                 <ImageWithPlaceholder
                   src={webSettings?.web_footer_logo ? webSettings?.web_footer_logo : Logo}
                   alt={companyName || "logo"}
                   width={176}
                   height={56}
-                  className="h-14 w-44 aspect-[17/56] object-cover"
+                  className="h-12 w-40 aspect-[176/56] object-contain"
                   loading="lazy"
                 />
               </CustomLink>
-              <div className="min-h-[60px]">
-                <h2 className="primaryTextColor text-base font-medium leading-relaxed">
-                  {contactWidget?.company_description || companyDescription || t("companyFooterDescription")}
-                </h2>
-              </div>
+              <p className="text-slate-300 text-sm font-normal leading-relaxed max-w-sm">
+                {contactWidget?.company_description || companyDescription || t("companyFooterDescription")}
+              </p>
+              {workingHours && (
+                <p className="text-xs font-medium text-slate-400">
+                  {workingHours}
+                </p>
+              )}
             </div>
-            <div className="col-span-12 flex flex-col gap-4 rounded-2xl bg-black p-4 md:col-span-8 lg:col-span-12 xl:col-span-8 md:flex-row lg:flex-col xl:flex-row md:px-2 lg:px-4 lg:justify-evenly md:flex-wrap xl:flex-nowrap">
+            <div className="col-span-12 flex flex-col gap-4 rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10 p-5 shadow-lg md:col-span-8 lg:col-span-12 xl:col-span-8 md:flex-row lg:flex-col xl:flex-row md:px-5 lg:justify-evenly md:flex-wrap xl:flex-nowrap">
               {/* Address */}
               <RenderIf condition={showAddress && displayAddress}>
-                <div className="flex items-center gap-2 md:w-auto lg:border-b lg:border-[#F5F5F429] lg:py-4 xl:border-none xl:py-0">
-                  <span className="inline-flex items-center justify-center rounded-md bg-[#F5F5F429] bg-opacity-10 p-3">
-                    <PiMapPinFill className="fill-white" size={24} />
+                <div className="flex items-center gap-3 md:w-auto lg:border-b lg:border-white/10 lg:pb-4 xl:border-none xl:pb-0">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+                    <PiMapPinFill className="fill-white" size={20} />
                   </span>
-                  <span className="max-w-sm text-base text-white">
+                  <span className="max-w-xs text-sm leading-snug text-slate-100">
                     {displayAddress}
                   </span>
-                  <div className="ml-6 hidden h-10 w-px bg-white/20 xl:block"></div>
+                  <div className="ms-4 hidden h-10 w-px bg-white/15 xl:block"></div>
                 </div>
               </RenderIf>
               {/* Email */}
               <RenderIf condition={showEmail && displayEmail}>
-                <div className="flex items-center gap-2 md:w-auto lg:border-b lg:border-[#F5F5F429] lg:py-4 xl:border-none xl:py-0">
-                  <span className="inline-flex items-center justify-center rounded-md bg-[#F5F5F429] bg-opacity-10 p-3">
-                    <BiSolidEnvelope className="fill-white" size={24} />
+                <div className="flex items-center gap-3 md:w-auto lg:border-b lg:border-white/10 lg:pb-4 xl:border-none xl:pb-0">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+                    <BiSolidEnvelope className="fill-white" size={20} />
                   </span>
                   <Link
                     href={`mailto:${displayEmail}`}
                     target="_blank"
-                    className="h-fit w-fit text-base text-white"
+                    className="h-fit w-fit text-sm font-medium text-slate-100 hover:text-white transition-colors"
                     tabIndex={0}
                     aria-label={`${t("emailUs")}: ${displayEmail}`}
                   >
                     {displayEmail}
                   </Link>
-                  {displayPhones && displayPhones.length > 0 && <div className="ml-6 hidden h-10 w-px bg-white/20 xl:block"></div>}
+                  {displayPhones && displayPhones.length > 0 && <div className="ms-4 hidden h-10 w-px bg-white/15 xl:block"></div>}
                 </div>
               </RenderIf>
               {/* Phone Numbers */}
               <RenderIf condition={showPhones && displayPhones && displayPhones.length}>
-                <div className="flex items-center gap-2 md:w-auto lg:py-4 xl:border-none xl:py-0">
-                  <span className="inline-flex items-center justify-center rounded-md bg-[#F5F5F429] bg-opacity-10 p-3">
-                    <FaPhoneAlt className="fill-white" size={24} />
+                <div className="flex items-center gap-3 md:w-auto lg:pt-1 xl:pt-0">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+                    <FaPhoneAlt className="fill-white" size={18} />
                   </span>
-                  <div className="flex flex-col text-base text-white">
+                  <div className="flex flex-col gap-0.5 text-sm font-medium text-slate-100">
                     {displayPhones.map((num, idx) => (
                       <Link
                         key={idx}
                         href={`tel:${num}`}
-                        className="h-fit w-fit"
+                        className="h-fit w-fit hover:text-white transition-colors"
                         tabIndex={0}
                         aria-label={`${t("phoneNumber")}: ${num}`}
                       >
@@ -241,7 +244,7 @@ const Footer = () => {
         </RenderIf>
 
         {/* Main Footer Grid */}
-        <div className="primaryTextColor grid gap-y-12 sm:gap-12 px-4 py-6 grid-cols-12">
+        <div className="primaryTextColor grid gap-y-10 sm:gap-10 px-4 py-10 md:py-12 grid-cols-12">
           {/* Dynamic Columns configured in Admin */}
           {activeFooterColumns && activeFooterColumns.length > 0 ? (
             activeFooterColumns.map((col) => (
@@ -253,10 +256,10 @@ const Footer = () => {
                     : "lg:col-span-6"
                 }`}
               >
-                <h2 className="mb-3 border-b border-white/20 pb-3 text-xl font-semibold md:mb-6 md:pb-6">
+                <h2 className="mb-4 border-b border-white/15 pb-3 text-sm font-bold uppercase tracking-wider text-white">
                   {col.title}
                 </h2>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 md:grid-cols-2">
                   {(col.links || [])
                     .filter((l) => l.is_active !== false)
                     .map((link, idx) => (
@@ -264,7 +267,7 @@ const Footer = () => {
                         key={idx}
                         href={link.route || "#"}
                         target={link.open_new_tab ? "_blank" : undefined}
-                        className="hover-underline-animation h-fit w-fit text-white truncate max-w-[200px]"
+                        className="hover-underline-animation h-fit w-fit text-sm text-slate-300 hover:text-white transition-colors truncate max-w-[200px]"
                         tabIndex={0}
                         aria-label={link.title}
                       >
@@ -284,15 +287,15 @@ const Footer = () => {
                     : "lg:col-span-6"
                 }`}
               >
-                <h2 className="mb-3 border-b border-white/20 pb-3 text-xl font-semibold md:mb-6 md:pb-6">
+                <h2 className="mb-4 border-b border-white/15 pb-3 text-sm font-bold uppercase tracking-wider text-white">
                   {t("propertyListing")}
                 </h2>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 md:grid-cols-2">
                   {defaultPropertyLinks?.map((link) => (
                     <CustomLink
                       key={link.href}
                       href={link.href}
-                      className="hover-underline-animation h-fit w-fit text-white"
+                      className="hover-underline-animation h-fit w-fit text-sm text-slate-300 hover:text-white transition-colors"
                       tabIndex={0}
                       aria-label={link.label}
                     >
@@ -310,15 +313,15 @@ const Footer = () => {
                     : "lg:col-span-6"
                 }`}
               >
-                <h2 className="mb-3 border-b border-white/20 pb-3 text-xl font-semibold md:mb-6 md:pb-6">
+                <h2 className="mb-4 border-b border-white/15 pb-3 text-sm font-bold uppercase tracking-wider text-white">
                   {t("quickLinks")}
                 </h2>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 md:grid-cols-2">
                   {defaultQuickLinks?.map((link) => (
                     <CustomLink
                       key={link.href}
                       href={link.href}
-                      className="hover-underline-animation truncate h-6 w-fit text-white max-w-[190px] text-ellipsis whitespace-nowrap"
+                      className="hover-underline-animation truncate h-6 w-fit text-sm text-slate-300 hover:text-white transition-colors max-w-[190px] text-ellipsis whitespace-nowrap"
                       tabIndex={0}
                       aria-label={link.label}
                     >
@@ -333,13 +336,13 @@ const Footer = () => {
           {/* Download App & Newsletter */}
           {isAppWidgetEnabled && appLinks?.some((l) => Boolean(l.href)) && (
             <div className="col-span-12 sm:col-span-6 lg:col-span-12 xl:col-span-4">
-              <h2 className="mb-3 border-b border-white/20 pb-3 text-xl font-semibold md:mb-6 md:pb-6">
+              <h2 className="mb-4 border-b border-white/15 pb-3 text-sm font-bold uppercase tracking-wider text-white">
                 {appWidget?.title || t("downloadOurApp")}
               </h2>
-              <p className="mb-6 text-white/80">
+              <p className="mb-5 text-sm leading-relaxed text-slate-300">
                 {appWidget?.description || `${t("downloadApp1")} ${companyName} ${t("downloadApp2")}`}
               </p>
-              <div className="mb-6 flex flex-wrap gap-4">
+              <div className="flex flex-wrap gap-3">
                 {appLinks
                   ?.filter((app) => Boolean(app.href))
                   ?.map((app) => (
@@ -347,24 +350,24 @@ const Footer = () => {
                       key={app.href || app.label}
                       href={app.href || "#"}
                       target="_blank"
-                      className="flex items-center gap-2 rounded-md !bg-white bg-opacity-10 px-4 py-2 hover:bg-opacity-20"
+                      className="flex items-center gap-2.5 rounded-xl bg-white hover:bg-slate-100 px-4 py-2.5 shadow-sm hover:shadow-md transition-all"
                       tabIndex={0}
                       aria-label={`${t("downloadOn")} ${app.label}`}
                     >
-                      <div className="w-9 h-9 relative flex-shrink-0">
+                      <div className="w-8 h-8 relative flex-shrink-0">
                         <Image
                           src={app.icon === "google" ? playStore : AppleStore}
                           alt={app.icon === "google" ? "Google Play" : "Apple Store"}
                           fill
                           className="object-contain"
-                          sizes="36px"
+                          sizes="32px"
                         />
                       </div>
-                      <span className="flex flex-col text-left">
-                        <span className="leadColor text-xs font-medium">
+                      <span className="flex flex-col text-start">
+                        <span className="text-slate-500 text-[11px] font-medium leading-tight">
                           {t("downloadOn")}
                         </span>
-                        <span className="brandColor text-lg font-bold">
+                        <span className="text-slate-900 text-sm font-bold leading-tight">
                           {app.label}
                         </span>
                       </span>
@@ -377,15 +380,15 @@ const Footer = () => {
       </div>
 
       {/* Bottom Bar */}
-      <div className="bg-black w-full">
-        <div className="primaryTextColor container mx-auto flex flex-col items-center justify-center gap-3 py-3 md:flex-row md:justify-between">
-          <p className="w-full text-center md:w-auto mb-0">
+      <div className="bg-black/40 border-t border-white/10 w-full">
+        <div className="container mx-auto flex flex-col items-center justify-center gap-3 px-4 py-4 md:flex-row md:justify-between">
+          <p className="w-full text-center text-xs text-slate-400 md:w-auto mb-0">
             {formattedCopyright}
           </p>
 
           {/* Bottom Legal Links */}
           {activeBottomLinks.length > 0 && (
-            <div className="flex items-center gap-4 text-xs text-white/70">
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
               {activeBottomLinks.map((bLink, idx) => (
                 <CustomLink key={idx} href={bLink.route} className="hover:text-white transition-colors">
                   {bLink.title}
@@ -396,17 +399,17 @@ const Footer = () => {
 
           <RenderIf condition={[socialLinks?.facebook, socialLinks?.instagram, socialLinks?.twitter, socialLinks?.youtube, socialLinks?.linkedin]?.some((link) => link)}>
             <div className="flex w-full items-center justify-center gap-3 md:w-auto md:justify-end">
-              <span className="text-base font-semibold">{t("followUs")} :</span>
-              <ul className="flex gap-4 mb-0">
+              <span className="text-xs font-semibold text-slate-300">{t("followUs")} :</span>
+              <ul className="flex gap-2.5 mb-0">
                 {socialLinks?.facebook && (
                   <li>
                     <Link
                       href={socialLinks.facebook}
                       target="_blank"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white bg-opacity-10 hover:bg-opacity-20 transition-all text-white"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="Facebook"
                     >
-                      <FaFacebookF size={18} />
+                      <FaFacebookF size={16} />
                     </Link>
                   </li>
                 )}
@@ -415,10 +418,10 @@ const Footer = () => {
                     <Link
                       href={socialLinks.instagram}
                       target="_blank"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white bg-opacity-10 hover:bg-opacity-20 transition-all text-white"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="Instagram"
                     >
-                      <AiFillInstagram size={18} />
+                      <AiFillInstagram size={16} />
                     </Link>
                   </li>
                 )}
@@ -427,10 +430,10 @@ const Footer = () => {
                     <Link
                       href={socialLinks.twitter}
                       target="_blank"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white bg-opacity-10 hover:bg-opacity-20 transition-all text-white"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="Twitter"
                     >
-                      <FaXTwitter size={18} />
+                      <FaXTwitter size={16} />
                     </Link>
                   </li>
                 )}
@@ -439,10 +442,10 @@ const Footer = () => {
                     <Link
                       href={socialLinks.youtube}
                       target="_blank"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white bg-opacity-10 hover:bg-opacity-20 transition-all text-white"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="Youtube"
                     >
-                      <FaYoutube size={18} />
+                      <FaYoutube size={16} />
                     </Link>
                   </li>
                 )}
@@ -451,10 +454,10 @@ const Footer = () => {
                     <Link
                       href={socialLinks.linkedin}
                       target="_blank"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white bg-opacity-10 hover:bg-opacity-20 transition-all text-white"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="LinkedIn"
                     >
-                      <FaLinkedinIn size={18} />
+                      <FaLinkedinIn size={16} />
                     </Link>
                   </li>
                 )}

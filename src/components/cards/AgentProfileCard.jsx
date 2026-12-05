@@ -236,11 +236,11 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
     );
 
     const nameAndEmail = (
-        <div className="w-full flex flex-col gap-1 items-start text-start">
-            <h3 className={`font-bold brandColor truncate w-full leading-snug ${isListView ? "text-lg sm:text-xl" : "text-base"}`}>
+        <div className="w-full flex flex-col gap-0.5 items-start text-start">
+            <h3 className={`font-bold tracking-tight text-slate-900 dark:text-slate-100 group-hover:primaryColor transition-colors truncate w-full leading-snug ${isListView ? "text-lg sm:text-xl" : "text-base"}`}>
                 {agent?.name}
             </h3>
-            <p className="text-sm font-medium leadColor truncate w-full leading-normal">
+            <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 truncate w-full leading-normal">
                 {agent?.email}
             </p>
         </div>
@@ -250,17 +250,17 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
         its stats/buttons rows stack in a column below sm — grid view has a full-width card and
         keeps its row layout at every size. */}
     const statsRow = (
-        <div className={`w-full primaryBackgroundBg rounded-lg flex ${isListView ? "flex-col xl:flex-row" : "items-stretch"}`}>
-            <div className="flex-1 min-w-0 flex items-center justify-center gap-1 px-3 py-2.5 text-sm font-medium leadColor text-center">
+        <div className={`w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 rounded-xl flex ${isListView ? "flex-col xl:flex-row" : "items-stretch"}`}>
+            <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 text-center">
                 <span>{t("properties")}</span>
                 <span>:</span>
-                <span className="font-medium">{agent?.total_properties ?? 0}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{agent?.total_properties ?? 0}</span>
             </div>
-            <div className={isListView ? "border-t xl:border-t-0 xl:border-l newBorderColor" : "border-l newBorderColor"} />
-            <div className="flex-1 min-w-0 flex items-center justify-center gap-1 px-3 py-2.5 text-sm font-medium leadColor text-center">
+            <div className={isListView ? "border-t xl:border-t-0 xl:border-l border-slate-200/80 dark:border-slate-700/80" : "border-l border-slate-200/80 dark:border-slate-700/80"} />
+            <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 text-center">
                 <span>{t("projects")}</span>
                 <span>:</span>
-                <span className="font-medium">{agent?.total_projects ?? 0}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{agent?.total_projects ?? 0}</span>
             </div>
         </div>
     );
@@ -270,7 +270,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
             <button
                 type="button"
                 onClick={handleChat}
-                className={`${isListView ? "w-full 2xl:flex-1" : "flex-1"} h-10 shrink-0 primaryBg hover:opacity-95 text-white rounded-lg flex items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap transition-opacity`}
+                className={`${isListView ? "w-full 2xl:flex-1" : "flex-1"} h-10 shrink-0 primaryBg hover:opacity-95 text-white rounded-xl flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-opacity shadow-sm`}
             >
                 <BiMessageSquareDetail className="w-4 h-4" />
                 {t("chatNow")}
@@ -279,7 +279,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                 <button
                     type="button"
                     onClick={handleAppointmentClick}
-                    className={`${isListView ? "w-full 2xl:flex-1" : "flex-1"} h-10 shrink-0 border-[1.5px] brandBorder rounded-lg flex items-center justify-center gap-1.5 text-sm font-medium brandColor hover:bg-gray-50 whitespace-nowrap`}
+                    className={`${isListView ? "w-full 2xl:flex-1" : "flex-1"} h-10 shrink-0 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition-colors`}
                 >
                     <BiCalendarCheck className="w-4 h-4" />
                     {isListView ? t("bookAppointment") : t("appointment")}
@@ -289,7 +289,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                 <button
                     type="button"
                     onClick={handleSecondaryContactClick}
-                    className={`${isListView ? "w-full 2xl:flex-1" : "flex-1"} h-10 shrink-0 border-[1.5px] brandBorder rounded-lg flex items-center justify-center gap-1.5 text-sm font-medium brandColor hover:bg-gray-50 whitespace-nowrap`}
+                    className={`${isListView ? "w-full 2xl:flex-1" : "flex-1"} h-10 shrink-0 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition-colors`}
                 >
                     <FaWhatsapp className="w-4 h-4" />
                     {t("whatsapp")}
@@ -299,7 +299,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                 <button
                     type="button"
                     onClick={handleSecondaryContactClick}
-                    className={`${isListView ? "w-full 2xl:flex-1" : "flex-1"} h-10 shrink-0 border-[1.5px] brandBorder rounded-lg flex items-center justify-center gap-1.5 text-sm font-medium brandColor hover:bg-gray-50 whitespace-nowrap`}
+                    className={`${isListView ? "w-full 2xl:flex-1" : "flex-1"} h-10 shrink-0 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition-colors`}
                 >
                     <BiPhone className="w-4 h-4" />
                     {t("call")}
@@ -336,23 +336,23 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                 tabIndex={0}
                 role="button"
                 aria-label={`View ${agent?.name || "Agent"} profile`}
-                className="w-full bg-white rounded-2xl newBorder p-3 flex items-stretch gap-3 sm:gap-4 relative cursor-pointer"
+                className="group w-full bg-white dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-3.5 flex items-stretch gap-3 sm:gap-4 relative cursor-pointer transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-900/[0.06] dark:hover:shadow-black/40 hover:border-slate-300/90 dark:hover:border-slate-700"
             >
                 {/* Agent Photo — stretches to match the content column's height (not a fixed square) */}
                 <div className="relative w-24 xs:w-28 sm:w-[217px] shrink-0">
-                    <div className="w-full h-full rounded-xl overflow-hidden bg-white">
+                    <div className="w-full h-full rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
                         <ImageWithPlaceholder
                             src={agent?.profile}
                             width={217}
                             height={217}
                             alt={agent?.name || "Agent Profile"}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                             loading="lazy"
                         />
                     </div>
                     {isVerified && (
                         <div
-                            className="absolute -bottom-1 -right-1 rtl:right-auto rtl:-left-1 w-6 h-6 rounded-full primarySellColorBg border-2 border-white flex items-center justify-center"
+                            className="absolute -bottom-1 -right-1 rtl:right-auto rtl:-left-1 w-6 h-6 rounded-full primarySellColorBg border-2 border-white dark:border-slate-900 flex items-center justify-center shadow-sm"
                             title={t("verified")}
                         >
                             <VerifiedAgentBadge color="#ffffff" width={12} height={12} />
@@ -361,11 +361,11 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                 </div>
 
                 {/* Agent Info & Actions */}
-                <div className="flex-1 min-w-0 self-stretch flex flex-col justify-between gap-2">
+                <div className="flex-1 min-w-0 self-stretch flex flex-col justify-between gap-2.5">
                     {/* Followers + Follow button — in-flow, not absolute, so it can never
                         overlap content below it regardless of how tall the card grows. */}
                     <div className="flex items-center justify-between gap-2">
-                        <div className="primaryBgLight12 rounded-lg px-3 py-1.5 flex items-center gap-1 min-w-0 shrink-0">
+                        <div className="primaryBgLight12 dark:bg-primary/15 rounded-lg px-3 py-1.5 flex items-center gap-1.5 min-w-0 shrink-0">
                             <BiGroup className="w-4 h-4 primaryColor flex-shrink-0" />
                             <span className="text-xs font-semibold primaryColor leading-tight whitespace-nowrap">
                                 {followersCount} {followersCount === 1 ? t("follower") : t("followers")}
@@ -392,17 +392,17 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
             tabIndex={0}
             role="button"
             aria-label={`View ${agent?.name || "Agent"} profile`}
-            className="w-full bg-white rounded-2xl newBorder overflow-hidden flex flex-col relative cursor-pointer"
+            className="group w-full bg-white dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col relative cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/[0.06] dark:hover:shadow-black/40 hover:border-slate-300/90 dark:hover:border-slate-700"
         >
             {/* Banner */}
-            <div className="relative w-full aspect-[308/158]">
-                <div className={`absolute inset-0 ${hasBanner ? "" : "primaryBgLight12"}`}>
+            <div className="relative w-full aspect-[308/158] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <div className={`absolute inset-0 ${hasBanner ? "" : "primaryBgLight12 dark:bg-primary/15"}`}>
                     <ImageWithPlaceholder
                         src={bannerSrc}
                         width={308}
                         height={158}
                         alt={agent?.name || "Agent Banner"}
-                        className={`w-full h-full ${hasBanner ? "object-cover" : "object-contain"}`}
+                        className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${hasBanner ? "object-cover" : "object-contain"}`}
                         loading="lazy"
                     />
 
@@ -414,7 +414,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                 {/* Avatar + Follower Pill */}
                 <div className="flex items-end justify-between">
                     <div className="relative w-20 h-20 shrink-0 z-10">
-                        <div className="w-full h-full rounded-2xl border-2 border-white overflow-hidden">
+                        <div className="w-full h-full rounded-2xl border-2 border-white dark:border-slate-900 bg-slate-100 dark:bg-slate-800 overflow-hidden shadow-md">
                             <ImageWithPlaceholder
                                 src={agent?.profile}
                                 width={80}
@@ -428,7 +428,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                         {/* Verified Badge — centered, straddling the photo's bottom edge */}
                         {isVerified && (
                             <div
-                                className="absolute -bottom-1 -right-1 rtl:right-auto rtl:left-0 w-6 h-6 rounded-full primarySellColorBg border-2 border-white flex items-center justify-center"
+                                className="absolute -bottom-1 -right-1 rtl:right-auto rtl:left-0 w-6 h-6 rounded-full primarySellColorBg border-2 border-white dark:border-slate-900 flex items-center justify-center shadow-sm"
                                 title={t("verified")}
                             >
                                 <VerifiedAgentBadge color="#ffffff" width={12} height={12} />
@@ -437,7 +437,7 @@ const AgentProfileCard = ({ agent, variant = "grid", showChatAppointment = true 
                     </div>
 
                     {/* Follower Pill */}
-                    <div className="mb-1 primaryBgLight12 rounded-lg px-3 py-1.5 flex items-center gap-1 shrink-0 z-10">
+                    <div className="mb-1 primaryBgLight12 dark:bg-primary/15 rounded-lg px-3 py-1.5 flex items-center gap-1.5 shrink-0 z-10">
                         <BiGroup className="w-4 h-4 primaryColor flex-shrink-0" />
                         <span className="text-xs font-semibold primaryColor leading-tight whitespace-nowrap">
                             {followersCount} {followersCount === 1 ? t("follower") : t("followers")}

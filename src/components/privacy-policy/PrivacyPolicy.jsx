@@ -20,14 +20,14 @@ const PrivacyPolicy = () => {
     <div>
       <NewBreadcrumb title={t("privacyPolicy")} items={[{ href: "/privacy-policy", label: t("privacyPolicy") }]} />
       <section id="privacy-policy" className="my-12">
-        <div className="container px-2">
+        <div className="container px-4">
           {privacyPolicyQuery.isLoading ? (
-            <Skeleton className="h-screen" />
+            <Skeleton className="h-[60vh] w-full rounded-2xl" />
           ) : privacyPolicyQuery.data ?
-            (<div className="primaryBackgroundBg rounded-lg p-4 shadow-md">
+            (<div className="rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-card md:p-8">
               <RichTextContent content={privacyPolicyQuery.data} />
             </div>) : (
-              <div className="flex flex-col items-center justify-center gap-3">
+              <div className="flex flex-col items-center justify-center gap-3 text-muted-foreground">
                 <NoDataFound />
               </div>
             )}

@@ -479,7 +479,7 @@ const PaymentSelectionModal = ({
     return (
       <div className="space-y-4">
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-gray-800">
+          <h3 className="text-lg font-semibold text-foreground">
             {t("uploadPaymentReceipt")}
           </h3>
 
@@ -487,19 +487,19 @@ const PaymentSelectionModal = ({
             <div
               {...getRootProps()}
               className={cn(
-                "cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-all duration-300",
-                "hover:primaryBorderColor hover:primaryBgLight border-gray-300 bg-gray-50",
-                isDragActive && "primaryBorderColor bg-teal-50",
-                fileError && "border-red-500 bg-red-50",
+                "cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-all duration-300",
+                "hover:primaryBorderColor hover:primaryBgLight border-border bg-muted/40",
+                isDragActive && "primaryBorderColor primaryBgLight",
+                fileError && "border-destructive bg-destructive/10",
               )}
             >
               <input {...getInputProps()} />
               <div className="flex flex-col items-center space-y-3">
-                <div className="rounded-full bg-gray-100 p-3">
-                  <FaCloudUploadAlt className="h-8 w-8 text-gray-500" />
+                <div className="rounded-full bg-muted p-3">
+                  <FaCloudUploadAlt className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-base text-gray-700">
+                  <p className="text-base text-foreground">
                     {t("dragDropUpload") || "Drag & drop here or"}{" "}
                     <span className="font-semibold underline">
                       {t("clickToChoose") || "click to choose a file."}
@@ -509,15 +509,15 @@ const PaymentSelectionModal = ({
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-4">
-              <div className="flex items-center space-x-3">
-                <FaFileAlt className="primaryColor h-6 w-6" />
-                <span className="max-w-[150px] truncate text-sm font-medium text-gray-800 md:max-w-[300px]">
+            <div className="flex items-center justify-between rounded-xl border border-border bg-muted/40 p-4">
+              <div className="flex items-center gap-3">
+                <FaFileAlt className="primaryColor h-6 w-6 shrink-0" />
+                <span className="max-w-[150px] truncate text-sm font-medium text-foreground md:max-w-[300px]">
                   {file.name}
                 </span>
               </div>
               <button
-                className="text-red-500 transition-colors hover:text-red-700"
+                className="rounded-lg p-1 text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setFile(null)}
                 aria-label="Remove file"
               >
@@ -526,7 +526,7 @@ const PaymentSelectionModal = ({
             </div>
           )}
 
-          {fileError && <p className="text-sm text-red-600">{fileError}</p>}
+          {fileError && <p className="text-sm text-destructive">{fileError}</p>}
         </div>
       </div>
     );
@@ -534,42 +534,46 @@ const PaymentSelectionModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClosePaymentSelectionModal}>
-      <DialogContent className="mx-auto max-w-2xl rounded-2xl bg-white p-0 shadow-lg [&>button]:hidden max-h-[85vh] overflow-hidden flex flex-col">
+      <DialogContent className="mx-auto flex max-h-[85vh] max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-card [&>button]:hidden">
         {!showBankDetails ? (
           // Payment Method Selection View
-          <div className="flex flex-col bg-white overflow-hidden relative rounded-2xl size-full max-h-[85vh]">
+          <div className="relative flex size-full max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-card">
             {/* Header */}
-            <div className="newBorderColor border-b border-solid flex gap-4 items-center px-6 py-4 relative rounded-t-2xl shrink-0 w-full bg-white z-10">
-              <div className="flex flex-1 flex-col items-start justify-center relative min-w-px">
-                <div className="flex items-center justify-center relative shrink-0">
-                  <div className="flex flex-col font-bold justify-center relative shrink-0 brandColor text-base whitespace-nowrap">
+            <div className="relative z-10 flex w-full shrink-0 items-center gap-4 rounded-t-2xl border-b border-border bg-card px-6 py-4">
+              <div className="relative flex min-w-px flex-1 flex-col items-start justify-center">
+                <div className="relative flex shrink-0 items-center justify-center">
+                  <div className="relative flex shrink-0 flex-col justify-center whitespace-nowrap text-base font-bold text-foreground">
                     <p className="">{t("completePayment")}</p>
                   </div>
                 </div>
               </div>
-              <button onClick={onClosePaymentSelectionModal} className="bg-[rgba(24,24,24,0.12)] cursor-pointer flex items-center justify-center p-1 relative rounded-lg shrink-0 hover:bg-black/20 transition-colors">
-                <FaTimes className="brandColor size-[18px]" />
+              <button
+                onClick={onClosePaymentSelectionModal}
+                className="relative flex shrink-0 cursor-pointer items-center justify-center rounded-xl bg-muted p-1.5 text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={t("close") || "Close"}
+              >
+                <FaTimes className="size-[18px]" />
               </button>
             </div>
 
             {/* Scrollable Content Body */}
-            <div className="flex-1 overflow-y-auto p-6 relative w-full space-y-6 scrollbar-thin">
+            <div className="scrollbar-thin relative w-full flex-1 space-y-6 overflow-y-auto p-6">
               {/* Dynamic Order & Invoicing Summary */}
               {priceData && (
-                <div className="primaryBackgroundBg newBorder border-solid flex flex-col items-start relative rounded-xl shrink-0 w-full overflow-hidden">
-                  <div className="flex flex-col items-start justify-center p-4 relative shrink-0 w-full gap-3.5">
+                <div className="relative flex w-full shrink-0 flex-col items-start overflow-hidden rounded-2xl border border-border bg-muted/40">
+                  <div className="relative flex w-full shrink-0 flex-col items-start justify-center gap-3.5 p-4">
                     {/* Plan Title & Duration */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between relative shrink-0 w-full gap-1">
+                    <div className="relative flex w-full shrink-0 flex-col justify-between gap-1 sm:flex-row sm:items-center">
                       <div className="flex flex-col">
-                        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           {t("subscriptionPlan") || "Selected Plan"}
                         </span>
-                        <h4 className="font-bold brandColor text-base sm:text-lg">
+                        <h4 className="text-base font-bold text-foreground sm:text-lg">
                           {priceData?.translated_name || priceData?.name}
                         </h4>
                       </div>
                       {priceData?.duration > 0 && (
-                        <span className="self-start sm:self-center text-xs font-medium px-2.5 py-1 rounded-full bg-blue-100/70 text-blue-800">
+                        <span className="self-start rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary sm:self-center">
                           {Math.ceil(priceData.duration / 24)} {t("days") || "Days"}
                         </span>
                       )}
@@ -578,28 +582,28 @@ const PaymentSelectionModal = ({
                     {/* Invoicing Mode Badge (Pre-GST Bill of Supply vs Post-GST Tax Invoice) */}
                     <div className="w-full">
                       {!isGstRegistered ? (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200/90 p-2.5 text-xs">
-                          <div className="flex items-center gap-1.5 font-bold text-emerald-800">
-                            <FaShieldAlt className="text-emerald-600 text-sm" />
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-2.5 text-xs">
+                          <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-400">
+                            <FaShieldAlt className="text-sm text-emerald-600 dark:text-emerald-400" />
                             <span>Bill of Supply / Instant Receipt</span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                               0% GST
                             </span>
                           </div>
-                          <span className="text-[11px] font-mono text-emerald-700 font-medium">
+                          <span className="font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                             SAC: {sacCode}
                           </span>
                         </div>
                       ) : (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-indigo-50 border border-indigo-200/90 p-2.5 text-xs">
-                          <div className="flex items-center gap-1.5 font-bold text-indigo-800">
-                            <FaCheckCircle className="text-indigo-600 text-sm" />
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/25 bg-indigo-500/10 p-2.5 text-xs">
+                          <div className="flex items-center gap-1.5 font-bold text-indigo-700 dark:text-indigo-400">
+                            <FaCheckCircle className="text-sm text-indigo-600 dark:text-indigo-400" />
                             <span>GST Tax Invoice</span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                            <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
                               {gstRate}% GST
                             </span>
                           </div>
-                          <span className="text-[11px] font-mono text-indigo-700 font-medium">
+                          <span className="font-mono text-[11px] font-medium text-indigo-700 dark:text-indigo-400">
                             SAC: {sacCode}
                           </span>
                         </div>
@@ -607,7 +611,7 @@ const PaymentSelectionModal = ({
                     </div>
 
                     {/* Coupon Promo Code Input */}
-                    <div className="w-full bg-white rounded-lg p-2.5 border border-gray-200/80 shadow-xs">
+                    <div className="w-full rounded-xl border border-border bg-card p-2.5 shadow-soft-xs">
                       <div className="flex gap-2">
                         <div className="relative flex-1">
                           <input
@@ -615,20 +619,20 @@ const PaymentSelectionModal = ({
                             placeholder="Have a promo code? (e.g. FESTIVE20)"
                             value={couponCode}
                             onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs uppercase font-medium focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-xl border border-input bg-background px-3 py-1.5 text-xs font-medium uppercase text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           />
                         </div>
                         <button
                           type="button"
                           onClick={handleApplyCoupon}
                           disabled={isVerifyingCoupon || !couponCode.trim()}
-                          className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                          className="primaryBg rounded-xl px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           {isVerifyingCoupon ? "..." : "Apply"}
                         </button>
                       </div>
                       {couponMsg.text && (
-                        <p className={`mt-1.5 text-[11px] font-medium ${couponMsg.type === "success" ? "text-green-600" : "text-red-500"}`}>
+                        <p className={`mt-1.5 text-[11px] font-medium ${couponMsg.type === "success" ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
                           {couponMsg.text}
                         </p>
                       )}
@@ -636,13 +640,13 @@ const PaymentSelectionModal = ({
 
                     {/* State & B2B GSTIN Section */}
                     {isGstRegistered ? (
-                      <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white rounded-lg p-2.5 border border-gray-200/80">
+                      <div className="grid w-full grid-cols-1 gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:grid-cols-2">
                         <div>
-                          <label className="block text-[11px] font-semibold text-gray-700">Billing State</label>
+                          <label className="block text-[11px] font-semibold text-foreground">Billing State</label>
                           <select
                             value={buyerState}
                             onChange={(e) => setBuyerState(e.target.value)}
-                            className="mt-1 w-full rounded-md border border-gray-300 p-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-input bg-background p-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <option value="Gujarat">Gujarat (Intra-state: CGST+SGST)</option>
                             <option value="Maharashtra">Maharashtra (Inter-state: IGST)</option>
@@ -654,16 +658,16 @@ const PaymentSelectionModal = ({
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-gray-700">B2B Input Tax Credit</label>
+                          <label className="block text-[11px] font-semibold text-foreground">B2B Input Tax Credit</label>
                           <div className="mt-2 flex items-center gap-1.5">
                             <input
                               type="checkbox"
                               id="modalB2bToggle"
                               checked={isB2B}
                               onChange={(e) => setIsB2B(e.target.checked)}
-                              className="h-3.5 w-3.5 rounded text-indigo-600"
+                              className="h-3.5 w-3.5 rounded accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
-                            <label htmlFor="modalB2bToggle" className="text-xs text-gray-600 cursor-pointer">
+                            <label htmlFor="modalB2bToggle" className="cursor-pointer text-xs text-muted-foreground">
                               Claim B2B GST Credit
                             </label>
                           </div>
@@ -678,34 +682,34 @@ const PaymentSelectionModal = ({
                                 setBuyerGstin(e.target.value.toUpperCase());
                                 validateGstin(e.target.value);
                               }}
-                              className="w-full rounded-md border border-gray-300 p-1.5 text-xs font-mono uppercase focus:border-indigo-500 focus:outline-none"
+                              className="w-full rounded-xl border border-input bg-background p-1.5 font-mono text-xs uppercase text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
-                            {gstinError && <p className="mt-1 text-[11px] text-red-500">{gstinError}</p>}
+                            {gstinError && <p className="mt-1 text-[11px] text-destructive">{gstinError}</p>}
                           </div>
                         )}
                       </div>
                     ) : (
                       /* Statutory Pre-GST Exemption Disclaimer */
-                      <div className="w-full rounded-lg bg-amber-50/80 border border-amber-200/90 p-2.5 text-xs text-amber-900">
-                        <div className="flex items-center gap-1.5 font-bold text-amber-800">
+                      <div className="w-full rounded-xl border border-amber-500/25 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-300">
+                        <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
                           <span>ℹ️</span>
                           <span>B2B Input Tax Credit Not Applicable</span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-amber-700 leading-relaxed">
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">
                           Supplier is unregistered under GST (threshold exemption). A statutory Bill of Supply / Instant Receipt is issued with 0% tax.
                         </p>
                       </div>
                     )}
 
                     {/* Price Breakdown Details */}
-                    <div className="w-full bg-white rounded-lg p-3 border border-gray-200/80 space-y-1.5 text-xs">
-                      <div className="flex justify-between text-gray-600">
+                    <div className="w-full space-y-1.5 rounded-xl border border-border bg-card p-3 text-xs">
+                      <div className="flex justify-between text-muted-foreground">
                         <span>Base Plan Fee</span>
                         <span>{CurrencySymbol || "₹"}{basePrice.toFixed(2)}</span>
                       </div>
 
                       {couponDiscount > 0 && (
-                        <div className="flex justify-between text-green-600 font-medium">
+                        <div className="flex justify-between font-medium text-emerald-600 dark:text-emerald-400">
                           <span>Promo Discount</span>
                           <span>-{CurrencySymbol || "₹"}{couponDiscount.toFixed(2)}</span>
                         </div>
@@ -713,38 +717,38 @@ const PaymentSelectionModal = ({
 
                       {isGstRegistered ? (
                         <>
-                          <div className="flex justify-between text-gray-700 font-medium border-t border-gray-100 pt-1">
+                          <div className="flex justify-between border-t border-border pt-1 font-medium text-foreground">
                             <span>Taxable Value</span>
                             <span>{CurrencySymbol || "₹"}{taxableAmount.toFixed(2)}</span>
                           </div>
                           {!isInterstate ? (
                             <>
-                              <div className="flex justify-between text-gray-500 text-[11px]">
+                              <div className="flex justify-between text-[11px] text-muted-foreground">
                                 <span>CGST ({gstRate / 2}%)</span>
                                 <span>{CurrencySymbol || "₹"}{cgst.toFixed(2)}</span>
                               </div>
-                              <div className="flex justify-between text-gray-500 text-[11px]">
+                              <div className="flex justify-between text-[11px] text-muted-foreground">
                                 <span>SGST ({gstRate / 2}%)</span>
                                 <span>{CurrencySymbol || "₹"}{sgst.toFixed(2)}</span>
                               </div>
                             </>
                           ) : (
-                            <div className="flex justify-between text-gray-500 text-[11px]">
+                            <div className="flex justify-between text-[11px] text-muted-foreground">
                               <span>IGST ({gstRate}%)</span>
                               <span>{CurrencySymbol || "₹"}{igst.toFixed(2)}</span>
                             </div>
                           )}
                         </>
                       ) : (
-                        <div className="flex justify-between text-gray-500 border-t border-gray-100 pt-1">
+                        <div className="flex justify-between border-t border-border pt-1 text-muted-foreground">
                           <span>GST (0% - Bill of Supply)</span>
-                          <span className="font-medium text-emerald-600">{CurrencySymbol || "₹"}0.00</span>
+                          <span className="font-medium text-emerald-600 dark:text-emerald-400">{CurrencySymbol || "₹"}0.00</span>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between border-t border-dashed border-gray-200 pt-2 text-sm font-bold brandColor">
+                      <div className="flex items-center justify-between border-t border-dashed border-border pt-2 text-sm font-bold text-foreground">
                         <span>{t("totalAmount") || "Total Payable"}</span>
-                        <span className="text-lg text-indigo-600">
+                        <span className="primaryColor text-lg">
                           {CurrencySymbol || "₹"}{totalPayable.toFixed(2)}
                         </span>
                       </div>
@@ -754,9 +758,9 @@ const PaymentSelectionModal = ({
               )}
 
               {/* Payment Methods */}
-              <div className="flex flex-col items-start relative shrink-0 w-full">
-                <div className="flex flex-col gap-3 items-start relative shrink-0 w-full">
-                  <p className="font-bold relative brandColor text-base mb-1">
+              <div className="relative flex w-full shrink-0 flex-col items-start">
+                <div className="relative flex w-full shrink-0 flex-col items-start gap-3">
+                  <p className="relative mb-1 text-base font-bold text-foreground">
                     {t("choosePaymentMethod")}
                   </p>
 
@@ -765,28 +769,28 @@ const PaymentSelectionModal = ({
                       key={method.id}
                       onClick={() => handlePaymentSelection(method.id, "offline")}
                       className={cn(
-                        "border border-solid cursor-pointer flex gap-4 items-center p-4 relative rounded-lg shrink-0 w-full transition-colors",
+                        "relative flex w-full shrink-0 cursor-pointer items-center gap-4 rounded-xl border p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         selectedPaymentMethod === method.id && selectedPaymentType === "offline"
-                          ? "primaryBorderColor"
-                          : "newBorderColor"
+                          ? "primaryBorderColor primaryBgLight08"
+                          : "border-border bg-card hover:bg-muted/40"
                       )}
                     >
-                      <div className="flex items-center justify-center shrink-0 w-6 h-6 [&>svg]:size-6 [&>svg]:brandColor">
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center text-foreground [&>svg]:size-6">
                         {method.icon}
                       </div>
-                      <div className="flex flex-1 items-center min-w-px relative">
-                        <p className="font-medium relative shrink-0 brandColor text-base text-left whitespace-nowrap">
+                      <div className="relative flex min-w-px flex-1 items-center">
+                        <p className="relative shrink-0 whitespace-nowrap text-start text-base font-medium text-foreground">
                           {method.name}
                         </p>
                       </div>
 
                       {/* Radio selection indicator */}
                       <div className={cn(
-                        "border border-solid flex items-center p-1 relative rounded-2xl shrink-0 size-5 transition-colors",
-                        selectedPaymentMethod === method.id && selectedPaymentType === "offline" ? "primaryBorderColor" : "brandBorder"
+                        "relative flex size-5 shrink-0 items-center rounded-full border p-1 transition-colors",
+                        selectedPaymentMethod === method.id && selectedPaymentType === "offline" ? "primaryBorderColor" : "border-border"
                       )}>
                         {selectedPaymentMethod === method.id && selectedPaymentType === "offline" && (
-                          <div className="primaryBg rounded-full size-full border-2 border-white box-content -m-0.5"></div>
+                          <div className="primaryBg -m-0.5 box-content size-full rounded-full border-2 border-card"></div>
                         )}
                       </div>
                     </button>
@@ -797,13 +801,13 @@ const PaymentSelectionModal = ({
                       key={method.id}
                       onClick={() => handlePaymentSelection(method.id, "online")}
                       className={cn(
-                        "border border-solid cursor-pointer flex gap-4 items-center p-4 relative rounded-lg shrink-0 w-full transition-colors",
+                        "relative flex w-full shrink-0 cursor-pointer items-center gap-4 rounded-xl border p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         selectedPaymentMethod === method.id && selectedPaymentType === "online"
-                          ? "primaryBorderColor"
-                          : "newBorderColor"
+                          ? "primaryBorderColor primaryBgLight08"
+                          : "border-border bg-card hover:bg-muted/40"
                       )}
                     >
-                      <div className="flex items-center justify-center shrink-0 w-6 h-6 relative overflow-hidden">
+                      <div className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden">
                         {method.icon ? (
                           <Image
                             src={method.icon}
@@ -815,22 +819,22 @@ const PaymentSelectionModal = ({
                           // A plugin's logo host is unknown at build time, so it bypasses the image optimizer's allow-list
                           <ImageWithPlaceholder src={method.logo} alt={method.name} fill unoptimized className="object-contain" />
                         ) : (
-                          <FaCreditCard className="brandColor size-6" aria-hidden="true" />
+                          <FaCreditCard className="size-6 text-foreground" aria-hidden="true" />
                         )}
                       </div>
-                      <div className="flex flex-1 items-center min-w-px relative">
-                        <p className="font-medium relative shrink-0 brandColor text-base text-left whitespace-nowrap">
+                      <div className="relative flex min-w-px flex-1 items-center">
+                        <p className="relative shrink-0 whitespace-nowrap text-start text-base font-medium text-foreground">
                           {method.name}
                         </p>
                       </div>
 
                       {/* Radio selection indicator */}
                       <div className={cn(
-                        "border border-solid flex items-center p-1 relative rounded-2xl shrink-0 size-5 transition-colors",
-                        selectedPaymentMethod === method.id && selectedPaymentType === "online" ? "primaryBorderColor" : "brandBorder"
+                        "relative flex size-5 shrink-0 items-center rounded-full border p-1 transition-colors",
+                        selectedPaymentMethod === method.id && selectedPaymentType === "online" ? "primaryBorderColor" : "border-border"
                       )}>
                         {selectedPaymentMethod === method.id && selectedPaymentType === "online" && (
-                          <div className="primaryBg rounded-full size-full border-2 border-white box-content -m-0.5"></div>
+                          <div className="primaryBg -m-0.5 box-content size-full rounded-full border-2 border-card"></div>
                         )}
                       </div>
                     </button>
@@ -840,18 +844,18 @@ const PaymentSelectionModal = ({
             </div>
 
             {/* Sticky Bottom Action Button / Footer */}
-            <div className="p-4 md:px-6 md:py-4 bg-white border-t newBorderColor shrink-0 w-full z-10">
+            <div className="z-10 w-full shrink-0 border-t border-border bg-card p-4 md:px-6 md:py-4">
               <button
                 onClick={handleContinue}
                 disabled={!selectedPaymentMethod || (isGstRegistered && isB2B && !!gstinError)}
-                className="primaryBg cursor-pointer flex flex-col items-center justify-center min-w-px px-4 py-3 relative rounded-lg shrink-0 w-full disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+                className="primaryBg relative flex w-full min-w-px shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl px-4 py-3 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-center justify-center gap-2">
-                  <p className="font-bold relative shrink-0 text-base md:text-lg text-center text-white whitespace-nowrap">
+                  <p className="relative shrink-0 whitespace-nowrap text-center text-base font-bold text-white md:text-lg">
                     {t("completePayment") || "Complete Payment"} - {CurrencySymbol || "₹"}{totalPayable.toFixed(2)}
                   </p>
                 </div>
-                <span className="text-[10px] text-white/80 font-normal">
+                <span className="text-[10px] font-normal text-white/80">
                   {isGstRegistered ? "Includes GST Tax Invoice" : "Statutory Bill of Supply / Instant Receipt (0% GST)"}
                 </span>
               </button>
@@ -859,32 +863,32 @@ const PaymentSelectionModal = ({
           </div>
         ) : (
           // Bank Transfer Details View
-          <div className="flex flex-col bg-white overflow-hidden relative rounded-2xl size-full max-h-[85vh]">
-            <DialogHeader className="space-y-2 px-6 py-4 border-b newBorderColor shrink-0">
+          <div className="relative flex size-full max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-card">
+            <DialogHeader className="shrink-0 space-y-2 border-b border-border px-6 py-4">
               <div className="flex items-center gap-3">
                 {hasOnlinePayment && (
                   <button
-                    className="primaryBackgroundBg flex h-8 w-8 items-center justify-center rounded-lg p-1 transition-colors hover:cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-muted p-1 text-foreground transition-colors hover:cursor-pointer hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={handleBack}
                     aria-label="Go back"
                   >
                     <FaArrowLeft className="h-4 w-4 rtl:rotate-180" />
                   </button>
                 )}
-                <DialogTitle className="text-xl font-semibold text-gray-900">
+                <DialogTitle className="text-xl font-semibold text-foreground">
                   {t("bankTransferDetails")}
                 </DialogTitle>
               </div>
             </DialogHeader>
 
             {/* Scrollable Bank Details Body */}
-            <div className="flex-1 space-y-6 overflow-y-auto p-6 scrollbar-thin">
+            <div className="scrollbar-thin flex-1 space-y-6 overflow-y-auto p-6">
               {/* Bank Details Fields */}
               <div className="space-y-4">
                 {bankDetails &&
                   bankDetails.map((detail, index) => (
                     <div key={index} className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                      <label className="block text-sm font-medium text-foreground">
                         {detail.translated_title || detail.title}
                       </label>
                       <div className="relative">
@@ -892,16 +896,14 @@ const PaymentSelectionModal = ({
                           type="text"
                           value={detail.value}
                           readOnly
-                          className="w-full rounded-lg border border-gray-300 bg-gray-50 p-3 font-mono text-sm text-gray-800"
+                          className="w-full rounded-xl border border-input bg-muted/40 p-3 pe-10 font-mono text-sm text-foreground"
                         />
                         <button
                           onClick={() => copyToClipboard(detail.value)}
-                          className={`absolute top-1/2 -translate-y-1/2 transform rounded p-1 transition-colors hover:bg-gray-200
-                          ${isRtl ? "left-3 right-auto rotate-180" : "left-auto right-3"}
-                          `}
+                          className="absolute end-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           aria-label="Copy to clipboard"
                         >
-                          <FaCopy className="h-4 w-4 text-gray-600" />
+                          <FaCopy className="h-4 w-4" />
                         </button>
                       </div>
                     </div>
@@ -912,14 +914,14 @@ const PaymentSelectionModal = ({
               {renderUploadSection()}
 
               {/* Info Note */}
-              <div className="blueBgLight flex items-start gap-3 rounded-lg border p-4">
-                <FaInfoCircle className="blueTextColor mt-0.5 h-5 w-5 flex-shrink-0" />
-                <p className="blueTextColor text-sm">{t("bankTransferNote")}</p>
+              <div className="flex items-start gap-3 rounded-xl border border-blue-500/25 bg-blue-500/10 p-4 text-blue-700 dark:text-blue-400">
+                <FaInfoCircle className="mt-0.5 h-5 w-5 shrink-0" />
+                <p className="text-sm">{t("bankTransferNote")}</p>
               </div>
 
               {/* Error Message */}
               {error && (
-                <div className="rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
+                <div className="rounded-xl border border-destructive/25 bg-destructive/10 p-3 text-center text-sm text-destructive">
                   {error}
                 </div>
               )}
@@ -927,14 +929,14 @@ const PaymentSelectionModal = ({
 
             {/* Action Button - Sticky footer when file is uploaded */}
             {file && (
-              <div className="p-4 md:px-6 md:py-4 bg-white border-t newBorderColor shrink-0 w-full">
+              <div className="w-full shrink-0 border-t border-border bg-card p-4 md:px-6 md:py-4">
                 <Button
-                  className="primaryBg w-full rounded-lg py-3 font-medium text-white transition-colors hover:opacity-80 disabled:opacity-50"
+                  className="primaryBg w-full rounded-xl py-3 font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={handleInitiateBankTransfer}
                   disabled={isUploading}
                 >
                   {isUploading ? (
-                    <div className="flex items-center justify-center space-x-2">
+                    <div className="flex items-center justify-center gap-2">
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
                       <span>{t("uploadingReceipt")}</span>
                     </div>

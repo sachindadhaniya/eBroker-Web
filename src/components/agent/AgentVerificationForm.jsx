@@ -369,7 +369,7 @@ const AgentVerificationForm = () => {
 	// ── Loading state ────────────────────────────────────────────────────────
 	if (formQuery.isLoading) {
 		return (
-			<div className="mx-auto bg-white">
+			<div className="mx-auto bg-card border border-border rounded-2xl shadow-card">
 				<div className="py-8 px-4 ">
 					<div className="flex items-center justify-between w-full pb-10 relative">
 						<Skeleton className="h-8 w-40" />
@@ -378,13 +378,13 @@ const AgentVerificationForm = () => {
 						<Skeleton className="h-0.5 flex-grow mx-4" />
 						<Skeleton className="h-8 w-40" />
 					</div>
-					<div className="bg-white border newBorderColor rounded-xl">
-						<Skeleton className="h-16 rounded-t-xl" />
+					<div className="bg-card border border-border rounded-2xl">
+						<Skeleton className="h-16 rounded-t-2xl" />
 						<div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-							<Skeleton className="h-14 rounded-lg" />
-							<Skeleton className="h-14 rounded-lg" />
-							<Skeleton className="h-14 rounded-lg" />
-							<Skeleton className="h-14 rounded-lg" />
+							<Skeleton className="h-14 rounded-xl" />
+							<Skeleton className="h-14 rounded-xl" />
+							<Skeleton className="h-14 rounded-xl" />
+							<Skeleton className="h-14 rounded-xl" />
 						</div>
 					</div>
 				</div>
@@ -395,15 +395,15 @@ const AgentVerificationForm = () => {
 	// ── Error state ──────────────────────────────────────────────────────────
 	if (formQuery.isError) {
 		return (
-			<div className="mx-auto bg-white">
+			<div className="mx-auto bg-card border border-border rounded-2xl shadow-card">
 				<div className="py-8 px-4 ">
-					<div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-						<p className="text-red-600 font-medium">
+					<div className="bg-destructive/10 border border-destructive/20 rounded-2xl p-6 text-center">
+						<p className="text-destructive font-medium">
 							{t("failedToLoadForm")}
 						</p>
 						<button
 							onClick={() => formQuery.refetch()}
-							className="mt-4 px-6 py-2 brandBg text-white rounded-lg hover:bg-black transition-colors"
+							className="mt-4 px-6 py-2 bg-primary text-primary-foreground rounded-xl hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						>
 							{t("retry")}
 						</button>
@@ -416,7 +416,7 @@ const AgentVerificationForm = () => {
 	// ── Empty state ──────────────────────────────────────────────────────────
 	if (steps.length === 0) {
 		return (
-			<div className="mx-auto bg-white newBorder rounded-xl">
+			<div className="mx-auto bg-card border border-border rounded-2xl shadow-card">
 				<NoDataFound title={t("noAgentFormFieldsAvailable")} description={t("noAgentFormFieldsAvailableDescription")} />
 			</div>
 		);
@@ -428,20 +428,20 @@ const AgentVerificationForm = () => {
 
 	// ── Main render ──────────────────────────────────────────────────────────
 	return (
-		<div className="mx-auto bg-white newBorder rounded-xl">
+		<div className="mx-auto bg-card border border-border rounded-2xl shadow-card">
 			<div className="py-8 px-4">
 				{/* Stepper Header */}
 				<div className="flex flex-col gap-4 md:flex-row items-center justify-between w-full pb-10 relative">
-					<div className="flex-grow h-0.5 bg-[#E7E7E7] mx-2 md:mx-4" />
+					<div className="flex-grow h-0.5 bg-border mx-2 md:mx-4" />
 					{steps.map((step, idx) => (
 						<React.Fragment key={step.id}>
 							<div className="flex items-center gap-2 px-1 md:px-4">
 								<div
 									className={`w-6 h-6 rounded-full flex items-center justify-center text-md font-bold transition-colors ${stepIndex === idx
-										? "primaryColor"
+										? "text-primary"
 										: stepIndex > idx
-											? "primaryBg text-white"
-											: "leadColor"
+											? "bg-primary text-primary-foreground"
+											: "text-foreground"
 										}`}
 								>
 									{stepIndex > idx ? (
@@ -453,8 +453,8 @@ const AgentVerificationForm = () => {
 								<div>
 									<span
 										className={`text-md font-bold ${stepIndex >= idx
-											? "primaryColor"
-											: "text-gray-400"
+											? "text-primary"
+											: "text-muted-foreground"
 											}`}
 									>
 										{step.title}
@@ -462,11 +462,11 @@ const AgentVerificationForm = () => {
 								</div>
 							</div>
 							{idx < steps.length - 1 && (
-								<div className="flex-grow h-0.5 bg-[#E7E7E7] mx-4" />
+								<div className="flex-grow h-0.5 bg-border mx-4" />
 							)}
 						</React.Fragment>
 					))}
-					<div className="flex-grow h-0.5 bg-[#E7E7E7] mx-4" />
+					<div className="flex-grow h-0.5 bg-border mx-4" />
 				</div>
 
 				{/* Form Wrapper */}
@@ -487,7 +487,7 @@ const AgentVerificationForm = () => {
 					{stepIndex > 0 && (
 						<button
 							onClick={handlePrev}
-							className="flex items-center gap-2 px-6 py-3 h-12 rounded-lg newBorder brandColor font-bold text-sm hover:bg-gray-50 transition-colors"
+							className="flex items-center gap-2 px-6 py-3 h-12 rounded-xl border border-input bg-card text-foreground font-bold text-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						>
 							<FiArrowLeft className="w-4 h-4 rtl:rotate-180" />
 							{t("previous")}
@@ -496,9 +496,9 @@ const AgentVerificationForm = () => {
 					<button
 						onClick={handleNext}
 						disabled={isSubmitting}
-						className={`flex items-center gap-2 px-3 py-2 md:px-6 md:py-3 h-12 rounded-lg brandBg text-white font-bold text-sm transition-colors ${isSubmitting
+						className={`flex items-center gap-2 px-3 py-2 md:px-6 md:py-3 h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isSubmitting
 							? "opacity-50 cursor-not-allowed"
-							: "hover:bg-black"
+							: "hover:opacity-90"
 							}`}
 					>
 						{isSubmitting

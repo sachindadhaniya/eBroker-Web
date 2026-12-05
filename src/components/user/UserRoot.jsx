@@ -22,18 +22,18 @@ import UserInterested from './UserInterested'
 import UserImport from './UserImport'
 
 const UserRootSkeleton = () => (
-    <div className="flex w-full flex-1 flex-col gap-4 rounded-2xl border newBorderColor bg-white p-4 sm:p-6">
-        <div className="flex flex-col gap-3 border-b pb-4 newBorderColor sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex w-full flex-1 flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
+        <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-2">
                 <Skeleton className="h-6 w-44" />
                 <Skeleton className="h-4 w-72 max-w-full" />
             </div>
-            <Skeleton className="h-10 w-32 rounded-lg" />
+            <Skeleton className="h-10 w-32 rounded-xl" />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
-                <div key={index} className="rounded-xl border newBorderColor p-4">
+                <div key={index} className="rounded-xl border border-border p-4">
                     <Skeleton className="h-4 w-20" />
                     <Skeleton className="mt-3 h-8 w-3/4" />
                     <Skeleton className="mt-4 h-4 w-full" />
@@ -44,7 +44,7 @@ const UserRootSkeleton = () => (
 
         <div className="flex flex-col gap-3">
             {Array.from({ length: 4 }).map((_, index) => (
-                <div key={index} className="flex flex-col gap-3 rounded-xl border newBorderColor p-4">
+                <div key={index} className="flex flex-col gap-3 rounded-xl border border-border p-4">
                     <div className="flex items-center justify-between gap-4">
                         <Skeleton className="h-5 w-40" />
                         <Skeleton className="h-5 w-20 rounded-full" />

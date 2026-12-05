@@ -4,7 +4,7 @@ import { getDisplayValueForOption, truncate } from '@/utils/helperFunction';
 import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
 import { useFormatPrice } from '@/hooks/useFormatPrice';
 import { SlLocationPin } from 'react-icons/sl';
-import { ReactSVG } from 'react-svg';
+import CardSvgIcon from '@/components/cards/CardSvgIcon';
 
 const AppointmentPropertyCard = ({
     propertyData = {},
@@ -30,11 +30,11 @@ const AppointmentPropertyCard = ({
                     </div>
 
                     {/* Property Details */}
-                    <div className="flex flex-col justify-between bg-white rounded-2xl w-full p-3 md:p-4">
+                    <div className="flex flex-col justify-between bg-card text-card-foreground shadow-card rounded-2xl w-full p-3 md:p-4">
                         {/* Property Title and Price */}
                         <div>
                             <div className="flex flex-col md:flex-row md:items-start justify-between gap-1 md:gap-0 mb-2">
-                                <h4 className="text-base md:text-xl font-bold brandColor md:max-w-[200px] truncate line-clamp-2 flex-1 md:mr-4">
+                                <h4 className="text-base md:text-xl font-bold brandColor md:max-w-[200px] truncate line-clamp-2 flex-1 md:me-4">
                                     {propertyData?.translated_title || propertyData?.title}
                                 </h4>
                                 <div className="flex items-center gap-2 flex-shrink-0">
@@ -61,29 +61,18 @@ const AppointmentPropertyCard = ({
                                                 key={parameter?.id}
                                                 className="flex items-center gap-1.5 md:gap-2"
                                             >
-                                                <ReactSVG
+                                                <CardSvgIcon
                                                     src={parameter?.image}
-                                                    beforeInjection={(svg) => {
-                                                        svg.setAttribute(
-                                                            "style",
-                                                            `height: 100%; width: 100%;`,
-                                                        );
-                                                        svg.querySelectorAll("path").forEach((path) => {
-                                                            path.setAttribute(
-                                                                "style",
-                                                                `fill: var(--facilities-icon-color);`,
-                                                            );
-                                                        });
-                                                    }}
-                                                    className="leadColor h-3.5 w-3.5 md:h-4 md:w-4 object-contain flex-shrink-0"
+                                                    className="leadColor h-3.5 w-3.5 md:h-4 md:w-4 object-contain flex items-center justify-center flex-shrink-0"
                                                     alt={parameter?.translated_name || parameter?.name || 'facilites icon'}
+                                                    allElements={false}
                                                 />
 
                                                 <span className="text-xs md:text-sm truncate font-medium">
                                                     {truncate(getDisplayValueForOption(parameter), 12)}
                                                 </span>
                                                 {propertyData?.parameters?.length - 1 !== idx && idx < 3 && (
-                                                    <span className="h-3 md:h-4 border-r hidden md:block" />
+                                                    <span className="h-3 md:h-4 border-e hidden md:block" />
                                                 )}
                                             </div>
                                         ))}

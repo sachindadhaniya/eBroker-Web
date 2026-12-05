@@ -121,7 +121,7 @@ const SEODetailsTab = ({
             )}
 
             {/* Section 1: Property Visibility Card */}
-            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+            <div className="w-full bg-card text-card-foreground shadow-card rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
                 {/* Header */}
                 <div className="w-full p-3 sm:p-4 border-b newBorderColor flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                     <div className="flex items-center gap-3 sm:gap-4">
@@ -143,7 +143,7 @@ const SEODetailsTab = ({
                             type="button"
                             disabled={isMetaDataGenerating}
                             onClick={handleGenerateAIMetaData}
-                            className="flex items-center gap-2 px-3 py-2 border primaryBorderColor rounded-lg primaryBgLight08 font-medium text-sm primaryColor hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                            className="flex items-center gap-2 px-3 py-2 border primaryBorderColor rounded-xl primaryBgLight08 font-medium text-sm primaryColor hover:opacity-90 transition-opacity cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <RiSparkling2Fill className="primaryColor w-4 h-4" />
                             <span>{isMetaDataGenerating ? t("generating") : t("generateWithAI")}</span>
@@ -166,7 +166,7 @@ const SEODetailsTab = ({
                             maxLength={255}
                             onChange={handleMetaChange}
                             placeholder={isProperty ? t("propertyMetaTitlePlaceholder") : t("projectMetaTitlePlaceholder")}
-                            className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-base md:text-base brandColor placeholder:leadColor placeholder:text-base focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-0 transition-colors"
+                            className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-xl text-base md:text-base brandColor placeholder:leadColor placeholder:text-base focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-2 focus-visible:ring-ring transition-colors"
                         />
                     </div>
 
@@ -196,14 +196,14 @@ const SEODetailsTab = ({
                             maxLength={255}
                             onChange={handleMetaChange}
                             placeholder={isProperty ? t("propertyMetaDescriptionPlaceholder") : t("projectMetaDescriptionPlaceholder")}
-                            className="w-full min-h-[120px] p-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-0 transition-colors resize-y"
+                            className="w-full min-h-[120px] p-4 primaryBackgroundBg border newBorderColor rounded-xl text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-2 focus-visible:ring-ring transition-colors resize-y"
                         />
                     </div>
                 </div>
             </div>
 
             {/* Section 2: Social sharing Card */}
-            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+            <div className="w-full bg-card text-card-foreground shadow-card rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
                 {/* Header */}
                 <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
                     <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
@@ -233,7 +233,7 @@ const SEODetailsTab = ({
 
                         {ogImagePreviewUrl ? (
                             <div className="w-full space-y-2">
-                                <div className="relative rounded-lg overflow-hidden w-full border newBorderColor">
+                                <div className="relative rounded-xl overflow-hidden w-full border newBorderColor">
                                     <Image
                                         src={ogImagePreviewUrl}
                                         alt="og-preview"
@@ -243,7 +243,7 @@ const SEODetailsTab = ({
                                     />
                                     <button
                                         type="button"
-                                        className="absolute top-2 right-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer"
+                                        className="absolute top-2 end-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
@@ -252,7 +252,7 @@ const SEODetailsTab = ({
                                     >
                                         <FaTimes size={12} />
                                     </button>
-                                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-3 py-1.5 flex justify-between items-center">
+                                    <div className="absolute bottom-0 start-0 end-0 bg-black/60 text-white text-xs px-3 py-1.5 flex justify-between items-center">
                                         <span className="truncate max-w-[70%] font-medium">{ogImageFile?.name || t("file")}</span>
                                         <span>{ogImageFile?.size && Math.round(ogImageFile.size / 1024) + " KB"}</span>
                                     </div>
@@ -261,7 +261,7 @@ const SEODetailsTab = ({
                         ) : (
                             <div
                                 {...getOgImageRootProps()}
-                                className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-lg p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-neutral-400 min-h-[135px] ${
+                                className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-xl p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-primary/60 min-h-[135px] ${
                                     isOgImageDragActive ? 'primaryBorderColor primaryBgLight08' : ''
                                 }`}
                             >
@@ -299,7 +299,7 @@ const SEODetailsTab = ({
                     >
                         {showLoader ? (
                             <div className="flex items-center justify-center">
-                                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <svg className="animate-spin -ms-1 me-3 h-5 w-5 text-primary-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>

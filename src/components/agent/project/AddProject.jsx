@@ -1313,16 +1313,16 @@ const AddProject = () => {
                         type="button"
                         onClick={() => router.back()}
                         aria-label={t("back")}
-                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg brandBg text-white flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity cursor-pointer mt-0.5"
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity cursor-pointer mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180" />
                     </button>
                 )}
                 <div className="flex flex-col gap-1 sm:gap-1.5 items-start justify-center">
-                    <h1 className="text-xl sm:text-2xl font-bold brandColor leading-tight">
+                    <h1 className="text-xl sm:text-2xl font-bold text-foreground leading-tight">
                         {t("addProject")}
                     </h1>
-                    <p className="text-xs sm:text-sm font-medium leadColor leading-relaxed sm:leading-normal">
+                    <p className="text-xs sm:text-sm font-medium text-muted-foreground leading-relaxed sm:leading-normal">
                         {t("addProjectSubtitle")}
                     </p>
                 </div>
@@ -1331,7 +1331,7 @@ const AddProject = () => {
             {/* Main Stepper + Content Layout */}
             <div className="flex flex-col lg:flex-row gap-3 sm:gap-6 items-start">
                 {/* Left Stepper Sidebar */}
-                <div className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-white rounded-2xl md:rounded-3xl border newBorderColor p-2 sm:p-3 lg:p-3 xl:p-4 flex flex-row lg:flex-col gap-2 lg:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar self-start">
+                <div className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-card rounded-2xl shadow-card border border-border p-2 sm:p-3 lg:p-3 xl:p-4 flex flex-row lg:flex-col gap-2 lg:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar self-start">
                     {steps.map((step, index) => {
                         const isActive = currentStepId === step.id;
                         const isCompleted = index < activeStepPosition;
@@ -1341,19 +1341,19 @@ const AddProject = () => {
                                 type="button"
                                 onClick={() => handleStepClick(step.id)}
                                 disabled={aiScreen === "generating"}
-                                className={`shrink-0 lg:w-full text-left p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl lg:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-w-max lg:min-w-0 ${isActive
-                                        ? "primaryBgLight12"
-                                        : "bg-transparent hover:bg-neutral-50/60"
+                                className={`shrink-0 lg:w-full text-start p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-w-max lg:min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive
+                                        ? "bg-primary/10"
+                                        : "bg-transparent hover:bg-muted/60"
                                     }`}
                             >
                                 <div
-                                    className={`w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full border-2 newBorderColor flex items-center justify-center shrink-0 transition-colors ${isCompleted
-                                            ? "primaryBg !border-transparent text-white"
-                                            : "bg-white brandColor"
+                                    className={`w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full border-2 border-border flex items-center justify-center shrink-0 transition-colors ${isCompleted
+                                            ? "bg-primary !border-transparent text-primary-foreground"
+                                            : "bg-card text-foreground"
                                         }`}
                                 >
                                     {isCompleted ? (
-                                        <FiCheck className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white stroke-[2.5]" />
+                                        <FiCheck className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-primary-foreground stroke-[2.5]" />
                                     ) : (
                                         <span className="text-sm sm:text-base font-bold">
                                             {step.number}
@@ -1362,12 +1362,12 @@ const AddProject = () => {
                                 </div>
                                 <div className="min-w-0 flex-1 flex flex-col gap-0.5">
                                     <p
-                                        className={`text-xs sm:text-sm lg:text-base font-bold leading-tight whitespace-nowrap lg:truncate ${isActive ? "primaryColor" : "brandColor"
+                                        className={`text-xs sm:text-sm lg:text-base font-bold leading-tight whitespace-nowrap lg:truncate ${isActive ? "text-primary" : "text-foreground"
                                             }`}
                                     >
                                         {step.title}
                                     </p>
-                                    <p className="text-[11px] sm:text-xs lg:text-sm font-medium leading-tight leadColor whitespace-nowrap lg:truncate hidden sm:block">
+                                    <p className="text-[11px] sm:text-xs lg:text-sm font-medium leading-tight text-muted-foreground whitespace-nowrap lg:truncate hidden sm:block">
                                         {step.subtitle}
                                     </p>
                                 </div>
@@ -1375,7 +1375,7 @@ const AddProject = () => {
                         );
                     })}
                     {effectiveMode === null && (
-                        <p className="hidden lg:block px-3 pb-2 text-sm font-medium leadColor leading-snug">{t("aiMethodHint")}</p>
+                        <p className="hidden lg:block px-3 pb-2 text-sm font-medium text-muted-foreground leading-snug">{t("aiMethodHint")}</p>
                     )}
                 </div>
 
@@ -1385,16 +1385,16 @@ const AddProject = () => {
                         {/* Step Card Header */}
                         <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 px-2 sm:px-0">
                             <div className="flex-1 flex flex-col justify-start items-start gap-1">
-                                <h2 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
+                                <h2 className="text-foreground text-lg sm:text-xl font-bold leading-tight sm:leading-6">
                                     {currentStepInfo.headerTitle}
                                 </h2>
-                                <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
+                                <p className="text-muted-foreground text-sm sm:text-base font-medium leading-5 sm:leading-6">
                                     {currentStepInfo.headerSubtitle}
                                 </p>
                             </div>
                             {effectiveMode !== null && (
-                                <div className="px-3 py-1 sm:px-4 sm:py-1 primaryBgLight12 rounded-full flex justify-center items-center shrink-0 self-start sm:self-auto">
-                                    <span className="primaryColor text-xs sm:text-sm font-bold leading-4 tracking-wider uppercase">
+                                <div className="px-3 py-1 sm:px-4 sm:py-1 bg-primary/10 rounded-full flex justify-center items-center shrink-0 self-start sm:self-auto">
+                                    <span className="text-primary text-xs sm:text-sm font-bold leading-4 tracking-wider uppercase">
                                         {t("step")} {currentStepInfo.number} {t("of")} {steps.length}
                                     </span>
                                 </div>
@@ -1408,7 +1408,7 @@ const AddProject = () => {
                             )}
                             {isAiMode && activeTab === "aiLocation" && (
                                 <div className="w-full flex flex-col gap-3">
-                                    <p className="leadColor text-sm sm:text-base font-medium px-2 sm:px-0">{t("aiLocationNote")}</p>
+                                    <p className="text-muted-foreground text-sm sm:text-base font-medium px-2 sm:px-0">{t("aiLocationNote")}</p>
                                     <LocationComponent
                                     selectedLocationAddress={selectedLocationAddress}
                                     setSelectedLocationAddress={setSelectedLocationAddress}
@@ -1464,17 +1464,17 @@ const AddProject = () => {
                                 />
                             )}
                             {effectiveMode === "manual" && activeTab === "categories" ? (
-                                <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+                                <div className="w-full bg-card rounded-2xl shadow-card border border-border flex flex-col justify-start items-start overflow-hidden">
                                     {/* Inner Header */}
-                                    <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
-                                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
-                                            <HiOutlineSquares2X2 className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" />
+                                    <div className="w-full p-3 sm:p-4 border-b border-border flex items-center gap-3 sm:gap-4">
+                                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                                            <HiOutlineSquares2X2 className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                                         </div>
                                         <div className="flex-1 flex flex-col justify-start items-start gap-1">
-                                            <h3 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
+                                            <h3 className="text-foreground text-lg sm:text-xl font-bold leading-tight sm:leading-6">
                                                 {t("projectCategory")}
                                             </h3>
-                                            <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
+                                            <p className="text-muted-foreground text-sm sm:text-base font-medium leading-5 sm:leading-6">
                                                 {t("projectCategoryDesc")}
                                             </p>
                                         </div>
@@ -1492,12 +1492,12 @@ const AddProject = () => {
                                                         key={category.id}
                                                         type="button"
                                                         onClick={() => handleSelectCategory(category)}
-                                                        className={`h-16 w-full p-2 rounded-lg border transition-all duration-150 inline-flex items-center gap-3 sm:gap-4 text-left overflow-hidden cursor-pointer ${isSelected
-                                                                ? "primaryBg primaryBorderColor text-white"
-                                                                : "bg-white newBorderColor hover:border-neutral-300 hover:bg-neutral-50/50 leadColor"
+                                                        className={`h-16 w-full p-2 rounded-xl border transition-all duration-150 inline-flex items-center gap-3 sm:gap-4 text-start overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isSelected
+                                                                ? "bg-primary border-primary text-primary-foreground"
+                                                                : "bg-card border-border hover:border-primary/40 hover:bg-muted/50 text-foreground"
                                                             }`}
                                                     >
-                                                        <div className="w-12 h-12 rounded-lg bg-stone-100 flex items-center justify-center shrink-0">
+                                                        <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center shrink-0">
                                                             <div className="w-6 h-6 flex items-center justify-center">
                                                                 <ImageWithPlaceholder
                                                                     src={category.image}
@@ -1508,7 +1508,7 @@ const AddProject = () => {
                                                         </div>
                                                         <div className="flex flex-col justify-center items-start overflow-hidden min-w-0 flex-1">
                                                             <span
-                                                                className={`font-semibold text-sm sm:text-base truncate w-full ${isSelected ? "text-white" : "leadColor"
+                                                                className={`font-semibold text-sm sm:text-base truncate w-full ${isSelected ? "text-primary-foreground" : "text-foreground"
                                                                     }`}
                                                             >
                                                                 {category.translated_name || category.category}
@@ -1533,7 +1533,7 @@ const AddProject = () => {
                                             <button
                                                 type="button"
                                                 onClick={handleLoadMoreCategories}
-                                                className="border newBorderColor hover:border-neutral-400 text-neutral-700 font-medium px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm disabled:opacity-70 transition-colors"
+                                                className="border border-border hover:border-primary/50 hover:bg-muted/50 text-foreground font-medium px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm disabled:opacity-70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 disabled={isFetchingMore}
                                             >
                                                 {isFetchingMore ? t("loading") : t("loadMore")}
@@ -1623,7 +1623,7 @@ const AddProject = () => {
                     </div>
 
                     {stepHint && (
-                        <p className="w-full px-3 sm:px-4 pb-2 flex items-center justify-end gap-1.5 text-xs sm:text-sm font-medium redColorText">
+                        <p className="w-full px-3 sm:px-4 pb-2 flex items-center justify-end gap-1.5 text-xs sm:text-sm font-medium text-destructive">
                             <FiAlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                             <span>{stepHint}</span>
                         </p>
@@ -1637,9 +1637,9 @@ const AddProject = () => {
                                     type="button"
                                     onClick={handlePrevStep}
                                     disabled={showLoader || isCheckingPackage}
-                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 brandColor rtl:rotate-180" />
+                                    <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-foreground rtl:rotate-180" />
                                     <span>{t("back")}</span>
                                 </button>
                             ) : (
@@ -1653,11 +1653,11 @@ const AddProject = () => {
                                     type="button"
                                     onClick={() => handlePostProject(null, { showSwal: false, isDraft: true })}
                                     disabled={showLoader || isCheckingPackage}
-                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     {showLoader && activeAction === "draft" ? (
                                         <div className="flex items-center gap-2">
-                                            <svg className="animate-spin h-4 w-4 brandColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <svg className="animate-spin h-4 w-4 text-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                             </svg>
@@ -1665,7 +1665,7 @@ const AddProject = () => {
                                         </div>
                                     ) : (
                                         <>
-                                            <FiSave className="w-4 h-4 brandColor" />
+                                            <FiSave className="w-4 h-4 text-foreground" />
                                             <span>{t("saveAsDraft")}</span>
                                         </>
                                     )}
@@ -1676,11 +1676,11 @@ const AddProject = () => {
                                 type="button"
                                 onClick={handleNextStep}
                                 disabled={showLoader || isCheckingPackage || isTitleImageMissing || isAiLocationMissing}
-                                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 brandBg rounded-lg text-white text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-primary rounded-xl text-primary-foreground text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {isCheckingPackage || (showLoader && activeAction === "submit") ? (
                                     <div className="flex items-center gap-2">
-                                        <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <svg className="animate-spin h-4 w-4 text-primary-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                         </svg>
@@ -1691,7 +1691,7 @@ const AddProject = () => {
                                 ) : (
                                     <>
                                         <span>{t("continue")}</span>
-                                        <FiArrowRight className="w-4 h-4 text-white rtl:rotate-180" />
+                                        <FiArrowRight className="w-4 h-4 text-primary-foreground rtl:rotate-180" />
                                     </>
                                 )}
                             </button>
@@ -1818,28 +1818,28 @@ const AddProject = () => {
             />
 
             <Dialog open={showViewPlansConfirmDialog} onOpenChange={handleViewPlansDialogChange}>
-                <DialogContent className="max-w-md rounded-2xl p-0 gap-0 border-none overflow-hidden [&>button]:hidden">
+                <DialogContent className="max-w-md rounded-2xl p-0 gap-0 border border-border bg-card shadow-card overflow-hidden [&>button]:hidden">
                     <DialogDescription className="sr-only">
                         {t("viewPlansBeforeLeavingProjectDescription")}
                     </DialogDescription>
 
-                    <div className="bg-white p-4 md:p-6">
-                        <DialogHeader className="flex flex-row items-center justify-between gap-4 text-left">
-                            <DialogTitle className="text-base md:text-xl font-semibold text-gray-900">
+                    <div className="bg-card p-4 md:p-6">
+                        <DialogHeader className="flex flex-row items-center justify-between gap-4 text-start">
+                            <DialogTitle className="text-base md:text-xl font-semibold text-foreground">
                                 {t("viewPlansBeforeLeavingProjectTitle")}
                             </DialogTitle>
                             <DialogClose asChild>
                                 <button
                                     type="button"
                                     aria-label={t("close")}
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl primaryBackgroundBg leadColor transition hover:opacity-90"
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition hover:bg-muted/80 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     <AiOutlineClose className="h-5 w-5" />
                                 </button>
                             </DialogClose>
                         </DialogHeader>
 
-                        <p className="mt-4 text-sm md:text-base text-gray-600">
+                        <p className="mt-4 text-sm md:text-base text-muted-foreground">
                             {t("viewPlansBeforeLeavingProjectDescription")}
                         </p>
 
@@ -1847,7 +1847,7 @@ const AddProject = () => {
                             <button
                                 type="button"
                                 onClick={handleViewMorePlansWithoutDraft}
-                                className="rounded-xl border border-gray-300 px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                                className="rounded-xl border border-border bg-card px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-foreground transition hover:bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {t("viewPlansWithoutDraft")}
                             </button>
@@ -1855,7 +1855,7 @@ const AddProject = () => {
                                 type="button"
                                 onClick={handleViewMorePlansWithDraft}
                                 disabled={isDraftBeforeViewPlansProcessing}
-                                className="rounded-xl primaryBg px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-white transition hover:brandBg disabled:cursor-not-allowed disabled:opacity-70"
+                                className="rounded-xl bg-primary px-3 py-2 md:px-5 md:py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {isDraftBeforeViewPlansProcessing ? t("processing") : t("saveDraftAndViewPlans")}
                             </button>

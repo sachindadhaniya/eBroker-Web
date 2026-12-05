@@ -11,7 +11,7 @@ import Link from 'next/link'
 
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
-        <div className="bg-gray-50 border-y">
+        <div className="bg-muted/50 border-y border-border">
             <div className="grid grid-cols-4 px-6 py-4">
 
                 {['w-10', 'w-40', 'w-40', 'w-40'].map((width, i) => (
@@ -20,11 +20,11 @@ const TableLoadingSkeleton = ({ itemLength }) => (
             </div>
         </div>
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
-            <div key={rowIndex} className="border-b px-6 py-4">
+            <div key={rowIndex} className="border-b border-border px-6 py-4">
 
                 <div className="grid grid-cols-4 gap-4 items-center">
                     <Skeleton className="h-4 w-10" />
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center gap-3">
                         <Skeleton className="h-10 w-10 rounded-full" />
                         <Skeleton className="h-4 w-32" />
                     </div>
@@ -120,8 +120,8 @@ const AgentFollowers = () => {
 
     return (
         <div className="w-full max-w-full overflow-y-auto">
-            <h1 className="text-2xl font-medium mb-4">{t("myFollowers")}</h1>
-            <div className="bg-white rounded-lg">
+            <h1 className="text-2xl font-medium text-foreground mb-4">{t("myFollowers")}</h1>
+            <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
                 {(isLoading || isPageLoading) ? (
                     <TableLoadingSkeleton itemLength={limit} />
                 ) : (

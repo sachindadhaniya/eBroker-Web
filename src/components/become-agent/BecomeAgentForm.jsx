@@ -359,7 +359,7 @@ const BecomeAgentForm = () => {
     // Loading state
     if (formQuery.isLoading) {
         return (
-            <div className=" mx-auto bg-white">
+            <div className="mx-auto bg-background min-h-screen">
                 <BecomeAgentHeader />
                 <div className="container py-16 px-4 ">
                     <div className="flex items-center justify-between w-full pb-16">
@@ -369,7 +369,7 @@ const BecomeAgentForm = () => {
                         <Skeleton className="h-0.5 flex-grow mx-4" />
                         <Skeleton className="h-8 w-40" />
                     </div>
-                    <div className="bg-white border newBorderColor rounded-xl">
+                    <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
                         <Skeleton className="h-16 rounded-t-xl" />
                         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                             <Skeleton className="h-14 rounded-lg" />
@@ -387,14 +387,14 @@ const BecomeAgentForm = () => {
     // Error state
     if (formQuery.isError) {
         return (
-            <div className=" mx-auto bg-white">
+            <div className="mx-auto bg-background min-h-screen">
                 <BecomeAgentHeader />
                 <div className="container py-16 px-4 ">
-                    <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-                        <p className="text-red-600 font-medium">{t("failedToLoadForm")}</p>
+                    <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-6 text-center shadow-card">
+                        <p className="text-destructive font-medium">{t("failedToLoadForm")}</p>
                         <button
                             onClick={() => formQuery.refetch()}
-                            className="mt-4 px-6 py-2 brandBg text-white rounded-lg hover:bg-black transition-colors"
+                            className="mt-4 px-6 py-2.5 bg-primary text-primary-foreground rounded-xl hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("retry")}
                         </button>
@@ -407,10 +407,10 @@ const BecomeAgentForm = () => {
     // No steps available
     if (steps.length === 0) {
         return (
-            <div className=" mx-auto bg-white">
+            <div className="mx-auto bg-background min-h-screen">
                 <BecomeAgentHeader />
                 <div className="container py-16 px-4 ">
-                    <div className="bg-gray-50 border newBorderColor rounded-xl p-6 text-center">
+                    <div className="bg-card border border-border rounded-2xl p-6 text-center shadow-card">
                         <p className="leadColor font-medium">{t("noFormFieldsAvailable")}</p>
                     </div>
                 </div>
@@ -419,14 +419,14 @@ const BecomeAgentForm = () => {
     }
 
     return (
-        <div className="mx-auto bg-white">
+        <div className="mx-auto bg-background min-h-screen">
 
             <BecomeAgentHeader />
 
             <div className="container py-8 xl:py-16 px-4 ">
                 {/* Stepper Header */}
                 <div className="flex flex-col gap-2 md:flex-row md:gap-0 items-center justify-between w-full pb-10 md:pb-16 relative">
-                    <div className="flex-grow h-0.5 bg-[#E7E7E7] mx-2 md:mx-4" />
+                    <div className="flex-grow h-0.5 bg-border mx-2 md:mx-4" />
                     {steps.map((step, idx) => (
                         <React.Fragment key={step.id}>
 
@@ -440,21 +440,21 @@ const BecomeAgentForm = () => {
                                     {stepIndex > idx ? <FiCheck className="w-4 h-4" /> : `0${idx + 1}.`}
                                 </div>
                                 <div>
-                                    <span className={`text-md font-bold ${stepIndex >= idx ? 'text-gray-900' : 'text-gray-400'}`}>
+                                    <span className={`text-md font-bold ${stepIndex >= idx ? 'text-foreground' : 'text-muted-foreground'}`}>
                                         {step.title}
                                     </span>
                                 </div>
                             </div>
-                            {idx < steps.length - 1 && <div className="flex-grow h-0.5 bg-[#E7E7E7] mx-4" />}
+                            {idx < steps.length - 1 && <div className="flex-grow h-0.5 bg-border mx-4" />}
                         </React.Fragment>
                     ))}
-                    <div className="flex-grow h-0.5 bg-[#E7E7E7] mx-4" />
+                    <div className="flex-grow h-0.5 bg-border mx-4" />
                 </div>
 
                 {/* Form Wrapper */}
-                <div className="bg-white border newBorderColor rounded-xl">
-                    <div className="p-6 border-b newBorderColor primaryBackgroundBg rounded-t-xl">
-                        <h3 className="text-lg font-bold text-gray-900">{steps[stepIndex].title}</h3>
+                <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
+                    <div className="p-6 border-b border-border bg-muted/40">
+                        <h3 className="text-lg font-bold text-foreground">{steps[stepIndex].title}</h3>
                     </div>
 
                     <DynamicFormStep
@@ -483,7 +483,7 @@ const BecomeAgentForm = () => {
                                     htmlFor="terms_accepted"
                                     className={`flex items-start md:items-center gap-4 cursor-pointer transition-colors`}
                                 >
-                                    <div className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded border-2 mt-0.5 md:mt-0 ${formData.termsAccepted ? 'newBorderColor' : 'border-gray-600 bg-white'}`}>
+                                    <div className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded border-2 mt-0.5 md:mt-0 ${formData.termsAccepted ? 'border-primary' : 'border-input bg-card'}`}>
                                         {formData.termsAccepted && <FiCheck className="w-6 h-5 rounded-sm text-white primaryBg" strokeWidth={3} />}
                                     </div>
                                     <span className="text-base font-medium brandColor whitespace-normal break-words">
@@ -505,7 +505,7 @@ const BecomeAgentForm = () => {
                     {stepIndex > 0 && (
                         <button
                             onClick={handlePrev}
-                            className="flex items-center gap-2 px-6 py-3 h-12 rounded-lg newBorder brandColor font-bold text-sm hover:bg-gray-50 transition-colors"
+                            className="flex items-center gap-2 px-6 py-3 h-12 rounded-xl border border-border bg-card text-foreground font-bold text-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <FiArrowLeft className="w-4 h-4 rtl:rotate-180" />
                             {t("previous")}
@@ -514,7 +514,7 @@ const BecomeAgentForm = () => {
                     <button
                         onClick={handleNext}
                         disabled={isSubmitting || (isLastStep && !formData.termsAccepted)}
-                        className={`flex items-center gap-2 px-3 py-2 md:px-6 md:py-3 h-12 rounded-lg brandBg text-white font-bold text-sm transition-colors ${isLastStep && !formData.termsAccepted ? 'opacity-50 cursor-not-allowed' : 'hover:bg-black'}`}
+                        className={`flex items-center gap-2 px-3 py-2 md:px-6 md:py-3 h-12 rounded-lg bg-primary text-primary-foreground font-bold text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isLastStep && !formData.termsAccepted ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}`}
                     >
                         {isSubmitting ? t("processing") : isLastStep ? t("applyForAgent") : t("next")}
                         {!isLastStep && <FiArrowRight className="w-4 h-4 rtl:rotate-180" />}

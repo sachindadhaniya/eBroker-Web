@@ -4,24 +4,24 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Property card skeleton component - matches PropertyVerticalCard layout
 const PropertyCardSkeleton = () => {
     return (
-        <div className="flex flex-col overflow-hidden w-full rounded-2xl border border-gray-200 bg-white">
+        <div className="flex flex-col overflow-hidden w-full rounded-2xl border border-border bg-card text-card-foreground shadow-card">
             {/* Image section */}
             <div className="relative">
                 <Skeleton className="h-[250px] w-full rounded-t-2xl" />
 
                 {/* Featured badge skeleton - top left */}
-                <div className="absolute left-3 top-3">
-                    <Skeleton className="h-7 w-20 rounded-lg" />
+                <div className="absolute start-3 top-3">
+                    <Skeleton className="h-7 w-20 rounded-xl" />
                 </div>
 
                 {/* Heart icon skeleton - top right */}
-                <div className="absolute right-3 top-3">
-                    <Skeleton className="h-8 w-8 rounded-md" />
+                <div className="absolute end-3 top-3">
+                    <Skeleton className="h-8 w-8 rounded-xl" />
                 </div>
 
                 {/* Category badge skeleton - bottom left */}
-                <div className="absolute bottom-3 left-3">
-                    <Skeleton className="h-7 w-24 rounded-md" />
+                <div className="absolute bottom-3 start-3">
+                    <Skeleton className="h-7 w-24 rounded-xl" />
                 </div>
             </div>
 
@@ -29,7 +29,7 @@ const PropertyCardSkeleton = () => {
             <div className="flex flex-grow flex-col">
                 {/* Title, location, and property type */}
                 <div className="mb-2 flex items-start justify-between p-4">
-                    <div className="flex-1 mr-2">
+                    <div className="flex-1 me-2">
                         {/* Title */}
                         <Skeleton className="h-5 w-3/4 mb-1.5" />
                         {/* Location */}
@@ -40,7 +40,7 @@ const PropertyCardSkeleton = () => {
                 </div>
 
                 {/* Parameters row (beds, baths, area, etc.) */}
-                <div className="grid w-full grid-cols-4 divide-x divide-gray-200 border-b-2 border-t-2 border-gray-100 py-3">
+                <div className="grid w-full grid-cols-4 divide-x rtl:divide-x-reverse divide-border border-b-2 border-t-2 border-border py-3">
                     {[1, 2, 3, 4].map((_, index) => (
                         <div key={index} className="flex items-center justify-center gap-1 px-2">
                             <Skeleton className="h-4 w-4 shrink-0" />
@@ -62,7 +62,7 @@ const PropertyCardSkeleton = () => {
 // Skeleton for nearby properties section - matches HomeNewSectionOne layout
 const NearbyPropertiesSkeleton = () => {
     return (
-        <div className="bg-white h-auto md:h-[1274px]">
+        <div className="bg-background h-auto md:h-[1274px]">
             <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
                 <div className="flex flex-col gap-4 md:gap-6 xl:gap-12 items-center">
                     {/* Section Title skeleton */}
@@ -103,7 +103,7 @@ const NearbyPropertiesSkeleton = () => {
                     </div>
 
                     {/* Explore More Button skeleton */}
-                    <Skeleton className="h-11 md:h-12 w-44 md:w-52 rounded-md" />
+                    <Skeleton className="h-11 md:h-12 w-44 md:w-52 rounded-xl" />
                 </div>
             </div>
         </div>

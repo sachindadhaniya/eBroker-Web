@@ -322,9 +322,9 @@ const NewAgentDashboard = () => {
     if (isPending || isRejected) {
         return (
             <div className="space-y-4">
-                <h1 className="text-xl md:text-2xl font-semibold mb-4 md:mb-6">{t("myDashboard")}</h1>
+                <h1 className="text-xl md:text-2xl font-semibold mb-4 md:mb-6 text-foreground">{t("myDashboard")}</h1>
 
-                <div className="cardBg newBorder rounded-2xl w-full">
+                <div className="bg-card border border-border rounded-2xl shadow-card w-full">
                     <div className="flex flex-col gap-6 items-center justify-center px-6 py-12 text-center">
 
                         {/* Icon circle */}
@@ -378,7 +378,7 @@ const NewAgentDashboard = () => {
                                 }
                                 router.push(`/become-agent?lang=${lang}`);
                             }}
-                            className="brandBg text-white font-medium text-sm md:text-base rounded-lg p-2 md:px-3 md:py-2 hover:opacity-90 transition-opacity whitespace-nowrap"
+                            className="bg-primary text-primary-foreground font-medium text-sm md:text-base rounded-xl p-2 md:px-3 md:py-2 hover:bg-primary/90 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {isPending ? t("switchToUser") : t("reapplyAgentForm")}
                         </button>
@@ -391,7 +391,7 @@ const NewAgentDashboard = () => {
 
     return (
         <div className="space-y-4">
-            <h1 className="text-xl md:text-2xl font-semibold mb-4 md:mb-6">{t("myDashboard")}</h1>
+            <h1 className="text-xl md:text-2xl font-semibold mb-4 md:mb-6 text-foreground">{t("myDashboard")}</h1>
 
             {/* Profile & Data Cards */}
             <div className="bg-transparent">
@@ -415,17 +415,17 @@ const NewAgentDashboard = () => {
             </div>
 
             {/* Leads & Monetization Hub */}
-            <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 gap-2">
+            <div className="bg-card rounded-2xl border border-border p-5 shadow-card">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border gap-2">
                     <div>
-                        <h2 className="text-lg font-bold brandColor flex items-center gap-2">
-                            <span className="p-1.5 rounded-lg bg-amber-50 text-amber-600">⚡</span>
+                        <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                            <span className="p-1.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">⚡</span>
                             Leads & Monetization Accelerator
                         </h2>
-                        <p className="text-xs text-gray-500 mt-0.5">High-velocity inbound lead routing, direct buyer contact unlocks, and NRI video concierge.</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">High-velocity inbound lead routing, direct buyer contact unlocks, and NRI video concierge.</p>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             Live SLA Desk Active
                         </span>
@@ -434,22 +434,22 @@ const NewAgentDashboard = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                     {/* Card 1: 15m SLA Inbound Leads */}
-                    <div className="p-4 rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/50 to-white hover:border-indigo-300 transition-all">
+                    <div className="p-4 rounded-2xl border border-border bg-muted/30 hover:border-primary/40 transition-all shadow-card">
                         <div className="flex items-center justify-between mb-3">
-                            <div className="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
                                 ⏱️
                             </div>
-                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                                 15m SLA
                             </span>
                         </div>
-                        <h3 className="font-bold text-gray-900 text-sm">Inbound Leads (15m SLA)</h3>
-                        <p className="text-xs text-gray-500 mt-1 line-clamp-2">Direct property inquiries with real-time countdown timer & high conversion guarantee.</p>
-                        <div className="mt-4 pt-3 border-t border-indigo-100/60 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-indigo-900">Priority Dispatch</span>
+                        <h3 className="font-bold text-foreground text-sm">Inbound Leads (15m SLA)</h3>
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Direct property inquiries with real-time countdown timer & high conversion guarantee.</p>
+                        <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
+                            <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Priority Dispatch</span>
                             <button 
                                 onClick={() => router.push(`/agent/sla-leads?lang=${lang || "en"}`)}
-                                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-sm"
+                                className="text-xs font-bold px-3 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 View Inbound &rarr;
                             </button>
@@ -457,22 +457,22 @@ const NewAgentDashboard = () => {
                     </div>
 
                     {/* Card 2: Buyer Contact Unlocks */}
-                    <div className="p-4 rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50/50 to-white hover:border-emerald-300 transition-all">
+                    <div className="p-4 rounded-2xl border border-border bg-muted/30 hover:border-emerald-500/40 transition-all shadow-card">
                         <div className="flex items-center justify-between mb-3">
-                            <div className="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
                                 🔓
                             </div>
-                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                                 Instant Access
                             </span>
                         </div>
-                        <h3 className="font-bold text-gray-900 text-sm">Buyer Contact Unlocks</h3>
-                        <p className="text-xs text-gray-500 mt-1 line-clamp-2">Unmask genuine buyer verified mobile numbers, email, and direct WhatsApp contact.</p>
-                        <div className="mt-4 pt-3 border-t border-emerald-100/60 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-emerald-900">Verified Buyers</span>
+                        <h3 className="font-bold text-foreground text-sm">Buyer Contact Unlocks</h3>
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Unmask genuine buyer verified mobile numbers, email, and direct WhatsApp contact.</p>
+                        <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
+                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Verified Buyers</span>
                             <button 
                                 onClick={() => router.push(`/agent/lead-access?lang=${lang || "en"}`)}
-                                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
+                                className="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 Unlock Leads &rarr;
                             </button>
@@ -480,22 +480,22 @@ const NewAgentDashboard = () => {
                     </div>
 
                     {/* Card 3: NRI Video Concierge */}
-                    <div className="p-4 rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50/50 to-white hover:border-sky-300 transition-all">
+                    <div className="p-4 rounded-2xl border border-border bg-muted/30 hover:border-sky-500/40 transition-all shadow-card">
                         <div className="flex items-center justify-between mb-3">
-                            <div className="w-10 h-10 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                            <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
                                 🌐
                             </div>
-                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400">
                                 Global Clocks
                             </span>
                         </div>
-                        <h3 className="font-bold text-gray-900 text-sm">NRI Video Concierge</h3>
-                        <p className="text-xs text-gray-500 mt-1 line-clamp-2">Host virtual showings for overseas buyers across Dubai, London, New York & Singapore.</p>
-                        <div className="mt-4 pt-3 border-t border-sky-100/60 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-sky-900">Cross-Border</span>
+                        <h3 className="font-bold text-foreground text-sm">NRI Video Concierge</h3>
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Host virtual showings for overseas buyers across Dubai, London, New York & Singapore.</p>
+                        <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
+                            <span className="text-xs font-semibold text-sky-600 dark:text-sky-400">Cross-Border</span>
                             <button 
                                 onClick={() => router.push(`/agent/nri-concierge?lang=${lang || "en"}`)}
-                                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition-colors shadow-sm"
+                                className="text-xs font-bold px-3 py-1.5 rounded-xl bg-sky-600 text-white hover:bg-sky-700 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 Open Concierge &rarr;
                             </button>

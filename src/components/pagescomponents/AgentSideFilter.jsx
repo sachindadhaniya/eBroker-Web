@@ -168,10 +168,10 @@ const AgentSideFilter = ({
 
   const renderTriggerContent = (icon, title, subtitle) => (
     <>
-      <span className="primaryBgLight12 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sm:h-12 sm:w-12">
+      <span className="primaryBgLight12 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12">
         {icon}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
         <span className="brandColor text-sm font-bold sm:text-base">{title}</span>
         {subtitle && <span className="leadColor text-xs font-medium sm:text-sm">{subtitle}</span>}
       </span>
@@ -180,7 +180,7 @@ const AgentSideFilter = ({
   );
 
   return (
-    <div className={`flex ${isMobileSheet ? "h-full justify-around" : "h-fit"} flex-col overflow-hidden rounded-lg bg-white`}>
+    <div className={`flex ${isMobileSheet ? "h-full justify-around" : "h-fit"} flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-card border border-border`}>
       {/* Header */}
       <div className="newBorderColor flex items-center justify-between border-b p-3 sm:p-4">
         <h2 className="brandColor text-lg font-bold sm:text-xl">{t("filter")}</h2>
@@ -188,7 +188,7 @@ const AgentSideFilter = ({
           <button
             type="button"
             onClick={() => setIsFilterSheetOpen?.(false)}
-            className="leadColor flex items-center justify-center rounded-lg bg-black/5 p-1.5"
+            className="leadColor flex items-center justify-center rounded-xl bg-muted p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={t("close")}
           >
             <BiX className="h-5 w-5" />
@@ -203,14 +203,14 @@ const AgentSideFilter = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="brandColor text-sm font-bold">{t("yourFilter")}</span>
-                <span className="primaryBg flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium text-white">
+                <span className="primaryBg flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium text-primary-foreground">
                   {activeFilterChips.length}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleClearFilterClick}
-                className="redColor text-sm font-medium"
+                className="text-destructive text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
               >
                 {t("clearAll")}
               </button>
@@ -222,7 +222,7 @@ const AgentSideFilter = ({
                   type="button"
                   onClick={chip.onRemove}
                   aria-label={`${t("remove")} ${chip.label}`}
-                  className="newBorderColor leadColor flex items-center gap-1 rounded-full border-[0.5px] bg-white px-3 py-1 text-sm font-medium"
+                  className="newBorderColor leadColor flex items-center gap-1 rounded-full border-[0.5px] bg-card px-3 py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="max-w-48 truncate">{chip.label}</span>
                   <BiX className="h-4 w-4 shrink-0" />
@@ -299,15 +299,15 @@ const AgentSideFilter = ({
               )}
             </AccordionTrigger>
             <AccordionContent>
-              <div className="newBorderColor flex items-center overflow-hidden rounded-lg border">
+              <div className="newBorderColor flex items-center overflow-hidden rounded-xl border">
                 {propertyTypeOptions.map((option, index) => (
                   <button
                     key={String(option.value)}
                     type="button"
                     onClick={() => setPropertyType(option.value)}
                     aria-pressed={propertyType === option.value}
-                    className={`flex-1 p-2.5 text-sm font-bold transition-colors sm:p-3 sm:text-base ${index < propertyTypeOptions.length - 1 ? "newBorderColor border-r" : ""
-                      } ${propertyType === option.value ? "brandBg text-white" : "leadColor bg-white"}`}
+                    className={`flex-1 p-2.5 text-sm font-bold transition-colors sm:p-3 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${index < propertyTypeOptions.length - 1 ? "newBorderColor border-e" : ""
+                      } ${propertyType === option.value ? "brandBg text-primary-foreground" : "leadColor bg-card"}`}
                   >
                     {option.label}
                   </button>
@@ -391,7 +391,7 @@ const AgentSideFilter = ({
         <button
           type="button"
           onClick={handleApplyFilter}
-          className="brandBg hover:primaryBg flex h-12 w-full items-center justify-center rounded-lg text-white transition-colors"
+          className="brandBg hover:primaryBg flex h-12 w-full items-center justify-center rounded-xl text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="text-sm font-medium sm:text-base">{t("applyFilter")}</span>
         </button>

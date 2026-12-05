@@ -93,7 +93,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
   const renderFooter = () => {
     if (data?.is_active) {
       return (
-        <div className={`mt-2 lg:mt-6 rounded-lg border ${data?.is_active ? "bg-white primaryColor" : "brandBorder brandColor"} p-2 md:px-4 md:py-3 text-center text-base md:text-lg font-medium `}>
+        <div className={`mt-2 lg:mt-6 rounded-xl border border-white/20 bg-white primaryColor p-2 md:px-4 md:py-3 text-center text-base md:text-lg font-medium shadow-soft-xs`}>
           {t("currentPlan")}
         </div>
       );
@@ -101,16 +101,16 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
 
     if (data?.package_status === "review") {
       return (
-        <div className="mt-6 flex items-center justify-between rounded-lg border brandBorder p-3 md:px-4 md:py-3 brandColor">
+        <div className="mt-6 flex items-center justify-between rounded-xl border border-border bg-muted/40 p-3 md:px-4 md:py-3 text-foreground">
           <div className="flex items-center gap-2">
             <TooltipProvider delayDuration={100}>
               <Tooltip>
                 <TooltipTrigger>
-                  <FaInfoCircle className="text-gray-500" size={16} />
+                  <FaInfoCircle className="text-muted-foreground" size={16} />
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-[200px]">
                   {t("verficationPendingTooltip")}
-                  <TooltipArrow className="fill-gray-700" />
+                  <TooltipArrow className="fill-popover" />
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -118,7 +118,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
           </div>
           <CustomLink
             href={`/${router?.asPath?.includes("/user/") ? "user/transaction-history" : "agent/transaction-history"}`}
-            className="flex items-center gap-2 text-sm font-medium text-gray-700"
+            className="flex items-center gap-2 text-sm font-medium text-foreground hover:primaryColor rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("view")}
             <FaArrowRight className={`${isRtl ? "rotate-180" : ""}`} />
@@ -130,7 +130,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
     if (data?.package_status === "rejected") {
       return (
         <motion.button
-          className="mt-2 lg:mt-6 w-full rounded-lg border brandBorder bg-white p-2 md:px-4 md:py-3 text-center text-base md:text-lg font-medium brandColor transition-transform"
+          className="mt-2 lg:mt-6 w-full rounded-xl border border-border bg-background p-2 md:px-4 md:py-3 text-center text-base md:text-lg font-medium text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.99 }}
           disabled={isUploading}
@@ -158,7 +158,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
 
     return (
       <motion.button
-        className="mt-2 lg:mt-6 w-full rounded-lg border brandBorder bg-white p-2 md:px-4 md:py-3 text-center text-base md:text-lg font-medium brandColor transition-transform"
+        className="mt-2 lg:mt-6 w-full rounded-xl border border-border bg-background hover:bg-muted p-2 md:px-4 md:py-3 text-center text-base md:text-lg font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.99 }}
         aria-label={`Subscribe ${planName} plan`}
@@ -171,14 +171,14 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
 
   return (
     <article
-      className={`flex h-full w-full flex-col rounded-2xl newBorder bg-white p-4 min-h-[32rem] sm:min-h-[34rem] md:min-h-[36rem] lg:min-h-[38rem] xl:min-h-[40rem] ${data?.is_active ? "primaryBg" : ""} `}
+      className={`flex h-full w-full flex-col rounded-2xl border border-border shadow-card p-5 min-h-[32rem] sm:min-h-[34rem] md:min-h-[36rem] lg:min-h-[38rem] xl:min-h-[40rem] ${data?.is_active ? "primaryBg text-white" : "bg-card text-foreground"} `}
       aria-label={`Subscription plan: ${planName}`}
     >
       <div className="flex flex-1 flex-col gap-2 md:gap-4 lg:gap-6">
         <header className="flex flex-col gap-2 sm:gap-3 md:gap-6 lg:gap-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={`inline-flex w-fit items-center gap-2 md:gap-3 rounded-full ${data?.is_active ? "bg-white/[24%]" : "primaryBackgroundBg"} px-6 py-3 text-base font-bold `}>
-              <span className={`line-clamp-1 opacity-100 ${data?.is_active ? "text-white" : "leadColor"}`}>{planName} {!isPaidPlan ? t("plan") : ""}</span>
+            <span className={`inline-flex w-fit items-center gap-2 md:gap-3 rounded-full ${data?.is_active ? "bg-white/[24%]" : "bg-muted"} px-6 py-3 text-base font-bold `}>
+              <span className={`line-clamp-1 opacity-100 ${data?.is_active ? "text-white" : "text-foreground"}`}>{planName} {!isPaidPlan ? t("plan") : ""}</span>
             </span>
             {data?.user_type && data?.user_type !== "all" && (
               <span className={`text-xs uppercase tracking-wider font-semibold px-2.5 py-1 rounded-md ${data?.is_active ? "bg-white/20 text-white" : "bg-primary/10 text-primary border border-primary/20"}`}>
@@ -188,21 +188,21 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
           </div>
 
           <div className="flex flex-col items-start gap-2">
-            <h3 className={`break-words text-base md:text-xl lg:text-2xl xl:text-[28px] font-bold ${data?.is_active ? "text-white" : "brandColor"}`}>
+            <h3 className={`break-words text-base md:text-xl lg:text-2xl xl:text-[28px] font-bold ${data?.is_active ? "text-white" : "text-foreground"}`}>
               {planDurationLabel}
             </h3>
           </div>
         </header>
 
-        <hr className={`newBorder ${data?.is_active ? "opacity-[24%]" : ""}`} />
+        <hr className={`border-border ${data?.is_active ? "opacity-[24%]" : ""}`} />
 
         <div className="flex flex-col gap-2">
-          <p className={`text-base md:text-xl lg:text-2xl xl:text-[28px] font-bold ${data?.is_active ? "text-white" : "brandColor"}`}>
+          <p className={`text-base md:text-xl lg:text-2xl xl:text-[28px] font-bold ${data?.is_active ? "text-white" : "text-foreground"}`}>
             {isPaidPlan
                 ? `${currencySymbol}${formatPlanPrice(data?.price)}`
                 : t("free")}
           </p>
-          <div className={`text-base font-medium ${data?.is_active ? "text-white" : "brandColor"} opacity-[66%]`}>
+          <div className={`text-base font-medium ${data?.is_active ? "text-white/80" : "text-muted-foreground"}`}>
             {!isPaidPlan ? (
               <p>{t("foreverFree")}</p>
             ) : (
@@ -211,7 +211,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
           </div>
         </div>
 
-        <hr className={`newBorder ${data?.is_active ? "opacity-[24%]" : ""}`} />
+        <hr className={`border-border ${data?.is_active ? "opacity-[24%]" : ""}`} />
 
         <section className="flex flex-col">
           <div className="flex flex-col overflow-y-auto h-[275px] lg:h-[320px] xl:h-[360px]">
@@ -233,14 +233,14 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
 
                 return (
                   <div
-                    className={`flex items-center gap-4 text-sm font-medium ${data?.is_active ? "text-white" : "leadColor"} md:text-base`}
+                    className={`flex items-center gap-4 text-sm font-medium ${data?.is_active ? "text-white" : "text-muted-foreground"} md:text-base`}
                     key={feature.id}
                   >
                     <span className="mt-0.5 flex-shrink-0 sm:mt-0">
                       {assignedFeature ? (
                         <BiSolidCheckCircle size={24} className={`${data?.is_active ? "text-white" : "primaryColor"}`} />
                       ) : (
-                        <BiSolidXCircle size={24} className="text-[#DB3D26]" />
+                        <BiSolidXCircle size={24} className="text-destructive" />
                       )}
                     </span>
                     <span className="line-clamp-2 break-words">
@@ -264,7 +264,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
             {hasExtraFeatures ? (
               <button
                 type="button"
-                className={`inline-flex w-fit self-center text-sm font-semibold ${data?.is_active ? "text-white" : "primaryColor"}`}
+                className={`inline-flex w-fit self-center text-sm font-semibold rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${data?.is_active ? "text-white" : "primaryColor"}`}
                 onClick={() => setShowAllFeatures((prev) => !prev)}
                 aria-expanded={showAllFeatures}
               >

@@ -11,8 +11,8 @@ const MostViewedListings = ({ selectedTimeframe, selectedView, mostViewedData, i
   // Show loading skeleton for chart content
   if (isLoading) {
     return (
-      <div className="flex-1 p-3 md:p-6">
-        <div className="h-80 bg-gray-100 rounded-lg"></div>
+      <div className="flex-1 p-3 md:p-6 animate-pulse">
+        <div className="h-80 bg-muted rounded-xl"></div>
       </div>
     );
   }
@@ -46,8 +46,8 @@ const MostViewedListings = ({ selectedTimeframe, selectedView, mostViewedData, i
   if (!currentData.series[0].data.length) {
     return (
       <div className="flex-1 p-6 flex items-center justify-center">
-        <div className="text-center text-gray-500">
-          <p className="text-lg font-medium">{t('noDataAvailable')}</p>
+        <div className="text-center text-muted-foreground">
+          <p className="text-lg font-medium text-foreground">{t('noDataAvailable')}</p>
           <p className="text-sm">{t('noListingsFoundForTimeframe')}</p>
         </div>
       </div>

@@ -56,7 +56,7 @@ const StoryPreviewModal = ({ story, onOpenChange }) => (
 
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
-        <div className="bg-gray-50 border-y">
+        <div className="bg-muted/50 border-y border-border">
             <div className="grid grid-cols-6 px-6 py-4 gap-4">
                 {['w-24', 'w-24', 'w-24', 'w-24', 'w-16', 'w-16'].map((width, i) => (
                     <Skeleton key={i} className={`h-4 ${width}`} />
@@ -64,7 +64,7 @@ const TableLoadingSkeleton = ({ itemLength }) => (
             </div>
         </div>
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
-            <div key={rowIndex} className="border-b px-6 py-4">
+            <div key={rowIndex} className="border-b border-border px-6 py-4">
                 <div className="grid grid-cols-6 gap-4 items-center">
                     <Skeleton className="h-4 w-24" />
                     <div className="flex items-center gap-3">
@@ -205,7 +205,7 @@ const AgentStories = () => {
                 return (
                     <div className="flex items-center gap-3">
                         <div
-                            className="relative h-[50px] w-[50px] shrink-0 rounded-md overflow-hidden bg-gray-100 cursor-pointer"
+                            className="relative h-[50px] w-[50px] shrink-0 rounded-xl overflow-hidden bg-muted cursor-pointer"
                             onClick={() => elem.media_url && setPreviewStory(elem)}
                         >
                             {isVideo && elem.thumbnail_url ? (
@@ -314,7 +314,7 @@ const AgentStories = () => {
                                         <Button
                                             size="sm"
                                             variant="outline"
-                                            className="bg-gray-100 border-transparent hover:bg-gray-200 h-10 w-10 p-0 rounded"
+                                            className="bg-muted border-transparent hover:bg-muted/80 h-10 w-10 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             disabled={!canDelete}
                                             onClick={() => handleDeleteStory(elem.story_id)}
                                         >
@@ -347,10 +347,10 @@ const AgentStories = () => {
     return (
         <div className="space-y-4 p-2 md:p-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h1 className="text-2xl font-semibold">{t("myStories")}</h1>
+                <h1 className="text-2xl font-semibold text-foreground">{t("myStories")}</h1>
                 <Button
                     type="button"
-                    className="text-white brandBg hover:primaryBg flex items-center gap-2"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => setIsAddStoryOpen(true)}
                 >
                     <MdAddCircleOutline className="size-6" />
@@ -359,12 +359,12 @@ const AgentStories = () => {
             </div>
 
             <div className="col-span-12 my-4">
-                <div className="bg-white rounded-xl overflow-hidden">
+                <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
                     {(isLoading || isPageLoading) ? (
                         <TableLoadingSkeleton itemLength={limit} />
                     ) : (
                         <ReusableTable
-                            parentclassname="rounded-tl-xl rounded-tr-xl overflow-x-auto [&>div]:overflow-x-auto"
+                            parentclassname="rounded-t-2xl overflow-x-auto [&>div]:overflow-x-auto"
                             columns={tableColumns}
                             data={paginatedStories}
                             loading={false}

@@ -1,6 +1,7 @@
 import { ReactSVG } from "react-svg";
 import { useTranslation } from "../context/TranslationContext";
-import { getDisplayValueForOption } from "@/utils/helperFunction";
+import { getDisplayValueForOption, getParameterRawValue, isNonEmptyParameter } from "@/utils/helperFunction";
+import { resolveMediaUrl } from "@/utils/apiBase";
 import Link from "next/link";
 
 const isSvg = (url) => typeof url === "string" && url.split("?")[0].toLowerCase().endsWith(".svg");
@@ -8,16 +9,24 @@ const getFacilityImage = (elem) => elem?.image || elem?.outdoorfacilities?.image
 const getFacilityName = (elem) => elem?.translated_name || elem?.name || elem?.outdoorfacilities?.name || elem?.outdoor_facility?.name || "";
 
 const renderIcon = (imgSrc, altText, keyPrefix) => {
-  if (isSvg(imgSrc)) {
+  const resolvedSrc = resolveMediaUrl(imgSrc);
+  if (isSvg(resolvedSrc)) {
     return (
       <ReactSVG
-        src={imgSrc}
+        src={resolvedSrc}
         beforeInjection={(svg) => {
-          svg.setAttribute("style", `height: 100%; width: 100%;`);
+          svg.removeAttribute("width");
+          svg.removeAttribute("height");
+          svg.setAttribute("style", `height: 100%; width: 100%; max-width: 100%; max-height: 100%; display: block;`);
+          svg.style.color = "var(--facilities-icon-color)";
           svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-            const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
+            const strokeAttr = el.getAttribute("stroke") || svg.getAttribute("stroke");
             const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-            if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
+            const hasStroke = Boolean(strokeAttr && strokeAttr !== "none");
+            if (fillAttr === "none" && !hasStroke) {
+              return;
+            }
+            if (fillAttr === "none" || (hasStroke && !fillAttr)) {
               el.style.stroke = "var(--facilities-icon-color)";
               el.style.fill = "none";
             } else {
@@ -26,16 +35,16 @@ const renderIcon = (imgSrc, altText, keyPrefix) => {
           });
         }}
         fallback={() => (
-          <img src={imgSrc} alt={altText} className="h-6 w-6 object-contain" />
+          <span className="text-sm font-semibold text-gray-400">#</span>
         )}
         className="flex h-7 w-7 items-center justify-center object-cover"
         alt={altText}
       />
     );
-  } else if (imgSrc) {
+  } else if (resolvedSrc) {
     return (
       <img
-        src={imgSrc}
+        src={resolvedSrc}
         alt={altText}
         className="h-6 w-6 object-contain"
         onError={(e) => { e.currentTarget.style.display = "none"; }}
@@ -92,9 +101,7 @@ const FeaturesAmenities = ({ data, themeEnabled, DistanceSymbol }) => {
   // Check if parameters exist and have non-empty values
   const hasParameters =
     data?.parameters?.length > 0 &&
-    data.parameters.some(
-      (elem) => elem.value !== null && elem.value !== "" && elem.value !== "0",
-    );
+    data.parameters.some((elem) => isNonEmptyParameter(elem));
 
   // Check if facilities exist and have distance values
   const hasFacilities =
@@ -108,30 +115,32 @@ const FeaturesAmenities = ({ data, themeEnabled, DistanceSymbol }) => {
     <>
       {/* Parameters Section */}
       {hasParameters && (
-        <div className="cardBg newBorder mb-7 flex flex-col rounded-2xl">
-          <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl">
+        <div className="bg-card border border-border shadow-card mb-7 flex flex-col rounded-2xl overflow-hidden">
+          <div className="text-foreground border-b border-border p-5 text-base font-bold md:text-xl">
             {t("feature&Amenities")}
           </div>
           <div className="p-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-8 xl:grid-cols-4">
-              {data.parameters.map((elem, index) =>
-                elem.value !== "" && elem.value !== "0" ? (
-                  <div key={index} className="flex flex-row gap-4">
-                    <div className="flex h-10 w-10 min-w-10 items-center justify-center rounded newBorder">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
+              {data.parameters.map((elem, index) => {
+                const rawVal = getParameterRawValue(elem);
+                return isNonEmptyParameter(elem) ? (
+                  <div key={index} className="flex flex-row items-center gap-3.5">
+                    <div className="flex h-11 w-11 min-w-11 items-center justify-center rounded-xl primaryBackgroundBg border border-border">
                       {renderIcon(elem?.image, elem?.name || `Feature ${index + 1}`, `param-${index}`)}
                     </div>
-                    <div className="blackTextColor flex flex-col overflow-hidden text-sm sm:text-base">
-                      <span className="font-semibold">{elem?.translated_name || elem?.name}</span>
-                      <span className="truncate font-medium">
-                        {elem?.value &&
-                          typeof elem?.value === "string" &&
-                          elem?.value?.startsWith("https://") ? (
+                    <div className="text-foreground flex flex-col overflow-hidden text-sm sm:text-base">
+                      <span className="font-medium text-xs text-muted-foreground">{elem?.translated_name || elem?.name}</span>
+                      <span className="truncate font-semibold text-foreground">
+                        {rawVal &&
+                          typeof rawVal === "string" &&
+                          rawVal.startsWith("https://") ? (
                           <Link
-                            href={elem?.value || "#"}
+                            href={rawVal || "#"}
                             target="_blank"
                             rel="noopener noreferrer"
+                            className="text-primary hover:underline"
                           >
-                            {elem.value}
+                            {rawVal}
                           </Link>
                         ) : (
                           <>
@@ -141,8 +150,8 @@ const FeaturesAmenities = ({ data, themeEnabled, DistanceSymbol }) => {
                       </span>
                     </div>
                   </div>
-                ) : null,
-              )}
+                ) : null;
+              })}
             </div>
           </div>
         </div>
@@ -150,23 +159,23 @@ const FeaturesAmenities = ({ data, themeEnabled, DistanceSymbol }) => {
 
       {/* Facilities Section */}
       {hasFacilities && (
-        <div className="cardBg newBorder mb-7 flex flex-col rounded-2xl">
-          <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl">
+        <div className="bg-card border border-border shadow-card mb-7 flex flex-col rounded-2xl overflow-hidden">
+          <div className="text-foreground border-b border-border p-5 text-base font-bold md:text-xl">
             {t("OTF")}
           </div>
           <div className="p-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-8 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
               {data.assign_facilities.map((elem, index) => {
                 const facImg = getFacilityImage(elem);
                 const facName = getFacilityName(elem);
                 return elem.distance !== "" && elem.distance !== 0 ? (
-                  <div key={index} className="flex flex-row gap-4">
-                    <div className="newBorderColor flex h-10 w-10 min-w-10 items-center justify-center rounded border-[0.2px]">
+                  <div key={index} className="flex flex-row items-center gap-3.5">
+                    <div className="border border-border primaryBackgroundBg flex h-11 w-11 min-w-11 items-center justify-center rounded-xl">
                       {renderIcon(facImg, facName || `Facility ${index + 1}`, `fac-${index}`)}
                     </div>
-                    <div className="blackTextColor flex flex-col overflow-hidden text-sm sm:text-base">
-                      <span className="font-semibold">{facName}</span>
-                      <span className="truncate font-medium">
+                    <div className="text-foreground flex flex-col overflow-hidden text-sm sm:text-base">
+                      <span className="font-medium text-xs text-muted-foreground">{facName}</span>
+                      <span className="truncate font-semibold text-foreground">
                         {elem.distance}{" "}
                         {elem.distance > 1
                           ? t(DistanceSymbol + "s")

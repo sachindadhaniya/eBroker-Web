@@ -15,13 +15,13 @@ const SelectedCategoryCard = ({
 
     return (
         <div
-            className={`w-fit primaryBgLight12 border primaryBorderColor p-2 rounded-lg flex items-center gap-4 ${
+            className={`w-fit primaryBgLight12 border primaryBorderColor p-2 rounded-xl flex items-center gap-4 ${
                 canChange ? "cursor-pointer hover:opacity-95 transition-opacity" : ""
             }`}
             onClick={canChange ? handleRemoveCategory : undefined}
             title={canChange ? t("changeCategory") : undefined}
         >
-            <div className="w-12 h-12 rounded-lg primaryBg flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-xl primaryBg flex items-center justify-center shrink-0">
                 <div className="w-6 h-6 flex items-center justify-center">
                     <ImageWithPlaceholder
                         src={selectedCategory.image}
@@ -30,7 +30,7 @@ const SelectedCategoryCard = ({
                     />
                 </div>
             </div>
-            <div className="flex flex-col gap-1 items-start justify-center pr-3">
+            <div className="flex flex-col gap-1 items-start justify-center pe-3">
                 <span className="text-xs sm:text-sm font-medium leading-[18px] leadColor uppercase tracking-wider">
                     {t("category")}
                 </span>

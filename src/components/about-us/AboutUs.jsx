@@ -21,15 +21,15 @@ const AboutUs = () => {
         items={[{ href: "/about-us", label: t("aboutUs") }]}
       />
       <section id="about-us" className="my-12">
-        <div className="container px-2">
+        <div className="container px-4">
           {aboutUsQuery.isLoading ? (
-            <Skeleton className="h-screen" />
+            <Skeleton className="h-[60vh] w-full rounded-2xl" />
           ) : aboutUsQuery.data ? (
-            <div className="primaryBackgroundBg rounded-lg p-4 shadow-md">
+            <div className="rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-card md:p-8">
               <RichTextContent content={aboutUsQuery.data} />
             </div>
           ) : (
-            <div className="text-center text-gray-500">
+            <div className="text-center text-muted-foreground">
               <NoDataFound />
             </div>
           )}

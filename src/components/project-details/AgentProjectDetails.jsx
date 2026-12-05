@@ -231,7 +231,7 @@ const AgentProjectDetails = () => {
           </div>
         </div>
       </div>
-      <div className="bg-white">
+      <div className="bg-background border-t border-surface-border">
         <div className="container mx-auto px-3 pt-8">
           <div className="grid grid-cols-12 gap-3">
             {/* Project Details */}
@@ -271,8 +271,8 @@ const AgentProjectDetails = () => {
 
               {/* 360degree Virtual Tour */}
               {imageURL ? (
-                <div className="cardBg newBorder mb-5 flex flex-col rounded-2xl">
-                  <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl">
+                <div className="cardBg newBorder mb-6 flex flex-col overflow-hidden rounded-2xl border shadow-card">
+                  <div className="blackTextColor border-b border-surface-border p-5 text-base font-bold md:text-xl">
                     {t("virtualTour")}
                   </div>
                   <div className="flex h-[500px] justify-center rounded p-5">
@@ -307,7 +307,7 @@ const AgentProjectDetails = () => {
 
             {/* Sidebar */}
             {projectDetails?.request_status === "approved" && (
-              <div className="col-span-12 h-full w-full lg:col-span-3">
+              <div className="col-span-12 h-full w-full lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
                 {/* User Project Management Controls */}
                 <ChangeStatus
                   type="project"

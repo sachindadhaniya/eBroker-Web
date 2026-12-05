@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 const ArticleTopFilterSkeleton = () => {
     return (
-        <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-4 p-3 bg-white rounded-md shadow-sm animate-pulse">
+        <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-4 p-3 bg-card text-card-foreground rounded-2xl shadow-card border border-border animate-pulse">
             {/* Left side: Property Count Skeleton */}
             <div className="w-40">
                 <Skeleton className="h-5 w-full" />

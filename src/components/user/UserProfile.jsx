@@ -334,10 +334,10 @@ const UserProfile = () => {
     return (
         <form
             onSubmit={handleSubmit}
-            className="flex w-full h-full flex-col overflow-hidden rounded-2xl border newBorderColor bg-white shadow-sm"
+            className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card"
         >
-            <div className="border-b newBorderColor px-3 py-2 sm:p-3 md:px-4">
-                <h1 className="text-base md:text-xl font-bold brandColor">
+            <div className="border-b border-border px-3 py-2 sm:p-3 md:px-4">
+                <h1 className="text-base font-bold text-foreground md:text-xl">
                     {t("myProfile")}
                 </h1>
             </div>
@@ -346,40 +346,40 @@ const UserProfile = () => {
                 <section className="flex w-full flex-col gap-6">
 
                     {profileQuery.isError && !profileData ? (
-                        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                        <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                             {profileQuery.error?.message || t("somethingWentWrong")}
                         </div>
                     ) : null}
 
-                    <div className="flex flex-col justify-center md:items-start gap-3">
-                        <Label className="mb-2 flex items-center gap-1 text-base font-medium brandColor">
+                    <div className="flex flex-col justify-center gap-3 md:items-start">
+                        <Label className="mb-2 flex items-center gap-1 text-base font-medium text-foreground">
                             {t("profilePicture")}
-                            <span className="ml-1 text-red-500">*</span>
+                            <span className="ms-1 text-destructive">*</span>
                         </Label>
-                        <div className="flex flex-col gap-4 rounded-lg border-2 border-dashed newBorderColor bg-white p-4 sm:flex-row sm:items-center sm:justify-between w-full">
+                        <div className="flex w-full flex-col gap-4 rounded-2xl border-2 border-dashed border-border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-                                <div className="w-[72px] h-[72px] overflow-hidden rounded-full primaryBackgroundBg">
+                                <div className="h-[72px] w-[72px] overflow-hidden rounded-full bg-muted">
                                     {previewImage ? (
                                         <ImageWithPlaceholder
                                             src={previewImage}
                                             alt={profileData?.name || t("profilePicture")}
                                             width={72}
                                             height={72}
-                                            className="h-full w-full rounded-full aspect-[72/72]"
+                                            className="aspect-[72/72] h-full w-full rounded-full object-cover"
                                         />
                                     ) : (
-                                        <div className="flex h-full w-full items-center justify-center leadColor">
+                                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                                             <FaUser size={28} />
                                         </div>
                                     )}
                                 </div>
 
                                 <div className="flex flex-col gap-2">
-                                    <p className="text-base text-center md:text-start font-bold brandColor">
+                                    <p className="text-center text-base font-bold text-foreground md:text-start">
                                         {profileData?.name || t("myProfile")}
                                     </p>
-                                    <div className="flex w-fit rounded-md redBgLight12 p-2">
-                                        <p className="text-xs md:text-sm text-center font-medium redColorText">
+                                    <div className="flex w-fit rounded-lg bg-destructive/10 p-2">
+                                        <p className="text-center text-xs font-medium text-destructive md:text-sm">
                                             {t("profilePictureNote")}
                                         </p>
                                     </div>
@@ -388,11 +388,11 @@ const UserProfile = () => {
 
                             <Button
                                 type="button"
-                                className="flex h-12 rounded-lg brandBg px-2 md:px-4 py-1 md:py-3 text-base md:text-xl font-medium text-white hover:primaryBg"
+                                className="primaryBg flex h-12 rounded-xl px-3 py-2 text-base font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-4 md:py-3 md:text-lg"
                                 onClick={handleUploadClick}
                             >
                                 <span className="flex items-center gap-2">
-                                    <BiSolidImageAdd className="shrink-0 size-4 md:size-6" />
+                                    <BiSolidImageAdd className="size-4 shrink-0 md:size-6" />
                                     {t("uploadProfile")}
                                 </span>
                             </Button>
@@ -412,23 +412,23 @@ const UserProfile = () => {
 
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         <div className="flex flex-col gap-2">
-                            <Label className="mb-2 flex items-center gap-1 text-base font-medium brandColor">
+                            <Label className="mb-2 flex items-center gap-1 text-base font-medium text-foreground">
                                 {t("fullName")}
-                                <span className="ml-1 text-red-500">*</span>
+                                <span className="ms-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 name="firstName"
                                 value={formData.firstName}
                                 onChange={handleInputChange}
                                 placeholder={t("enterFullName")}
-                                className="h-14 rounded-lg border newBorderColor primaryBackgroundBg px-4 text-base brandColor placeholder:text-gray-500 focus-visible:ring-0 focus:!primaryBorderColor"
+                                className="h-14 rounded-xl border border-input bg-background px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 required
                             />
                         </div>
                         <div className="flex flex-col gap-2">
-                            <Label className="mb-2 flex items-center gap-1 text-base font-medium brandColor">
+                            <Label className="mb-2 flex items-center gap-1 text-base font-medium text-foreground">
                                 {t("emailAddress")}
-                                <span className="ml-1 text-red-500">*</span>
+                                <span className="ms-1 text-destructive">*</span>
                             </Label>
                             <Input
                                 name="email"
@@ -437,7 +437,7 @@ const UserProfile = () => {
                                 onChange={handleInputChange}
                                 disabled={profileData?.logintype != "1"}
                                 placeholder={t("enterEmail")}
-                                className="h-14 rounded-lg border newBorderColor primaryBackgroundBg px-4 text-base brandColor placeholder:text-gray-500 focus-visible:ring-0 focus:!primaryBorderColor"
+                                className="h-14 rounded-xl border border-input bg-background px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 required
                             />
                         </div>
@@ -445,9 +445,9 @@ const UserProfile = () => {
 
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         <div className="flex flex-col gap-2">
-                            <Label className="mb-2 flex items-center gap-1 text-base font-medium brandColor">
+                            <Label className="mb-2 flex items-center gap-1 text-base font-medium text-foreground">
                                 {t("phoneNumber")}
-                                <span className="ml-1 text-red-500">*</span>
+                                <span className="ms-1 text-destructive">*</span>
                             </Label>
                             <PhoneInput
                                 country={process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase()}
@@ -457,17 +457,17 @@ const UserProfile = () => {
                                 value={formData.phone}
                                 onChange={handlePhoneNumberChange}
                                 containerClass="w-full"
-                                inputClass="!w-full !h-14 !rounded-r-lg !border !newBorderColor !primaryBackgroundBg p-4 !text-base !brandColor placeholder:!text-gray-500 placeholder:p-3"
-                                buttonClass="!h-14 !rounded-l-lg !border !newBorderColor !primaryBackgroundBg"
+                                inputClass="!w-full !h-14 !rounded-e-xl !border !border-input !bg-background p-4 !text-base !text-foreground placeholder:!text-muted-foreground placeholder:p-3"
+                                buttonClass="!h-14 !rounded-s-xl !border !border-input !bg-background"
                                 disabled={profileData?.logintype == "1"}
                                 inputProps={{ name: "phone", id: "phone", required: true, maxLength: phoneConfig.maxLength }}
                                 enableLongNumbers={phoneConfig.enableLongNumbers}
                             />
                         </div>
                         <div className="flex flex-col gap-2">
-                            <Label className="mb-2 flex items-center gap-1 text-base font-medium brandColor">
+                            <Label className="mb-2 flex items-center gap-1 text-base font-medium text-foreground">
                                 {t("location")}
-                                <span className="ml-1 text-red-500">*</span>
+                                <span className="ms-1 text-destructive">*</span>
                             </Label>
                             <div className="flex items-end gap-4">
                                 <CustomLocationAutocomplete
@@ -475,7 +475,7 @@ const UserProfile = () => {
                                     onChange={handleInputChange}
                                     onPlaceSelect={handlePlaceSelect}
                                     placeholder={t("searchLocation")}
-                                    className="h-14 rounded-lg border newBorderColor primaryBackgroundBg px-4 text-base brandColor placeholder:text-gray-500 focus:outline-none focus:!primaryBorderColor"
+                                    className="h-14 rounded-xl border border-input bg-background px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     debounceMs={1000}
                                     maxResults={10}
                                     country_id={null}
@@ -486,26 +486,26 @@ const UserProfile = () => {
                                     variant="outline"
                                     size="icon"
                                     aria-label={t("selectLocation")}
-                                    className="h-14 w-14 shrink-0 rounded-lg border newBorderColor primaryBackgroundBg leadColor"
+                                    className="h-14 w-14 shrink-0 rounded-xl border border-input bg-background text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() => setIsLocationModalOpen(true)}
                                 >
-                                    <HiOutlineMapPin className="shrink-0 size-8" />
+                                    <HiOutlineMapPin className="size-8 shrink-0" />
                                 </Button>
                             </div>
                         </div>
                     </div>
 
                     <div className="flex flex-col gap-2">
-                        <Label className="mb-2 flex items-center gap-1 text-base font-medium brandColor">
+                        <Label className="mb-2 flex items-center gap-1 text-base font-medium text-foreground">
                             {t("address")}
-                            <span className="ml-1 text-red-500">*</span>
+                            <span className="ms-1 text-destructive">*</span>
                         </Label>
                         <Textarea
                             name="address"
                             value={formData.address}
                             onChange={handleInputChange}
                             placeholder={t("enterYourAddress")}
-                            className="min-h-32 resize-none rounded-lg border newBorderColor primaryBackgroundBg px-4 py-4 text-base brandColor placeholder:text-gray-500 focus-visible:!primaryBorderColor"
+                            className="min-h-32 resize-none rounded-xl border border-input bg-background px-4 py-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             required
                         />
                     </div>
@@ -515,7 +515,7 @@ const UserProfile = () => {
                 <div className="flex justify-end">
                     <Button
                         type="submit"
-                        className="h-12 rounded-lg brandBg px-6 py-3 text-base font-medium hover:primaryBg text-white"
+                        className="primaryBg h-12 rounded-xl px-6 py-3 text-base font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         disabled={isSubmitting}
                     >
                         {isSubmitting ? (

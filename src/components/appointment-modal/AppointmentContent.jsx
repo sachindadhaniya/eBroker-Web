@@ -94,7 +94,7 @@ const AppointmentContent = ({
     const renderStep1 = () => (
         <>
             {/* Search Section */}
-            <section className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 bg-white newBorder rounded-2xl p-3 sm:p-4" >
+            <section className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 bg-card border border-border rounded-2xl p-3 sm:p-4" >
                 <p className="text-nowrap brandColor font-bold text-sm sm:text-base" role="status" aria-live="polite">
                     {t("showing")} {displayProperties?.length} {t("of")} {totalProperties} {t("properties")}
                 </p>
@@ -122,7 +122,7 @@ const AppointmentContent = ({
                     ))}
 
                     {displayProperties?.length === 0 && (
-                        <div className="flex items-center justify-center h-48 sm:h-64 text-gray-500" role="status">
+                        <div className="flex items-center justify-center h-48 sm:h-64 text-muted-foreground" role="status">
                             <p className="text-sm sm:text-base">{t("noPropertiesFoundMatchingSearch")}</p>
                         </div>
                     )}
@@ -177,7 +177,7 @@ const AppointmentContent = ({
 
     // Step 3: Confirmation
     const renderStep3 = () => (
-        <div className={`flex flex-col gap-4 sm:gap-6 h-full ${isMobile ? 'max-h-[50vh] sm:max-h-[60vh] overflow-y-auto pr-2' : ''}`}>
+        <div className={`flex flex-col gap-4 sm:gap-6 h-full ${isMobile ? 'max-h-[50vh] sm:max-h-[60vh] overflow-y-auto pe-2' : ''}`}>
             <AgentAndPropertyCard 
                 selectedProperty={selectedProperty} 
                 agentDetails={agentDetails}
@@ -190,10 +190,10 @@ const AppointmentContent = ({
                 onChangeClick={onResetAppointmentDetails}
                 isMobile={isMobile}
             />
-            <div className='newBorder rounded-2xl bg-white p-3 sm:p-4'>
+            <div className='border border-border rounded-2xl bg-card p-3 sm:p-4'>
                 <h3 className='brandColor font-medium text-sm sm:text-base pb-3 sm:pb-4'>
                     {t("message")}
-                    <span className="leadColor font-medium text-xs sm:text-sm ml-2">
+                    <span className="leadColor font-medium text-xs sm:text-sm ms-2">
                         {t("optional")}
                     </span>
                 </h3>
@@ -203,7 +203,7 @@ const AppointmentContent = ({
                     value={meetingNotes}
                     onChange={(e) => onMeetingNotesChange(e.target.value)}
                     placeholder={t("enterMeetingMessage")}
-                    className={`w-full newBorder p-3 sm:p-4 h-16 sm:h-20 md:h-24 primaryBackgroundBg leadColor resize-none outline-none rounded-lg text-sm sm:text-base`}
+                    className={`w-full border border-border p-3 sm:p-4 h-16 sm:h-20 md:h-24 primaryBackgroundBg leadColor resize-none outline-none rounded-lg text-sm sm:text-base`}
                 />
             </div>
         </div>

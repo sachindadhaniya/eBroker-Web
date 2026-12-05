@@ -13,7 +13,7 @@ import { getFollowingAgentsApi, toggleFollowAgentApi } from "@/api/apiRoutes";
 
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
-        <div className="bg-gray-50 border-y">
+        <div className="border-y border-border bg-muted/60">
             <div className="grid grid-cols-3 px-6 py-4">
 
                 {["w-10", "w-40", "w-32"].map((width, i) => (
@@ -22,15 +22,15 @@ const TableLoadingSkeleton = ({ itemLength }) => (
             </div>
         </div>
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
-            <div key={rowIndex} className="border-b px-6 py-4">
+            <div key={rowIndex} className="border-b border-border px-6 py-4">
 
-                <div className="grid grid-cols-3 gap-4 items-center">
+                <div className="grid grid-cols-3 items-center gap-4">
                     <Skeleton className="h-4 w-10" />
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center gap-3">
                         <Skeleton className="h-10 w-10 rounded-full" />
                         <Skeleton className="h-4 w-32" />
                     </div>
-                    <Skeleton className="h-8 w-24 rounded-lg" />
+                    <Skeleton className="h-8 w-24 rounded-xl" />
                 </div>
             </div>
         ))}
@@ -130,13 +130,13 @@ const UserFollowings = () => {
             accessor: "action",
             align: "center",
             renderCell: (agent) => (
-                <button
+                    <button
                     type="button"
                     onClick={() => handleUnfollow(agent)}
                     disabled={unfollowingId === (agent?.id ?? 0)}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border brandBorder bg-white px-3 py-2 text-sm font-medium brandColor transition-colors hover:bg-gray-50 disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                    <FiUserMinus className="h-4 w-4 flex-shrink-0" />
+                    <FiUserMinus className="h-4 w-4 shrink-0" />
                     <span>{t("unfollow")}</span>
                 </button>
             ),
@@ -144,9 +144,9 @@ const UserFollowings = () => {
     ];
 
     return (
-        <div className="flex flex-col rounded-2xl border w-full bg-white newBorderColor">
-            <div className="flex items-center justify-between border-b p-6 newBorderColor">
-                <h1 className="text-base md:text-xl font-bold brandColor">{t("followings")}</h1>
+        <div className="flex w-full flex-col rounded-2xl border border-border bg-card shadow-card">
+            <div className="flex items-center justify-between border-b border-border p-6">
+                <h1 className="text-base font-bold text-foreground md:text-xl">{t("followings")}</h1>
             </div>
 
             <div className="p-4">

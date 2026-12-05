@@ -23,7 +23,7 @@ const ROLE_CONFIG = {
     label: "Buyer Mode",
     description: "Browse & buy properties",
     icon: BiShoppingBag,
-    colorClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    colorClass: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
     badgeClass: "bg-emerald-600",
     landingRoute: "/",
   },
@@ -31,7 +31,7 @@ const ROLE_CONFIG = {
     label: "Owner Dashboard",
     description: "Manage your direct listings & leads",
     icon: BiHomeAlt,
-    colorClass: "bg-blue-50 text-blue-700 border-blue-200",
+    colorClass: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800",
     badgeClass: "bg-blue-600",
     landingRoute: "/owner/dashboard",
   },
@@ -39,7 +39,7 @@ const ROLE_CONFIG = {
     label: "Agent CRM",
     description: "Client leads, commission & marketing",
     icon: BiBriefcase,
-    colorClass: "bg-purple-50 text-purple-700 border-purple-200",
+    colorClass: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800",
     badgeClass: "bg-purple-600",
     landingRoute: "/agent/dashboard",
   },
@@ -47,7 +47,7 @@ const ROLE_CONFIG = {
     label: "Builder Portal",
     description: "Projects, unit inventory & booking matrix",
     icon: BiBuildingHouse,
-    colorClass: "bg-amber-50 text-amber-800 border-amber-300",
+    colorClass: "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800",
     badgeClass: "bg-amber-600",
     landingRoute: "/builder/dashboard",
   },
@@ -55,7 +55,7 @@ const ROLE_CONFIG = {
     label: "Builder Portal",
     description: "Projects, unit inventory & booking matrix",
     icon: BiBuildingHouse,
-    colorClass: "bg-amber-50 text-amber-800 border-amber-300",
+    colorClass: "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800",
     badgeClass: "bg-amber-600",
     landingRoute: "/builder/dashboard",
   },
@@ -63,7 +63,7 @@ const ROLE_CONFIG = {
     label: "Builder Team",
     description: "Site sales, gate passes & assigned leads",
     icon: BiBuildingHouse,
-    colorClass: "bg-teal-50 text-teal-800 border-teal-300",
+    colorClass: "bg-teal-50 text-teal-800 border-teal-300 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800",
     badgeClass: "bg-teal-600",
     landingRoute: "/builder-team/dashboard",
   },
@@ -71,7 +71,7 @@ const ROLE_CONFIG = {
     label: "Agency Portal",
     description: "Pooled quotas, branches & team roster",
     icon: BiBriefcase,
-    colorClass: "bg-indigo-50 text-indigo-800 border-indigo-300",
+    colorClass: "bg-indigo-50 text-indigo-800 border-indigo-300 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800",
     badgeClass: "bg-indigo-600",
     landingRoute: "/agency/dashboard",
   },
@@ -79,7 +79,7 @@ const ROLE_CONFIG = {
     label: "Agency Portal",
     description: "Pooled quotas, branches & team roster",
     icon: BiBriefcase,
-    colorClass: "bg-indigo-50 text-indigo-800 border-indigo-300",
+    colorClass: "bg-indigo-50 text-indigo-800 border-indigo-300 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800",
     badgeClass: "bg-indigo-600",
     landingRoute: "/agency/dashboard",
   },
@@ -244,7 +244,7 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         disabled={loading}
-        className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold shadow-xs transition-all duration-200 cursor-pointer ${
+        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-xs transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           currentConfig.colorClass
         } hover:shadow-sm ${isMobile ? "w-full justify-between" : ""}`}
         title="Click to switch workspace role"
@@ -262,15 +262,15 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
       {isOpen && (
         <div
           className={`absolute ${
-            isMobile ? "left-0 right-0 top-full" : "right-0 top-full mt-2"
-          } z-50 w-72 rounded-xl bg-white shadow-xl border border-gray-100 py-2 animate-in fade-in zoom-in-95 duration-150`}
+            isMobile ? "start-0 end-0 top-full" : "end-0 top-full mt-2"
+          } z-50 w-72 rounded-2xl bg-popover text-popover-foreground shadow-card border border-border py-2 animate-in fade-in zoom-in-95 duration-150`}
         >
           {/* Header */}
-          <div className="px-3.5 py-2 border-b border-gray-100 flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+          <div className="px-3.5 py-2 border-b border-border flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Select Workspace
             </span>
-            <span className="flex items-center gap-1 text-[11px] text-gray-500">
+            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
               <BiTransfer className="w-3.5 h-3.5" /> 1 Account • 1 Role
             </span>
           </div>
@@ -282,7 +282,7 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
                 label: roleKey,
                 description: "Role workspace",
                 icon: BiBriefcase,
-                colorClass: "bg-gray-50 text-gray-700",
+                colorClass: "bg-muted text-foreground",
               };
               const RoleIcon = config.icon;
               const isSelected = roleKey === currentRoleKey;
@@ -292,15 +292,15 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
                   key={roleKey}
                   type="button"
                   onClick={() => handleRoleSwitch(roleKey)}
-                  className={`w-full text-left px-3.5 py-2.5 flex items-start gap-3 hover:bg-gray-50 transition-colors ${
-                    isSelected ? "bg-emerald-50/50" : ""
+                  className={`w-full text-start px-3.5 py-2.5 flex items-start gap-3 hover:bg-muted/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    isSelected ? "bg-success/10" : ""
                   }`}
                 >
                   <div
-                    className={`mt-0.5 p-1.5 rounded-lg border flex-shrink-0 ${
+                    className={`mt-0.5 p-1.5 rounded-xl border flex-shrink-0 ${
                       isSelected
-                        ? "bg-emerald-600 text-white border-emerald-600"
-                        : "bg-gray-100 text-gray-600 border-gray-200"
+                        ? "bg-success text-success-foreground border-success"
+                        : "bg-muted text-muted-foreground border-border"
                     }`}
                   >
                     <RoleIcon className="w-4 h-4" />
@@ -309,16 +309,16 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
                     <div className="flex items-center justify-between">
                       <span
                         className={`text-xs font-semibold truncate ${
-                          isSelected ? "text-emerald-900" : "text-gray-900"
+                          isSelected ? "text-success" : "text-foreground"
                         }`}
                       >
                         {config.label}
                       </span>
                       {isSelected && (
-                        <BiCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                        <BiCheck className="w-4 h-4 text-success flex-shrink-0" />
                       )}
                     </div>
-                    <p className="text-[11px] text-gray-500 line-clamp-1 mt-0.5">
+                    <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
                       {config.description}
                     </p>
                   </div>
@@ -328,7 +328,7 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
           </div>
 
           {/* Context Footer */}
-          <div className="px-3.5 py-2 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+          <div className="px-3.5 py-2 bg-muted/40 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground">
             <span>Enterprise Multi-Role CRM</span>
             <button
               type="button"
@@ -336,14 +336,14 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
                 setIsOpen(false);
                 router.push('/developer/crm');
               }}
-              className="text-blue-600 hover:text-blue-700 font-bold hover:underline"
+              className="text-primary hover:text-primary/80 font-bold hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Open CRM Board →
             </button>
           </div>
           {contextData?.active_tenant && (
-            <div className="px-3.5 py-1.5 bg-gray-50 border-t border-gray-100 text-[10px] text-gray-500">
-              Tenant: <span className="font-semibold text-gray-700">{contextData.active_tenant.name}</span>
+            <div className="px-3.5 py-1.5 bg-muted/40 border-t border-border text-[10px] text-muted-foreground">
+              Tenant: <span className="font-semibold text-foreground">{contextData.active_tenant.name}</span>
             </div>
           )}
         </div>

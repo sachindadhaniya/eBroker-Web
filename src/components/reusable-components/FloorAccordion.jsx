@@ -51,11 +51,11 @@ const FloorAccordion = ({ plans }) => {
                   <AccordionTrigger className="flex-1 text-base font-medium hover:no-underline">
                     {plan?.title}
                   </AccordionTrigger>
-                  <div className="brandBg flex h-8 w-8 items-center justify-center rounded">
+                  <div className="brandBg flex h-8 w-8 items-center justify-center rounded-xl">
                     {activeKey === planId ? (
-                      <FaMinus className="text-xs text-white" />
+                      <FaMinus className="text-xs text-primary-foreground" />
                     ) : (
-                      <FaPlus className="text-xs text-white" />
+                      <FaPlus className="text-xs text-primary-foreground" />
                     )}
                   </div>
                 </div>

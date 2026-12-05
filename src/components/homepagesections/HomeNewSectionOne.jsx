@@ -21,7 +21,7 @@ import Link from 'next/link';
 
 // Define background colors using correct Tailwind arbitrary value syntax
 const primarySectionColor = "primaryBgLight";
-const secondarySectionColor = "bg-white";
+const secondarySectionColor = "bg-background";
 
 // Define a mapping from section type to background color class
 // Only include types that should have the primary color
@@ -109,16 +109,16 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
                         </CarouselContent>
                         {name === "user_recommendations_section" && data.length > 4 && (
                             <div className="text-center">
-                                <CustomLink href={buttonLink} className="mt-6 md:mt-8 xl:mt-12 inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 border border-black rounded-md text-black text-sm sm:text-base font-medium hover:brandBg hover:text-white transition-colors duration-200">
+                                <CustomLink href={buttonLink} className="mt-6 md:mt-8 xl:mt-12 inline-flex items-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3 border border-border bg-card rounded-xl text-foreground text-sm sm:text-base font-semibold shadow-soft-xs hover:brandBg hover:text-white hover:border-transparent transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                     {t(buttonText)}
                                     <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />
                                 </CustomLink>
                             </div>
                         )}
                         <div className="flex justify-center gap-6 mt-6 md:mt-8 xl:mt-12">
-                            <CarouselPrevious className="relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900" />
-                            <CarouselDots inactiveDotClassName="bg-[#181818]/[0.24]" />
-                            <CarouselNext className="relative left-0 right-0 h-10 w-10 translate-y-0 border-none bg-white !shadow-none hover:bg-gray-100 hover:text-gray-900" />
+                            <CarouselPrevious className="relative left-0 right-0 h-10 w-10 translate-y-0 border border-border bg-card text-foreground shadow-soft-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" />
+                            <CarouselDots inactiveDotClassName="bg-muted-foreground/30" />
+                            <CarouselNext className="relative left-0 right-0 h-10 w-10 translate-y-0 border border-border bg-card text-foreground shadow-soft-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" />
                         </div>
                     </Carousel>
                 </div>
@@ -147,7 +147,7 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
                     onTouchStart={isMobile && displayData?.length > 1 ? autoplayPlugin.current.stop : undefined}
                     onTouchEnd={isMobile && displayData?.length > 1 ? () => setTimeout(() => autoplayPlugin.current.reset(), 1000) : undefined}
                 >
-                    <CarouselContent className={isMobile && sectionType !== "categories_section" ? "-ml-8" : ""} containerClassName={isMobile ? "py-4" : "md:!py-0"}>
+                    <CarouselContent className={isMobile && sectionType !== "categories_section" ? "-ms-8" : ""} containerClassName={isMobile ? "py-4" : "md:!py-0"}>
                         {gridItems?.map((element) => (
                             <CarouselItem key={element.id} className={`${sectionType === "categories_section" ? "basis-1/2 md:basis-1/3 lg:basis-1/4" : "basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 " + (isMobile ? "flex justify-center" : "")} `}>
                                 {sectionType === "featured_projects_section" ? (
@@ -219,7 +219,7 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
                 <div className='flex flex-col gap-4 md:gap-6 xl:gap-12 items-center'>
 
                     {/* Section Title */}
-                    <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-center text-gray-800 max-w-2xl mx-auto">{sectionTitle}</h2>
+                    <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-center text-foreground max-w-2xl mx-auto">{sectionTitle}</h2>
 
                     {renderContent()}
 
@@ -233,7 +233,7 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
                                         dispatch(setLockedFilter("location"));
                                     }
                                 }}
-                                className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-4 lg:py-3 border border-black rounded-md text-black text-sm sm:text-base font-medium hover:brandBg hover:text-white transition-colors duration-200"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3 border border-border bg-card rounded-xl text-foreground text-sm sm:text-base font-semibold shadow-soft-xs hover:brandBg hover:text-white hover:border-transparent transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {t(buttonText)}
                                 <ArrowRight size={16} className={`${isRtl ? "rotate-180" : ""}`} />

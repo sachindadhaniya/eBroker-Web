@@ -169,8 +169,8 @@ const PropertyGallery = ({
           </CarouselContent>
           {totalSlides > 1 ? (
             <>
-              <CarouselPrevious className="left-2 z-10 h-12 w-8 rounded-none bg-white/80 hover:bg-white sm:h-16 sm:w-10" />
-              <CarouselNext className="right-2 z-10 h-12 w-8 rounded-none bg-white/80 hover:bg-white sm:h-16 sm:w-10" />
+              <CarouselPrevious className="start-3 z-10 h-11 w-9 rounded-xl bg-card/85 text-foreground border border-border shadow-soft-sm backdrop-blur-sm hover:bg-card sm:h-14 sm:w-10" />
+              <CarouselNext className="end-3 z-10 h-11 w-9 rounded-xl bg-card/85 text-foreground border border-border shadow-soft-sm backdrop-blur-sm hover:bg-card sm:h-14 sm:w-10" />
             </>
           ) : null}
         </Carousel>
@@ -181,7 +181,7 @@ const PropertyGallery = ({
         <div className="no-scrollbar relative bottom-14 md:bottom-[60px] left-0 right-0 z-10 mx-auto justify-center gap-4 flex">
           {/* Title image thumbnail */}
           <div
-            className={`h-[60px] md:h-[100px] md:min-w-[110px] lg:min-w-[150px] cursor-pointer rounded-xl ring-4 ring-white ring-offset-2 transition-all ${activeImage === titleImage && !isVideoActive ? "ring-4 ring-white ring-offset-2" : ""}`}
+            className={`h-[60px] md:h-[100px] md:min-w-[110px] lg:min-w-[150px] cursor-pointer rounded-xl ring-2 ring-offset-2 ring-offset-background transition-all ${activeImage === titleImage && !isVideoActive ? "ring-primary shadow-soft-md" : "ring-card/90"}`}
             onClick={() => {
               handleLightboxClick(0);
             }}
@@ -202,7 +202,7 @@ const PropertyGallery = ({
             return (
               <div
                 key={actualIndex}
-                className={`h-[60px] w-[150px] md:h-[100px] md:w-[110px] lg:w-[150px] cursor-pointer rounded-xl ring-4 ring-white ring-offset-2 transition-all relative ${activeImage === image ? "ring-4 ring-white ring-offset-2" : ""}`}
+                className={`h-[60px] w-[150px] md:h-[100px] md:w-[110px] lg:w-[150px] cursor-pointer rounded-xl ring-2 ring-offset-2 ring-offset-background transition-all relative ${activeImage === image ? "ring-primary shadow-soft-md" : "ring-card/90"}`}
                 onClick={() => {
                   if (isLastThumbnail) {
                     handleLightboxClick(totalImages - 1); // Open lightbox to last image
@@ -219,8 +219,8 @@ const PropertyGallery = ({
                 />
 
                 {isLastThumbnail && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-xl">
-                    <span className="brandColor rounded-lg py-2 px-4 bg-white font-medium flex items-center gap-2">
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-[1px] rounded-xl">
+                    <span className="text-foreground rounded-xl py-2 px-4 bg-card/95 border border-border font-semibold text-sm flex items-center gap-2 shadow-soft-sm">
                       <span className="hidden md:block">{t("seeAll")}</span>
                       <FaArrowRight className="rtl:rotate-180" />
                     </span>

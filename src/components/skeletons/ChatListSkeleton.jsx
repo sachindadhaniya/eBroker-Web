@@ -7,11 +7,11 @@ const ChatListSkeleton = ({ count = 5 }) => {
                 <div key={index} className="flex items-center p-4 border-b">
                     {/* Sender avatar skeleton */}
                     <div className="relative shrink-0">
-                        <Skeleton className="h-10 w-10 md:h-12 md:w-12 rounded-full bg-gray-200" />
+                        <Skeleton className="h-10 w-10 md:h-12 md:w-12 rounded-full bg-muted" />
                     </div>
 
                     {/* Content skeleton */}
-                    <div className="ml-3 flex flex-1 flex-col gap-1.5 overflow-hidden">
+                    <div className="ms-3 flex flex-1 flex-col gap-1.5 overflow-hidden">
                         <div className="flex items-center gap-1">
                             {/* Name skeleton */}
                             <Skeleton className="h-4 w-24 md:w-32" />

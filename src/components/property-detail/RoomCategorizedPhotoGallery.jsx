@@ -104,29 +104,29 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
     };
 
     return (
-        <div className="bg-white rounded-3xl p-6 shadow-xl border border-gray-100 my-6">
+        <div className="bg-card rounded-2xl p-6 shadow-card border border-border my-6">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
                 <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-2.5 py-0.5 rounded-full border border-indigo-500/25">
                         AI-Tagged Photo Intelligence
                     </span>
-                    <h3 className="text-xl font-bold text-gray-900 mt-1">
+                    <h3 className="text-xl font-bold text-foreground mt-1.5">
                         Explore Rooms & Detected Architectural Features
                     </h3>
                 </div>
 
                 {/* Category Tabs */}
-                <div className="flex flex-wrap gap-1.5 bg-gray-50 p-1.5 rounded-2xl border border-gray-200">
+                <div className="flex flex-wrap gap-1.5 bg-muted/50 p-1.5 rounded-2xl border border-border">
                     {categories.map(cat => (
                         <button
                             key={cat.key}
                             type="button"
                             onClick={() => setSelectedCategory(cat.key)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                 selectedCategory === cat.key
-                                    ? 'bg-indigo-600 text-white shadow'
-                                    : 'text-gray-600 hover:text-gray-900 hover:bg-white'
+                                    ? 'bg-indigo-600 text-white shadow-soft-xs'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-card'
                             }`}
                         >
                             {cat.label}
@@ -142,7 +142,7 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                     const currentImg = isStaged ? stagedState[photo.id] : photo.image_url;
 
                     return (
-                        <div key={idx} className="bg-gray-50 rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition">
+                        <div key={idx} className="bg-background rounded-2xl overflow-hidden border border-border shadow-soft-xs hover:shadow-card transition">
                             <div className="relative aspect-video bg-slate-900">
                                 <img
                                     src={currentImg}
@@ -151,13 +151,13 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                                 />
 
                                 {/* Category Tag */}
-                                <span className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
+                                <span className="absolute top-3 start-3 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
                                     {photo.room_category?.replace('_', ' ')}
                                 </span>
 
                                 {/* Staging State Badge */}
                                 {isStaged && (
-                                    <span className="absolute top-3 right-3 bg-emerald-500 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-md shadow">
+                                    <span className="absolute top-3 end-3 bg-emerald-500 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-md shadow">
                                         ✨ Modern Indian Staged
                                     </span>
                                 )}
@@ -168,12 +168,12 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                                 {/* Detected Amenities Chips */}
                                 {photo.detected_amenities && photo.detected_amenities.length > 0 && (
                                     <div>
-                                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">
+                                        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
                                             Detected Amenities
                                         </span>
                                         <div className="flex flex-wrap gap-1">
                                             {photo.detected_amenities.slice(0, 3).map((amenity, i) => (
-                                                <span key={i} className="text-[10px] bg-white text-gray-700 font-medium px-2 py-0.5 rounded-md border border-gray-200">
+                                                <span key={i} className="text-[10px] bg-card text-foreground font-medium px-2 py-0.5 rounded-md border border-border">
                                                     ✓ {amenity}
                                                 </span>
                                             ))}
@@ -183,12 +183,12 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
 
                                 {/* AI Virtual Staging Action */}
                                 {photo.is_empty_room && (
-                                    <div className="pt-2 border-t border-gray-200 flex gap-2">
+                                    <div className="pt-2 border-t border-border flex gap-2">
                                         {!isStaged ? (
                                             <button
                                                 type="button"
                                                 onClick={() => handleVirtualStage(photo)}
-                                                className="flex-1 py-1.5 px-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center justify-center gap-1.5"
+                                                className="flex-1 py-1.5 px-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             >
                                                 <span>✨</span> AI Furnish This Room
                                             </button>
@@ -196,7 +196,7 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                                             <button
                                                 type="button"
                                                 onClick={() => setInteriorModalPhoto(photo)}
-                                                className="flex-1 py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition"
+                                                className="flex-1 py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             >
                                                 📐 Get Turnkey Interior Quote
                                             </button>
@@ -212,15 +212,15 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
             {/* Turnkey Interior Lead Modal */}
             {interiorModalPhoto && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-                        <div className="flex justify-between items-center border-b pb-3">
-                            <h4 className="font-bold text-base text-gray-900">
+                    <div className="bg-card rounded-2xl p-6 max-w-md w-full shadow-soft-lg border border-border">
+                        <div className="flex justify-between items-center border-b border-border pb-3">
+                            <h4 className="font-bold text-base text-foreground">
                                 📐 Get Turnkey Interior Execution Quote
                             </h4>
                             <button
                                 type="button"
                                 onClick={() => { setInteriorModalPhoto(null); setLeadSubmitted(false); }}
-                                className="text-gray-400 hover:text-gray-600"
+                                className="text-muted-foreground hover:text-foreground rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 ✕
                             </button>
@@ -229,30 +229,30 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                         {leadSubmitted ? (
                             <div className="py-8 text-center space-y-3">
                                 <span className="text-4xl">🎉</span>
-                                <h5 className="font-bold text-lg text-emerald-800">Interior Request Received!</h5>
-                                <p className="text-xs text-gray-600">
+                                <h5 className="font-bold text-lg text-emerald-600 dark:text-emerald-400">Interior Request Received!</h5>
+                                <p className="text-xs text-muted-foreground">
                                     Our turnkey interior design partners will contact you within 24 hours with a 3D moodboard and itemized cost estimate.
                                 </p>
                                 <button
                                     type="button"
                                     onClick={() => { setInteriorModalPhoto(null); setLeadSubmitted(false); }}
-                                    className="mt-4 px-4 py-2 bg-indigo-600 text-white font-bold text-xs rounded-xl"
+                                    className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     Done
                                 </button>
                             </div>
                         ) : (
                             <form onSubmit={handleInteriorQuoteSubmit} className="space-y-4 mt-4">
-                                <p className="text-xs text-gray-600">
+                                <p className="text-xs text-muted-foreground">
                                     Love the AI-staged Modern Indian look? Get verified local turnkey interior designers to execute this exact aesthetic within your budget.
                                 </p>
 
                                 <div>
-                                    <label className="text-xs font-bold text-gray-700">Full Name</label>
+                                    <label className="text-xs font-bold text-foreground">Full Name</label>
                                     <input
                                         type="text"
                                         required
-                                        className="w-full mt-1 px-3 py-2 border rounded-xl text-sm"
+                                        className="w-full mt-1 px-3 py-2 border border-input bg-background text-foreground rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                                         placeholder="Karan Verma"
                                         value={leadName}
                                         onChange={(e) => setLeadName(e.target.value)}
@@ -260,11 +260,11 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                                 </div>
 
                                 <div>
-                                    <label className="text-xs font-bold text-gray-700">Mobile Number</label>
+                                    <label className="text-xs font-bold text-foreground">Mobile Number</label>
                                     <input
                                         type="text"
                                         required
-                                        className="w-full mt-1 px-3 py-2 border rounded-xl text-sm"
+                                        className="w-full mt-1 px-3 py-2 border border-input bg-background text-foreground rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                                         placeholder="+91 98250 12345"
                                         value={leadPhone}
                                         onChange={(e) => setLeadPhone(e.target.value)}
@@ -272,9 +272,9 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                                 </div>
 
                                 <div>
-                                    <label className="text-xs font-bold text-gray-700">Estimated Budget Range</label>
+                                    <label className="text-xs font-bold text-foreground">Estimated Budget Range</label>
                                     <select
-                                        className="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-semibold"
+                                        className="w-full mt-1 px-3 py-2 border border-input bg-background text-foreground rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ring"
                                         value={budgetRange}
                                         onChange={(e) => setBudgetRange(e.target.value)}
                                     >
@@ -287,7 +287,7 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
 
                                 <button
                                     type="submit"
-                                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-lg transition"
+                                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-soft-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     Submit Interior Quote Request
                                 </button>

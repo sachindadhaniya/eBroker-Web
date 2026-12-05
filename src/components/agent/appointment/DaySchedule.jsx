@@ -55,13 +55,13 @@ const DaySchedule = ({
                     <Switch
                         checked={isEnabled}
                         onCheckedChange={(checked) => onToggle(day, checked)}
-                        className="data-[state=checked]:primaryBg data-[state=unchecked]:bg-[#E7E7E7] h-[22px] w-[42px] sm:h-[26px] sm:w-[46px] [&>span]:data-[state=checked]:!translate-x-[22px] [&>span]:data-[state=unchecked]:!translate-x-0.5"
+                        className="data-[state=checked]:bg-primary data-[state=unchecked]:bg-muted h-[22px] w-[42px] sm:h-[26px] sm:w-[46px] [&>span]:data-[state=checked]:!translate-x-[22px] [&>span]:data-[state=unchecked]:!translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                     <div className="flex items-center gap-1">
-                        <span className="text-sm sm:text-base font-semibold brandColor">
+                        <span className="text-sm sm:text-base font-semibold text-foreground">
                             {t(day?.toLowerCase())}
                         </span>
-                        <span className="text-sm sm:text-base font-semibold brandColor">:</span>
+                        <span className="text-sm sm:text-base font-semibold text-foreground">:</span>
                     </div>
                 </div>
             </div>
@@ -84,7 +84,7 @@ const DaySchedule = ({
                                                 onTimeSlotChange(index, "start", newTime24Hour);
                                             }}
                                             placeholder="Select start time"
-                                            className="primaryBackgroundBg h-11 rounded text-xs"
+                                            className="bg-background border-input h-11 rounded-xl text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             aria-label={`Select start time for ${day}`}
                                             format12Hour={true}
                                         />
@@ -100,7 +100,7 @@ const DaySchedule = ({
                                                 onTimeSlotChange(index, "end", newTime24Hour);
                                             }}
                                             placeholder="Select end time"
-                                            className="primaryBackgroundBg h-11 rounded text-xs"
+                                            className="bg-background border-input h-11 rounded-xl text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             aria-label={`Select end time for ${day}`}
                                             format12Hour={true}
                                         />
@@ -115,7 +115,7 @@ const DaySchedule = ({
                                         variant="outline"
                                         size="sm"
                                         onClick={() => onRemoveTimeSlot(index)}
-                                        className="h-11 w-11 p-0 border-[1.5px] redColor border-red-200 hover:redBgLight12 hover:text-red-700 rounded"
+                                        className="h-11 w-11 p-0 border-[1.5px] text-destructive border-destructive/30 bg-destructive/10 hover:bg-destructive/20 hover:text-destructive rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         aria-label={`Remove time slot ${index + 1} for ${day}`}
                                     >
                                         <FiMinus className="h-5 w-5" />
@@ -128,7 +128,7 @@ const DaySchedule = ({
                                             variant="outline"
                                             size="icon"
                                             onClick={onAddTimeSlot}
-                                            className="h-11 w-11 border-[1.5px] primaryBorderColor primaryColor hover:primaryBg hover:text-white rounded"
+                                            className="h-11 w-11 border-[1.5px] border-primary/40 text-primary bg-primary/10 hover:bg-primary hover:text-primary-foreground rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             aria-label={`Add new time slot for ${day}`}
                                         >
                                             <FiPlus className="h-5 w-5" />
@@ -141,8 +141,8 @@ const DaySchedule = ({
                     </div>
                 ) : (
                     <div className="w-full">
-                        <div className="h-11 w-full primaryBackgroundBg newBorderColor border-[1.5px] rounded px-3 flex items-center">
-                            <span className="leadColor font-medium text-xs">{t("closed")}</span>
+                        <div className="h-11 w-full bg-muted border border-border rounded-xl px-3 flex items-center">
+                            <span className="text-muted-foreground font-medium text-xs">{t("closed")}</span>
                         </div>
                     </div>
                 )}

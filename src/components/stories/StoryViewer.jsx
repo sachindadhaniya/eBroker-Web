@@ -38,7 +38,7 @@ const PremiumAccessOverlay = ({
   onPrimaryClick,
   secondaryLabel,
   onSecondaryClick,
-  secondaryButtonClassName = "border-white/40 rounded-full",
+  secondaryButtonClassName = "border-white/40 rounded-xl",
   children,
 }) => {
   const t = useTranslation();
@@ -62,7 +62,7 @@ const PremiumAccessOverlay = ({
             onPrimaryClick();
           }}
           onTouchEnd={(e) => e.stopPropagation()}
-          className="bg-white hover:bg-gray-100 text-black font-semibold px-8 py-2.5 rounded-full shadow-md transition-colors text-sm cursor-pointer"
+          className="bg-card hover:bg-muted text-foreground font-semibold px-8 py-2.5 rounded-xl shadow-md transition-colors text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {primaryLabel ?? t("viewPlans")}
         </button>
@@ -74,7 +74,7 @@ const PremiumAccessOverlay = ({
           onSecondaryClick();
         }}
         onTouchEnd={(e) => e.stopPropagation()}
-        className={`w-full border text-white font-medium py-3 text-sm cursor-pointer hover:bg-white/10 transition-colors ${secondaryButtonClassName}`}
+        className={`w-full border text-white font-medium py-3 text-sm cursor-pointer hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${secondaryButtonClassName}`}
       >
         {secondaryLabel ?? t("skipToNext")}
       </button>
@@ -523,7 +523,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
 
       <button
         onClick={handleClose}
-        className="!hidden md:!flex absolute top-6 right-6 rtl:!right-auto rtl:!left-6 w-10 h-10 rounded-full bg-white text-black items-center justify-center hover:bg-gray-100 transition-colors z-[10000] focus:outline-none cursor-pointer shadow-md"
+        className="!hidden md:!flex absolute top-6 end-6 w-10 h-10 rounded-xl bg-card text-foreground items-center justify-center hover:bg-muted transition-colors z-[10000] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer shadow-md"
         aria-label={t("closeStories")}
       >
         <IoClose className="h-6 w-6" />
@@ -532,18 +532,18 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
       {/* Desktop navigation side buttons */}
       <button
         onClick={handlePrev}
-        className={`hidden md:flex items-center justify-center absolute ${isRtl ? "right-4" : "left-4"} w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white z-50 cursor-pointer`}
+        className="hidden md:flex items-center justify-center absolute start-4 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white z-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Previous Agent"
       >
-        <IoChevronBack className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
+        <IoChevronBack className="h-4 w-4 rtl:rotate-180" />
       </button>
 
       <button
         onClick={handleNext}
-        className={`hidden md:flex items-center justify-center absolute ${isRtl ? "left-4" : "right-4"} w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white z-50 cursor-pointer`}
+        className="hidden md:flex items-center justify-center absolute end-4 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white z-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Next Agent"
       >
-        <IoChevronForward className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
+        <IoChevronForward className="h-4 w-4 rtl:rotate-180" />
       </button>
 
       {/* Main player box */}
@@ -573,7 +573,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
         />
 
         {/* Top Header details */}
-        <div className="absolute top-8 left-4 right-4 flex items-center justify-between z-40">
+        <div className="absolute top-8 inset-x-4 flex items-center justify-between z-40">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden border border-white/20 bg-white p-[2px] shrink-0">
               <ImageWithPlaceholder
@@ -613,7 +613,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
             {!isPremiumLocked && !isGuestLimitReached && (
               <button
                 onClick={() => setIsPaused(!isPaused)}
-                className="text-white hover:text-gray-300 bg-black/40 rounded-full p-2 focus:outline-none cursor-pointer"
+                className="text-white hover:text-white/80 bg-black/40 rounded-xl p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 aria-label={isPaused ? t("play") : t("pause")}
               >
                 {isPaused ? <IoPlay className="h-5 w-5" /> : <IoPause className="h-5 w-5" />}
@@ -623,7 +623,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
             {currentStory?.media_type === "video" && !isPremiumLocked && !isGuestLimitReached && (
               <button
                 onClick={() => setMuted(!muted)}
-                className="text-white hover:text-gray-300 bg-black/40 rounded-full p-2 focus:outline-none cursor-pointer"
+                className="text-white hover:text-white/80 bg-black/40 rounded-xl p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 aria-label={t("toggleSound")}
               >
                 {muted ? <IoVolumeMute className="h-5 w-5" /> : <IoVolumeHigh className="h-5 w-5" />}
@@ -732,13 +732,13 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
               <div className="flex gap-4 w-full justify-center">
                 <button
                   onClick={handleLoginRedirect}
-                  className="primaryBg hover:opacity-90 text-white font-semibold px-6 py-2.5 rounded-lg shadow-md transition-opacity text-sm cursor-pointer"
+                  className="primaryBg hover:opacity-90 text-white font-semibold px-6 py-2.5 rounded-xl shadow-md transition-opacity text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {t("signIn")}
                 </button>
                 <button
                   onClick={handleClose}
-                  className="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-6 py-2.5 rounded-lg transition-colors text-sm cursor-pointer"
+                  className="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {t("cancel")}
                 </button>
@@ -758,7 +758,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
               iconBg=""
               onPrimaryClick={handleUnlockPackage}
               onSecondaryClick={handleNext}
-              secondaryButtonClassName="border-white rounded-lg"
+              secondaryButtonClassName="border-white rounded-xl"
             >
               <p className="text-sm text-gray-300 mb-2">
                 {lockedPremiumCount} {t("premiumStoriesLockedSuffix")}
@@ -780,7 +780,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
               const prefix = linkedEntity?.type === "project" ? "project-details" : "property-details";
               router.push(`/${prefix}/${targetSlug}/?lang=${lang}`);
             }}
-            className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-md rounded-2xl p-2.5 flex items-center gap-3 shadow-lg z-40 text-white cursor-pointer"
+            className="absolute bottom-4 inset-x-4 bg-black/60 backdrop-blur-md rounded-2xl p-2.5 flex items-center gap-3 shadow-card z-40 text-white cursor-pointer"
           >
             <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-white/10 relative">
               <ImageWithPlaceholder
@@ -809,10 +809,10 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
               ) : null}
             </div>
 
-            <div className="flex items-center bg-[#FFFFFF1F] rounded-[48px] p-3 gap-3 shrink-0">
+            <div className="flex items-center bg-white/15 rounded-2xl p-2.5 gap-3 shrink-0">
               <button
                 onClick={handleShareClick}
-                className="text-white hover:text-gray-300 focus:outline-none cursor-pointer"
+                className="text-white hover:text-white/80 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 aria-label={t("share")}
               >
                 <FiShare2 className="h-[18px] w-[18px]" />
@@ -824,7 +824,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
                 <button
                   onClick={handleFavoriteToggle}
                   disabled={isFavLoading}
-                  className={`text-white hover:text-gray-300 focus:outline-none cursor-pointer ${isFavLoading ? "opacity-50 cursor-not-allowed" : ""}`}
+                  className={`text-white hover:text-white/80 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${isFavLoading ? "opacity-50 cursor-not-allowed" : ""}`}
                   aria-label={isEntityLiked ? t("removeFromFavorites") : t("addToFavorites")}
                 >
                   {isEntityLiked ? (

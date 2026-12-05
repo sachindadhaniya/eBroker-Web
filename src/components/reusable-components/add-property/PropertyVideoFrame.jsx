@@ -28,7 +28,7 @@ const PropertyVideoFrame = ({
     const t = useTranslation();
 
     return (
-        <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+        <div className="w-full bg-card text-card-foreground shadow-card rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
             {/* Header */}
             <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
@@ -57,7 +57,7 @@ const PropertyVideoFrame = ({
                         value={videoType || "youtubeLink"}
                         onValueChange={(value) => handleVideoTypeChange(value)}
                     >
-                        <SelectTrigger id="video-type" className="w-full h-12 px-4 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor focus:ring-0 focus:primaryBorderColor">
+                        <SelectTrigger id="video-type" className="w-full h-12 px-4 primaryBackgroundBg border newBorderColor rounded-xl text-sm sm:text-base brandColor focus:ring-0 focus:primaryBorderColor focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <SelectValue placeholder={t("selectVideoType")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -90,7 +90,7 @@ const PropertyVideoFrame = ({
                             value={mediaFormData.videoLink || ""}
                             onChange={handleVideoInputChange}
                             placeholder={t("pasteVideoUrl")}
-                            className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors"
+                            className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-xl text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor focus-visible:ring-2 focus-visible:ring-ring transition-colors"
                         />
                     </div>
                 )}
@@ -106,7 +106,7 @@ const PropertyVideoFrame = ({
 
                         {/* Existing server-side video (edit mode) */}
                         {isEditing && mediaFormData.videoLink && !mediaFormData.customVideo && (
-                            <div className="relative rounded-lg overflow-hidden border newBorderColor bg-black max-w-md">
+                            <div className="relative rounded-xl overflow-hidden border newBorderColor bg-black max-w-md">
                                 <video
                                     src={mediaFormData.videoLink}
                                     controls
@@ -114,7 +114,7 @@ const PropertyVideoFrame = ({
                                 />
                                 <button
                                     type="button"
-                                    className="absolute top-2 right-2 bg-black/70 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer"
+                                    className="absolute top-2 end-2 bg-black/70 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() => {
                                         setMediaFormData(prev => ({ ...prev, videoLink: '' }))
                                         if (isEditing && setShouldRemoveVideo) {
@@ -130,19 +130,19 @@ const PropertyVideoFrame = ({
                         {/* Drop zone for new upload */}
                         <div
                             {...getVideoRootProps()}
-                            className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-lg p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-neutral-400 min-h-[135px] ${
+                            className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-xl p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-primary/60 min-h-[135px] ${
                                 isVideoDragActive ? 'primaryBorderColor primaryBgLight08' : ''
                             }`}
                         >
                             <input {...getVideoInputProps()} />
                             {mediaFormData.customVideo ? (
-                                <div className="flex items-center justify-between w-full px-3 py-2 bg-white rounded-md border newBorderColor">
+                                <div className="flex items-center justify-between w-full px-3 py-2 bg-background text-foreground rounded-xl border newBorderColor">
                                     <span className="text-sm font-medium brandColor truncate">
                                         {mediaFormData.customVideo.name}
                                     </span>
                                     <button
                                         type="button"
-                                        className="ml-2 bg-black/80 hover:bg-black rounded-full p-1 text-white transition-colors shrink-0 cursor-pointer"
+                                        className="ms-2 bg-black/80 hover:bg-black rounded-full p-1 text-white transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             setMediaFormData(prev => ({ ...prev, customVideo: null }));

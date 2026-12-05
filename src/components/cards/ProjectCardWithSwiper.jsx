@@ -11,7 +11,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
 import { handlePackageCheck, resolveLocalizedUrl } from "@/utils/helperFunction";
-import { ReactSVG } from "react-svg";
+import CardSvgIcon from "./CardSvgIcon";
 import Swal from "sweetalert2";
 import { setRole } from "@/redux/slices/authSlice";
 import { featuredIcon, premiumIcon } from "@/assets/svg";
@@ -225,7 +225,7 @@ const ProjectCardWithSwiper = ({ data }) => {
 
   return (
     <div
-      className="group mx-auto flex w-full cursor-pointer flex-col gap-4 rounded-3xl border newBorderColor bg-white p-3 md:p-4 hover:cardHoverShadow transition-all duration-300 will-change-transform"
+      className="group mx-auto flex w-full cursor-pointer flex-col gap-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-3.5 shadow-sm transition-all duration-300 ease-out will-change-transform hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/[0.06] dark:hover:shadow-black/40 hover:border-slate-300/90 dark:hover:border-slate-700"
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
       onMouseEnter={() => setIsHovered(true)}
@@ -235,21 +235,25 @@ const ProjectCardWithSwiper = ({ data }) => {
       dir={isRtl ? "rtl" : "ltr"}
     >
       {/* Image Carousel */}
-      <div className="relative w-full overflow-hidden rounded-2xl">
+      <div className="relative w-full overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
         {renderCarousel()}
 
         {/* Project Type Badge + Premium / Featured icons — no favourite button for projects */}
-        <div className="absolute left-3 right-3 top-3 md:left-2 md:right-2 md:top-2 xl:left-4 xl:right-4 xl:top-4 z-[5] flex items-center justify-between gap-2">
-          <div className="primaryBg min-w-0 max-w-full truncate rounded-2xl p-1.5 text-xs lg:text-sm font-bold text-white md:p-2">
+        <div className="absolute left-3 right-3 top-3 z-[5] flex items-center justify-between gap-2">
+          <div className="primaryBg min-w-0 max-w-full truncate rounded-lg px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-md">
             {t(data?.type)}
           </div>
 
           {(data?.is_premium || data?.is_promoted) && (
-            <div className="flex shrink-0 items-center gap-2">
-              {data?.is_premium && premiumIcon()}
+            <div className="flex shrink-0 items-center gap-1.5">
+              {data?.is_premium && (
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-50/95 dark:bg-slate-900/90 shadow-sm ring-1 ring-amber-200/70 dark:ring-amber-500/30">
+                  {premiumIcon()}
+                </span>
+              )}
               {data?.is_promoted && (
                 <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full brandBg bg-opacity-75"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/80 backdrop-blur-md ring-1 ring-white/20 shadow-sm"
                   aria-label={t("featured")}
                   title={t("featured")}
                 >
@@ -262,53 +266,40 @@ const ProjectCardWithSwiper = ({ data }) => {
       </div>
 
       {/* Content */}
-      <div className="flex w-full flex-col gap-3">
+      <div className="flex w-full flex-col gap-2.5 px-0.5">
         {/* Category */}
-        <div className="flex items-center gap-2">
-          <ReactSVG
+        <div className="flex items-center gap-1.5 w-fit rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1">
+          <CardSvgIcon
             src={data?.category?.image}
-            beforeInjection={(svg) => {
-              svg.setAttribute("style", `height: 100%; width: 100%;`);
-              svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-                const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
-                const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-                if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
-                  el.style.stroke = "var(--primary-color)";
-                  el.style.fill = "none";
-                } else {
-                  el.style.fill = "var(--primary-color)";
-                }
-              });
-            }}
-            className="flex h-5 w-5 shrink-0 items-center justify-center object-contain"
             alt={
               data?.category?.translated_name ||
               data?.category?.name ||
               "category icon"
             }
+            color="var(--primary-color)"
           />
-          <span className="line-clamp-1 text-sm font-bold brandColor">
+          <span className="line-clamp-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
             {data?.category?.translated_name || data?.category?.category}
           </span>
         </div>
 
         <div className="flex w-full items-end justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h3 className="primaryColor truncate text-lg md:text-xl font-bold">
+            <h3 className="text-slate-900 dark:text-slate-100 group-hover:primaryColor transition-colors truncate text-base md:text-lg font-bold tracking-tight">
               {title}
             </h3>
-            <p className="leadColor flex items-center gap-1 truncate text-sm font-medium md:text-base">
-              <IoLocationOutline className="h-3 md:h-5 w-3 md:w-5 shrink-0" />
+            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate text-xs sm:text-sm font-medium">
+              <IoLocationOutline className="h-4 w-4 shrink-0" />
               <span className="truncate">{location}</span>
             </p>
           </div>
           <button
-            className="flex h-12 w-12 md:w-8 md:h-8 xl:h-12 xl:w-12 shrink-0 items-center justify-center rounded-full primaryBackgroundBg leadColor group-hover:text-white transition-all duration-300 group-hover:brandBg"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 group-hover:text-white transition-all duration-300 group-hover:primaryBg"
             aria-label={`View ${title}`}
             tabIndex={-1}
           >
             <FiArrowUpRight
-              className={`shrink-0  ${isRtl ? "-rotate-90" : ""}`}
+              className={`shrink-0 text-lg ${isRtl ? "-rotate-90" : ""}`}
             />
           </button>
         </div>

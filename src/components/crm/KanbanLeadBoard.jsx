@@ -7,14 +7,14 @@ import {
 import LeadDetailDrawer from './LeadDetailDrawer';
 
 const STAGE_CONFIG = {
-  NEW: { label: 'New Inquiries', color: 'border-blue-500 bg-blue-50/40 text-blue-700', badge: 'bg-blue-100 text-blue-800' },
-  ASSIGNED: { label: 'Assigned', color: 'border-indigo-500 bg-indigo-50/40 text-indigo-700', badge: 'bg-indigo-100 text-indigo-800' },
-  CONTACTED: { label: 'Contacted', color: 'border-cyan-500 bg-cyan-50/40 text-cyan-700', badge: 'bg-cyan-100 text-cyan-800' },
-  QUALIFIED: { label: 'Qualified', color: 'border-teal-500 bg-teal-50/40 text-teal-700', badge: 'bg-teal-100 text-teal-800' },
-  SITE_VISIT_SCHEDULED: { label: 'Site Visit', color: 'border-purple-500 bg-purple-50/40 text-purple-700', badge: 'bg-purple-100 text-purple-800' },
-  NEGOTIATION: { label: 'Negotiation', color: 'border-amber-500 bg-amber-50/40 text-amber-700', badge: 'bg-amber-100 text-amber-800' },
-  DEAL_WON: { label: 'Deal Won', color: 'border-emerald-500 bg-emerald-50/40 text-emerald-700', badge: 'bg-emerald-100 text-emerald-800' },
-  LOST: { label: 'Lost / Inactive', color: 'border-gray-400 bg-gray-50/40 text-gray-600', badge: 'bg-gray-200 text-gray-700' },
+  NEW: { label: 'New Inquiries', color: 'border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400', badge: 'bg-blue-500/15 text-blue-700 dark:text-blue-300' },
+  ASSIGNED: { label: 'Assigned', color: 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400', badge: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' },
+  CONTACTED: { label: 'Contacted', color: 'border-cyan-500 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400', badge: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300' },
+  QUALIFIED: { label: 'Qualified', color: 'border-teal-500 bg-teal-500/10 text-teal-600 dark:text-teal-400', badge: 'bg-teal-500/15 text-teal-700 dark:text-teal-300' },
+  SITE_VISIT_SCHEDULED: { label: 'Site Visit', color: 'border-purple-500 bg-purple-500/10 text-purple-600 dark:text-purple-400', badge: 'bg-purple-500/15 text-purple-700 dark:text-purple-300' },
+  NEGOTIATION: { label: 'Negotiation', color: 'border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400', badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+  DEAL_WON: { label: 'Deal Won', color: 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
+  LOST: { label: 'Lost / Inactive', color: 'border-border bg-muted text-muted-foreground', badge: 'bg-muted text-muted-foreground' },
 };
 
 const SAMPLE_LEADS = {
@@ -253,20 +253,20 @@ export default function KanbanLeadBoard({
     const cat = category || (score >= 75 ? 'HOT' : score >= 40 ? 'WARM' : 'COLD');
     if (cat === 'HOT') {
       return (
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-orange-700 dark:text-orange-300 bg-orange-500/15 px-2 py-0.5 rounded-full">
           <Flame className="w-3 h-3 fill-orange-500 text-orange-500" /> Hot ({score})
         </span>
       );
     }
     if (cat === 'WARM') {
       return (
-        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">
+        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-500/15 px-2 py-0.5 rounded-full">
           Warm ({score})
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-700 bg-gray-100 px-2 py-0.5 rounded-full">
+      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
         Cold ({score})
       </span>
     );
@@ -275,21 +275,21 @@ export default function KanbanLeadBoard({
   const getSlaBadge = (status) => {
     if (status === 'MET') {
       return (
-        <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
-          <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" /> SLA Met
+        <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded">
+          <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" /> SLA Met
         </span>
       );
     }
     if (status === 'BREACHED' || status === 'ESCALATED') {
       return (
-        <span className="inline-flex items-center gap-1 text-[9px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded animate-pulse">
-          <AlertTriangle className="w-2.5 h-2.5 text-rose-600" /> Breached
+        <span className="inline-flex items-center gap-1 text-[9px] font-bold text-rose-700 dark:text-rose-300 bg-rose-500/15 px-1.5 py-0.5 rounded animate-pulse">
+          <AlertTriangle className="w-2.5 h-2.5 text-rose-600 dark:text-rose-400" /> Breached
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
-        <Clock className="w-2.5 h-2.5 text-amber-600" /> 15m SLA
+      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded">
+        <Clock className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" /> 15m SLA
       </span>
     );
   };
@@ -322,41 +322,41 @@ export default function KanbanLeadBoard({
   const slaCompliance = respondedTotal > 0 ? Math.round((metCount / respondedTotal) * 100) : 100;
 
   return (
-    <div className="bg-gray-50/50 min-h-[600px] rounded-2xl p-6 border border-gray-100 space-y-6">
+    <div className="bg-background/60 min-h-[600px] rounded-2xl p-6 border border-border shadow-card space-y-6">
       {/* Metrics Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Total Active Leads</span>
-          <span className="text-2xl font-black text-gray-900">{totalCount}</span>
+        <div className="bg-card p-4 rounded-2xl border border-border shadow-card">
+          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Total Active Leads</span>
+          <span className="text-2xl font-black text-foreground">{totalCount}</span>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">15-Min SLA Compliance</span>
-          <span className="text-2xl font-black text-emerald-600">{slaCompliance}%</span>
+        <div className="bg-card p-4 rounded-2xl border border-border shadow-card">
+          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">15-Min SLA Compliance</span>
+          <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{slaCompliance}%</span>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">High-Intent Leads (Hot)</span>
-          <span className="text-2xl font-black text-orange-600">{hotCount}</span>
+        <div className="bg-card p-4 rounded-2xl border border-border shadow-card">
+          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">High-Intent Leads (Hot)</span>
+          <span className="text-2xl font-black text-orange-600 dark:text-orange-400">{hotCount}</span>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Pipeline Deal Value</span>
-          <span className="text-2xl font-black text-blue-600">{formatLakhs(totalVal)}</span>
+        <div className="bg-card p-4 rounded-2xl border border-border shadow-card">
+          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Pipeline Deal Value</span>
+          <span className="text-2xl font-black text-primary">{formatLakhs(totalVal)}</span>
         </div>
       </div>
 
       {/* Top Bar: Search, Stats, Filters */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Users className="w-5 h-5 text-blue-600" /> Enterprise Multi-Role Lead CRM & 15-Min SLA
+          <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
+            <Users className="w-5 h-5 text-primary" /> Enterprise Multi-Role Lead CRM & 15-Min SLA
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Real-time pipeline synchronization across Agent, Agency Fleet, Builder Developer & Sales Rep workspaces.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Workspace Filter Chips */}
-          <div className="flex items-center bg-gray-100 p-0.5 rounded-xl border border-gray-200">
+          <div className="flex items-center bg-muted p-0.5 rounded-xl border border-border">
             {[
               { id: 'all', label: 'All Roles' },
               { id: 'agent', label: 'Agent' },
@@ -368,10 +368,10 @@ export default function KanbanLeadBoard({
                 key={ws.id}
                 type="button"
                 onClick={() => setWorkspaceFilter(ws.id)}
-                className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition ${
+                className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   workspaceFilter === ws.id 
-                    ? 'bg-white text-blue-600 shadow-xs' 
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-card text-primary shadow-soft-xs' 
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {ws.label}
@@ -380,13 +380,13 @@ export default function KanbanLeadBoard({
           </div>
 
           <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-muted-foreground absolute start-3 top-2.5" />
             <input
               type="text"
               placeholder="Search buyer name, phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-2 text-xs rounded-xl border border-gray-200 bg-white focus:outline-blue-500 w-52 shadow-2xs"
+              className="ps-9 pe-4 py-2 text-xs rounded-xl border border-input bg-card text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-52 shadow-soft-xs"
             />
           </div>
         </div>
@@ -415,27 +415,27 @@ export default function KanbanLeadBoard({
           return (
             <div
               key={stKey}
-              className="flex flex-col bg-gray-100/70 rounded-2xl p-2.5 border border-gray-200/80 min-w-[220px]"
+              className="flex flex-col bg-muted/50 rounded-2xl p-2.5 border border-border min-w-[220px]"
             >
               {/* Column Header */}
-              <div className="pb-2.5 border-b border-gray-200 mb-2.5">
+              <div className="pb-2.5 border-b border-border mb-2.5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-gray-800">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-foreground">
                     {config.label}
                   </span>
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${config.badge}`}>
                     {filteredLeads.length}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono font-semibold text-gray-500 block">
+                <span className="text-[10px] font-mono font-semibold text-muted-foreground block">
                   Vol: {formatLakhs(columnTotalValue)}
                 </span>
               </div>
 
               {/* Cards List */}
-              <div className="space-y-2.5 flex-1 overflow-y-auto max-h-[620px] pr-0.5">
+              <div className="space-y-2.5 flex-1 overflow-y-auto max-h-[620px] pe-0.5">
                 {filteredLeads.length === 0 ? (
-                  <div className="p-4 text-center text-xs text-gray-400 italic">
+                  <div className="p-4 text-center text-xs text-muted-foreground italic">
                     No leads
                   </div>
                 ) : (
@@ -448,7 +448,7 @@ export default function KanbanLeadBoard({
                     return (
                       <div
                         key={lead.id}
-                        className="bg-white rounded-xl border border-gray-200 p-3 shadow-2xs hover:shadow-md transition-all duration-200 group relative"
+                        className="bg-card rounded-2xl border border-border p-3 shadow-soft-xs hover:shadow-card transition-all duration-200 group relative"
                       >
                         {/* Top Badges Row */}
                         <div className="flex items-center justify-between gap-1 mb-1.5">
@@ -460,48 +460,48 @@ export default function KanbanLeadBoard({
                         <div className="flex items-start justify-between gap-1 mb-1">
                           <h5
                             onClick={() => handleOpenLead(lead)}
-                            className="font-bold text-xs text-gray-900 group-hover:text-blue-600 transition cursor-pointer"
+                            className="font-bold text-xs text-foreground group-hover:text-primary transition cursor-pointer"
                           >
                             {buyerName}
                           </h5>
                           {lead.merged_inquiries_count && lead.merged_inquiries_count > 1 ? (
-                            <span className="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1 py-0.2 rounded font-semibold shrink-0">
+                            <span className="text-[9px] bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1 py-0.2 rounded font-semibold shrink-0">
                               Merged {lead.merged_inquiries_count}x
                             </span>
                           ) : null}
                         </div>
 
                         {/* Property & Attribution */}
-                        <div className="text-[10px] text-gray-600 mb-2 space-y-0.5">
-                          <div className="font-semibold text-gray-800 truncate" title={propTitle}>
+                        <div className="text-[10px] text-muted-foreground mb-2 space-y-0.5">
+                          <div className="font-semibold text-foreground truncate" title={propTitle}>
                             {propTitle}
                           </div>
-                          <div className="text-gray-400 text-[9px] capitalize truncate">
+                          <div className="text-muted-foreground text-[9px] capitalize truncate">
                             {lead.source_platform || 'Web'} • {lead.touchpoint ? lead.touchpoint.replace(/_/g, ' ') : 'Inquiry'}
                           </div>
                         </div>
 
                         {/* Budget & Target Deal Value */}
-                        <div className="bg-gray-50 rounded-lg p-1.5 mb-2 flex items-center justify-between text-[10px]">
+                        <div className="bg-muted/60 rounded-xl p-1.5 mb-2 flex items-center justify-between text-[10px]">
                           <div>
-                            <span className="text-[8px] text-gray-400 block uppercase">Budget</span>
-                            <span className="font-bold text-gray-800">
+                            <span className="text-[8px] text-muted-foreground block uppercase">Budget</span>
+                            <span className="font-bold text-foreground">
                               {formatLakhs(lead.budgetMin || lead.budget_min)}
                             </span>
                           </div>
-                          <div className="text-right">
-                            <span className="text-[8px] text-gray-400 block uppercase">Deal Value</span>
-                            <span className="font-extrabold text-blue-700">
+                          <div className="text-end">
+                            <span className="text-[8px] text-muted-foreground block uppercase">Deal Value</span>
+                            <span className="font-extrabold text-primary">
                               {formatLakhs(lead.dealValue || lead.deal_value)}
                             </span>
                           </div>
                         </div>
 
                         {/* Contact & Last Touch */}
-                        <div className="flex items-center justify-between text-[9px] text-gray-500 pt-1 border-t border-gray-100 mb-2">
+                        <div className="flex items-center justify-between text-[9px] text-muted-foreground pt-1 border-t border-border mb-2">
                           <span className="font-mono">{buyerPhone}</span>
                           <span className="flex items-center gap-1">
-                            <Clock className="w-2.5 h-2.5 text-gray-400" /> {lead.lastContacted || 'Recent'}
+                            <Clock className="w-2.5 h-2.5 text-muted-foreground" /> {lead.lastContacted || 'Recent'}
                           </span>
                         </div>
 
@@ -510,7 +510,7 @@ export default function KanbanLeadBoard({
                           <div className="flex items-center gap-1">
                             <a
                               href={`tel:${buyerPhone}`}
-                              className="p-1 rounded-lg bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-600 transition"
+                              className="p-1 rounded-lg bg-muted hover:bg-emerald-500/15 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               title="1-Tap Call Buyer"
                             >
                               <Phone className="w-3 h-3" />
@@ -519,14 +519,14 @@ export default function KanbanLeadBoard({
                               href={`https://wa.me/${buyerPhone.replace(/[^0-9]/g, '')}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1 rounded-lg bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-600 transition"
+                              className="p-1 rounded-lg bg-muted hover:bg-emerald-500/15 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               title="Chat on WhatsApp"
                             >
                               <MessageSquare className="w-3 h-3" />
                             </a>
                             <button
                               onClick={() => onScheduleVisit?.(lead)}
-                              className="p-1 rounded-lg bg-gray-50 hover:bg-purple-50 text-gray-600 hover:text-purple-600 transition"
+                              className="p-1 rounded-lg bg-muted hover:bg-purple-500/15 text-muted-foreground hover:text-purple-600 dark:hover:text-purple-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               title="Schedule Site Visit"
                             >
                               <Calendar className="w-3 h-3" />
@@ -537,7 +537,7 @@ export default function KanbanLeadBoard({
                           <select
                             value={stKey}
                             onChange={(e) => handleMoveStage(lead, e.target.value)}
-                            className="text-[9px] bg-gray-100 hover:bg-gray-200 border-none rounded px-1.5 py-0.5 font-semibold text-gray-700 cursor-pointer focus:outline-none"
+                            className="text-[9px] bg-muted hover:bg-muted/80 border-none rounded px-1.5 py-0.5 font-semibold text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             {stages.map(s => (
                               <option key={s} value={s}>{STAGE_CONFIG[s].label}</option>

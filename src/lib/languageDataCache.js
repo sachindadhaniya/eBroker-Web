@@ -4,7 +4,7 @@ import * as apiEndpoints from "@/api/apiEndpoints";
 
 // Server-only in-memory cache for language file data, keyed by locale code. Guarded by `typeof window` so this module is safe to import from files also bundled client-side (e.g. siteQueries.js) — client callers always bypass the cache and hit the API directly, exactly as before.
 // CACHE_TTL_MINUTES is shared with webSettingsCache.js so both server-only caches expire on the same schedule and are configured from one place.
-const TTL_MS = (parseInt(process.env.CACHE_TTL_MINUTES, 10)) * 60 * 1000;
+const TTL_MS = (parseInt(process.env.CACHE_TTL_MINUTES, 10) || 1) * 60 * 1000;
 
 // Pages and API routes are separate compilation units in Next.js's Pages Router — each gets its own instance of this module, so module-scoped state is NOT shared between the page reading the cache and the API route invalidating it. globalThis is the one thing every compilation unit shares, so the cache lives there.
 const GLOBAL_KEY = `__${process.env.NEXT_PUBLIC_APPLICATION_NAME}_languageDataCacheStore`;
@@ -23,7 +23,7 @@ const fetchLanguageDataFromServer = async (localeCode) => {
   const { data } = await languageApi.get(apiEndpoints.GET_LANGUAGES, {
     params: { language_code: localeCode, web_language_file: 1 },
   });
-  return data?.data;
+  return data?.data ?? null;
 };
 
 const fetchLanguageDataFromClient = async (localeCode) => {
@@ -31,7 +31,7 @@ const fetchLanguageDataFromClient = async (localeCode) => {
     language_code: localeCode,
     web_language_file: 1,
   });
-  return response?.data;
+  return response?.data ?? null;
 };
 
 // Toggle with LANGUAGE_CACHE_DEBUG=true (Vercel or local) to trace cache hit/miss/dedupe/expiry decisions. Off by default to avoid noisy logs in production.
@@ -64,9 +64,10 @@ export const getLanguageDataCached = async (localeCode) => {
   const startedAt = Date.now();
   const promise = fetchLanguageDataFromServer(localeCode)
     .then((data) => {
-      cache.set(localeCode, { data, expiresAt: Date.now() + TTL_MS });
+      const safeData = data ?? null;
+      cache.set(localeCode, { data: safeData, expiresAt: Date.now() + TTL_MS });
       log("POPULATED", { localeCode, durationMs: Date.now() - startedAt, ttlMs: TTL_MS });
-      return data;
+      return safeData;
     })
     .catch((error) => {
       log("FETCH ERROR", { localeCode, message: error?.message });

@@ -107,27 +107,26 @@ const ReportModal = ({
 
   return (
     <Dialog open={open} onOpenChange={handleReportModal}>
-      <DialogContent className="!max-w-[300px] rounded-md p-0 sm:!max-w-md md:rounded-lg [&>button]:hidden">
+      <DialogContent className="!max-w-[300px] rounded-2xl border-border bg-card p-0 text-foreground shadow-soft-lg sm:!max-w-md [&>button]:hidden">
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between border-b p-4">
-            <div className="text-xl font-bold">{t("reportProperty")}</div>
-            <div
-              className="primaryBackgroundBg leadColor flex h-9 w-9 items-center justify-center rounded-xl hover:cursor-pointer focus:outline-none"
+          <DialogTitle className="flex items-center justify-between border-b border-border p-4">
+            <div className="text-xl font-bold text-foreground">{t("reportProperty")}</div>
+            <button
+              type="button"
+              className="primaryBackgroundBg text-muted-foreground hover:text-foreground flex h-9 w-9 items-center justify-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={handleReportModal}
-              role="button"
-              tabIndex={0}
               aria-label={"Close Report Modal"}
             >
-              <AiOutlineClose size={22} aria-hidden="true" />
-            </div>
+              <AiOutlineClose size={20} aria-hidden="true" />
+            </button>
           </DialogTitle>
           <DialogDescription className="sr-only">
             Report Property
           </DialogDescription>
         </DialogHeader>
         <div className={`p-4 ${reportReasons?.length > 0 ? "h-[500px] overflow-y-auto" : "h-fit"} md:max-h-full`}>
-          {reportReasons?.length > 0 && <div className="secondryTextColor mb-2 text-base">{t("reasons")}</div>}
-          <div className="flex w-full flex-col gap-4">
+          {reportReasons?.length > 0 && <div className="text-muted-foreground mb-2 text-base">{t("reasons")}</div>}
+          <div className="flex w-full flex-col gap-3">
             {loading ? (
               <ReportSkeleton />
             ) : reportReasons?.length > 0 ? (
@@ -135,14 +134,14 @@ const ReportModal = ({
                 {reportReasons?.map((reason) => (
                   <div
                     key={reason?.id}
-                    className={`${selectedReason === reason?.id ? "primaryCheckbox ring-1 ring-black" : ""} text-sm md:text-base secondryTextColor newBorder flex items-center justify-between rounded-lg px-2 py-2 md:py-3 transition-colors duration-300 hover:cursor-pointer md:rounded-2xl`}
+                    className={`${selectedReason === reason?.id ? "primaryCheckbox ring-2 ring-primary bg-primary/5" : "border-border bg-background hover:bg-accent/50"} text-sm md:text-base text-foreground border flex items-center justify-between rounded-xl px-3 py-2.5 md:py-3 transition-colors duration-200 hover:cursor-pointer`}
                     onClick={() => handleSelectReason(reason)}
                   >
                     <span className="break-all">{reason?.translated_reason || reason?.reason}</span>
                     <input
                       type="radio"
                       name="reportReason"
-                      className="w-4 h-4 md:h-6 md:w-6 shrink-0"
+                      className="w-4 h-4 md:h-5 md:w-5 shrink-0 accent-primary"
                       value={reason?.id}
                       checked={selectedReason === reason?.id}
                       onChange={() => handleSelectReason(reason)}
@@ -150,8 +149,8 @@ const ReportModal = ({
                   </div>
                 ))}
                 <div
-                  key={reason?.id}
-                  className={`${selectedReason === 0 ? "primaryCheckbox ring-1 ring-black" : ""} text-sm md:text-base secondryTextColor newBorder flex justify-center rounded-lg  px-2 py-2 md:py-3 transition-colors duration-300 hover:cursor-pointer md:rounded-2xl`}
+                  key="other-reason"
+                  className={`${selectedReason === 0 ? "primaryCheckbox ring-2 ring-primary bg-primary/5" : "border-border bg-background hover:bg-accent/50"} text-sm md:text-base text-foreground border flex justify-center rounded-xl px-3 py-2.5 md:py-3 transition-colors duration-200 hover:cursor-pointer`}
                   onClick={() => handleSelectReason("Other")}
                 >
                   {t("other")}
@@ -161,13 +160,13 @@ const ReportModal = ({
           </div>
           {selectedReason === 0 && (
             <>
-              <div className="secondryTextColor my-2 text-sm md:text-base">
+              <div className="text-foreground my-2 text-sm md:text-base font-medium">
                 {t("writeReason")}
               </div>
               <div className="flex w-full flex-col">
                 <input
                   type="text"
-                  className="primaryBackgroundBg h-8 md:h-10 w-full rounded-md border px-3 py-2 focus:outline-none placeholder:text-sm"
+                  className="bg-background border-input text-foreground h-10 w-full rounded-xl border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-sm placeholder:text-muted-foreground"
                   placeholder={t("writeReasonPlaceholder")}
                   onChange={(e) => setReason(e.target.value)}
                 />
@@ -175,15 +174,17 @@ const ReportModal = ({
             </>
           )}
         </div>
-        <div className={"flex w-full gap-2 p-3 justify-end md:p-4 border-t newBorderColor"}>
+        <div className={"flex w-full gap-2 p-3 justify-end md:p-4 border-t border-border"}>
           <button
-            className="blackTextColor rounded-lg px-4 py-3 text-sm md:text-base md:px-4 md:py-2 hover:brandBg hover:text-white"
+            type="button"
+            className="text-foreground rounded-xl px-4 py-2.5 text-sm md:text-base hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={handleReportModal}
           >
             {t("cancel")}
           </button>
           <button
-            className="brandBg rounded-lg px-4 py-3 text-sm md:text-base text-white md:px-4 md:py-2 hover:primaryBg"
+            type="button"
+            className="brandBg rounded-xl px-4 py-2.5 text-sm md:text-base text-white hover:primaryBg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={(e) => submitReport(e)}
           >
             {t("report")}

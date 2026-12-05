@@ -43,14 +43,14 @@ const Video = (props) => {
         setShowThumbnail(true); // Reset showThumbnail to true
     };
     return (
-        <div className='cardBg border flex flex-col rounded-2xl mb-7'>
-            <div className="text-base font-bold p-5 blackTextColor border-b md:text-xl">
+        <div className='bg-card border border-border shadow-card flex flex-col rounded-2xl mb-7 overflow-hidden'>
+            <div className="text-base font-bold p-5 text-foreground border-b border-border md:text-xl">
                 {t("video")}
             </div>
             {!playing ?
                 (
-                    <div className='flex justify-center w-full h-[500px] p-5'>
-                        <div className='w-full bg-blend-darken videoBgContainer rounded'
+                    <div className='flex justify-center w-full h-[360px] sm:h-[460px] p-5'>
+                        <div className='w-full bg-blend-darken videoBgContainer rounded-xl overflow-hidden'
                             style={{
                                 backgroundImage: `url(${props.bgImageUrl})`,
                                 backgroundSize: 'cover',
@@ -58,7 +58,12 @@ const Video = (props) => {
                             }}
                         >
                             <div className='relative text-white flex justify-center items-center w-full h-full'>
-                                <button onClick={() => setPlaying(true)}>
+                                <button
+                                    type='button'
+                                    onClick={() => setPlaying(true)}
+                                    aria-label={t("video")}
+                                    className='rounded-full transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                                >
                                     <PiPlayCircleThin size={80} className='videoPlayBtn' />
                                 </button>
                             </div>

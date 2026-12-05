@@ -73,55 +73,55 @@ export default function GeoMediaAndArScannerPanel() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-start">
       {/* Left: GPS-Geofenced Media Capture */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-4">
+      <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-card p-6 space-y-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-success bg-success-soft px-2.5 py-1 rounded-full border border-success/20">
             GPS-Geofenced Anti-Fake Verification
           </span>
-          <h3 className="text-lg font-extrabold text-slate-900 mt-1">Verify On-Site Capture &amp; HMAC Signature</h3>
+          <h3 className="text-lg font-extrabold text-foreground mt-1.5">Verify On-Site Capture &amp; HMAC Signature</h3>
         </div>
 
         <form onSubmit={handleVerifyGeo} className="grid grid-cols-2 gap-3 text-xs">
           <div>
-            <label className="font-bold text-slate-700">Property ID</label>
-            <input type="number" value={propertyId} onChange={(e) => setPropertyId(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Property ID</label>
+            <input type="number" value={propertyId} onChange={(e) => setPropertyId(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Media URL</label>
-            <input type="text" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Media URL</label>
+            <input type="text" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Captured Lat</label>
-            <input type="text" value={capturedLat} onChange={(e) => setCapturedLat(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Captured Lat</label>
+            <input type="text" value={capturedLat} onChange={(e) => setCapturedLat(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Captured Lng</label>
-            <input type="text" value={capturedLng} onChange={(e) => setCapturedLng(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Captured Lng</label>
+            <input type="text" value={capturedLng} onChange={(e) => setCapturedLng(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Property Lat</label>
-            <input type="text" value={propertyLat} onChange={(e) => setPropertyLat(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Property Lat</label>
+            <input type="text" value={propertyLat} onChange={(e) => setPropertyLat(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Property Lng</label>
-            <input type="text" value={propertyLng} onChange={(e) => setPropertyLng(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Property Lng</label>
+            <input type="text" value={propertyLng} onChange={(e) => setPropertyLng(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="col-span-2">
-            <button type="submit" disabled={loadingGeo} className="px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow hover:bg-emerald-700">
+            <button type="submit" disabled={loadingGeo} className="px-5 py-2.5 bg-success text-success-foreground font-bold rounded-xl shadow-soft-xs hover:bg-success/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
               {loadingGeo ? 'Verifying Geofence...' : 'Verify Site Photo Authenticity'}
             </button>
           </div>
         </form>
 
         {mediaResult && (
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-            <div className="flex justify-between font-bold">
+          <div className="p-3.5 rounded-xl bg-muted/50 border border-border text-xs space-y-1">
+            <div className="flex justify-between font-bold text-foreground">
               <span>Status: {mediaResult.verification_status}</span>
               <span>{mediaResult.distance_meters}m from site</span>
             </div>
-            <div className="font-mono text-[10px] text-slate-500 break-all">
+            <div className="font-mono text-[10px] text-muted-foreground break-all">
               HMAC: {mediaResult.verification_signature}
             </div>
           </div>
@@ -129,39 +129,39 @@ export default function GeoMediaAndArScannerPanel() {
       </div>
 
       {/* Right: AR / LiDAR 3D Floorplan Scanner */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-4">
+      <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-card p-6 space-y-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
             AR / LiDAR 3D Floorplan Engine
           </span>
-          <h3 className="text-lg font-extrabold text-slate-900 mt-1">Generate SVG Blueprint &amp; 3D Mesh Scene</h3>
+          <h3 className="text-lg font-extrabold text-foreground mt-1.5">Generate SVG Blueprint &amp; 3D Mesh Scene</h3>
         </div>
 
         <form onSubmit={handleCreateArScan} className="grid grid-cols-3 gap-3 text-xs">
           <div>
-            <label className="font-bold text-slate-700">Primary Room</label>
-            <input type="text" value={roomName} onChange={(e) => setRoomName(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Primary Room</label>
+            <input type="text" value={roomName} onChange={(e) => setRoomName(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Width (ft)</label>
-            <input type="number" value={widthFt} onChange={(e) => setWidthFt(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Width (ft)</label>
+            <input type="number" value={widthFt} onChange={(e) => setWidthFt(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="font-bold text-slate-700">Length (ft)</label>
-            <input type="number" value={lengthFt} onChange={(e) => setLengthFt(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl" />
+            <label className="font-bold text-foreground">Length (ft)</label>
+            <input type="number" value={lengthFt} onChange={(e) => setLengthFt(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="col-span-3">
-            <button type="submit" disabled={loadingScan} className="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow hover:bg-indigo-700">
+            <button type="submit" disabled={loadingScan} className="px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded-xl shadow-soft-xs hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
               {loadingScan ? 'Generating Blueprint...' : 'Build 3D & SVG Blueprint'}
             </button>
           </div>
         </form>
 
         {scanResult && (
-          <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs space-y-1 text-indigo-950">
-            <div className="font-bold">Scan {scanResult.scan_code} • {scanResult.total_carpet_sqft} sq.ft ({scanResult.total_carpet_sqm} sq.m)</div>
+          <div className="p-3.5 rounded-xl bg-primary/10 border border-primary/20 text-xs space-y-1 text-foreground">
+            <div className="font-bold text-primary">Scan {scanResult.scan_code} • {scanResult.total_carpet_sqft} sq.ft ({scanResult.total_carpet_sqm} sq.m)</div>
             <div>3D Meshes: {scanResult.threejs_scene_json?.meshes?.length || 0} rooms ready for WebGL</div>
-            <div className="font-mono text-[11px]">{scanResult.svg_blueprint_url}</div>
+            <div className="font-mono text-[11px] text-muted-foreground">{scanResult.svg_blueprint_url}</div>
           </div>
         )}
       </div>

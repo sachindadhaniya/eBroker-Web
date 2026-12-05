@@ -305,7 +305,7 @@ const BecomeBuilderForm = () => {
     // Loading state
     if (formQuery.isLoading) {
         return (
-            <div className=" mx-auto bg-white">
+            <div className="mx-auto bg-background min-h-screen">
                 <BecomeBuilderHeader />
                 <div className="container py-16 px-4 md:px-0">
                     <div className="flex items-center justify-between w-full pb-16">
@@ -315,14 +315,14 @@ const BecomeBuilderForm = () => {
                         <Skeleton className="h-0.5 flex-grow mx-4" />
                         <Skeleton className="h-8 w-40" />
                     </div>
-                    <div className="bg-white border newBorderColor rounded-xl">
-                        <Skeleton className="h-16 rounded-t-xl" />
+                    <div className="bg-card border border-border rounded-2xl shadow-card">
+                        <Skeleton className="h-16 rounded-t-2xl" />
                         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <Skeleton className="h-14 rounded-lg" />
-                            <Skeleton className="h-14 rounded-lg" />
-                            <Skeleton className="h-14 rounded-lg" />
-                            <Skeleton className="h-14 rounded-lg" />
-                            <Skeleton className="h-32 rounded-lg col-span-2" />
+                            <Skeleton className="h-14 rounded-xl" />
+                            <Skeleton className="h-14 rounded-xl" />
+                            <Skeleton className="h-14 rounded-xl" />
+                            <Skeleton className="h-14 rounded-xl" />
+                            <Skeleton className="h-32 rounded-xl col-span-2" />
                         </div>
                     </div>
                 </div>
@@ -333,14 +333,14 @@ const BecomeBuilderForm = () => {
     // Error state
     if (formQuery.isError) {
         return (
-            <div className=" mx-auto bg-white">
+            <div className="mx-auto bg-background min-h-screen">
                 <BecomeBuilderHeader />
                 <div className="container py-16 px-4 md:px-0">
-                    <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-                        <p className="text-red-600 font-medium">{t("failedToLoadForm")}</p>
+                    <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-6 text-center shadow-card">
+                        <p className="text-destructive font-medium">{t("failedToLoadForm")}</p>
                         <button
                             onClick={() => formQuery.refetch()}
-                            className="mt-4 px-6 py-2 brandBg text-white rounded-lg hover:bg-black transition-colors"
+                            className="mt-4 px-6 py-2 brandBg text-white rounded-xl hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("retry")}
                         </button>
@@ -353,11 +353,11 @@ const BecomeBuilderForm = () => {
     // No steps available
     if (steps.length === 0) {
         return (
-            <div className=" mx-auto bg-white">
+            <div className="mx-auto bg-background min-h-screen">
                 <BecomeBuilderHeader />
                 <div className="container py-16 px-4 md:px-0">
-                    <div className="bg-gray-50 border newBorderColor rounded-xl p-6 text-center">
-                        <p className="leadColor font-medium">{t("noFormFieldsAvailable")}</p>
+                    <div className="bg-card border border-border rounded-2xl p-6 text-center shadow-card">
+                        <p className="text-muted-foreground font-medium">{t("noFormFieldsAvailable")}</p>
                     </div>
                 </div>
             </div>
@@ -367,23 +367,23 @@ const BecomeBuilderForm = () => {
     // Visitor Login Gate
     if (!userData) {
         return (
-            <div className="mx-auto bg-white">
+            <div className="mx-auto bg-background min-h-screen">
                 <BecomeBuilderHeader />
                 <div className="container py-16 px-4 md:px-0">
-                    <div className="max-w-2xl mx-auto text-center bg-white rounded-3xl p-8 sm:p-12 shadow-xl border newBorderColor">
-                        <div className="size-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <div className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-8 sm:p-12 shadow-card border border-border">
+                        <div className="size-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 text-2xl">
                             <FiLock className="size-8" />
                         </div>
-                        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                        <h2 className="text-2xl font-bold text-foreground mb-2">
                             {t("signInToApplyBuilder") || "Sign In to Register as a Builder / Developer"}
                         </h2>
-                        <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
+                        <p className="text-muted-foreground text-sm mb-6 max-w-md mx-auto">
                             {t("signInToApplyBuilderDesc") || "You need an active user account to submit builder verification, showcase projects, and manage unit inventories."}
                         </p>
                         <button
                             type="button"
                             onClick={() => setShowLogin(true)}
-                            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl brandBg hover:bg-black text-white font-semibold text-sm transition-all shadow-lg"
+                            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl brandBg hover:opacity-90 text-white font-semibold text-sm transition-all shadow-soft-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("loginOrRegister") || "Login / Register"}
                         </button>
@@ -395,41 +395,41 @@ const BecomeBuilderForm = () => {
     }
 
     return (
-        <div className="mx-auto bg-white">
+        <div className="mx-auto bg-background min-h-screen">
 
             <BecomeBuilderHeader />
 
             <div className="container py-16 px-4 md:px-0">
                 {/* Stepper Header */}
                 <div className="flex flex-col gap-2 md:flex-row md:gap-0 items-center justify-between w-full pb-10 md:pb-16 relative">
-                    <div className="flex-grow h-0.5 bg-[#E7E7E7] mx-2 md:mx-4" />
+                    <div className="flex-grow h-0.5 bg-border mx-2 md:mx-4" />
                     {steps.map((step, idx) => (
                         <React.Fragment key={step.id}>
                             <div className="flex items-center gap-2 px-1 md:px-4">
                                 <div className={`w-6 h-6 rounded-full flex items-center justify-center text-md font-bold transition-colors ${stepIndex === idx
-                                    ? ' brandColor'
+                                    ? 'text-foreground'
                                     : stepIndex > idx
                                         ? 'primaryBg text-white'
-                                        : 'leadColor'
+                                        : 'text-muted-foreground'
                                     }`}>
                                     {stepIndex > idx ? <FiCheck className="w-4 h-4" /> : `0${idx + 1}.`}
                                 </div>
                                 <div>
-                                    <span className={`text-md font-bold ${stepIndex >= idx ? 'text-gray-900' : 'text-gray-400'}`}>
+                                    <span className={`text-md font-bold ${stepIndex >= idx ? 'text-foreground' : 'text-muted-foreground'}`}>
                                         {step.title}
                                     </span>
                                 </div>
                             </div>
-                            {idx < steps.length - 1 && <div className="flex-grow h-0.5 bg-[#E7E7E7] mx-4" />}
+                            {idx < steps.length - 1 && <div className="flex-grow h-0.5 bg-border mx-4" />}
                         </React.Fragment>
                     ))}
-                    <div className="flex-grow h-0.5 bg-[#E7E7E7] mx-4" />
+                    <div className="flex-grow h-0.5 bg-border mx-4" />
                 </div>
 
                 {/* Form Wrapper */}
-                <div className="bg-white border newBorderColor rounded-xl">
-                    <div className="p-6 border-b newBorderColor primaryBackgroundBg rounded-t-xl">
-                        <h3 className="text-lg font-bold text-gray-900">{steps[stepIndex].title}</h3>
+                <div className="bg-card border border-border rounded-2xl shadow-card">
+                    <div className="p-6 border-b border-border bg-muted/40 rounded-t-2xl">
+                        <h3 className="text-lg font-bold text-foreground">{steps[stepIndex].title}</h3>
                     </div>
 
                     <DynamicFormStep
@@ -457,16 +457,16 @@ const BecomeBuilderForm = () => {
                                     htmlFor="terms_accepted"
                                     className={`flex items-start md:items-center gap-4 cursor-pointer transition-colors`}
                                 >
-                                    <div className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded border-2 mt-0.5 md:mt-0 ${formData.termsAccepted ? 'newBorderColor' : 'border-gray-600 bg-white'}`}>
+                                    <div className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded border-2 mt-0.5 md:mt-0 ${formData.termsAccepted ? 'border-primary' : 'border-muted-foreground bg-background'}`}>
                                         {formData.termsAccepted && <FiCheck className="w-6 h-5 rounded-sm text-white primaryBg" strokeWidth={3} />}
                                     </div>
-                                    <span className="text-base font-medium brandColor whitespace-normal break-words">
+                                    <span className="text-base font-medium text-foreground whitespace-normal break-words">
                                         {t("builderVerificationConsent")} {' '}
-                                        <Link href={`/terms-and-conditions${langParam}`} className="underline primaryColor underline-offset-2 text-primaryBg">
+                                        <Link href={`/terms-and-conditions${langParam}`} className="underline primaryColor underline-offset-2 text-primaryBg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
                                             {t("termsAndConditions")}
                                         </Link>{" "}
                                         {t("and")} {' '}
-                                        <Link href={`/privacy-policy${langParam}`} className="underline primaryColor underline-offset-2 text-primaryBg">
+                                        <Link href={`/privacy-policy${langParam}`} className="underline primaryColor underline-offset-2 text-primaryBg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
                                             {t("privacyPolicy")}
                                         </Link>
                                     </span>
@@ -479,19 +479,19 @@ const BecomeBuilderForm = () => {
                     {stepIndex > 0 && (
                         <button
                             onClick={handlePrev}
-                            className="flex items-center gap-2 px-6 py-3 h-12 rounded-lg newBorder brandColor font-bold text-sm hover:bg-gray-50 transition-colors"
+                            className="flex items-center gap-2 px-6 py-3 h-12 rounded-xl border border-border bg-card text-foreground font-bold text-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            <FiArrowLeft className="w-4 h-4" />
+                            <FiArrowLeft className="w-4 h-4 rtl:rotate-180" />
                             {t("previous")}
                         </button>
                     )}
                     <button
                         onClick={handleNext}
                         disabled={isSubmitting || (isLastStep && !formData.termsAccepted)}
-                        className={`flex items-center gap-2 px-3 py-2 md:px-6 md:py-3 h-12 rounded-lg brandBg text-white font-bold text-sm transition-colors ${isLastStep && !formData.termsAccepted ? 'opacity-50 cursor-not-allowed' : 'hover:bg-black'}`}
+                        className={`flex items-center gap-2 px-3 py-2 md:px-6 md:py-3 h-12 rounded-xl brandBg text-white font-bold text-sm transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isLastStep && !formData.termsAccepted ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}`}
                     >
                         {isSubmitting ? t("processing") : isLastStep ? t("applyForBuilder") : t("next")}
-                        {!isLastStep && <FiArrowRight className="w-4 h-4" />}
+                        {!isLastStep && <FiArrowRight className="w-4 h-4 rtl:rotate-180" />}
                     </button>
                 </div>
             </div>

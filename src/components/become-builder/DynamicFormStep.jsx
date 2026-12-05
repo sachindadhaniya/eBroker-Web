@@ -62,24 +62,24 @@ const DropzoneField = ({ field, value, onChange, t }) => {
 
     return (
         <div className="flex flex-col gap-2 w-full " key={field.name}>
-            <label className="text-md font-medium leadColor">
-                {field.label} <span className="text-red-500">*</span>
+            <label className="text-md font-medium text-foreground">
+                {field.label} <span className="text-destructive">*</span>
             </label>
             <div
                 {...getRootProps()}
-                className={`w-full min-h-36 gap-2 primaryBackgroundBg border border-dashed rounded-lg flex flex-col items-center justify-center cursor-pointer transition-colors duration-200 relative overflow-hidden ${isDragActive ? 'border-primary bg-primary/5 border-2' : 'border-gray-300 hover:bg-gray-50'}`}
+                className={`w-full min-h-36 gap-2 bg-background border border-dashed rounded-xl flex flex-col items-center justify-center cursor-pointer transition-colors duration-200 relative overflow-hidden ${isDragActive ? 'border-primary bg-primary/5 border-2' : 'border-border hover:bg-muted/50'}`}
             >
                 <input {...getInputProps()} required={field.required && !value} />
                 {previewUrl ? (
                     isPdf ? (
                         <div className="relative flex flex-col items-center justify-center p-4 h-full w-full">
-                            <div className='bg-white primaryColor p-3.5 rounded-xl border border-gray-200 shadow-sm'>
+                            <div className='bg-card primaryColor p-3.5 rounded-xl border border-border shadow-soft-sm'>
                                 <BiCloudUpload className="w-7 h-7" />
                             </div>
-                            <span className="text-sm font-medium text-gray-900 mt-2 truncate w-full text-center px-4">{value?.name || "Existing PDF File"}</span>
+                            <span className="text-sm font-medium text-foreground mt-2 truncate w-full text-center px-4">{value?.name || "Existing PDF File"}</span>
                             <span className="text-xs primaryColor font-medium mt-1 underline">{t("clickOrDragToChange")}</span>
                             <button
-                                className="absolute top-2 right-2 bg-black rounded-full p-1 text-white hover:bg-gray-800 z-10"
+                                className="absolute top-2 end-2 bg-foreground text-background rounded-full p-1 hover:opacity-80 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
@@ -93,7 +93,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
                         <div className="relative">
                             <ImageWithPlaceholder src={previewUrl} alt="Preview" className="w-full h-36 object-contain p-2" />
                             <button
-                                className="absolute top-2 right-2 bg-black rounded-full p-1 text-white hover:bg-gray-800 z-10"
+                                className="absolute top-2 end-2 bg-foreground text-background rounded-full p-1 hover:opacity-80 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
@@ -106,10 +106,10 @@ const DropzoneField = ({ field, value, onChange, t }) => {
                     )
                 ) : (
                     <div className="py-6 flex flex-col items-center justify-center w-full">
-                        <div className='bg-white primaryColor p-3.5 rounded-xl border border-gray-200 shadow-sm mb-3'>
+                        <div className='bg-card primaryColor p-3.5 rounded-xl border border-border shadow-soft-sm mb-3'>
                             <BiCloudUpload className="w-7 h-7" />
                         </div>
-                        <div className="text-center text-gray-900 text-sm font-medium">
+                        <div className="text-center text-foreground text-sm font-medium">
                             {isDragActive ? (
                                 <span>{t("dropFiles")}</span>
                             ) : (
@@ -119,7 +119,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
                                 </span>
                             )}
                         </div>
-                        <span className="text-xs text-gray-500 text-center px-4 max-w-[300px] mt-1">{field.placeholder}</span>
+                        <span className="text-xs text-muted-foreground text-center px-4 max-w-[300px] mt-1">{field.placeholder}</span>
                     </div>
                 )}
             </div>
@@ -131,7 +131,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
 };
 
 const ErrorMessage = ({ error }) =>
-    error ? <p className="text-red-500 text-xs mt-1">{error}</p> : null;
+    error ? <p className="text-destructive text-xs mt-1">{error}</p> : null;
 
 const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, handlePhoneChange, handleFileChange, handleToggleChange }) => {
 
@@ -143,8 +143,8 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'email':
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} <span className="text-destructive">*</span>
                         </label>
                         <input
                             type={field.type}
@@ -152,7 +152,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                             value={formData[field.name] || ''}
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
-                            className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
+                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}
                         />
                         <ErrorMessage error={errors[field.name]} />
                     </div>
@@ -160,8 +160,8 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'number':
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} <span className="text-destructive">*</span>
                         </label>
                         <input
                             type="number"
@@ -169,7 +169,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                             value={formData[field.name] || ''}
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
-                            className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-[56px] ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
+                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}
                         />
                         <ErrorMessage error={errors[field.name]} />
                     </div>
@@ -177,8 +177,8 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'textarea':
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} <span className="text-destructive">*</span>
                         </label>
                         <textarea
                             name={field.name}
@@ -186,7 +186,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
                             rows={4}
-                            className={`w-full primaryBackgroundBg outline-none rounded-lg p-4 text-md resize-none h-32 ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
+                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl p-4 text-md resize-none h-32 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}
                         />
                         <ErrorMessage error={errors[field.name]} />
                     </div>
@@ -194,8 +194,8 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'phone':
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} <span className="text-destructive">*</span>
                         </label>
                         <PhoneInput
                             country={process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase()}
@@ -206,9 +206,9 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                             value={formData[field.name]}
                             onChange={(val) => handlePhoneChange(field.name, val)}
                             containerClass="w-full"
-                            inputClass={`!primaryBackgroundBg !w-full !rounded-lg !h-14 !border-2 !outline-none !pl-14 !pr-4 !text-sm ${errors[field.name] ? '!border-red-500' : '!newBorderColor'}`}
-                            dropdownClass="!bg-white"
-                            buttonClass="!bg-transparent !w-12 !h-14 !rounded-tl-lg !rounded-bl-lg !border-none"
+                            inputClass={`!bg-background !text-foreground !w-full !rounded-xl !h-14 !border !outline-none !ps-14 !pe-4 !text-sm ${errors[field.name] ? '!border-destructive' : '!border-input'}`}
+                            dropdownClass="!bg-card !text-foreground"
+                            buttonClass="!bg-transparent !w-12 !h-14 !rounded-s-xl !border-none"
                         />
                         <ErrorMessage error={errors[field.name]} />
                     </div>
@@ -216,8 +216,8 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'location':
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} <span className="text-destructive">*</span>
                         </label>
                         <div className="flex items-center gap-2 w-full">
                             <input
@@ -226,10 +226,10 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                 value={formData[field.name] || ''}
                                 onChange={handleInputChange}
                                 placeholder={field.placeholder}
-                                className={`flex-1 primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}
+                                className={`flex-1 bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}
                             />
-                            <button type="button" className="w-14 h-14 flex items-center justify-center rounded-lg newBorder primaryBackgroundBg hover:bg-gray-100 transition">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-gray-500">
+                            <button type="button" className="w-14 h-14 flex items-center justify-center rounded-xl border border-input bg-background hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-muted-foreground">
                                     <path d="M12 21C16 16.8 19 12.8 19 9C19 5.13401 15.866 2 12 2C8.13401 2 5 5.13401 5 9C5 12.8 8 16.8 12 21Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                     <path d="M12 12C13.6569 12 15 10.6569 15 9C15 7.34315 13.6569 6 12 6C10.3431 6 9 7.34315 9 9C9 10.6569 10.3431 12 12 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                 </svg>
@@ -241,8 +241,8 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'dropdown':
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} <span className="text-destructive">*</span>
                         </label>
                         <Select
                             value={field.form_fields_values?.find((opt) => opt.value == formData[field.name])?.translated_value || ""}
@@ -257,7 +257,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                 handleInputChange(syntheticEvent);
                             }}
                         >
-                            <SelectTrigger className={`w-full primaryBackgroundBg outline-none rounded-lg px-4 text-md h-14 focus:outline-0 focus:ring-0 ${errors[field.name] ? 'border-2 border-red-500' : 'newBorder'}`}>
+                            <SelectTrigger className={`w-full bg-background text-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}>
                                 <SelectValue
                                     placeholder={
                                         <span className="max-w-md overflow-hidden text-ellipsis whitespace-nowrap">
@@ -272,13 +272,13 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                     ) : null}
                                 </SelectValue>
                             </SelectTrigger>
-                            <SelectContent className="max-w-md focus:outline-none bg-white">
+                            <SelectContent className="max-w-md focus:outline-none bg-card border-border">
                                 {field.form_fields_values &&
                                     field.form_fields_values.map((option) => (
                                         <SelectItem
                                             key={option.id}
                                             value={field.form_fields_values?.find((opt) => opt.id == option.id)?.translated_value || ""}
-                                            className="max-w-md overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer hover:bg-gray-100"
+                                            className="max-w-md overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer hover:bg-muted"
                                             title={option.value}
                                         >
                                             <span className="max-w-md overflow-hidden text-ellipsis whitespace-nowrap text-sm">
@@ -294,10 +294,10 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'radio':
                 return (
                     <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} <span className="text-destructive">*</span>
                         </label>
-                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.name] ? 'p-2 border-2 border-red-500 rounded-lg' : ''}`}>
+                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.name] ? 'p-2 border-2 border-destructive rounded-xl' : ''}`}>
                             {field.form_fields_values &&
                                 field.form_fields_values.map((option, optionIndex) => {
                                     const isChecked = formData[field.name] === option.value;
@@ -314,12 +314,12 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                             />
                                             <label
                                                 htmlFor={`radio_${option?.id}_${optionIndex}`}
-                                                className={`flex items-center gap-3 w-fit max-w-full min-h-14 px-4 primaryBackgroundBg newBorder rounded-lg cursor-pointer transition-colors`}
+                                                className={`flex items-center gap-3 w-fit max-w-full min-h-14 px-4 bg-background border border-input rounded-xl cursor-pointer transition-colors hover:border-primary/50`}
                                             >
-                                                <div className={`flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-full border-2 ${isChecked ? 'border-gray-900' : 'border-gray-600 bg-white'}`}>
+                                                <div className={`flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-full border-2 ${isChecked ? 'border-primary' : 'border-muted-foreground bg-background'}`}>
                                                     {isChecked && <div className="w-5 h-5 rounded-full primaryBg" />}
                                                 </div>
-                                                <span className="flex-1 text-sm font-medium leadColor whitespace-normal break-all min-w-0">{option.translated_value}</span>
+                                                <span className="flex-1 text-sm font-medium text-foreground whitespace-normal break-all min-w-0">{option.translated_value}</span>
                                             </label>
                                         </div>
                                     );
@@ -331,10 +331,10 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'checkbox':
                 return (
                     <div className="flex flex-col gap-2 w-full mt-2" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} <span className="text-red-500">*</span>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} <span className="text-destructive">*</span>
                         </label>
-                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.name] ? 'p-2 border-2 border-red-500 rounded-lg' : ''}`}>
+                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.name] ? 'p-2 border-2 border-destructive rounded-xl' : ''}`}>
                             {field.form_fields_values &&
                                 field.form_fields_values.map((option, optionIndex) => {
                                     const isChecked = (formData[field.name] || []).includes(option.value);
@@ -361,12 +361,12 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                             />
                                             <label
                                                 htmlFor={`checkbox_${option?.id}_${optionIndex}`}
-                                                className={`flex items-center gap-3 w-fit max-w-full min-h-14 px-4 primaryBackgroundBg newBorder rounded-lg cursor-pointer transition-colors`}
+                                                className={`flex items-center gap-3 w-fit max-w-full min-h-14 px-4 bg-background border border-input rounded-xl cursor-pointer transition-colors hover:border-primary/50`}
                                             >
-                                                <div className={`flex flex-shrink-0 items-center justify-center w-5 h-5 rounded border-[1.5px] ${isChecked ? 'border-gray-900' : 'border-gray-600 bg-white'}`}>
+                                                <div className={`flex flex-shrink-0 items-center justify-center w-5 h-5 rounded border-[1.5px] ${isChecked ? 'border-primary' : 'border-muted-foreground bg-background'}`}>
                                                     {isChecked && <FiCheck className="w-[19px] h-[18px] rounded-[3px] text-white primaryBg" strokeWidth={3} />}
                                                 </div>
-                                                <span className="flex-1 text-sm font-medium leadColor whitespace-normal break-all min-w-0">{option.translated_value}</span>
+                                                <span className="flex-1 text-sm font-medium text-foreground whitespace-normal break-all min-w-0">{option.translated_value}</span>
                                             </label>
                                         </div>
                                     );
@@ -388,8 +388,8 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
             case 'toggle':
                 return (
                     <div className="flex flex-col w-full" key={field.name}>
-                        <div className="flex items-center justify-between w-full h-16 primaryBackgroundBg rounded-lg px-4 border border-gray-200">
-                            <span className="text-md font-medium leadColor">{field.label}</span>
+                        <div className="flex items-center justify-between w-full h-16 bg-background rounded-xl px-4 border border-border">
+                            <span className="text-md font-medium text-foreground">{field.label}</span>
                             <label className="relative inline-flex items-center cursor-pointer">
                                 <input
                                     type="checkbox"
@@ -399,7 +399,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                     className="sr-only peer"
                                     required
                                 />
-                                <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:primaryBg"></div>
+                                <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-0.5 after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:primaryBg"></div>
                             </label>
                         </div>
                     </div>

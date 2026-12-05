@@ -14,7 +14,7 @@ const PropertyDocumentsFrame = ({
     const t = useTranslation();
 
     return (
-        <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+        <div className="w-full bg-card text-card-foreground rounded-2xl border newBorderColor shadow-card flex flex-col justify-start items-start overflow-hidden">
             {/* Header */}
             <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
@@ -56,7 +56,7 @@ const PropertyDocumentsFrame = ({
                             {mediaFormData.documents.map((file, index) => (
                                 <div
                                     key={index}
-                                    className="p-3 bg-white border newBorderColor rounded-lg flex items-center justify-between gap-3 w-full"
+                                    className="p-3 bg-background border newBorderColor rounded-xl flex items-center justify-between gap-3 w-full"
                                 >
                                     <div className="flex items-center gap-2 overflow-hidden min-w-0">
                                         <HiOutlineDocumentText className="w-4 h-4 primaryColor shrink-0" />

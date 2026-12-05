@@ -2,15 +2,16 @@ import React from 'react'
 
 const CustomPagination = ({ totalSlides, currentSlide, goToSlide }) => {
     return (
-        <div className="flex gap-4 items-center mt-5">
+        <div className="flex gap-3 items-center mt-5">
             {[...Array(totalSlides)].map((_, index) => (
                 <button
+                    type="button"
                     key={index}
                     onClick={() => goToSlide(index)}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 
+                    className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
                         ${currentSlide === index
-                            ? 'primaryBg w-2' // Active bullet
-                            : 'bg-gray-300'    // Inactive bullet
+                            ? 'bg-primary w-5' // Active bullet
+                            : 'bg-muted-foreground/30 hover:bg-muted-foreground/50 w-2' // Inactive bullet
                         }`}
                     aria-label={`Go to slide ${index + 1}`}
                 />

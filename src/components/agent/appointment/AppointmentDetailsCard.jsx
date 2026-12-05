@@ -5,7 +5,7 @@ import { useTranslation } from '@/components/context/TranslationContext';
 import { BadgeSvg, getDisplayValueForOption, VerifiedUserBadge, VerifiedAgentBadge } from '@/utils/helperFunction';
 import { getListingCurrencyCode, getListingCurrencySymbol } from '@/utils/listingCurrencyHelpers';
 import { useFormatPrice } from '@/hooks/useFormatPrice';
-import { ReactSVG } from 'react-svg';
+import CardSvgIcon from '@/components/cards/CardSvgIcon';
 import Link from 'next/link';
 import {
     Tooltip,
@@ -46,10 +46,10 @@ const AppointmentDetailsCard = ({
     const translatedTitle = propertyData?.translated_title || propertyData?.title;
 
     const PropertySection = () => (
-        <div className="flex flex-col bg-white rounded-2xl p-4 relative">
+        <div className="flex flex-col bg-card border border-border rounded-2xl shadow-card p-4 relative">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-4">
                 {/* Property Image */}
-                <div className="w-full sm:w-36 h-24 rounded-2xl overflow-hidden flex-shrink-0">
+                <div className="w-full sm:w-36 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-muted">
                     <ImageWithPlaceholder
                         src={propertyData?.title_image}
                         alt={translatedTitle}
@@ -59,38 +59,27 @@ const AppointmentDetailsCard = ({
 
                 {/* Property Info */}
                 <div className="flex-1 space-y-3 w-full">
-                    <span className={`flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 rtl:right-3 ltr:left-3 w-max`}>
-                        <ReactSVG
+                    <span className="flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1 text-xs font-semibold text-foreground w-max">
+                        <CardSvgIcon
                             src={propertyData?.category?.image}
-                            beforeInjection={(svg) => {
-                                svg.setAttribute(
-                                    "style",
-                                    `height: 100%; width: 100%;`,
-                                );
-                                svg.querySelectorAll("path").forEach((path) => {
-                                    path.setAttribute(
-                                        "style",
-                                        `fill: var(--facilities-icon-color);`,
-                                    );
-                                });
-                            }}
                             className="w-5 h-5 flex items-center justify-center object-contain shrink-0"
                             alt={propertyData?.category?.translated_name || propertyData?.category?.name || 'category icon'}
+                            allElements={false}
                         />
-                        <span className="line-clamp-1 text-sm font-bold leadColor max-w-[100px]">
+                        <span className="line-clamp-1 text-sm font-bold text-muted-foreground max-w-[100px]">
                             {propertyData.category?.translated_name || propertyData.category?.category || "N/A"}
                         </span>
                     </span>
-                    <h3 className="text-base font-bold brandColor">{translatedTitle}</h3>
+                    <h3 className="text-base font-bold text-foreground">{translatedTitle}</h3>
                     <div className="flex items-center gap-1">
-                        <BiMap className="w-4 h-4 leadColor" />
-                        <span className="text-sm leadColor">{location}</span>
+                        <BiMap className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">{location}</span>
                     </div>
                 </div>
             </div>
 
             {/* Property Type Badge */}
-            <div className={`absolute top-3 right-3 px-2 py-1 rounded-full text-xs font-semibold ${propertyData?.property_type === "sell" ? "primarySellBg primarySellText" : "primaryRentBg primaryRentText"}`}>
+            <div className={`absolute top-3 end-3 px-2.5 py-1 rounded-full text-xs font-semibold ${propertyData?.property_type === "sell" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-primary/10 text-primary"}`}>
                 {t(propertyData?.property_type)}
             </div>
 
@@ -98,7 +87,7 @@ const AppointmentDetailsCard = ({
             <div className="space-y-4">
                 {/* Amenities */}
                 {propertyData?.parameters?.length > 0 && (
-                    <div className="newBorder rounded-lg p-4">
+                    <div className="border border-border bg-muted/40 rounded-xl p-4">
                         <div className="flex items-center justify-between">
                             <div className="flex flex-wrap items-center gap-2 md:gap-4">
                                 <TooltipProvider delayDuration={100}>
@@ -111,24 +100,12 @@ const AppointmentDetailsCard = ({
                                                         className="flex cursor-default items-center justify-center gap-1 px-2"
                                                         aria-label={translatedName}
                                                     >
-                                                        <ReactSVG
+                                                        <CardSvgIcon
                                                             src={parameter.image}
-                                                            beforeInjection={(svg) => {
-                                                                svg.setAttribute(
-                                                                    "style",
-                                                                    `height: 100%; width: 100%;`,
-                                                                );
-                                                                svg.querySelectorAll("path").forEach((path) => {
-                                                                    path.setAttribute(
-                                                                        "style",
-                                                                        `fill: var(--facilities-icon-color);`,
-                                                                    );
-                                                                });
-                                                            }}
-                                                            className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
                                                             alt={translatedName}
+                                                            allElements={false}
                                                         />
-                                                        <span className="truncate leadColor">
+                                                        <span className="truncate text-muted-foreground">
                                                             {getDisplayValueForOption(parameter)}
                                                         </span>
                                                     </div>
@@ -148,8 +125,8 @@ const AppointmentDetailsCard = ({
                 {/* Price */}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center justify-between w-full gap-4">
-                        <span className="text-base font-bold brandColor">{t('price')}</span>
-                        <span className="text-xl font-bold primaryColor">{formatPrice(propertyData.price, getListingCurrencyCode(propertyData), getListingCurrencySymbol(propertyData))} <span className="text-sm font-normal">{propertyData?.property_type === "rent" && propertyData?.rentduration ? "/ " + propertyData?.rentduration : ""}</span></span>
+                        <span className="text-base font-bold text-foreground">{t('price')}</span>
+                        <span className="text-xl font-bold text-primary">{formatPrice(propertyData.price, getListingCurrencyCode(propertyData), getListingCurrencySymbol(propertyData))} <span className="text-sm font-normal">{propertyData?.property_type === "rent" && propertyData?.rentduration ? "/ " + propertyData?.rentduration : ""}</span></span>
                     </div>
                 </div>
             </div>
@@ -157,14 +134,14 @@ const AppointmentDetailsCard = ({
     );
 
     const ContactSection = () => (
-        <div className="flex flex-col bg-white rounded-2xl p-4 space-y-6 w-full">
+        <div className="flex flex-col bg-card border border-border rounded-2xl shadow-card p-4 space-y-6 w-full">
             {/* Contact Header */}
             <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
                 <div className="flex flex-col gap-2">
-                    <span className="text-base leadColor">
+                    <span className="text-base text-muted-foreground">
                         {is_user ? (t('verifiedUser')) : (t('userName'))}
                     </span>
-                    <span className="text-base flex items-center gap-1 font-bold text-gray-800">
+                    <span className="text-base flex items-center gap-1 font-bold text-foreground">
                         {contactData.name}
                         {contactData?.is_agent_verified ? (
                             <VerifiedAgentBadge color={webSettings?.system_color} />
@@ -179,7 +156,7 @@ const AppointmentDetailsCard = ({
                     {is_agent && (
                         <button
                             onClick={(e) => onReportUser(e)}
-                            className="px-4 py-2 newBorder brandColor rounded-lg font-medium hover:primaryBackgroundBg transition-colors"
+                            className="px-4 py-2 border border-border text-foreground rounded-xl font-medium hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t('reportUser')}
                         </button>
@@ -187,43 +164,43 @@ const AppointmentDetailsCard = ({
                 </div>
             </div>
 
-            <div className="w-full h-px newBorderColor bg-gray-300"></div>
+            <div className="w-full h-px bg-border"></div>
 
             {/* Contact Information */}
             <div className="space-y-6 md:space-y-8">
                 {/* Phone */}
                 {contactData?.phone && (
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                        <div className="w-12 h-12 primaryBgLight12 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <BiPhoneCall className="w-6 h-6 primaryColor" />
+                        <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <BiPhoneCall className="w-6 h-6 text-primary" />
                         </div>
                         <div className="flex-1 w-full">
-                            <h4 className="text-base font-bold brandColor">{t('phone')}</h4>
-                            <p className="text-base leadColor mt-2">{contactData.phone}</p>
+                            <h4 className="text-base font-bold text-foreground">{t('phone')}</h4>
+                            <p className="text-base text-muted-foreground mt-2">{contactData.phone}</p>
                         </div>
                     </div>)}
 
                 {/* Email */}
                 {contactData?.email && (
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                        <div className="w-12 h-12 primaryBgLight12 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <BiEnvelope className="w-6 h-6 primaryColor" />
+                        <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <BiEnvelope className="w-6 h-6 text-primary" />
                         </div>
                         <div className="flex-1 w-full">
-                            <h4 className="text-sm md:text-base font-bold brandColor">{t('email')}</h4>
-                            <Link href={`mailto:${contactData?.email}`} className="text-sm md:text-base break-all leadColor mt-2 block">{contactData?.email}</Link>
+                            <h4 className="text-sm md:text-base font-bold text-foreground">{t('email')}</h4>
+                            <Link href={`mailto:${contactData?.email}`} className="text-sm md:text-base break-all text-muted-foreground hover:text-primary transition-colors mt-2 block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{contactData?.email}</Link>
                         </div>
                     </div>)}
 
                 {/* Address - Only for Agent View */}
                 {is_agent && contactData.client_address && (
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                        <div className="w-12 h-12 primaryBgLight12 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <BiMap className="w-6 h-6 primaryColor" />
+                        <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <BiMap className="w-6 h-6 text-primary" />
                         </div>
                         <div className="flex-1 w-full">
-                            <h4 className="text-base font-bold brandColor">{t('address')}</h4>
-                            <p className="text-base leadColor mt-2">{contactData.client_address}</p>
+                            <h4 className="text-base font-bold text-foreground">{t('address')}</h4>
+                            <p className="text-base text-muted-foreground mt-2">{contactData.client_address}</p>
                         </div>
                     </div>
                 )}
@@ -231,12 +208,12 @@ const AppointmentDetailsCard = ({
             {/* User Message - Only for Agent View */}
             {is_agent && appointmentData.notes && (
                 <>
-                    <div className="w-full h-px newBorderColor bg-gray-300"></div>
+                    <div className="w-full h-px bg-border"></div>
                     <div>
-                        <h4 className="text-base font-bold brandColor mb-2">
+                        <h4 className="text-base font-bold text-foreground mb-2">
                             {t('userMessage')}
                         </h4>
-                        <p className="text-base leadColor">{appointmentData.notes}</p>
+                        <p className="text-base text-muted-foreground">{appointmentData.notes}</p>
                     </div>
                 </>
             )}
@@ -244,7 +221,7 @@ const AppointmentDetailsCard = ({
     );
 
     return (
-        <div className="primaryBackgroundBg rounded-2xl p-4 md:p-6 flex flex-col lg:flex-row gap-4 md:gap-6 m-3">
+        <div className="bg-muted/50 border border-border rounded-2xl p-4 md:p-6 flex flex-col lg:flex-row gap-4 md:gap-6 m-3">
             <div className="flex-1 w-full">
                 <PropertySection />
             </div>

@@ -51,10 +51,10 @@ const ChangeStatusModal = ({ open, onOpenChange, propertyId, propertyType, onSta
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-md [&>button]:hidden p-0">
-                <DialogHeader className="flex flex-row justify-between items-center border-b p-4">
-                    <DialogTitle className="text-2xl">{t("changeStatus")}</DialogTitle>
-                    <button className="h-9 w-9 flex items-center justify-center rounded-full primaryTextColor secondaryTextBg cursor-pointer focus:outline-none">
+            <DialogContent className="sm:max-w-md [&>button]:hidden p-0 rounded-2xl bg-card border border-border shadow-card">
+                <DialogHeader className="flex flex-row justify-between items-center border-b border-border p-4">
+                    <DialogTitle className="text-2xl text-foreground">{t("changeStatus")}</DialogTitle>
+                    <button className="h-9 w-9 flex items-center justify-center rounded-xl text-foreground bg-muted hover:bg-muted/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <RiCloseCircleLine
                             className="h-7 w-7"
                             onClick={() => onOpenChange(false)}
@@ -69,45 +69,45 @@ const ChangeStatusModal = ({ open, onOpenChange, propertyId, propertyType, onSta
                 <div className="flex items-center justify-between gap-8 p-5 mx-auto">
                     {propertyType === "sell" ? (
                         <>
-                            <div className="primaryTextColor primaryBg px-7 py-2.5 rounded-lg text-base">
+                            <div className="bg-primary text-primary-foreground px-7 py-2.5 rounded-xl text-base">
                                 {t("sell")}
                             </div>
-                            <FaAngleDoubleRight size={25} className="text-black rtl:rotate-180" />
-                            <div className="primaryTextColor primaryBg px-7 py-2.5 rounded-lg text-base">
+                            <FaAngleDoubleRight size={25} className="text-foreground rtl:rotate-180" />
+                            <div className="bg-primary text-primary-foreground px-7 py-2.5 rounded-xl text-base">
                                 {t("sold")}
                             </div>
                         </>
                     ) : propertyType === "rent" ? (
                         <>
-                            <div className="primaryTextColor primaryBg px-7 py-2.5 rounded-lg text-base">
+                            <div className="bg-primary text-primary-foreground px-7 py-2.5 rounded-xl text-base">
                                 {t("rent")}
                             </div>
-                            <FaAngleDoubleRight size={25} className="text-black rtl:rotate-180" />
-                            <div className="primaryTextColor primaryBg px-7 py-2.5 rounded-lg text-base">
+                            <FaAngleDoubleRight size={25} className="text-foreground rtl:rotate-180" />
+                            <div className="bg-primary text-primary-foreground px-7 py-2.5 rounded-xl text-base">
                                 {t("rented")}
                             </div>
                         </>
                     ) : propertyType === "rented" ? (
                         <>
-                            <div className="primaryTextColor primaryBg px-7 py-2.5 rounded-lg text-base">
+                            <div className="bg-primary text-primary-foreground px-7 py-2.5 rounded-xl text-base">
                                 {t("rented")}
                             </div>
-                            <FaAngleDoubleRight size={25} className="text-black rtl:rotate-180" />
-                            <div className="primaryTextColor primaryBg px-7 py-2.5 rounded-lg text-base">
+                            <FaAngleDoubleRight size={25} className="text-foreground rtl:rotate-180" />
+                            <div className="bg-primary text-primary-foreground px-7 py-2.5 rounded-xl text-base">
                                 {t("rent")}
                             </div>
                         </>
                     ) : null}
                 </div>
 
-                <div className="p-4 flex justify-between sm:justify-between">
+                <div className="p-4 flex justify-between sm:justify-between gap-2">
                     <DialogClose asChild>
-                        <button className="border border-black p-2.5 w-1/2 m-1 rounded-md text-base">
+                        <button className="border border-border bg-muted text-foreground hover:bg-muted/80 p-2.5 w-1/2 rounded-xl text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             {t("cancel")}
                         </button>
                     </DialogClose>
                     <button
-                        className="primaryBg text-white p-2.5 w-1/2 m-1 rounded-md text-base"
+                        className="bg-primary text-primary-foreground hover:bg-primary/90 p-2.5 w-1/2 rounded-xl text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={handleChangeStatus}
                     >
                         {t("change")}

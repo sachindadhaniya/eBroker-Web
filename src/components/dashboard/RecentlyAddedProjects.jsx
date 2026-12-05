@@ -31,7 +31,7 @@ import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
         {/* Table Header Skeleton */}
-        <div className="bg-gray-50 border-y">
+        <div className="bg-muted/60 border-y border-border">
             <div className="grid grid-cols-5 px-6 py-4">
                 {['w-32', 'w-24', 'w-24', 'w-24', 'w-24'].map((width, i) => (
                     <Skeleton key={i} className={`h-4 ${width}`} />
@@ -41,9 +41,9 @@ const TableLoadingSkeleton = ({ itemLength }) => (
 
         {/* Table Rows Skeleton */}
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
-            <div key={rowIndex} className="border-b px-6 py-4">
+            <div key={rowIndex} className="border-b border-border px-6 py-4">
                 <div className="grid grid-cols-5 gap-4 items-center">
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center gap-3">
                         <div className="space-y-2">
                             <Skeleton className="h-4 w-24" />
                             <Skeleton className="h-3 w-20" />
@@ -224,9 +224,9 @@ const RecentlyAddedProjects = () => {
             accessor: "title",
             align: isRtl ? "right" : "left",
             renderCell: (elem) => (
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center gap-3">
                     <div className="relative p-3">
-                        <div className="h-16 w-16 rounded-md overflow-hidden bg-gray-100">
+                        <div className="h-16 w-16 rounded-xl overflow-hidden bg-muted">
                             <ImageWithPlaceholder
                                 src={elem.image}
                                 alt={elem.title}
@@ -237,12 +237,12 @@ const RecentlyAddedProjects = () => {
                         </div>
                     </div>
                     <div>
-                        <div className="font-medium">{truncate(elem.translated_title || elem.title, 25)}</div>
+                        <div className="font-medium text-foreground">{truncate(elem.translated_title || elem.title, 25)}</div>
                         {elem?.is_promoted ?
                             <span className="primaryColor font-bold flex items-center">
                                 {t("featured")}
                             </span> : null}
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-muted-foreground">
                             <div className="flex items-center gap-2">
                                 {elem.city}, {elem.state}, {elem.country}
                             </div>
@@ -279,7 +279,7 @@ const RecentlyAddedProjects = () => {
             accessor: "created_at",
             align: "center",
             renderCell: (elem) => (
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-muted-foreground">
                     {elem?.posted_since}
                 </span>
             ),
@@ -322,7 +322,7 @@ const RecentlyAddedProjects = () => {
                         className={`${elem.status === 1 && elem?.request_status !== "pending" ? "!primaryBg" : "!bg-[#28252566]"} rounded-[100px]
                           h-4 w-8 transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
                     />
-                    <span className={`ml-2 text-sm ${elem.status === 1 && elem?.request_status !== "pending" ? "primaryColor" : "secondryTextColor"} capitalize`}>
+                    <span className={`ms-2 text-sm ${elem.status === 1 && elem?.request_status !== "pending" ? "primaryColor" : "text-muted-foreground"} capitalize`}>
                         {elem.status === 1 && elem?.request_status !== "pending" ? t("active") : t("deactive")}
                     </span>
                 </div>
@@ -336,7 +336,7 @@ const RecentlyAddedProjects = () => {
                 const isLastRow = rowIndex === projects.length - 1;
                 return (
                     <div className="flex justify-center items-center gap-2">
-                        <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0"
+                        <Button size="sm" variant="outline" className="bg-transparent border-border h-8 w-8 p-0 rounded-lg focus-visible:ring-2 focus-visible:ring-ring"
                             onClick={() => handleRedirect(elem?.slug_id)}
                         >
                             <MdRemoveRedEye className="h-4 w-4" />
@@ -344,20 +344,23 @@ const RecentlyAddedProjects = () => {
                         <NavigationMenu className={`
                             ${isRtl ? "[&_div:nth-child(2)]:!left-5 [&_div:nth-child(2)]:!right-auto" : "[&_div:nth-child(2)]:!right-5 [&_div:nth-child(2)]:!left-auto"} 
                             [&_div:nth-child(2)>div]:!z-[9999]
-                            [&_div:nth-child(2)>div]:!bg-white
+                            [&_div:nth-child(2)>div]:!bg-popover
+                            [&_div:nth-child(2)>div]:!border
+                            [&_div:nth-child(2)>div]:!border-border
+                            [&_div:nth-child(2)>div]:!rounded-xl
                         ${isLastRow ? "[&_div:nth-child(2)]:!bottom-[40px] [&_div:nth-child(2)]:!top-auto" : "[&_div:nth-child(2)]:!bottom-0"}
                         `}>
                             <NavigationMenuList>
                                 <NavigationMenuItem>
-                                    <NavigationMenuTrigger className="primaryRentBg primaryRentText [&_svg.lucide]:hidden hover:primaryRentBg data-[state=open]:!primaryRentBg data-[state=open]:!primaryRentText hover:primaryRentText data-[state=active]:!primaryRentBg data-[state=active]:!primaryRentText p-3 focus:primaryRentBg focus:primaryRentText">
+                                    <NavigationMenuTrigger className="primaryRentBg primaryRentText [&_svg.lucide]:hidden hover:primaryRentBg data-[state=open]:!primaryRentBg data-[state=open]:!primaryRentText hover:primaryRentText data-[state=active]:!primaryRentBg data-[state=active]:!primaryRentText p-3 rounded-lg focus:primaryRentBg focus:primaryRentText">
                                         <BsThreeDotsVertical className="h-4 w-4" />
                                     </NavigationMenuTrigger>
-                                    <NavigationMenuContent className="grid !w-[150px] gap-1 relative z-[9999]">
+                                    <NavigationMenuContent className="grid !w-[150px] gap-1 relative z-[9999] bg-popover text-popover-foreground">
                                         {/* Edit option - only show if status is 1 */}
                                         {elem.request_status !== "pending" && (
                                             <NavigationMenuLink
                                                 onClick={() => handleClickEdit(elem.slug_id)}
-                                                className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer'
+                                                className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-popover text-popover-foreground hover:primaryBgLight hover:primaryColor rounded-lg hover:cursor-pointer'
                                             >
                                                 <AiOutlineEdit />{t("edit")}
                                             </NavigationMenuLink>
@@ -367,7 +370,7 @@ const RecentlyAddedProjects = () => {
                                         {elem.request_status !== "pending" && elem?.is_feature_available && (
                                             <NavigationMenuLink
                                                 onClick={(e) => handleFeatureClick(e, elem.id)}
-                                                className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer'
+                                                className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-popover text-popover-foreground hover:primaryBgLight hover:primaryColor rounded-lg hover:cursor-pointer'
                                             >
                                                 <FaCrown />
                                                 {t("featured")}
@@ -377,7 +380,7 @@ const RecentlyAddedProjects = () => {
                                         {/* Delete option - always show */}
                                         <NavigationMenuLink
                                             onClick={() => handleClickDelete(elem?.id)}
-                                            className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-white hover:primaryBgLight hover:primaryColor hover:cursor-pointer'
+                                            className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-popover text-popover-foreground hover:primaryBgLight hover:primaryColor rounded-lg hover:cursor-pointer'
                                         >
                                             <MdDeleteOutline />{t("delete")}
                                         </NavigationMenuLink>

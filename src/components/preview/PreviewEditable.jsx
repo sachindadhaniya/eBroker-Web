@@ -12,7 +12,7 @@ const PreviewEditable = ({ actions = [], onEdit, isEmpty = false, emptyTitle, em
             key={action.label}
             type="button"
             onClick={() => onEdit(action.target)}
-            className="flex h-10 items-center gap-2 rounded-lg brandBg px-4 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+            className="flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <FiEdit2 className="h-4 w-4" />
             <span>{action.label}</span>
@@ -20,7 +20,7 @@ const PreviewEditable = ({ actions = [], onEdit, isEmpty = false, emptyTitle, em
         ))}
       </div>
       {isEmpty ? (
-        <section className="cardBg newBorder mb-7 rounded-2xl p-5 sm:p-8">
+        <section className="bg-card border border-border shadow-card mb-7 rounded-2xl p-5 sm:p-8">
           <PreviewEmptyState title={emptyTitle} description={emptyText} />
         </section>
       ) : (

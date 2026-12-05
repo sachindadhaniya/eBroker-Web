@@ -174,17 +174,17 @@ export default function AgentBuyerUnlocksPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header & Badges */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-gray-200 dark:border-gray-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               Buyer Contact Unlocks
             </h1>
-            <span className="px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 rounded-full flex items-center gap-1">
+            <span className="px-2.5 py-1 text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" /> Monetization Engine
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Access phone numbers and verified contact details of serious buyers inquiring on your properties.
           </p>
         </div>
@@ -193,19 +193,19 @@ export default function AgentBuyerUnlocksPage() {
           <button
             onClick={fetchRealData}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 shadow-sm transition"
+            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-xl hover:bg-muted shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} /> Refresh
           </button>
           <button
             onClick={exportUnlockedCSV}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 shadow-sm transition"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-xl hover:bg-muted shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Download className="w-4 h-4 text-gray-500" /> Export CSV
+            <Download className="w-4 h-4 text-muted-foreground" /> Export CSV
           </button>
           <Link
             href="/agent/packages"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 shadow transition"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-xl hover:bg-primary/90 shadow transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Zap className="w-4 h-4" /> Top-Up Credits
           </Link>
@@ -214,18 +214,18 @@ export default function AgentBuyerUnlocksPage() {
 
       {/* Credit Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border border-blue-200 dark:border-blue-900/50 rounded-xl">
+        <div className="p-5 bg-blue-500/10 border border-blue-500/20 rounded-2xl shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
               {packageName}
             </span>
             <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-blue-900 dark:text-blue-100">{credits}</span>
+            <span className="text-3xl font-extrabold text-foreground">{credits}</span>
             <span className="text-sm text-blue-600 dark:text-blue-400">/ {totalCredits} Contact Credits</span>
           </div>
-          <div className="w-full bg-blue-200 dark:bg-blue-900/60 h-2 rounded-full mt-3 overflow-hidden">
+          <div className="w-full bg-blue-500/20 h-2 rounded-full mt-3 overflow-hidden">
             <div
               className="bg-blue-600 h-full rounded-full transition-all duration-500"
               style={{ width: `${totalCredits > 0 ? (credits / totalCredits) * 100 : 0}%` }}
@@ -233,36 +233,36 @@ export default function AgentBuyerUnlocksPage() {
           </div>
         </div>
 
-        <div className="p-5 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20 border border-emerald-200 dark:border-emerald-900/50 rounded-xl">
+        <div className="p-5 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
               Unlocked Contacts
             </span>
             <UserCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-emerald-900 dark:text-emerald-100">
+            <span className="text-3xl font-extrabold text-foreground">
               {leads.filter((l) => l.unlocked).length}
             </span>
             <span className="text-sm text-emerald-600 dark:text-emerald-400">Active Contacts</span>
           </div>
-          <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-3 flex items-center gap-1">
+          <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-3 flex items-center gap-1">
             <CheckCircle className="w-3.5 h-3.5" /> Permanent unlimited access once unlocked
           </p>
         </div>
 
-        <div className="p-5 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border border-amber-200 dark:border-amber-900/50 rounded-xl">
+        <div className="p-5 bg-amber-500/10 border border-amber-500/20 rounded-2xl shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
               Anti-Scraper Guard
             </span>
             <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-amber-900 dark:text-amber-100">Rate Limited</span>
+            <span className="text-xl font-bold text-foreground">Rate Limited</span>
             <span className="text-xs text-amber-600 dark:text-amber-400">10 / hour</span>
           </div>
-          <p className="text-xs text-amber-700 dark:text-amber-400 mt-3 flex items-center gap-1">
+          <p className="text-xs text-amber-600 dark:text-amber-400 mt-3 flex items-center gap-1">
             <AlertTriangle className="w-3.5 h-3.5" /> Protects buyer privacy from mass crawlers
           </p>
         </div>
@@ -270,33 +270,33 @@ export default function AgentBuyerUnlocksPage() {
 
       {/* Tabs & Search */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
+        <div className="flex bg-muted p-1 rounded-xl">
           <button
             onClick={() => setActiveTab("ALL")}
-            className={`px-4 py-1.5 text-xs font-medium rounded-md transition ${
+            className={`px-4 py-1.5 text-xs font-medium rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === "ALL"
-                ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
-                : "text-gray-500 hover:text-gray-900 dark:text-gray-400"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             All Inquiries ({leads.length})
           </button>
           <button
             onClick={() => setActiveTab("LOCKED")}
-            className={`px-4 py-1.5 text-xs font-medium rounded-md transition ${
+            className={`px-4 py-1.5 text-xs font-medium rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === "LOCKED"
-                ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
-                : "text-gray-500 hover:text-gray-900 dark:text-gray-400"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Locked Leads ({leads.filter((l) => !l.unlocked).length})
           </button>
           <button
             onClick={() => setActiveTab("UNLOCKED")}
-            className={`px-4 py-1.5 text-xs font-medium rounded-md transition ${
+            className={`px-4 py-1.5 text-xs font-medium rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === "UNLOCKED"
-                ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
-                : "text-gray-500 hover:text-gray-900 dark:text-gray-400"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             My Unlocked Contacts ({leads.filter((l) => l.unlocked).length})
@@ -304,13 +304,13 @@ export default function AgentBuyerUnlocksPage() {
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-muted-foreground absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search buyer, locality, property..."
-            className="w-full pl-9 pr-4 py-1.5 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-gray-900 dark:text-white"
+            className="w-full ps-9 pe-4 py-1.5 text-sm bg-card border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-foreground placeholder:text-muted-foreground"
           />
         </div>
       </div>
@@ -319,52 +319,52 @@ export default function AgentBuyerUnlocksPage() {
       {loading ? (
         <div className="py-20 text-center">
           <RefreshCw className="w-8 h-8 animate-spin text-primary mx-auto mb-2" />
-          <p className="text-sm text-gray-500">Loading buyer contact inquiries...</p>
+          <p className="text-sm text-muted-foreground">Loading buyer contact inquiries...</p>
         </div>
       ) : filteredLeads.length === 0 ? (
-        <div className="p-12 text-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl space-y-3">
-          <div className="p-3 bg-gray-100 dark:bg-gray-800 text-gray-400 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+        <div className="p-12 text-center bg-card border border-border rounded-2xl shadow-card space-y-3">
+          <div className="p-3 bg-muted text-muted-foreground w-12 h-12 rounded-full mx-auto flex items-center justify-center">
             <Inbox className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">No Buyer Contacts Yet</h3>
-          <p className="text-sm text-gray-500 max-w-md mx-auto">
+          <h3 className="text-base font-semibold text-foreground">No Buyer Contacts Yet</h3>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
             When interested buyers submit inquiries on your listed properties, their masked contact cards will appear here ready to unlock using your package credits.
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-card">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 dark:bg-gray-800/60 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-800">
+            <table className="w-full text-start text-sm">
+              <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
                 <tr>
                   <th className="px-6 py-3.5">Buyer & Verification</th>
                   <th className="px-6 py-3.5">Property Requirement</th>
                   <th className="px-6 py-3.5">Locality & Budget</th>
                   <th className="px-6 py-3.5">Contact Access</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-6 py-3.5 text-end">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+              <tbody className="divide-y divide-border">
                 {filteredLeads.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/40 transition">
+                  <tr key={lead.id} className="hover:bg-muted/40 transition">
                     <td className="px-6 py-4">
-                      <div className="font-semibold text-gray-900 dark:text-white">{lead.name}</div>
+                      <div className="font-semibold text-foreground">{lead.name}</div>
                       <div className="flex items-center gap-1.5 mt-1">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 rounded">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded">
                           <CheckCircle className="w-3 h-3" /> {lead.verificationType}
                         </span>
-                        <span className="inline-flex items-center px-1.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 rounded">
+                        <span className="inline-flex items-center px-1.5 py-0.5 text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded">
                           {lead.intentScore}
                         </span>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-gray-900 dark:text-gray-100 font-medium">{lead.propertyInterest}</div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Recorded: {lead.date}</div>
+                      <div className="text-foreground font-medium">{lead.propertyInterest}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">Recorded: {lead.date}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-gray-900 dark:text-gray-100 font-semibold">{lead.budget}</div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{lead.locality}</div>
+                      <div className="text-foreground font-semibold">{lead.budget}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">{lead.locality}</div>
                     </td>
                     <td className="px-6 py-4">
                       {lead.unlocked ? (
@@ -372,21 +372,21 @@ export default function AgentBuyerUnlocksPage() {
                           <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
                             <Unlock className="w-4 h-4" /> {lead.fullPhone}
                           </div>
-                          <div className="text-xs text-gray-500 dark:text-gray-400">{lead.email}</div>
+                          <div className="text-xs text-muted-foreground">{lead.email}</div>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-2 text-gray-400">
+                        <div className="flex items-center gap-2 text-muted-foreground">
                           <Lock className="w-4 h-4 text-amber-500" />
-                          <span className="font-mono text-gray-500 dark:text-gray-400">{lead.maskedPhone}</span>
+                          <span className="font-mono text-muted-foreground">{lead.maskedPhone}</span>
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 text-end">
                       {lead.unlocked ? (
                         <div className="flex items-center justify-end gap-2">
                           <a
                             href={`tel:${lead.fullPhone}`}
-                            className="p-2 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 rounded-lg hover:bg-emerald-100 transition"
+                            className="p-2 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-xl hover:bg-emerald-500/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             title="Call Buyer"
                           >
                             <Phone className="w-4 h-4" />
@@ -397,7 +397,7 @@ export default function AgentBuyerUnlocksPage() {
                             )},%20thank%20you%20for%20your%20interest%20in%20our%20property%20on%20Square29.`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-2 text-green-600 bg-green-50 dark:bg-green-950/40 rounded-lg hover:bg-green-100 transition"
+                            className="p-2 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-xl hover:bg-emerald-500/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             title="WhatsApp Buyer"
                           >
                             <MessageCircle className="w-4 h-4" />
@@ -406,7 +406,7 @@ export default function AgentBuyerUnlocksPage() {
                       ) : (
                         <button
                           onClick={() => handleUnlockClick(lead)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-sm transition"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <Unlock className="w-3.5 h-3.5" /> Unlock (1 Credit)
                         </button>
@@ -423,46 +423,46 @@ export default function AgentBuyerUnlocksPage() {
       {/* Confirmation Modal */}
       {isModalOpen && selectedLead && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+          <div className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-card space-y-4">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-primary/10 text-primary rounded-xl">
                 <Unlock className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">Unlock Buyer Contact</h3>
-                <p className="text-xs text-gray-500">Consumes 1 Monetization Credit</p>
+                <h3 className="text-lg font-bold text-foreground">Unlock Buyer Contact</h3>
+                <p className="text-xs text-muted-foreground">Consumes 1 Monetization Credit</p>
               </div>
             </div>
 
-            <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl space-y-2 text-sm">
+            <div className="p-3 bg-muted rounded-xl space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-500">Buyer Name:</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{selectedLead.name}</span>
+                <span className="text-muted-foreground">Buyer Name:</span>
+                <span className="font-semibold text-foreground">{selectedLead.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Locality:</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{selectedLead.locality}</span>
+                <span className="text-muted-foreground">Locality:</span>
+                <span className="font-semibold text-foreground">{selectedLead.locality}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Budget:</span>
+                <span className="text-muted-foreground">Budget:</span>
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400">{selectedLead.budget}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Credits Remaining:</span>
-                <span className="font-bold text-blue-600">{credits}</span>
+                <span className="text-muted-foreground">Credits Remaining:</span>
+                <span className="font-bold text-primary">{credits}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition"
+                className="px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmUnlock}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow transition"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Unlock className="w-4 h-4" /> Confirm & Unlock
               </button>

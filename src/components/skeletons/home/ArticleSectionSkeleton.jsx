@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Skeleton for articles section matching ArticlesSection layout exactly
 const ArticleSectionSkeleton = () => {
   return (
-    <div className="bg-white">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-5 md:py-10 lg:py-[60px]">
         <div className="flex flex-col gap-4 md:gap-6 xl:gap-12 items-center">
           {/* Section Title Skeleton */}
@@ -13,12 +13,12 @@ const ArticleSectionSkeleton = () => {
           {/* Articles Grid - matches ArticlesSection layout */}
           <div className="w-full grid grid-cols-12 gap-4">
             {/* Left: Featured Article Skeleton */}
-            <div className="relative col-span-12 md:col-span-6 rounded-2xl overflow-hidden shadow-lg max-h-[424px] md:h-[440px]">
+            <div className="relative col-span-12 md:col-span-6 rounded-2xl overflow-hidden shadow-card max-h-[424px] md:h-[440px]">
               <Skeleton className="w-full h-[300px] md:h-full rounded-2xl" />
               {/* Content overlay skeleton */}
-              <div className="absolute bottom-0 left-0 w-full p-4 md:p-6 flex flex-col gap-2">
+              <div className="absolute bottom-0 start-0 w-full p-4 md:p-6 flex flex-col gap-2">
                 {/* Category Badge */}
-                <Skeleton className="h-8 w-28 rounded" />
+                <Skeleton className="h-8 w-28 rounded-xl" />
                 {/* Title */}
                 <Skeleton className="h-6 md:h-7 w-full max-w-md" />
                 <Skeleton className="h-6 md:h-7 w-3/4 max-w-sm" />
@@ -35,14 +35,14 @@ const ArticleSectionSkeleton = () => {
               {[1, 2].map((_, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col md:flex-row md:gap-6 bg-white"
+                  className="flex flex-col md:flex-row md:gap-6 bg-card text-card-foreground rounded-2xl p-2"
                 >
                   {/* Article Image Skeleton */}
                   <Skeleton className="w-full md:w-[200px] h-[200px] min-w-[200px] min-h-[200px] rounded-2xl shrink-0" />
                   {/* Content Skeleton */}
                   <div className="mt-6 md:mt-0 flex-1 flex flex-col justify-center gap-4">
                     {/* Category Badge */}
-                    <Skeleton className="h-9 w-24 rounded-lg" />
+                    <Skeleton className="h-9 w-24 rounded-xl" />
                     {/* Title */}
                     <div className="space-y-2 px-1">
                       <Skeleton className="h-4 md:h-5 w-full" />
@@ -60,7 +60,7 @@ const ArticleSectionSkeleton = () => {
           </div>
 
           {/* Button Skeleton */}
-          <Skeleton className="h-10 md:h-12 w-40 md:w-48 rounded-md" />
+          <Skeleton className="h-10 md:h-12 w-40 md:w-48 rounded-xl" />
         </div>
       </div>
     </div>

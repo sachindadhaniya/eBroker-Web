@@ -643,8 +643,8 @@ const AgentDetails = () => {
                 setIsShareModalOpen={setIsShareModalOpen}
               />
             ) : (
-              <div className="rounded-lg border bg-white p-6 text-center">
-                <p className="text-gray-500">{t("agentNotFound")}</p>
+              <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-card">
+                <p className="text-muted-foreground">{t("agentNotFound")}</p>
               </div>
             )}
 
@@ -666,25 +666,25 @@ const AgentDetails = () => {
               dir={isRtl ? "rtl" : "ltr"}
             >
               {/* Tab Header */}
-              <div className="sticky top-[calc(66px+1rem)] z-30 mb-6 flex flex-col md:flex-row h-fit items-center gap-3 justify-between newBorder bg-white rounded-lg p-3 sm:p-4 shadow-sm">
+              <div className="sticky top-[calc(66px+1rem)] z-30 mb-6 flex flex-col md:flex-row h-fit items-center gap-3 justify-between border border-border bg-card rounded-2xl p-3 sm:p-4 shadow-card">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full justify-between">
-                  <TabsList className="flex flex-col sm:flex-row w-full sm:w-auto h-full items-stretch sm:items-center gap-2 sm:gap-4 bg-white xl:w-auto">
+                  <TabsList className="flex flex-col sm:flex-row w-full sm:w-auto h-full items-stretch sm:items-center gap-2 sm:gap-3 bg-transparent xl:w-auto">
                     <TabsTrigger
                       value="properties"
-                      className="data-[state=active]:bg-[#181818] data-[state=active]:text-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 brandColor xl:flex-none"
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 text-foreground xl:flex-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {t("properties")} ({agentDetails?.total_properties || 0})
                     </TabsTrigger>
                     <TabsTrigger
                       value="projects"
-                      className="data-[state=active]:bg-[#181818] data-[state=active]:text-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 brandColor xl:flex-none"
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 text-foreground xl:flex-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {t("projects")} ({agentDetails?.total_projects || 0})
                     </TabsTrigger>
                     {router?.query?.is_admin !== "true" && (
                       <TabsTrigger
                         value="about"
-                        className="data-[state=active]:bg-[#181818] data-[state=active]:text-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 brandColor xl:flex-none"
+                        className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base font-medium whitespace-nowrap transition-all duration-200 text-foreground xl:flex-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {t("about")} {t("agent")}
                       </TabsTrigger>
@@ -694,7 +694,7 @@ const AgentDetails = () => {
                   {(selectedTab === "properties" || selectedTab === "projects") && (
                     <button
                       onClick={() => setIsFilterSheetOpen(true)}
-                      className="brandColor brandBorder hover:primaryBg hover:primaryTextColor hover:text-white hover:border-transparent flex items-center justify-center gap-2 rounded-lg border bg-white px-4 py-2 sm:px-5 sm:py-3 text-sm sm:text-base font-medium transition-all duration-200 focus:outline-none shrink-0"
+                      className="text-foreground border-border hover:bg-primary hover:text-primary-foreground hover:border-transparent flex items-center justify-center gap-2 rounded-xl border bg-card px-4 py-2 sm:px-5 sm:py-2.5 text-sm sm:text-base font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
                     >
                       <IoFilterSharp size={18} />
                       {t("filter")}
@@ -708,18 +708,18 @@ const AgentDetails = () => {
                   {isAgentLoading ? (
                     <AboutAgentSkeleton />
                   ) : agentDetails?.agent_profile?.about_me ? (
-                    <div className="cardBorder rounded-lg border bg-white md:rounded-2xl">
-                      <div className="brandColor border-b p-3 text-base md:text-xl font-bold sm:p-6">
+                    <div className="rounded-2xl border border-border bg-card shadow-card">
+                      <div className="text-foreground border-b border-border p-4 text-base md:text-xl font-bold sm:p-6">
                         {t("about")} {t("agent")}
                       </div>
                       <div className="p-4 sm:p-6">
-                        <div className="leadColor text-sm font-medium md:text-base">
+                        <div className="text-muted-foreground text-sm font-medium md:text-base leading-relaxed">
                           {agentDetails?.agent_profile?.about_me}
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-lg border bg-white py-12 text-center shadow-sm sm:py-16">
+                    <div className="rounded-2xl border border-border bg-card py-12 text-center shadow-card sm:py-16">
                       <div className="mx-auto max-w-md">
                         <p className="mb-2 text-base text-muted-foreground sm:text-lg">
                           {t("noAboutInfoAvailable")}
@@ -769,7 +769,7 @@ const AgentDetails = () => {
                     )}
                   </>
                 ) : (
-                  <div className="rounded-lg border bg-white py-12 text-center shadow-sm sm:py-16">
+                  <div className="rounded-2xl border border-border bg-card py-12 text-center shadow-card sm:py-16">
                     <div className="mx-auto max-w-md">
                       <p className="mb-2 text-base text-muted-foreground sm:text-lg">
                         {t("noPropertiesFound")}
@@ -815,17 +815,17 @@ const AgentDetails = () => {
                     )}
                   </>
                 ) : !isProjectsLoading && projectsTotal > 0 && !isFeatureAvailable ? (
-                  <div className="rounded-lg border bg-white py-12 text-center shadow-sm sm:py-16">
+                  <div className="rounded-2xl border border-border bg-card py-12 text-center shadow-card sm:py-16">
                     <div className="flex flex-col items-center justify-center gap-4">
-                      <div className="brandColor text-2xl font-bold">
+                      <div className="text-foreground text-2xl font-bold">
                         {t("unlockPremiumProjects")}
                       </div>
-                      <div className="leadColor text-base font-medium">
+                      <div className="text-muted-foreground text-base font-medium">
                         {t("thisAgentHas")} {projectsTotal}{" "}
                         {t("exclusivePremiumListingsAvailable")}
                       </div>
                       <div>
-                        <button className="brandBg primaryTextColor rounded-lg border bg-transparent px-6 py-3 text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-base"
+                        <button className="bg-primary text-primary-foreground rounded-xl px-6 py-3 text-sm font-medium transition-all duration-300 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                           onClick={() => router.push(`/subscription-plan?lang=${lang}`)}
                         >
                           {t("subscribeNow")}
@@ -835,7 +835,7 @@ const AgentDetails = () => {
                   </div>
                 ) :
                   (
-                    <div className="rounded-lg border bg-white py-12 text-center shadow-sm sm:py-16">
+                    <div className="rounded-2xl border border-border bg-card py-12 text-center shadow-card sm:py-16">
                       <div className="mx-auto max-w-md">
                         <p className="mb-2 text-base text-muted-foreground sm:text-lg">
                           {t("noProjectsFound")}

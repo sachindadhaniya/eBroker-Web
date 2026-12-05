@@ -49,16 +49,16 @@ export default function UserNotifications() {
     };
 
     return (
-        <div className="flex flex-col rounded-xl md:rounded-2xl border w-full newBorderColor bg-white">
-            <div className="flex items-center justify-between border-b p-4 newBorderColor">
-                <h1 className="text-base md:text-xl font-bold brandColor">{t("notifications")}</h1>
+        <div className="flex w-full flex-col rounded-2xl border border-border bg-card shadow-card">
+            <div className="flex items-center justify-between border-b border-border p-4">
+                <h1 className="text-base font-bold text-foreground md:text-xl">{t("notifications")}</h1>
             </div>
 
-            <div className="flex flex-col h-full">
+            <div className="flex h-full flex-col">
                 {currentNotifications?.length > 0 && (
-                    <div className="mx-4 mt-6 flex items-center justify-between rounded-lg primaryBackgroundBg px-6 py-3">
-                        <span className="text-sm font-bold secondaryTextColor">{t("notifications")}</span>
-                        <span className="text-sm font-bold secondaryTextColor">{t("date")}</span>
+                    <div className="mx-4 mt-6 flex items-center justify-between rounded-xl bg-muted/60 px-6 py-3">
+                        <span className="text-sm font-bold text-foreground">{t("notifications")}</span>
+                        <span className="text-sm font-bold text-foreground">{t("date")}</span>
                     </div>
                 )}
 
@@ -67,12 +67,12 @@ export default function UserNotifications() {
                         <div className="px-6 py-8">
                             <div className="flex flex-col gap-3">
                                 {[...Array(itemsPerPage)].map((_, index) => (
-                                    <Skeleton key={index} className="h-16 w-full rounded-md" />
+                                    <Skeleton key={index} className="h-16 w-full rounded-xl" />
                                 ))}
                             </div>
                         </div>
                     ) : isError ? (
-                        <div className="px-6 py-10 text-center text-sm text-gray-500">
+                        <div className="px-6 py-10 text-center text-sm text-muted-foreground">
                             {errorMessage}
                         </div>
                     ) : currentNotifications.length === 0 ? (
@@ -83,7 +83,7 @@ export default function UserNotifications() {
                         currentNotifications.map((item, index) => (
                             <div
                                 key={(item && item.id) || index}
-                                className={`flex items-center justify-between p-4 ${index !== currentNotifications.length - 1 ? "border-b newBorderColor" : ""}`}
+                                className={`flex items-center justify-between p-4 ${index !== currentNotifications.length - 1 ? "border-b border-border" : ""}`}
                             >
                                 <div className="flex w-full flex-wrap items-center gap-4 md:w-auto">
                                     <div className="flex w-full items-center justify-between md:w-auto">
@@ -93,25 +93,25 @@ export default function UserNotifications() {
                                                 alt={item.title || "Notification"}
                                                 width={48}
                                                 height={48}
-                                                className="h-12 w-12 shrink-0 rounded-lg"
+                                                className="h-12 w-12 shrink-0 rounded-xl object-cover"
                                             />
                                         ) : (
-                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg primaryBgLight12">
-                                                <BiBell className="h-6 w-6 shrink-0 brandColor" />
+                                            <div className="primaryBgLight12 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">
+                                                <BiBell className="h-6 w-6 shrink-0 text-foreground" />
                                             </div>
                                         )}
-                                        <div className="flex text-sm font-medium leadColor md:hidden">
+                                        <div className="flex text-sm font-medium text-muted-foreground md:hidden">
                                             {(item && item.created) || "-"}
                                         </div>
                                     </div>
 
                                     <div className="flex flex-col">
-                                        <h3 className="text-sm font-bold secondaryTextColor">{(item && item.title) || t("notification")}</h3>
-                                        <p className="text-xs leadColor">{(item && (item.message || item.description)) || ""}</p>
+                                        <h3 className="text-sm font-bold text-foreground">{(item && item.title) || t("notification")}</h3>
+                                        <p className="text-xs text-muted-foreground">{(item && (item.message || item.description)) || ""}</p>
                                     </div>
                                 </div>
 
-                                <div className="text-sm font-medium leadColor hidden md:block">
+                                <div className="hidden text-sm font-medium text-muted-foreground md:block">
                                     {(item && item.created) || "-"}
                                 </div>
                             </div>

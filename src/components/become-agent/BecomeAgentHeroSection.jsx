@@ -48,14 +48,14 @@ const BecomeAgentHeroSection = ({ agentBenefitCards = [] }) => {
                         <div className='flex flex-col gap-3'>
                             <div className='flex items-center gap-3'>
                                 {isAgentApproved ? (
-                                    <button type='button' className={`rounded-lg bg-white flex items-center gap-2 p-4`} onClick={handleSwitchToAgentProfile}>
-                                        <span className="text-base font-medium brandColor">{t("switchToAgent")}</span>
-                                        <LuArrowRight className='w-5 h-5 text-black' />
+                                    <button type='button' className={`rounded-xl bg-card text-foreground border border-border shadow-card flex items-center gap-2 p-4 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`} onClick={handleSwitchToAgentProfile}>
+                                        <span className="text-base font-medium text-foreground">{t("switchToAgent")}</span>
+                                        <LuArrowRight className='w-5 h-5 text-foreground rtl:rotate-180' />
                                     </button>
                                 ) :
-                                    <button type='button' disabled={isAgentFormPending || isLockedToOtherRole} onClick={() => router?.push(`/become-agent-form?lang=${lang}`)} className={`rounded-lg bg-white flex items-center gap-2 p-4 ${(isAgentFormPending || isLockedToOtherRole) ? 'opacity-60 cursor-not-allowed' : ''}`}>
-                                        <span className="text-base font-medium brandColor">{isLockedToOtherRole ? `Locked (${getRoleDisplayName(lockedRole)})` : isAgentFormRejected ? t("reapplyAgentForm") : isAgentFormPending ? t("verificationPending") : t("getStarted")}</span>
-                                        {!isAgentFormPending && !isLockedToOtherRole && <LuArrowRight className='w-5 h-5 text-black' />}
+                                    <button type='button' disabled={isAgentFormPending || isLockedToOtherRole} onClick={() => router?.push(`/become-agent-form?lang=${lang}`)} className={`rounded-xl bg-card text-foreground border border-border shadow-card flex items-center gap-2 p-4 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${(isAgentFormPending || isLockedToOtherRole) ? 'opacity-60 cursor-not-allowed' : ''}`}>
+                                        <span className="text-base font-medium text-foreground">{isLockedToOtherRole ? `Locked (${getRoleDisplayName(lockedRole)})` : isAgentFormRejected ? t("reapplyAgentForm") : isAgentFormPending ? t("verificationPending") : t("getStarted")}</span>
+                                        {!isAgentFormPending && !isLockedToOtherRole && <LuArrowRight className='w-5 h-5 text-foreground rtl:rotate-180' />}
                                     </button>}
                                 {isAgentFormRejected && rejectReason && (
                                     <TooltipProvider>
@@ -63,15 +63,15 @@ const BecomeAgentHeroSection = ({ agentBenefitCards = [] }) => {
                                             <TooltipTrigger asChild>
                                                 <button
                                                     type='button'
-                                                    className='text-white/80 hover:text-white transition-colors focus:outline-none'
+                                                    className='text-white/80 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full'
                                                     aria-label='View rejection reason'
                                                 >
                                                     <MdInfoOutline className='w-6 h-6' />
                                                 </button>
                                             </TooltipTrigger>
-                                            <TooltipContent side='right' className='bg-white text-gray-800 shadow-lg rounded-xl p-4 max-w-64'>
-                                                <p className='text-xs font-semibold text-red-500 mb-1'>{t("rejectionReason")}</p>
-                                                <p className='text-sm leadColor'>{rejectReason}</p>
+                                            <TooltipContent side='right' className='bg-popover text-popover-foreground border border-border shadow-card rounded-2xl p-4 max-w-64'>
+                                                <p className='text-xs font-semibold text-destructive mb-1'>{t("rejectionReason")}</p>
+                                                <p className='text-sm text-muted-foreground'>{rejectReason}</p>
                                             </TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>

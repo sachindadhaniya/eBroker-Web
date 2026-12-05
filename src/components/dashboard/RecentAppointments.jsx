@@ -40,28 +40,28 @@ const RecentAppointments = ({
   // Show loading skeleton for table content
   if (isLoading) {
     return (
-      <div className="flex-1 flex flex-col p-6">
+      <div className="flex-1 flex flex-col p-6 animate-pulse">
         <div className="flex-1 overflow-hidden overflow-x-auto">
           <div className="w-full">
             {/* Table Header Skeleton */}
             <div className="flex mb-4">
-              <div className="flex-1 h-10 bg-gray-200 rounded mr-2"></div>
-              <div className="flex-1 h-10 bg-gray-200 rounded mr-2"></div>
-              <div className="flex-1 h-10 bg-gray-200 rounded mr-2"></div>
-              <div className="flex-1 h-10 bg-gray-200 rounded"></div>
+              <div className="flex-1 h-10 bg-muted rounded-lg me-2"></div>
+              <div className="flex-1 h-10 bg-muted rounded-lg me-2"></div>
+              <div className="flex-1 h-10 bg-muted rounded-lg me-2"></div>
+              <div className="flex-1 h-10 bg-muted rounded-lg"></div>
             </div>
             {/* Table Rows Skeleton */}
             {Array.from({ length: 5 }).map((_, index) => (
               <div key={index} className="flex items-center mb-3 p-3">
                 <div className="flex items-center gap-3 w-full">
-                  <div className="w-12 h-12 bg-gray-100 rounded-md flex-shrink-0"></div>
+                  <div className="w-12 h-12 bg-muted rounded-xl flex-shrink-0"></div>
                   <div className="flex-1">
-                    <div className="h-4 bg-gray-100 rounded mb-2"></div>
-                    <div className="h-3 bg-gray-100 rounded w-3/4"></div>
+                    <div className="h-4 bg-muted rounded mb-2"></div>
+                    <div className="h-3 bg-muted rounded w-3/4"></div>
                   </div>
-                  <div className="flex-1 h-4 bg-gray-100 rounded"></div>
-                  <div className="flex-1 h-4 bg-gray-100 rounded"></div>
-                  <div className="flex-1 h-4 bg-gray-100 rounded"></div>
+                  <div className="flex-1 h-4 bg-muted rounded"></div>
+                  <div className="flex-1 h-4 bg-muted rounded"></div>
+                  <div className="flex-1 h-4 bg-muted rounded"></div>
                 </div>
               </div>
             ))}
@@ -75,8 +75,8 @@ const RecentAppointments = ({
   if (!currentAppointments || currentAppointments.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-6">
-        <div className="text-center text-gray-500">
-          <p className="text-lg font-medium">{t('noDataAvailable')}</p>
+        <div className="text-center text-muted-foreground">
+          <p className="text-lg font-medium text-foreground">{t('noDataAvailable')}</p>
           <p className="text-sm">{t('noAppointmentsFound')}</p>
         </div>
       </div>
@@ -88,20 +88,20 @@ const RecentAppointments = ({
         <table className="w-full">
           <thead>
             <tr className='mb-4'>
-              <th className="text-left py-3 px-4 font-medium text-sm first:ltr:rounded-l-xl last:ltr:rounded-r-xl first:rtl:rounded-r-xl last:rtl:rounded-l-xl primaryBackgroundBg">{t('property')}</th>
-              <th className="text-left py-3 px-4 font-medium text-sm primaryBackgroundBg">{t('date')}</th>
-              <th className="text-left py-3 px-4 font-medium text-sm primaryBackgroundBg">{t('time')}</th>
-              <th className="text-left py-3 px-4 font-medium text-sm first:ltr:rounded-l-xl last:ltr:rounded-r-xl first:rtl:rounded-r-xl last:rtl:rounded-l-xl primaryBackgroundBg">{t('meetingType')}</th>
+              <th className="text-start py-3 px-4 font-medium text-sm text-foreground first:rounded-s-xl last:rounded-e-xl bg-muted/60">{t('property')}</th>
+              <th className="text-start py-3 px-4 font-medium text-sm text-foreground bg-muted/60">{t('date')}</th>
+              <th className="text-start py-3 px-4 font-medium text-sm text-foreground bg-muted/60">{t('time')}</th>
+              <th className="text-start py-3 px-4 font-medium text-sm text-foreground first:rounded-s-xl last:rounded-e-xl bg-muted/60">{t('meetingType')}</th>
             </tr>
           </thead>
           <tbody>
             {currentPageAppointments?.map((appointment) => {
               const propertyTitle = appointment.property?.translated_title ? appointment.property?.translated_title : appointment.property?.title;
               return (
-                <tr key={appointment.id} className="border-b border-gray-100 last:border-none">
+                <tr key={appointment.id} className="border-b border-border last:border-none hover:bg-muted/30 transition-colors">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-gray-200 rounded-md flex-shrink-0 overflow-hidden">
+                      <div className="w-12 h-12 bg-muted rounded-xl flex-shrink-0 overflow-hidden">
                         <ImageWithPlaceholder
                           src={appointment.property?.title_image}
                           alt={propertyTitle}
@@ -111,19 +111,19 @@ const RecentAppointments = ({
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-medium text-gray-900 text-sm truncate">
+                        <div className="font-medium text-foreground text-sm truncate">
                           {propertyTitle}
                         </div>
-                        <div className="text-gray-500 text-xs truncate">
+                        <div className="text-muted-foreground text-xs truncate">
                           {appointment.agent?.name}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-4 text-sm text-gray-700">
+                  <td className="py-3 px-4 text-sm text-foreground/80">
                     {appointment.date}
                   </td>
-                  <td className="py-3 px-4 text-sm text-gray-700">
+                  <td className="py-3 px-4 text-sm text-foreground/80">
                     {(() => {
                       // Convert 24-hour format to 12-hour format
                       const formatTime = (timeString) => {
@@ -137,7 +137,7 @@ const RecentAppointments = ({
                       return `${formatTime(appointment?.start_at)} - ${formatTime(appointment?.end_at)}`;
                     })()}
                   </td>
-                  <td className="py-3 px-4 text-sm text-gray-700 capitalize">
+                  <td className="py-3 px-4 text-sm text-foreground/80 capitalize">
                     {t(appointment?.meeting_type)}
                   </td>
                 </tr>
@@ -148,17 +148,17 @@ const RecentAppointments = ({
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
-        <div className="text-sm text-gray-500">
+      <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+        <div className="text-sm text-muted-foreground">
           {t('showing')} {startIndex + 1} {t('to')} {Math.min(endIndex, currentAppointments?.length)} {t('of')} {currentAppointments?.length} {t('entries')}
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={handlePreviousPage}
             disabled={currentPage === 1}
-            className="p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded-lg hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <FaChevronLeft className="w-4 h-4 text-gray-400" />
+            <FaChevronLeft className="w-4 h-4 text-muted-foreground rtl:rotate-180" />
           </button>
 
           {/* Show all page numbers */}
@@ -166,9 +166,9 @@ const RecentAppointments = ({
             <button
               key={pageNum}
               onClick={() => handlePageClick(pageNum)}
-              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${currentPage === pageNum
-                ? 'bg-gray-800 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${currentPage === pageNum
+                ? 'bg-foreground text-background'
+                : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
                 }`}
             >
               {pageNum}
@@ -178,9 +178,9 @@ const RecentAppointments = ({
           <button
             onClick={handleNextPage}
             disabled={currentPage === totalPages}
-            className="p-2 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded-lg hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <FaChevronRight className="w-4 h-4 text-gray-400" />
+            <FaChevronRight className="w-4 h-4 text-muted-foreground rtl:rotate-180" />
           </button>
         </div>
       </div>

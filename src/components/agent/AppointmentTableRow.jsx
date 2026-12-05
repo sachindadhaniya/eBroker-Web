@@ -19,50 +19,50 @@ const StatusBadge = ({ status, t }) => {
         switch (status.toLowerCase()) {
             case 'confirmed':
                 return {
-                    bg: 'bg-green-100',
-                    text: 'text-green-600',
+                    bg: 'bg-emerald-500/10',
+                    text: 'text-emerald-600 dark:text-emerald-400',
                     label: t('confirmed')
                 };
             case 'completed':
                 return {
-                    bg: 'bg-green-100',
-                    text: 'text-green-600',
+                    bg: 'bg-emerald-500/10',
+                    text: 'text-emerald-600 dark:text-emerald-400',
                     label: t('completed')
                 };
             case 'rescheduled':
                 return {
-                    bg: 'bg-blue-100',
-                    text: 'text-blue-600',
+                    bg: 'bg-blue-500/10',
+                    text: 'text-blue-600 dark:text-blue-400',
                     label: t('rescheduled')
                 };
             case 'pending':
                 return {
-                    bg: 'bg-blue-100',
-                    text: 'text-blue-600',
+                    bg: 'bg-blue-500/10',
+                    text: 'text-blue-600 dark:text-blue-400',
                     label: t('pending')
                 };
             case 'rejected':
                 return {
-                    bg: 'bg-red-100',
-                    text: 'text-red-600',
+                    bg: 'bg-destructive/10',
+                    text: 'text-destructive',
                     label: t('rejected')
                 };
             case 'cancelled':
                 return {
-                    bg: 'bg-red-100',
-                    text: 'text-red-600',
+                    bg: 'bg-destructive/10',
+                    text: 'text-destructive',
                     label: t('cancelled')
                 };
             case 'auto_cancelled':
                 return {
-                    bg: 'bg-red-100',
-                    text: 'text-red-600',
+                    bg: 'bg-destructive/10',
+                    text: 'text-destructive',
                     label: t('cancelled')
                 };
             default:
                 return {
-                    bg: 'bg-gray-100',
-                    text: 'text-gray-600',
+                    bg: 'bg-muted',
+                    text: 'text-muted-foreground',
                     label: t(status)
                 };
         }
@@ -71,7 +71,7 @@ const StatusBadge = ({ status, t }) => {
     const styles = getStatusStyles(status);
 
     return (
-        <div className={`px-3 py-2 rounded flex justify-center ${styles.bg}`}>
+        <div className={`px-3 py-2 rounded-xl flex justify-center ${styles.bg}`}>
             <span className={`text-sm font-medium ${styles.text}`}>
                 {styles.label}
             </span>
@@ -215,9 +215,9 @@ const AppointmentTableRow = ({
     }
 
     return (
-        <div className={`border border-gray-200 rounded-2xl overflow-hidden ${isExpanded ? '' : ''}`}>
+        <div className={`border border-border bg-card rounded-2xl overflow-hidden ${isExpanded ? '' : ''}`}>
             {/* Main Row */}
-            <div className={`md:overflow-x-auto no-scrollbar ${isExpanded ? 'border-b mb-2 newBorderColor' : ''}`}>
+            <div className={`md:overflow-x-auto no-scrollbar ${isExpanded ? 'border-b border-border mb-2' : ''}`}>
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 md:gap-8 p-4 w-full no-scrollbar">
                     {/* User/Agent Info */}
                     <div className="flex justify-start items-center gap-4 w-full md:w-[300px] md:max-w-[300px]">
@@ -225,11 +225,11 @@ const AppointmentTableRow = ({
                             <ImageWithPlaceholder
                                 src={isAgent ? user?.profile : agent?.profile}
                                 alt={isAgent ? (user?.name || "User Image") : (agent?.name || "Agent Image")}
-                                className="w-12 h-12 rounded object-cover shadow-md"
+                                className="w-12 h-12 rounded-xl object-cover shadow-md"
                             />
                         </div>
                         <div className="flex flex-col gap-1 w-full md:w-[220px] md:max-w-[220px]">
-                            <span className="font-bold text-base text-gray-800 truncate text-start flex items-center gap-1">
+                            <span className="font-bold text-base text-foreground truncate text-start flex items-center gap-1">
                                 {isAgent ? user?.name : agent?.name}
                                 {isAgent ?
                                     isUserVerifiedAgent ? <VerifiedAgentBadge /> : isUserVerifiedUser ? <VerifiedUserBadge /> :
@@ -237,7 +237,7 @@ const AppointmentTableRow = ({
                                     isAgentVerifiedAgent ? <VerifiedAgentBadge /> : isAgentVerifiedUser ? <VerifiedUserBadge /> :
                                         null}
                             </span>
-                            <span className="text-base text-gray-600 truncate text-start">
+                            <span className="text-base text-muted-foreground truncate text-start">
                                 {isAgent ? user?.email : agent?.email}
                             </span>
                         </div>
@@ -250,12 +250,12 @@ const AppointmentTableRow = ({
                                 <ImageWithPlaceholder
                                     src={propertyDetails?.title_image}
                                     alt={propertyDetails?.translated_title || propertyDetails?.title || "Property Image"}
-                                    className="w-12 h-12 rounded-lg object-cover"
+                                    className="w-12 h-12 rounded-xl object-cover"
                                 />
                             </div>
                             <div className="flex flex-col gap-1 w-full">
-                                <span className="text-base text-gray-600 text-start">{t("propertyBook")}</span>
-                                <span className="font-bold text-base text-gray-800 truncate text-start">
+                                <span className="text-base text-muted-foreground text-start">{t("propertyBook")}</span>
+                                <span className="font-bold text-base text-foreground truncate text-start">
                                     {propertyDetails.translated_title || propertyDetails?.title}
                                 </span>
                             </div>
@@ -264,28 +264,30 @@ const AppointmentTableRow = ({
 
                     {/* Meeting Type */}
                     <div className="flex flex-col gap-2 w-full md:w-[150px] md:max-w-[150px] items-start md:items-center">
-                        <span className="text-base text-start md:text-center text-gray-600 whitespace-nowrap">{t("meetingType")}</span>
-                        <div className="flex items-center gap-2 text-start md:text-center text-gray-800">
+                        <span className="text-base text-start md:text-center text-muted-foreground whitespace-nowrap">{t("meetingType")}</span>
+                        <div className="flex items-center gap-2 text-start md:text-center text-foreground">
                             <span className='font-bold text-base text-nowrap'>{t(appointment?.meeting_type)}</span>
                             {!["cancelled", "auto_cancelled", "completed"].includes(appointment?.status?.toLowerCase()) && (
-                                <span className='primaryBgLight08 flex items-center justify-center w-6 h-6 rounded-sm hover:cursor-pointer'
+                                <button
+                                    type="button"
+                                    className='bg-primary/10 text-primary flex items-center justify-center w-6 h-6 rounded-lg hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                     onClick={() => setEditMeetingTypeModal(true)}
                                 >
-                                    <LuPencilLine className='primaryColor' />
-                                </span>
+                                    <LuPencilLine />
+                                </button>
                             )}
                         </div>
                     </div>
 
                     {/* Meeting Time */}
                     <div className="flex flex-col gap-2 w-full md:w-[150px] md:max-w-[150px] items-start md:items-center">
-                        <span className="text-base text-center text-gray-600 whitespace-nowrap">{t("meetingTime")}</span>
-                        <span className="font-bold text-base text-center text-gray-800">{getFormattedTime(appointment?.start_at)} - {getFormattedTime(appointment?.end_at)}</span>
+                        <span className="text-base text-center text-muted-foreground whitespace-nowrap">{t("meetingTime")}</span>
+                        <span className="font-bold text-base text-center text-foreground">{getFormattedTime(appointment?.start_at)} - {getFormattedTime(appointment?.end_at)}</span>
                     </div>
 
                     {/* Status */}
                     <div className="flex flex-col gap-2 w-full md:w-[150px] md:max-w-[150px] items-start md:items-center">
-                        <span className="text-base text-start md:text-center text-gray-600 whitespace-nowrap">{t("status")}</span>
+                        <span className="text-base text-start md:text-center text-muted-foreground whitespace-nowrap">{t("status")}</span>
                         <div className="flex justify-start md:justify-center w-full">
                             <StatusBadge status={appointment?.status} t={t} />
                         </div>
@@ -296,31 +298,31 @@ const AppointmentTableRow = ({
                         {/* See Details Button */}
                         <button
                             onClick={handleViewDetailsClick}
-                            className="primaryBackgroundBg rounded flex items-center gap-2.5 px-2 py-1 h-10 hover:bg-gray-200 transition-colors"
+                            className="bg-muted text-foreground rounded-xl flex items-center gap-2.5 px-3 py-1 h-10 hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <motion.div
                                 animate={{ rotate: isExpanded ? 180 : 0 }}
                                 transition={{ duration: 0.3, ease: "easeInOut" }}
                             >
-                                <BiChevronDown size={24} className="text-gray-800" />
+                                <BiChevronDown size={24} className="text-foreground" />
                             </motion.div>
-                            <span className="text-base text-black whitespace-nowrap">{t("seeDetails")}</span>
+                            <span className="text-base text-foreground whitespace-nowrap">{t("seeDetails")}</span>
                         </button>
 
                         {/* Accept Button - Only show for pending appointments */}
                         {isAgent && appointment?.status?.toLowerCase() === 'pending' && (
                             <button
                                 onClick={handleAcceptClick}
-                                className="bg-[#83B8071F] rounded flex items-center gap-2.5 px-2 py-1 h-10 transition-colors"
+                                className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center gap-2.5 px-3 py-1 h-10 hover:bg-emerald-500/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <span className="text-base font-medium text-[#83B807] whitespace-nowrap">{t("accept")}</span>
+                                <span className="text-base font-medium whitespace-nowrap">{t("accept")}</span>
                             </button>
                         )}
 
                         {!["cancelled", "auto_cancelled", "completed"].includes(appointment?.status?.toLowerCase()) && activeTab === 'upcoming' && (
                             <button
                                 onClick={handleRescheduleClick}
-                                className="primarySellBgLight12 rounded flex items-center gap-2.5 px-2 py-1 h-10 transition-colors"
+                                className="bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-xl flex items-center gap-2.5 px-2.5 py-1 h-10 hover:bg-amber-500/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <MdHistory className='w-5 h-5' />
                             </button>
@@ -330,9 +332,9 @@ const AppointmentTableRow = ({
                         {!["cancelled", "approved", "auto_cancelled", "completed"].includes(appointment?.status?.toLowerCase()) && (
                             <button
                                 onClick={handleCancelClick}
-                                className="bg-red-100 rounded flex items-center gap-2.5 px-2 py-1 h-10 hover:bg-red-200 transition-colors"
+                                className="bg-destructive/10 text-destructive rounded-xl flex items-center gap-2.5 px-2.5 py-1 h-10 hover:bg-destructive/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <BiX size={24} className="text-red-600" />
+                                <BiX size={24} />
                             </button>
                         )}
                     </div>
@@ -369,13 +371,13 @@ const AppointmentTableRow = ({
 
             {/* Expanded Content - Reject Reason */}
             {appointment?.status.toLowerCase() === 'cancelled' && appointment?.reason && (
-                <div className="mx-4 mb-4 bg-red-50 rounded-lg p-4">
+                <div className="mx-4 mb-4 bg-destructive/10 border border-destructive/20 rounded-xl p-4">
                     <div className="flex items-center gap-1 mb-2">
-                        <span className="font-semibold text-sm brandColor">{t("cancellationReason")}</span>
-                        <span className="font-semibold text-sm brandColor">:</span>
+                        <span className="font-semibold text-sm text-foreground">{t("cancellationReason")}</span>
+                        <span className="font-semibold text-sm text-foreground">:</span>
                     </div>
                     <div>
-                        <p className="text-base text-red-600">{appointment?.reason}</p>
+                        <p className="text-base text-destructive">{appointment?.reason}</p>
                     </div>
                 </div>
             )}

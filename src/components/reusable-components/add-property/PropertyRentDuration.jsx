@@ -12,7 +12,7 @@ const PropertyRentDuration = ({ value, onChange, name = "rentDuration" }) => {
     ]
 
     return (
-        <div className="w-full primaryBackgroundBg border newBorderColor rounded-lg p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div className="w-full primaryBackgroundBg border newBorderColor rounded-xl p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             {durations.map((duration) => {
                 const isSelected = (value || "").toLowerCase() === duration.value.toLowerCase()
                 return (
@@ -20,7 +20,7 @@ const PropertyRentDuration = ({ value, onChange, name = "rentDuration" }) => {
                         key={duration.value}
                         type="button"
                         onClick={() => onChange(duration.value, name)}
-                        className="bg-white rounded-lg p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer select-none transition-all hover:bg-neutral-50/90 text-left w-full border border-transparent"
+                        className="bg-card text-card-foreground rounded-xl p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer select-none transition-all hover:bg-muted text-start w-full border border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <div className="w-5 h-5 rounded-full border-[1.5px] brandBorder flex items-center justify-center shrink-0">
                             {isSelected && (

@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 const SubscriptionSkeletonCard = () => {
     return (
-        <article className="flex h-[650px] w-full flex-col justify-between rounded-xl p-4 bg-gray-200 sm:gap-7 md:h-[680px]">
+        <article className="flex h-[650px] w-full flex-col justify-between rounded-2xl border border-border bg-card shadow-card p-5 sm:gap-7 md:h-[680px]">
             {/* Header */}
             <header className="mx-5 mt-[30px]">
                 <Skeleton className="mb-3 self-start rounded-lg px-3 py-1.5 text-sm font-normal capitalize sm:px-4 sm:py-2 w-28 h-8" />

@@ -2,18 +2,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const ProjectInfoBannerSkeleton = () => {
   return (
-    <div className="brandBg relative mb-4 overflow-hidden rounded-lg md:mb-7">
+    <div className="brandBg relative mb-4 overflow-hidden rounded-2xl shadow-card md:mb-7">
       <div className="relative flex min-h-[180px] flex-col justify-between p-6">
         {/* Top Section */}
         <div className="flex items-start justify-between">
           {/* Category Badge Skeleton */}
-          <div className="flex items-center gap-2 rounded-lg bg-white/20 px-3 py-1">
+          <div className="flex items-center gap-2 rounded-xl bg-white/20 px-3 py-1">
             <Skeleton className="h-4 w-4 rounded-sm" />
             <Skeleton className="h-4 w-20" />
           </div>
 
           {/* Project Type Badge Skeleton */}
-          <Skeleton className="h-8 w-24 rounded-lg bg-white/20" />
+          <Skeleton className="h-8 w-24 rounded-xl bg-white/20" />
         </div>
 
         {/* Bottom Section */}

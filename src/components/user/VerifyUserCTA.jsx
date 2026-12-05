@@ -18,17 +18,17 @@ const VerifyUserCTA = () => {
 
     if (status === "approved") {
         return (
-            <div className="flex flex-col gap-4 rounded-2xl border newBorderColor primaryBg p-4 sm:p-5">
+            <div className="primaryBg flex flex-col gap-4 rounded-2xl border border-border p-4 shadow-card sm:p-5">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div className="flex flex-col gap-2">
                         <h2 className="text-lg font-bold text-white sm:text-xl">
                             {t("verifyUserSuccessTitle")}
                         </h2>
-                        <p className="text-sm leading-6 text-white sm:text-base">
+                        <p className="text-sm leading-6 text-white/90 sm:text-base">
                             {t("verifyUserSuccessDesc")}
                         </p>
                     </div>
-                    <div className="flex w-fit items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold uppercase brandColor">
+                    <div className="flex w-fit items-center gap-2 rounded-xl bg-card px-3 py-2 text-sm font-semibold uppercase text-foreground shadow-soft-xs">
                         <span>{t("verified")}</span>
                         <VerifiedUserBadge
                             color={webSettings?.system_color}
@@ -43,7 +43,7 @@ const VerifyUserCTA = () => {
 
     if (status === "pending") {
         return (
-            <div className="flex flex-col gap-4 rounded-2xl border newBorderColor primaryBg p-4 text-white sm:p-5">
+            <div className="primaryBg flex flex-col gap-4 rounded-2xl border border-border p-4 text-white shadow-card sm:p-5">
                 <div className="flex flex-col gap-2">
                     <h2 className="text-lg font-bold sm:text-xl">
                         {t("verifyPendingTitle")}
@@ -58,10 +58,10 @@ const VerifyUserCTA = () => {
 
     if (status === "rejected" || status === "failed") {
         return (
-            <div className="flex flex-col gap-4 rounded-2xl border newBorderColor primaryBg p-4 text-white sm:p-5">
-                <div className="flex flex-col md:flex-row justify-between gap-2">
+            <div className="primaryBg flex flex-col gap-4 rounded-2xl border border-border p-4 text-white shadow-card sm:p-5">
+                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
                     <div className="flex flex-col gap-2">
-                        <h2 className="text-lg font-bold sm:text-xl flex items-center gap-2">
+                        <h2 className="flex items-center gap-2 text-lg font-bold sm:text-xl">
                             {t("verifyFailTitle")}
                             {rejectReason && (
                                 <TooltipProvider>
@@ -69,15 +69,15 @@ const VerifyUserCTA = () => {
                                         <TooltipTrigger asChild>
                                             <button
                                                 type='button'
-                                                className='text-white/80 hover:text-white transition-colors focus:outline-none'
+                                                className='rounded-lg text-white/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                                 aria-label='View rejection reason'
                                             >
                                                 <MdInfoOutline className="size-5 text-white" />
                                             </button>
                                         </TooltipTrigger>
-                                        <TooltipContent side='right' className='bg-white text-gray-800 shadow-lg rounded-xl p-4 max-w-64'>
-                                            <p className='text-xs font-semibold text-red-500 mb-1'>{t("rejectionReason")}</p>
-                                            <p className='text-sm leadColor'>{rejectReason}</p>
+                                        <TooltipContent side='right' className='max-w-64 rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-card'>
+                                            <p className='mb-1 text-xs font-semibold text-destructive'>{t("rejectionReason")}</p>
+                                            <p className='text-sm text-muted-foreground'>{rejectReason}</p>
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>)}
@@ -89,7 +89,7 @@ const VerifyUserCTA = () => {
                     <CustomLink href="/user/verification-form">
                         <button
                             type="button"
-                            className="rounded-lg bg-white px-4 py-2.5 text-sm font-bold primaryColor transition-colors hover:bg-gray-50 sm:text-base"
+                            className="primaryColor rounded-xl bg-card px-4 py-2.5 text-sm font-bold shadow-soft-xs transition-colors hover:bg-card/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                         >
                             {t("applyForUserVerification")}
                         </button>
@@ -100,8 +100,8 @@ const VerifyUserCTA = () => {
     }
 
     return (
-        <div className="flex flex-col gap-4 rounded-2xl border newBorderColor primaryBg p-4 text-white sm:p-5">
-            <div className="flex flex-col md:flex-row justify-between gap-2">
+        <div className="primaryBg flex flex-col gap-4 rounded-2xl border border-border p-4 text-white shadow-card sm:p-5">
+            <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
                 <div className="flex flex-col gap-2">
                     <h2 className="text-lg font-bold sm:text-xl">
                         {t("verifyUserInitialTitle")}
@@ -113,7 +113,7 @@ const VerifyUserCTA = () => {
                 <CustomLink href="/user/verification-form">
                     <button
                         type="button"
-                        className="rounded-lg bg-white px-4 py-2.5 text-sm font-bold primaryColor transition-colors hover:bg-gray-50 sm:text-base"
+                        className="primaryColor rounded-xl bg-card px-4 py-2.5 text-sm font-bold shadow-soft-xs transition-colors hover:bg-card/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                     >
                         {t("applyForUserVerification")}
                     </button>

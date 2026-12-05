@@ -98,32 +98,33 @@ const GlobalCurrencySwitcher = ({ onCurrencyChange, className = '' }) => {
     const current = currencies.find(c => c.code === selectedCurrency) || currencies[0];
 
     return (
-        <div ref={dropdownRef} className={`relative inline-block text-left ${className}`}>
+        <div ref={dropdownRef} className={`relative inline-block text-start ${className}`}>
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-1 text-sm font-medium rounded-full bg-[#FFFFFF3D] px-2.5 py-1 text-white focus:outline-none hover:bg-[#FFFFFF52] transition-colors whitespace-nowrap"
+                className="flex items-center gap-1 text-sm font-medium rounded-xl bg-white/20 px-2.5 py-1 text-white hover:bg-white/30 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 <span>{current.code} ({current.symbol})</span>
                 <FaChevronDown size={10} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 top-full z-[9999] mt-2 w-[170px] rounded-md border border-gray-100 bg-white shadow-lg max-h-72 overflow-y-auto">
+                <div className="absolute end-0 top-full z-[9999] mt-2 w-[176px] rounded-2xl border border-border bg-popover text-popover-foreground shadow-card max-h-72 overflow-y-auto py-1">
                     {currencies.map(c => (
-                        <div
+                        <button
+                            type="button"
                             key={c.code}
                             onClick={() => handleSelect(c.code)}
-                            className={`hover:primaryColor hover:primaryBorderColor group flex items-center justify-between cursor-pointer border-b-2 border-dashed px-3 py-2 text-sm transition-all duration-150 last:border-b-0 ${
-                                selectedCurrency === c.code ? 'primaryColor font-semibold' : 'text-black'
+                            className={`w-full text-start hover:bg-muted hover:text-primary group flex items-center justify-between cursor-pointer border-b border-dashed border-border/60 px-3 py-2 text-sm transition-all duration-150 last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                selectedCurrency === c.code ? 'text-primary font-semibold bg-primary/5' : 'text-foreground'
                             }`}
                         >
-                            <span className="transition-all duration-150 group-hover:ml-1.5 flex items-center gap-1.5 truncate">
+                            <span className="transition-all duration-150 group-hover:ms-1.5 flex items-center gap-1.5 truncate">
                                 <span>{c.flag}</span>
                                 <span>{c.code}</span>
                             </span>
-                            <span className="text-xs opacity-75 font-mono shrink-0">{c.symbol}</span>
-                        </div>
+                            <span className="text-xs text-muted-foreground font-mono shrink-0">{c.symbol}</span>
+                        </button>
                     ))}
                 </div>
             )}

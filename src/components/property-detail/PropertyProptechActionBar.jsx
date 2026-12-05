@@ -51,18 +51,18 @@ export default function PropertyProptechActionBar({
   const proptechHref = `${hubBase}/global-proptech-lab?tab=sun_iot&${queryParams}`;
 
   return (
-    <div className="my-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+    <div className="my-6 rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-2.5 py-0.5 rounded-full border border-indigo-500/25">
             Live PropTech Suite
           </span>
-          <h4 className="text-base font-extrabold text-slate-900 mt-1">
+          <h4 className="text-base font-extrabold text-foreground mt-1.5">
             Deal Protection, Negotiation &amp; On-Site Verification
           </h4>
         </div>
         {verifiedGeoCount > 0 && (
-          <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+          <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
             GPS Geo-Verified Media: {verifiedGeoCount} On-Site
           </span>
         )}
@@ -72,14 +72,14 @@ export default function PropertyProptechActionBar({
         <button
           type="button"
           onClick={() => setShowNegotiation((prev) => !prev)}
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs"
+          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {showNegotiation ? 'Hide Offer Room' : 'Negotiate Offer Live'}
         </button>
         <button
           type="button"
           onClick={() => setShowLegalModal(true)}
-          className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-xs"
+          className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           AI Legal Audit
         </button>
@@ -88,14 +88,14 @@ export default function PropertyProptechActionBar({
             href={fintechHref}
             target="_blank"
             rel="noreferrer"
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs"
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             90s Pre-Approval &amp; 1% TDS
           </a>
         ) : (
           <Link
             href={fintechHref}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs"
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             90s Pre-Approval &amp; 1% TDS
           </Link>
@@ -105,14 +105,14 @@ export default function PropertyProptechActionBar({
             href={proptechHref}
             target="_blank"
             rel="noreferrer"
-            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs"
+            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Sunlight, Vastu &amp; Smart Tour
           </a>
         ) : (
           <Link
             href={proptechHref}
-            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs"
+            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Sunlight, Vastu &amp; Smart Tour
           </Link>
@@ -120,14 +120,14 @@ export default function PropertyProptechActionBar({
         <button
           type="button"
           onClick={() => setShowMarketingKit(true)}
-          className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-xs"
+          className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Marketing Kit Studio
         </button>
       </div>
 
       {showNegotiation && (
-        <div className="pt-3 border-t border-slate-200">
+        <div className="pt-3 border-t border-border">
           <NegotiationOfferRoomModal
             askingPrice={Number(askingPrice || 5000000)}
             embedded

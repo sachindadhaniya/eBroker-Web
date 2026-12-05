@@ -16,15 +16,15 @@ export default function BuilderMatrixPage() {
   if (query.isPending) return <p role="status">Loading projects�</p>;
   if (query.isError)
     return (
-      <p role="alert" className="text-red-600">
+      <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
         {portalError(query.error)}{" "}
-        <button onClick={() => query.refetch()} className="underline">
+        <button onClick={() => query.refetch()} className="underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
           Retry
         </button>
       </p>
     );
   return (
-    <div className="rounded-xl border bg-white p-6">
+    <div className="rounded-2xl border border-border bg-card text-card-foreground shadow-card p-6">
       <PortalInventory
         role="builder"
         projects={query.data?.assigned_projects || []}

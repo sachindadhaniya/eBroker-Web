@@ -141,11 +141,11 @@ export default function SmartLocationTypeahead({
     <div className={`relative w-full ${className}`} ref={containerRef}>
       {/* Search Input Box */}
       <div className="relative flex items-center w-full">
-        <div className="absolute left-3.5 text-gray-400 pointer-events-none">
+        <div className="absolute start-3.5 text-muted-foreground pointer-events-none">
           {loading ? (
-            <div className="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           ) : (
-            <BiSearch className="w-5 h-5 text-gray-400" />
+            <BiSearch className="w-5 h-5 text-muted-foreground" />
           )}
         </div>
         <input
@@ -156,13 +156,14 @@ export default function SmartLocationTypeahead({
             if (hasAnyResults) setIsOpen(true);
           }}
           placeholder={placeholder}
-          className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 shadow-xs transition-all"
+          className="w-full ps-10 pe-10 py-2.5 rounded-xl border border-input bg-background text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-xs transition-all"
         />
         {query && (
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 text-gray-400 hover:text-gray-600 focus:outline-none"
+            aria-label="Clear search"
+            className="absolute end-3 text-muted-foreground hover:text-foreground rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <IoCloseCircle className="w-4 h-4" />
           </button>
@@ -171,11 +172,11 @@ export default function SmartLocationTypeahead({
 
       {/* Grouped Autocomplete Dropdown */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 max-h-96 overflow-y-auto z-50 py-2 divide-y divide-gray-50">
+        <div className="absolute start-0 end-0 top-full mt-2 bg-popover text-popover-foreground rounded-2xl shadow-card border border-border max-h-96 overflow-y-auto z-50 py-2 divide-y divide-border/60">
           {/* 1. Localities */}
           {groupedResults.localities?.length > 0 && (
             <div className="py-1">
-              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-success flex items-center gap-1.5">
                 <BiMapPin className="w-3.5 h-3.5" /> Localities
               </div>
               {groupedResults.localities.map((loc) => (
@@ -183,18 +184,18 @@ export default function SmartLocationTypeahead({
                   key={`loc-${loc.id}`}
                   type="button"
                   onClick={() => handleItemSelect(loc)}
-                  className="w-full text-left px-3.5 py-2 hover:bg-emerald-50/60 flex items-center justify-between group transition-colors"
+                  className="w-full text-start px-3.5 py-2 hover:bg-muted/70 flex items-center justify-between group transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="text-xs font-semibold text-gray-900 group-hover:text-emerald-700 truncate">
+                  <div className="min-w-0 pe-2">
+                    <div className="text-xs font-semibold text-foreground group-hover:text-primary truncate">
                       {loc.name}
                     </div>
-                    <div className="text-[11px] text-gray-500 truncate">
+                    <div className="text-[11px] text-muted-foreground truncate">
                       {loc.display_name}
                     </div>
                   </div>
                   {loc.avg_resale_sqft && (
-                    <span className="flex-shrink-0 text-[10px] font-medium bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                    <span className="flex-shrink-0 text-[10px] font-medium bg-success/10 text-success px-2 py-0.5 rounded-full">
                       Avg ₹{Number(loc.avg_resale_sqft).toLocaleString()}/sqft
                     </span>
                   )}
@@ -206,7 +207,7 @@ export default function SmartLocationTypeahead({
           {/* 2. Societies & Townships */}
           {groupedResults.societies?.length > 0 && (
             <div className="py-1">
-              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
+              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-info flex items-center gap-1.5">
                 <BiBuildingHouse className="w-3.5 h-3.5" /> Societies & Townships
               </div>
               {groupedResults.societies.map((soc) => (
@@ -214,18 +215,18 @@ export default function SmartLocationTypeahead({
                   key={`soc-${soc.id}`}
                   type="button"
                   onClick={() => handleItemSelect(soc)}
-                  className="w-full text-left px-3.5 py-2 hover:bg-blue-50/60 flex items-center justify-between group transition-colors"
+                  className="w-full text-start px-3.5 py-2 hover:bg-muted/70 flex items-center justify-between group transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="text-xs font-semibold text-gray-900 group-hover:text-blue-700 truncate">
+                  <div className="min-w-0 pe-2">
+                    <div className="text-xs font-semibold text-foreground group-hover:text-primary truncate">
                       {soc.name}
                     </div>
-                    <div className="text-[11px] text-gray-500 truncate">
+                    <div className="text-[11px] text-muted-foreground truncate">
                       {soc.display_name}
                     </div>
                   </div>
                   {soc.avg_sqft_rate && (
-                    <span className="flex-shrink-0 text-[10px] font-medium bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">
+                    <span className="flex-shrink-0 text-[10px] font-medium bg-info/10 text-info px-2 py-0.5 rounded-full">
                       ₹{Number(soc.avg_sqft_rate).toLocaleString()}/sqft
                     </span>
                   )}
@@ -237,7 +238,7 @@ export default function SmartLocationTypeahead({
           {/* 3. Builder Projects */}
           {groupedResults.projects?.length > 0 && (
             <div className="py-1">
-              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-warning flex items-center gap-1.5">
                 <BiBuilding className="w-3.5 h-3.5" /> Projects & Townships
               </div>
               {groupedResults.projects.map((proj) => (
@@ -245,17 +246,17 @@ export default function SmartLocationTypeahead({
                   key={`proj-${proj.id}`}
                   type="button"
                   onClick={() => handleItemSelect(proj)}
-                  className="w-full text-left px-3.5 py-2 hover:bg-amber-50/60 flex items-center justify-between group transition-colors"
+                  className="w-full text-start px-3.5 py-2 hover:bg-muted/70 flex items-center justify-between group transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="text-xs font-semibold text-gray-900 group-hover:text-amber-700 truncate">
+                  <div className="min-w-0 pe-2">
+                    <div className="text-xs font-semibold text-foreground group-hover:text-primary truncate">
                       {proj.name}
                     </div>
-                    <div className="text-[11px] text-gray-500 truncate">
+                    <div className="text-[11px] text-muted-foreground truncate">
                       {proj.location || proj.city}
                     </div>
                   </div>
-                  <span className="flex-shrink-0 text-[10px] font-medium bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+                  <span className="flex-shrink-0 text-[10px] font-medium bg-warning/15 text-warning px-2 py-0.5 rounded-full">
                     Project
                   </span>
                 </button>
@@ -266,7 +267,7 @@ export default function SmartLocationTypeahead({
           {/* 4. Landmarks */}
           {groupedResults.landmarks?.length > 0 && (
             <div className="py-1">
-              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-800 flex items-center gap-1.5">
+              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
                 <BiNavigation className="w-3.5 h-3.5" /> Landmarks
               </div>
               {groupedResults.landmarks.map((lm, idx) => (
@@ -274,13 +275,13 @@ export default function SmartLocationTypeahead({
                   key={`lm-${idx}`}
                   type="button"
                   onClick={() => handleItemSelect(lm)}
-                  className="w-full text-left px-3.5 py-2 hover:bg-purple-50/60 flex items-center justify-between group transition-colors"
+                  className="w-full text-start px-3.5 py-2 hover:bg-muted/70 flex items-center justify-between group transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-gray-900 group-hover:text-purple-700 truncate">
+                    <div className="text-xs font-semibold text-foreground group-hover:text-primary truncate">
                       {lm.name}
                     </div>
-                    <div className="text-[11px] text-gray-500 truncate">
+                    <div className="text-[11px] text-muted-foreground truncate">
                       {lm.display_name}
                     </div>
                   </div>
@@ -292,7 +293,7 @@ export default function SmartLocationTypeahead({
           {/* 5. Pincodes */}
           {groupedResults.pincodes?.length > 0 && (
             <div className="py-1">
-              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-600 flex items-center gap-1.5">
+              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <BiPin className="w-3.5 h-3.5" /> Pincodes
               </div>
               {groupedResults.pincodes.map((pin, idx) => (
@@ -300,9 +301,9 @@ export default function SmartLocationTypeahead({
                   key={`pin-${idx}`}
                   type="button"
                   onClick={() => handleItemSelect(pin)}
-                  className="w-full text-left px-3.5 py-2 hover:bg-gray-50 flex items-center justify-between group transition-colors"
+                  className="w-full text-start px-3.5 py-2 hover:bg-muted/70 flex items-center justify-between group transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="text-xs font-semibold text-gray-900 truncate">
+                  <div className="text-xs font-semibold text-foreground truncate">
                     {pin.display_name}
                   </div>
                 </button>

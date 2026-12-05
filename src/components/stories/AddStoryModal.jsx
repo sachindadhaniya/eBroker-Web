@@ -841,14 +841,14 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
   const renderFooter = () => {
     if (isGalleryPickerOpen) {
       return (
-        <div className="flex w-full shrink-0 items-center justify-between border-t px-4 py-4 sm:px-6 border-[var(--new-border-color)] bg-white z-30">
+        <div className="flex w-full shrink-0 items-center justify-between border-t px-4 py-4 sm:px-6 border-border bg-card z-30">
           <button
             type="button"
             onClick={() => {
               setIsGalleryPickerOpen(false);
               setGalleryImages([]);
             }}
-            className="text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors"
+            className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors rounded-xl px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("previous")}
           </button>
@@ -862,7 +862,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
     let continueText = t("continue");
     let onContinue = () => {};
     let isContinueDisabled = false;
-    const continueClassName = "h-11 sm:h-12 w-auto rounded-lg px-4 sm:px-6 font-manrope text-base font-medium leading-6 text-white shadow-none disabled:cursor-not-allowed disabled:opacity-50 transition-opacity hover:opacity-90 primaryBg";
+    const continueClassName = "h-11 sm:h-12 w-auto rounded-xl px-4 sm:px-6 font-manrope text-base font-medium leading-6 text-white shadow-none disabled:cursor-not-allowed disabled:opacity-50 transition-opacity hover:opacity-90 primaryBg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
     if (step === 1) {
       showPrevious = false;
@@ -928,12 +928,12 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
     }
 
     return (
-      <div className="flex w-full shrink-0 items-center justify-end gap-3 sm:gap-4 border-t px-4 py-3 sm:px-6 sm:py-4 border-[var(--new-border-color)] bg-white z-30">
+      <div className="flex w-full shrink-0 items-center justify-end gap-3 sm:gap-4 border-t px-4 py-3 sm:px-6 sm:py-4 border-border bg-card z-30">
         {showPrevious && (
           <button
             type="button"
             onClick={onPrevious}
-            className="text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors"
+            className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors rounded-xl px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("previous")}
           </button>
@@ -954,10 +954,10 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent className="w-[calc(100%-2rem)] rounded-2xl bg-white p-0 shadow-2xl flex max-h-[90vh] flex-col !gap-0 overflow-hidden [&>button]:hidden sm:w-[calc(100%-3rem)] max-w-[600px]">
+      <DialogContent className="w-[calc(100%-2rem)] rounded-2xl bg-card text-card-foreground border border-border p-0 shadow-card flex max-h-[90vh] flex-col !gap-0 overflow-hidden [&>button]:hidden sm:w-[calc(100%-3rem)] max-w-[600px]">
 
         {/* Header Block */}
-        <DialogHeader className="p-4 sm:p-6 border-b border-[var(--new-border-color)] flex flex-row items-center gap-4 bg-white shrink-0">
+        <DialogHeader className="p-4 sm:p-6 border-b border-border flex flex-row items-center gap-4 bg-card shrink-0">
           <div className="flex flex-1 min-w-0 items-center gap-2">
             <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-1.5 sm:gap-2">
               <DialogTitle className="text-lg sm:text-xl leading-6 font-bold brandColor font-manrope">
@@ -967,32 +967,32 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                 {step === 4 && t("trimStory")}
                 {step === 5 && t("confirmYourUpload")}
               </DialogTitle>
-              <span className="rounded-lg px-2 py-0.5 sm:py-1 text-xs sm:text-sm leading-[18px] font-bold font-manrope primaryBgLight12 primaryColor">
+              <span className="rounded-xl px-2 py-0.5 sm:py-1 text-xs sm:text-sm leading-[18px] font-bold font-manrope primaryBgLight12 primaryColor">
                 {`Steps: ${Math.min(step, 4)} of 4`}
               </span>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#f5f5f4] p-[6px] transition-colors hover:bg-[var(--new-border-color)]"
+            className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-muted p-[6px] transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Close modal"
             type="button"
           >
-            <IoClose className="h-6 sm:h-7 sm:w-7 text-[#595f65]" aria-hidden="true" />
+            <IoClose className="h-6 sm:h-7 sm:w-7 text-muted-foreground" aria-hidden="true" />
           </button>
         </DialogHeader>
 
         {/* Step Body */}
-        <div className={`flex-1 overflow-y-auto flex min-h-0 flex-col justify-start ${step === 1 ? "bg-white p-4 sm:p-6" : "p-3 md:p-4"}`}>
+        <div className={`flex-1 overflow-y-auto flex min-h-0 flex-col justify-start ${step === 1 ? "bg-card p-4 sm:p-6" : "p-3 md:p-4"}`}>
 
           {/* Step 1: Select Type */}
           {step === 1 && (
             <div className="flex w-full select-none flex-col gap-4 sm:gap-6">
-              <div className="flex flex-col items-center gap-1 sm:gap-2 rounded-lg px-2 py-3 text-center sm:p-6">
+              <div className="flex flex-col items-center gap-1 sm:gap-2 rounded-xl px-2 py-3 text-center sm:p-6">
                 <h3 className="font-manrope text-lg sm:text-xl md:text-2xl font-bold leading-[22px] sm:leading-[29px] tracking-tight brandColor">
                   {t("whatIsStoryAssociatedWith")}
                 </h3>
-                <p className="w-full font-manrope text-xs sm:text-sm md:text-base font-medium leading-5 sm:leading-6 text-[#595f65]">
+                <p className="w-full font-manrope text-xs sm:text-sm md:text-base font-medium leading-5 sm:leading-6 text-muted-foreground">
                   {t("selectPublishDestination")}
                 </p>
               </div>
@@ -1004,7 +1004,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                   }}
                   type="button"
                   aria-pressed={entityType === "property"}
-                  className={`group flex w-full items-center gap-3 sm:gap-4 rounded-2xl bg-white p-3 sm:p-4 text-left transition-all border-[1.5px] hover:primaryBorderColor ${entityType === "property" ? "primaryBorderColor" : "border-[var(--new-border-color)]"}`}
+                  className={`group flex w-full items-center gap-3 sm:gap-4 rounded-2xl bg-card p-3 sm:p-4 text-start transition-all border-[1.5px] hover:primaryBorderColor focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${entityType === "property" ? "primaryBorderColor" : "border-border"}`}
                 >
                   <div className={`flex h-12 w-12 sm:h-16 sm:w-16 md:h-[72px] md:w-[72px] shrink-0 items-center justify-center rounded-xl sm:rounded-2xl transition-colors ${entityType === "property" ? "primaryBg" : "primaryBgLight08"}`}>
                     <ReactSVG
@@ -1019,7 +1019,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                     <h4 className="truncate font-manrope text-sm sm:text-base font-bold brandColor">
                       {t("properties")}
                     </h4>
-                    <p className="font-manrope text-xs sm:text-sm font-medium leading-normal text-[#595f65]">
+                    <p className="font-manrope text-xs sm:text-sm font-medium leading-normal text-muted-foreground">
                       {t("propertiesDescription")}
                     </p>
                   </div>
@@ -1031,7 +1031,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                   }}
                   type="button"
                   aria-pressed={entityType === "project"}
-                  className={`group flex w-full items-center gap-3 sm:gap-4 rounded-2xl bg-white p-3 sm:p-4 text-left transition-all border-[1.5px] hover:primaryBorderColor ${entityType === "project" ? "primaryBorderColor" : "border-[var(--new-border-color)]"}`}
+                  className={`group flex w-full items-center gap-3 sm:gap-4 rounded-2xl bg-card p-3 sm:p-4 text-start transition-all border-[1.5px] hover:primaryBorderColor focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${entityType === "project" ? "primaryBorderColor" : "border-border"}`}
                 >
                   <div className={`flex h-12 w-12 sm:h-16 sm:w-16 md:h-[72px] md:w-[72px] shrink-0 items-center justify-center rounded-xl sm:rounded-2xl transition-colors ${entityType === "project" ? "primaryBg" : "primaryBgLight08"}`}>
                     <ReactSVG
@@ -1046,7 +1046,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                     <h4 className="truncate font-manrope text-sm sm:text-base font-bold brandColor">
                       {t("projects")}
                     </h4>
-                    <p className="font-manrope text-xs sm:text-sm font-medium leading-normal text-[#595f65]">
+                    <p className="font-manrope text-xs sm:text-sm font-medium leading-normal text-muted-foreground">
                       {t("projectsDescription")}
                     </p>
                   </div>
@@ -1059,22 +1059,22 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
           {step === 2 && (
             <div className="space-y-3 sm:space-y-4 flex flex-col h-full w-full">
               <div className="relative shrink-0">
-                <IoSearchOutline className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400" />
+                <IoSearchOutline className="absolute start-2.5 sm:start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={entityType === "property" ? t("searchProperties") : t("searchProjects")}
-                  className="pl-8 sm:pl-9 bg-[#f5f5f4] border-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-0 rounded-xl text-xs sm:text-sm"
+                  className="ps-8 sm:ps-9 bg-muted border-input focus-visible:ring-2 focus-visible:ring-ring rounded-xl text-xs sm:text-sm"
                 />
               </div>
 
-              <div className="flex-1 overflow-y-auto min-h-56 max-h-[290px] sm:max-h-[330px] space-y-2 pr-1">
+              <div className="flex-1 overflow-y-auto min-h-56 max-h-[290px] sm:max-h-[330px] space-y-2 pe-1">
                 {loadingListings ? (
                   <div className="flex items-center justify-center py-12">
                     <ButtonLoader />
                   </div>
                 ) : filteredListings.length === 0 ? (
-                  <p className="text-center py-12 text-gray-400 text-xs sm:text-sm">
+                  <p className="text-center py-12 text-muted-foreground text-xs sm:text-sm">
                     {t("noListingFound")}
                   </p>
                 ) : (
@@ -1116,23 +1116,23 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                           className={`flex items-center gap-3 p-2 sm:p-2.5 rounded-xl border transition-all cursor-pointer ${
                             isSelected
                               ? "primaryBorderColor primaryBgLight"
-                              : "border-[var(--new-border-color)] bg-white hover:primaryBorderColor hover:bg-gray-50"
+                              : "border-border bg-card hover:primaryBorderColor hover:bg-muted/50"
                           }`}
                         >
-                          <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-gray-100">
+                          <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-xl overflow-hidden shrink-0 bg-muted">
                             <ImageWithPlaceholder
                               src={item?.title_image || item?.image || item?.meta_title_image}
                               alt={item?.title || item?.name}
                               className="w-full h-full object-cover"
                             />
                             {item?.is_premium && (
-                              <span className="absolute top-0.5 left-0.5 flex items-center justify-center rounded-full premiumBgColor p-0.5">
+                              <span className="absolute top-0.5 start-0.5 flex items-center justify-center rounded-full premiumBgColor p-0.5">
                                 <span className="w-3 h-3 sm:w-3.5 sm:h-3.5">{premiumIcon()}</span>
                               </span>
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-gray-800 text-xs sm:text-sm truncate">
+                            <h4 className="font-bold text-foreground text-xs sm:text-sm truncate">
                               {item?.translated_title || item?.title || item?.name}
                             </h4>
                             <p className="text-xs font-semibold primaryColor truncate">
@@ -1174,18 +1174,18 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                   <ButtonLoader />
                 </div>
               ) : galleryImages.length === 0 ? (
-                <p className="text-center py-16 text-gray-400 text-xs sm:text-sm">
+                <p className="text-center py-16 text-muted-foreground text-xs sm:text-sm">
                   {t("noImagesFound")}
                 </p>
               ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 max-h-96 overflow-y-auto pr-1">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 max-h-96 overflow-y-auto pe-1">
                   {galleryImages.map((image, index) => (
                     <button
                       key={`${image.url}-${index}`}
                       type="button"
                       disabled={selectingGalleryImage}
                       onClick={() => handleSelectGalleryImage(image)}
-                      className="relative aspect-square rounded-xl overflow-hidden border newBorderColor hover:primaryBorderColor transition-all disabled:opacity-60"
+                      className="relative aspect-square rounded-xl overflow-hidden border border-border hover:primaryBorderColor transition-all disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <ImageWithPlaceholder
                         src={image.url}
@@ -1193,7 +1193,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                         className="w-full h-full"
                       />
                       {image.isTitleImage && (
-                        <span className="absolute bottom-1 left-1 right-1 bg-black/60 text-white text-[10px] font-semibold rounded-md px-1.5 py-0.5 truncate text-center">
+                        <span className="absolute bottom-1 inset-x-1 bg-black/60 text-white text-[10px] font-semibold rounded-lg px-1.5 py-0.5 truncate text-center">
                           {image.label}
                         </span>
                       )}
@@ -1213,37 +1213,37 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                 <div className="w-full flex flex-col gap-2 sm:gap-3 shrink-0">
                   <div className="flex items-center gap-2 px-1">
                     <div className="w-1 h-4 primaryBg rounded-full" />
-                    <span className="text-xs sm:text-sm font-bold text-gray-800 font-manrope">
+                    <span className="text-xs sm:text-sm font-bold text-foreground font-manrope">
                       {t("selectedFromListing")}
                     </span>
                   </div>
 
-                  <div className="p-3 sm:p-4 bg-white border border-[var(--new-border-color)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none">
+                  <div className="p-3 sm:p-4 bg-card border border-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-gray-100">
+                      <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-xl overflow-hidden shrink-0 bg-muted">
                         <ImageWithPlaceholder
                           src={selectedEntity?.title_image || selectedEntity?.image}
                           alt=""
                           className="w-full h-full object-cover"
                         />
                         {selectedEntity?.is_premium && (
-                          <span className="absolute top-0.5 left-0.5 flex items-center justify-center rounded-full premiumBgColor p-0.5">
+                          <span className="absolute top-0.5 start-0.5 flex items-center justify-center rounded-full premiumBgColor p-0.5">
                             <span className="w-3 h-3 sm:w-3.5 sm:h-3.5">{premiumIcon()}</span>
                           </span>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs text-gray-500 capitalize block leading-none mb-1 font-semibold">
+                        <span className="text-xs text-muted-foreground capitalize block leading-none mb-1 font-semibold">
                           {entityType}
                         </span>
-                        <h4 className="font-bold text-gray-800 text-xs sm:text-sm truncate max-w-40 xs:max-w-48 sm:max-w-64">
+                        <h4 className="font-bold text-foreground text-xs sm:text-sm truncate max-w-40 xs:max-w-48 sm:max-w-64">
                           {selectedEntity?.title || selectedEntity?.name}
                         </h4>
                       </div>
                     </div>
                     <button
                       onClick={handleOpenGalleryPicker}
-                      className="w-full sm:w-auto text-xs primaryColor font-bold shrink-0 rounded-lg border border-[var(--new-border-color)] py-2.5 sm:py-0 sm:border-0 text-center sm:text-left hover:underline hover:opacity-80 transition-opacity"
+                      className="w-full sm:w-auto text-xs primaryColor font-bold shrink-0 rounded-xl border border-border py-2.5 sm:py-0 sm:border-0 text-center sm:text-start hover:underline hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {t("selectFromListingGallery")}
                     </button>
@@ -1253,7 +1253,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
 
               {/* 2. Upload / Record Container Box */}
               {!isWebcamActive ? (
-                <div className="w-full border border-[var(--new-border-color)] rounded-2xl bg-white p-4 sm:p-5 md:p-6 flex flex-col items-center justify-center gap-3 sm:gap-4 text-center">
+                <div className="w-full border border-border rounded-2xl bg-card p-4 sm:p-5 md:p-6 flex flex-col items-center justify-center gap-3 sm:gap-4 text-center">
 
                   {/* Soft teal video icon wrapper */}
                   <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl primaryBgLight08 flex items-center justify-center primaryColor shrink-0">
@@ -1261,22 +1261,22 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                   </div>
 
                   <div className="space-y-1">
-                    <h3 className="text-base sm:text-lg font-bold text-gray-800 tracking-tight">
+                    <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
                       {t("recordOrUploadStory")}
                     </h3>
-                    <p className="text-xs sm:text-sm text-gray-400 max-w-xs mx-auto">
+                    <p className="text-xs sm:text-sm text-muted-foreground max-w-xs mx-auto">
                       {t("recordOrUploadStoryDescription")}
                     </p>
                   </div>
 
                   {/* Gray container for options */}
-                  <div className="w-full max-w-md bg-[#f5f5f4] p-2.5 sm:p-3 rounded-2xl flex flex-col sm:flex-row items-center gap-2 sm:gap-3 justify-center mt-1">
+                  <div className="w-full max-w-md bg-muted p-2.5 sm:p-3 rounded-2xl flex flex-col sm:flex-row items-center gap-2 sm:gap-3 justify-center mt-1">
                     {hasCamera && (
                       <button
                         onClick={handleStartWebcam}
-                        className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-white text-gray-700 font-bold text-xs sm:text-sm rounded-xl border border-gray-200 transition-colors hover:bg-gray-50 shadow-sm"
+                        className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-card text-foreground font-bold text-xs sm:text-sm rounded-xl border border-border transition-colors hover:bg-muted/50 shadow-soft-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <IoCamera className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
+                        <IoCamera className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                         <span>{t("record")}</span>
                       </button>
                     )}
@@ -1289,9 +1289,9 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                           fileInputRef.current.click();
                         }
                       }}
-                      className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-white text-gray-700 font-bold text-xs sm:text-sm rounded-xl border border-gray-200 transition-all hover:primaryBg hover:text-white hover:primaryBorderColor group shadow-sm"
+                      className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-card text-foreground font-bold text-xs sm:text-sm rounded-xl border border-border transition-all hover:primaryBg hover:text-white hover:primaryBorderColor group shadow-soft-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <IoVideocam className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 group-hover:text-white transition-colors" />
+                      <IoVideocam className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground group-hover:text-white transition-colors" />
                       <span>{t("uploadVideo")}</span>
                     </button>
                     <button
@@ -1303,15 +1303,15 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                           fileInputRef.current.click();
                         }
                       }}
-                      className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-white text-gray-700 font-bold text-xs sm:text-sm rounded-xl border border-gray-200 transition-all hover:primaryBg hover:text-white hover:primaryBorderColor group shadow-sm"
+                      className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3.5 sm:py-3 sm:px-4 bg-card text-foreground font-bold text-xs sm:text-sm rounded-xl border border-border transition-all hover:primaryBg hover:text-white hover:primaryBorderColor group shadow-soft-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       type="button"
                     >
-                      <IoImage className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 group-hover:text-white transition-colors" />
+                      <IoImage className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground group-hover:text-white transition-colors" />
                       <span>{t("uploadImage")}</span>
                     </button>
                   </div>
 
-                  <p className="text-[10px] sm:text-xs text-gray-400 pt-1">
+                  <p className="text-[10px] sm:text-xs text-muted-foreground pt-1">
                     {videoUploadLimitsText}
                   </p>
                 </div>
@@ -1428,15 +1428,15 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
               <div className="w-full flex flex-col gap-2 sm:gap-3 shrink-0 mb-1">
                 <div className="flex items-center gap-2 px-1">
                   <div className="w-1 h-4 bg-[var(--primary-color)] rounded-full" />
-                  <span className="text-xs sm:text-sm font-bold text-gray-800 font-manrope">
+                  <span className="text-xs sm:text-sm font-bold text-foreground font-manrope">
                     {t("trimYourStory")}
                   </span>
                 </div>
               </div>
 
               {/* Video Player Box Container */}
-              <div className="w-full border border-[var(--new-border-color)] rounded-2xl bg-white p-3 sm:p-4 md:p-5 flex flex-col justify-center items-center gap-4 text-center">
-                <div className="relative rounded-2xl overflow-hidden bg-black w-full max-w-[200px] xs:max-w-[220px] sm:max-w-[240px] shadow-lg aspect-[9/16]">
+              <div className="w-full border border-border rounded-2xl bg-card p-3 sm:p-4 md:p-5 flex flex-col justify-center items-center gap-4 text-center">
+                <div className="relative rounded-2xl overflow-hidden bg-black w-full max-w-[200px] xs:max-w-[220px] sm:max-w-[240px] shadow-card aspect-[9/16]">
                   <video
                     ref={trimmerVideoRef}
                     src={mediaPreview}
@@ -1450,7 +1450,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
               </div>
 
               {/* Timeline Track Container Box */}
-              <div className="w-full border border-[var(--new-border-color)] rounded-2xl bg-white p-4 flex flex-col gap-6" data-name="Trim Container">
+              <div className="w-full border border-border rounded-2xl bg-card p-4 flex flex-col gap-6" data-name="Trim Container">
 
                 {/* Header Row: Badge showing selected clip length on left, text "Slide your track for perfect clip" on right */}
                 <div className="flex items-center gap-2" data-name="Text">
@@ -1569,25 +1569,25 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
               {/* 1. Selected listing card at the top */}
               {selectedEntity && (
                 <div className="w-full flex flex-col gap-2 sm:gap-3 shrink-0">
-                  <div className="p-3 sm:p-4 bg-white border border-[var(--new-border-color)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none">
+                  <div className="p-3 sm:p-4 bg-card border border-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-gray-100">
+                      <div className="relative w-16 h-10 sm:w-20 sm:h-12 rounded-xl overflow-hidden shrink-0 bg-muted">
                         <ImageWithPlaceholder
                           src={selectedEntity?.title_image || selectedEntity?.image}
                           alt=""
                           className="w-full h-full object-cover"
                         />
                         {selectedEntity?.is_premium && (
-                          <span className="absolute top-0.5 left-0.5 flex items-center justify-center rounded-full premiumBgColor p-0.5">
+                          <span className="absolute top-0.5 start-0.5 flex items-center justify-center rounded-full premiumBgColor p-0.5">
                             <span className="w-3 h-3 sm:w-3.5 sm:h-3.5">{premiumIcon()}</span>
                           </span>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs text-gray-500 capitalize block leading-none mb-1 font-semibold">
+                        <span className="text-xs text-muted-foreground capitalize block leading-none mb-1 font-semibold">
                           {entityType}
                         </span>
-                        <h4 className="font-bold text-gray-800 text-xs sm:text-sm truncate max-w-40 xs:max-w-48 sm:max-w-64">
+                        <h4 className="font-bold text-foreground text-xs sm:text-sm truncate max-w-40 xs:max-w-48 sm:max-w-64">
                           {selectedEntity?.title || selectedEntity?.name}
                         </h4>
                       </div>
@@ -1597,11 +1597,11 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
               )}
 
               {/* 2. Previews Wrapper */}
-              <div className="w-full rounded-3xl bg-[var(--primary-background)] p-3 xs:p-4 sm:p-6 flex flex-col justify-center items-center gap-4 sm:gap-6" data-name="List">
+              <div className="w-full rounded-2xl bg-muted/50 p-3 xs:p-4 sm:p-6 flex flex-col justify-center items-center gap-4 sm:gap-6" data-name="List">
                 <div className="flex flex-row items-center justify-center gap-3 xs:gap-4 sm:gap-6 w-full">
 
                   {/* 2a. Video or Image Main Media Preview */}
-                  <div className="relative rounded-2xl overflow-hidden bg-black w-2/5 max-w-40 shadow-2xl shrink-0 border aspect-[9/16] border-[var(--new-border-color)]">
+                  <div className="relative rounded-2xl overflow-hidden bg-black w-2/5 max-w-40 shadow-card shrink-0 border aspect-[9/16] border-border">
                     {mediaType === "video" ? (
                       <video
                         src={mediaPreview}
@@ -1627,7 +1627,7 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
                       onClick={() => {
                         if (thumbnailInputRef.current) thumbnailInputRef.current.click();
                       }}
-                      className="relative rounded-2xl overflow-hidden bg-white border border-[var(--new-border-color)] hover:primaryBorderColor w-2/5 max-w-40 flex flex-col items-center justify-center gap-2 xs:gap-3 sm:gap-4 p-2 xs:p-3 sm:p-4 text-center cursor-pointer transition-all shrink-0 group aspect-[9/16]"
+                      className="relative rounded-2xl overflow-hidden bg-card border border-border hover:primaryBorderColor w-2/5 max-w-40 flex flex-col items-center justify-center gap-2 xs:gap-3 sm:gap-4 p-2 xs:p-3 sm:p-4 text-center cursor-pointer transition-all shrink-0 group aspect-[9/16]"
                     >
                       {customThumbnailPreview ? (
                         <>

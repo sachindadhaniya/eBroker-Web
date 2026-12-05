@@ -20,7 +20,7 @@ const ChatMessageSkeleton = ({ count = 8 }) => {
                         <div className={`flex flex-col gap-2 max-w-[70%] ${isOutgoing ? 'items-end' : 'items-start'}`}>
                             {/* Message bubble skeleton */}
                             <div
-                                className={`rounded-lg p-3 ${isOutgoing ? 'bg-primary/10' : 'bg-gray-100'
+                                className={`rounded-xl p-3 ${isOutgoing ? 'bg-primary/10' : 'bg-muted'
                                     }`}
                             >
                                 {/* Different message types */}

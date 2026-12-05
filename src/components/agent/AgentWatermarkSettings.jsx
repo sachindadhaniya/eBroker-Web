@@ -310,15 +310,15 @@ const AgentWatermarkSettings = () => {
 
     return (
         <div className="space-y-6 pt-4 pb-8">
-            <h1 className="mb-6 text-2xl font-semibold">{t('watermarkSettings')}</h1>
+            <h1 className="mb-6 text-2xl font-semibold text-foreground">{t('watermarkSettings')}</h1>
 
             <div className="flex flex-col lg:flex-row gap-6">
 
-                <div className="w-full lg:w-1/2 bg-white rounded-lg border border-gray-200 p-6 shadow-sm flex flex-col">
+                <div className="w-full lg:w-1/2 bg-card rounded-2xl border border-border p-6 shadow-card flex flex-col">
                     <div className="flex items-center justify-between mb-6">
-                        <div className="h-px bg-gray-200 flex-1"></div>
-                        <span className="px-4 text-sm font-medium leadColor">{t('preview')}</span>
-                        <div className="h-px bg-gray-200 flex-1"></div>
+                        <div className="h-px bg-border flex-1"></div>
+                        <span className="px-4 text-sm font-medium text-muted-foreground">{t('preview')}</span>
+                        <div className="h-px bg-border flex-1"></div>
                     </div>
 
                     <div className="flex-1 flex flex-col justify-center items-center h-full min-h-[400px] w-full">
@@ -327,32 +327,32 @@ const AgentWatermarkSettings = () => {
                             {...getRootProps()}
                         >
                             <div
-                                className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary-color bg-primary-category-background' : 'border-gray-300 hover:border-gray-400 bg-gray-50'
+                                className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/40 bg-muted/50'
                                     } ${loading || saving ? 'pointer-events-none opacity-60' : ''}`}
                             >
                                 <input {...getInputProps()} />
-                                <CloudUpload className="mx-auto h-10 w-10 text-gray-400 mb-2" />
-                                <p className="text-sm leadColor">
-                                    {t('dragAndDropWatermarkFiles')} <span className="font-medium text-primary-color hover:underline">{t('browse')}</span>
+                                <CloudUpload className="mx-auto h-10 w-10 text-muted-foreground mb-2" />
+                                <p className="text-sm text-muted-foreground">
+                                    {t('dragAndDropWatermarkFiles')} <span className="font-medium text-primary hover:underline">{t('browse')}</span>
                                 </p>
                             </div>
-                            <p className="text-xs leadColor mt-2 text-center">
+                            <p className="text-xs text-muted-foreground mt-2 text-center">
                                 {t('uploadCustomWatermarkDescription')}
                             </p>
-                            <p className="mt-2 text-xs leadColor text-center">
+                            <p className="mt-2 text-xs text-muted-foreground text-center">
                                 {image ? t('selectedWatermarkFile') : t('noWatermarkFileSelected')}
                             </p>
                         </div>
 
                         {imagePreview && (
-                            <div className="relative w-full max-w-md aspect-video bg-gray-200 rounded-md overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+PGVjdCB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIGZpbGw9IiNmMmYyZjIiPjwvcmVjdD48cGF0aCBkPSJNMCAwbDEwIDEwSDB6IiBmaWxsPSIjZTllOWU5Ij48L3BhdGg+PC9zdmc+')]">
+                            <div className="relative w-full max-w-md aspect-video bg-muted rounded-xl overflow-hidden bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+PGVjdCB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIGZpbGw9IiNmMmYyZjIiPjwvcmVjdD48cGF0aCBkPSJNMCAwbDEwIDEwSDB6IiBmaWxsPSIjZTllOWU5Ij48L3BhdGg+PC9zdmc+')]">
                                 {enabled && (
-                                    <div className="absolute top-1 right-1 z-20 flex flex-row items-center justify-center gap-2">
+                                    <div className="absolute top-1 end-1 z-20 flex flex-row items-center justify-center gap-2">
                                         <button
                                             type="button"
                                             onClick={handleEditImage}
                                             disabled={loading || saving}
-                                            className="rounded-full bg-white p-2 primaryColor transition-colors hover:primaryBgLight12 disabled:cursor-not-allowed disabled:opacity-60"
+                                            className="rounded-xl bg-card p-2 text-primary border border-border shadow-sm transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             aria-label={t('edit')}
                                         >
                                             <FaPencil />
@@ -407,10 +407,10 @@ const AgentWatermarkSettings = () => {
                             </div>
                         )}
                         {imagePreview && <div className='flex flex-col gap-3 text-xs mt-4 text-center'>
-                            <p className="text-gray-600">
+                            <p className="text-muted-foreground">
                                 {t('watermarkPreviewNote')}
                             </p>
-                            <span className='leadColor'>
+                            <span className='text-muted-foreground'>
                                 {t('uploadCustomWatermarkDescription')}
                             </span>
                         </div>
@@ -418,20 +418,20 @@ const AgentWatermarkSettings = () => {
                     </div>
                 </div>
 
-                <div className="w-full lg:w-1/2 bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
+                <div className="w-full lg:w-1/2 bg-card rounded-2xl border border-border p-6 shadow-card">
                     <div className="flex items-center justify-between mb-6">
-                        <div className="h-px bg-gray-200 flex-1"></div>
-                        <span className="px-4 text-sm font-medium leadColor">{t('watermarkConfiguration')}</span>
-                        <div className="h-px bg-gray-200 flex-1"></div>
+                        <div className="h-px bg-border flex-1"></div>
+                        <span className="px-4 text-sm font-medium text-muted-foreground">{t('watermarkConfiguration')}</span>
+                        <div className="h-px bg-border flex-1"></div>
                     </div>
 
                     <div className="space-y-6">
                         <div>
                             <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium leadColor">{t('enableWatermark')}</label>
-                                <Switch className="data-[state=checked]:!primaryBg [&>span]:data-[state=unchecked]:!translate-x-0 rtl:[&>span]:data-[state=checked]:-translate-x-4" checked={enabled} onCheckedChange={setEnabled} disabled={loading || saving} />
+                                <label className="text-sm font-medium text-foreground">{t('enableWatermark')}</label>
+                                <Switch className="data-[state=checked]:!bg-primary [&>span]:data-[state=unchecked]:!translate-x-0 rtl:[&>span]:data-[state=checked]:-translate-x-4" checked={enabled} onCheckedChange={setEnabled} disabled={loading || saving} />
                             </div>
-                            <p className="text-xs leadColor mt-1">
+                            <p className="text-xs text-muted-foreground mt-1">
                                 {t('enableWatermarkDescription')}
                             </p>
                         </div>
@@ -439,7 +439,7 @@ const AgentWatermarkSettings = () => {
 
                         <div>
                             <div className="flex justify-between mb-2">
-                                <label className="text-sm font-medium leadColor">{t('opacity')} <span dir="ltr">({opacity[0]}%)</span></label>
+                                <label className="text-sm font-medium text-foreground">{t('opacity')} <span dir="ltr">({opacity[0]}%)</span></label>
                             </div>
                             <Slider
                                 value={opacity}
@@ -449,7 +449,7 @@ const AgentWatermarkSettings = () => {
                                 className="w-full"
                                 disabled={!enabled || loading || saving}
                             />
-                            <div className="flex justify-between mt-1 text-xs leadColor">
+                            <div className="flex justify-between mt-1 text-xs text-muted-foreground">
                                 <span>{t('minimumPercent')}</span>
                                 <span>{t('maximumPercent')}</span>
                             </div>
@@ -457,7 +457,7 @@ const AgentWatermarkSettings = () => {
 
                         <div>
                             <div className="flex justify-between mb-2">
-                                <label className="text-sm font-medium leadColor">{t('size')} <span dir="ltr">({size[0]}%)</span></label>
+                                <label className="text-sm font-medium text-foreground">{t('size')} <span dir="ltr">({size[0]}%)</span></label>
                             </div>
                             <Slider
                                 value={size}
@@ -468,16 +468,16 @@ const AgentWatermarkSettings = () => {
                                 className="w-full"
                                 disabled={!enabled || loading || saving}
                             />
-                            <div className="flex justify-between mt-1 text-xs leadColor">
+                            <div className="flex justify-between mt-1 text-xs text-muted-foreground">
                                 <span>{t('minimumSizePercent')}</span>
                                 <span>{t('maximumSizePercent')}</span>
                             </div>
                         </div>
 
                         <div>
-                            <label className="block mb-2 text-sm font-medium leadColor">{t('style')}</label>
+                            <label className="block mb-2 text-sm font-medium text-foreground">{t('style')}</label>
                             <Select value={style} onValueChange={setStyle} disabled={!enabled || loading || saving}>
-                                <SelectTrigger className="w-full bg-gray-50">
+                                <SelectTrigger className="w-full bg-background border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                     <SelectValue placeholder={t('selectStyle')} />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -488,9 +488,9 @@ const AgentWatermarkSettings = () => {
                         </div>
 
                         <div>
-                            <label className="block mb-2 text-sm font-medium leadColor">{t('position')}</label>
+                            <label className="block mb-2 text-sm font-medium text-foreground">{t('position')}</label>
                             <Select value={position} onValueChange={setPosition} disabled={!enabled || style === "Repeated" || loading || saving}>
-                                <SelectTrigger className="w-full bg-gray-50">
+                                <SelectTrigger className="w-full bg-background border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                     <SelectValue placeholder={t('selectPosition')} />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -505,7 +505,7 @@ const AgentWatermarkSettings = () => {
 
                         <div>
                             <div className="flex justify-between mb-2">
-                                <label className="text-sm font-medium leadColor">{t('rotation')} <span dir="ltr">({rotation[0]}°)</span></label>
+                                <label className="text-sm font-medium text-foreground">{t('rotation')} <span dir="ltr">({rotation[0]}°)</span></label>
                             </div>
                             <Slider
                                 value={rotation}
@@ -515,7 +515,7 @@ const AgentWatermarkSettings = () => {
                                 className="w-full"
                                 disabled={!enabled || loading || saving}
                             />
-                            <div className="flex justify-between mt-1 text-xs leadColor">
+                            <div className="flex justify-between mt-1 text-xs text-muted-foreground">
                                 <span>{t('minimumRotation')}</span>
                                 <span>{t('maximumRotation')}</span>
                             </div>
@@ -525,7 +525,7 @@ const AgentWatermarkSettings = () => {
                             <button
                                 onClick={handleSave}
                                 disabled={loading || saving || !hasChanges()}
-                                className="px-6 py-2 primaryBg text-white text-sm font-medium rounded-md hover:bg-opacity-90 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                                className="px-6 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-xl hover:bg-primary/90 transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {saving ? t('saving') : t('saveSettings')}
                             </button>
@@ -537,20 +537,20 @@ const AgentWatermarkSettings = () => {
             </div>
 
             <Dialog open={purchaseDialogOpen} onOpenChange={setPurchaseDialogOpen}>
-                <DialogContent className="sm:max-w-sm p-4">
+                <DialogContent className="sm:max-w-sm p-4 rounded-2xl bg-card border border-border shadow-card">
                     <DialogHeader>
                         <DialogTitle>{t('subscribeNow')}</DialogTitle>
                         <DialogDescription className="sr-only">{t('pleasePurchasePackageToProceed')}</DialogDescription>
                     </DialogHeader>
 
-                    <div className="rounded-lg my-2 md:my-4 p-4 brandColor">
+                    <div className="rounded-xl my-2 md:my-4 p-4 text-foreground">
                         <div className="flex items-start gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
                                 <PremiumIcon />
                             </div>
                             <div className="space-y-1">
                                 <h3 className="text-base font-semibold">{t('upgradeRequired')}</h3>
-                                <p className="text-sm">{t('agentWatermarkFeatureNotAvailable')}</p>
+                                <p className="text-sm text-muted-foreground">{t('agentWatermarkFeatureNotAvailable')}</p>
                             </div>
                         </div>
                     </div>
@@ -559,7 +559,7 @@ const AgentWatermarkSettings = () => {
                         <button
                             type="button"
                             onClick={() => router.push('/agent/packages')}
-                            className="rounded-md primaryBg px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-opacity-90"
+                            className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t('viewPlans')}
                         </button>

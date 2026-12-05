@@ -376,7 +376,7 @@ const AppointmentScheduleModal = ({
             <div className={`${isMobile ? 'hidden md:flex' : 'flex'} w-full md:max-w-80 flex-shrink-0 flex-col`}>
                 {/* Header */}
                 {isMobile ? (
-                    <SheetHeader className="p-6 border-b newBorderColor text-left space-y-2">
+                    <SheetHeader className="p-6 border-b border-border text-left space-y-2">
                         <SheetTitle className="brandColor font-bold text-xl">
                             {t("scheduleAnAppointment")}
                         </SheetTitle>
@@ -385,7 +385,7 @@ const AppointmentScheduleModal = ({
                         </SheetDescription>
                     </SheetHeader>
                 ) : (
-                    <DialogHeader className="p-6 border-b border-r newBorderColor text-left space-y-2">
+                    <DialogHeader className="p-6 border-b border-r border-border text-left space-y-2">
                         <DialogTitle className="brandColor font-bold text-xl">
                             {t("scheduleAnAppointment")}
                         </DialogTitle>
@@ -464,13 +464,13 @@ const AppointmentScheduleModal = ({
                 </div>
 
                 {/* Modal Footer */}
-                <footer className={`flex mt-auto flex-row justify-end gap-2 px-6 py-4 ${isMobile ? 'sticky bottom-0 bg-white border-t newBorderColor' : ''}`}>
+                <footer className={`flex mt-auto flex-row justify-end gap-2 px-6 py-4 ${isMobile ? 'sticky bottom-0 bg-card border-t border-border' : ''}`}>
                     <AppointmentButton
                         onClick={handlePrev}
                         variant="outline"
                         icon={FaArrowLeft}
                         iconPosition="left"
-                        className="mr-4"
+                        className="me-4"
                         disabled={isBookingFromProperty && currentStep === 2}
                     >
                         {t("previous")}

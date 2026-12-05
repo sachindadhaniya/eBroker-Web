@@ -14,7 +14,7 @@ const AiGeneratingStep = () => {
             <h2 className="brandColor text-lg sm:text-xl font-bold leading-tight">{t("aiGeneratingTitle")}</h2>
             <p className="leadColor text-xs sm:text-sm font-medium max-w-md">{t("aiGeneratingDesc")}</p>
             <div className="relative w-3/4 max-w-64 h-1.5 mt-3.5 rounded-full primaryBgLight12 overflow-hidden" aria-hidden="true">
-                <span className="aiLoadBar absolute inset-y-0 left-0 w-2/5 rounded-full primaryBg" />
+                <span className="aiLoadBar absolute inset-y-0 start-0 w-2/5 rounded-full primaryBg" />
             </div>
         </div>
     );

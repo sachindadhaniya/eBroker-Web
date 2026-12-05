@@ -10,13 +10,13 @@ const SubscriptionBenefits = ({ packages = [], features = [], page = "", currenc
     }
 
     return (
-        <section className="primaryBackgroundBg w-full">
+        <section className="bg-background w-full">
             <div className="container mx-auto pt-12">
                 <div className="text-center">
-                    <h2 className="text-xl font-bold brandColor md:text-2xl lg:text-3xl xl:text-4xl mb-2">
+                    <h2 className="text-xl font-bold text-foreground md:text-2xl lg:text-3xl xl:text-4xl mb-2">
                         {t("comparePlansAndFeatures")}
                     </h2>
-                    <p className="text-base font-medium leadColor max-w-md mx-auto">{t("comparePlansAndFeaturesDescription")}</p>
+                    <p className="text-base font-medium text-muted-foreground max-w-md mx-auto">{t("comparePlansAndFeaturesDescription")}</p>
                 </div>
                 <div className="mt-8">
                     <SubscriptionTable packages={packages} features={features} currencySymbol={currencySymbol} />

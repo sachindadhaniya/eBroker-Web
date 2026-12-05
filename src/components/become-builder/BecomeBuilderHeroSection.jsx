@@ -40,15 +40,15 @@ const BecomeBuilderHeroSection = ({ builderBenefitCards = [] }) => {
                         <div className='flex flex-col gap-3'>
                             <div className='flex items-center gap-3'>
                                 {isBuilderApproved ? (
-                                    <button type='button' disabled className={`rounded-lg bg-white flex items-center gap-2 p-4 opacity-80 cursor-default`}>
-                                        <span className="text-base font-medium brandColor">{t("verifySuccessTitleBuilder")}</span>
+                                    <button type='button' disabled className={`rounded-xl bg-card border border-border flex items-center gap-2 p-4 opacity-80 cursor-default`}>
+                                        <span className="text-base font-medium text-foreground">{t("verifySuccessTitleBuilder")}</span>
                                     </button>
                                 ) :
-                                    <button type='button' disabled={isBuilderFormPending || isLockedToOtherRole} onClick={() => router?.push(`/become-builder-form?lang=${lang}`)} className={`rounded-lg bg-white flex items-center gap-2 p-4 ${(isBuilderFormPending || isLockedToOtherRole) ? 'opacity-60 cursor-not-allowed' : ''}`}>
-                                        <span className="text-base font-medium brandColor">
+                                    <button type='button' disabled={isBuilderFormPending || isLockedToOtherRole} onClick={() => router?.push(`/become-builder-form?lang=${lang}`)} className={`rounded-xl bg-card border border-border flex items-center gap-2 p-4 shadow-card hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${(isBuilderFormPending || isLockedToOtherRole) ? 'opacity-60 cursor-not-allowed' : ''}`}>
+                                        <span className="text-base font-medium text-foreground">
                                             {isLockedToOtherRole ? `Locked (${getRoleDisplayName(lockedRole)})` : isBuilderFormRejected ? t("reapplyBuilderForm") : isBuilderFormPending ? t("verificationPending") : t("getStarted")}
                                         </span>
-                                        {!isBuilderFormPending && !isLockedToOtherRole && <LuArrowRight className='w-5 h-5 text-black' />}
+                                        {!isBuilderFormPending && !isLockedToOtherRole && <LuArrowRight className='w-5 h-5 text-foreground rtl:rotate-180' />}
                                     </button>
                                 }
                                 {isBuilderFormRejected && rejectReason && (
@@ -57,15 +57,15 @@ const BecomeBuilderHeroSection = ({ builderBenefitCards = [] }) => {
                                             <TooltipTrigger asChild>
                                                 <button
                                                     type='button'
-                                                    className='text-white/80 hover:text-white transition-colors focus:outline-none'
+                                                    className='text-white/80 hover:text-white transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                                     aria-label='View rejection reason'
                                                 >
                                                     <MdInfoOutline className='w-6 h-6' />
                                                 </button>
                                             </TooltipTrigger>
-                                            <TooltipContent side='right' className='bg-white text-gray-800 shadow-lg rounded-xl p-4 max-w-64'>
-                                                <p className='text-xs font-semibold text-red-500 mb-1'>{t("rejectionReason")}</p>
-                                                <p className='text-sm leadColor'>{rejectReason}</p>
+                                            <TooltipContent side='right' className='bg-card text-card-foreground border border-border shadow-soft-lg rounded-2xl p-4 max-w-64'>
+                                                <p className='text-xs font-semibold text-destructive mb-1'>{t("rejectionReason")}</p>
+                                                <p className='text-sm text-muted-foreground'>{rejectReason}</p>
                                             </TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>

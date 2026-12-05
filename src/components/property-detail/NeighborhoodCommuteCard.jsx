@@ -64,10 +64,10 @@ const NeighborhoodCommuteCard = ({
 
     if (loading && !commuteData) {
         return (
-            <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow animate-pulse my-4">
-                <div className="h-5 bg-gray-200 rounded w-1/3 mb-4"></div>
-                <div className="h-12 bg-gray-100 rounded mb-3"></div>
-                <div className="h-20 bg-gray-100 rounded"></div>
+            <div className="bg-card rounded-2xl p-5 border border-border shadow-card animate-pulse my-4">
+                <div className="h-5 bg-muted rounded w-1/3 mb-4"></div>
+                <div className="h-12 bg-muted rounded mb-3"></div>
+                <div className="h-20 bg-muted rounded"></div>
             </div>
         );
     }
@@ -77,16 +77,16 @@ const NeighborhoodCommuteCard = ({
     const summary = commuteData.scorecardSummary;
 
     return (
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden my-6">
+        <div className="bg-card rounded-2xl shadow-card border border-border overflow-hidden my-6">
             {/* Header */}
             <div className="bg-gradient-to-r from-emerald-900 via-teal-950 to-slate-900 px-6 py-5 text-white">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center font-black text-lg shadow-md">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center font-black text-lg shadow-md shrink-0">
                             🧭
                         </div>
                         <div>
-                            <h3 className="font-bold text-base md:text-lg text-white flex items-center gap-2">
+                            <h3 className="font-bold text-base md:text-lg text-white flex flex-wrap items-center gap-2">
                                 Neighborhood Commute & Infrastructure Scorecard
                                 <span className="text-[10px] bg-emerald-500/30 text-emerald-300 px-2 py-0.5 rounded-full font-medium border border-emerald-400/30">
                                     Live Transit AVM
@@ -117,7 +117,7 @@ const NeighborhoodCommuteCard = ({
             </div>
 
             {/* Navigation Tabs */}
-            <div className="bg-slate-50 border-b border-gray-100 px-6 flex gap-2 overflow-x-auto no-scrollbar">
+            <div className="bg-muted/40 border-b border-border px-6 flex gap-2 overflow-x-auto no-scrollbar">
                 {[
                     { id: 'transit', label: '🚇 Metro & Transit', count: commuteData.transit.length },
                     { id: 'hospitals', label: '🏥 Hospitals & Care', count: commuteData.hospitals.length },
@@ -127,16 +127,17 @@ const NeighborhoodCommuteCard = ({
                 ].map((tab) => (
                     <button
                         key={tab.id}
+                        type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+                        className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             activeTab === tab.id
-                                ? 'border-emerald-600 text-emerald-700 bg-white shadow-sm'
-                                : 'border-transparent text-gray-500 hover:text-gray-800'
+                                ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 bg-card shadow-soft-xs'
+                                : 'border-transparent text-muted-foreground hover:text-foreground'
                         }`}
                     >
                         {tab.label}
-                        <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                            activeTab === tab.id ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-600'
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                            activeTab === tab.id ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-muted text-muted-foreground'
                         }`}>
                             {tab.count}
                         </span>
@@ -148,20 +149,20 @@ const NeighborhoodCommuteCard = ({
             <div className="p-6">
                 {activeTab === 'transit' && (
                     <div className="space-y-3">
-                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Rapid Transit & Metro Stations</div>
+                        <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Rapid Transit & Metro Stations</div>
                         {commuteData.transit.map((item, idx) => (
-                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-gray-50/70 border border-gray-100 hover:bg-emerald-50/30 transition gap-3">
+                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-background border border-border hover:border-emerald-500/40 transition gap-3">
                                 <div className="flex items-start gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+                                    <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
                                         🚇
                                     </div>
                                     <div>
-                                        <h5 className="font-bold text-gray-900 text-sm">{item.name}</h5>
-                                        <p className="text-xs text-gray-500">{item.mode}</p>
+                                        <h5 className="font-bold text-foreground text-sm">{item.name}</h5>
+                                        <p className="text-xs text-muted-foreground">{item.mode}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3 self-end sm:self-center">
-                                    <span className="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700 shadow-2xs">
+                                <div className="flex flex-wrap items-center gap-2 sm:gap-3 self-end sm:self-center">
+                                    <span className="text-xs font-semibold px-2.5 py-1 bg-card border border-border rounded-lg text-foreground shadow-2xs">
                                         🚶‍♂️ {item.walkTime} ({item.distance})
                                     </span>
                                     <span className="text-xs font-bold px-2.5 py-1 bg-emerald-600 text-white rounded-lg shadow-2xs">
@@ -175,20 +176,20 @@ const NeighborhoodCommuteCard = ({
 
                 {activeTab === 'hospitals' && (
                     <div className="space-y-3">
-                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Hospitals & Emergency Medical Care</div>
+                        <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Hospitals & Emergency Medical Care</div>
                         {commuteData.hospitals.map((item, idx) => (
-                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-gray-50/70 border border-gray-100 hover:bg-emerald-50/30 transition gap-3">
+                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-background border border-border hover:border-emerald-500/40 transition gap-3">
                                 <div className="flex items-start gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+                                    <div className="w-8 h-8 rounded-lg bg-destructive/15 text-destructive flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
                                         🏥
                                     </div>
                                     <div>
-                                        <h5 className="font-bold text-gray-900 text-sm">{item.name}</h5>
-                                        <p className="text-xs text-emerald-700 font-medium">{item.rating}</p>
+                                        <h5 className="font-bold text-foreground text-sm">{item.name}</h5>
+                                        <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">{item.rating}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3 self-end sm:self-center">
-                                    <span className="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
+                                <div className="flex flex-wrap items-center gap-2 sm:gap-3 self-end sm:self-center">
+                                    <span className="text-xs font-semibold px-2.5 py-1 bg-card border border-border rounded-lg text-foreground">
                                         📍 {item.distance} away
                                     </span>
                                     <span className="text-xs font-bold px-2.5 py-1 bg-emerald-600 text-white rounded-lg">
@@ -202,21 +203,21 @@ const NeighborhoodCommuteCard = ({
 
                 {activeTab === 'schools' && (
                     <div className="space-y-3">
-                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Top Schools & Higher Education</div>
+                        <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Top Schools & Higher Education</div>
                         {commuteData.schools.map((item, idx) => (
-                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-gray-50/70 border border-gray-100 hover:bg-emerald-50/30 transition gap-3">
+                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-background border border-border hover:border-emerald-500/40 transition gap-3">
                                 <div className="flex items-start gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+                                    <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
                                         🏫
                                     </div>
                                     <div>
-                                        <h5 className="font-bold text-gray-900 text-sm">{item.name}</h5>
-                                        <p className="text-xs text-gray-500">{item.grades}</p>
+                                        <h5 className="font-bold text-foreground text-sm">{item.name}</h5>
+                                        <p className="text-xs text-muted-foreground">{item.grades}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3 self-end sm:self-center">
+                                <div className="flex flex-wrap items-center gap-2 sm:gap-3 self-end sm:self-center">
                                     {item.walkTime && (
-                                        <span className="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
+                                        <span className="text-xs font-semibold px-2.5 py-1 bg-card border border-border rounded-lg text-foreground">
                                             🚶‍♂️ {item.walkTime} ({item.distance})
                                         </span>
                                     )}
@@ -231,20 +232,20 @@ const NeighborhoodCommuteCard = ({
 
                 {activeTab === 'airports' && (
                     <div className="space-y-3">
-                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Airport & Long-Distance Terminals</div>
+                        <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Airport & Long-Distance Terminals</div>
                         {commuteData.airports.map((item, idx) => (
-                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-gray-50/70 border border-gray-100 hover:bg-emerald-50/30 transition gap-3">
+                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-background border border-border hover:border-emerald-500/40 transition gap-3">
                                 <div className="flex items-start gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+                                    <div className="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
                                         ✈️
                                     </div>
                                     <div>
-                                        <h5 className="font-bold text-gray-900 text-sm">{item.name}</h5>
-                                        <p className="text-xs text-gray-500">{item.mode}</p>
+                                        <h5 className="font-bold text-foreground text-sm">{item.name}</h5>
+                                        <p className="text-xs text-muted-foreground">{item.mode}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3 self-end sm:self-center">
-                                    <span className="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
+                                <div className="flex flex-wrap items-center gap-2 sm:gap-3 self-end sm:self-center">
+                                    <span className="text-xs font-semibold px-2.5 py-1 bg-card border border-border rounded-lg text-foreground">
                                         📍 {item.distance}
                                     </span>
                                     <span className="text-xs font-bold px-2.5 py-1 bg-blue-600 text-white rounded-lg">
@@ -258,20 +259,20 @@ const NeighborhoodCommuteCard = ({
 
                 {activeTab === 'shopping' && (
                     <div className="space-y-3">
-                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Malls, Supermarkets & Daily Essentials</div>
+                        <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Malls, Supermarkets & Daily Essentials</div>
                         {commuteData.shopping.map((item, idx) => (
-                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-gray-50/70 border border-gray-100 hover:bg-emerald-50/30 transition gap-3">
+                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-background border border-border hover:border-emerald-500/40 transition gap-3">
                                 <div className="flex items-start gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+                                    <div className="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
                                         🛍️
                                     </div>
                                     <div>
-                                        <h5 className="font-bold text-gray-900 text-sm">{item.name}</h5>
-                                        <p className="text-xs text-gray-500">Retail / Grocery Hub</p>
+                                        <h5 className="font-bold text-foreground text-sm">{item.name}</h5>
+                                        <p className="text-xs text-muted-foreground">Retail / Grocery Hub</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3 self-end sm:self-center">
-                                    <span className="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-700">
+                                <div className="flex flex-wrap items-center gap-2 sm:gap-3 self-end sm:self-center">
+                                    <span className="text-xs font-semibold px-2.5 py-1 bg-card border border-border rounded-lg text-foreground">
                                         🚶‍♂️ {item.walkTime} ({item.distance})
                                     </span>
                                     <span className="text-xs font-bold px-2.5 py-1 bg-emerald-600 text-white rounded-lg">
@@ -285,9 +286,9 @@ const NeighborhoodCommuteCard = ({
             </div>
 
             {/* Footer Trust Note */}
-            <div className="bg-gray-50 px-6 py-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+            <div className="bg-muted/40 px-6 py-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                 <span>📍 Commute times are dynamically calculated via Map SDK & GIS spatial indexing.</span>
-                <span className="font-semibold text-emerald-700">✓ Verified Location Intelligence</span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">✓ Verified Location Intelligence</span>
             </div>
         </div>
     );

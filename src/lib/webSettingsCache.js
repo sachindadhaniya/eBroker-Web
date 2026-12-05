@@ -23,12 +23,12 @@ const webSettingsApi = axios.create({
 
 const fetchWebSettingsFromServer = async () => {
   const { data } = await webSettingsApi.get(apiEndpoints.WEB_SETTINGS);
-  return data?.data;
+  return data?.data ?? null;
 };
 
 const fetchWebSettingsFromClient = async () => {
   const response = await api.getWebSetting();
-  return response?.data;
+  return response?.data ?? null;
 };
 
 // Toggle with WEB_SETTINGS_CACHE_DEBUG=true in Vercel's project env vars (or locally) to trace cache hit/miss/dedupe/expiry decisions. Off by default to avoid noisy logs in normal production traffic.

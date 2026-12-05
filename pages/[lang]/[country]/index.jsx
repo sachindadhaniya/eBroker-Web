@@ -13,7 +13,6 @@ import {
   homepagePropertySectionsQueryDef,
   homepageProjectSectionsQueryDef,
   homepageOtherSectionsQueryDef,
-  homePageMapQueryDef,
   homePageCitiesQueryDef,
   homeAdBannersQueryDef,
   ssrHomepageContextQueryDef,
@@ -56,8 +55,31 @@ export default function Home({ seoData, pageName, dehydratedState, lang }) {
 
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
+  const INVALID_LOCALE_SEGMENTS = new Set([
+    "category",
+    "parameter_img",
+    "assets",
+    "_next",
+    "storage",
+    "api",
+    "static",
+    "images",
+    "favicon.ico",
+  ]);
+
   serverSidePropsFunction = async (context) => {
     const { params, req } = context;
+    const rawLang = params?.lang || "";
+    const rawCountry = params?.country || "";
+    if (
+      rawLang.includes(".") ||
+      rawCountry.includes(".") ||
+      INVALID_LOCALE_SEGMENTS.has(rawLang.toLowerCase()) ||
+      INVALID_LOCALE_SEGMENTS.has(rawCountry.toLowerCase())
+    ) {
+      return { notFound: true };
+    }
+
     const { lang, activeCountryId } = await resolveLocaleAndCountryFromParams({ params, req });
 
     const pageName = `/${params.lang}/${params.country}`;
@@ -80,7 +102,6 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         homepagePropertySectionsQueryDef({ homepageLocationParams, isUserLoggedIn, activeLanguage: lang, activeCountryId }, serverApi),
         homepageProjectSectionsQueryDef({ homepageLocationParams, activeLanguage: lang, activeCountryId }, serverApi),
         homepageOtherSectionsQueryDef({ homepageLocationParams, isUserLoggedIn, activeLanguage: lang, activeCountryId }, serverApi),
-        homePageMapQueryDef({ activeLanguage: lang, activeCountryId }, serverApi),
         homePageCitiesQueryDef({ activeLanguage: lang, activeCountryId }, serverApi),
         homeAdBannersQueryDef({ activeCountryId }, serverApi),
         resolvedLocaleQueryDef(lang),

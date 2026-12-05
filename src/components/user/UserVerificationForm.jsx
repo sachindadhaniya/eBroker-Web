@@ -276,9 +276,9 @@ const UserVerificationForm = () => {
             case "number":
             case "text":
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                    <div className="flex w-full flex-col gap-2" key={field.name}>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <input
                             type={field.type}
@@ -287,15 +287,15 @@ const UserVerificationForm = () => {
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
                             required={field.required}
-                            className="w-full primaryBackgroundBg newBorder outline-none rounded-lg px-4 text-md h-14"
+                            className="text-md h-14 w-full rounded-xl border border-input bg-background px-4 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
                 );
             case "textarea":
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                    <div className="flex w-full flex-col gap-2" key={field.name}>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <textarea
                             name={field.name}
@@ -304,15 +304,15 @@ const UserVerificationForm = () => {
                             placeholder={field.placeholder}
                             required={field.required}
                             rows={4}
-                            className="w-full primaryBackgroundBg newBorder outline-none rounded-lg p-4 text-md resize-none h-32"
+                            className="text-md h-32 w-full resize-none rounded-xl border border-input bg-background p-4 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
                 );
             case "phone":
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                    <div className="flex w-full flex-col gap-2" key={field.name}>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <input
                             type="tel"
@@ -321,15 +321,15 @@ const UserVerificationForm = () => {
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
                             required={field.required}
-                            className="w-full primaryBackgroundBg newBorder outline-none rounded-lg px-4 text-md h-14"
+                            className="text-md h-14 w-full rounded-xl border border-input bg-background px-4 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
                 );
             case "radio":
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                    <div className="flex w-full flex-col gap-2" key={field.name}>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <div className="flex flex-row flex-wrap gap-4">
                             {field.form_fields_values?.map((option, optionIndex) => {
@@ -337,7 +337,7 @@ const UserVerificationForm = () => {
                                 const isChecked = formData[field.name] === option.value;
 
                                 return (
-                                    <div key={`radio_${option?.id}_${optionIndex}`} className="flex items-center max-w-full">
+                                    <div key={`radio_${option?.id}_${optionIndex}`} className="flex max-w-full items-center">
                                         <input
                                             type="radio"
                                             id={`radio_${option?.id}_${optionIndex}`}
@@ -349,12 +349,12 @@ const UserVerificationForm = () => {
                                         />
                                         <label
                                             htmlFor={`radio_${option?.id}_${optionIndex}`}
-                                            className="flex items-center gap-3 w-fit max-w-full min-h-14 px-4 primaryBackgroundBg newBorder rounded-lg cursor-pointer transition-colors"
+                                            className="flex min-h-14 w-fit max-w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-muted/40 px-4 transition-colors hover:bg-muted/70"
                                         >
-                                            <div className={`flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-full border-2 ${isChecked ? "border-gray-900" : "border-gray-600 bg-white"}`}>
-                                                {isChecked && <div className="w-5 h-5 rounded-full primaryBg" />}
+                                            <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${isChecked ? "primaryBorderColor" : "border-border bg-card"}`}>
+                                                {isChecked && <div className="primaryBg h-5 w-5 rounded-full" />}
                                             </div>
-                                            <span className="flex-1 text-sm font-medium leadColor whitespace-normal break-all min-w-0">{optionValue}</span>
+                                            <span className="min-w-0 flex-1 whitespace-normal break-all text-sm font-medium text-foreground">{optionValue}</span>
                                         </label>
                                     </div>
                                 );
@@ -364,9 +364,9 @@ const UserVerificationForm = () => {
                 );
             case "checkbox":
                 return (
-                    <div className="flex flex-col gap-2 w-full mt-2" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                    <div className="mt-2 flex w-full flex-col gap-2" key={field.name}>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <div className="flex flex-row flex-wrap gap-4">
                             {field.form_fields_values?.map((option, optionIndex) => {
@@ -374,7 +374,7 @@ const UserVerificationForm = () => {
                                 const isChecked = (formData[field.name] || []).includes(option.value);
 
                                 return (
-                                    <div key={`checkbox_${option?.id}_${optionIndex}`} className="flex items-center max-w-full">
+                                    <div key={`checkbox_${option?.id}_${optionIndex}`} className="flex max-w-full items-center">
                                         <input
                                             type="checkbox"
                                             id={`checkbox_${option?.id}_${optionIndex}`}
@@ -396,12 +396,12 @@ const UserVerificationForm = () => {
                                         />
                                         <label
                                             htmlFor={`checkbox_${option?.id}_${optionIndex}`}
-                                            className="flex items-center gap-3 w-fit max-w-full min-h-14 px-4 primaryBackgroundBg newBorder rounded-lg cursor-pointer transition-colors"
+                                            className="flex min-h-14 w-fit max-w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-muted/40 px-4 transition-colors hover:bg-muted/70"
                                         >
-                                            <div className={`flex flex-shrink-0 items-center justify-center w-5 h-5 rounded border-[1.5px] ${isChecked ? "border-gray-900" : "border-gray-600 bg-white"}`}>
-                                                {isChecked && <FiCheck className="w-[19px] h-[18px] rounded-[3px] text-white primaryBg" strokeWidth={3} />}
+                                            <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-[1.5px] ${isChecked ? "primaryBorderColor" : "border-border bg-card"}`}>
+                                                {isChecked && <FiCheck className="primaryBg h-[18px] w-[19px] rounded-[3px] text-white" strokeWidth={3} />}
                                             </div>
-                                            <span className="flex-1 text-sm font-medium leadColor whitespace-normal break-all min-w-0">{optionValue}</span>
+                                            <span className="min-w-0 flex-1 whitespace-normal break-all text-sm font-medium text-foreground">{optionValue}</span>
                                         </label>
                                     </div>
                                 );
@@ -411,34 +411,34 @@ const UserVerificationForm = () => {
                 );
             case "toggle":
                 return (
-                    <div className="flex flex-col w-full" key={field.name}>
-                        <div className="flex items-center justify-between w-full h-16 primaryBackgroundBg rounded-lg px-4 border border-gray-200">
-                            <span className="text-md font-medium leadColor">{field.label}</span>
-                            <label className="relative inline-flex items-center cursor-pointer">
+                    <div className="flex w-full flex-col" key={field.name}>
+                        <div className="flex h-16 w-full items-center justify-between rounded-xl border border-border bg-muted/40 px-4">
+                            <span className="text-md font-medium text-foreground">{field.label}</span>
+                            <label className="relative inline-flex cursor-pointer items-center">
                                 <input
                                     type="checkbox"
                                     name={field.name}
                                     checked={formData[field.name] || false}
                                     onChange={handleToggleChange}
-                                    className="sr-only peer"
+                                    className="peer sr-only"
                                 />
-                                <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:primaryBg" />
+                                <div className="peer h-6 w-11 rounded-full bg-muted after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:border after:border-border after:bg-card after:transition-all after:content-[''] peer-checked:primaryBg peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white" />
                             </label>
                         </div>
                     </div>
                 );
             case "file":
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
-                        <label className="text-md font-medium leadColor">
-                            {field.label} {field.required && <span className="text-red-500">*</span>}
+                    <div className="flex w-full flex-col gap-2" key={field.name}>
+                        <label className="text-md font-medium text-foreground">
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <input
                             type="file"
                             name={field.name}
                             onChange={handleFileChange}
                             required={field.required && !formData[field.name]}
-                            className="w-full rounded-lg border newBorder bg-white px-4 py-3 text-sm"
+                            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
                 );
@@ -449,15 +449,15 @@ const UserVerificationForm = () => {
 
     if (isVerified) {
         return (
-            <div className="mx-auto bg-white">
-                <div className="container py-8 px-4 ">
-                    <div className="flex flex-col gap-4 rounded-2xl border newBorderColor primaryBg p-6 text-white">
+            <div className="mx-auto">
+                <div className="container px-4 py-8">
+                    <div className="primaryBg flex flex-col gap-4 rounded-2xl border border-border p-6 text-white shadow-card">
                         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                             <div className="flex flex-col gap-2">
                                 <h1 className="text-xl font-bold md:text-2xl">{t("verifyUserSuccessTitle")}</h1>
                                 <p className="text-sm leading-6 opacity-90 md:text-base">{t("verifyUserSuccessDesc")}</p>
                             </div>
-                            <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold uppercase primaryColor">
+                            <div className="primaryColor flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-sm font-semibold uppercase shadow-soft-xs">
                                 <span>{t("verified")}</span>
                             </div>
                         </div>
@@ -465,7 +465,7 @@ const UserVerificationForm = () => {
                             <button
                                 type="button"
                                 onClick={() => router.push(`/user/profile?lang=${lang || "en"}`)}
-                                className="rounded-lg bg-white px-4 py-2.5 text-sm font-bold primaryColor transition-colors hover:bg-gray-50 md:text-base"
+                                className="primaryColor rounded-xl bg-card px-4 py-2.5 text-sm font-bold shadow-soft-xs transition-colors hover:bg-card/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-base"
                             >
                                 {t("myProfile")}
                             </button>
@@ -478,22 +478,22 @@ const UserVerificationForm = () => {
 
     if (formQuery.isLoading) {
         return (
-            <div className="mx-auto bg-white">
-                <div className="container py-8 px-4 ">
-                    <div className="flex items-center justify-between w-full pb-10">
+            <div className="mx-auto">
+                <div className="container px-4 py-8">
+                    <div className="flex w-full items-center justify-between pb-10">
                         <Skeleton className="h-8 w-40" />
-                        <Skeleton className="h-0.5 flex-grow mx-4" />
+                        <Skeleton className="mx-4 h-0.5 flex-grow" />
                         <Skeleton className="h-8 w-40" />
-                        <Skeleton className="h-0.5 flex-grow mx-4" />
+                        <Skeleton className="mx-4 h-0.5 flex-grow" />
                         <Skeleton className="h-8 w-40" />
                     </div>
-                    <div className="bg-white border newBorderColor rounded-xl">
-                        <Skeleton className="h-16 rounded-t-xl" />
-                        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <Skeleton className="h-14 rounded-lg" />
-                            <Skeleton className="h-14 rounded-lg" />
-                            <Skeleton className="h-14 rounded-lg" />
-                            <Skeleton className="h-14 rounded-lg" />
+                    <div className="rounded-2xl border border-border bg-card shadow-card">
+                        <Skeleton className="h-16 rounded-t-2xl" />
+                        <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
+                            <Skeleton className="h-14 rounded-xl" />
+                            <Skeleton className="h-14 rounded-xl" />
+                            <Skeleton className="h-14 rounded-xl" />
+                            <Skeleton className="h-14 rounded-xl" />
                         </div>
                     </div>
                 </div>
@@ -503,14 +503,14 @@ const UserVerificationForm = () => {
 
     if (formQuery.isError) {
         return (
-            <div className="mx-auto bg-white">
-                <div className="container py-8 px-4 ">
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
-                        <p className="font-medium text-red-600">{t("failedToLoadForm")}</p>
+            <div className="mx-auto">
+                <div className="container px-4 py-8">
+                    <div className="rounded-2xl border border-destructive/25 bg-destructive/10 p-6 text-center">
+                        <p className="font-medium text-destructive">{t("failedToLoadForm")}</p>
                         <button
                             type="button"
                             onClick={() => formQuery.refetch()}
-                            className="mt-4 rounded-lg brandBg px-6 py-2 text-white transition-colors hover:bg-black"
+                            className="primaryBg mt-4 rounded-xl px-6 py-2 text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("retry")}
                         </button>
@@ -522,10 +522,10 @@ const UserVerificationForm = () => {
 
     if (fields.length === 0) {
         return (
-            <div className="mx-auto bg-white">
-                <div className="container py-8 px-4 ">
-                    <div className="rounded-xl border newBorderColor bg-gray-50 p-6 text-center">
-                        <p className="font-medium leadColor">{t("noFormFieldsAvailable")}</p>
+            <div className="mx-auto">
+                <div className="container px-4 py-8">
+                    <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-card">
+                        <p className="font-medium text-muted-foreground">{t("noFormFieldsAvailable")}</p>
                     </div>
                 </div>
             </div>
@@ -533,12 +533,12 @@ const UserVerificationForm = () => {
     }
 
     return (
-        <div className="mx-auto bg-white rounded-xl newBorder">
-            <div className="rounded-t-xl border-b newBorderColor bg-white p-6">
-                <h2 className="text-lg font-bold brandColor">{t("userVerificationFormTitle")}</h2>
-                <p className="mt-1 text-sm leadColor">{t("userVerificationFormDescription")}</p>
+        <div className="mx-auto rounded-2xl border border-border bg-card shadow-card">
+            <div className="rounded-t-2xl border-b border-border bg-card p-6">
+                <h2 className="text-lg font-bold text-foreground">{t("userVerificationFormTitle")}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("userVerificationFormDescription")}</p>
             </div>
-            <div className="container py-8 px-4 ">
+            <div className="container px-4 py-8">
 
                 <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-2">
                     {fields.map((field) => (
@@ -548,11 +548,11 @@ const UserVerificationForm = () => {
                     ))}
                 </div>
 
-                <div className="mt-8 flex flex-row justify-center md:justify-end md:me-4 gap-4">
+                <div className="mt-8 flex flex-row justify-center gap-4 md:me-4 md:justify-end">
                     <button
                         type="button"
                         onClick={() => router.push(`/user/profile?lang=${lang || "en"}`)}
-                        className="flex h-12 items-center gap-2 rounded-lg newBorder px-6 py-3 text-sm font-bold brandColor transition-colors hover:bg-gray-50"
+                        className="flex h-12 items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-bold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("cancel")}
                     </button>
@@ -564,7 +564,7 @@ const UserVerificationForm = () => {
                             await handleSubmit();
                         }}
                         disabled={isSubmitting}
-                        className={`flex h-12 items-center gap-2 rounded-lg brandBg px-3 py-2 text-sm font-bold text-white transition-colors md:px-6 md:py-3 ${isSubmitting ? "cursor-not-allowed opacity-50" : "hover:bg-black"}`}
+                        className={`primaryBg flex h-12 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-white transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-6 md:py-3 ${isSubmitting ? "cursor-not-allowed opacity-50" : "hover:opacity-90"}`}
                     >
                         {isSubmitting ? t("processing") : t("submit")}
                     </button>

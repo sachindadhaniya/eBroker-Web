@@ -22,9 +22,9 @@ const ArticleTopFilter = ({
     }
 
     return (
-        <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-4 p-3 bg-white rounded-lg shadow-sm border cardBorder">
+        <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-4 p-4 bg-card text-card-foreground rounded-2xl shadow-card border border-border">
             {/* Left side: Property Count */}
-            <div className="text-gray-700 font-medium">
+            <div className="text-foreground font-medium">
                 {itemCount > 0
                     ? `${itemCount} ${t("propertiesFound") || "Properties Found"} ${totalItems > itemCount ? `${t("of") || "of"} ${totalItems}` : ''}`
                     : t("noPropertiesFoundShort") || "No properties found"
@@ -32,11 +32,11 @@ const ArticleTopFilter = ({
             </div>
 
             {/* Right side: Sort and View Type */}
-            <div className="flex items-center gap-4 ">
+            <div className="flex items-center gap-4">
                 {/* Sort By Dropdown */}
-                <div className="min-w-[120px]">
+                <div className="min-w-[140px]">
                     <Select value={sortBy} onValueChange={handleSortChange}>
-                        <SelectTrigger className="w-full bg-white focus:ring-0">
+                        <SelectTrigger className="w-full rounded-xl border-input bg-background text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                             <SelectValue placeholder={t("sortBy") || "Sort By"} />
                         </SelectTrigger>
                         <SelectContent>
@@ -49,16 +49,18 @@ const ArticleTopFilter = ({
                 </div>
 
                 {/* View Type Switcher */}
-                <div className="flex items-center border rounded overflow-hidden">
+                <div className="flex items-center rounded-xl border border-border bg-muted/40 overflow-hidden">
                     <button
-                        className={`p-2 ${viewType === 'grid' ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+                        type="button"
+                        className={`p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewType === 'grid' ? 'bg-primary text-primary-foreground' : 'bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground'}`}
                         onClick={() => setViewType('grid')}
                         aria-label={t("gridView") || "Grid View"}
                     >
                         <FiGrid size={18} />
                     </button>
                     <button
-                        className={`p-2 ${viewType === 'list' ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+                        type="button"
+                        className={`p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewType === 'list' ? 'bg-primary text-primary-foreground' : 'bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground'}`}
                         onClick={() => setViewType('list')}
                         aria-label={t("listView") || "List View"}
                     >

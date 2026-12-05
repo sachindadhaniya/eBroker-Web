@@ -907,7 +907,7 @@ export const postPropertyApi = async ({
   if (category_id) {
     formData.append("category_id", category_id);
   }
-  if (property_type) {
+  if (property_type !== undefined && property_type !== null && property_type !== "") {
     formData.append("property_type", property_type);
   }
 
@@ -940,7 +940,7 @@ export const postPropertyApi = async ({
   if (meta_image) {
     formData.append("meta_image", meta_image);
   }
-  if (property_type === "1" && rentduration) {
+  if (String(property_type) === "1" && rentduration) {
     formData.append("rentduration", rentduration);
   }
   if (is_premium) {
@@ -1140,7 +1140,7 @@ export const updatePostPropertyApi = async ({
   if (category_id) {
     data.append("category_id", category_id);
   }
-  if (property_type) {
+  if (property_type !== undefined && property_type !== null && property_type !== "") {
     data.append("property_type", property_type);
   }
   if (video_link) {
@@ -2976,27 +2976,27 @@ export const validateReraApi = async ({ rera_number, state_code = null }) => {
  * 365post Messaging & AI Parity: WhatsApp Live Chat & Client Retention Bot APIs
  */
 export const getCrmWhatsAppConversationsApi = async (search = "") => {
-  const res = await api.get(`/crm/whatsapp/conversations${search ? `?search=${encodeURIComponent(search)}` : ""}`);
+  const res = await api.get(`v1/crm/whatsapp/conversations${search ? `?search=${encodeURIComponent(search)}` : ""}`);
   return res.data;
 };
 
 export const getCrmWhatsAppThreadApi = async (phone) => {
-  const res = await api.get(`/crm/whatsapp/messages/${encodeURIComponent(phone)}`);
+  const res = await api.get(`v1/crm/whatsapp/messages/${encodeURIComponent(phone)}`);
   return res.data;
 };
 
 export const sendCrmWhatsAppMessageApi = async ({ phone_number, message, property_id = null }) => {
-  const res = await api.post("/crm/whatsapp/send", { phone_number, message, property_id });
+  const res = await api.post("v1/crm/whatsapp/send", { phone_number, message, property_id });
   return res.data;
 };
 
 export const getCrmMilestonesApi = async () => {
-  const res = await api.get("/crm/milestones/upcoming");
+  const res = await api.get("v1/crm/milestones/upcoming");
   return res.data;
 };
 
 export const triggerCrmMilestoneGreetingApi = async ({ customer_id = null, milestone_type = "birthday", channel = "both", promo_code = "REALTOR20" }) => {
-  const res = await api.post("/crm/milestones/trigger", { customer_id, milestone_type, channel, promo_code });
+  const res = await api.post("v1/crm/milestones/trigger", { customer_id, milestone_type, channel, promo_code });
   return res.data;
 };
 
@@ -3005,12 +3005,12 @@ export const triggerCrmMilestoneGreetingApi = async ({ customer_id = null, miles
  */
 export const getHybridStateValuationApi = async (params = {}) => {
   const query = new URLSearchParams(params).toString();
-  const res = await api.get(`/valuation/jantri-comparison${query ? `?${query}` : ""}`);
+  const res = await api.get(`v1/valuation/jantri-comparison${query ? `?${query}` : ""}`);
   return res.data;
 };
 
 export const getStatesRegistryApi = async () => {
-  const res = await api.get("/valuation/states-registry");
+  const res = await api.get("v1/valuation/states-registry");
   return res.data;
 };
 
@@ -3018,12 +3018,12 @@ export const getStatesRegistryApi = async () => {
  * Hyperlocal Land & Jantri Calculator APIs (Kheti, NA, GIDC zones across all states)
  */
 export const calculateHyperlocalLandApi = async (data = {}) => {
-  const res = await api.post("/valuation/hyperlocal-land-calculator", data);
+  const res = await api.post("v1/valuation/hyperlocal-land-calculator", data);
   return res.data;
 };
 
 export const getLandZonesAndUnitsApi = async () => {
-  const res = await api.get("/valuation/land-zones-and-units");
+  const res = await api.get("v1/valuation/land-zones-and-units");
   return res.data;
 };
 

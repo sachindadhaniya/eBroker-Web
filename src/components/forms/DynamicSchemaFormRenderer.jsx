@@ -170,20 +170,19 @@ const DynamicSchemaFormRenderer = ({
 
   if (loading) {
     return (
-      <div className="p-5 text-center">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading Form...</span>
+      <div className="p-8 text-center">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" role="status">
+          <span className="sr-only">Loading Form...</span>
         </div>
-        <p className="mt-2 text-muted small">Loading dynamic form schema...</p>
+        <p className="mt-2 text-xs text-muted-foreground">Loading dynamic form schema...</p>
       </div>
     );
   }
 
   if (error || !schema) {
     return (
-      <div className="alert alert-danger p-4 rounded-3 text-center">
-        <i className="bi bi-exclamation-triangle-fill fs-3 d-block mb-2"></i>
-        <h6>{error || 'Form schema could not be loaded.'}</h6>
+      <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-center text-sm">
+        <h6 className="font-semibold">{error || 'Form schema could not be loaded.'}</h6>
       </div>
     );
   }
@@ -191,39 +190,44 @@ const DynamicSchemaFormRenderer = ({
   const steps = schema.steps || [];
   const activeStep = steps[currentStepIndex] || { fields: [] };
 
+  const inputBaseClass = (hasErr) =>
+    `w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${
+      hasErr ? 'border-destructive' : 'border-input'
+    }`;
+
   return (
-    <div className="dynamic-schema-form-container card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div className="dynamic-schema-form-container bg-card text-card-foreground border border-border shadow-card rounded-2xl overflow-hidden">
       {/* Wizard Header Progress Bar */}
       {steps.length > 1 && (
-        <div className="card-header bg-light border-0 p-3 p-md-4">
-          <div className="d-flex justify-content-between align-items-center mb-2">
-            <span className="small text-uppercase fw-bold text-primary">
+        <div className="bg-muted/50 border-b border-border p-4 md:p-5">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs uppercase font-bold text-primary">
               Step {currentStepIndex + 1} of {steps.length}: {activeStep.title}
             </span>
-            <span className="badge bg-primary rounded-pill">
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
               {Math.round(((currentStepIndex + 1) / steps.length) * 100)}%
             </span>
           </div>
-          <div className="progress" style={{ height: '6px' }}>
+          <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
             <div
-              className="progress-bar bg-primary"
+              className="bg-primary h-full transition-all duration-300 rounded-full"
               role="progressbar"
               style={{ width: `${((currentStepIndex + 1) / steps.length) * 100}%` }}
             ></div>
           </div>
 
           {/* Step Navigation Pills */}
-          <div className="d-flex flex-wrap gap-2 mt-3">
+          <div className="flex flex-wrap gap-2 mt-3">
             {steps.map((st, idx) => (
               <button
                 key={st.step_key}
                 type="button"
-                className={`btn btn-sm rounded-pill px-3 py-1 ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   idx === currentStepIndex
-                    ? 'btn-primary shadow-sm'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : idx < currentStepIndex
-                    ? 'btn-outline-primary'
-                    : 'btn-outline-secondary opacity-50'
+                    ? 'border border-primary/40 bg-primary/10 text-primary'
+                    : 'border border-border bg-card text-muted-foreground opacity-70 hover:opacity-100'
                 }`}
                 onClick={() => {
                   if (idx < currentStepIndex || validateStep(currentStepIndex)) {
@@ -239,27 +243,35 @@ const DynamicSchemaFormRenderer = ({
       )}
 
       {/* Wizard Body Fields Grid */}
-      <form onSubmit={handleSubmit} className="card-body p-4">
+      <form onSubmit={handleSubmit} className="p-5">
         {activeStep.description && (
-          <p className="text-muted small mb-4">{activeStep.description}</p>
+          <p className="text-muted-foreground text-xs mb-4">{activeStep.description}</p>
         )}
 
-        <div className="row g-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           {activeStep.fields?.map((field) => {
             if (!isFieldVisible(field)) return null;
 
             const colSize = field.grid_columns || 6;
+            const colClass =
+              colSize >= 12
+                ? 'md:col-span-12'
+                : colSize >= 8
+                ? 'md:col-span-8'
+                : colSize <= 4
+                ? 'md:col-span-4'
+                : 'md:col-span-6';
             const fieldKey = field.field_key;
             const val = formData[fieldKey] ?? '';
             const hasErr = !!validationErrors[fieldKey];
 
             return (
-              <div key={fieldKey} className={`col-md-${colSize} col-12`}>
-                <label className="form-label fw-semibold small mb-1">
+              <div key={fieldKey} className={`col-span-1 ${colClass}`}>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">
                   {field.label}
-                  {field.is_required && <span className="text-danger ms-1">*</span>}
+                  {field.is_required && <span className="text-destructive ms-1">*</span>}
                   {field.default_unit && (
-                    <span className="text-muted ms-1">({field.default_unit})</span>
+                    <span className="text-muted-foreground ms-1">({field.default_unit})</span>
                   )}
                 </label>
 
@@ -267,7 +279,7 @@ const DynamicSchemaFormRenderer = ({
                 {field.input_type === 'TEXT' && (
                   <input
                     type="text"
-                    className={`form-control ${hasErr ? 'is-invalid' : ''}`}
+                    className={inputBaseClass(hasErr)}
                     placeholder={field.placeholder || ''}
                     value={val}
                     disabled={readOnly}
@@ -278,7 +290,7 @@ const DynamicSchemaFormRenderer = ({
                 {field.input_type === 'NUMBER' && (
                   <input
                     type="number"
-                    className={`form-control ${hasErr ? 'is-invalid' : ''}`}
+                    className={inputBaseClass(hasErr)}
                     placeholder={field.placeholder || ''}
                     value={val}
                     disabled={readOnly}
@@ -290,7 +302,7 @@ const DynamicSchemaFormRenderer = ({
                   <input
                     type="number"
                     step="any"
-                    className={`form-control ${hasErr ? 'is-invalid' : ''}`}
+                    className={inputBaseClass(hasErr)}
                     placeholder={field.placeholder || ''}
                     value={val}
                     disabled={readOnly}
@@ -299,11 +311,15 @@ const DynamicSchemaFormRenderer = ({
                 )}
 
                 {field.input_type === 'PRICE_INPUT' && (
-                  <div className="input-group">
-                    <span className="input-group-text bg-light text-primary fw-bold">₹</span>
+                  <div className="flex items-stretch">
+                    <span className="inline-flex items-center px-3 rounded-s-xl border border-e-0 border-input bg-muted text-primary font-bold text-sm">
+                      ₹
+                    </span>
                     <input
                       type="number"
-                      className={`form-control ${hasErr ? 'is-invalid' : ''}`}
+                      className={`w-full rounded-e-xl border bg-background px-3.5 py-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${
+                        hasErr ? 'border-destructive' : 'border-input'
+                      }`}
                       placeholder={field.placeholder || 'e.g. 5000000'}
                       value={val}
                       disabled={readOnly}
@@ -313,11 +329,11 @@ const DynamicSchemaFormRenderer = ({
                 )}
 
                 {field.input_type === 'AREA_INPUT' && (
-                  <div className="input-group">
+                  <div className="flex gap-2">
                     <input
                       type="number"
                       step="any"
-                      className={`form-control ${hasErr ? 'is-invalid' : ''}`}
+                      className={inputBaseClass(hasErr)}
                       placeholder={field.placeholder || 'e.g. 850'}
                       value={val}
                       disabled={readOnly}
@@ -325,8 +341,7 @@ const DynamicSchemaFormRenderer = ({
                     />
                     {field.supported_units && field.supported_units.length > 0 && (
                       <select
-                        className="form-select bg-light text-dark fw-semibold"
-                        style={{ maxWidth: '140px' }}
+                        className="max-w-[140px] rounded-xl border border-input bg-background px-3 py-2 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         value={formData[`${fieldKey}_unit`] || field.default_unit || field.supported_units[0]}
                         disabled={readOnly}
                         onChange={(e) => handleChange(`${fieldKey}_unit`, e.target.value)}
@@ -342,7 +357,7 @@ const DynamicSchemaFormRenderer = ({
                 )}
 
                 {(field.input_type === 'SELECT' || field.input_type === 'RADIO') && (
-                  <div className="d-flex flex-wrap gap-2 pt-1">
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {field.options?.map((opt) => {
                       const isSelected = String(val) === String(opt.key);
                       return (
@@ -350,10 +365,10 @@ const DynamicSchemaFormRenderer = ({
                           key={opt.key}
                           type="button"
                           disabled={readOnly}
-                          className={`btn btn-sm rounded-pill px-3 py-1_5 ${
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             isSelected
-                              ? 'btn-primary text-white shadow-sm fw-semibold'
-                              : 'btn-outline-secondary'
+                              ? 'bg-primary text-primary-foreground shadow-sm font-semibold'
+                              : 'border border-border bg-card text-foreground hover:bg-muted'
                           }`}
                           onClick={() => handleChange(fieldKey, opt.key)}
                         >
@@ -365,7 +380,7 @@ const DynamicSchemaFormRenderer = ({
                 )}
 
                 {field.input_type === 'MULTI_SELECT' && (
-                  <div className="d-flex flex-wrap gap-2 pt-1">
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {field.options?.map((opt) => {
                       const selectedArr = Array.isArray(val) ? val : [];
                       const isSelected = selectedArr.includes(opt.key);
@@ -374,10 +389,10 @@ const DynamicSchemaFormRenderer = ({
                           key={opt.key}
                           type="button"
                           disabled={readOnly}
-                          className={`btn btn-sm rounded-pill px-3 py-1_5 ${
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             isSelected
-                              ? 'btn-success text-white shadow-sm fw-semibold'
-                              : 'btn-outline-secondary'
+                              ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                              : 'border border-border bg-card text-foreground hover:bg-muted'
                           }`}
                           onClick={() => {
                             if (isSelected) {
@@ -390,7 +405,7 @@ const DynamicSchemaFormRenderer = ({
                             }
                           }}
                         >
-                          {isSelected && <i className="bi bi-check me-1"></i>}
+                          {isSelected && <span className="me-1">✓</span>}
                           {opt.label}
                         </button>
                       );
@@ -399,25 +414,25 @@ const DynamicSchemaFormRenderer = ({
                 )}
 
                 {field.input_type === 'SWITCH' && (
-                  <div className="form-check form-switch pt-2">
+                  <label className="inline-flex items-center gap-2.5 pt-2 cursor-pointer">
                     <input
-                      className="form-check-input"
+                      className="h-4 w-4 rounded border-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       type="checkbox"
                       id={`switch_${fieldKey}`}
                       checked={Boolean(val)}
                       disabled={readOnly}
                       onChange={(e) => handleChange(fieldKey, e.target.checked)}
                     />
-                    <label className="form-check-label small" htmlFor={`switch_${fieldKey}`}>
+                    <span className="text-xs text-foreground">
                       {val ? 'Yes / Enabled' : 'No / Disabled'}
-                    </label>
-                  </div>
+                    </span>
+                  </label>
                 )}
 
                 {field.input_type === 'DATE' && (
                   <input
                     type="date"
-                    className={`form-control ${hasErr ? 'is-invalid' : ''}`}
+                    className={inputBaseClass(hasErr)}
                     value={val}
                     disabled={readOnly}
                     onChange={(e) => handleChange(fieldKey, e.target.value)}
@@ -427,7 +442,7 @@ const DynamicSchemaFormRenderer = ({
                 {field.input_type === 'TEXTAREA' && (
                   <textarea
                     rows={3}
-                    className={`form-control ${hasErr ? 'is-invalid' : ''}`}
+                    className={inputBaseClass(hasErr)}
                     placeholder={field.placeholder || ''}
                     value={val}
                     disabled={readOnly}
@@ -436,9 +451,9 @@ const DynamicSchemaFormRenderer = ({
                 )}
 
                 {/* Validation and Help Text */}
-                {hasErr && <div className="text-danger small mt-1">{validationErrors[fieldKey]}</div>}
+                {hasErr && <div className="text-destructive text-xs mt-1">{validationErrors[fieldKey]}</div>}
                 {field.help_text && !hasErr && (
-                  <div className="text-muted small mt-1" style={{ fontSize: '0.75rem' }}>
+                  <div className="text-muted-foreground text-xs mt-1">
                     {field.help_text}
                   </div>
                 )}
@@ -448,14 +463,14 @@ const DynamicSchemaFormRenderer = ({
         </div>
 
         {/* Wizard Footer Action Buttons */}
-        <div className="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+        <div className="flex justify-between items-center mt-6 pt-4 border-t border-border">
           {currentStepIndex > 0 ? (
             <button
               type="button"
-              className="btn btn-outline-secondary rounded-pill px-4"
+              className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={handlePrev}
             >
-              <i className="bi bi-arrow-left me-1"></i> Previous
+              <span className="inline-block me-1 rtl:rotate-180">←</span> Previous
             </button>
           ) : (
             <div></div>
@@ -464,26 +479,24 @@ const DynamicSchemaFormRenderer = ({
           {currentStepIndex < steps.length - 1 ? (
             <button
               type="button"
-              className="btn btn-primary rounded-pill px-4 shadow-sm"
+              className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={handleNext}
             >
-              Continue to Step {currentStepIndex + 2} <i className="bi bi-arrow-right ms-1"></i>
+              Continue to Step {currentStepIndex + 2} <span className="inline-block ms-1 rtl:rotate-180">→</span>
             </button>
           ) : (
             <button
               type="submit"
               disabled={isSubmitting || readOnly}
-              className="btn btn-success rounded-pill px-5 shadow-sm fw-bold"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-5 py-2.5 text-xs font-bold text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {isSubmitting ? (
-                <>
-                  <span className="spinner-border spinner-border-sm me-2"></span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
                   Submitting...
-                </>
+                </span>
               ) : (
-                <>
-                  <i className="bi bi-check-circle-fill me-1"></i> Submit Listing
-                </>
+                <span>✓ Submit Listing</span>
               )}
             </button>
           )}

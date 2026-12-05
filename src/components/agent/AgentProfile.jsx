@@ -309,7 +309,7 @@ const AgentProfile = () => {
             {children}
             {
                 required ?
-                    <span className="text-red-500">*</span> : null
+                    <span className="text-destructive">*</span> : null
             }
         </p>
     );
@@ -328,18 +328,18 @@ const AgentProfile = () => {
     return (
         <form onSubmit={handleSubmit} className="w-full max-w-full space-y-2 sm:space-y-4">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 bg-white rounded-lg lg:rounded-xl p-3 sm:p-4 mb-4 sm:mb-6">
-                    <h1 className="text-xl sm:text-2xl font-semibold">{t("myProfile")}</h1>
-                    <TabsList className="bg-white border newBorderColor p-1 gap-2 h-auto w-full sm:w-fit">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 bg-card border border-border rounded-2xl shadow-card p-3 sm:p-4 mb-4 sm:mb-6">
+                    <h1 className="text-xl sm:text-2xl font-semibold text-foreground">{t("myProfile")}</h1>
+                    <TabsList className="bg-muted border border-border p-1 gap-2 h-auto w-full sm:w-fit rounded-xl">
                         <TabsTrigger
                             value="personal"
-                            className="flex-1 sm:flex-none data-[state=active]:primaryBg data-[state=active]:text-white rounded-md px-4 py-2 text-sm sm:text-base font-medium transition-all duration-200"
+                            className="flex-1 sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl px-4 py-2 text-sm sm:text-base font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("personal")}
                         </TabsTrigger>
                         <TabsTrigger
                             value="business"
-                            className="flex-1 sm:flex-none data-[state=active]:primaryBg data-[state=active]:text-white rounded-md px-4 py-2 text-sm sm:text-base font-medium transition-all duration-200"
+                            className="flex-1 sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl px-4 py-2 text-sm sm:text-base font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {t("business")}
                         </TabsTrigger>
@@ -348,15 +348,15 @@ const AgentProfile = () => {
 
             <TabsContent value="personal" className="mt-0 space-y-4 sm:space-y-6">
             {/* Business Media Section */}
-            <div className="bg-white rounded-lg lg:rounded-2xl shadow-sm mb-4 sm:mb-6">
-                <h2 className="text-sm sm:text-lg font-bold text-black p-2 md:p-4 lg:p-6 border-b border-gray-200">{t("businessMedia")}</h2>
+            <div className="bg-card border border-border rounded-2xl shadow-card mb-4 sm:mb-6">
+                <h2 className="text-sm sm:text-lg font-bold text-foreground p-2 md:p-4 lg:p-6 border-b border-border">{t("businessMedia")}</h2>
                 <div className="p-4 sm:p-6">
                     <div className="grid grid-cols-1 lg:grid-cols-[291px_1fr] gap-4 sm:gap-6 items-end">
                         {/* Cover Picture Upload */}
                         <div>
                             <RequiredLabel required={false}>{t("coverPicture")}</RequiredLabel>
                             <div
-                                className={`relative overflow-hidden h-[149px] w-full rounded-lg bg-[#F5F5F4] border-2 border-dashed ${formData.bannerPreview ? "border-none" : "border-gray-300"} focus-within:primaryBorderColor focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200`}
+                                className={`relative overflow-hidden h-[149px] w-full rounded-xl bg-muted border-2 border-dashed ${formData.bannerPreview ? "border-none" : "border-border"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200`}
                                 tabIndex="0"
                                 role="button"
                                 aria-label={t("coverPicture")}
@@ -371,15 +371,15 @@ const AgentProfile = () => {
                                     />
                                 ) : (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center px-4">
-                                        <div className="bg-white rounded-xl p-3 shadow-md">
-                                            <BiSolidImageAdd size={24} className="secondaryTextColor" />
+                                        <div className="bg-card rounded-xl p-3 shadow-md">
+                                            <BiSolidImageAdd size={24} className="text-muted-foreground" />
                                         </div>
-                                        <p className="font-bold text-sm">{t("dragOrUploadCoverPhoto")}</p>
-                                        <p className="text-xs leadColor">{t("pngJpgUpTo2mb")}</p>
+                                        <p className="font-bold text-sm text-foreground">{t("dragOrUploadCoverPhoto")}</p>
+                                        <p className="text-xs text-muted-foreground">{t("pngJpgUpTo2mb")}</p>
                                     </div>
                                 )}
                                 <div
-                                    className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                                    className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
                                     onClick={() => document.getElementById('bannerImage').click()}
                                 >
                                     <BiSolidImageAdd size={24} className="text-white" />
@@ -398,9 +398,9 @@ const AgentProfile = () => {
                         {/* Profile Picture Panel */}
                         <div>
                             <RequiredLabel>{t("profilePicture")}</RequiredLabel>
-                            <div className="border newBorderColor rounded-lg p-4 flex items-center gap-4">
+                            <div className="border border-border rounded-xl p-4 flex items-center gap-4">
                                 <div className="relative shrink-0">
-                                    <div className="relative h-[72px] w-[72px] overflow-hidden rounded-xl bg-[#F7F7F7]">
+                                    <div className="relative h-[72px] w-[72px] overflow-hidden rounded-xl bg-muted">
                                         {formData.profilePreview ? (
                                             <ImageWithPlaceholder
                                                 src={formData.profilePreview}
@@ -409,7 +409,7 @@ const AgentProfile = () => {
                                                 loading="lazy"
                                             />
                                         ) : (
-                                            <div className="absolute inset-0 flex items-center justify-center text-gray-400">
+                                            <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
                                                 <FaUser size={26} />
                                             </div>
                                         )}
@@ -419,18 +419,18 @@ const AgentProfile = () => {
                                         type="button"
                                         onClick={() => setIsAddStoryOpen(true)}
                                         title={t("addStory") || "Add Story"}
-                                        className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-6 h-6 rounded-full primaryBg text-white border-2 border-white flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all z-10"
+                                        className="absolute bottom-0 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 translate-y-1/2 w-6 h-6 rounded-full bg-primary text-primary-foreground border-2 border-card flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         <Plus className="w-3.5 h-3.5" />
                                     </button>
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="font-bold text-sm truncate">{formData.firstName}</p>
-                                    <p className="redColor text-xs mt-1">{t("profilePictureNote")}</p>
+                                    <p className="font-bold text-sm truncate text-foreground">{formData.firstName}</p>
+                                    <p className="text-destructive text-xs mt-1">{t("profilePictureNote")}</p>
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        className="h-10 px-4 mt-3 secondaryTextBg !text-white border-0 text-sm font-normal hover:primaryBg"
+                                        className="h-10 px-4 mt-3 bg-muted text-foreground border border-border rounded-xl text-sm font-normal hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={() => document.getElementById('profileImage').click()}
                                     >
                                         <span className="flex items-center gap-2">
@@ -456,8 +456,8 @@ const AgentProfile = () => {
             {/* Main Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6 items-stretch">
                 {/* Basic Information Section */}
-                <div className="bg-white rounded-lg lg:rounded-2xl shadow-sm flex flex-col h-full">
-                    <h2 className="text-sm sm:text-base lg:text-lg font-bold p-4 sm:p-6 border-b border-gray-200">{t("basicInformation")}</h2>
+                <div className="bg-card border border-border rounded-2xl shadow-card flex flex-col h-full">
+                    <h2 className="text-sm sm:text-base lg:text-lg font-bold text-foreground p-4 sm:p-6 border-b border-border">{t("basicInformation")}</h2>
 
                     {/* Form Fields */}
                     <div className="grid grid-cols-1 gap-4 flex-1 p-4 sm:p-6">
@@ -469,7 +469,7 @@ const AgentProfile = () => {
                                     value={formData.firstName}
                                     onChange={handleInputChange}
                                     placeholder={t("enterFirstName")}
-                                    className="h-10 sm:h-12 bg-[#F7F7F7] border-0 rounded focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                                    className="h-10 sm:h-12 bg-muted border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200"
                                     required
                                 />
                             </div>
@@ -482,7 +482,7 @@ const AgentProfile = () => {
                                     onChange={handleInputChange}
                                     disabled={userData?.logintype != "1"}
                                     placeholder={t("enterEmail")}
-                                    className="h-10 sm:h-12 bg-[#F7F7F7] border-0 rounded focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-70"
+                                    className="h-10 sm:h-12 bg-muted border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-70"
                                     required
                                 />
                             </div>
@@ -508,9 +508,9 @@ const AgentProfile = () => {
                                         value={formData?.phone}
                                         onChange={handlePhoneNumberChange}
                                         containerClass="w-full"
-                                        inputClass="!primaryBackgroundBg !w-full !rounded !h-11 !border !newBorderColor"
-                                        dropdownClass="!primaryBackgroundBg"
-                                        buttonClass="!primaryBackgroundBg !w-10 h-11 !rounded-tl !rounded-bl !newBorderColor"
+                                        inputClass="!bg-muted !text-foreground !w-full !rounded-xl !h-11 !border !border-input"
+                                        dropdownClass="!bg-card !text-foreground"
+                                        buttonClass="!bg-muted !w-10 h-11 !rounded-s-xl !border-input"
                                     />
                                 </div>
                             </div>
@@ -523,7 +523,7 @@ const AgentProfile = () => {
                                 value={formData.address}
                                 onChange={handleInputChange}
                                 placeholder={t("enterYourAddress")}
-                                className="min-h-[100px] sm:min-h-[120px] flex-1 bg-[#F7F7F7] border-0 rounded resize-none focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                                className="min-h-[100px] sm:min-h-[120px] flex-1 bg-muted border border-input rounded-xl text-foreground placeholder:text-muted-foreground resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200"
                                 required
                             />
                         </div>
@@ -531,8 +531,8 @@ const AgentProfile = () => {
                 </div>
 
                 {/* About Section */}
-                <div className="bg-white rounded-lg lg:rounded-2xl shadow-sm flex flex-col h-full">
-                    <h2 className="text-sm sm:text-base lg:text-lg font-bold text-black p-4 sm:p-6 border-b border-gray-200">{t("about")}</h2>
+                <div className="bg-card border border-border rounded-2xl shadow-card flex flex-col h-full">
+                    <h2 className="text-sm sm:text-base lg:text-lg font-bold text-foreground p-4 sm:p-6 border-b border-border">{t("about")}</h2>
                     <div className="flex flex-col flex-1 p-4 sm:p-6">
                         <RequiredLabel>{t("aboutMe")}</RequiredLabel>
                         <Textarea
@@ -541,7 +541,7 @@ const AgentProfile = () => {
                             value={formData.about_me}
                             onChange={handleInputChange}
                             placeholder={t("enterAboutMe")}
-                            className="min-h-[250px] flex-1 bg-[#F7F7F7] border-0 rounded resize-none focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                            className="min-h-[250px] flex-1 bg-muted border border-input rounded-xl text-foreground placeholder:text-muted-foreground resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200"
                             required
                         />
                     </div>
@@ -551,8 +551,8 @@ const AgentProfile = () => {
 
             <TabsContent value="business" className="mt-0 space-y-4 sm:space-y-6">
             {/* Basic Information Section */}
-            <div className="bg-white rounded-lg lg:rounded-2xl p-4 sm:p-6 shadow-sm mb-6">
-                <h2 className="text-base sm:text-lg font-bold text-black mb-4 sm:mb-6 border-b border-gray-200 pb-2">{t("basicInformation")}</h2>
+            <div className="bg-card border border-border rounded-2xl p-4 sm:p-6 shadow-card mb-6">
+                <h2 className="text-base sm:text-lg font-bold text-foreground mb-4 sm:mb-6 border-b border-border pb-2">{t("basicInformation")}</h2>
                 <div className="grid grid-cols-1 gap-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -582,7 +582,7 @@ const AgentProfile = () => {
                                 value={formData.yearsOfExperience}
                                 onChange={handleInputChange}
                                 placeholder={t("enterYearsOfExperience")}
-                                className="h-10 sm:h-12 bg-[#F7F7F7] border-0 rounded focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                                className="h-10 sm:h-12 bg-muted border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200"
                             />
                         </div>
                         <div>
@@ -593,14 +593,14 @@ const AgentProfile = () => {
                                     onChange={(value) => setFormData(prev => ({ ...prev, workingHoursStart: value }))}
                                     placeholder={t("startTime")}
                                     aria-label={t("startTime")}
-                                    className="h-10 sm:h-12 px-3 bg-[#F7F7F7] rounded focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                                    className="h-10 sm:h-12 px-3 bg-muted border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200"
                                 />
                                 <TimePicker
                                     value={formData.workingHoursEnd}
                                     onChange={(value) => setFormData(prev => ({ ...prev, workingHoursEnd: value }))}
                                     placeholder={t("endTime")}
                                     aria-label={t("endTime")}
-                                    className="h-10 sm:h-12 px-3 bg-[#F7F7F7] rounded focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                                    className="h-10 sm:h-12 px-3 bg-muted border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200"
                                 />
                             </div>
                         </div>
@@ -609,12 +609,12 @@ const AgentProfile = () => {
             </div>
 
             {/* Social Media Section */}
-            <div className="bg-white rounded-lg lg:rounded-2xl p-4 sm:p-6 shadow-sm mb-6">
-                <h2 className="text-base sm:text-lg font-bold text-black mb-4 sm:mb-6 border-b border-gray-200 pb-2">{t("socialMedia")}</h2>
+            <div className="bg-card border border-border rounded-2xl p-4 sm:p-6 shadow-card mb-6">
+                <h2 className="text-base sm:text-lg font-bold text-foreground mb-4 sm:mb-6 border-b border-border pb-2">{t("socialMedia")}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {formData.socialMediaLinks.map((link) => (
                         <div key={link.id}>
-                            <p className="text-sm mb-2 flex items-center gap-2">
+                            <p className="text-sm mb-2 flex items-center gap-2 text-foreground">
                                 {link.icon && (
                                     <ImageWithPlaceholder src={link.icon} alt={link.name} className="w-4 h-4" />
                                 )}
@@ -625,7 +625,7 @@ const AgentProfile = () => {
                                 value={link.url || ''}
                                 onChange={(e) => handleSocialLinkChange(link.id, e.target.value)}
                                 placeholder={`${t("enter")} ${link.name} ${t("url")}`}
-                                className="h-10 sm:h-12 bg-[#F7F7F7] border-0 rounded focus-visible:!primaryBorderColor focus-visible:!ring-2 focus-visible:!ring-primary/20 transition-all duration-200"
+                                className="h-10 sm:h-12 bg-muted border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200"
                             />
                         </div>
                     ))}
@@ -637,7 +637,7 @@ const AgentProfile = () => {
             <div className="flex justify-center sm:justify-end mt-4 sm:mt-6">
                 <Button
                     type="submit"
-                    className="h-10 sm:h-12 w-full sm:w-auto px-4 sm:px-8 bg-black text-white rounded hover:opacity-90"
+                    className="h-10 sm:h-12 w-full sm:w-auto px-4 sm:px-8 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     disabled={isSubmitting}
                 >
                     {isSubmitting ? (

@@ -205,7 +205,7 @@ const FacilitiesComponent = ({
 
     if (!selectedCategory) {
         return (
-            <div className="flex items-center justify-center p-8 rounded-2xl bg-white border newBorderColor">
+            <div className="flex items-center justify-center p-8 rounded-2xl bg-card text-card-foreground border newBorderColor shadow-card">
                 <p className="leadColor font-medium">{t("pleaseSelectACategory")}</p>
             </div>
         );
@@ -213,7 +213,7 @@ const FacilitiesComponent = ({
 
     if (!categoryData) {
         return (
-            <div className="flex items-center justify-center p-8 rounded-2xl bg-white border newBorderColor">
+            <div className="flex items-center justify-center p-8 rounded-2xl bg-card text-card-foreground border newBorderColor shadow-card">
                 <p className="leadColor font-medium">{t("categoryLoading")}</p>
             </div>
         );
@@ -221,7 +221,7 @@ const FacilitiesComponent = ({
 
     return (
         <div className="flex flex-col gap-6 w-full">
-            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+            <div className="w-full bg-card text-card-foreground rounded-2xl border newBorderColor shadow-card flex flex-col justify-start items-start overflow-hidden">
                 {/* Header */}
                 <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
                     <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
@@ -321,10 +321,10 @@ const FacilitiesComponent = ({
                                         return (
                                             <label
                                                 key={option?.id || option?.value}
-                                                className={`px-4 py-2 rounded-lg border text-sm sm:text-base font-medium transition-colors cursor-pointer select-none ${
+                                                className={`px-4 py-2 rounded-xl border text-sm sm:text-base font-medium transition-colors cursor-pointer select-none ${
                                                     isSelected
-                                                        ? "primaryBg border-transparent text-white"
-                                                        : "bg-white newBorderColor brandColor hover:bg-neutral-50"
+                                                        ? "primaryBg border-transparent text-primary-foreground"
+                                                        : "bg-background newBorderColor brandColor hover:bg-muted"
                                                 }`}
                                             >
                                                 <input
@@ -350,10 +350,10 @@ const FacilitiesComponent = ({
                                         return (
                                             <label
                                                 key={`${parameter.id}_${index}`}
-                                                className={`px-4 py-2 rounded-lg border text-sm sm:text-base font-medium transition-colors cursor-pointer select-none ${
+                                                className={`px-4 py-2 rounded-xl border text-sm sm:text-base font-medium transition-colors cursor-pointer select-none ${
                                                     isSelected
-                                                        ? "primaryBg border-transparent text-white"
-                                                        : "bg-white newBorderColor brandColor hover:bg-neutral-50"
+                                                        ? "primaryBg border-transparent text-primary-foreground"
+                                                        : "bg-background newBorderColor brandColor hover:bg-muted"
                                                 }`}
                                             >
                                                 <input
@@ -381,7 +381,7 @@ const FacilitiesComponent = ({
                                             t={t}
                                         />
                                     ) : (
-                                        <div className="flex items-center justify-between p-3 bg-white rounded-lg border newBorderColor">
+                                        <div className="flex items-center justify-between p-3 bg-background rounded-xl border newBorderColor">
                                             <div className="flex items-center gap-2 flex-1 min-w-0">
                                                 {uploadedFiles[parameter.id].isExisting ? (
                                                     <>

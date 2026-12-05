@@ -437,22 +437,22 @@ const AgentSubscription = ({ isUser = false }) => {
             <motion.div
                 ref={cardRef}
             >
-                <Card className="relative overflow-hidden border-0 bg-white">
+                <Card className="relative overflow-hidden border border-border bg-card rounded-2xl shadow-card">
                     {/* Active badge */}
-                    <div className={`absolute ${isRtl ? 'top-1 left-4' : 'top-1 right-4'}`}>
-                        <div className={`primaryBg text-white py-1 px-6 sm:px-10 transform ${isRtl ? '-rotate-45 -translate-x-[45%] translate-y-[15%] md:translate-y-[40%] md:-translate-x-[37%]' : 'rotate-45 translate-x-[35%] translate-y-[40%]'} text-xs sm:text-sm font-medium`}>
+                    <div className={`absolute ${isRtl ? 'top-1 start-4' : 'top-1 end-4'}`}>
+                        <div className={`bg-primary text-primary-foreground py-1 px-6 sm:px-10 transform ${isRtl ? '-rotate-45 -translate-x-[45%] translate-y-[15%] md:translate-y-[40%] md:-translate-x-[37%]' : 'rotate-45 translate-x-[35%] translate-y-[40%]'} text-xs sm:text-sm font-medium`}>
                             {subscriptionData?.is_renewed ? <>{t("renewed")}</> : <>{t("active")}</>}
                         </div>
                     </div>
 
                     {/* Subscription info */}
-                    <CardHeader className="pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 border-b border-gray-200">
-                        <div className="text-sm sm:text-base font-medium">{subscriptionData.translated_name || subscriptionData.name}</div>
+                    <CardHeader className="pb-4 sm:pb-6 pt-4 sm:pt-6 px-4 sm:px-6 border-b border-border">
+                        <div className="text-sm sm:text-base font-medium text-foreground">{subscriptionData.translated_name || subscriptionData.name}</div>
                         <div className="flex items-baseline mt-1 gap-1">
-                            <span className="text-xl sm:text-2xl font-bold">
+                            <span className="text-xl sm:text-2xl font-bold text-foreground">
                                 {subscriptionData.price ? `${CurrencySymbol}${subscriptionData.price}` : t("free")}
                             </span>
-                            <span className="text-xs sm:text-sm font-normal text-gray-500">/ {formatDuration(subscriptionData.duration)}</span>
+                            <span className="text-xs sm:text-sm font-normal text-muted-foreground">/ {formatDuration(subscriptionData.duration)}</span>
                         </div>
                     </CardHeader>
 
@@ -460,13 +460,13 @@ const AgentSubscription = ({ isUser = false }) => {
                         {/* Stats cards grid */}
                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4">
                             {/* Listing Usage */}
-                            <Card className="bg-[#F5F5F4] border-0 shadow-none rounded-md">
+                            <Card className="bg-muted border-0 shadow-none rounded-xl">
                                 <CardHeader className="py-2 px-3">
-                                    <CardTitle className="text-xs sm:text-sm font-bold capitalize text-center">
+                                    <CardTitle className="text-xs sm:text-sm font-bold capitalize text-center text-foreground">
                                         {t("listing")}
                                     </CardTitle>
                                 </CardHeader>
-                                <CardContent className="flex flex-col gap-1 sm:flex-row items-center justify-between p-2 sm:p-4 m-2 sm:m-4 bg-white">
+                                <CardContent className="flex flex-col gap-1 sm:flex-row items-center justify-between p-2 sm:p-4 m-2 sm:m-4 bg-card rounded-xl">
                                     {subscriptionData.features && (
                                         propertyList?.included || projectList?.included ? (
                                             <>
@@ -484,11 +484,11 @@ const AgentSubscription = ({ isUser = false }) => {
                                                     />
                                                 </div>
 
-                                                <div className="gap-2 sm:gap-3 flex-1 pl-2 sm:pl-4">
+                                                <div className="gap-2 sm:gap-3 flex-1 ps-2 sm:ps-4">
                                                     <div className="flex items-center gap-1 sm:gap-2">
                                                         <div className="w-1 h-5 sm:h-6 bg-[#FF008A] flex-shrink-0"></div>
-                                                        <span className="text-xs sm:text-sm font-medium text-gray-500">{propertyListFeature?.translated_name || propertyListFeature?.name || t("property")}</span>
-                                                        <span className="ltr:ml-auto text-xs sm:text-sm font-bold rtl:mr-auto">
+                                                        <span className="text-xs sm:text-sm font-medium text-muted-foreground">{propertyListFeature?.translated_name || propertyListFeature?.name || t("property")}</span>
+                                                        <span className="ms-auto text-xs sm:text-sm font-bold text-foreground">
                                                             {propertyList?.included ? (
                                                                 propertyList?.type === "unlimited" ?
                                                                     t("unlimited") :
@@ -498,8 +498,8 @@ const AgentSubscription = ({ isUser = false }) => {
                                                     </div>
                                                     <div className="flex items-center gap-1 sm:gap-2">
                                                         <div className="w-1 h-5 sm:h-6 bg-[#0754FC] flex-shrink-0"></div>
-                                                        <span className="text-xs sm:text-sm font-medium text-gray-500">{projectListFeature?.translated_name || projectListFeature?.name || t("project")}</span>
-                                                        <span className="ltr:ml-auto text-xs sm:text-sm font-bold rtl:mr-auto">
+                                                        <span className="text-xs sm:text-sm font-medium text-muted-foreground">{projectListFeature?.translated_name || projectListFeature?.name || t("project")}</span>
+                                                        <span className="ms-auto text-xs sm:text-sm font-bold text-foreground">
                                                             {projectList?.included ? (
                                                                 projectList?.type === "unlimited" ?
                                                                     t("unlimited") :
@@ -510,20 +510,20 @@ const AgentSubscription = ({ isUser = false }) => {
                                                 </div>
                                             </>
                                         ) : (
-                                            <div className="w-full min-h-[60px] sm:min-h-[100px] text-center py-2 sm:py-4 flex items-center justify-center text-xs sm:text-sm">{t("listingNotIncluded")}</div>
+                                            <div className="w-full min-h-[60px] sm:min-h-[100px] text-center py-2 sm:py-4 flex items-center justify-center text-xs sm:text-sm text-muted-foreground">{t("listingNotIncluded")}</div>
                                         )
                                     )}
                                 </CardContent>
                             </Card>
 
                             {/* Featured Ad Usage */}
-                            <Card className="bg-[#F5F5F4] border-0 shadow-none rounded-md">
+                            <Card className="bg-muted border-0 shadow-none rounded-xl">
                                 <CardHeader className="py-2 px-3">
-                                    <CardTitle className="text-xs sm:text-sm font-bold capitalize text-center">
+                                    <CardTitle className="text-xs sm:text-sm font-bold capitalize text-center text-foreground">
                                         {t("featuredAd")}
                                     </CardTitle>
                                 </CardHeader>
-                                <CardContent className="flex flex-col gap-1 sm:flex-row items-center justify-between p-2 sm:p-4 m-2 sm:m-4 bg-white">
+                                <CardContent className="flex flex-col gap-1 sm:flex-row items-center justify-between p-2 sm:p-4 m-2 sm:m-4 bg-card rounded-xl">
                                     {subscriptionData.features && (
                                         propertyFeatureList?.included || projectFeatureList?.included ? (
                                             <>
@@ -541,11 +541,11 @@ const AgentSubscription = ({ isUser = false }) => {
                                                     />
                                                 </div>
 
-                                                <div className="space-y-2 sm:space-y-3 flex-1 pl-2 sm:pl-4">
+                                                <div className="space-y-2 sm:space-y-3 flex-1 ps-2 sm:ps-4">
                                                     <div className="flex items-center gap-1 sm:gap-2">
                                                         <div className="w-1 h-5 sm:h-6 bg-[#FF008A] flex-shrink-0"></div>
-                                                        <span className="text-xs sm:text-sm font-medium text-gray-500">{propertyFeatureListFeature?.translated_name || propertyFeatureListFeature?.name}</span>
-                                                        <span className="ltr:ml-auto text-xs sm:text-sm font-bold rtl:mr-auto">
+                                                        <span className="text-xs sm:text-sm font-medium text-muted-foreground">{propertyFeatureListFeature?.translated_name || propertyFeatureListFeature?.name}</span>
+                                                        <span className="ms-auto text-xs sm:text-sm font-bold text-foreground">
                                                             {propertyFeatureList?.included ? (
                                                                 propertyFeatureList?.type === "unlimited" ?
                                                                     t("unlimited") :
@@ -555,8 +555,8 @@ const AgentSubscription = ({ isUser = false }) => {
                                                     </div>
                                                     <div className="flex items-center gap-1 sm:gap-2">
                                                         <div className="w-1 h-5 sm:h-6 bg-[#0754FC] flex-shrink-0"></div>
-                                                        <span className="text-xs sm:text-sm font-medium text-gray-500">{projectFeatureListFeature?.translated_name || projectFeatureListFeature?.name}</span>
-                                                        <span className="ltr:ml-auto text-xs sm:text-sm font-bold rtl:mr-auto">
+                                                        <span className="text-xs sm:text-sm font-medium text-muted-foreground">{projectFeatureListFeature?.translated_name || projectFeatureListFeature?.name}</span>
+                                                        <span className="ms-auto text-xs sm:text-sm font-bold text-foreground">
                                                             {projectFeatureList?.included ? (
                                                                 projectFeatureList?.type === "unlimited" ?
                                                                     t("unlimited") :
@@ -567,7 +567,7 @@ const AgentSubscription = ({ isUser = false }) => {
                                                 </div>
                                             </>
                                         ) : (
-                                            <div className="w-full min-h-[60px] sm:min-h-[100px] text-center py-2 sm:py-4 flex items-center justify-center text-xs sm:text-sm">{t("featureNotIncluded")}</div>
+                                            <div className="w-full min-h-[60px] sm:min-h-[100px] text-center py-2 sm:py-4 flex items-center justify-center text-xs sm:text-sm text-muted-foreground">{t("featureNotIncluded")}</div>
                                         )
                                     )}
                                 </CardContent>
@@ -575,12 +575,12 @@ const AgentSubscription = ({ isUser = false }) => {
                         </div>
 
                         {/* Remaining Days */}
-                        <Card className="bg-[#F5F5F4] border-0 shadow-none rounded-md">
+                        <Card className="bg-muted border-0 shadow-none rounded-xl">
                             <CardContent className="p-3 sm:p-4 flex justify-between items-center">
-                                <div className="text-xs sm:text-sm font-semibold capitalize text-gray-500">
+                                <div className="text-xs sm:text-sm font-semibold capitalize text-muted-foreground">
                                     {subscriptionData.duration < 24 ? t("remainingHours") : t("remainingDays")}
                                 </div>
-                                <div className="text-xs sm:text-sm font-medium">
+                                <div className="text-xs sm:text-sm font-medium text-foreground">
                                     {calculateRemainingTime(subscriptionData.end_date, subscriptionData.duration)}
                                 </div>
                             </CardContent>
@@ -588,7 +588,7 @@ const AgentSubscription = ({ isUser = false }) => {
 
                         {/* Benefits */}
                         <div>
-                            <div className="text-xs sm:text-sm font-medium mb-2 capitalize">{t("includedBenefits")}</div>
+                            <div className="text-xs sm:text-sm font-medium mb-2 capitalize text-foreground">{t("includedBenefits")}</div>
                             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2">
                                 {allFeatures && allFeatures.length > 0 ? (
                                     allFeatures
@@ -598,16 +598,16 @@ const AgentSubscription = ({ isUser = false }) => {
                                             return (
                                                 <div
                                                     key={benefit.id}
-                                                    className="flex items-start p-2 sm:p-4 bg-[#F5F5F4] rounded-md gap-2"
+                                                    className="flex items-start p-2 sm:p-4 bg-muted rounded-xl gap-2"
                                                 >
                                                     {isIncluded ? (
-                                                        <CheckCircle2 className="h-3 w-3 sm:h-4 sm:w-4 text-green-500 relative top-0.5 sm:top-1" />
+                                                        <CheckCircle2 className="h-3 w-3 sm:h-4 sm:w-4 text-emerald-500 relative top-0.5 sm:top-1" />
                                                     ) : (
-                                                        <XCircle className="h-3 w-3 sm:h-4 sm:w-4 text-red-500 relative top-0.5 sm:top-1" />
+                                                        <XCircle className="h-3 w-3 sm:h-4 sm:w-4 text-destructive relative top-0.5 sm:top-1" />
                                                     )}
                                                     <div className='flex flex-col items-start justify-start gap-0.5 sm:gap-1'>
-                                                        <span className="flex-grow text-xs sm:text-sm font-normal">{benefit.translated_name || benefit.name}</span>
-                                                        <span className="mr-auto text-xs sm:text-sm font-bold capitalize flex-shrink-0 whitespace-nowrap">
+                                                        <span className="flex-grow text-xs sm:text-sm font-normal text-foreground">{benefit.translated_name || benefit.name}</span>
+                                                        <span className="me-auto text-xs sm:text-sm font-bold capitalize flex-shrink-0 whitespace-nowrap text-foreground">
                                                             {isIncluded ? t("included") : t("notIncluded")}
                                                         </span>
                                                     </div>
@@ -615,7 +615,7 @@ const AgentSubscription = ({ isUser = false }) => {
                                             );
                                         })
                                 ) : (
-                                    <div className="col-span-full text-center text-xs sm:text-sm text-gray-500">
+                                    <div className="col-span-full text-center text-xs sm:text-sm text-muted-foreground">
                                         {t("noAdditionalBenefits")}
                                     </div>
                                 )}
@@ -627,20 +627,20 @@ const AgentSubscription = ({ isUser = false }) => {
                         {/* Dates */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-2 sm:mt-4">
                             <div className="flex items-center gap-1 sm:gap-2">
-                                <div className="h-7 w-7 sm:h-9 sm:w-9 primaryBg rounded-md flex items-center justify-center text-white flex-shrink-0">
+                                <div className="h-7 w-7 sm:h-9 sm:w-9 bg-primary rounded-xl flex items-center justify-center text-primary-foreground flex-shrink-0">
                                     <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
                                 </div>
                                 <div>
-                                    <div className="text-xs text-gray-500 capitalize">{t("startedOn")}</div>
-                                    <div className="text-xs sm:text-sm font-bold">{formatDate(subscriptionData.start_date)}</div>
+                                    <div className="text-xs text-muted-foreground capitalize">{t("startedOn")}</div>
+                                    <div className="text-xs sm:text-sm font-bold text-foreground">{formatDate(subscriptionData.start_date)}</div>
                                 </div>
                             </div>
                             <div className="flex items-center justify-end gap-1 sm:gap-2">
                                 <div className='flex flex-col items-end justify-end'>
-                                    <div className="text-xs text-gray-500 capitalize">{t("endsOn")}</div>
-                                    <div className="text-xs sm:text-sm font-bold">{formatDate(subscriptionData.end_date)}</div>
+                                    <div className="text-xs text-muted-foreground capitalize">{t("endsOn")}</div>
+                                    <div className="text-xs sm:text-sm font-bold text-foreground">{formatDate(subscriptionData.end_date)}</div>
                                 </div>
-                                <div className="h-7 w-7 sm:h-9 sm:w-9 primaryBg rounded-md flex items-center justify-center text-white flex-shrink-0">
+                                <div className="h-7 w-7 sm:h-9 sm:w-9 bg-primary rounded-xl flex items-center justify-center text-primary-foreground flex-shrink-0">
                                     <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
                                 </div>
                             </div>
@@ -648,11 +648,11 @@ const AgentSubscription = ({ isUser = false }) => {
 
                         {/* Renew Banner - Only show if is_renew is true and limits are reached */}
                         {!subscriptionData?.is_renewed && limitReached && limitReached?.length > 0 && (
-                            <Card className="primaryBgLight08 border-0 shadow-none rounded-lg overflow-hidden">
+                            <Card className="bg-primary/10 border border-primary/20 shadow-none rounded-xl overflow-hidden">
                                 <CardContent className="p-3 sm:p-4">
                                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                         <div className="flex-1">
-                                            <p className="text-base font-bold brandColor">
+                                            <p className="text-base font-bold text-primary">
                                                 {limitReached.map((limit, idx) => (
                                                     <span key={idx}>
                                                         {limit.feature} {limit.type === "listing" ? t("listing") : ""} {t("limitReached")}
@@ -661,13 +661,13 @@ const AgentSubscription = ({ isUser = false }) => {
                                                 ))}
                                                 . {t("renewToContinue")}.
                                             </p>
-                                            <p className="text-sm font-normal leadColor mt-1">
+                                            <p className="text-sm font-normal text-muted-foreground mt-1">
                                                 {t("renewingAssignsSamePackageAgain")}
                                             </p>
                                         </div>
                                         <button
                                             onClick={handleRenew}
-                                            className="w-full sm:w-auto primaryBg text-white px-6 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap flex-shrink-0"
+                                            className="w-full sm:w-auto bg-primary text-primary-foreground px-6 py-2 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors whitespace-nowrap flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             {t("renew")}
                                         </button>
@@ -685,7 +685,7 @@ const AgentSubscription = ({ isUser = false }) => {
         <div className="w-full lg:mx-auto relative" ref={containerRef}>
 
             <div className="mb-4 sm:mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold">
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground">
                     {t("mySubscriptions")}
                 </h2>
             </div>
@@ -734,7 +734,7 @@ const AgentSubscription = ({ isUser = false }) => {
                         <h3 className="primaryColor text-base md:text-2xl font-medium">{t("noActiveSubscriptions")}</h3>
                         <span className='text-center text-sm md:text-base font-normal secondryTextColor'>{t("noActiveSubscriptionsDescription")}</span>
                     </div>
-                    <CustomLink href={`${isUser ? "/subscription-plan" : "/agent/packages"}`} className="primaryBg justify-self-center w-fit text-white px-4 py-2 font-bold rounded-md">
+                    <CustomLink href={`${isUser ? "/subscription-plan" : "/agent/packages"}`} className="bg-primary justify-self-center w-fit text-primary-foreground px-4 py-2 font-bold rounded-xl hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         {t("viewPlans")}
                     </CustomLink>
                 </motion.div>

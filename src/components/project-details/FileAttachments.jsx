@@ -22,11 +22,11 @@ const FileAttachments = ({ files, projectCategory, isProperty = false }) => {
     // Map file extensions to their appropriate icon/display
     return (
       <div
-        className={`primaryBackgroundBg relative flex h-[68px] w-[68px] items-center justify-center rounded-2xl border border-gray-200 ${getFileBg(fileType)}`}
+        className={`primaryBackgroundBg relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-surface-border ${getFileBg(fileType)}`}
       >
-        <IoDocumentOutline size={55} className="primaryColor" />
-        <span className="primaryColor absolute left-1/2 top-10 -translate-x-1/2 -translate-y-1/2 text-sm font-bold">
-          {fileType.toUpperCase()}
+        <IoDocumentOutline size={40} className="primaryColor" />
+        <span className="primaryColor absolute left-1/2 top-8 -translate-x-1/2 -translate-y-1/2 text-[11px] font-bold">
+          {(fileType || "FILE").toUpperCase()}
         </span>
       </div>
     );
@@ -81,40 +81,39 @@ const FileAttachments = ({ files, projectCategory, isProperty = false }) => {
   return (
     <>
       {files?.length > 0 && (
-        <div className="mb-7 w-full rounded-2xl border newBorder bg-white">
-          <div className="border-b px-5 py-4">
-            <h2 className="text-base font-bold brandColor md:text-xl">
+        <div className="cardBg newBorder mb-7 w-full rounded-2xl border shadow-card">
+          <div className="border-b border-surface-border px-5 py-4">
+            <h2 className="blackTextColor text-base font-bold md:text-xl">
               {t("fileAttachments")}
             </h2>
           </div>
 
           <div className="p-5">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {files &&
                 files.map((file, index) => {
                   const fileExtension = isProperty
                     ? file?.type
                     : file?.name?.split(".").pop();
-                  const fileName = file?.file_name || file?.name?.split(".").pop();
+                  const fileName = file?.file_name || file?.name?.split("/").pop();
                   return (
-                    <button key={index} className="flex flex-row gap-2 items-center newBorder rounded-2xl p-4"
+                    <button
+                      type="button"
+                      key={index}
+                      disabled={isDownloading}
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-surface-border bg-surface-canvas/60 p-3.5 text-start transition-all duration-200 hover:border-s29-primary/50 hover:bg-surface-elevated hover:shadow-soft-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:bg-surface-elevated/50"
                       onClick={() => handleDownload(file)}
+                      aria-label={`Download ${fileName}`}
                     >
-                      {getFileIcon(fileExtension, fileName)}
-                      <p className="mb-3 mt-3 max-w-full truncate text-sm text-gray-700">
-                        {/* {fileName} */}
-                        {fileName}
-                      </p>
-                      {/* <button
-                        onClick={() => handleDownload(file)}
-                        disabled={isDownloading}
-                        className="brandBg hover:primaryBg flex items-center justify-center gap-2 rounded-md border border-gray-200 px-5 py-2 text-white hover:text-white"
-                        aria-label={`Download ${file.name}`}
-                        tabIndex={0}
-                      >
+                      <div className="flex min-w-0 items-center gap-3">
+                        {getFileIcon(fileExtension, fileName)}
+                        <p className="min-w-0 truncate text-sm font-medium text-s29-heading">
+                          {fileName}
+                        </p>
+                      </div>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-s29-primary/10 text-s29-primary transition-colors group-hover:bg-s29-primary group-hover:text-white">
                         <LuDownload className="h-4 w-4" />
-                        <span className="text-sm">{t("download")}</span>
-                      </button> */}
+                      </span>
                     </button>
                   );
                 })}

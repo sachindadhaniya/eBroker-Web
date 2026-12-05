@@ -10,7 +10,7 @@ import {
 import CustomLink from "../context/CustomLink";
 import { featuredIcon, premiumIcon } from "@/assets/svg";
 
-import { useFormatPriceAbbreviated, getDisplayValueForOption, handlePackageCheck, resolveLocalizedUrl } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, getDisplayValueForOption, isNonEmptyParameter, handlePackageCheck, resolveLocalizedUrl } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
@@ -24,7 +24,7 @@ import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { useDispatch, useSelector } from "react-redux";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
 import { useRouter } from "next/router";
-import { ReactSVG } from "react-svg";
+import CardSvgIcon from "./CardSvgIcon";
 import { setRole } from "@/redux/slices/authSlice";
 import { trackEvent } from "@/utils/analytics";
 
@@ -45,7 +45,7 @@ const PropertyVerticalCard = ({
   const userData = useSelector((state) => state.User?.data);
   const isUserProperty = property?.added_by == userData?.id;
   const validParameters = property?.parameters
-    ?.filter((elem) => elem?.value !== "" && elem?.value !== "0")
+    ?.filter((elem) => isNonEmptyParameter(elem))
     .slice(0, 3);
 
   const [isLiked, setIsLiked] = useState(Boolean(property?.is_favourite));
@@ -201,11 +201,11 @@ const PropertyVerticalCard = ({
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="newBorderColor group flex flex-col overflow-hidden w-full md:max-w-full rounded-2xl border bg-white transition-all duration-300 hover:cursor-pointer hover:cardHoverShadow"
+      className="group flex flex-col overflow-hidden w-full md:max-w-full rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-sm transition-all duration-300 ease-out hover:cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/[0.06] dark:hover:shadow-black/40 hover:border-slate-300/90 dark:hover:border-slate-700"
     // FIX: This is now the single source of truth for click events on the card.
     >
       {/* FIX: Removed onClick from this div to avoid multiple handlers */}
-      <div className="relative" onClick={handlePropertyClick}>
+      <div className="relative overflow-hidden bg-slate-100 dark:bg-slate-800" onClick={handlePropertyClick}>
         <CustomLink
           href={`${isUserProperty ? `/my-property/${property?.slug_id}` : `/property-details/${property?.slug_id}`}`}
           aria-label={property.title}
@@ -220,24 +220,24 @@ const PropertyVerticalCard = ({
             placeholder={property.low_quality_title_image ? "blur" : "empty"}
             width={357}
             height={197}
-            className="rounded-t-2xl w-full h-full aspect-[357/197] object-cover"
+            className="w-full h-full aspect-[16/10] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             loading="lazy"
           />
 
-          <div className="absolute inset-0 rounded-t-2xl bg-black opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-45"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-slate-950/15 opacity-60 transition-opacity duration-300 ease-in-out group-hover:opacity-80"></div>
         </CustomLink>
 
-        <div className="absolute left-3 right-3 top-3 flex items-start justify-between">
+        <div className="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1.5 items-start">
             {property.promoted && (
-              <span className="flex items-center gap-1 rounded-[8px] bg-black bg-opacity-75 px-2 py-1 text-sm font-semibold text-white backdrop-blur-sm">
-                <div className="h-4 w-4">{featuredIcon()}</div>
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900/80 dark:bg-slate-950/85 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md ring-1 ring-white/15 shadow-sm">
+                <div className="h-3.5 w-3.5">{featuredIcon()}</div>
                 {t("featured")}
               </span>
             )}
             {(property?.is_free_tier == 1 || property?.role_context === "owner") && (
-              <span className="flex items-center gap-1 rounded-md bg-emerald-700/90 backdrop-blur-sm text-white px-2 py-0.5 text-xs font-semibold shadow">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600/90 dark:bg-emerald-500/90 backdrop-blur-md text-white px-2.5 py-1 text-xs font-semibold shadow-sm ring-1 ring-white/15">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-200 animate-pulse"></span>
                 {t("Zero Brokerage")}
               </span>
             )}
@@ -248,45 +248,33 @@ const PropertyVerticalCard = ({
             onClick={isLiked ? handleDislike : handleLike}
             disabled={isLoading}
             aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
-            className={`rounded-md bg-[#00000080] p-1.5 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#00000090] ${isLoading ? "cursor-not-allowed opacity-50" : "hover:scale-110"}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/55 text-white backdrop-blur-md ring-1 ring-white/20 transition-all duration-200 hover:bg-slate-900/80 ${isLoading ? "cursor-not-allowed opacity-50" : "hover:scale-105"}`}
           >
             {isLiked ? (
-              <FaHeart className="text-lg text-white" />
+              <FaHeart className="text-sm text-rose-500" />
             ) : (
-              <FiHeart className="text-lg text-white" />
+              <FiHeart className="text-sm text-white" />
             )}
           </button>
         </div>
 
-        <span className="absolute bottom-3 flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 shadow ltr:left-3 rtl:right-3">
-          <ReactSVG
+        <span className="absolute bottom-3 flex items-center gap-1.5 rounded-lg bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 ltr:left-3 rtl:right-3">
+          <CardSvgIcon
             src={property?.category?.image}
-            beforeInjection={(svg) => {
-              svg.setAttribute(
-                "style",
-                `height: 100%; width: 100%;`,
-              );
-              svg.querySelectorAll("path").forEach((path) => {
-                path.setAttribute(
-                  "style",
-                  `fill: var(--facilities-icon-color);`,
-                );
-              });
-            }}
-            className="w-5 h-5 flex items-center justify-center object-contain shrink-0"
-            alt={property?.category?.translated_name || property?.category?.name || 'category icon'}
+            alt={property?.category?.translated_name || property?.category?.name || "category icon"}
+            allElements={false}
           />
-          <span className="line-clamp-1 text-sm font-bold leadColor max-w-[100px]">
+          <span className="line-clamp-1 text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[110px]">
             {property.category?.translated_name || property.category?.category || "N/A"}
           </span>
         </span>
       </div>
 
       <div className="flex flex-grow flex-col">
-        <div className=" flex items-start justify-between p-2.5">
-          <div className="mr-2 max-w-[calc(100%-6rem)] flex-1">
+        <div className="flex items-start justify-between gap-2 p-3.5 pb-3">
+          <div className="min-w-0 flex-1">
             <h3
-              className="mb-0.5 truncate text-base font-bold text-gray-900"
+              className="mb-1 truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100"
               title={property?.translated_title || property?.title}
             >
               <CustomLink
@@ -297,59 +285,39 @@ const PropertyVerticalCard = ({
                 tabIndex={-1}
               >
                 {/* FIX: Removed the inner onClick handler from the span */}
-                <span className="truncate ">
+                <span className="truncate">
                   {property?.translated_title || property?.title}
                 </span>
               </CustomLink>
             </h3>
-            <p className="truncate text-sm text-gray-500">
+            <p className="truncate text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               {[property?.society, property?.area, property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
             </p>
           </div>
           {property.property_type && (
             <span
-              className={`mt-0.5 shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${property.property_type === "sell" ? "primarySellBg primarySellText" : "primaryRentBg primaryRentText"}`}
+              className={`mt-0.5 shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${property.property_type === "sell" ? "primarySellBg primarySellText dark:bg-cyan-500/15 dark:text-cyan-300" : "primaryRentBg primaryRentText dark:bg-amber-500/15 dark:text-amber-300"}`}
             >
               {t(property.property_type)}
             </span>
           )}
         </div>
-        {validParameters && validParameters.length === 0 && (
-          <div className="flex min-h-9 items-center justify-center"></div>
-        )}
         {validParameters && validParameters.length > 0 && (
           <TooltipProvider delayDuration={100}>
-            <div className="grid w-full grid-cols-3 divide-x divide-gray-200 border-b-2 border-t-2 border-gray-100 py-1.5 xl:py-2.5 text-xs text-gray-600">
+            <div className="grid w-full grid-cols-3 divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-800/80 border-y border-slate-100 dark:border-slate-800/80 py-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">
               {validParameters.map((parameter, index) => (
                 <Tooltip key={parameter.id || index}>
                   <TooltipTrigger asChild>
                     <div
-                      className="flex cursor-default items-center justify-center gap-1 px-2"
+                      className="flex cursor-default items-center justify-center gap-1.5 px-2 min-w-0"
                       aria-label={parameter?.translated_name || parameter?.name}
                     >
-                      <ReactSVG
+                      <CardSvgIcon
                         src={parameter.image}
-                        beforeInjection={(svg) => {
-                          svg.setAttribute(
-                            "style",
-                            `height: 100%; width: 100%;`,
-                          );
-                          svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-                            const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
-                            const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-                            if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
-                              el.style.stroke = "var(--facilities-icon-color)";
-                              el.style.fill = "none";
-                            } else {
-                              el.style.fill = "var(--facilities-icon-color)";
-                            }
-                          });
-                        }}
-                        className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
-                        alt={parameter.translated_name || parameter.name || 'parameter icon'}
+                        alt={parameter.translated_name || parameter.name || "parameter icon"}
                       />
-                      <span className="truncate leadColor">
-                        {getDisplayValueForOption(parameter)}
+                      <span className="truncate text-slate-600 dark:text-slate-300">
+                        {getDisplayValueForOption(parameter) || parameter?.translated_name || parameter?.name}
                       </span>
                     </div>
                   </TooltipTrigger>
@@ -363,23 +331,23 @@ const PropertyVerticalCard = ({
         )}
 
         <div
-          className={`mt-auto h-[60px] flex items-center justify-between px-2 py-1 md:py-1.5 xl:p-2 ${!property?.parameters?.length > 0 ? "border-t-2 border-gray-100" : ""}`}
+          className={`mt-auto min-h-[56px] flex items-center justify-between px-3.5 py-2.5 ${!validParameters?.length ? "border-t border-slate-100 dark:border-slate-800/80" : ""}`}
         >
-          <div className="flex flex-wrap items-center justify-center break-words gap-0.5">
-            <span className="text-lg font-bold text-gray-900">
+          <div className="flex flex-wrap items-baseline break-words gap-1">
+            <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
 
               {formatPrice(property.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
 
             </span>
-            <span className="text-sm leading-none truncate font-normal">{property?.property_type === "rent" && property?.rentduration ? "/ " + t(property?.rentduration?.toLowerCase()) : ""}</span>
+            <span className="text-xs leading-none truncate font-medium text-slate-500 dark:text-slate-400">{property?.property_type === "rent" && property?.rentduration ? "/ " + t(property?.rentduration?.toLowerCase()) : ""}</span>
           </div>
           {property.is_premium ? (
-            <span className="flex items-center gap-1 rounded-full premiumBgColor p-1 text-sm font-semibold capitalize">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 px-2.5 py-1 text-xs font-semibold capitalize">
               {premiumIcon()}
               {t("premium")}
             </span>
           ) : (
-            <div className="h-9" />
+            <div className="h-7" />
           )}
         </div>
       </div>

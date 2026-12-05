@@ -56,21 +56,21 @@ const PreviewOverlay = ({ onClose, children }) => {
       role="dialog"
       aria-modal="true"
       aria-label={t("listingPreview")}
-      className="fixed inset-0 z-50 flex h-dvh flex-col bg-white"
+      className="fixed inset-0 z-50 flex h-dvh flex-col bg-background text-foreground"
     >
-      <div className="flex items-center justify-between gap-3 border-b newBorderColor bg-white px-3 py-2 sm:px-4 sm:py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-3 py-2 sm:px-4 sm:py-3">
         <div className="flex min-w-0 flex-col">
-          <h2 className="truncate text-base font-bold leadColor sm:text-lg">{t("listingPreview")}</h2>
-          <p className="text-xs secondaryTextColor sm:text-sm">{t("listingPreviewHint")}</p>
+          <h2 className="truncate text-base font-bold text-foreground sm:text-lg">{t("listingPreview")}</h2>
+          <p className="text-xs text-muted-foreground sm:text-sm">{t("listingPreviewHint")}</p>
         </div>
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label={t("closePreview")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-gray-100"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <IoClose size={22} className="text-gray-500" />
+          <IoClose size={22} />
         </button>
       </div>
       <div className="flex-1 overflow-y-auto">

@@ -96,16 +96,16 @@ const PreviewSeoSection = ({ seo = {}, listing = {} }) => {
   );
 
   return (
-    <div className="cardBg newBorder mb-7 flex flex-col rounded-2xl overflow-hidden">
+    <div className="bg-card border border-border shadow-card mb-7 flex flex-col rounded-2xl overflow-hidden">
       {/* Header */}
-      <div className="brandColor border-b newBorderColor text-base font-bold p-5 md:text-xl flex items-center gap-2">
-        <HiOutlineMagnifyingGlass className="w-5 h-5 shrink-0" />
+      <div className="text-foreground border-b border-border text-base font-bold p-5 md:text-xl flex items-center gap-2">
+        <HiOutlineMagnifyingGlass className="w-5 h-5 shrink-0 text-primary" />
         <span>{t("seoSettings")}</span>
       </div>
 
       {/* Language Tabs - only show when there are multiple languages */}
       {tabLanguages.length > 1 && (
-        <div className="w-full border-b newBorderColor p-3 sm:p-4 flex flex-wrap items-center gap-2 bg-neutral-50/50">
+        <div className="w-full border-b border-border p-3 sm:p-4 flex flex-wrap items-center gap-2 bg-muted/40">
           {tabLanguages.map((lang) => {
             const langKey = lang.id || lang.code;
             const isSelected = String(activeTabKey) === String(langKey) || activeTabKey === lang.code;
@@ -115,10 +115,10 @@ const PreviewSeoSection = ({ seo = {}, listing = {} }) => {
                 key={langKey}
                 type="button"
                 onClick={() => setActiveTabKey(langKey)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer flex items-center gap-2 ${
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors cursor-pointer flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isSelected
-                    ? "brandBg text-white shadow-sm"
-                    : "bg-white border newBorderColor brandColor hover:bg-neutral-100"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "bg-card border border-border text-foreground hover:bg-muted"
                 }`}
               >
                 <span>{lang.name || lang.code}</span>

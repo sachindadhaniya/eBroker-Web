@@ -14,8 +14,8 @@ import Link from "next/link";
 
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
-        <div className="bg-gray-50 border-y">
-            <div className="grid grid-cols-5 px-6 py-4 gap-4">
+        <div className="border-y border-border bg-muted/60">
+            <div className="grid grid-cols-5 gap-4 px-6 py-4">
                 {['w-10', 'w-40', 'w-40', 'w-40', 'w-40'].map((width, index) => (
                     <Skeleton key={index} className={`h-4 ${width}`} />
                 ))}
@@ -23,7 +23,7 @@ const TableLoadingSkeleton = ({ itemLength }) => (
         </div>
 
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
-            <div key={rowIndex} className="border-b px-6 py-4">
+            <div key={rowIndex} className="border-b border-border px-6 py-4">
                 <div className="grid grid-cols-5 items-center gap-4">
                     <Skeleton className="h-4 w-10" />
                     <div className="flex items-center gap-3">
@@ -130,18 +130,18 @@ const UserInterested = ({ params }) => {
     ];
 
     return (
-        <div className="flex flex-col rounded-2xl border w-full h-full bg-white newBorderColor">
-            <div className="flex items-center justify-between border-b p-6 newBorderColor">
-                <h1 className="text-base md:text-xl font-bold brandColor">{t("interestedUsers")}</h1>
+        <div className="flex h-full w-full flex-col rounded-2xl border border-border bg-card shadow-card">
+            <div className="flex items-center justify-between border-b border-border p-6">
+                <h1 className="text-base font-bold text-foreground md:text-xl">{t("interestedUsers")}</h1>
             </div>
 
-            <div className="bg-white rounded-b-2xl overflow-hidden p-4">
+            <div className="overflow-hidden rounded-b-2xl bg-card p-4">
                 {isLoading ? (
                     <TableLoadingSkeleton itemLength={itemsPerPage} />
                 ) : (
                     <ReusableTable
                         parentclassname="rounded-tl-xl rounded-tr-xl overflow-x-auto [&>div]:overflow-x-auto !border-0"
-                        headerClassName="primaryBackgroundBg [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0"
+                        headerClassName="bg-muted/60 [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0"
                         columns={tableColumns}
                         data={currentUsers}
                         isLoading={false}

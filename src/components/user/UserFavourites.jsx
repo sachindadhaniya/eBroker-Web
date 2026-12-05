@@ -113,9 +113,9 @@ const UserFavourites = () => {
 
     if (isLoading) {
         return (
-            <div className="flex flex-col rounded-2xl border w-full bg-white newBorderColor">
-                <div className="flex items-center justify-between border-b p-6 newBorderColor">
-                    <h1 className="text-xl font-bold brandColor">{t("myFavourites")}</h1>
+            <div className="flex w-full flex-col rounded-2xl border border-border bg-card shadow-card">
+                <div className="flex items-center justify-between border-b border-border p-6">
+                    <h1 className="text-xl font-bold text-foreground">{t("myFavourites")}</h1>
                 </div>
                 <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2 xl:grid-cols-4">
                     {Array.from({ length: LIMIT }).map((_, index) => (
@@ -128,23 +128,23 @@ const UserFavourites = () => {
 
     if (isError) {
         return (
-            <div className="flex flex-col rounded-2xl border w-full bg-white newBorderColor">
-                <div className="flex items-center justify-between border-b p-6 newBorderColor">
-                    <h1 className="text-xl font-bold brandColor">{t("myFavourites")}</h1>
+            <div className="flex w-full flex-col rounded-2xl border border-border bg-card shadow-card">
+                <div className="flex items-center justify-between border-b border-border p-6">
+                    <h1 className="text-xl font-bold text-foreground">{t("myFavourites")}</h1>
                 </div>
 
                 <div className="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full primaryBgLight12">
-                        <BiHeart className="h-8 w-8 brandColor opacity-40" />
+                    <div className="primaryBgLight12 flex h-16 w-16 items-center justify-center rounded-full">
+                        <BiHeart className="h-8 w-8 text-foreground opacity-50" />
                     </div>
                     <div className="flex flex-col gap-2">
-                        <h2 className="text-lg font-bold secondaryTextColor">{t("errorLoadingFavorites")}</h2>
-                        <p className="text-sm leadColor">{errorMessage || t("pleaseTryAgainLater")}</p>
+                        <h2 className="text-lg font-bold text-foreground">{t("errorLoadingFavorites")}</h2>
+                        <p className="text-sm text-muted-foreground">{errorMessage || t("pleaseTryAgainLater")}</p>
                     </div>
                     <button
                         type="button"
                         onClick={fetchFavouriteProperty}
-                        className="rounded-lg primaryBg px-6 py-2 font-medium text-white transition-opacity hover:opacity-90"
+                        className="primaryBg rounded-xl px-6 py-2 font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("tryAgain")}
                     </button>
@@ -154,11 +154,11 @@ const UserFavourites = () => {
     }
 
     return (
-        <div className="flex flex-col rounded-2xl border w-full bg-white newBorderColor">
-            <div className="flex flex-col gap-2 border-b p-6 newBorderColor sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-full flex-col rounded-2xl border border-border bg-card shadow-card">
+            <div className="flex flex-col gap-2 border-b border-border p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-col gap-1">
-                    <h1 className="text-base md:text-xl font-bold brandColor">{t("myFavourites")}</h1>
-                    <p className="text-sm leadColor">{totalCount > 0 ? `${totalCount} ${t("favourites")}` : t("startExploringAndSaveProperties")}</p>
+                    <h1 className="text-base font-bold text-foreground md:text-xl">{t("myFavourites")}</h1>
+                    <p className="text-sm text-muted-foreground">{totalCount > 0 ? `${totalCount} ${t("favourites")}` : t("startExploringAndSaveProperties")}</p>
                 </div>
             </div>
 
@@ -185,7 +185,7 @@ const UserFavourites = () => {
                                     type="button"
                                     onClick={handleLoadMore}
                                     disabled={loadingMore}
-                                    className={`rounded-lg border brandBorder px-6 py-2 font-medium brandColor transition-colors hover:brandBg hover:text-white ${loadingMore ? "cursor-not-allowed opacity-50" : "hover:opacity-90"}`}
+                                    className={`primaryColor rounded-xl border border-border bg-card px-6 py-2 font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${loadingMore ? "cursor-not-allowed opacity-50" : "hover:opacity-90"}`}
                                 >
                                     {loadingMore ? t("loading") : t("loadMore")}
                                 </button>

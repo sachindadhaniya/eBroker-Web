@@ -6,7 +6,7 @@ import { webSettingsQueryDef } from '@/lib/siteQueries';
 import { useTranslation } from '../context/TranslationContext';
 import ImageWithPlaceholder from '../image-with-placeholder/ImageWithPlaceholder';
 import CustomLink from '../context/CustomLink';
-import { ReactSVG } from 'react-svg';
+import CardSvgIcon from '../cards/CardSvgIcon';
 import { FaRegEye } from 'react-icons/fa';
 
 const ArticlesSection = ({ data }) => {
@@ -30,43 +30,27 @@ const ArticlesSection = ({ data }) => {
                     key={article?.id || idx}
                     tabIndex={0}
                     aria-label={article?.translated_title || article?.title}
-                    className="relative flex flex-col lg:flex-row gap-4 xl:gap-6 cursor-pointer bg-white"
+                    className="group relative flex flex-col lg:flex-row gap-4 xl:gap-5 cursor-pointer bg-card text-card-foreground border border-border rounded-2xl p-3 shadow-card hover:shadow-card-hover transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     {/* Article Image */}
-                    <div className="w-full lg:w-[175px] xl:w-[200px] 2xl:w-[280px] shrink-0">
+                    <div className="w-full lg:w-[175px] xl:w-[200px] 2xl:w-[260px] shrink-0 overflow-hidden rounded-xl">
                         <ImageWithPlaceholder
                             src={article?.image}
                             alt={article?.translated_title || article?.title}
                             width={280}
                             height={200}
-                            className="w-full h-[240px] lg:h-[200px] rounded-2xl object-cover"
+                            className="w-full h-[220px] lg:h-[188px] rounded-xl object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                             loading='lazy'
                         />
                     </div>
                     {/* Content */}
-                    <div className="flex-1 flex flex-col justify-center gap-3 py-2 min-w-0" >
+                    <div className="flex-1 flex flex-col justify-center gap-3 py-1 min-w-0" >
                         {/* Category Badge */}
                         {article?.category_id !== "0" &&
-                            (<span className="flex items-center gap-2 primaryBackgroundBg leadColor text-sm font-bold p-2 rounded-lg truncate w-fit max-w-[150px]" aria-label={article?.category?.category}>
-                                <ReactSVG
+                            (<span className="flex items-center gap-2 bg-muted text-muted-foreground text-xs sm:text-sm font-semibold px-2.5 py-1.5 rounded-lg truncate w-fit max-w-[170px]" aria-label={article?.category?.category}>
+                                <CardSvgIcon
                                     src={article?.category?.image}
-                                    beforeInjection={(svg) => {
-                                        svg.setAttribute(
-                                            "style",
-                                            `height: 100%; width: 100%;`,
-                                        );
-                                        svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-                                            const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
-                                            const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-                                            if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
-                                                el.style.stroke = "var(--facilities-icon-color)";
-                                                el.style.fill = "none";
-                                            } else {
-                                                el.style.fill = "var(--facilities-icon-color)";
-                                            }
-                                        });
-                                    }}
-                                    className="w-4 h-4 rounded-full object-cover shrink-0"
+                                    className="w-4 h-4 rounded-full object-cover shrink-0 flex items-center justify-center"
                                     alt={article?.category?.translated_name || article?.category?.name || 'category icon'}
                                 />
                                 <span className="truncate">{article?.category?.translated_name || article?.category?.category}</span>
@@ -87,9 +71,9 @@ const ArticlesSection = ({ data }) => {
                                     loading='lazy'
                                 />
                             )}
-                            <span className="text-sm font-medium leadColor truncate">{t("by")} {webSettings?.admin_name} - {getFormattedDate(article.created_at, t)}</span>
+                            <span className="text-sm font-medium text-muted-foreground truncate">{t("by")} {webSettings?.admin_name} - {getFormattedDate(article.created_at, t)}</span>
                             {article?.view_count > 0 && (
-                                <span className="flex items-center gap-1 text-sm leadColor shrink-0 ml-auto">
+                                <span className="flex items-center gap-1 text-sm text-muted-foreground shrink-0 ms-auto">
                                     <FaRegEye />
                                     {article?.view_count}
                                 </span>

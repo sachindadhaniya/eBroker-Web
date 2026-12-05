@@ -7,14 +7,14 @@ const ChatHeaderSkeleton = ({ isMobile = false }) => {
             <div className="flex items-center rtl:gap-2">
                 {/* Back button skeleton for mobile */}
                 {isMobile && (
-                    <Skeleton className="mr-2 h-5 w-5" />
+                    <Skeleton className="me-2 h-5 w-5" />
                 )}
 
                 {/* Profile picture skeleton */}
                 <div className="relative">
-                    <Skeleton className="mr-3 h-7 w-7 md:h-12 md:w-12 rounded-full" />
+                    <Skeleton className="me-3 h-7 w-7 md:h-12 md:w-12 rounded-full" />
                     {/* Active status indicator skeleton (sometimes visible) */}
-                    <Skeleton className="absolute -bottom-1 right-[10px] h-4 w-4 rounded-full" />
+                    <Skeleton className="absolute -bottom-1 end-[10px] h-4 w-4 rounded-full" />
                 </div>
 
                 {/* Chat info skeleton */}
@@ -28,18 +28,18 @@ const ChatHeaderSkeleton = ({ isMobile = false }) => {
 
             {/* Actions skeleton — appointment pill, WhatsApp pill, call square (desktop only), menu icon */}
             <div className="flex items-center gap-2 shrink-0">
-                <Skeleton className="hidden sm:flex h-12 w-28 rounded-lg" />
-                <Skeleton className="hidden sm:flex h-12 w-12 rounded-lg" />
-                <Skeleton className="hidden sm:flex h-12 w-12 rounded-lg" />
+                <Skeleton className="hidden sm:flex h-12 w-28 rounded-xl" />
+                <Skeleton className="hidden sm:flex h-12 w-12 rounded-xl" />
+                <Skeleton className="hidden sm:flex h-12 w-12 rounded-xl" />
                 <Skeleton className="h-5 w-5" />
             </div>
         </div>
 
         {/* Mobile action row skeleton — appointment, WhatsApp, call */}
         <div className="flex sm:hidden items-center gap-2 border-b px-2 py-2">
-            <Skeleton className="flex-1 h-10 rounded-lg" />
-            <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
-            <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
+            <Skeleton className="flex-1 h-10 rounded-xl" />
+            <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+            <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
         </div>
         </>
     );

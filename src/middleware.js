@@ -4,8 +4,14 @@ import { resolveCanonicalRedirect } from "@/utils/resolveCanonicalRedirect";
 import frozenManifest from "@/lib/localeManifest.generated.json";
 import { getLocaleManifest } from "@/lib/localeManifestCache";
 
+const STATIC_ASSET_EXT_RE = /\.(?:svg|png|jpg|jpeg|webp|gif|ico|css|js|woff|woff2|map|json|txt|xml|xsl)$/i;
+
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
+
+  if (STATIC_ASSET_EXT_RE.test(pathname)) {
+    return NextResponse.next();
+  }
 
   // 0. Legacy WordPress / Houzez 301 Permanent Redirects (Zero SEO Loss)
   const houzezPropertyMatch = pathname.match(/^\/propert(?:y|ies)\/([^\/]+)\/?$/i);
@@ -65,7 +71,7 @@ export async function middleware(request) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|sitemap.xsl|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|txt|xml|xsl)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|sitemap.xsl|robots.txt|.*\\.(?:svg|png|jpg|jpeg|webp|gif|ico|css|js|woff|woff2|map|json|txt|xml|xsl)$).*)",
   ],
 };
 

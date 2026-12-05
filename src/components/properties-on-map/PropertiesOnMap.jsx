@@ -515,7 +515,7 @@ const PropertiesOnMap = () => {
       />
 
       {/* Search Box with props */}
-      <div className="shadow-[0px_36px_36px_3px_#ADB3B829]">
+      <div className="shadow-soft-md">
         <SearchBox
           externalSmartFilters
           propertyType={propertyType}
@@ -544,7 +544,7 @@ const PropertiesOnMap = () => {
       <Sheet open={showAdvancedFilters} onOpenChange={setShowAdvancedFilters}>
         <SheetContent
           side={isMobile ? "bottom" : (isRtl ? "left" : "right")}
-          className={`flex flex-col !p-0 [&>button]:hidden ${isMobile ? "h-[85vh] w-full rounded-t-lg" : "h-full w-full"}`}
+          className={`flex flex-col !p-0 [&>button]:hidden ${isMobile ? "h-[85vh] w-full rounded-t-2xl" : "h-full w-full"}`}
         >
           <div className="h-full overflow-y-auto no-scrollbar p-2">
             <PropertySideFilter
@@ -570,7 +570,7 @@ const PropertiesOnMap = () => {
           <button
             type="button"
             onClick={() => setShowSplitClusterMap((prev) => !prev)}
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition"
+            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold shadow-soft-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {showSplitClusterMap ? "Standard Map View" : "Interactive Cluster & Compare Map"}
           </button>
@@ -582,7 +582,7 @@ const PropertiesOnMap = () => {
         )}
         <div className="flex flex-col gap-6 xl:flex-row">
           {/* Map Section - Left side on desktop */}
-          <div className="h-[500px] xl:h-[1318px] w-full overflow-hidden !rounded-none border shadow-md xl:min-w-[52%] 2xl:min-w-[57%] relative">
+          <div className="h-[500px] xl:h-[1318px] w-full overflow-hidden rounded-2xl xl:rounded-none border border-border shadow-card xl:min-w-[52%] 2xl:min-w-[57%] relative">
             <PropertyOnMapView
               containerStyle={containerStyle}
               defaultCenter={defaultCenter}
@@ -608,7 +608,7 @@ const PropertiesOnMap = () => {
             <div className="h-full w-full">
 
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xl md:text-2xl font-semibold">
+                <h2 className="text-xl md:text-2xl font-semibold text-foreground">
                   {t("propertylisting")}
                 </h2>
               </div>
@@ -632,7 +632,7 @@ const PropertiesOnMap = () => {
               </div> */}
 
               {/* Property Cards */}
-              <div className="md:max-h-[1260px] w-full xl:max-w-[620px] items-center justify-center md:justify-normal overflow-y-auto ltr:lg:mr-[50px] rtl:lg:ml-[50px] ltr:xl:mr-[140px] rtl:xl:ml-[140px] ">
+              <div className="md:max-h-[1260px] w-full xl:max-w-[620px] items-center justify-center md:justify-normal overflow-y-auto lg:me-[50px] xl:me-[140px]">
                 {propertyOnMapQuery.isLoading ? (
                   // Loading skeletons
                   <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-2">
@@ -654,7 +654,7 @@ const PropertiesOnMap = () => {
                   </div>
                 ) : (
                   <div className="py-12 text-center">
-                    <p className="text-gray-500">{t("noPropertiesFound")}</p>
+                    <p className="text-muted-foreground">{t("noPropertiesFound")}</p>
                   </div>
                 )}
               </div>

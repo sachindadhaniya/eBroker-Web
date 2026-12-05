@@ -14,7 +14,7 @@ import Link from 'next/link'
 const TableLoadingSkeleton = ({ itemLength }) => (
     <div className="w-full">
         {/* Table Header Skeleton */}
-        <div className="bg-gray-50 border-y">
+        <div className="bg-muted/50 border-y border-border">
             <div className="grid grid-cols-5 px-6 py-4">
                 {['w-10', 'w-40', 'w-40', 'w-40', 'w-40'].map((width, i) => (
                     <Skeleton key={i} className={`h-4 ${width}`} />
@@ -24,10 +24,10 @@ const TableLoadingSkeleton = ({ itemLength }) => (
 
         {/* Table Rows Skeleton */}
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
-            <div key={rowIndex} className="border-b px-6 py-4">
+            <div key={rowIndex} className="border-b border-border px-6 py-4">
                 <div className="grid grid-cols-5 gap-4 items-center">
                     <Skeleton className="h-4 w-10" />
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center gap-3">
                         <Skeleton className="h-10 w-10 rounded-full" />
                         <Skeleton className="h-4 w-32" />
                     </div>
@@ -142,8 +142,8 @@ const InterestedUsersTable = ({ params }) => {
 
     return (
         <div className="overflow-y-auto">
-            <h1 className="text-2xl font-medium py-6">{t("Interested Users Details")}</h1>
-            <div className="bg-white rounded-lg">
+            <h1 className="text-2xl font-medium text-foreground py-6">{t("Interested Users Details")}</h1>
+            <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
 
                 {(isLoading || isPageLoading) ? (
                     <TableLoadingSkeleton itemLength={limit} />

@@ -264,14 +264,14 @@ const OwnerDetailsCard = ({
   const avatarRounding = isOwnerAgent ? "rounded-lg" : "rounded-full";
 
   return (
-    <div className="cardBg newBorder mb-7 overflow-hidden rounded-2xl">
+    <div className="bg-card border border-border shadow-card mb-7 overflow-hidden rounded-2xl">
       {/* Header */}
-      <div className="primaryBackgroundBg flex items-center gap-3 p-3 sm:gap-4 sm:p-4 md:gap-6 md:p-6">
+      <div className="primaryBackgroundBg border-b border-border flex items-center gap-3 p-4 sm:gap-4 sm:p-5 md:gap-5 md:p-6">
         <div
           onClick={handleStoryRingClick}
-          className={`relative h-16 w-16 flex-shrink-0 ${avatarRounding} bg-white shadow-lg sm:h-20 sm:w-20 md:h-24 md:w-24 ${hasStories
-            ? `p-[3px] border-[3px] ${hasUnseenStory ? "primaryBorderColor" : "border-gray-200"} cursor-pointer`
-            : "border-4 border-white"
+          className={`relative h-16 w-16 flex-shrink-0 ${avatarRounding} bg-card shadow-soft-md sm:h-20 sm:w-20 md:h-24 md:w-24 ${hasStories
+            ? `p-[3px] border-[3px] ${hasUnseenStory ? "primaryBorderColor" : "border-border"} cursor-pointer`
+            : "border-2 border-border"
             }`}
         >
           <div className={`relative h-full w-full overflow-hidden ${avatarRounding}`}>
@@ -283,7 +283,7 @@ const OwnerDetailsCard = ({
           </div>
 
           {showVerifiedBadge && (
-            <div className="bg-[var(--primary-sell)] absolute -bottom-4 -right-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-white sm:h-6 sm:w-6 md:h-7 md:w-7">
+            <div className="bg-[var(--primary-sell)] absolute -bottom-2 -end-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-card sm:h-6 sm:w-6 md:h-7 md:w-7">
               {isVerifiedAsAgent ? (
                 <VerifiedAgentBadge width={12} height={14} color="#fff" className="sm:w-3.5 sm:h-4 md:w-4 md:h-[18px]" />
               ) : (
@@ -293,15 +293,15 @@ const OwnerDetailsCard = ({
           )}
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-3 md:gap-4">
-          <div className="flex min-w-0 flex-col gap-1 sm:gap-2">
-            <h3 className="blackTextColor text-base font-bold sm:text-lg md:text-xl">
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h3 className="text-foreground text-base font-bold sm:text-lg md:text-xl truncate">
               {customer_name}
             </h3>
             {isLoggedIn && email && (
               <Link
                 href={`mailto:${email}`}
-                className="leadColor block min-w-0 flex-1 truncate text-xs font-medium sm:text-sm"
+                className="text-muted-foreground hover:text-primary block min-w-0 flex-1 truncate text-xs font-medium sm:text-sm transition-colors"
               >
                 {email}
               </Link>
@@ -309,7 +309,7 @@ const OwnerDetailsCard = ({
           </div>
 
           {userCurrentId !== added_by && (
-            <div className="flex flex-wrap 2xl:flex-nowrap items-stretch gap-2 sm:gap-3">
+            <div className="flex flex-wrap 2xl:flex-nowrap items-stretch gap-2 sm:gap-2.5">
               {(isAgentOwner || isAdmin) && (
                 <FollowAgentButton
                   agentId={agentIdForStories}
@@ -318,7 +318,7 @@ const OwnerDetailsCard = ({
                   initialFollowersCount={followersCount}
                   onRequireLogin={() => setShowLoginModal(true)}
                   onFollowersCountChange={setDisplayFollowersCount}
-                  className="min-h-10 justify-center text-sm sm:text-base !brandColor !bg-white border brandBorder"
+                  className="min-h-10 justify-center text-sm sm:text-base !text-foreground !bg-card border border-border hover:!bg-accent rounded-xl transition-all duration-200"
                 />
               )}
               {showChat &&
@@ -326,7 +326,7 @@ const OwnerDetailsCard = ({
                   <button
                     type="button"
                     onClick={handleChat}
-                    className="blackTextColor flex min-h-10 items-center bg-white justify-center gap-2 rounded-lg border border-gray-900 px-3 py-2 text-sm font-medium"
+                    className="text-foreground flex min-h-10 items-center bg-card hover:bg-accent justify-center gap-2 rounded-xl border border-border px-3.5 py-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <BiMessageSquareDetail className="h-4 w-4 flex-shrink-0" />
                     <span>{t("message")}</span>
@@ -339,20 +339,19 @@ const OwnerDetailsCard = ({
 
 
       {/* Main content */}
-      <div className="flex flex-col gap-4 p-3 pt-4 sm:gap-5 sm:p-4 sm:pt-5 md:gap-6 md:p-6 md:pt-6">
-        <div className="flex flex-col gap-4 sm:gap-5 md:gap-6">
+      <div className="flex flex-col gap-4 p-4 sm:gap-5 sm:p-5 md:gap-6 md:p-6">
+        <div className="flex flex-col gap-4 sm:gap-5">
           {/* Address section */}
           {client_address && (
             <div className="flex items-center gap-3 sm:gap-4">
-              <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
-                <IoLocationOutline className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
-
+              <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 md:h-12 md:w-12">
+                <IoLocationOutline className="primaryColor h-5 w-5 md:h-6 md:w-6" />
               </div>
-              <div className="flex flex-col gap-1 sm:gap-2">
-                <span className="blackTextColor text-sm font-bold sm:text-base">
+              <div className="flex flex-col gap-0.5 sm:gap-1 min-w-0">
+                <span className="text-foreground text-sm font-bold sm:text-base">
                   {t("address")}
                 </span>
-                <p className="leadColor text-xs font-medium sm:text-sm">{client_address}</p>
+                <p className="text-muted-foreground text-xs font-medium sm:text-sm break-words">{client_address}</p>
               </div>
             </div>
           )}
@@ -363,13 +362,13 @@ const OwnerDetailsCard = ({
             <button
               type="button"
               onClick={() => setShowLoginModal(true)}
-              className="flex items-center gap-3 sm:gap-4 w-full text-left rounded-xl border border-dashed newBorderColor p-3 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-3 sm:gap-4 w-full text-start rounded-xl border border-dashed border-border p-3 hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
-                <BiPhone className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
+              <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 md:h-12 md:w-12">
+                <BiPhone className="primaryColor h-5 w-5 md:h-6 md:w-6" />
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="blackTextColor text-sm font-bold sm:text-base">
+                <span className="text-foreground text-sm font-bold sm:text-base">
                   {t("contactDetails") || "Contact Details"}
                 </span>
                 <span className="primaryColor text-xs font-semibold sm:text-sm">
@@ -381,17 +380,17 @@ const OwnerDetailsCard = ({
             <>
               {mobile && mobile !== "null" && (
                 <div className="flex items-center gap-3 sm:gap-4">
-                  <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
-                    <BiPhone className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
+                  <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 md:h-12 md:w-12">
+                    <BiPhone className="primaryColor h-5 w-5 md:h-6 md:w-6" />
                   </div>
-                  <div className="flex flex-col gap-1 sm:gap-2">
-                    <span className="blackTextColor text-sm font-bold sm:text-base">
+                  <div className="flex flex-col gap-0.5 sm:gap-1">
+                    <span className="text-foreground text-sm font-bold sm:text-base">
                       {t("call")}
                     </span>
                     <Link
                       href={`tel:${mobile}`}
                       dir="ltr"
-                      className="leadColor text-xs font-medium sm:text-sm text-left rtl:text-right"
+                      className="text-muted-foreground hover:text-primary text-xs font-medium sm:text-sm text-left rtl:text-right transition-colors"
                       onClick={() =>
                         trackEvent(
                           'generate_lead',
@@ -399,7 +398,6 @@ const OwnerDetailsCard = ({
                           { clarity: true }
                         )
                       }
-
                     >
                       {mobile}
                     </Link>
@@ -410,11 +408,11 @@ const OwnerDetailsCard = ({
               {/* WhatsApp section */}
               {showWhatsappButton && whatsappNumber && (
                 <div className="flex items-center gap-3 sm:gap-4">
-                  <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 md:h-12 md:w-12">
-                    <FaWhatsapp className="primaryColor h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6" />
+                  <div className="primaryBgLight08 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 md:h-12 md:w-12">
+                    <FaWhatsapp className="primaryColor h-5 w-5 md:h-6 md:w-6" />
                   </div>
-                  <div className="flex flex-col gap-1 sm:gap-2">
-                    <span className="blackTextColor text-sm font-bold sm:text-base">
+                  <div className="flex flex-col gap-0.5 sm:gap-1">
+                    <span className="text-foreground text-sm font-bold sm:text-base">
                       {t("whatsapp")}
                     </span>
                     <Link
@@ -422,7 +420,7 @@ const OwnerDetailsCard = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       dir="ltr"
-                      className="leadColor text-xs font-medium sm:text-sm text-left rtl:text-right"
+                      className="text-muted-foreground hover:text-primary text-xs font-medium sm:text-sm text-left rtl:text-right transition-colors"
                     >
                       {mobile}
                     </Link>
@@ -435,49 +433,49 @@ const OwnerDetailsCard = ({
 
         {/* Followers, Properties and Projects count */}
         {(displayFollowersCount > 0 || total_properties > 0 || total_projects > 0) && (
-          <div className="primaryBackgroundBg flex items-center gap-2 rounded-lg p-2 sm:gap-3 md:gap-4">
+          <div className="primaryBackgroundBg border border-border/60 flex items-center gap-2 rounded-xl p-3 sm:gap-3 md:gap-4">
             {(isAgentOwner || isAdmin) && (
               <>
-                <div className="flex flex-1 flex-col items-center gap-1">
-                  <div className="blackTextColor text-base font-bold sm:text-lg md:text-xl">{displayFollowersCount}</div>
-                  <div className="leadColor text-xs font-medium sm:text-sm">{t("followers")}</div>
+                <div className="flex flex-1 flex-col items-center gap-0.5">
+                  <div className="text-foreground text-base font-bold sm:text-lg md:text-xl">{displayFollowersCount}</div>
+                  <div className="text-muted-foreground text-xs font-medium sm:text-sm">{t("followers")}</div>
                 </div>
-                <div className="h-8 border-l newBorderColor sm:h-9 md:h-10" />
+                <div className="h-8 border-s border-border sm:h-9 md:h-10" />
               </>
             )}
-            <div className="flex flex-1 flex-col items-center gap-1">
-              <div className="blackTextColor text-base font-bold sm:text-lg md:text-xl">{total_properties}</div>
-              <div className="leadColor text-xs font-medium sm:text-sm">{t("properties")}</div>
+            <div className="flex flex-1 flex-col items-center gap-0.5">
+              <div className="text-foreground text-base font-bold sm:text-lg md:text-xl">{total_properties}</div>
+              <div className="text-muted-foreground text-xs font-medium sm:text-sm">{t("properties")}</div>
             </div>
-            <div className="h-8 border-l newBorderColor sm:h-9 md:h-10" />
-            <div className="flex flex-1 flex-col items-center gap-1">
-              <div className="blackTextColor text-base font-bold sm:text-lg md:text-xl">{total_projects}</div>
-              <div className="leadColor text-xs font-medium sm:text-sm">{t("projects")}</div>
+            <div className="h-8 border-s border-border sm:h-9 md:h-10" />
+            <div className="flex flex-1 flex-col items-center gap-0.5">
+              <div className="text-foreground text-base font-bold sm:text-lg md:text-xl">{total_projects}</div>
+              <div className="text-muted-foreground text-xs font-medium sm:text-sm">{t("projects")}</div>
             </div>
           </div>
         )}
 
 
         {/* Action buttons */}
-        <div className="flex flex-col gap-3 sm:gap-4">
+        <div className="flex flex-col gap-3">
           {userCurrentId !== added_by && (
-            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
               {/* Interest button */}
               {!isProject ? (
                 interested ? (
                   <button
-                    className="blackBgColor flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white sm:px-4 sm:py-2.5 sm:text-base"
+                    className="brandBg flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-soft-xs transition-all duration-200 hover:opacity-90 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={handleNotInterested}
                   >
-                    <IoMdThumbsUp size={20} />
+                    <IoMdThumbsUp size={18} />
                     {t("interested")}
                   </button>
                 ) : (
                   <button
-                    className="blackBgColor flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white sm:px-4 sm:py-2.5 sm:text-base"
+                    className="brandBg flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-soft-xs transition-all duration-200 hover:opacity-90 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={handleInterested}
                   >
-                    <BiLike size={20} />
+                    <BiLike size={18} />
                     {t("interest")}
                   </button>
                 )
@@ -485,20 +483,20 @@ const OwnerDetailsCard = ({
 
               {/* View Listing button */}
               {isAgentOwner ? (<button
-                className="blackTextColor flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-900 px-3 py-2 text-sm font-medium sm:px-4 sm:py-2.5 sm:text-base"
+                className="text-foreground bg-card hover:bg-accent flex flex-1 items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition-all duration-200 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={(e) =>
                   router.push(`/agent-details/${customer_slug_id}/${(isProject && is_admin_listing === true) || added_by === 0 ? `?is_admin=true&lang=${lang}` : `?lang=${lang}`}`)
                 }
               >
                 {t("viewListing")}
-                <FiArrowRight size={20} className="rtl:rotate-180" />
+                <FiArrowRight size={18} className="rtl:rotate-180" />
               </button>) : null}
             </div>
           )}
 
           {((userCurrentId && userCurrentId !== added_by && isAgentOwner && is_appointment_available) || isAdmin) && (
             <button
-              className="primaryBg rounded-lg px-3 py-2 text-sm font-medium text-white sm:px-4 sm:py-2.5 sm:text-base"
+              className="primaryBg rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-soft-xs transition-all duration-200 hover:opacity-90 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={t("scheduleAnAppointment")}
               onClick={() => setShowAppointmentModal(true)}
             >

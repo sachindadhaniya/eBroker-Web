@@ -36,13 +36,20 @@ export default function ReportListingSoldModal({ isOpen, onClose, propertyId, pr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl p-6 text-slate-100 animate-in fade-in zoom-in duration-200">
-        <div className="flex justify-between items-center pb-3 border-b border-slate-800 mb-4">
+      <div className="bg-card text-card-foreground border border-border w-full max-w-md rounded-2xl shadow-card p-6 animate-in fade-in zoom-in duration-200 text-start">
+        <div className="flex justify-between items-center pb-3 border-b border-border mb-4">
           <div className="flex items-center gap-2">
             <span className="text-xl">⚠️</span>
-            <h4 className="text-base font-bold text-white">Report Listing Status</h4>
+            <h4 className="text-base font-bold text-foreground">Report Listing Status</h4>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white">✕</button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="text-muted-foreground hover:text-foreground p-1 rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            ✕
+          </button>
         </div>
 
         {result ? (
@@ -50,77 +57,78 @@ export default function ReportListingSoldModal({ isOpen, onClose, propertyId, pr
             <span className="text-4xl block">
               {result.auto_paused ? '🛡️' : '📝'}
             </span>
-            <h5 className="text-sm font-bold text-white">Thank you for your report!</h5>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <h5 className="text-sm font-bold text-foreground">Thank you for your report!</h5>
+            <p className="text-xs text-muted-foreground leading-relaxed">
               {result.message}
             </p>
             {result.auto_paused && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-semibold">
+              <div className="p-3 bg-success-soft border border-success/25 rounded-xl text-success text-xs font-semibold">
                 ✓ 1 Contact Unlock Credit has been refunded to your account!
               </div>
             )}
             <button
+              type="button"
               onClick={onClose}
-              className="mt-4 px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-xl"
+              className="mt-4 px-6 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Done
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-            <p className="text-slate-400 leading-relaxed">
-              Did the seller inform you that <strong className="text-white">{propertyTitle}</strong> is already sold or rented?
+            <p className="text-muted-foreground leading-relaxed">
+              Did the seller inform you that <strong className="text-foreground">{propertyTitle}</strong> is already sold or rented?
             </p>
 
             <div className="space-y-2">
-              <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-800 bg-slate-800/40 cursor-pointer hover:bg-slate-800/70">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer hover:bg-muted/70 transition">
                 <input
                   type="radio"
                   name="flag_type"
                   checked={flagType === 'CROWD_REPORT_SOLD'}
                   onChange={() => setFlagType('CROWD_REPORT_SOLD')}
-                  className="text-indigo-600"
+                  className="accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <div>
-                  <strong className="block text-white text-xs">Already Sold / Rented Out</strong>
-                  <span className="text-[10px] text-slate-400">Seller confirmed unit is off-market</span>
+                  <strong className="block text-foreground text-xs">Already Sold / Rented Out</strong>
+                  <span className="text-[10px] text-muted-foreground">Seller confirmed unit is off-market</span>
                 </div>
               </label>
 
-              <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-800 bg-slate-800/40 cursor-pointer hover:bg-slate-800/70">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer hover:bg-muted/70 transition">
                 <input
                   type="radio"
                   name="flag_type"
                   checked={flagType === 'CROWD_REPORT_WRONG_INFO'}
                   onChange={() => setFlagType('CROWD_REPORT_WRONG_INFO')}
-                  className="text-indigo-600"
+                  className="accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <div>
-                  <strong className="block text-white text-xs">Wrong Asking Price / Fake Photos</strong>
-                  <span className="text-[10px] text-slate-400">Quoted rate or details differ from listing</span>
+                  <strong className="block text-foreground text-xs">Wrong Asking Price / Fake Photos</strong>
+                  <span className="text-[10px] text-muted-foreground">Quoted rate or details differ from listing</span>
                 </div>
               </label>
             </div>
 
             <div>
-              <label className="block text-slate-400 mb-1">Additional Feedback (Optional)</label>
+              <label className="block text-muted-foreground mb-1">Additional Feedback (Optional)</label>
               <textarea
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Broker said sold 2 weeks ago"
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-background border border-input rounded-xl px-3 py-2 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
 
-            <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-[11px] leading-relaxed">
+            <div className="p-3 bg-warning-soft border border-warning/25 rounded-xl text-warning text-[11px] leading-relaxed">
               💡 <strong>Buyer Protection Rule:</strong> When 3 verified buyers report an unavailable listing, it is instantly auto-paused and your contact unlock credit is fully refunded.
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl shadow-lg transition-all"
+              className="w-full py-2.5 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-bold text-xs rounded-xl shadow-soft-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
               {submitting ? 'Submitting Report...' : 'Submit Report & Check Refund'}
             </button>

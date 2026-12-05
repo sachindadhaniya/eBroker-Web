@@ -26,8 +26,8 @@ import {
 import NoDataFound from "../no-data-found/NoDataFound";
 
 const DesktopAdvertisementTableSkeleton = ({ itemLength, activeTab, t }) => (
-    <Table className="min-w-full text-left" parentclassname="!border-0">
-        <TableHeader className="primaryBackgroundBg [&>tr]:!border-b-0 [&>tr>th:first-child]:!rounded-l-lg [&>tr>th:last-child]:!rounded-r-lg">
+    <Table className="min-w-full text-start" parentclassname="!border-0">
+        <TableHeader className="bg-muted/60 [&>tr]:!border-b-0 [&>tr>th:first-child]:!rounded-s-xl [&>tr>th:last-child]:!rounded-e-xl">
             <TableRow>
                 <TableHead className="p-4 text-sm font-semibold text-transparent">
                     {activeTab === "Property" ? t("properties") : t("projects")}
@@ -232,11 +232,11 @@ const MyAdvertisements = () => {
                         />
                     </div>
                     <div className="flex flex-col">
-                        <h3 className="max-w-48 truncate text-sm font-bold text-gray-900 xl:max-w-56">
+                        <h3 className="max-w-48 truncate text-sm font-bold text-foreground xl:max-w-56">
                             {item.title}
                         </h3>
-                        <div className="mt-1 flex items-center text-xs text-gray-500">
-                            <BiMap size={14} className="mr-1" />
+                        <div className="mt-1 flex items-center text-xs text-muted-foreground">
+                            <BiMap size={14} className="me-1 shrink-0" />
                             {item.location}
                         </div>
                     </div>
@@ -249,7 +249,7 @@ const MyAdvertisements = () => {
             align: "center",
             renderCell: (item) => (
                 <span
-                    className={`rounded-md px-3 py-1 text-xs font-medium ${item.statusClassName}`}
+                    className={`rounded-lg px-3 py-1 text-xs font-medium ${item.statusClassName}`}
                 >
                     {item.statusLabel}
                 </span>
@@ -260,7 +260,7 @@ const MyAdvertisements = () => {
             accessor: "featuredOn",
             align: "center",
             renderCell: (item) => (
-                <span className="text-sm secondaryTextColor">{item.featuredOn}</span>
+                <span className="text-sm text-muted-foreground">{item.featuredOn}</span>
             ),
         },
         {
@@ -268,7 +268,7 @@ const MyAdvertisements = () => {
             accessor: "expiryDate",
             align: "center",
             renderCell: (item) => (
-                <span className="text-sm secondaryTextColor">{item.expiryDate}</span>
+                <span className="text-sm text-muted-foreground">{item.expiryDate}</span>
             ),
         },
         {
@@ -276,7 +276,7 @@ const MyAdvertisements = () => {
             accessor: "remainingDays",
             align: "center",
             renderCell: (item) => (
-                <span className="text-sm secondaryTextColor">{item.remainingDays}</span>
+                <span className="text-sm text-muted-foreground">{item.remainingDays}</span>
             ),
         },
         {
@@ -290,7 +290,7 @@ const MyAdvertisements = () => {
                 return (
                     <div className="flex items-center justify-center gap-2">
                         <CustomLink href={path}>
-                            <Button size="sm" variant="ghost" className="blueTextColor hover:blueTextColor hover:bg-blue-100 blueBgLight h-8 w-8 p-0">
+                            <Button size="sm" variant="ghost" className="h-8 w-8 rounded-lg bg-blue-500/10 p-0 text-blue-600 hover:bg-blue-500/20 hover:text-blue-600 dark:text-blue-400">
                                 <FiEye className="size-4" />
                             </Button>
                         </CustomLink>
@@ -299,7 +299,7 @@ const MyAdvertisements = () => {
                             size="sm"
                             variant="ghost"
                             onClick={() => handleDeleteAdvertisement(elem)}
-                            className="h-8 w-8 p-0 redColorText redColorLightBg"
+                            className="h-8 w-8 rounded-lg bg-destructive/10 p-0 text-destructive hover:bg-destructive/20"
                             aria-label={t("delete")}
                         >
                             <FiTrash2 className="size-4" />
@@ -350,18 +350,18 @@ const MyAdvertisements = () => {
     };
 
     return (
-        <div className="flex flex-col rounded-xl md:rounded-2xl border w-full newBorderColor bg-white overflow-hidden">
+        <div className="flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card">
             {/* Header */}
-            <div className="flex flex-wrap gap-2  items-center md:justify-between justify-center p-4 border-b brandColor">
-                <h1 className="text-base md:text-xl font-bold brandColor">
+            <div className="flex flex-wrap items-center justify-center gap-2 border-b border-border p-4 md:justify-between">
+                <h1 className="text-base font-bold text-foreground md:text-xl">
                     {t("myAdvertisements")}
                 </h1>
-                <div className="flex primaryBackgroundBg border newBorderColor rounded-lg p-1.5 gap-1">
+                <div className="flex gap-1 rounded-xl border border-border bg-muted/60 p-1.5">
                     <button
                         type="button"
                         onClick={() => handleTabChange("property")}
                         aria-pressed={activeTab === "Property"}
-                        className={`px-3 py-2 text-base font-medium rounded-lg transition-colors ${activeTab === "Property" ? "primaryBg text-white" : "secondaryTextColor hover:text-gray-900"}`}
+                        className={`rounded-xl px-3 py-2 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeTab === "Property" ? "primaryBg text-white" : "text-muted-foreground hover:text-foreground"}`}
                     >
                         {t("property")}
                     </button>
@@ -369,14 +369,14 @@ const MyAdvertisements = () => {
                         type="button"
                         onClick={() => handleTabChange("projects")}
                         aria-pressed={activeTab === "Projects"}
-                        className={`px-3 py-2 text-base font-medium rounded-lg transition-colors ${activeTab === "Projects" ? "primaryBg text-white" : "secondaryTextColor hover:text-gray-900"}`}
+                        className={`rounded-xl px-3 py-2 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeTab === "Projects" ? "primaryBg text-white" : "text-muted-foreground hover:text-foreground"}`}
                     >
                         {t("projects")}
                     </button>
                 </div>
             </div>
 
-            <div className="w-full flex flex-col gap-4 p-4 lg:p-6">
+            <div className="flex w-full flex-col gap-4 p-4 lg:p-6">
                 {isLoading ? (
                     <>
                         <div className="hidden lg:block">
@@ -390,7 +390,7 @@ const MyAdvertisements = () => {
                             {Array.from({ length: Math.min(itemsPerPage, 4) }).map((_, index) => (
                                 <div
                                     key={index}
-                                    className="flex flex-col gap-4 rounded-xl border p-4 newBorderColor"
+                                    className="flex flex-col gap-4 rounded-xl border border-border p-4"
                                 >
                                     <div className="flex items-center justify-between gap-4">
                                         <div className="flex flex-1 items-center gap-3">
@@ -413,11 +413,11 @@ const MyAdvertisements = () => {
                         </div>
                     </>
                 ) : isError ? (
-                    <div className="flex items-center justify-center py-16 text-gray-400 text-sm">
+                    <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
                         {t("errorOccurred")}
                     </div>
                 ) : currentListings.length === 0 ? (
-                    <div className="flex items-center justify-center py-16 text-gray-400 text-sm">
+                    <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
                         <NoDataFound title={t("noAdvertisementsFoundTitle")} description={t("noAdvertisementsFoundTitleDescription")} />
                     </div>
                 ) : (
@@ -428,8 +428,8 @@ const MyAdvertisements = () => {
                                 data={currentListings}
                                 isLoading={isLoading}
                                 emptyMessage={t("noDataAvailable")}
-                                tableClassName="min-w-full text-left"
-                                headerClassName="primaryBackgroundBg [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0"
+                                tableClassName="min-w-full text-start"
+                                headerClassName="bg-muted/60 [&>tr]:!border-b-0 ltr:[&_tr_th:first-child]:rounded-l-xl rtl:[&_tr_th:first-child]:rounded-r-xl ltr:[&_tr_th:last-child]:rounded-r-xl rtl:[&_tr_th:last-child]:rounded-l-xl [&>div>table>tbody>tr>td]:!border-0"
                                 parentclassname="!border-0"
                             />
                         </div>
@@ -438,74 +438,74 @@ const MyAdvertisements = () => {
                             {currentListings.map((item) => (
                                 <div
                                     key={item.id}
-                                    className="flex flex-col gap-2 items-start justify-start border p-4 rounded-xl newBorderColor hover:shadow-sm transition-shadow"
+                                    className="flex flex-col items-start justify-start gap-2 rounded-2xl border border-border bg-card p-4 transition-shadow hover:shadow-card"
                                 >
                                     <div className="flex w-full items-center">
-                                        <div className="flex justify-between w-full border-b pb-2">
-                                            <p className="flex flex-col font-bold text-sm brandColor">
+                                        <div className="flex w-full justify-between border-b border-border pb-2">
+                                            <p className="flex flex-col text-sm font-bold text-foreground">
                                                 {activeTab === "Property" ? t("property") : t("project")}:
                                             </p>
                                             <div className="flex flex-col items-end">
-                                                <div className="flex h-20 w-20 shrink-0 overflow-hidden rounded-lg">
+                                                <div className="flex h-20 w-20 shrink-0 overflow-hidden rounded-xl">
                                                     <ImageWithPlaceholder
                                                         src={item.image}
                                                         alt={item.title}
                                                         width={80}
                                                         height={80}
-                                                        className="w-full h-full object-cover"
+                                                        className="h-full w-full object-cover"
                                                     />
                                                 </div>
-                                                <h3 className="mt-2 max-w-xs text-right text-sm font-bold text-gray-900">
+                                                <h3 className="mt-2 max-w-xs text-end text-sm font-bold text-foreground">
                                                     {item.title}
                                                 </h3>
-                                                <div className="mt-1 flex items-center text-xs text-gray-500">
-                                                    <BiMap size={14} className="mr-1" />
+                                                <div className="mt-1 flex items-center text-xs text-muted-foreground">
+                                                    <BiMap size={14} className="me-1 shrink-0" />
                                                     {item.location}
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="flex w-full justify-between pb-2 border-b">
-                                        <p className="text-sm font-bold brandColor">
+                                    <div className="flex w-full justify-between border-b border-border pb-2">
+                                        <p className="text-sm font-bold text-foreground">
                                             {t("status")}:
                                         </p>
                                         <span
-                                            className={`rounded-md px-3 py-1 text-xs font-medium ${item.statusClassName}`}
+                                            className={`rounded-lg px-3 py-1 text-xs font-medium ${item.statusClassName}`}
                                         >
                                             {item.statusLabel}
                                         </span>
                                     </div>
 
-                                    <div className="flex w-full justify-between pb-2 border-b">
-                                        <p className="text-sm font-bold brandColor">
+                                    <div className="flex w-full justify-between border-b border-border pb-2">
+                                        <p className="text-sm font-bold text-foreground">
                                             {t("featuredOn")}:
                                         </p>
-                                        <span className="text-sm secondaryTextColor">
+                                        <span className="text-sm text-muted-foreground">
                                             {item.featuredOn}
                                         </span>
                                     </div>
 
-                                    <div className="flex w-full justify-between pb-2 border-b">
-                                        <p className="text-sm font-bold brandColor">
+                                    <div className="flex w-full justify-between border-b border-border pb-2">
+                                        <p className="text-sm font-bold text-foreground">
                                             {t("expiryDate")}:
                                         </p>
-                                        <span className="text-sm secondaryTextColor">
+                                        <span className="text-sm text-muted-foreground">
                                             {item.expiryDate}
                                         </span>
                                     </div>
 
-                                    <div className="flex w-full justify-between pb-2 border-b">
-                                        <p className="text-sm font-bold brandColor">
+                                    <div className="flex w-full justify-between border-b border-border pb-2">
+                                        <p className="text-sm font-bold text-foreground">
                                             {t("remainingDays")}:
                                         </p>
-                                        <span className="text-sm secondaryTextColor font-medium">
+                                        <span className="text-sm font-medium text-muted-foreground">
                                             {item.remainingDays}
                                         </span>
                                     </div>
 
                                     <div className="flex w-full justify-between pt-2">
-                                        <p className="text-sm font-bold brandColor">
+                                        <p className="text-sm font-bold text-foreground">
                                             {t("action")}:
                                         </p>
                                         <div className="flex items-center gap-2">
@@ -515,7 +515,7 @@ const MyAdvertisements = () => {
                                                     size="sm"
                                                     variant="ghost"
                                                     aria-label={t("view")}
-                                                    className="blueTextColor hover:blueTextColor hover:bg-blue-100 blueBgLight h-10 w-10 p-0"
+                                                    className="h-10 w-10 rounded-xl bg-blue-500/10 p-0 text-blue-600 hover:bg-blue-500/20 hover:text-blue-600 dark:text-blue-400"
                                                 >
                                                     <FiEye size={20} />
                                                 </Button>
@@ -526,7 +526,7 @@ const MyAdvertisements = () => {
                                                 variant="ghost"
                                                 aria-label={t("delete")}
                                                 onClick={() => handleDeleteAdvertisement(item)}
-                                                className="h-10 w-10 p-0 text-red-600 hover:bg-red-50 hover:text-red-700"
+                                                className="h-10 w-10 rounded-xl bg-destructive/10 p-0 text-destructive hover:bg-destructive/20"
                                             >
                                                 <FiTrash2 size={20} />
                                             </Button>
@@ -540,8 +540,8 @@ const MyAdvertisements = () => {
             </div>
 
             {totalItems > 0 && (
-                <div className="flex items-center justify-between border-t p-6 newBorderColor mt-auto flex-wrap gap-4">
-                    <span className="text-sm brandColor font-medium">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border p-6">
+                    <span className="text-sm font-medium text-foreground">
                         {t("showing")} {startIndex} {t("to")} {endIndex} {t("of")}{" "}
                         {totalItems} {t("entries")}
                     </span>
@@ -550,7 +550,7 @@ const MyAdvertisements = () => {
                             type="button"
                             onClick={() => handlePageChange(currentPage - 1)}
                             disabled={currentPage === 1}
-                            className={`w-8 h-8 flex items-center justify-center rounded border brandBorder secondaryTextColor hover:bg-gray-50 ${currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}`}
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${currentPage === 1 ? "cursor-not-allowed opacity-50" : ""}`}
                         >
                             <BiChevronLeft size={20} className="rtl:rotate-180" />
                         </button>
@@ -559,7 +559,7 @@ const MyAdvertisements = () => {
                                 type="button"
                                 key={index + 1}
                                 onClick={() => handlePageChange(index + 1)}
-                                className={`w-8 h-8 flex items-center justify-center rounded ${currentPage === index + 1 ? "brandBg text-white" : "border brandBorder secondaryTextColor hover:bg-gray-50"}`}
+                                className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${currentPage === index + 1 ? "primaryBg text-white" : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"}`}
                             >
                                 {index + 1}
                             </button>
@@ -568,7 +568,7 @@ const MyAdvertisements = () => {
                             type="button"
                             onClick={() => handlePageChange(currentPage + 1)}
                             disabled={currentPage === totalPages}
-                            className={`w-8 h-8 flex items-center justify-center rounded border brandBorder secondaryTextColor hover:bg-gray-50 ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}`}
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${currentPage === totalPages ? "cursor-not-allowed opacity-50" : ""}`}
                         >
                             <BiChevronRight size={20} className="rtl:rotate-180" />
                         </button>

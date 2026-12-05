@@ -3,17 +3,17 @@ const StepIndicator = ({ stepNumber, title, isActive = false, isCompleted = fals
     const getStepStyles = () => {
         if (isActive) {
             return {
-                container: "primaryBgLight12 rounded-lg p-4 opacity-90 hover:cursor-pointer",
-                number: "primaryBg text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0",
-                numberText: "text-white font-bold text-sm ",
-                title: "primaryColor font-bold text-base"
+                container: "bg-primary/10 rounded-xl p-4 hover:cursor-pointer transition-colors",
+                number: "bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0",
+                numberText: "text-primary-foreground font-bold text-sm",
+                title: "text-primary font-bold text-base"
             };
         } else {
             return {
-                container: "primaryBackgroundBg rounded-lg p-4 opacity-90 hover:cursor-pointer",
-                number: "bg-gray-500 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0",
-                numberText: "text-white font-bold text-sm ",
-                title: "text-gray-500 font-bold text-base"
+                container: "bg-muted/50 rounded-xl p-4 hover:cursor-pointer hover:bg-muted transition-colors",
+                number: "bg-muted-foreground/30 text-foreground rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0",
+                numberText: "text-foreground font-bold text-sm",
+                title: "text-muted-foreground font-bold text-base"
             };
         }
     };

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { store } from '@/redux/store';
 
 /**
  * DpdpConsentLedgerModal
@@ -27,7 +28,10 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
       if (userId) query.append('user_id', userId);
       if (userPhone) query.append('phone', userPhone);
 
-      const response = await fetch(`/api/v1/privacy/dpdp-consents?${query.toString()}`);
+      const token = store.getState()?.User?.jwtToken;
+      const response = await fetch(`/api/v1/privacy/dpdp-consents?${query.toString()}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       const data = await response.json();
       if (data.success) {
         setConsents(data.data || []);
@@ -43,11 +47,13 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
     setRevokingId(consentId);
     setActionMessage(null);
     try {
+      const token = store.getState()?.User?.jwtToken;
       const response = await fetch('/api/v1/privacy/dpdp-consents/withdraw', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           consent_id: consentId,
@@ -78,24 +84,26 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-card text-card-foreground rounded-2xl shadow-card border border-border max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col text-start">
         {/* Header */}
-        <div className="p-6 bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 bg-blue-500/20 rounded-xl border border-blue-400/30 text-2xl">
+        <div className="p-6 bg-primary text-primary-foreground flex items-center justify-between border-b border-border">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-primary-foreground/15 rounded-xl border border-primary-foreground/25 text-2xl shrink-0">
               🛡️
             </div>
             <div>
-              <h3 className="text-xl font-bold tracking-tight">DPDP Privacy & Consent Ledger</h3>
-              <p className="text-xs text-blue-200 font-medium">
+              <h3 className="text-xl font-bold tracking-tight">DPDP Privacy &amp; Consent Ledger</h3>
+              <p className="text-xs text-primary-foreground/80 font-medium">
                 Digital Personal Data Protection Act, 2023 — Statutory Consent Governance
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-white/10 transition-colors"
+            aria-label="Close"
+            className="p-2 text-primary-foreground/80 hover:text-primary-foreground rounded-xl hover:bg-primary-foreground/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             ✕
           </button>
@@ -104,10 +112,10 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
         {/* Content Body */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
           {/* Statutory Notice */}
-          <div className="p-4 bg-blue-50 border border-blue-200 rounded-2xl flex items-start space-x-3">
+          <div className="p-4 bg-info-soft border border-info/25 rounded-2xl flex items-start gap-3">
             <span className="text-xl">⚖️</span>
-            <div className="text-xs text-blue-900 leading-relaxed">
-              <strong className="font-semibold block text-blue-950 mb-0.5">Your Statutory Rights under DPDP Act 2023:</strong>
+            <div className="text-xs text-foreground leading-relaxed">
+              <strong className="font-semibold block text-info mb-0.5">Your Statutory Rights under DPDP Act 2023:</strong>
               You hold complete sovereignty over your personal telephone, contact information, and property viewing logs. 
               Withdrawing consent immediately revokes authorization for eBroker, associated builders, and verified brokers to contact you.
             </div>
@@ -115,10 +123,10 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
 
           {actionMessage && (
             <div
-              className={`p-3.5 rounded-xl text-xs font-medium border flex items-center space-x-2 ${
+              className={`p-3.5 rounded-xl text-xs font-medium border flex items-center gap-2 ${
                 actionMessage.type === 'success'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-rose-50 text-rose-800 border-rose-200'
+                  ? 'bg-success-soft text-success border-success/25'
+                  : 'bg-danger-soft text-destructive border-destructive/25'
               }`}
             >
               <span>{actionMessage.type === 'success' ? '✅' : '⚠️'}</span>
@@ -128,31 +136,32 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
 
           {/* Consent Entries List */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <span className="text-xs font-bold text-foreground uppercase tracking-wider">
                 Granted Consents ({consents.length})
               </span>
               <button
+                type="button"
                 onClick={fetchConsents}
-                className="text-xs text-blue-600 hover:text-blue-800 font-semibold"
+                className="text-xs text-primary hover:text-primary/80 font-semibold rounded-xl px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 🔄 Refresh Ledger
               </button>
             </div>
 
             {loading ? (
-              <div className="py-12 text-center text-slate-500 text-sm">
-                <svg className="animate-spin h-6 w-6 text-blue-600 mx-auto mb-2" viewBox="0 0 24 24">
+              <div className="py-12 text-center text-muted-foreground text-sm">
+                <svg className="animate-spin h-6 w-6 text-primary mx-auto mb-2" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                 </svg>
                 Loading encrypted consent records...
               </div>
             ) : consents.length === 0 ? (
-              <div className="py-8 text-center text-slate-500 text-sm border-2 border-dashed border-slate-200 rounded-2xl">
+              <div className="py-8 text-center text-muted-foreground text-sm border-2 border-dashed border-border rounded-2xl">
                 <span>🛡️</span>
-                <p className="mt-1 font-semibold text-slate-700">No active consent records found</p>
-                <p className="text-xs text-slate-400">All marketing channels are currently opted out.</p>
+                <p className="mt-1 font-semibold text-foreground">No active consent records found</p>
+                <p className="text-xs text-muted-foreground">All marketing channels are currently opted out.</p>
               </div>
             ) : (
               consents.map((item) => (
@@ -160,37 +169,37 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
                   key={item.id}
                   className={`p-4 rounded-2xl border transition-all ${
                     item.status === 'ACTIVE'
-                      ? 'bg-white border-slate-200 shadow-sm hover:shadow-md'
-                      : 'bg-slate-50/70 border-slate-200 opacity-60'
+                      ? 'bg-card border-border shadow-card hover:shadow-card-hover'
+                      : 'bg-muted/40 border-border opacity-60'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1">
-                      <div className="flex items-center space-x-2">
-                        <span className="text-sm font-bold text-slate-800">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-foreground">
                           {item.consent_type?.replace(/_/g, ' ')}
                         </span>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                             item.status === 'ACTIVE'
-                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                              : 'bg-rose-100 text-rose-800 border border-rose-300'
+                              ? 'bg-success-soft text-success border border-success/25'
+                              : 'bg-danger-soft text-destructive border border-destructive/25'
                           }`}
                         >
                           {item.status}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 leading-relaxed">
+                      <p className="text-xs text-muted-foreground leading-relaxed">
                         {item.purpose_description}
                       </p>
-                      <div className="text-[11px] text-slate-400 space-x-3 pt-1">
-                        <span>Channel: <strong>{item.collection_channel}</strong></span>
+                      <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2 pt-1">
+                        <span>Channel: <strong className="text-foreground">{item.collection_channel}</strong></span>
                         <span>•</span>
                         <span>Granted: {new Date(item.consented_at).toLocaleDateString()}</span>
                         {item.withdrawn_at && (
                           <>
                             <span>•</span>
-                            <span className="text-rose-600 font-semibold">
+                            <span className="text-destructive font-semibold">
                               Revoked: {new Date(item.withdrawn_at).toLocaleDateString()}
                             </span>
                           </>
@@ -200,9 +209,10 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
 
                     {item.status === 'ACTIVE' && (
                       <button
+                        type="button"
                         onClick={() => handleWithdraw(item.id, item.consent_type)}
                         disabled={revokingId === item.id}
-                        className="px-3.5 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-300 rounded-xl text-xs font-bold transition-all whitespace-nowrap disabled:opacity-50 flex items-center space-x-1"
+                        className="px-3.5 py-1.5 bg-danger-soft text-destructive hover:bg-destructive/20 border border-destructive/30 rounded-xl text-xs font-bold transition-all whitespace-nowrap disabled:opacity-50 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {revokingId === item.id ? (
                           <span>Revoking...</span>
@@ -222,11 +232,12 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <div className="p-4 bg-muted/50 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
           <span>Compliant with Indian DPDP Act 2023 Rules</span>
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-semibold transition-colors"
+            className="px-4 py-2 bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Close Ledger
           </button>

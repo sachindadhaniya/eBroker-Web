@@ -16,7 +16,17 @@ import {
   ExternalLink
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { store } from "@/redux/store";
 import CrmWebhookInspector from "../crm/CrmWebhookInspector";
+
+const getAuthHeaders = (extra = {}) => {
+  const token = store.getState()?.User?.jwtToken;
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  };
+};
 
 export default function BuilderCrmWebhooksPage() {
   const [webhooks, setWebhooks] = useState([]);
@@ -38,7 +48,7 @@ export default function BuilderCrmWebhooksPage() {
     setLoading(true);
     try {
       const res = await fetch("/api/v1/builder/webhooks", {
-        headers: { "Content-Type": "application/json" }
+        headers: getAuthHeaders()
       });
       const data = await res.json();
       if (data && !data.error && Array.isArray(data.data)) {
@@ -69,7 +79,7 @@ export default function BuilderCrmWebhooksPage() {
     try {
       const res = await fetch("/api/v1/builder/webhooks", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify(formData)
       });
       const result = await res.json();
@@ -101,7 +111,7 @@ export default function BuilderCrmWebhooksPage() {
     try {
       const res = await fetch(`/api/v1/builder/webhooks/${id}/test`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" }
+        headers: getAuthHeaders()
       });
       const result = await res.json();
       if (result && !result.error) {
@@ -123,7 +133,7 @@ export default function BuilderCrmWebhooksPage() {
     try {
       const res = await fetch(`/api/v1/builder/webhooks/${id}`, {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" }
+        headers: getAuthHeaders()
       });
       const result = await res.json();
       if (result && !result.error) {
@@ -141,7 +151,7 @@ export default function BuilderCrmWebhooksPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 md:p-8 text-white shadow-card relative overflow-hidden">
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold mb-3">
             <Webhook className="w-3.5 h-3.5 text-indigo-400" />
@@ -159,21 +169,21 @@ export default function BuilderCrmWebhooksPage() {
       {/* Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Active Webhook Subscriptions</h2>
-          <p className="text-xs text-slate-500">Live outbound event streaming endpoints</p>
+          <h2 className="text-base font-bold text-foreground">Active Webhook Subscriptions</h2>
+          <p className="text-xs text-muted-foreground">Live outbound event streaming endpoints</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={fetchWebhooks}
-            className="p-2 text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition shadow-xs"
+            className="p-2 text-muted-foreground bg-card border border-border hover:bg-muted hover:text-foreground rounded-xl transition shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title="Refresh"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-indigo-600" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-primary" : ""}`} />
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus className="w-3.5 h-3.5" /> Add CRM Webhook
           </button>
@@ -182,22 +192,22 @@ export default function BuilderCrmWebhooksPage() {
 
       {/* Webhooks Grid */}
       {loading ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/80 space-y-3">
-          <RefreshCw className="w-6 h-6 animate-spin text-indigo-600 mx-auto" />
-          <p className="text-xs text-slate-500">Loading webhook subscriptions...</p>
+        <div className="p-12 text-center bg-card text-card-foreground rounded-2xl border border-border shadow-card space-y-3">
+          <RefreshCw className="w-6 h-6 animate-spin text-primary mx-auto" />
+          <p className="text-xs text-muted-foreground">Loading webhook subscriptions...</p>
         </div>
       ) : webhooks.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/80 space-y-3">
-          <div className="p-3 bg-indigo-50 text-indigo-600 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+        <div className="p-12 text-center bg-card text-card-foreground rounded-2xl border border-border shadow-card space-y-3">
+          <div className="p-3 bg-primary/10 text-primary w-12 h-12 rounded-full mx-auto flex items-center justify-center">
             <Webhook className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900">No Webhooks Configured</h3>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
+          <h3 className="text-base font-semibold text-foreground">No Webhooks Configured</h3>
+          <p className="text-xs text-muted-foreground max-w-md mx-auto">
             Connect Sell.Do, LeadSquared, or Zoho to push buyer inquiries directly into your sales team pipeline the second they are submitted.
           </p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-1 px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
+            className="inline-flex items-center gap-1 px-4 py-2 text-xs font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus className="w-3.5 h-3.5" /> Configure First Webhook
           </button>
@@ -205,20 +215,20 @@ export default function BuilderCrmWebhooksPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {webhooks.map((w) => (
-            <div key={w.id} className="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4 shadow-xs">
+            <div key={w.id} className="bg-card text-card-foreground rounded-2xl border border-border p-5 space-y-4 shadow-card">
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-800">
-                    <Globe className="w-3 h-3 text-indigo-600" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-muted text-foreground">
+                    <Globe className="w-3 h-3 text-primary" />
                     {w.crm_type?.replace("_", ".")}
                   </div>
-                  <h3 className="text-sm font-bold text-slate-900 mt-2 truncate max-w-xs">{w.webhook_url}</h3>
+                  <h3 className="text-sm font-bold text-foreground mt-2 truncate max-w-xs">{w.webhook_url}</h3>
                 </div>
                 <span
                   className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                     w.is_active
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : "bg-slate-100 text-slate-600 border border-slate-200"
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                      : "bg-muted text-muted-foreground border border-border"
                   }`}
                 >
                   {w.is_active ? "Active" : "Inactive"}
@@ -226,27 +236,27 @@ export default function BuilderCrmWebhooksPage() {
               </div>
 
               {/* Delivery Telemetry */}
-              <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl text-center">
+              <div className="grid grid-cols-3 gap-2 bg-muted/50 p-3 rounded-xl text-center">
                 <div>
-                  <span className="block text-[10px] uppercase font-bold text-slate-400">Total</span>
-                  <span className="text-xs font-black text-slate-800">{w.deliveries_count ?? 0}</span>
+                  <span className="block text-[10px] uppercase font-bold text-muted-foreground">Total</span>
+                  <span className="text-xs font-black text-foreground">{w.deliveries_count ?? 0}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] uppercase font-bold text-emerald-600">Delivered</span>
-                  <span className="text-xs font-black text-emerald-700">{w.successful_deliveries_count ?? 0}</span>
+                  <span className="block text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400">Delivered</span>
+                  <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">{w.successful_deliveries_count ?? 0}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] uppercase font-bold text-rose-500">Failed</span>
-                  <span className="text-xs font-black text-rose-600">{w.failed_deliveries_count ?? 0}</span>
+                  <span className="block text-[10px] uppercase font-bold text-destructive">Failed</span>
+                  <span className="text-xs font-black text-destructive">{w.failed_deliveries_count ?? 0}</span>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-between pt-2 border-t border-border">
                 <button
                   onClick={() => handleTestWebhook(w.id)}
                   disabled={testingId === w.id}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Send className={`w-3.5 h-3.5 ${testingId === w.id ? "animate-pulse" : ""}`} />
                   {testingId === w.id ? "Pinging..." : "Test Ping"}
@@ -254,7 +264,7 @@ export default function BuilderCrmWebhooksPage() {
 
                 <button
                   onClick={() => handleDeleteWebhook(w.id)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                  className="p-1.5 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   title="Delete Webhook"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -267,16 +277,16 @@ export default function BuilderCrmWebhooksPage() {
 
       {/* Add Webhook Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="bg-card text-card-foreground border border-border rounded-2xl max-w-lg w-full p-6 shadow-soft-lg space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
-                <Webhook className="w-5 h-5 text-indigo-600" />
-                <h3 className="text-base font-bold text-slate-900">Add Outbound CRM Webhook</h3>
+                <Webhook className="w-5 h-5 text-primary" />
+                <h3 className="text-base font-bold text-foreground">Add Outbound CRM Webhook</h3>
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-lg font-bold"
+                className="text-muted-foreground hover:text-foreground text-lg font-bold rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 &times;
               </button>
@@ -284,11 +294,11 @@ export default function BuilderCrmWebhooksPage() {
 
             <form onSubmit={handleCreateWebhook} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">CRM Target System</label>
+                <label className="block text-xs font-bold text-foreground mb-1">CRM Target System</label>
                 <select
                   value={formData.crm_type}
                   onChange={(e) => setFormData({ ...formData, crm_type: e.target.value })}
-                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-xs bg-background border border-input rounded-xl p-2.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="sell_do">Sell.Do Real Estate CRM</option>
                   <option value="leadsquared">LeadSquared Real Estate Edition</option>
@@ -298,48 +308,48 @@ export default function BuilderCrmWebhooksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Webhook Destination URL</label>
+                <label className="block text-xs font-bold text-foreground mb-1">Webhook Destination URL</label>
                 <input
                   type="url"
                   required
                   placeholder="https://api.yourcrm.com/v1/inbound-leads"
                   value={formData.webhook_url}
                   onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })}
-                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="w-full text-xs bg-background border border-input rounded-xl p-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">API Authorization Key (Optional)</label>
+                <label className="block text-xs font-bold text-foreground mb-1">API Authorization Key (Optional)</label>
                 <input
                   type="text"
                   placeholder="Bearer token or API secret"
                   value={formData.api_key}
                   onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
-                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="w-full text-xs bg-background border border-input rounded-xl p-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono"
                 />
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-xl">
                 <div>
-                  <span className="block text-xs font-bold text-slate-800">Auto-Retry on Failure</span>
-                  <span className="block text-[11px] text-slate-500">Retries up to 5 times with exponential backoff</span>
+                  <span className="block text-xs font-bold text-foreground">Auto-Retry on Failure</span>
+                  <span className="block text-[11px] text-muted-foreground">Retries up to 5 times with exponential backoff</span>
                 </div>
-                <span className="text-xs font-bold text-indigo-700">5 Retries</span>
+                <span className="text-xs font-bold text-primary">5 Retries</span>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100 transition"
+                  className="px-4 py-2 text-xs font-semibold rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition disabled:opacity-50"
+                  className="px-5 py-2 text-xs font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {isSubmitting ? "Connecting..." : "Save & Activate"}
                 </button>

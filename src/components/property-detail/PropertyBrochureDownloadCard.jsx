@@ -46,108 +46,59 @@ export default function PropertyBrochureDownloadCard({ propertyId, propertyTitle
     };
 
     return (
-        <div style={{
-            background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
-            borderRadius: '16px',
-            border: '1px solid #e2e8f0',
-            boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
-            padding: '24px',
-            margin: '20px 0',
-            fontFamily: 'Inter, system-ui, sans-serif'
-        }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{
-                        background: '#0284c7',
-                        color: '#fff',
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: '10px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '18px'
-                    }}>
+        <div className="my-5 rounded-2xl border border-border bg-card p-6 shadow-card">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-lg text-white">
                         📄
                     </div>
                     <div>
-                        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#0f172a' }}>
+                        <h3 className="text-base sm:text-lg font-bold text-foreground">
                             2-Page Verified PDF Brochure
                         </h3>
-                        <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+                        <p className="text-xs text-muted-foreground">
                             Print-ready executive summary with dynamic mobile handoff QR code
                         </p>
                     </div>
                 </div>
-                <span style={{
-                    background: '#ecfdf5',
-                    color: '#059669',
-                    border: '1px solid #a7f3d0',
-                    padding: '4px 10px',
-                    borderRadius: '20px',
-                    fontSize: '11px',
-                    fontWeight: '600'
-                }}>
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                     ✓ Timestamped PDF Dossier
                 </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', alignItems: 'center' }}>
+            <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_240px]">
                 {/* Left Column: Action & Details */}
                 <div>
-                    <p style={{ fontSize: '13px', color: '#334155', lineHeight: '1.6', margin: '0 0 16px 0' }}>
+                    <p className="mb-4 text-xs sm:text-sm leading-relaxed text-muted-foreground">
                         Download the official comprehensive dossier containing verified municipal approvals, carpet area breakdown, financial EMI projections, and offline property details.
                     </p>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div className="flex flex-col gap-2.5">
                         <button
+                            type="button"
                             onClick={handleDownloadPdf}
                             disabled={downloading}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '8px',
-                                background: downloading ? '#94a3b8' : '#0284c7',
-                                color: '#ffffff',
-                                border: 'none',
-                                padding: '12px 20px',
-                                borderRadius: '10px',
-                                fontSize: '14px',
-                                fontWeight: '600',
-                                cursor: downloading ? 'not-allowed' : 'pointer',
-                                transition: 'all 0.2s ease',
-                                boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)'
-                            }}
+                            className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                downloading
+                                    ? 'cursor-not-allowed bg-muted text-muted-foreground'
+                                    : 'bg-sky-600 shadow-soft-sm hover:bg-sky-700'
+                            }`}
                         >
                             <span>📥</span>
                             <span>{downloading ? 'Preparing 2-Page PDF...' : 'Download Printable PDF Brochure'}</span>
                         </button>
 
                         <button
+                            type="button"
                             onClick={handleCopyLink}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '8px',
-                                background: '#f1f5f9',
-                                color: '#0f172a',
-                                border: '1px solid #cbd5e1',
-                                padding: '10px 18px',
-                                borderRadius: '10px',
-                                fontSize: '13px',
-                                fontWeight: '500',
-                                cursor: 'pointer',
-                                transition: 'all 0.2s ease'
-                            }}
+                            className="flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs sm:text-sm font-medium text-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <span>🔗</span>
                             <span>{copied ? '✓ Verified Link Copied!' : 'Copy Mobile Deep Link'}</span>
                         </button>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '16px', marginTop: '16px', fontSize: '11px', color: '#64748b' }}>
+                    <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
                         <span>• Format: A4 Standard (2 Pages)</span>
                         <span>• Size: ~150 KB</span>
                         <span>• Auto-stamped with Date</span>
@@ -155,35 +106,28 @@ export default function PropertyBrochureDownloadCard({ propertyId, propertyTitle
                 </div>
 
                 {/* Right Column: Dynamic QR Pass */}
-                <div style={{
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '12px',
-                    padding: '16px',
-                    textAlign: 'center',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)'
-                }}>
-                    <div style={{ fontSize: '12px', fontWeight: '600', color: '#0f172a', marginBottom: '8px' }}>
+                <div className="rounded-xl border border-border bg-background p-4 text-center shadow-soft-xs">
+                    <div className="mb-2 text-xs font-semibold text-foreground">
                         📱 Scan with Smartphone Camera
                     </div>
 
                     {loadingQr ? (
-                        <div style={{ width: '130px', height: '130px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', borderRadius: '8px' }}>
-                            <span style={{ fontSize: '11px', color: '#94a3b8' }}>Generating QR...</span>
+                        <div className="mx-auto flex h-[130px] w-[130px] items-center justify-center rounded-lg bg-muted">
+                            <span className="text-[11px] text-muted-foreground">Generating QR...</span>
                         </div>
                     ) : qrData?.qr_data_uri ? (
                         <img
                             src={qrData.qr_data_uri}
                             alt="Property QR Pass"
-                            style={{ width: '130px', height: '130px', margin: '0 auto', display: 'block', borderRadius: '6px' }}
+                            className="mx-auto block h-[130px] w-[130px] rounded-md bg-white p-1"
                         />
                     ) : (
-                        <div style={{ width: '130px', height: '130px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f5f9', borderRadius: '8px' }}>
-                            <span style={{ fontSize: '10px', color: '#94a3b8' }}>QR Code Preview</span>
+                        <div className="mx-auto flex h-[130px] w-[130px] items-center justify-center rounded-lg bg-muted">
+                            <span className="text-[10px] text-muted-foreground">QR Code Preview</span>
                         </div>
                     )}
 
-                    <div style={{ fontSize: '10px', color: '#64748b', marginTop: '8px' }}>
+                    <div className="mt-2 text-[10px] text-muted-foreground">
                         Instant mobile handoff for buyer virtual tours & seller verified credentials
                     </div>
                 </div>

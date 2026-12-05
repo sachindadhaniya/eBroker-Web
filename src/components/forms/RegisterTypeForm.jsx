@@ -22,10 +22,10 @@ const RegisterTypeForm = ({
     return (
         <div className="flex flex-col gap-6 px-4 py-6">
             <div className="flex flex-col gap-2">
-                <h4 className="text-base font-bold brandColor">
+                <h4 className="text-base font-bold text-foreground">
                     {t("selectRegistrationMethod")}
                 </h4>
-                <p className="text-sm font-medium brandColor">
+                <p className="text-sm font-medium text-muted-foreground">
                     {t("pickOptionToRegister")} {CompanyName} {t("account")}
                 </p>
             </div>
@@ -59,14 +59,15 @@ const RegisterTypeForm = ({
                     />
                 )}
             </div>
-            <div className="flex justify-center items-center gap-1">
-                {t("alreadyHaveAccount")}
-                <div
-                    className="secondryTextColor font-bold transition-colors hover:cursor-pointer"
+            <div className="flex justify-center items-center gap-1 text-sm text-muted-foreground">
+                <span>{t("alreadyHaveAccount")}</span>
+                <button
+                    type="button"
+                    className="text-primary font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
                     onClick={handleSignIn}
                 >
                     {t("signIn")}
-                </div>
+                </button>
             </div>
         </div>
     )

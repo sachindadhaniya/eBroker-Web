@@ -20,14 +20,14 @@ const TermsAndConditions = () => {
     <div>
       <NewBreadcrumb title={t("termsAndConditions")} items={[{ href: "/terms-and-conditions", label: t("termsAndConditions") }]} />
       <section id="terms-and-conditions" className="my-12">
-        <div className="container px-2">
+        <div className="container px-4">
           {termsAndConditionsQuery?.isLoading ? (
-            <Skeleton className="h-screen" />
+            <Skeleton className="h-[60vh] w-full rounded-2xl" />
           ) : termsAndConditionsQuery.data ?
-            (<div className="primaryBackgroundBg rounded-lg p-4 shadow-md">
+            (<div className="rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-card md:p-8">
               <RichTextContent content={termsAndConditionsQuery.data} />
             </div>) : (
-              <div className="flex flex-col items-center justify-center gap-3">
+              <div className="flex flex-col items-center justify-center gap-3 text-muted-foreground">
                 <NoDataFound />
               </div>
             )}

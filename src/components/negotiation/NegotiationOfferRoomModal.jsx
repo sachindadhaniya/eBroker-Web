@@ -94,12 +94,12 @@ export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preap
   };
 
   return (
-    <div className={embedded ? 'bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-5' : ''}>
+    <div className={embedded ? 'bg-card text-card-foreground rounded-2xl border border-border shadow-card p-6 space-y-5 text-start' : 'text-start'}>
       <div>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
           Live Offer &amp; Counter-Offer Negotiation Room
         </span>
-        <h3 className="text-xl font-extrabold text-slate-900 mt-1">
+        <h3 className="text-xl font-extrabold text-foreground mt-1.5">
           Transparent Term-Sheet Bidding with Pre-Approval Verification
         </h3>
       </div>
@@ -107,34 +107,34 @@ export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preap
       {!room ? (
         <form onSubmit={handleCreateRoom} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <div>
-            <label className="text-xs font-bold text-slate-700">Asking Price (₹)</label>
-            <input type="number" value={formAsk} onChange={(e) => setFormAsk(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl text-sm" />
+            <label className="text-xs font-bold text-foreground">Asking Price (₹)</label>
+            <input type="number" value={formAsk} onChange={(e) => setFormAsk(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="text-xs font-bold text-slate-700">Initial Buyer Offer (₹)</label>
-            <input type="number" value={initialOffer} onChange={(e) => setInitialOffer(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl text-sm" />
+            <label className="text-xs font-bold text-foreground">Initial Buyer Offer (₹)</label>
+            <input type="number" value={initialOffer} onChange={(e) => setInitialOffer(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div>
-            <label className="text-xs font-bold text-slate-700">Pre-Approval Code (Optional)</label>
-            <input type="text" placeholder="PREAPP-..." value={preappInput} onChange={(e) => setPreappInput(e.target.value)} className="w-full mt-1 px-3 py-2 border rounded-xl text-sm" />
+            <label className="text-xs font-bold text-foreground">Pre-Approval Code (Optional)</label>
+            <input type="text" placeholder="PREAPP-..." value={preappInput} onChange={(e) => setPreappInput(e.target.value)} className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="md:col-span-3">
-            <button type="submit" disabled={loading} className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow hover:bg-indigo-700">
+            <button type="submit" disabled={loading} className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-xs font-bold shadow-soft-xs hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
               {loading ? 'Creating Room...' : 'Open Live Offer Room'}
             </button>
           </div>
         </form>
       ) : (
         <div className="space-y-4">
-          <div className="p-4 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-xl bg-muted border border-border text-foreground flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-xs text-slate-400">Room {room.room_code} • Asking ₹{Number(room.asking_price).toLocaleString('en-IN')}</div>
+              <div className="text-xs text-muted-foreground">Room {room.room_code} • Asking ₹{Number(room.asking_price).toLocaleString('en-IN')}</div>
               <div className="text-base font-extrabold">
                 Current Offer: ₹{Number(room.current_offer_amount || 0).toLocaleString('en-IN')} ({room.status})
               </div>
             </div>
             {preapprovedVerified && (
-              <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-success-soft text-success border border-success/25 text-xs font-bold">
                 Pre-Approved Buyer Verified
               </span>
             )}
@@ -142,15 +142,15 @@ export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preap
 
           <div className="space-y-2">
             {(room.offers || []).map((offer) => (
-              <div key={offer.id} className="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div key={offer.id} className="p-3 rounded-xl border border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
-                  <span className="font-bold text-slate-900">{offer.offered_by_role} ({offer.offer_type})</span>
-                  <span className="ml-2 font-mono text-indigo-700 font-bold">₹{Number(offer.amount).toLocaleString('en-IN')}</span>
-                  <span className="ml-2 text-slate-500">• {offer.status}</span>
+                  <span className="font-bold text-foreground">{offer.offered_by_role} ({offer.offer_type})</span>
+                  <span className="ms-2 font-mono text-primary font-bold">₹{Number(offer.amount).toLocaleString('en-IN')}</span>
+                  <span className="ms-2 text-muted-foreground">• {offer.status}</span>
                 </div>
                 {offer.status === 'PENDING' && room.status !== 'ACCEPTED' && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <select value={role} onChange={(e) => setRole(e.target.value)} className="px-2 py-1 border rounded-lg text-xs">
+                    <select value={role} onChange={(e) => setRole(e.target.value)} className="px-2 py-1.5 bg-background text-foreground border border-input rounded-xl text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <option value="SELLER">Seller</option>
                       <option value="BUYER">Buyer</option>
                     </select>
@@ -158,12 +158,12 @@ export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preap
                       type="number"
                       value={counterAmount}
                       onChange={(e) => setCounterAmount(e.target.value)}
-                      className="w-32 px-2 py-1 border rounded-lg text-xs"
+                      className="w-32 px-2 py-1.5 bg-background text-foreground border border-input rounded-xl text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
-                    <button type="button" onClick={() => handleRespond(offer.id, 'COUNTER')} className="px-3 py-1 bg-amber-500 text-white rounded-lg font-bold">
+                    <button type="button" onClick={() => handleRespond(offer.id, 'COUNTER')} className="px-3 py-1.5 bg-warning text-warning-foreground hover:bg-warning/90 rounded-xl font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       Counter
                     </button>
-                    <button type="button" onClick={() => handleRespond(offer.id, 'ACCEPT')} className="px-3 py-1 bg-emerald-600 text-white rounded-lg font-bold">
+                    <button type="button" onClick={() => handleRespond(offer.id, 'ACCEPT')} className="px-3 py-1.5 bg-success text-success-foreground hover:bg-success/90 rounded-xl font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       Accept
                     </button>
                   </div>
@@ -174,7 +174,7 @@ export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preap
         </div>
       )}
 
-      {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl">{error}</div>}
+      {error && <div className="p-3 bg-danger-soft border border-destructive/25 text-destructive text-xs rounded-xl">{error}</div>}
     </div>
   );
 }

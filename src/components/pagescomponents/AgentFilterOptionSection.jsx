@@ -30,27 +30,27 @@ const AgentFilterOptionSection = ({
 
   return (
     <div>
-      <div className="primaryBackgroundBg newBorderColor mb-4 flex items-center gap-2 rounded-lg border p-2">
-        <BiSearchAlt2 className="h-5 w-5 shrink-0 leadColor" />
+      <div className="bg-background border-input mb-4 flex items-center gap-2 rounded-xl border p-2 focus-within:ring-2 focus-within:ring-ring">
+        <BiSearchAlt2 className="h-5 w-5 shrink-0 text-muted-foreground" />
         <input
           type="text"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
-          className="leadColor min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
+          className="text-foreground placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
         />
         {search && (
           <button
             type="button"
             onClick={onClearSearch}
             aria-label={t("clearFilter")}
-            className="leadColor hover:brandColor shrink-0"
+            className="text-muted-foreground hover:text-foreground shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <FiX className="h-4 w-4" />
           </button>
         )}
       </div>
-      <div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto pr-1">
+      <div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto pe-1">
         {options.length ? (
           options.map((option) => {
             const key = getOptionKey(option);
@@ -61,9 +61,9 @@ const AgentFilterOptionSection = ({
                 type="button"
                 onClick={() => onToggle(key)}
                 aria-pressed={isSelected}
-                className={`rounded-full border-[0.5px] px-3 py-1 text-sm font-medium transition-colors ${isSelected
-                  ? "primaryBg border-transparent text-white"
-                  : "newBorderColor leadColor bg-white hover:primaryBgLight12"
+                className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isSelected
+                  ? "bg-primary border-transparent text-primary-foreground"
+                  : "border-border text-foreground bg-card hover:bg-primary/10"
                   }`}
               >
                 {getOptionLabel(option)}
@@ -71,18 +71,18 @@ const AgentFilterOptionSection = ({
             );
           })
         ) : !isLoading ? (
-          <p className="text-xs leadColor">{t("noOptionsAvailable")}</p>
+          <p className="text-xs text-muted-foreground">{t("noOptionsAvailable")}</p>
         ) : null}
         {isLoading ? (
           <div className="flex w-full justify-center">
-            <FiLoader className="my-2 h-5 w-5 animate-spin leadColor" aria-label={t("loading")} />
+            <FiLoader className="my-2 h-5 w-5 animate-spin text-muted-foreground" aria-label={t("loading")} />
           </div>
         ) : (
           hasMore && (
             <button
               type="button"
               onClick={onLoadMore}
-              className="primaryBgLight08 primaryColor newBorderColor rounded-full border-[0.5px] px-3 py-1 text-sm font-medium transition-colors hover:primaryBg hover:text-white"
+              className="bg-primary/10 text-primary border-border rounded-full border px-3 py-1 text-sm font-medium transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               +{remaining} {t("more")}
             </button>

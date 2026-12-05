@@ -43,7 +43,7 @@ const TimeSelect = ({ options, selectedValue, onSelect, label, className, disabl
                             disabled={disabled}
                             className={cn(
                                 "py-2 px-1 text-center hover:cursor-pointer",
-                                disabled ? "text-gray-300 bg-gray-100" : "checked:primaryBg checked:text-white"
+                                disabled ? "text-muted-foreground/50 bg-muted" : "checked:primaryBg checked:text-primary-foreground"
                             )}
                         >
                             {option}
@@ -194,14 +194,14 @@ const TimePicker = ({
                     <div className="flex items-center justify-between w-full">
                         <span
                             className={cn(
-                                "flex flex-col w-full text-left",
+                                "flex flex-col w-full text-start",
                                 (!hours || !minutes) && "text-muted-foreground"
                             )}
                         >
                             {displayValue()}
                         </span>
                         <Clock
-                            className="h-4 w-4 brandColor flex-shrink-0 ml-2"
+                            className="h-4 w-4 brandColor flex-shrink-0 ms-2"
                             aria-hidden="true"
                         />
                     </div>
@@ -209,19 +209,19 @@ const TimePicker = ({
             </PopoverTrigger>
 
             <PopoverContent
-                className="w-auto p-0"
+                className="w-auto p-0 rounded-2xl shadow-card overflow-hidden"
                 align="start"
                 onOpenAutoFocus={(e) => e.preventDefault()}
             >
                 {/* Time Select Container */}
-                <div className="flex bg-white rounded-lg">
+                <div className="flex bg-card text-card-foreground rounded-t-2xl">
                     {/* Hours Select */}
                     <TimeSelect
                         options={hourOptions}
                         selectedValue={tempHours}
                         onSelect={handleTempHoursChange}
                         label="Hours"
-                        className="border-r border-gray-200"
+                        className="border-e border-border"
                         disabledTimes={props.disabledTimes}
                         period={tempPeriod}
                         type="hours"
@@ -233,7 +233,7 @@ const TimePicker = ({
                         selectedValue={tempMinutes}
                         onSelect={handleTempMinutesChange}
                         label="Minutes"
-                        className={format12Hour ? "border-r border-gray-200" : ""}
+                        className={format12Hour ? "border-e border-border" : ""}
                         disabledTimes={props.disabledTimes}
                         period={tempPeriod}
                         type="minutes"
@@ -255,7 +255,7 @@ const TimePicker = ({
                 </div>
 
                 {/* Action buttons */}
-                <div className="flex justify-end gap-2 px-4 py-3 border-t bg-gray-50 rounded-b-lg">
+                <div className="flex justify-end gap-2 px-4 py-3 border-t border-border bg-muted/50 rounded-b-2xl">
                     <Button
                         type="button"
                         variant="outline"

@@ -1062,7 +1062,7 @@ const EditProject = ({ params }) => {
         return (
             <div className="space-y-4">
                 <Skeleton className="h-8 w-64" />
-                <div className="bg-white p-6 rounded-2xl border newBorderColor">
+                <div className="bg-card p-6 rounded-2xl shadow-card border border-border">
                     <div className="space-y-4">
                         <Skeleton className="h-12 w-full" />
                         <Skeleton className="h-12 w-full" />
@@ -1083,16 +1083,16 @@ const EditProject = ({ params }) => {
                         type="button"
                         onClick={() => router.back()}
                         aria-label={t("back")}
-                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg brandBg text-white flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity cursor-pointer mt-0.5"
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity cursor-pointer mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180" />
                     </button>
                 )}
                 <div className="flex flex-col gap-1 sm:gap-1.5 items-start justify-center">
-                    <h1 className="text-xl sm:text-2xl font-bold brandColor leading-tight">
+                    <h1 className="text-xl sm:text-2xl font-bold text-foreground leading-tight">
                         {t("editProject")}
                     </h1>
-                    <p className="text-xs sm:text-sm font-medium leadColor leading-relaxed sm:leading-normal">
+                    <p className="text-xs sm:text-sm font-medium text-muted-foreground leading-relaxed sm:leading-normal">
                         {t("editProjectSubtitle") || t("addProjectSubtitle")}
                     </p>
                 </div>
@@ -1101,7 +1101,7 @@ const EditProject = ({ params }) => {
             {/* Main Stepper + Content Layout */}
             <div className="flex flex-col lg:flex-row gap-3 sm:gap-6 items-start">
                 {/* Left Stepper Sidebar */}
-                <div className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-white rounded-2xl md:rounded-3xl border newBorderColor p-2 sm:p-3 lg:p-3 xl:p-4 flex flex-row lg:flex-col gap-2 lg:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar self-start">
+                <div className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-card rounded-2xl shadow-card border border-border p-2 sm:p-3 lg:p-3 xl:p-4 flex flex-row lg:flex-col gap-2 lg:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar self-start">
                     {steps.map((step, index) => {
                         const isActive = activeTab === step.id;
                         const isLocked = LOCKED_TABS.includes(step.id);
@@ -1112,23 +1112,23 @@ const EditProject = ({ params }) => {
                                 type="button"
                                 onClick={() => handleTabChange(step.id)}
                                 aria-disabled={isLocked}
-                                className={`${isLocked ? "opacity-70 cursor-not-allowed" : ""} shrink-0 lg:w-full text-left p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl lg:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer min-w-max lg:min-w-0 ${
+                                className={`${isLocked ? "opacity-70 cursor-not-allowed" : ""} shrink-0 lg:w-full text-start p-2.5 sm:p-3.5 lg:p-3 xl:p-4 rounded-xl flex items-center gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 transition-all duration-200 cursor-pointer min-w-max lg:min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                     isActive
-                                        ? "primaryBgLight12"
-                                        : "bg-transparent hover:bg-neutral-50/60"
+                                        ? "bg-primary/10"
+                                        : "bg-transparent hover:bg-muted/60"
                                 }`}
                             >
                                 <div
-                                    className={`w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full border-2 newBorderColor flex items-center justify-center shrink-0 transition-colors ${
+                                    className={`w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full border-2 border-border flex items-center justify-center shrink-0 transition-colors ${
                                         isCompleted
-                                            ? "primaryBg !border-transparent text-white"
-                                            : "bg-white brandColor"
+                                            ? "bg-primary !border-transparent text-primary-foreground"
+                                            : "bg-card text-foreground"
                                     }`}
                                 >
                                     {isLocked ? (
                                         <FiLock className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" aria-label={t("categoryLockedWhenEditing")} />
                                     ) : isCompleted ? (
-                                        <FiCheck className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white stroke-[2.5]" />
+                                        <FiCheck className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-primary-foreground stroke-[2.5]" />
                                     ) : (
                                         <span className="text-sm sm:text-base font-bold">
                                             {step.number}
@@ -1138,12 +1138,12 @@ const EditProject = ({ params }) => {
                                 <div className="min-w-0 flex-1 flex flex-col gap-0.5">
                                     <p
                                         className={`text-xs sm:text-sm lg:text-base font-bold leading-tight whitespace-nowrap lg:truncate ${
-                                            isActive ? "primaryColor" : "brandColor"
+                                            isActive ? "text-primary" : "text-foreground"
                                         }`}
                                     >
                                         {step.title}
                                     </p>
-                                    <p className="text-[11px] sm:text-xs lg:text-sm font-medium leading-tight leadColor whitespace-nowrap lg:truncate hidden sm:block">
+                                    <p className="text-[11px] sm:text-xs lg:text-sm font-medium leading-tight text-muted-foreground whitespace-nowrap lg:truncate hidden sm:block">
                                         {step.subtitle}
                                     </p>
                                 </div>
@@ -1158,15 +1158,15 @@ const EditProject = ({ params }) => {
                         {/* Step Card Header */}
                         <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 px-2 sm:px-0">
                             <div className="flex-1 flex flex-col justify-start items-start gap-1">
-                                <h2 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">
+                                <h2 className="text-foreground text-lg sm:text-xl font-bold leading-tight sm:leading-6">
                                     {currentStepInfo.headerTitle}
                                 </h2>
-                                <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">
+                                <p className="text-muted-foreground text-sm sm:text-base font-medium leading-5 sm:leading-6">
                                     {currentStepInfo.headerSubtitle}
                                 </p>
                             </div>
-                            <div className="px-3 py-1 sm:px-4 sm:py-1 primaryBgLight12 rounded-full flex justify-center items-center shrink-0 self-start sm:self-auto">
-                                <span className="primaryColor text-xs sm:text-sm font-bold leading-4 tracking-wider uppercase">
+                            <div className="px-3 py-1 sm:px-4 sm:py-1 bg-primary/10 rounded-full flex justify-center items-center shrink-0 self-start sm:self-auto">
+                                <span className="text-primary text-xs sm:text-sm font-bold leading-4 tracking-wider uppercase">
                                     {t("step")} {currentStepInfo.number} {t("of")} {steps.length}
                                 </span>
                             </div>
@@ -1281,9 +1281,9 @@ const EditProject = ({ params }) => {
                                     type="button"
                                     onClick={handlePrevStep}
                                     disabled={showLoader}
-                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-medium text-sm sm:text-base leading-5 sm:leading-6 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 brandColor rtl:rotate-180" />
+                                    <FiArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-foreground rtl:rotate-180" />
                                     <span>{t("back")}</span>
                                 </button>
                             ) : (
@@ -1298,11 +1298,11 @@ const EditProject = ({ params }) => {
                                     type="button"
                                     onClick={() => handleUpdateProject({ isDraft: true })}
                                     disabled={showLoader}
-                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg border brandBorder brandColor text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     {showLoader && activeAction === "draft" ? (
                                         <div className="flex items-center gap-2">
-                                            <svg className="animate-spin h-4 w-4 brandColor" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <svg className="animate-spin h-4 w-4 text-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                             </svg>
@@ -1310,7 +1310,7 @@ const EditProject = ({ params }) => {
                                         </div>
                                     ) : (
                                         <>
-                                            <FiSave className="w-4 h-4 brandColor" />
+                                            <FiSave className="w-4 h-4 text-foreground" />
                                             <span>{t("saveAsDraft")}</span>
                                         </>
                                     )}
@@ -1321,11 +1321,11 @@ const EditProject = ({ params }) => {
                                 type="button"
                                 onClick={handleNextStep}
                                 disabled={showLoader}
-                                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 brandBg rounded-lg text-white text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-primary rounded-xl text-primary-foreground text-sm sm:text-base font-medium leading-5 sm:leading-6 flex justify-center items-center gap-1.5 hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {showLoader && activeAction === "submit" ? (
                                     <div className="flex items-center gap-2">
-                                        <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <svg className="animate-spin h-4 w-4 text-primary-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                         </svg>
@@ -1336,7 +1336,7 @@ const EditProject = ({ params }) => {
                                 ) : (
                                     <>
                                         <span>{t("continue")}</span>
-                                        <FiArrowRight className="w-4 h-4 text-white rtl:rotate-180" />
+                                        <FiArrowRight className="w-4 h-4 text-primary-foreground rtl:rotate-180" />
                                     </>
                                 )}
                             </button>

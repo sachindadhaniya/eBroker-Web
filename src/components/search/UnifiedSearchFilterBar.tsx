@@ -13,7 +13,7 @@ interface Props {
 
 export const UnifiedSearchFilterBar: React.FC<Props> = ({
   onSearchChange,
-  initialFilters = {},
+  initialFilters = {} as Record<string, any>,
   totalCount = 0,
 }) => {
   const [vertical, setVertical] = useState<string>(initialFilters.vertical || 'BUY');
@@ -74,10 +74,10 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-200 shadow-xl p-4 md:p-6 space-y-4">
+    <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-card p-4 md:p-6 space-y-4">
       {/* Top: Vertical Selector */}
-      <div className="flex items-center justify-between border-b border-gray-100 pb-3 flex-wrap gap-2">
-        <div className="flex items-center gap-1.5 p-1 bg-gray-100/80 rounded-2xl">
+      <div className="flex items-center justify-between border-b border-border pb-3 flex-wrap gap-2">
+        <div className="flex items-center gap-1.5 p-1 bg-muted/70 rounded-xl">
           {verticals.map((v) => (
             <button
               key={v.id}
@@ -85,10 +85,10 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
                 setVertical(v.id);
                 handleApply({ vertical: v.id });
               }}
-              className={`py-2 px-4 rounded-xl text-xs font-bold transition ${
+              className={`py-2 px-4 rounded-lg text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 vertical === v.id
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-primary text-primary-foreground shadow-soft-xs'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {v.label}
@@ -99,7 +99,7 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
         {/* Save Search Button */}
         <button
           onClick={() => setIsAlertModalOpen(true)}
-          className="py-2 px-4 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-xl text-xs flex items-center gap-1.5 transition border border-blue-200"
+          className="py-2 px-4 bg-primary/10 hover:bg-primary/15 text-primary font-bold rounded-xl text-xs flex items-center gap-1.5 transition border border-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Bell className="w-3.5 h-3.5" /> Save Search & Get Alerts
         </button>
@@ -109,27 +109,27 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         {/* City Input */}
         <div className="md:col-span-3 relative">
-          <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-3.5" />
+          <MapPin className="w-4 h-4 text-muted-foreground absolute start-3 top-3.5" />
           <input
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
             onBlur={() => handleApply()}
             placeholder="City (e.g. Mumbai)"
-            className="w-full pl-9 pr-3 py-2.5 border rounded-xl text-xs font-semibold focus:ring-2 focus:ring-blue-500"
+            className="w-full ps-9 pe-3 py-2.5 bg-muted/50 border border-input text-foreground placeholder:text-muted-foreground rounded-xl text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
 
         {/* Query Input */}
         <div className="md:col-span-6 relative">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3.5" />
+          <Search className="w-4 h-4 text-muted-foreground absolute start-3 top-3.5" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleApply()}
             placeholder="Search localities, landmarks, builder projects (e.g. Bandra West)"
-            className="w-full pl-9 pr-3 py-2.5 border rounded-xl text-xs font-semibold focus:ring-2 focus:ring-blue-500"
+            className="w-full ps-9 pe-3 py-2.5 bg-muted/50 border border-input text-foreground placeholder:text-muted-foreground rounded-xl text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
 
@@ -137,7 +137,7 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
         <div className="md:col-span-3">
           <button
             onClick={() => handleApply()}
-            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-md flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl text-xs transition shadow-soft-sm flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Search className="w-4 h-4" /> Search {totalCount > 0 ? `(${totalCount.toLocaleString()})` : ''}
           </button>
@@ -148,15 +148,15 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
       <div className="flex items-center justify-between flex-wrap gap-3 pt-2 text-xs">
         {/* BHK Chips */}
         <div className="flex items-center gap-1">
-          <span className="text-gray-400 font-semibold mr-1">BHK:</span>
+          <span className="text-muted-foreground font-semibold me-1">BHK:</span>
           {bhkOptions.map((b) => (
             <button
               key={b}
               onClick={() => toggleBhk(b)}
-              className={`py-1 px-3 rounded-lg border font-bold transition ${
+              className={`py-1 px-3 rounded-lg border font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 selectedBhk.includes(b)
-                  ? 'bg-blue-600 text-white border-blue-600'
-                  : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-card text-foreground border-border hover:bg-muted'
               }`}
             >
               {b} BHK
@@ -166,7 +166,7 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
 
         {/* Budget Pills */}
         <div className="flex items-center gap-1 overflow-x-auto">
-          <span className="text-gray-400 font-semibold mr-1">Budget:</span>
+          <span className="text-muted-foreground font-semibold me-1">Budget:</span>
           {priceBrackets.map((p) => (
             <button
               key={p.id}
@@ -174,10 +174,10 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
                 setPriceBracket(p.id);
                 handleApply({ price_bracket: p.id });
               }}
-              className={`py-1 px-2.5 rounded-lg border font-semibold whitespace-nowrap transition ${
+              className={`py-1 px-2.5 rounded-lg border font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 priceBracket === p.id
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-card text-foreground border-border hover:bg-muted'
               }`}
             >
               {p.label}
@@ -186,9 +186,9 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
         </div>
 
         {/* Right side toggles: RERA & Area Unit */}
-        <div className="flex items-center gap-3 ml-auto">
+        <div className="flex items-center gap-3 ms-auto">
           {/* RERA verified only */}
-          <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gray-700 select-none">
+          <label className="flex items-center gap-1.5 cursor-pointer font-bold text-foreground select-none">
             <input
               type="checkbox"
               checked={reraOnly}
@@ -196,9 +196,9 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
                 setReraOnly(e.target.checked);
                 handleApply({ reraOnly: e.target.checked });
               }}
-              className="w-4 h-4 text-emerald-600 rounded"
+              className="w-4 h-4 accent-emerald-600 rounded"
             />
-            <span className="text-emerald-700 flex items-center gap-1">
+            <span className="text-success flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" /> RERA Only
             </span>
           </label>
@@ -210,7 +210,7 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
               setAreaUnit(e.target.value);
               handleApply({ area_unit: e.target.value });
             }}
-            className="p-1 border rounded-lg bg-white text-gray-700 font-semibold"
+            className="p-1.5 border border-input rounded-lg bg-card text-foreground font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="sq_ft">Sq.Ft</option>
             <option value="vaar">Vaar (Gaj)</option>
@@ -225,7 +225,7 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
               setSortBy(e.target.value);
               handleApply({ sortBy: e.target.value });
             }}
-            className="p-1 border rounded-lg bg-white text-gray-700 font-bold"
+            className="p-1.5 border border-input rounded-lg bg-card text-foreground font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="relevance">Sort: Recommended Ranking</option>
             <option value="price_asc">Price: Low to High</option>

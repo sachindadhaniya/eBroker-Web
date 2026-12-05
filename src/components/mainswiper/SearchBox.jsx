@@ -214,10 +214,10 @@ const SearchBox = ({
 
     const renderFilterActions = () => (
         <div className="flex justify-end gap-3">
-            <Button variant="ghost" onClick={handleClearFiltersInternal} className="text-gray-700 hover:bg-gray-100">
+            <Button variant="ghost" onClick={handleClearFiltersInternal} className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
                 {t('clear')}
             </Button>
-            <Button onClick={handleApplyFiltersInternal} className="bg-gray-900 text-white hover:bg-gray-700 px-5">
+            <Button onClick={handleApplyFiltersInternal} className="bg-primary text-primary-foreground hover:bg-primary/90 px-5 rounded-xl shadow-soft-xs focus-visible:ring-2 focus-visible:ring-ring">
                 {t('applyFilter')}
             </Button>
         </div>
@@ -227,9 +227,9 @@ const SearchBox = ({
         <>
             {/* Property Type Select (Sell/Rent/All) */}
             <div className="lg:col-span-1">
-                <Label htmlFor="propertyType" className="block text-sm font-medium text-gray-700 mb-1">{t('sellOrRent')}</Label>
+                <Label htmlFor="propertyType" className="block text-sm font-medium text-foreground mb-1.5">{t('sellOrRent')}</Label>
                 <Select value={propertyType} onValueChange={onPropertyTypeChange}>
-                    <SelectTrigger id="propertyType" className="!shadow-none w-full bg-gray-100 border-gray-200 rounded-md h-11 focus:ring-0 focus:border-none focus-visible:ring-0 text-sm md:text-base">
+                    <SelectTrigger id="propertyType" className="!shadow-none w-full bg-muted/60 dark:bg-muted/40 border border-input rounded-xl h-11 text-foreground focus-visible:ring-2 focus-visible:ring-ring text-sm md:text-base">
                         <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -241,9 +241,9 @@ const SearchBox = ({
             </div>
             {/* Category Select */}
             <div className="lg:col-span-1">
-                <Label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">{t('category')}</Label>
+                <Label htmlFor="category" className="block text-sm font-medium text-foreground mb-1.5">{t('category')}</Label>
                 <Select value={selectedCategory} onValueChange={onCategoryChange}>
-                    <SelectTrigger id="category" className="!shadow-none w-full bg-gray-100 border-gray-200 rounded-md h-11 focus:ring-0 focus:border-none focus-visible:ring-0 text-sm md:text-base">
+                    <SelectTrigger id="category" className="!shadow-none w-full bg-muted/60 dark:bg-muted/40 border border-input rounded-xl h-11 text-foreground focus-visible:ring-2 focus-visible:ring-ring text-sm md:text-base">
                         <SelectValue placeholder={t('selectCategory')} />
                     </SelectTrigger>
                     <SelectContent className='max-w-min'>
@@ -255,7 +255,7 @@ const SearchBox = ({
                         )}
                         {/* 'Load More' button section */}
                         {hasMoreCategories && (
-                            <div className="p-2 text-center border-t border-gray-200 mt-1">
+                            <div className="p-2 text-center border-t border-border mt-1">
                                 <Button
                                     variant="link"
                                     onClick={handleLoadMoreCategories}
@@ -271,14 +271,14 @@ const SearchBox = ({
             </div>
             {/* Location Input - Custom Autocomplete */}
             <div className="lg:col-span-1">
-                <Label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">{t('location') || 'Location'}</Label>
+                <Label htmlFor="location" className="block text-sm font-medium text-foreground mb-1.5">{t('location') || 'Location'}</Label>
                 <div className="relative">
                     <CustomLocationAutocomplete
                         value={resolvedCity || resolvedState || resolvedCountry || resolvedLocationInput || ''}
                         onChange={(e) => resolvedOnCityChange(e.target.value)}
                         onPlaceSelect={handlePlaceSelect}
                         placeholder={t('enterLocation')}
-                        className="!shadow-none w-full text-sm md:text-base bg-gray-100 newBorder rounded-md h-11 px-3 focus:outline-none"
+                        className="!shadow-none w-full text-sm md:text-base bg-muted/60 dark:bg-muted/40 border border-input text-foreground placeholder:text-muted-foreground rounded-xl h-11 px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         debounceMs={1000}
                         maxResults={10}
                     />
@@ -292,17 +292,17 @@ const SearchBox = ({
         <div className="relative w-full container">
             {/* --- Top Row Filters Container --- */}
             <div
-                className={`bg-white ${className} p-3 md:p-6 w-full relative z-10 transition-all duration-300 ease-in-out `}
+                className={`bg-card text-card-foreground border border-border rounded-2xl shadow-card ${className} p-4 md:p-6 w-full relative z-10 transition-all duration-300 ease-in-out`}
             >
                 {/* 99acres-Style Intent Tabs Row */}
-                <div className="flex items-center overflow-x-auto no-scrollbar border-b border-gray-100 pb-2 mb-3 gap-1 sm:gap-2">
+                <div className="flex items-center overflow-x-auto no-scrollbar border-b border-border pb-2.5 mb-4 gap-1.5 sm:gap-2">
                     <button
                         type="button"
                         onClick={() => {
                             setActiveIntentTab('buy');
                             onPropertyTypeChange?.('Sell');
                         }}
-                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${(activeIntentTab === 'buy' || propertyType === 'Sell' || propertyType === '0') ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                        className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-all relative whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${(activeIntentTab === 'buy' || propertyType === 'Sell' || propertyType === '0') ? 'text-primary border-b-2 border-primary font-bold bg-primary/5 dark:bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                     >
                         {t('buy') || 'Buy'}
                     </button>
@@ -312,7 +312,7 @@ const SearchBox = ({
                             setActiveIntentTab('rent');
                             onPropertyTypeChange?.('Rent');
                         }}
-                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${(activeIntentTab === 'rent' || propertyType === 'Rent' || propertyType === '1') ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                        className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-all relative whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${(activeIntentTab === 'rent' || propertyType === 'Rent' || propertyType === '1') ? 'text-primary border-b-2 border-primary font-bold bg-primary/5 dark:bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                     >
                         {t('rent') || 'Rent'}
                     </button>
@@ -322,10 +322,10 @@ const SearchBox = ({
                             setActiveIntentTab('newLaunch');
                             onPostedSinceChange?.('lastMonth');
                         }}
-                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${activeIntentTab === 'newLaunch' ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                        className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-all relative whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeIntentTab === 'newLaunch' ? 'text-primary border-b-2 border-primary font-bold bg-primary/5 dark:bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                     >
                         <span>{t('newLaunch') || 'New Launch'}</span>
-                        <span className="ml-1 text-red-500 font-bold">*</span>
+                        <span className="ms-1 text-destructive font-bold">*</span>
                     </button>
                     <button
                         type="button"
@@ -335,7 +335,7 @@ const SearchBox = ({
                             if (comm) onCategoryChange?.(comm.id);
                             else onKeywordsChange?.('Commercial');
                         }}
-                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${activeIntentTab === 'commercial' ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                        className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-all relative whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeIntentTab === 'commercial' ? 'text-primary border-b-2 border-primary font-bold bg-primary/5 dark:bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                     >
                         {t('commercial') || 'Commercial'}
                     </button>
@@ -347,7 +347,7 @@ const SearchBox = ({
                             if (plot) onCategoryChange?.(plot.id);
                             else onKeywordsChange?.('Plot');
                         }}
-                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${activeIntentTab === 'plots' ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                        className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-all relative whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeIntentTab === 'plots' ? 'text-primary border-b-2 border-primary font-bold bg-primary/5 dark:bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                     >
                         {t('plotLand') || 'Plots/Land'}
                     </button>
@@ -357,17 +357,17 @@ const SearchBox = ({
                             setActiveIntentTab('projects');
                             router.push('/projects');
                         }}
-                        className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-t-md transition-all relative whitespace-nowrap ${activeIntentTab === 'projects' ? 'text-blue-600 border-b-2 border-blue-600 font-bold bg-blue-50/30' : 'text-gray-600 hover:text-gray-900'}`}
+                        className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-all relative whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeIntentTab === 'projects' ? 'text-primary border-b-2 border-primary font-bold bg-primary/5 dark:bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
                     >
                         {t('projects') || 'Projects'}
                     </button>
                     <button
                         type="button"
                         onClick={() => router.push('/post-property')}
-                        className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-full border border-emerald-400 shadow-sm transition-all whitespace-nowrap transform hover:scale-[1.02]"
+                        className="ms-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-success bg-success-soft hover:bg-success/15 rounded-full border border-success/30 shadow-soft-xs transition-all whitespace-nowrap transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <span>{t('postProperty') || 'Post Property'}</span>
-                        <span className="bg-emerald-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
+                        <span className="bg-success text-success-foreground text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
                             {t('free') || 'FREE'}
                         </span>
                     </button>
@@ -379,7 +379,7 @@ const SearchBox = ({
                         id="mobileKeywords"
                         type="text"
                         placeholder={t('enterKeywords')}
-                        className="!shadow-none min-w-0 flex-1 text-sm bg-gray-100 newBorder rounded-md h-11 focus:ring-0 focus:border-none focus-visible:ring-0"
+                        className="!shadow-none min-w-0 flex-1 text-sm bg-muted/60 dark:bg-muted/40 border border-input text-foreground placeholder:text-muted-foreground rounded-xl h-11 focus-visible:ring-2 focus-visible:ring-ring"
                         value={keywords}
                         onChange={(e) => onKeywordsChange?.(e.target.value)}
                     />
@@ -387,7 +387,7 @@ const SearchBox = ({
                         <Button
                             type="button"
                             variant="outline"
-                            className="h-11 w-11 shrink-0 border-gray-300 text-gray-700 border-[1.5px] brandBorder p-0 hover:brandBg hover:text-white"
+                            className="h-11 w-11 shrink-0 border-border text-foreground border-[1.5px] brandBorder rounded-xl p-0 hover:brandBg hover:text-white focus-visible:ring-2 focus-visible:ring-ring"
                             onClick={() => onShowAdvancedFiltersChange?.(!showAdvancedFilters)}
                             aria-label={t('smartFilters')}
                             aria-expanded={showAdvancedFilters}
@@ -399,7 +399,7 @@ const SearchBox = ({
                         <button
                             type="button"
                             onClick={handleApplyFiltersInternal}
-                            className="h-11 w-11 shrink-0 brandBg text-white flex items-center justify-center hover:primaryBg rounded-lg"
+                            className="h-11 w-11 shrink-0 brandBg text-white flex items-center justify-center hover:primaryBg rounded-xl shadow-soft-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label={t('search')}
                         >
                             <Image src={searchIcon} width={20} height={20} className='w-5 h-5' alt='searchButton' />
@@ -413,12 +413,12 @@ const SearchBox = ({
                     {renderBasicFilterFields()}
                     {/* Keywords Input */}
                     <div className="lg:col-span-1">
-                        <Label htmlFor="keywords" className="block text-sm font-medium text-gray-700 mb-1">{t('keywords') || 'Keywords'}</Label>
+                        <Label htmlFor="keywords" className="block text-sm font-medium text-foreground mb-1.5">{t('keywords') || 'Keywords'}</Label>
                         <Input
                             id="keywords"
                             type="text"
                             placeholder={t('enterKeywords')}
-                            className="!shadow-none w-full text-sm md:text-base bg-gray-100 newBorder rounded-md h-11 focus:ring-0 focus:border-none focus-visible:ring-0"
+                            className="!shadow-none w-full text-sm md:text-base bg-muted/60 dark:bg-muted/40 border border-input text-foreground placeholder:text-muted-foreground rounded-xl h-11 focus-visible:ring-2 focus-visible:ring-ring"
                             value={keywords}
                             onChange={(e) => onKeywordsChange?.(e.target.value)}
                         />
@@ -428,7 +428,7 @@ const SearchBox = ({
                         <div className="lg:col-span-1">
                             <Button
                                 variant="outline"
-                                className="w-full h-11 border-gray-300 text-gray-700 border-[1.5px] brandBorder flex items-center justify-center gap-2 hover:brandBg hover:text-white text-sm md:text-base"
+                                className="w-full h-11 border-border text-foreground border-[1.5px] brandBorder rounded-xl flex items-center justify-center gap-2 hover:brandBg hover:text-white text-sm md:text-base focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => onShowAdvancedFiltersChange?.(!showAdvancedFilters)}
                                 aria-expanded={showAdvancedFilters}
                             >
@@ -445,7 +445,7 @@ const SearchBox = ({
                         <div className="lg:col-span-1">
                             <button
                                 onClick={handleApplyFiltersInternal}
-                                className="w-full h-11 brandBg text-white flex items-center justify-center gap-2 hover:primaryBg text-sm md:text-base rtl:flex-row-reverse rounded-lg"
+                                className="w-full h-11 brandBg text-white flex items-center justify-center gap-2 hover:primaryBg text-sm md:text-base rtl:flex-row-reverse rounded-xl shadow-soft-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <Image src={searchIcon} width={20} height={20} className='w-5 h-5' alt='searchButton' />
                                 <div>{t('search')}</div>
@@ -455,9 +455,9 @@ const SearchBox = ({
                 </div>
 
                 {/* 99acres-Style Recent Searches & Continue Browsing Section */}
-                <div className="mt-3 pt-3 border-t border-gray-100 hidden md:flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="mt-4 pt-3 border-t border-border hidden md:flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-gray-500 font-medium">{t('recentSearches') || 'Recent searches:'}</span>
+                        <span className="text-muted-foreground font-medium">{t('recentSearches') || 'Recent searches:'}</span>
                         <button
                             type="button"
                             onClick={() => {
@@ -465,14 +465,14 @@ const SearchBox = ({
                                 onKeywordsChange?.('3 BHK');
                                 onPropertyTypeChange?.('Sell');
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted hover:bg-muted/80 text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            <FaRegClock className="text-gray-400" size={11} />
+                            <FaRegClock className="text-muted-foreground" size={11} />
                             <span>Buy in Ahmedabad, 3 BHK</span>
                         </button>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-gray-500 font-medium">{t('continueBrowsing') || 'Continue browsing...'}</span>
+                        <span className="text-muted-foreground font-medium">{t('continueBrowsing') || 'Continue browsing...'}</span>
                         {['Rajkot', 'Ahmedabad', 'Mumbai', 'Surat'].map((c) => (
                             <button
                                 key={c}
@@ -481,7 +481,7 @@ const SearchBox = ({
                                     resolvedOnCityChange(c);
                                     onPropertyTypeChange?.('Sell');
                                 }}
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <BiMapPin size={11} />
                                 <span>Buy in {c}</span>
@@ -492,8 +492,8 @@ const SearchBox = ({
             </div>
 
             <Drawer open={isMobileView && showAdvancedFilters && !externalSmartFilters} onOpenChange={onShowAdvancedFiltersChange}>
-                <DrawerContent className="h-[50vh] md:hidden">
-                    <DrawerHeader className="shrink-0 border-b border-gray-100 pb-3">
+                <DrawerContent className="h-[50vh] md:hidden bg-card text-card-foreground border-border">
+                    <DrawerHeader className="shrink-0 border-b border-border pb-3">
                         <DrawerTitle>{t('smartFilters')}</DrawerTitle>
                     </DrawerHeader>
                     <div className="min-h-0 flex-1 overflow-y-auto px-2 py-4">
@@ -501,7 +501,7 @@ const SearchBox = ({
                             {renderBasicFilterFields()}
                         </div>
                     </div>
-                    <DrawerFooter className="shrink-0 border-t border-gray-200 bg-white px-4 py-3">
+                    <DrawerFooter className="shrink-0 border-t border-border bg-card px-4 py-3">
                         {renderFilterActions()}
                     </DrawerFooter>
                 </DrawerContent>

@@ -2,23 +2,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const PropertyCardSkeleton = () => {
     return (
-        <div className="group bg-white rounded-2xl overflow-hidden border newBorderColor hover:shadow-lg transition-shadow duration-300 flex flex-col">
+        <div className="group bg-card text-card-foreground rounded-2xl overflow-hidden border newBorderColor shadow-card transition-shadow duration-300 flex flex-col">
             {/* Image section with badges */}
             <div className="relative">
                 <Skeleton className="w-full h-56 object-cover rounded-t-2xl" />
 
                 {/* Top badges container */}
-                <div className="absolute top-3 left-3 right-3 flex justify-between items-start">
+                <div className="absolute top-3 start-3 end-3 flex justify-between items-start">
                     {/* Featured badge */}
-                    <Skeleton className="h-8 w-24 rounded-[8px]" />
+                    <Skeleton className="h-8 w-24 rounded-xl" />
 
                     {/* Favorite button */}
-                    <Skeleton className="h-9 w-9 rounded-md" />
+                    <Skeleton className="h-9 w-9 rounded-xl" />
                 </div>
 
                 {/* Category badge */}
-                <div className="absolute bottom-3 left-3">
-                    <Skeleton className="h-7 w-24 rounded-md" />
+                <div className="absolute bottom-3 start-3">
+                    <Skeleton className="h-7 w-24 rounded-xl" />
                 </div>
             </div>
 
@@ -26,7 +26,7 @@ const PropertyCardSkeleton = () => {
             <div className="flex flex-col flex-grow">
                 {/* Title and location */}
                 <div className="p-4 flex justify-between items-start mb-2">
-                    <div className="flex-1 mr-2">
+                    <div className="flex-1 me-2">
                         <Skeleton className="h-5 w-full mb-2" /> {/* Title */}
                         <Skeleton className="h-4 w-3/4" /> {/* Location */}
                     </div>
@@ -35,7 +35,7 @@ const PropertyCardSkeleton = () => {
                 </div>
 
                 {/* Parameters/features */}
-                <div className="px-4 py-2 grid grid-cols-4 gap-2 border-y-2 border-gray-100">
+                <div className="px-4 py-2 grid grid-cols-4 gap-2 border-y-2 border-border">
                     {[...Array(4)].map((_, index) => (
                         <div key={index} className="flex flex-col items-center justify-center gap-1">
                             <Skeleton className="h-6 w-6 rounded-full" /> {/* Icon */}

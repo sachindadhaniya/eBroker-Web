@@ -8,10 +8,10 @@ import { portalGet, portalPost, portalError } from "@/api/portalApi";
 const money = (value) => `₹${Number(value || 0).toLocaleString("en-IN")}`;
 const statusStyle = (status) =>
   status === "APPROVED"
-    ? "bg-emerald-50 text-emerald-700"
+    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
     : status === "PENDING"
-      ? "bg-amber-50 text-amber-700"
-      : "bg-slate-100 text-slate-600";
+      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+      : "bg-muted text-muted-foreground";
 
 function RequestReview({ id, role, userId, canReview, onClose }) {
   const [notes, setNotes] = useState("");
@@ -57,87 +57,87 @@ function RequestReview({ id, role, userId, canReview, onClose }) {
         if (e.key === "Escape" && !mutation.isPending) onClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl border border-border bg-card text-card-foreground p-6 shadow-soft-lg">
         <div className="flex items-center justify-between">
-          <h2 id="request-review-title" className="text-lg font-semibold">
+          <h2 id="request-review-title" className="text-lg font-semibold text-foreground">
             {request?.reference || "Booking request"}
           </h2>
           <button
             onClick={onClose}
             disabled={mutation.isPending}
             aria-label="Close booking details"
-            className="p-2"
+            className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             ✕
           </button>
         </div>
         {query.isPending ? (
-          <p role="status">Loading booking details…</p>
+          <p role="status" className="text-muted-foreground">Loading booking details…</p>
         ) : query.isError ? (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="text-destructive">
             {portalError(query.error)}
           </p>
         ) : (
           <>
-            <div className="rounded-xl border p-4 text-sm">
+            <div className="rounded-xl border border-border bg-background p-4 text-sm">
               <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold">{request.buyer_name}</p>
+                <p className="font-semibold text-foreground">{request.buyer_name}</p>
                 <span
-                  className={`rounded px-2 py-1 text-xs ${statusStyle(request.status)}`}
+                  className={`rounded-md px-2 py-1 text-xs font-medium ${statusStyle(request.status)}`}
                 >
                   {request.status}
                 </span>
               </div>
-              <p className="mt-1 text-slate-500">{request.buyer_phone}</p>
-              <p className="mt-3">
+              <p className="mt-1 text-muted-foreground">{request.buyer_phone}</p>
+              <p className="mt-3 text-foreground">
                 {request.project?.title} · Unit {request.unit?.unit_number}
               </p>
-              <p className="mt-1">
+              <p className="mt-1 text-foreground">
                 Requested base price:{" "}
                 <strong>{money(request.base_price)}</strong>
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Original hold expiry:{" "}
                 {new Date(request.hold_expires_at).toLocaleString()}
               </p>
               {request.notes && (
-                <p className="mt-3 whitespace-pre-wrap text-slate-600">
+                <p className="mt-3 whitespace-pre-wrap text-muted-foreground">
                   {request.notes}
                 </p>
               )}
             </div>
             {pending && (
               <div className="space-y-3">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   {canReview
                     ? "Approval creates a confirmed booking and its payment schedule. It does not record a payment."
                     : "The builder must approve this request before the original hold expires."}
                 </p>
                 {canReview && !request.customer_id && (
-                  <label className="block text-sm">
+                  <label className="block text-sm text-foreground">
                     Registered buyer customer ID (optional)
                     <input
                       type="number"
                       min="1"
                       value={customerId}
                       onChange={(e) => setCustomerId(e.target.value)}
-                      className="mt-1 w-full rounded-lg border px-3 py-2"
+                      className="mt-1.5 w-full rounded-xl border border-input bg-background text-foreground px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
-                    <span className="mt-1 block text-xs text-slate-500">
+                    <span className="mt-1 block text-xs text-muted-foreground">
                       The system first checks for a matching registered phone
                       number. Supply an existing customer ID if needed; its
                       phone must match the buyer.
                     </span>
                   </label>
                 )}
-                <label className="block text-sm">
+                <label className="block text-sm text-foreground">
                   Review or withdrawal reason
                   <textarea
                     rows={2}
                     maxLength={3000}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="mt-1 w-full rounded-lg border px-3 py-2"
+                    className="mt-1.5 w-full rounded-xl border border-input bg-background text-foreground px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     placeholder="Required when rejecting or withdrawing"
                   />
                 </label>
@@ -145,7 +145,7 @@ function RequestReview({ id, role, userId, canReview, onClose }) {
                   <button
                     disabled={mutation.isPending || !notes.trim()}
                     onClick={() => mutation.mutate("CANCELLED")}
-                    className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40"
+                    className="rounded-xl border border-border bg-card text-foreground hover:bg-muted px-3 py-2 text-sm disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Withdraw request
                   </button>
@@ -154,14 +154,14 @@ function RequestReview({ id, role, userId, canReview, onClose }) {
                       <button
                         disabled={mutation.isPending || !notes.trim()}
                         onClick={() => mutation.mutate("REJECTED")}
-                        className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 disabled:opacity-40"
+                        className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive hover:bg-destructive/20 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         Reject request
                       </button>
                       <button
                         disabled={mutation.isPending}
                         onClick={() => mutation.mutate("APPROVED")}
-                        className="rounded-lg bg-[#7367F0] px-3 py-2 text-sm font-semibold text-white disabled:opacity-40"
+                        className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {mutation.isPending ? "Saving…" : "Approve booking"}
                       </button>
@@ -173,7 +173,7 @@ function RequestReview({ id, role, userId, canReview, onClose }) {
             {mutation.isError && (
               <p
                 role="alert"
-                className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive"
               >
                 {portalError(mutation.error)}
               </p>
@@ -181,13 +181,13 @@ function RequestReview({ id, role, userId, canReview, onClose }) {
             {message && (
               <p
                 role="status"
-                className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
+                className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3 text-sm text-emerald-700 dark:text-emerald-300"
               >
                 {message}
               </p>
             )}
             {request.booking && (
-              <div className="rounded-xl bg-emerald-50 p-4 text-sm">
+              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-4 text-sm text-emerald-700 dark:text-emerald-300">
                 <p className="font-semibold">
                   Confirmed booking: {request.booking.booking_reference}
                 </p>
@@ -203,10 +203,10 @@ function RequestReview({ id, role, userId, canReview, onClose }) {
             )}
             {query.data?.schedules?.length > 0 && (
               <div className="overflow-x-auto">
-                <h3 className="mb-2 font-semibold">Payment schedule</h3>
-                <table className="w-full text-left text-xs">
+                <h3 className="mb-2 font-semibold text-foreground">Payment schedule</h3>
+                <table className="w-full text-start text-xs">
                   <thead>
-                    <tr>
+                    <tr className="text-muted-foreground">
                       {[
                         "Milestone",
                         "Demand",
@@ -214,26 +214,26 @@ function RequestReview({ id, role, userId, canReview, onClose }) {
                         "Due date",
                         "Status",
                       ].map((title) => (
-                        <th className="border-b px-2 py-2" key={title}>
+                        <th className="border-b border-border px-2 py-2" key={title}>
                           {title}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="text-foreground">
                     {query.data.schedules.map((s) => (
                       <tr key={s.id}>
-                        <td className="border-b px-2 py-2">
+                        <td className="border-b border-border px-2 py-2">
                           {s.milestone_name}
                         </td>
-                        <td className="border-b px-2 py-2">
+                        <td className="border-b border-border px-2 py-2">
                           {money(s.total_demand)}
                         </td>
-                        <td className="border-b px-2 py-2">
+                        <td className="border-b border-border px-2 py-2">
                           {money(s.amount_paid)}
                         </td>
-                        <td className="border-b px-2 py-2">{s.due_date}</td>
-                        <td className="border-b px-2 py-2">
+                        <td className="border-b border-border px-2 py-2">{s.due_date}</td>
+                        <td className="border-b border-border px-2 py-2">
                           {s.payment_status}
                         </td>
                       </tr>
@@ -243,16 +243,16 @@ function RequestReview({ id, role, userId, canReview, onClose }) {
               </div>
             )}
             <div>
-              <h3 className="mb-2 text-sm font-semibold">Request history</h3>
+              <h3 className="mb-2 text-sm font-semibold text-foreground">Request history</h3>
               <ul className="space-y-3 text-xs">
                 {query.data?.events?.map((event) => (
                   <li key={event.id}>
-                    <p className="font-medium">
+                    <p className="font-medium text-foreground">
                       {event.to_status} ·{" "}
                       {new Date(event.created_at).toLocaleString()}
                     </p>
                     {event.notes && (
-                      <p className="mt-1 whitespace-pre-wrap text-slate-500">
+                      <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
                         {event.notes}
                       </p>
                     )}
@@ -290,14 +290,14 @@ export default function PortalBookingDesk({ role = "builder-team" }) {
     <section className="space-y-5">
       <div className="flex flex-wrap justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Booking requests</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-xl font-bold text-foreground">Booking requests</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Track buyer requests and builder decisions against held units.
           </p>
         </div>
         <CustomLink
           href={role === "builder" ? "/builder/matrix" : "/builder-team/matrix"}
-          className="rounded-lg bg-[#7367F0] px-4 py-2 text-sm font-semibold text-white"
+          className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Open unit inventory
         </CustomLink>
@@ -310,7 +310,7 @@ export default function PortalBookingDesk({ role = "builder-team" }) {
             setStatus(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border bg-white px-3 py-2 text-sm"
+          className="rounded-xl border border-input bg-background text-foreground px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <option value="">All requests</option>
           {["PENDING", "APPROVED", "REJECTED", "CANCELLED", "EXPIRED"].map(
@@ -322,26 +322,26 @@ export default function PortalBookingDesk({ role = "builder-team" }) {
         <button
           onClick={() => query.refetch()}
           disabled={!token || query.isFetching}
-          className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40"
+          className="rounded-xl border border-border bg-card text-foreground hover:bg-muted px-3 py-2 text-sm disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Refresh
         </button>
       </div>
       {!token ? (
-        <p className="p-8 text-center">Sign in to view booking requests.</p>
+        <p className="p-8 text-center text-muted-foreground">Sign in to view booking requests.</p>
       ) : query.isPending ? (
-        <p role="status" className="p-8 text-center text-slate-500">
+        <p role="status" className="p-8 text-center text-muted-foreground">
           Loading booking requests…
         </p>
       ) : query.isError ? (
-        <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-700">
+        <p role="alert" className="rounded-xl bg-destructive/10 border border-destructive/20 p-4 text-destructive">
           {portalError(query.error)}
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+            <table className="w-full text-start text-sm">
+              <thead className="bg-muted/60 text-xs uppercase text-muted-foreground">
                 <tr>
                   {[
                     "Request / buyer",
@@ -357,36 +357,36 @@ export default function PortalBookingDesk({ role = "builder-team" }) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border text-foreground">
                 {rows?.data?.map((r) => (
-                  <tr key={r.id}>
+                  <tr key={r.id} className="hover:bg-muted/40 transition">
                     <td className="px-4 py-4">
-                      <p className="font-semibold">{r.buyer_name}</p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="font-semibold text-foreground">{r.buyer_name}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {r.reference}
                       </p>
                     </td>
                     <td className="px-4 py-4">
-                      <p>{r.project?.title}</p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="text-foreground">{r.project?.title}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
                         Unit {r.unit?.unit_number}
                       </p>
                     </td>
                     <td className="px-4 py-4">{money(r.base_price)}</td>
                     <td className="px-4 py-4">
                       <span
-                        className={`rounded px-2 py-1 text-xs ${statusStyle(r.status)}`}
+                        className={`rounded-md px-2 py-1 text-xs font-medium ${statusStyle(r.status)}`}
                       >
                         {r.status}
                       </span>
                     </td>
-                    <td className="px-4 py-4 text-xs text-slate-500">
+                    <td className="px-4 py-4 text-xs text-muted-foreground">
                       {new Date(r.hold_expires_at).toLocaleString()}
                     </td>
                     <td className="px-4 py-4">
                       <button
                         onClick={() => setSelected(r.id)}
-                        className="rounded-lg bg-purple-50 px-3 py-2 text-xs font-semibold text-[#7367F0]"
+                        className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {query.data.can_review && r.status === "PENDING"
                           ? "Review request"
@@ -398,13 +398,13 @@ export default function PortalBookingDesk({ role = "builder-team" }) {
               </tbody>
             </table>
             {!rows?.data?.length && (
-              <p className="p-10 text-center text-sm text-slate-500">
+              <p className="p-10 text-center text-sm text-muted-foreground">
                 No booking requests in this view. Start by holding a unit in the
                 inventory screen.
               </p>
             )}
           </div>
-          <div className="flex justify-between text-sm text-slate-500">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <p>
               {rows?.total || 0} requests · Page {page} of{" "}
               {rows?.last_page || 1}
@@ -413,14 +413,14 @@ export default function PortalBookingDesk({ role = "builder-team" }) {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage(page - 1)}
-                className="disabled:opacity-40"
+                className="disabled:opacity-40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
               >
                 Previous
               </button>
               <button
                 disabled={page >= (rows?.last_page || 1)}
                 onClick={() => setPage(page + 1)}
-                className="disabled:opacity-40"
+                className="disabled:opacity-40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
               >
                 Next
               </button>

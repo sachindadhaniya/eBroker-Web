@@ -10,12 +10,12 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 
 const STAGES = [
-  { id: 'PRE_LAUNCH', label: 'Pre-Launch / Expression of Interest', color: 'bg-purple-100 text-purple-700' },
-  { id: 'NEW_LAUNCH', label: 'Newly Launched', color: 'bg-blue-100 text-blue-700' },
-  { id: 'UNDER_CONSTRUCTION', label: 'Under Construction', color: 'bg-amber-100 text-amber-700' },
-  { id: 'NEAR_POSSESSION', label: 'Near Possession (Within 6 Mos)', color: 'bg-emerald-100 text-emerald-700' },
-  { id: 'READY_TO_MOVE', label: 'Ready to Move', color: 'bg-green-100 text-green-700' },
-  { id: 'COMPLETED', label: 'Completed / Handover Ready', color: 'bg-gray-100 text-gray-700' },
+  { id: 'PRE_LAUNCH', label: 'Pre-Launch / Expression of Interest', color: 'bg-purple-500/15 text-purple-700 dark:text-purple-300' },
+  { id: 'NEW_LAUNCH', label: 'Newly Launched', color: 'bg-blue-500/15 text-blue-700 dark:text-blue-300' },
+  { id: 'UNDER_CONSTRUCTION', label: 'Under Construction', color: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+  { id: 'NEAR_POSSESSION', label: 'Near Possession (Within 6 Mos)', color: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
+  { id: 'READY_TO_MOVE', label: 'Ready to Move', color: 'bg-green-500/15 text-green-700 dark:text-green-300' },
+  { id: 'COMPLETED', label: 'Completed / Handover Ready', color: 'bg-muted text-muted-foreground' },
 ];
 
 const DEFAULT_AMENITIES = [
@@ -199,7 +199,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
   };
 
   return (
-    <div className="max-w-6xl mx-auto bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+    <div className="max-w-6xl mx-auto bg-card text-card-foreground rounded-2xl shadow-soft-lg border border-border overflow-hidden">
       {/* Header Stepper Navigation */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -236,7 +236,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
                 key={s.number}
                 type="button"
                 onClick={() => setCurrentStep(s.number)}
-                className={`flex flex-col items-center text-center p-2 rounded-xl transition-all ${
+                className={`flex flex-col items-center text-center p-2 rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isCurrent 
                     ? 'bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-600/30 ring-2 ring-indigo-400' 
                     : isDone 
@@ -259,29 +259,29 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 1: Identity & Stage */}
         {currentStep === 1 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-indigo-600" /> Step 1: Project Identity & Current Development Stage
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-primary" /> Step 1: Project Identity & Current Development Stage
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Project Name / Marketing Title *</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Project Name / Marketing Title *</label>
                 <input
                   type="text"
                   name="title"
                   value={formData.title}
                   onChange={handleInputChange}
                   placeholder="e.g. Imperial Heights Luxury Residences"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Development Stage *</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Development Stage *</label>
                 <select
                   name="project_stage"
                   value={formData.project_stage}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {STAGES.map(st => (
                     <option key={st.id} value={st.id}>{st.label}</option>
@@ -291,14 +291,14 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Project Overview & Description</label>
+              <label className="block text-sm font-semibold text-foreground mb-1">Project Overview & Description</label>
               <textarea
                 name="description"
                 rows={4}
                 value={formData.description}
                 onChange={handleInputChange}
                 placeholder="Describe the architectural concept, lifestyle highlights, tower configurations, and township specifications..."
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                className="w-full px-4 py-3 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
           </div>
@@ -307,62 +307,62 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 2: Location & Map */}
         {currentStep === 2 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-indigo-600" /> Step 2: Location, Society & Spatial Hierarchy
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-primary" /> Step 2: Location, Society & Spatial Hierarchy
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">City</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">City</label>
                 <input
                   type="text"
                   name="city"
                   value={formData.city}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">State</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">State</label>
                 <input
                   type="text"
                   name="state"
                   value={formData.state}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Locality / Landmark</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Locality / Landmark</label>
                 <input
                   type="text"
                   name="location"
                   value={formData.location}
                   onChange={handleInputChange}
                   placeholder="e.g. Kalawad Road, Near Nana Mava Circle"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Latitude Coordinate</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Latitude Coordinate</label>
                 <input
                   type="text"
                   name="latitude"
                   value={formData.latitude}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Longitude Coordinate</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Longitude Coordinate</label>
                 <input
                   type="text"
                   name="longitude"
                   value={formData.longitude}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 font-mono"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono"
                 />
               </div>
             </div>
@@ -372,25 +372,25 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 3: Land & Layout */}
         {currentStep === 3 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Layers className="w-5 h-5 text-indigo-600" /> Step 3: Land Area, Towers & Units Overview
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <Layers className="w-5 h-5 text-primary" /> Step 3: Land Area, Towers & Units Overview
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Total Land Parcel Area</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Total Land Parcel Area</label>
                 <div className="flex gap-2">
                   <input
                     type="number"
                     name="total_land_area"
                     value={formData.total_land_area}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                   <select
                     name="total_land_area_unit"
                     value={formData.total_land_area_unit}
                     onChange={handleInputChange}
-                    className="w-32 px-3 py-2.5 border border-gray-300 rounded-xl bg-gray-50 font-semibold"
+                    className="w-32 px-3 py-2.5 bg-muted text-foreground border border-input rounded-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <option value="SQFT">Sq. Ft.</option>
                     <option value="SQYD_VAAR">Sq. Yards (Vaar)</option>
@@ -400,48 +400,48 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Total Planned Towers / Wings</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Total Planned Towers / Wings</label>
                 <input
                   type="number"
                   name="total_towers"
                   value={formData.total_towers}
                   onChange={handleInputChange}
                   min={1}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Total Residential/Commercial Units</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Total Residential/Commercial Units</label>
                 <input
                   type="number"
                   name="total_units"
                   value={formData.total_units}
                   onChange={handleInputChange}
                   min={0}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Official Launch Date</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Official Launch Date</label>
                 <input
                   type="date"
                   name="launch_date"
                   value={formData.launch_date}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Target Possession Date</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">Target Possession Date</label>
                 <input
                   type="date"
                   name="possession_date"
                   value={formData.possession_date}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </div>
@@ -451,14 +451,14 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 4: RERA QR Compliance */}
         {currentStep === 4 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <QrCode className="w-5 h-5 text-indigo-600" /> Step 4: State RERA Compliance & Scannable QR Code
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <QrCode className="w-5 h-5 text-primary" /> Step 4: State RERA Compliance & Scannable QR Code
             </h2>
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3 text-amber-900 text-sm">
-              <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex gap-3 text-amber-800 dark:text-amber-200 text-sm">
+              <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Mandatory Regulatory Requirement</p>
-                <p className="text-xs text-amber-700 mt-0.5">
+                <p className="text-xs opacity-90 mt-0.5">
                   Under Section 11(2) of Real Estate (Regulation and Development) Act, every registered project advertisement must display the state RERA registration number and a valid scannable QR Code leading to the official government portal.
                 </p>
               </div>
@@ -466,45 +466,45 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">RERA Registration Number *</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">RERA Registration Number *</label>
                 <input
                   type="text"
                   name="rera_number"
                   value={formData.rera_number}
                   onChange={handleInputChange}
                   placeholder="e.g. PR/GJ/RAJKOT/RAJKOT/Others/RAA10023/251026"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 font-mono text-sm"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono text-sm"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">State RERA Portal URL</label>
+                <label className="block text-sm font-semibold text-foreground mb-1">State RERA Portal URL</label>
                 <input
                   type="url"
                   name="rera_state_portal_url"
                   value={formData.rera_state_portal_url}
                   onChange={handleInputChange}
                   placeholder="https://gujrera.gujarat.gov.in"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm"
+                  className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm"
                 />
               </div>
             </div>
 
             {/* QR Code Upload & Preview */}
-            <div className="border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center hover:border-indigo-500 transition-colors">
+            <div className="border-2 border-dashed border-border rounded-2xl p-6 text-center hover:border-primary transition-colors">
               <label className="cursor-pointer block">
                 {previews.rera_qr ? (
                   <div className="flex flex-col items-center">
-                    <img src={previews.rera_qr} alt="RERA QR Preview" className="w-36 h-36 object-contain rounded-xl border border-gray-200 shadow-md mb-3" />
-                    <span className="text-xs text-indigo-600 font-semibold hover:underline">Click to change QR Code Image</span>
+                    <img src={previews.rera_qr} alt="RERA QR Preview" className="w-36 h-36 object-contain rounded-xl border border-border shadow-md mb-3 bg-white p-1" />
+                    <span className="text-xs text-primary font-semibold hover:underline">Click to change QR Code Image</span>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center">
-                    <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-3">
+                    <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-3">
                       <QrCode className="w-6 h-6" />
                     </div>
-                    <span className="text-sm font-bold text-gray-900">Upload Official Scannable RERA QR Code</span>
-                    <span className="text-xs text-gray-500 mt-1">PNG, JPG, or WebP up to 5MB</span>
+                    <span className="text-sm font-bold text-foreground">Upload Official Scannable RERA QR Code</span>
+                    <span className="text-xs text-muted-foreground mt-1">PNG, JPG, or WebP up to 5MB</span>
                   </div>
                 )}
                 <input
@@ -521,21 +521,21 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 5: Plans & Brochures */}
         {currentStep === 5 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-indigo-600" /> Step 5: Master Plan, Brochure & Official Price Sheet PDF
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <FileText className="w-5 h-5 text-primary" /> Step 5: Master Plan, Brochure & Official Price Sheet PDF
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Master Plan */}
-              <div className="border border-gray-200 rounded-2xl p-5 bg-gray-50 hover:bg-white transition-all">
-                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">Master Layout Plan</span>
-                <label className="cursor-pointer block border border-dashed border-gray-300 rounded-xl p-4 text-center">
+              <div className="border border-border rounded-2xl p-5 bg-muted/40 hover:bg-muted/70 transition-all">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-2">Master Layout Plan</span>
+                <label className="cursor-pointer block border border-dashed border-border rounded-xl p-4 text-center">
                   {previews.master_plan ? (
                     <img src={previews.master_plan} alt="Master Plan" className="h-28 mx-auto object-cover rounded-lg" />
                   ) : (
                     <div className="py-4">
-                      <Upload className="w-6 h-6 text-gray-400 mx-auto mb-1" />
-                      <span className="text-xs font-semibold text-gray-700">Upload Image</span>
+                      <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-1" />
+                      <span className="text-xs font-semibold text-foreground">Upload Image</span>
                     </div>
                   )}
                   <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'master_plan_image')} className="hidden" />
@@ -543,11 +543,11 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
               </div>
 
               {/* Brochure PDF */}
-              <div className="border border-gray-200 rounded-2xl p-5 bg-gray-50 hover:bg-white transition-all">
-                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">Marketing Brochure (PDF)</span>
-                <label className="cursor-pointer block border border-dashed border-gray-300 rounded-xl p-4 text-center">
-                  <FileText className="w-8 h-8 text-indigo-500 mx-auto mb-2" />
-                  <span className="text-xs font-semibold text-gray-700 block">
+              <div className="border border-border rounded-2xl p-5 bg-muted/40 hover:bg-muted/70 transition-all">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-2">Marketing Brochure (PDF)</span>
+                <label className="cursor-pointer block border border-dashed border-border rounded-xl p-4 text-center">
+                  <FileText className="w-8 h-8 text-primary mx-auto mb-2" />
+                  <span className="text-xs font-semibold text-foreground block">
                     {files.brochure_pdf ? files.brochure_pdf.name : 'Upload PDF Document'}
                   </span>
                   <input type="file" accept="application/pdf" onChange={(e) => handleFileChange(e, 'brochure_pdf')} className="hidden" />
@@ -555,11 +555,11 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
               </div>
 
               {/* Price Sheet PDF */}
-              <div className="border border-gray-200 rounded-2xl p-5 bg-gray-50 hover:bg-white transition-all">
-                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">Official Price Sheet (PDF)</span>
-                <label className="cursor-pointer block border border-dashed border-gray-300 rounded-xl p-4 text-center">
-                  <FileSpreadsheet className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-                  <span className="text-xs font-semibold text-gray-700 block">
+              <div className="border border-border rounded-2xl p-5 bg-muted/40 hover:bg-muted/70 transition-all">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-2">Official Price Sheet (PDF)</span>
+                <label className="cursor-pointer block border border-dashed border-border rounded-xl p-4 text-center">
+                  <FileSpreadsheet className="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
+                  <span className="text-xs font-semibold text-foreground block">
                     {files.price_sheet_pdf ? files.price_sheet_pdf.name : 'Upload Price Sheet PDF'}
                   </span>
                   <input type="file" accept="application/pdf" onChange={(e) => handleFileChange(e, 'price_sheet_pdf')} className="hidden" />
@@ -572,19 +572,19 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 6: Media & Virtual Tour */}
         {currentStep === 6 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <ImageIcon className="w-5 h-5 text-indigo-600" /> Step 6: Hero Banner Image & 3D Virtual Tour
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <ImageIcon className="w-5 h-5 text-primary" /> Step 6: Hero Banner Image & 3D Virtual Tour
             </h2>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Title / Banner Showcase Image *</label>
-              <label className="cursor-pointer block border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center hover:border-indigo-500 transition-colors">
+              <label className="block text-sm font-semibold text-foreground mb-1">Title / Banner Showcase Image *</label>
+              <label className="cursor-pointer block border-2 border-dashed border-border rounded-2xl p-6 text-center hover:border-primary transition-colors">
                 {previews.image ? (
                   <img src={previews.image} alt="Hero Banner Preview" className="h-44 mx-auto object-cover rounded-xl shadow-md" />
                 ) : (
                   <div>
-                    <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                    <span className="text-sm font-bold text-gray-800">Upload High-Resolution Showcase Photo</span>
-                    <span className="text-xs text-gray-500 block mt-1">Recommended: 1920x1080 WebP/JPG</span>
+                    <Upload className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                    <span className="text-sm font-bold text-foreground">Upload High-Resolution Showcase Photo</span>
+                    <span className="text-xs text-muted-foreground block mt-1">Recommended: 1920x1080 WebP/JPG</span>
                   </div>
                 )}
                 <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'image')} className="hidden" />
@@ -592,14 +592,14 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Virtual Walkthrough / Video Tour URL</label>
+              <label className="block text-sm font-semibold text-foreground mb-1">Virtual Walkthrough / Video Tour URL</label>
               <input
                 type="url"
                 name="video_link"
                 value={formData.video_link}
                 onChange={handleInputChange}
                 placeholder="https://www.youtube.com/watch?v=..."
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
           </div>
@@ -608,8 +608,8 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 7: Amenities */}
         {currentStep === 7 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-600" /> Step 7: Amenities & Lifestyle Facilities
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-primary" /> Step 7: Amenities & Lifestyle Facilities
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {DEFAULT_AMENITIES.map(amenity => {
@@ -619,14 +619,14 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
                     key={amenity}
                     type="button"
                     onClick={() => toggleAmenity(amenity)}
-                    className={`p-3.5 rounded-xl border text-left text-xs font-semibold flex items-center justify-between transition-all ${
+                    className={`p-3.5 rounded-xl border text-start text-xs font-semibold flex items-center justify-between transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       isSelected
-                        ? 'bg-indigo-50 border-indigo-500 text-indigo-900 shadow-sm'
-                        : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'
+                        ? 'bg-primary/10 border-primary text-primary shadow-sm'
+                        : 'bg-background border-border text-foreground hover:border-primary/50'
                     }`}
                   >
                     <span>{amenity}</span>
-                    {isSelected && <CheckCircle className="w-4 h-4 text-indigo-600 flex-shrink-0 ml-2" />}
+                    {isSelected && <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 ms-2" />}
                   </button>
                 );
               })}
@@ -637,13 +637,13 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 8: Specifications */}
         {currentStep === 8 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <FileSpreadsheet className="w-5 h-5 text-indigo-600" /> Step 8: Specifications & Material Standards
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <FileSpreadsheet className="w-5 h-5 text-primary" /> Step 8: Specifications & Material Standards
             </h2>
             <div className="space-y-4">
               {Object.entries(formData.specifications).map(([key, val]) => (
                 <div key={key}>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
                     {key.replace('_', ' ')}
                   </label>
                   <input
@@ -653,7 +653,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
                       const updated = { ...formData.specifications, [key]: e.target.value };
                       setFormData(prev => ({ ...prev, specifications: updated }));
                     }}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm"
+                    className="w-full px-4 py-2.5 bg-background text-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm"
                   />
                 </div>
               ))}
@@ -665,40 +665,40 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {currentStep === 9 && (
           <div className="space-y-6 animate-fadeIn">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-indigo-600" /> Step 9: Construction-Linked Payment (CLP) Schedule
+              <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-primary" /> Step 9: Construction-Linked Payment (CLP) Schedule
               </h2>
               <div className={`px-4 py-1.5 rounded-full font-bold text-xs ${
                 calculateTotalClpPercentage() === 100 
-                  ? 'bg-emerald-100 text-emerald-800' 
-                  : 'bg-amber-100 text-amber-800'
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' 
+                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
               }`}>
                 Total Split: {calculateTotalClpPercentage()}% / 100%
               </div>
             </div>
 
-            <div className="border border-gray-200 rounded-2xl overflow-hidden">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-600 uppercase">
+            <div className="border border-border rounded-2xl overflow-hidden">
+              <table className="w-full text-start text-sm">
+                <thead className="bg-muted/60 border-b border-border text-xs font-bold text-muted-foreground uppercase">
                   <tr>
-                    <th className="p-3">#</th>
-                    <th className="p-3">Milestone Stage Description</th>
-                    <th className="p-3">Stage Code</th>
-                    <th className="p-3 text-right">Payment %</th>
+                    <th className="p-3 text-start">#</th>
+                    <th className="p-3 text-start">Milestone Stage Description</th>
+                    <th className="p-3 text-start">Stage Code</th>
+                    <th className="p-3 text-end">Payment %</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {formData.clp_milestones.map((m, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50/60">
-                      <td className="p-3 text-gray-400 font-mono text-xs">{idx + 1}</td>
-                      <td className="p-3 font-semibold text-gray-800">{m.milestone_name}</td>
-                      <td className="p-3 font-mono text-xs text-indigo-600">{m.trigger_stage}</td>
-                      <td className="p-3 text-right">
+                    <tr key={idx} className="hover:bg-muted/40">
+                      <td className="p-3 text-muted-foreground font-mono text-xs">{idx + 1}</td>
+                      <td className="p-3 font-semibold text-foreground">{m.milestone_name}</td>
+                      <td className="p-3 font-mono text-xs text-primary">{m.trigger_stage}</td>
+                      <td className="p-3 text-end">
                         <input
                           type="number"
                           value={m.percentage}
                           onChange={(e) => handleMilestonePctChange(idx, e.target.value)}
-                          className="w-20 px-2 py-1 border border-gray-300 rounded-lg text-right font-bold text-gray-900"
+                          className="w-20 px-2 py-1 bg-background border border-input rounded-lg text-end font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                       </td>
                     </tr>
@@ -712,37 +712,37 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
         {/* Step 10: Review & Publish */}
         {currentStep === 10 && (
           <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <CheckCircle className="w-5 h-5 text-emerald-600" /> Step 10: Final Review & Project Publication
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /> Step 10: Final Review & Project Publication
             </h2>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-4">
+            <div className="bg-muted/50 border border-border rounded-2xl p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-4">
                 <div>
-                  <h3 className="text-xl font-extrabold text-slate-900">{formData.title || 'Untitled Project'}</h3>
-                  <p className="text-sm text-slate-600">{formData.location}, {formData.city}, {formData.state}</p>
+                  <h3 className="text-xl font-extrabold text-foreground">{formData.title || 'Untitled Project'}</h3>
+                  <p className="text-sm text-muted-foreground">{formData.location}, {formData.city}, {formData.state}</p>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 w-fit">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/15 text-primary w-fit">
                   {formData.project_stage}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                 <div>
-                  <span className="text-slate-500 block">RERA Number:</span>
-                  <span className="font-mono font-bold text-slate-900">{formData.rera_number}</span>
+                  <span className="text-muted-foreground block">RERA Number:</span>
+                  <span className="font-mono font-bold text-foreground">{formData.rera_number}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Total Towers:</span>
-                  <span className="font-bold text-slate-900">{formData.total_towers} Towers</span>
+                  <span className="text-muted-foreground block">Total Towers:</span>
+                  <span className="font-bold text-foreground">{formData.total_towers} Towers</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Total Units:</span>
-                  <span className="font-bold text-slate-900">{formData.total_units} Units</span>
+                  <span className="text-muted-foreground block">Total Units:</span>
+                  <span className="font-bold text-foreground">{formData.total_units} Units</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Target Possession:</span>
-                  <span className="font-bold text-slate-900">{formData.possession_date}</span>
+                  <span className="text-muted-foreground block">Target Possession:</span>
+                  <span className="font-bold text-foreground">{formData.possession_date}</span>
                 </div>
               </div>
             </div>
@@ -751,14 +751,14 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
       </div>
 
       {/* Wizard Footer Controls */}
-      <div className="bg-gray-50 border-t border-gray-100 p-6 flex items-center justify-between">
+      <div className="bg-muted/40 border-t border-border p-6 flex items-center justify-between">
         <button
           type="button"
           onClick={() => setCurrentStep(prev => Math.max(1, prev - 1))}
           disabled={currentStep === 1}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ArrowLeft className="w-4 h-4" /> Previous
+          <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Previous
         </button>
 
         <div className="flex items-center gap-3">
@@ -766,7 +766,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
             type="button"
             onClick={() => handleSubmit(true)}
             disabled={loading}
-            className="px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-all shadow-sm"
+            className="px-5 py-2.5 rounded-xl border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Save as Draft
           </button>
@@ -775,16 +775,16 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
             <button
               type="button"
               onClick={() => setCurrentStep(prev => Math.min(10, prev + 1))}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-600/20 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Next Step <ArrowRight className="w-4 h-4" />
+              Next Step <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => handleSubmit(false)}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-8 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition-all"
+              className="inline-flex items-center gap-2 px-8 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {loading ? 'Publishing...' : 'Publish Project Live'} <CheckCircle className="w-4 h-4" />
             </button>

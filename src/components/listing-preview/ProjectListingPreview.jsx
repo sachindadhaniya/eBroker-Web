@@ -22,11 +22,11 @@ const FloorPlanList = ({ plans }) => {
             {plans.map((plan) => (
                 <li key={plan.id} className="flex items-center gap-3 primaryBackgroundBg rounded-xl p-2.5 min-w-0">
                     {plan.document ? (
-                        <div className="relative w-16 h-16 shrink-0 rounded-lg overflow-hidden bg-white">
+                        <div className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-card border border-border">
                             <ImageWithPlaceholder src={plan.document} alt={plan.title || t("floorImage")} fill className="object-cover" />
                         </div>
                     ) : (
-                        <div className="w-16 h-16 shrink-0 rounded-lg border-2 border-dashed newBorderColor bg-white" aria-hidden="true" />
+                        <div className="w-16 h-16 shrink-0 rounded-xl border-2 border-dashed border-border bg-card" aria-hidden="true" />
                     )}
                     <div className="flex flex-col gap-0.5 min-w-0">
                         <span className="brandColor text-sm font-semibold truncate">{plan.title || t("notAdded")}</span>

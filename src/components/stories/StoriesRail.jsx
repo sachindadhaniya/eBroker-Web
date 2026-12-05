@@ -164,19 +164,19 @@ const StoriesRail = ({ category_id } = {}) => {
   // Render skeletons while loading
   if (isLoading && (!agentsStories || agentsStories.length === 0)) {
     return (
-      <div className="w-full bg-[#f4faf9] rounded-2xl p-6 mb-8 animate-pulse">
+      <div className="w-full bg-card border border-border rounded-2xl p-6 mb-8 animate-pulse shadow-card">
         <div className="flex justify-between items-center mb-6">
-          <div className="h-6 w-32 bg-gray-200 rounded"></div>
-          <div className="h-9 w-24 bg-gray-200 rounded"></div>
+          <div className="h-6 w-32 bg-muted rounded-xl"></div>
+          <div className="h-9 w-24 bg-muted rounded-xl"></div>
         </div>
         <div className="flex gap-6 overflow-hidden">
           {[...Array(5)].map((_, index) => (
             <div key={index} className="flex flex-col items-center shrink-0">
               <div className="relative w-full h-full aspect-[9/16] mb-8">
-                <div className="w-full h-full bg-gray-200 rounded-[24px]"></div>
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-14 h-14 rounded-full bg-gray-300 border-[3px] border-white"></div>
+                <div className="w-full h-full bg-muted rounded-2xl"></div>
+                <div className="absolute bottom-0 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 translate-y-1/2 w-14 h-14 rounded-full bg-muted border-[3px] border-card"></div>
               </div>
-              <div className="h-4 w-20 bg-gray-200 rounded"></div>
+              <div className="h-4 w-20 bg-muted rounded-xl"></div>
             </div>
           ))}
         </div>
@@ -190,14 +190,15 @@ const StoriesRail = ({ category_id } = {}) => {
   }
 
   return (
-    <div className="w-full bg-[#f0f7f7] rounded-2xl p-6 md:p-8 my-4 md:my-8 relative">
+    <div className="w-full bg-card border border-border rounded-2xl p-6 md:p-8 my-4 md:my-8 relative shadow-card">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="text-xl md:text-2xl font-bold text-gray-800">
+        <h3 className="text-xl md:text-2xl font-bold text-foreground">
           {t("exploreStories")}
         </h3>
         <button
+          type="button"
           onClick={handleExploreAll}
-          className="flex items-center gap-2 rounded-lg primaryBg px-4 py-2 font-medium text-white transition-opacity hover:opacity-90 text-sm"
+          className="flex items-center gap-2 rounded-xl primaryBg px-4 py-2 font-medium text-white transition-opacity hover:opacity-90 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("exploreAll")}
           <MdArrowForward className="h-4 w-4 rtl:rotate-180" />
@@ -212,7 +213,7 @@ const StoriesRail = ({ category_id } = {}) => {
         }}
         className="w-full"
       >
-        <CarouselContent className="flex gap-4 !-ml-0">
+        <CarouselContent className="flex gap-4 !-ms-0">
           {agentsStories.map((agent) => {
             const hasUnseen = hasUnseenStories(agent);
             const coverStory = getAgentCoverStory(agent);
@@ -222,14 +223,14 @@ const StoriesRail = ({ category_id } = {}) => {
             return (
               <CarouselItem
                 key={agent.agent_id}
-                className="!pl-2 basis-40 shrink-0"
+                className="!ps-2 basis-40 shrink-0"
               >
                 <div className="flex flex-col items-center">
                   <div
                     onClick={() => handleAgentClick(agent.agent_id)}
                     className="relative w-full h-full aspect-[9/16] cursor-pointer group"
                   >
-                    <div className="w-full h-full rounded-xl overflow-hidden relative shadow-md">
+                    <div className="w-full h-full rounded-xl overflow-hidden relative shadow-soft-md">
                       {needsVideoFrameThumbnail ? (
                         <VideoFrameThumbnail
                           src={coverStory.media_url}
@@ -251,12 +252,12 @@ const StoriesRail = ({ category_id } = {}) => {
 
                     {/* Rounded Full Avatar */}
                     <div
-                      className={`absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-14 h-14 rounded-full bg-white p-[3px] border-[3px] shadow-sm transition-colors duration-300 z-10 ${hasUnseen
+                      className={`absolute bottom-0 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 translate-y-1/2 w-14 h-14 rounded-full bg-card p-[3px] border-[3px] shadow-soft-sm transition-colors duration-300 z-10 ${hasUnseen
                         ? "primaryBorderColor"
-                        : "border-gray-200"
+                        : "border-border"
                         }`}
                     >
-                      <div className="relative w-full h-full rounded-full overflow-hidden bg-gray-100">
+                      <div className="relative w-full h-full rounded-full overflow-hidden bg-muted">
                         <ImageWithPlaceholder
                           src={agent.agent_profile_image}
                           alt={agent.agent_name}

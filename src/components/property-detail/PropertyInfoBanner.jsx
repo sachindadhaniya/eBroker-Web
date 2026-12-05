@@ -5,7 +5,7 @@ import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listin
 
 import { LuMapPin } from "react-icons/lu";
 import { IoMdTime } from "react-icons/io";
-import { ReactSVG } from "react-svg";
+import CardSvgIcon from "../cards/CardSvgIcon";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import PropertyBrochureButton from "../brochure/PropertyBrochureButton";
 
@@ -14,34 +14,14 @@ const PropertyInfoBanner = ({ property }) => {
   const { formatPrice } = useFormatPrice();
 
   return (
-    <div className="cardBg rounded-xl p-4 shadow-sm md:p-4 lg:p-6">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-2 border-b pb-2 md:gap-6">
+    <div className="bg-card border border-border rounded-2xl p-4 shadow-card md:p-5 lg:p-6">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-2 border-b border-border pb-3 md:gap-6">
         {/* Left side - Title and Location */}
         <div className="flex flex-col gap-3 w-full">
           <span className="block md:hidden leadColor text-sm font-medium">{t("propertyId")} : {property?.id}</span>
           <div className="mb-2 flex items-center gap-2 md:gap-4">
-            <div className="primaryBackgroundBg flex items-center justify-center rounded-lg px-4 py-2">
-              <ReactSVG
-                src={property?.category?.image}
-                beforeInjection={(svg) => {
-                  svg.setAttribute(
-                    "style",
-                    `height: 100%; width: 100%;`,
-                  );
-                  svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-                    const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
-                    const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-                    if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
-                      el.style.stroke = "var(--facilities-icon-color)";
-                      el.style.fill = "none";
-                    } else {
-                      el.style.fill = "var(--facilities-icon-color)";
-                    }
-                  });
-                }}
-                className="brandColor h-5 w-5 rounded-full object-cover"
-                alt={property?.category?.translated_name || property?.category?.name || 'category icon'}
-              />
+            <div className="primaryBackgroundBg border border-border/60 flex items-center justify-center rounded-xl px-3.5 py-2">
+              <CardSvgIcon src={property?.category?.image} className="brandColor h-5 w-5 rounded-full object-cover flex items-center justify-center shrink-0" alt={property?.category?.translated_name || property?.category?.name || 'category icon'} />
               {property?.category?.category && (
                 <span className="leadColor ml-2 text-sm font-semibold">
                   {property?.category?.translated_name || property?.category?.category}
@@ -49,13 +29,13 @@ const PropertyInfoBanner = ({ property }) => {
               )}
             </div>
             {property?.post_created && (
-              <div className="flex items-center gap-1 text-xs font-semibold text-gray-500 md:text-sm">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground md:text-sm">
                 <IoMdTime className="h-4 w-4 md:h-6 md:w-6" />
                 <span>{property?.post_created}</span>
               </div>
             )}
           </div>
-          <h2 className="blackTextColor text-xl font-bold sm:text-base md:text-xl lg:text-2xl">
+          <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-lg md:text-xl lg:text-2xl">
             {capitalizeFirstLetter(property?.translated_title || property?.title)}
           </h2>
         </div>
@@ -98,32 +78,12 @@ const PropertyInfoBanner = ({ property }) => {
               key={parameter?.id}
               className="flex items-center gap-2 md:gap-3"
             >
-              <ReactSVG
-                src={parameter?.image}
-                beforeInjection={(svg) => {
-                  svg.setAttribute(
-                    "style",
-                    `height: 100%; width: 100%;`,
-                  );
-                  svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-                    const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
-                    const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-                    if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
-                      el.style.stroke = "var(--facilities-icon-color)";
-                      el.style.fill = "none";
-                    } else {
-                      el.style.fill = "var(--facilities-icon-color)";
-                    }
-                  });
-                }}
-                className="leadColor h-4 w-4 object-contain"
-                alt={parameter?.translated_name || parameter?.name || 'facilites icon'}
-              />
+              <CardSvgIcon src={parameter?.image} className="leadColor h-4 w-4 object-contain flex items-center justify-center shrink-0" alt={parameter?.translated_name || parameter?.name || 'facilites icon'} />
 
               <span className="text-sm truncate font-medium">
                 {getDisplayValueForOption(parameter)}
               </span>
-              <span className="h-4 border-r" />
+              <span className="h-4 border-e border-border" />
             </div>
           ))}
         </div>

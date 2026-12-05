@@ -2,9 +2,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const FloorAccordionSkeleton = () => {
   return (
-    <div className="cardBg newBorder mb-7 flex flex-col rounded-lg">
+    <div className="cardBg newBorder mb-7 flex flex-col rounded-2xl shadow-card">
       {/* Header */}
-      <div className="border-b p-5">
+      <div className="border-b border-border p-5">
         <Skeleton className="h-6 w-32" />
       </div>
 
@@ -12,7 +12,7 @@ const FloorAccordionSkeleton = () => {
       <div className="p-5">
         <div className="w-full space-y-3">
           {Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="rounded-md border border-slate-200 p-4">
+            <div key={index} className="rounded-xl border border-border p-4">
               {/* Accordion Header */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -55,7 +55,7 @@ const FloorAccordionSkeleton = () => {
 
                     {/* Floor Plan Image */}
                     <div>
-                      <Skeleton className="h-48 w-full rounded-lg" />
+                      <Skeleton className="h-48 w-full rounded-xl" />
                     </div>
                   </div>
                 </div>

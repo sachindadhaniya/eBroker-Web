@@ -35,7 +35,7 @@ export default function BuilderTeamPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-amber-900 via-yellow-900 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-amber-900 via-yellow-900 to-slate-900 rounded-2xl p-6 md:p-8 text-white shadow-card relative overflow-hidden">
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-semibold mb-3">
             <Users className="w-3.5 h-3.5 text-amber-400" />
@@ -50,10 +50,10 @@ export default function BuilderTeamPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs">
+      <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
         {loading ? (
-          <div className="py-12 flex flex-col items-center justify-center text-slate-400">
-            <Loader2 className="w-6 h-6 animate-spin text-amber-600 mb-2" />
+          <div className="py-12 flex flex-col items-center justify-center text-muted-foreground">
+            <Loader2 className="w-6 h-6 animate-spin text-amber-600 dark:text-amber-400 mb-2" />
             <p className="text-xs">Loading sales staff team roster...</p>
           </div>
         ) : (

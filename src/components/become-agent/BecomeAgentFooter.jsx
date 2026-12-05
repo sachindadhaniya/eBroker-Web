@@ -8,8 +8,8 @@ const BecomeAgentFooter = () => {
     const companyName = webSettings?.company_name;
     const currentYear = new Date().getFullYear();
     return (
-        <footer className="w-full bg-black py-4 flex justify-center items-center">
-            <p className="text-white text-xs font-light">
+        <footer className="w-full bg-card border-t border-border py-4 flex justify-center items-center">
+            <p className="text-muted-foreground text-xs font-light">
                 {t("copyright")} &copy; {currentYear} {companyName}.{" "}
                 {t("allRightsReserved")}
             </p>

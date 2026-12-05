@@ -227,15 +227,15 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent
                 onInteractOutside={(e) => e.preventDefault()}
-                className="md:max-w-2xl p-0 rounded-xl max-h-full overflow-y-auto custom-scrollbar [&>button]:hidden"
+                className="md:max-w-2xl p-0 bg-card border border-border rounded-2xl shadow-card max-h-full overflow-y-auto custom-scrollbar [&>button]:hidden"
             >
                 <DialogHeader className="w-full">
-                    <DialogTitle className="flex w-full items-center justify-between border-b p-3 sm:p-4 md:p-6">
+                    <DialogTitle className="flex w-full items-center justify-between border-b border-border p-3 sm:p-4 md:p-6 text-foreground">
                         <div className="truncate text-base font-semibold sm:text-xl md:text-2xl">
                             {t("selectLocation")}
                         </div>
                         <AiOutlineClose
-                            className="primaryBackgroundBg leadColor font-bold rounded-xl h-6 w-6 flex-shrink-0 focus:outline-none focus:ring-0 p-1 md:p-2 hover:cursor-pointer sm:h-7 sm:w-7 md:h-10 md:w-10"
+                            className="bg-muted text-foreground font-bold rounded-xl h-6 w-6 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring p-1 md:p-2 hover:cursor-pointer sm:h-7 sm:w-7 md:h-10 md:w-10"
                             onClick={handleCancel}
                             aria-label="Close"
                             tabIndex="0"
@@ -250,15 +250,15 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
                 <div className="space-y-4 p-4 sm:p-6">
                     {/* Search Location */}
                     <div>
-                        <label className="text-sm mb-2 block font-medium" htmlFor="locationSearch">{t("searchLocation")}</label>
-                        <div className="flex justify-center primaryBackgroundBg items-center border newBorderColor rounded-lg p-1 relative">
+                        <label className="text-sm text-foreground mb-2 block font-medium" htmlFor="locationSearch">{t("searchLocation")}</label>
+                        <div className="flex justify-center bg-muted/50 items-center border border-input rounded-xl p-1 relative">
                             <div className="w-full">
                                 <CustomLocationAutocomplete
                                     value={selectedLocation.location}
                                     onChange={(e) => setSelectedLocation(prev => ({ ...prev, location: e.target.value }))}
                                     onPlaceSelect={handlePlaceSelect}
                                     placeholder={t("searchLocation")}
-                                    className="w-full flex-grow rounded-l-lg primaryBackgroundBg px-2 py-2 focus:outline-none border-0"
+                                    className="w-full flex-grow rounded-s-xl bg-transparent text-foreground px-2 py-2 focus:outline-none border-0"
                                     showFindMyLocation={false}
                                     debounceMs={1000}
                                     maxResults={10}
@@ -274,12 +274,12 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
                                 type="button"
                                 onClick={handleFindMyLocation}
                                 disabled={isLoadingLocation}
-                                className={`flex items-center text-nowrap justify-center px-2.5 py-2 primaryBg text-white rounded-md hover:opacity-80 gap-2 ${isLoadingLocation ? 'opacity-50 cursor-not-allowed' : ''
+                                className={`flex items-center text-nowrap justify-center px-2.5 py-2 bg-primary text-primary-foreground rounded-xl hover:opacity-90 gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isLoadingLocation ? 'opacity-50 cursor-not-allowed' : ''
                                     }`}
                                 aria-label={t("findMyLocation")}
                                 tabIndex="0"
                             >
-                                <MdOutlineMyLocation className={`fill-white ${isLoadingLocation ? 'animate-pulse' : ''
+                                <MdOutlineMyLocation className={`fill-current ${isLoadingLocation ? 'animate-pulse' : ''
                                     }`} />
                                 <span className="hidden sm:inline">{t("findMyLocation")}</span>
                             </button>
@@ -288,11 +288,11 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
 
                     {/* Map */}
                     <div>
-                        <label className="text-sm mb-2 block font-medium">{t("dragMarkerToSelectLocation")}</label>
-                        <div className="relative rounded-lg overflow-hidden h-[13rem] md:h-[21rem]">
+                        <label className="text-sm text-foreground mb-2 block font-medium">{t("dragMarkerToSelectLocation")}</label>
+                        <div className="relative rounded-xl overflow-hidden h-[13rem] md:h-[21rem] border border-border">
                             {isLoadingLocation && (
-                                <div className="absolute top-3 right-3 rtl:left-3 rtl:right-auto z-[1000] flex items-center justify-center h-8 w-8 rounded-full bg-white/90 shadow-md backdrop-blur-sm border border-gray-100 pointer-events-none">
-                                    <svg className="animate-spin h-4 w-4 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <div className="absolute top-3 end-3 z-[1000] flex items-center justify-center h-8 w-8 rounded-full bg-card/90 shadow-md backdrop-blur-sm border border-border pointer-events-none">
+                                    <svg className="animate-spin h-4 w-4 text-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                     </svg>
@@ -313,26 +313,26 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect, initialLocatio
 
                     {/* Selected Location Display
                     {selectedLocation.location && (
-                        <div className="p-3 sm:p-4 primaryBackgroundBg rounded-lg border newBorderColor">
-                            <p className="text-sm font-medium mb-1 leadColor">{t("selectedLocation")}:</p>
-                            <p className="text-sm secondaryLeadColor">{selectedLocation.location}</p>
+                        <div className="p-3 sm:p-4 bg-muted/50 rounded-xl border border-border">
+                            <p className="text-sm font-medium mb-1 text-foreground">{t("selectedLocation")}:</p>
+                            <p className="text-sm text-muted-foreground">{selectedLocation.location}</p>
                         </div>
                     )} */}
                 </div>
 
-                <DialogFooter className="gap-2 sm:gap-0 p-4 sm:p-3 pt-0 border border-t">
+                <DialogFooter className="gap-2 sm:gap-0 p-4 sm:p-3 pt-0 border-t border-border">
                     <Button
                         type="button"
                         variant="outline"
                         onClick={handleCancel}
-                        className="h-10 sm:h-11 px-4 sm:px-6 border newBorderColor hover:bg-[#F0F0F0] transition-colors duration-200"
+                        className="h-10 sm:h-11 px-4 sm:px-6 rounded-xl border-input hover:bg-muted transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("cancel")}
                     </Button>
                     <Button
                         type="button"
                         onClick={handleConfirm}
-                        className="h-10 sm:h-11 px-6 sm:px-8 primaryBg text-white hover:brandBg transition-colors duration-200"
+                        className="h-10 sm:h-11 px-6 sm:px-8 rounded-xl bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("ok")}
                     </Button>

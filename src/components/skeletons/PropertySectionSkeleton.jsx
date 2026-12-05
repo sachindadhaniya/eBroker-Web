@@ -11,7 +11,7 @@ const PropertySectionSkeleton = ({ title }) => {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {[1, 2, 3, 4, 5, 6].map((_, index) => (
-          <div key={index} className="rounded-lg overflow-hidden shadow-md bg-white">
+          <div key={index} className="rounded-2xl overflow-hidden shadow-card border border-border bg-card text-card-foreground">
             <Skeleton className="w-full h-48" />
             <div className="p-4 space-y-3">
               <div className="flex justify-between">

@@ -1452,35 +1452,88 @@ export const getDefaultSchemaMarkup = () => {
   };
 };
 
+export const getParameterRawValue = (elem) => {
+  if (!elem) return undefined;
+  return elem.value !== undefined && elem.value !== null ? elem.value : elem?.pivot?.value;
+};
+
+export const isNonEmptyParameter = (elem) => {
+  const raw = getParameterRawValue(elem);
+  if (raw === "" || raw === "0" || raw === 0 || raw === null || raw === undefined) {
+    return false;
+  }
+  if (Array.isArray(raw) && raw.length === 0) {
+    return false;
+  }
+  return Boolean(getDisplayValueForOption(elem) || elem?.translated_name || elem?.name);
+};
+
 export const getDisplayValueForOption = (elem) => {
-  // If value is an array, join its elements with a comma
-  if (Array.isArray(elem?.value) && Array.isArray(elem?.translated_value)) {
-    return truncate(elem?.translated_value.join(", "), 30);
+  if (!elem) return "";
+
+  const rawValue = getParameterRawValue(elem);
+
+  const formatScalar = (val) => {
+    if (val === null || val === undefined) return "";
+    if (typeof val === "object") {
+      return String(val.translated ?? val.label ?? val.value ?? val.name ?? "").trim();
+    }
+    return String(val).trim();
+  };
+
+  // If value is an array, prefer non-empty translated_value, otherwise translate/join rawValue
+  if (Array.isArray(rawValue)) {
+    if (Array.isArray(elem?.translated_value) && elem.translated_value.length > 0) {
+      const joinedTranslated = elem.translated_value.map(formatScalar).filter(Boolean).join(", ");
+      if (joinedTranslated) return truncate(joinedTranslated, 30);
+    }
+
+    const joined = rawValue
+      .map((val) => {
+        const strVal = formatScalar(val);
+        if (!strVal) return "";
+        const found = elem?.translated_option_value?.find((option) => option.value === strVal);
+        return found?.translated || strVal;
+      })
+      .filter(Boolean)
+      .join(", ");
+    return truncate(joined, 30);
   }
 
-  // If value is a string containing a comma, split and translate each part
-  if (typeof elem?.value === "string" && elem.value.includes(",")) {
-    return truncate(elem.value
+  // If value is a comma-separated list (and not a comma-formatted number like "1,270"), split and translate each part
+  const isFormattedNumber =
+    typeof rawValue === "string" &&
+    (elem?.type_of_parameter === "number" || /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(rawValue.trim()));
+
+  if (typeof rawValue === "string" && rawValue.includes(",") && !isFormattedNumber) {
+    const joined = rawValue
       .split(",")
+      .map((raw) => raw.trim())
+      .filter(Boolean)
       .map(
         (value) =>
           elem?.translated_option_value?.find(
             (option) => option.value === value
           )?.translated || value
       )
-      .join(", "), 30);
+      .filter(Boolean)
+      .join(", ");
+    return truncate(joined, 30);
   }
 
+  const scalarValue = formatScalar(rawValue);
+  if (!scalarValue) return "";
+
   // If translated_option_value exists, find the translation for the value
-  if (elem?.translated_option_value) {
+  if (Array.isArray(elem?.translated_option_value)) {
     const found = elem.translated_option_value.find(
-      (option) => option.value === elem.value
+      (option) => option.value === scalarValue
     );
-    return found ? truncate(found.translated, 26) : truncate(elem.value, 26);
+    return found?.translated ? truncate(found.translated, 26) : truncate(scalarValue, 26);
   }
 
   // Otherwise, just return the value
-  return truncate(elem?.value, 30);
+  return truncate(scalarValue, 30);
 };
 
 /**

@@ -18,9 +18,9 @@ import toast from "react-hot-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const UserSidebarSkeleton = () => (
-    <div className="hidden h-full w-1/4 max-w-[318px] flex-col rounded-2xl border bg-white xl:flex">
-        <div className="border-b p-4 newBorderColor">
-            <div className="flex flex-col items-center justify-center gap-4 rounded-lg primaryBgLight08 p-6">
+    <div className="hidden h-full w-1/4 max-w-[318px] flex-col rounded-2xl border border-border bg-card shadow-card xl:flex">
+        <div className="border-b border-border p-4">
+            <div className="primaryBgLight08 flex flex-col items-center justify-center gap-4 rounded-xl p-6">
                 <Skeleton className="h-16 w-16 rounded-full" />
                 <div className="flex flex-col items-center gap-2">
                     <Skeleton className="h-5 w-32" />
@@ -31,7 +31,7 @@ const UserSidebarSkeleton = () => (
 
         <div className="flex flex-col gap-4 px-4 py-4">
             {Array.from({ length: 10 }).map((_, index) => (
-                <div key={index} className="flex items-center gap-4 rounded-lg p-3">
+                <div key={index} className="flex items-center gap-4 rounded-xl p-3">
                     <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
                     <Skeleton className="h-4 w-40" />
                 </div>
@@ -195,25 +195,25 @@ const UserSidebar = ({ isLoading }) => {
     ];
 
     return (
-        <div className="w-1/4 max-w-[318px] rounded-2xl border newBorderColor bg-white hidden xl:block h-full">
-            <div className="p-4 gap-2 border-b newBorderColor">
-                <div className="p-6 gap-4 rounded-lg primaryBgLight08 flex flex-col items-center justify-center">
+        <div className="hidden h-full w-1/4 max-w-[318px] rounded-2xl border border-border bg-card shadow-card xl:block">
+            <div className="gap-2 border-b border-border p-4">
+                <div className="primaryBgLight08 flex flex-col items-center justify-center gap-4 rounded-xl p-6">
                     {user?.profile ? (
                         <ImageWithPlaceholder
                             src={user?.profile}
                             alt={user?.name}
                             width={64}
                             height={64}
-                            className="rounded-full border flex-shrink-0 h-16 w-16 aspect-[64/64]"
+                            className="aspect-[64/64] h-16 w-16 shrink-0 rounded-full border border-border object-cover"
                         />
                     ) : (
-                        <div className="rounded-full h-16 w-16 flex items-center justify-center primaryBg text-white text-xl font-bold uppercase border  shrink-0">
+                        <div className="primaryBg flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-border text-xl font-bold uppercase text-white">
                             {user?.name?.charAt(0)}
                         </div>
                     )}
-                    <div className="flex w-full min-w-0 flex-col gap-1 items-center justify-center">
-                        <p className="w-full flex items-center justify-center font-bold text-xl brandColor">
-                            <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
+                    <div className="flex w-full min-w-0 flex-col items-center justify-center gap-1">
+                        <p className="flex w-full items-center justify-center text-xl font-bold text-foreground">
+                            <span className="inline-flex min-w-0 max-w-full items-center gap-1">
                                 <span className="min-w-0 truncate" title={user?.name}>
                                     {user?.name}
                                 </span>
@@ -222,26 +222,35 @@ const UserSidebar = ({ isLoading }) => {
                                 ) : null}
                             </span>
                         </p>
-                        <p className="w-full min-w-0 truncate text-center text-base leadColor" title={user?.email}>{user?.email}</p>
+                        <p className="w-full min-w-0 truncate text-center text-base text-muted-foreground" title={user?.email}>{user?.email}</p>
                     </div>
                 </div>
 
             </div>
-            <div className="px-4 py-4 flex flex-col gap-4">
+            <div className="flex flex-col gap-2 px-4 py-4">
                 {menuItems.map((item, index) => {
                     const isActive = pathname?.includes(item.route?.split("?")[0] || "");
 
                     return (
-                        <div key={index} onClick={() => {
-                            if (item?.onClick) {
-                                item.onClick();
-                            } else {
-                                router.push(item.route);
-                            }
-                        }} className={`flex items-center gap-4 p-3 rounded-lg cursor-pointer transition-all ${isActive ? "primaryBg text-white" : ""}`}>
+                        <button
+                            key={index}
+                            type="button"
+                            onClick={() => {
+                                if (item?.onClick) {
+                                    item.onClick();
+                                } else {
+                                    router.push(item.route);
+                                }
+                            }}
+                            className={`flex w-full cursor-pointer items-center gap-4 rounded-xl p-3 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                isActive
+                                    ? "primaryBg text-white shadow-soft-xs"
+                                    : "text-foreground hover:bg-muted/60"
+                            }`}
+                        >
                             <span className="shrink-0">{item.icon}</span>
-                            <span className="text-nowrap truncate text-sm lg:text-base font-medium">{item.label}</span>
-                        </div>
+                            <span className="truncate text-nowrap text-sm font-medium lg:text-base">{item.label}</span>
+                        </button>
                     )
                 })}
             </div>

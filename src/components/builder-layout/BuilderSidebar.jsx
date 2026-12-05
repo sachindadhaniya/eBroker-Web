@@ -270,22 +270,22 @@ export default function BuilderSidebar({ isMobile = false }) {
 
   return (
     <>
-      <SidebarHeader className="relative border-b border-[#DBDADE] bg-white">
+      <SidebarHeader className="relative border-b border-border bg-card">
         <div className={`flex items-center justify-between transition-all duration-300 ${sidebarState === "collapsed" ? "px-2 py-4" : "px-5 py-4"}`}>
           {sidebarState === "expanded" && (
             <div className="flex items-center justify-between w-full">
-              <CustomLink href="/" className="w-40 flex-shrink-0" onClick={handleBackToHome}>
+              <CustomLink href="/" className="w-40 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg" onClick={handleBackToHome}>
                 <ImageWithPlaceholder
                   src={settingData?.web_logo || logo}
                   alt="Square29 Logo"
-                  className="h-10 w-full object-contain object-left"
+                  className="h-10 w-full object-contain object-left rtl:object-right"
                   loading="lazy"
                 />
               </CustomLink>
               {!sidebarIsMobile && (
                 <button
                   onClick={toggleSidebar}
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[#8E8A99] hover:bg-[#7367F0]/[0.08] hover:text-[#7367F0] transition-colors"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Collapse Sidebar"
                 >
                   <BiCollapse className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -297,7 +297,7 @@ export default function BuilderSidebar({ isMobile = false }) {
           {sidebarState === "collapsed" && !sidebarIsMobile && (
             <button
               onClick={toggleSidebar}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#7367F0] bg-[#7367F0]/[0.1] hover:bg-[#7367F0]/[0.2] transition-colors"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-primary bg-primary/10 hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Expand Sidebar"
             >
               <BiExpand className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -307,7 +307,7 @@ export default function BuilderSidebar({ isMobile = false }) {
           {sidebarIsMobile && (
             <button
               onClick={toggleSidebar}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#8E8A99] hover:bg-slate-100"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Close Sidebar Menu"
             >
               <BiCollapse className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -316,11 +316,11 @@ export default function BuilderSidebar({ isMobile = false }) {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 py-4 space-y-4 overflow-y-auto bg-white">
+      <SidebarContent className="px-3 py-4 space-y-4 overflow-y-auto bg-card">
         {sidebarSections.map((section, idx) => (
           <SidebarGroup key={idx} className="p-0">
             {sidebarState === "expanded" && (
-              <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-[#8E8A99] px-3 mb-1.5 mt-2">
+              <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-3 mb-1.5 mt-2">
                 {section.title}
               </SidebarGroupLabel>
             )}
@@ -335,13 +335,13 @@ export default function BuilderSidebar({ isMobile = false }) {
                     <SidebarMenuItem key={itemIdx}>
                       <CustomLink
                         href={item.url}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] transition-all duration-150 ${
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           isActive
                             ? "vuexy-menu-active"
-                            : "text-[#2F2B3D] hover:bg-[#7367F0]/[0.08] hover:text-[#7367F0] font-medium"
+                            : "text-foreground hover:bg-primary/10 hover:text-primary font-medium"
                         }`}
                       >
-                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-[#5D596C]"}`} />
+                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-primary-foreground" : "text-muted-foreground"}`} />
                         {sidebarState === "expanded" && (
                           <span className="truncate">{item.title}</span>
                         )}

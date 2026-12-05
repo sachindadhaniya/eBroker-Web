@@ -114,23 +114,25 @@ export default function SocietyGatePassFunnelModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="relative w-full max-w-xl bg-card text-card-foreground rounded-2xl shadow-card border border-border overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white flex items-center justify-between">
+        <div className="px-6 py-4 bg-primary text-primary-foreground flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-white/10 rounded-lg">
-              <svg className="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-2 bg-white/10 rounded-xl">
+              <svg className="w-5 h-5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>
             <div>
               <h2 className="text-lg font-bold">Society Digital Gate Pass</h2>
-              <p className="text-xs text-blue-100">Fast QR Entry for Visitors & Captive Resident Services</p>
+              <p className="text-xs text-primary-foreground/80">Fast QR Entry for Visitors & Captive Resident Services</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-full text-blue-200 hover:text-white hover:bg-white/10 transition"
+            aria-label="Close modal"
+            className="p-1.5 rounded-xl text-primary-foreground/80 hover:text-primary-foreground hover:bg-white/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -144,7 +146,7 @@ export default function SocietyGatePassFunnelModal({
             <form onSubmit={handleGeneratePass} className="space-y-4">
               {/* Pass Type Selector */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
                   Select Entry Type
                 </label>
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -159,10 +161,10 @@ export default function SocietyGatePassFunnelModal({
                       key={t.id}
                       type="button"
                       onClick={() => handlePassTypeChange(t.id)}
-                      className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition text-center ${
+                      className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         passType === t.id
-                          ? 'border-blue-600 bg-blue-50 text-blue-700 font-bold shadow-sm'
-                          : 'border-gray-200 hover:bg-gray-50 text-gray-700'
+                          ? 'border-primary bg-primary/10 text-primary font-bold shadow-soft-xs'
+                          : 'border-border bg-background hover:bg-muted text-foreground'
                       }`}
                     >
                       <span className="text-xl mb-1">{t.icon}</span>
@@ -175,36 +177,36 @@ export default function SocietyGatePassFunnelModal({
               {/* Society & Flat Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Residential Society *</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">Residential Society *</label>
                   <input
                     type="text"
                     required
                     value={societyName}
                     onChange={(e) => setSocietyName(e.target.value)}
                     placeholder="e.g. Godrej Garden City"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Wing / Tower</label>
+                    <label className="block text-xs font-medium text-muted-foreground mb-1">Wing / Tower</label>
                     <input
                       type="text"
                       value={wing}
                       onChange={(e) => setWing(e.target.value)}
                       placeholder="e.g. Block A"
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Flat No *</label>
+                    <label className="block text-xs font-medium text-muted-foreground mb-1">Flat No *</label>
                     <input
                       type="text"
                       required
                       value={flatNumber}
                       onChange={(e) => setFlatNumber(e.target.value)}
                       placeholder="e.g. 704"
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </div>
                 </div>
@@ -213,24 +215,24 @@ export default function SocietyGatePassFunnelModal({
               {/* Resident Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Resident Name</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">Resident Name</label>
                   <input
                     type="text"
                     value={residentName}
                     onChange={(e) => setResidentName(e.target.value)}
                     placeholder="Your Name"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Resident Phone *</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">Resident Phone *</label>
                   <input
                     type="tel"
                     required
                     value={residentPhone}
                     onChange={(e) => setResidentPhone(e.target.value)}
                     placeholder="10-digit mobile"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               </div>
@@ -238,43 +240,43 @@ export default function SocietyGatePassFunnelModal({
               {/* Visitor Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Visitor / Vendor Name *</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">Visitor / Vendor Name *</label>
                   <input
                     type="text"
                     required
                     value={visitorName}
                     onChange={(e) => setVisitorName(e.target.value)}
                     placeholder="Name"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Visitor Phone *</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">Visitor Phone *</label>
                   <input
                     type="tel"
                     required
                     value={visitorPhone}
                     onChange={(e) => setVisitorPhone(e.target.value)}
                     placeholder="10-digit phone"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               </div>
 
               {/* Captive Vacating Checkbox */}
-              <div className="p-3 bg-amber-50 rounded-xl border border-amber-200">
+              <div className="p-3 bg-warning-soft rounded-xl border border-warning/30">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isVacating || passType === 'MOVER_PACKER'}
                     onChange={(e) => setIsVacating(e.target.checked)}
-                    className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
+                    className="mt-0.5 rounded text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                   <div className="text-xs">
-                    <span className="font-bold text-amber-900 block">
+                    <span className="font-bold text-foreground block">
                       Are you moving out or shifting from this flat?
                     </span>
-                    <span className="text-amber-700">
+                    <span className="text-muted-foreground">
                       Check this box to unlock complimentary zero-brokerage resale / rental listing assistance on eBroker!
                     </span>
                   </div>
@@ -284,14 +286,14 @@ export default function SocietyGatePassFunnelModal({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-soft-md transition disabled:opacity-50 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {loading ? (
                   <span>Generating Gate Pass...</span>
                 ) : (
                   <>
                     <span>Generate Instant QR Gate Pass</span>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
                   </>
@@ -301,12 +303,12 @@ export default function SocietyGatePassFunnelModal({
           ) : (
             /* Digital Pass QR Card View */
             <div className="space-y-4">
-              <div className="p-5 bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl shadow-xl border border-slate-800 text-center relative overflow-hidden">
-                <div className="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-300 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="p-5 bg-slate-900 dark:bg-slate-950 text-white rounded-2xl shadow-card border border-border text-center relative overflow-hidden">
+                <div className="inline-block px-3 py-1 bg-success/20 text-success rounded-full text-xs font-bold uppercase tracking-wider mb-2">
                   Verified Gate Pass
                 </div>
                 <h3 className="text-xl font-black">{generatedPass.society_name}</h3>
-                <p className="text-xs text-blue-200">Flat: {generatedPass.flat_number} {wing ? `(Wing ${wing})` : ''}</p>
+                <p className="text-xs text-white/75">Flat: {generatedPass.flat_number} {wing ? `(Wing ${wing})` : ''}</p>
 
                 {/* Simulated QR Code Canvas */}
                 <div className="my-4 mx-auto w-40 h-40 bg-white p-2.5 rounded-xl flex flex-col items-center justify-center shadow-inner">
@@ -323,25 +325,25 @@ export default function SocietyGatePassFunnelModal({
 
                 <div className="flex items-center justify-center gap-4 text-xs font-mono">
                   <div>
-                    <span className="text-slate-400 block">SECURITY PIN</span>
-                    <span className="text-xl font-bold text-yellow-400 tracking-widest">{generatedPass.gate_pass_pin}</span>
+                    <span className="text-white/60 block">SECURITY PIN</span>
+                    <span className="text-xl font-bold text-warning tracking-widest">{generatedPass.gate_pass_pin}</span>
                   </div>
-                  <div className="border-l border-slate-700 pl-4">
-                    <span className="text-slate-400 block">PASS TYPE</span>
+                  <div className="border-s border-white/20 ps-4">
+                    <span className="text-white/60 block">PASS TYPE</span>
                     <span className="text-sm font-bold text-white uppercase">{generatedPass.pass_type}</span>
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-3">Visitor: {generatedPass.visitor_name} | Valid for Today</p>
+                <p className="text-[11px] text-white/60 mt-3">Visitor: {generatedPass.visitor_name} | Valid for Today</p>
               </div>
 
               {/* Captive Funnel Trigger: Vacating Resident CTA */}
               {generatedPass.vacating_detected && (
-                <div className="p-4 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 rounded-2xl border border-amber-300">
+                <div className="p-4 bg-warning-soft rounded-2xl border border-warning/30">
                   <div className="flex items-start gap-3">
                     <span className="text-2xl">🏡</span>
                     <div className="flex-1">
-                      <h4 className="text-sm font-bold text-gray-900">Moving Out? Free Listing On eBroker</h4>
-                      <p className="text-xs text-gray-600 mt-0.5">
+                      <h4 className="text-sm font-bold text-foreground">Moving Out? Free Listing On eBroker</h4>
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         Avoid high brokerage fees! List your flat at {generatedPass.society_name} directly with verified buyers & tenants.
                       </p>
                       {!funnelConverted ? (
@@ -349,20 +351,20 @@ export default function SocietyGatePassFunnelModal({
                           <button
                             type="button"
                             onClick={() => handleConvertResidentListing('RENT')}
-                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition"
+                            className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             List for Rent (0 Brokerage)
                           </button>
                           <button
                             type="button"
                             onClick={() => handleConvertResidentListing('SALE')}
-                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition"
+                            className="px-3 py-1.5 bg-success hover:bg-success/90 text-success-foreground text-xs font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             List for Resale
                           </button>
                         </div>
                       ) : (
-                        <div className="mt-2.5 p-2 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-semibold flex items-center gap-2">
+                        <div className="mt-2.5 p-2 bg-success-soft text-success rounded-xl text-xs font-semibold flex items-center gap-2">
                           <span>✓ Concierge request submitted! An eBroker specialist will assist your free listing.</span>
                         </div>
                       )}
@@ -375,14 +377,14 @@ export default function SocietyGatePassFunnelModal({
                 <button
                   type="button"
                   onClick={() => setGeneratedPass(null)}
-                  className="flex-1 py-2 text-xs font-semibold text-gray-700 border border-gray-300 rounded-xl hover:bg-gray-50 transition"
+                  className="flex-1 py-2 text-xs font-semibold text-foreground border border-border rounded-xl hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Create Another Pass
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-2 text-xs font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-sm transition"
+                  className="flex-1 py-2 text-xs font-semibold bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Done
                 </button>

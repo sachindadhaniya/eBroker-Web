@@ -22,9 +22,9 @@ const SelectTimeSlotCard = ({
 }) => {
     const t = useTranslation();
     return (
-        <div className="newBorder rounded-2xl overflow-hidden h-full flex flex-col bg-white">
+        <div className="border border-border rounded-2xl overflow-hidden h-full flex flex-col bg-card">
             {/* Card Header */}
-            <div className="flex justify-between items-center p-4 border-b newBorderColor ">
+            <div className="flex justify-between items-center p-4 border-b border-border ">
                 <h2 className="text-base font-semibold brandColor">{t("selectTimeSlot")}</h2>
             </div>
 
@@ -47,7 +47,7 @@ const SelectTimeSlotCard = ({
                                             p-3 rounded-lg text-center transition-all duration-200
                                             ${selectedTimeSlot?.id === slot.id
                                                 ? 'primaryBg primaryTextColor'
-                                                : 'newBorder hover:bg-gray-50'
+                                                : 'border border-border hover:bg-muted'
                                             }
                                         `}
                                         onClick={() => onSelectTimeSlot(slot)}
@@ -62,7 +62,7 @@ const SelectTimeSlotCard = ({
                         ) : (
                             <div className="text-center p-8">
                                 <p className="text-base secondryTextColor mb-2">{t("noAvailableTimeSlots")}</p>
-                                <p className="text-sm text-gray-500">{t("pleaseSelectAnotherDate")}</p>
+                                <p className="text-sm text-muted-foreground">{t("pleaseSelectAnotherDate")}</p>
                             </div>
                         )
                     ) : (
@@ -74,7 +74,7 @@ const SelectTimeSlotCard = ({
 
                 {selectedTimeSlot && (
                     <div className='flex items-center gap-3 p-3 m-4 mt-auto rounded-lg primaryBgLight12'>
-                        <div className='w-12 h-12 rounded-lg bg-white flex items-center justify-center'>
+                        <div className='w-12 h-12 rounded-lg bg-card flex items-center justify-center'>
                             <FaRegClock className='w-6 h-6 primaryColor' />
                         </div>
                         <div className='flex flex-col gap-1'>

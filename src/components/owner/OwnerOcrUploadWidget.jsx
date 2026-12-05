@@ -83,32 +83,32 @@ export default function OwnerOcrUploadWidget({ propertyId, onVerificationSuccess
   };
 
   return (
-    <div className="cardBg newBorder rounded-2xl border p-6 shadow-sm">
-      <div className="flex items-center space-x-3 mb-4">
-        <div className="p-2.5 bg-emerald-500/10 text-emerald-600 rounded-xl">
+    <div className="bg-card text-card-foreground border border-border rounded-2xl p-6 shadow-card">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="p-2.5 bg-success/10 text-success rounded-xl">
           <ShieldCheck className="w-6 h-6" />
         </div>
         <div>
-          <h3 className="text-lg font-bold">Owner OCR Verification</h3>
-          <p className="text-xs text-gray-500">
+          <h3 className="text-lg font-bold text-foreground">Owner OCR Verification</h3>
+          <p className="text-xs text-muted-foreground">
             Upload recent Electricity Bill or Property Tax Challan for instant &ldquo;Genuine Owner&rdquo; badge.
           </p>
         </div>
       </div>
 
       {ocrResult ? (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col space-y-3">
-          <div className="flex items-center space-x-2 text-emerald-800 font-bold">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+        <div className="bg-success/10 border border-success/25 rounded-xl p-4 flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-success font-bold">
+            <CheckCircle2 className="w-5 h-5 text-success" />
             <span>Badge Acquired: Genuine Owner</span>
           </div>
-          <div className="text-xs text-emerald-700 space-y-1">
+          <div className="text-xs text-foreground/90 space-y-1">
             <p><strong>Extracted Name:</strong> {ocrResult.extracted_name || userData?.name}</p>
             <p><strong>Reference / Consumer ID:</strong> {ocrResult.consumer_id || "VERIFIED-9841"}</p>
             <p><strong>OCR Confidence:</strong> {(Number(ocrResult.confidence || 0.98) * 100).toFixed(0)}% Match</p>
           </div>
           <div className="pt-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-600 text-white text-xs font-semibold rounded-full shadow-sm">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-success text-success-foreground text-xs font-semibold rounded-full shadow-sm">
               🛡️ Verified Owner Badge Active
             </span>
           </div>
@@ -116,13 +116,13 @@ export default function OwnerOcrUploadWidget({ propertyId, onVerificationSuccess
       ) : (
         <form onSubmit={handleOcrUpload} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Document Type
             </label>
             <select
               value={documentType}
               onChange={(e) => setDocumentType(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-input bg-background text-foreground px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="electricity_bill">Electricity Bill (Recent 3 Months)</option>
               <option value="property_tax">Property Tax Challan / Receipt</option>
@@ -130,7 +130,7 @@ export default function OwnerOcrUploadWidget({ propertyId, onVerificationSuccess
             </select>
           </div>
 
-          <div className="border-2 border-dashed border-gray-200 hover:border-emerald-400 rounded-xl p-5 text-center transition bg-gray-50/50">
+          <div className="border-2 border-dashed border-border hover:border-success/60 rounded-xl p-5 text-center transition bg-muted/40">
             <input
               type="file"
               id="ocr-file-input"
@@ -138,19 +138,19 @@ export default function OwnerOcrUploadWidget({ propertyId, onVerificationSuccess
               onChange={handleFileChange}
               className="hidden"
             />
-            <label htmlFor="ocr-file-input" className="cursor-pointer flex flex-col items-center space-y-2">
-              <UploadCloud className="w-8 h-8 text-emerald-500" />
-              <span className="text-sm font-medium text-gray-700">
+            <label htmlFor="ocr-file-input" className="cursor-pointer flex flex-col items-center gap-2">
+              <UploadCloud className="w-8 h-8 text-success" />
+              <span className="text-sm font-medium text-foreground">
                 {selectedFile ? selectedFile.name : "Click to upload bill / tax document"}
               </span>
-              <span className="text-xs text-gray-400">Supports PDF, PNG, JPG up to 10MB</span>
+              <span className="text-xs text-muted-foreground">Supports PDF, PNG, JPG up to 10MB</span>
             </label>
           </div>
 
           <button
             type="submit"
             disabled={loading || !selectedFile}
-            className="w-full flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 bg-success hover:bg-success/90 text-success-foreground font-semibold py-3 px-4 rounded-xl transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {loading ? (
               <>

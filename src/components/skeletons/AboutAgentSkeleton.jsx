@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const AboutAgentSkeleton = () => {
     return (
-        <div className="bg-white border rounded-lg shadow-sm p-6 mb-6">
+        <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-card p-6 mb-6">
             {/* Title section with "About Agent" */}
             <div className="flex items-center gap-2 mb-4">
                 <Skeleton className="h-8 w-16" /> {/* "About" text */}
@@ -18,7 +18,7 @@ const AboutAgentSkeleton = () => {
 
             {/* Read more button */}
             <div className="mt-5">
-                <Skeleton className="h-8 w-28 rounded-lg" />
+                <Skeleton className="h-8 w-28 rounded-xl" />
             </div>
         </div>
     );

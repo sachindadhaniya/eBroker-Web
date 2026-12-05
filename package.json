@@ -81,6 +81,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@types/react": "19.3.3",
     "eslint": "^8.57.1",
     "eslint-config-next": "14.2.23",
     "postcss": "^8",

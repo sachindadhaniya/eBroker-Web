@@ -66,22 +66,22 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden transition-all duration-300 hover:shadow-2xl">
+    <div className="bg-card text-card-foreground rounded-2xl shadow-card border border-border overflow-hidden transition-all duration-300 text-start">
       {/* Header */}
-      <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 p-6 text-white">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <span className="p-2.5 bg-white/20 backdrop-blur-md rounded-xl text-2xl">
+      <div className="bg-primary p-6 text-primary-foreground border-b border-border">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="p-2.5 bg-primary-foreground/15 backdrop-blur-md rounded-xl text-2xl">
               📢
             </span>
             <div>
-              <h3 className="text-xl font-bold tracking-tight">Print & Outdoor Ad Lead Generator</h3>
-              <p className="text-xs text-amber-100 font-medium">
-                Shortcodes & Printable Vector QRs for Billboards & Newspaper Inserts
+              <h3 className="text-xl font-bold tracking-tight">Print &amp; Outdoor Ad Lead Generator</h3>
+              <p className="text-xs text-primary-foreground/80 font-medium">
+                Shortcodes &amp; Printable Vector QRs for Billboards &amp; Newspaper Inserts
               </p>
             </div>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/25 border border-white/30 text-white uppercase tracking-wider">
+          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary-foreground/15 border border-primary-foreground/25 text-primary-foreground uppercase tracking-wider">
             WhatsApp Direct
           </span>
         </div>
@@ -92,27 +92,27 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
         <form onSubmit={handleGenerate} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">
                 Campaign Title
               </label>
               <input
                 type="text"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3.5 py-2.5 bg-background border border-input rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 placeholder="e.g. Navratri Special SG Highway Billboard"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">
                 Media Channel
               </label>
               <select
                 value={formData.mediaType}
                 onChange={(e) => setFormData({ ...formData, mediaType: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
+                className="w-full px-3.5 py-2.5 bg-background border border-input rounded-xl text-sm text-foreground font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="BILLBOARD_HOARDING">Billboard / Outdoor Hoarding</option>
                 <option value="NEWSPAPER_PRINT_AD">Newspaper Print / Front Page Ad</option>
@@ -125,41 +125,41 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">
                 Display Location / Landmark
               </label>
               <input
                 type="text"
                 value={formData.locationDescription}
                 onChange={(e) => setFormData({ ...formData, locationDescription: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3.5 py-2.5 bg-background border border-input rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 placeholder="e.g. Iscon Flyover Pillar #14"
               />
             </div>
 
             {formData.mediaType === 'NEWSPAPER_PRINT_AD' ? (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">
                   Newspaper Name
                 </label>
                 <input
                   type="text"
                   value={formData.newspaperName}
                   onChange={(e) => setFormData({ ...formData, newspaperName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3.5 py-2.5 bg-background border border-input rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   placeholder="e.g. Divya Bhaskar / Times Property"
                 />
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">
                   Target City
                 </label>
                 <input
                   type="text"
                   value={formData.editionCity}
                   onChange={(e) => setFormData({ ...formData, editionCity: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3.5 py-2.5 bg-background border border-input rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             )}
@@ -168,11 +168,11 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 px-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold rounded-xl hover:from-amber-700 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all shadow-md hover:shadow-lg disabled:opacity-50 flex items-center justify-center space-x-2"
+            className="w-full py-3 px-4 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all shadow-soft-xs disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
-                <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
+                <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                 </svg>
@@ -180,7 +180,7 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
               </>
             ) : (
               <>
-                <span>Generate Outdoor Shortcode & High-Res QR</span>
+                <span>Generate Outdoor Shortcode &amp; High-Res QR</span>
                 <span className="text-lg">✨</span>
               </>
             )}
@@ -188,7 +188,7 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
         </form>
 
         {error && (
-          <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm flex items-center space-x-2">
+          <div className="p-4 bg-danger-soft border border-destructive/25 text-destructive rounded-xl text-sm flex items-center gap-2">
             <span>⚠️</span>
             <span>{error}</span>
           </div>
@@ -196,61 +196,62 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
 
         {/* Campaign Preview Card */}
         {campaign && (
-          <div className="mt-6 border-2 border-dashed border-amber-300 bg-amber-50/50 rounded-2xl p-6 space-y-5 animate-fadeIn">
+          <div className="mt-6 border-2 border-dashed border-warning/40 bg-warning-soft rounded-2xl p-6 space-y-5 animate-fadeIn">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-center sm:text-left">
-                <span className="text-xs font-bold text-amber-700 uppercase tracking-widest bg-amber-100 px-2.5 py-1 rounded-md">
+              <div className="text-center sm:text-start">
+                <span className="text-xs font-bold text-warning uppercase tracking-widest bg-background/80 px-2.5 py-1 rounded-xl border border-warning/30">
                   Active Outdoor Shortcode
                 </span>
-                <div className="mt-2 text-3xl font-extrabold text-slate-900 tracking-tight flex items-center space-x-2">
+                <div className="mt-2 text-3xl font-extrabold text-foreground tracking-tight flex items-center justify-center sm:justify-start gap-2">
                   <span>{campaign.shortcode}</span>
                   <button
+                    type="button"
                     onClick={handleCopyShortcode}
                     title="Copy Shortcode SMS/WhatsApp hook"
-                    className="p-1.5 text-xs text-amber-700 hover:bg-amber-100 rounded-lg transition-colors border border-amber-300"
+                    className="p-1.5 text-xs text-warning hover:bg-background/80 rounded-xl transition-colors border border-warning/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {copied ? '✅ Copied' : '📋 Copy'}
                   </button>
                 </div>
-                <p className="text-xs text-slate-600 mt-1">
-                  Ad Readers text: <strong className="font-mono text-slate-800">INFO {campaign.shortcode}</strong> to{' '}
-                  <strong className="text-slate-800">{campaign.inbound_whatsapp_number}</strong>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Ad Readers text: <strong className="font-mono text-foreground">INFO {campaign.shortcode}</strong> to{' '}
+                  <strong className="text-foreground">{campaign.inbound_whatsapp_number}</strong>
                 </p>
               </div>
 
               {/* Vector QR Preview */}
-              <div className="p-3 bg-white rounded-xl shadow-md border border-slate-200 text-center">
+              <div className="p-3 bg-white rounded-xl shadow-soft-sm border border-border text-center">
                 <img
                   src={campaign.qr_code_svg}
                   alt={`QR Code for ${campaign.shortcode}`}
                   className="w-32 h-32 mx-auto object-contain"
                 />
-                <span className="block mt-1 text-[10px] text-slate-500 font-semibold uppercase">
+                <span className="block mt-1 text-[10px] text-slate-600 font-semibold uppercase">
                   Scan for Instant PDF
                 </span>
               </div>
             </div>
 
             {/* Campaign Analytics Snapshot */}
-            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-amber-200/80 text-center">
-              <div className="bg-white/80 p-2.5 rounded-xl border border-amber-100">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase">Total Scans</span>
-                <p className="text-xl font-bold text-slate-800">{campaign.total_scans_count || 0}</p>
+            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-warning/25 text-center">
+              <div className="bg-card/90 p-2.5 rounded-xl border border-border">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">Total Scans</span>
+                <p className="text-xl font-bold text-foreground">{campaign.total_scans_count || 0}</p>
               </div>
-              <div className="bg-white/80 p-2.5 rounded-xl border border-amber-100">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase">Leads Captured</span>
-                <p className="text-xl font-bold text-emerald-600">{campaign.leads_generated_count || 0}</p>
+              <div className="bg-card/90 p-2.5 rounded-xl border border-border">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">Leads Captured</span>
+                <p className="text-xl font-bold text-success">{campaign.leads_generated_count || 0}</p>
               </div>
-              <div className="bg-white/80 p-2.5 rounded-xl border border-amber-100">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase">Channel</span>
-                <p className="text-xs font-bold text-amber-900 mt-1 truncate">
+              <div className="bg-card/90 p-2.5 rounded-xl border border-border">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">Channel</span>
+                <p className="text-xs font-bold text-warning mt-1 truncate">
                   {campaign.media_type?.replace(/_/g, ' ')}
                 </p>
               </div>
             </div>
 
             {/* Print Instructions */}
-            <div className="bg-amber-100/60 p-3 rounded-xl text-xs text-amber-900 flex items-start space-x-2">
+            <div className="bg-card/80 border border-warning/25 p-3 rounded-xl text-xs text-foreground flex items-start gap-2">
               <span className="text-base">💡</span>
               <p>
                 <strong>Print Vendor Instructions:</strong> Include the shortcode with font height ≥ 18 inches on outdoor 

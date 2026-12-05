@@ -3,7 +3,7 @@ import { getDisplayValueForOption } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { BsGeoAlt, BsCheck } from "react-icons/bs";
-import { ReactSVG } from "react-svg";
+import CardSvgIcon from "@/components/cards/CardSvgIcon";
 
 const PropertyCard = ({
     property,
@@ -19,7 +19,7 @@ const PropertyCard = ({
     };
 
     const cardClasses = `
-    relative bg-white newBorder rounded-2xl p-4 h-full lg:max-h-[148px] transition-all duration-200 hover:cursor-pointer outline-none
+    relative bg-card border border-border rounded-2xl p-4 h-full lg:max-h-[148px] transition-all duration-200 hover:cursor-pointer outline-none
     ${isSelected ? 'border-2 !primaryBorderColor ' : ''}
     ${className}
   `.trim();
@@ -44,7 +44,7 @@ const PropertyCard = ({
                 <div className="flex flex-col justify-between gap-2">
                     {/* Property Name and Check */}
                     <div className="flex items-start justify-between">
-                        <h3 className="brandColor font-bold text-lg leading-tight flex-1 mr-2">{property?.translated_title || property?.title}</h3>
+                        <h3 className="brandColor font-bold text-lg leading-tight flex-1 me-2">{property?.translated_title || property?.title}</h3>
                         {isSelected && (
                             <div className="w-6 h-6 absolute right-3 top-3 primaryBg rounded-full flex items-center justify-center flex-shrink-0 mt-1">
                                 <BsCheck className="w-5 h-5 text-white" />
@@ -54,8 +54,8 @@ const PropertyCard = ({
 
                     {/* Location */}
                     <div className="flex items-center gap-2">
-                        <BsGeoAlt className="w-4 h-4 text-gray-500 flex-shrink-0" />
-                        <span className="text-sm text-gray-500">{location}</span>
+                        <BsGeoAlt className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        <span className="text-sm text-muted-foreground">{location}</span>
                     </div>
 
                     {/* Facilities */}
@@ -67,22 +67,11 @@ const PropertyCard = ({
                                         key={parameter?.id}
                                         className="flex items-center gap-2 md:gap-3"
                                     >
-                                        <ReactSVG
+                                        <CardSvgIcon
                                             src={parameter?.image}
-                                            beforeInjection={(svg) => {
-                                                svg.setAttribute(
-                                                    "style",
-                                                    `height: 100%; width: 100%;`,
-                                                );
-                                                svg.querySelectorAll("path").forEach((path) => {
-                                                    path.setAttribute(
-                                                        "style",
-                                                        `fill: var(--facilities-icon-color);`,
-                                                    );
-                                                });
-                                            }}
-                                            className="leadColor h-4 w-4 object-contain"
+                                            className="leadColor h-4 w-4 object-contain flex items-center justify-center shrink-0"
                                             alt={parameter?.translated_name || parameter?.name || 'facilites icon'}
+                                            allElements={false}
                                         />
 
                                         <span className="text-sm truncate font-medium">

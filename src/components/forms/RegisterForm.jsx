@@ -34,68 +34,68 @@ const RegisterForm = ({
     return (
         <form onSubmit={handleRegisterUser}>
             <div className="flex w-full flex-col justify-center gap-3 p-3 sm:gap-4 sm:p-3 md:p-4">
-                {/* Account Benefits Banner (Magicbricks style) */}
-                <div className="rounded-xl border border-teal-100 bg-gradient-to-br from-teal-50/80 to-emerald-50/40 p-2.5 sm:p-3 dark:border-teal-900/40 dark:from-teal-950/30 dark:to-emerald-950/20">
-                    <div className="flex items-center gap-1.5 mb-1 text-xs font-bold text-teal-900 dark:text-teal-200">
-                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0453fb] text-white text-[9px]">✓</span>
+                {/* Account Benefits Banner */}
+                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3">
+                    <div className="flex items-center gap-1.5 mb-1.5 text-xs font-bold text-foreground">
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px]">✓</span>
                         <span>{t("thingsYouCanDo") || "Things you Can Do with Your Account"}</span>
                     </div>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-gray-600 dark:text-gray-300">
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-muted-foreground">
                         <li className="flex items-center gap-1.5">
-                            <span className="text-[#0453fb] font-bold text-xs">✓</span>
+                            <span className="text-primary font-bold text-xs">✓</span>
                             <span className="truncate">{t("postOneSinglePropertyFree") || "Post Property for FREE"}</span>
                         </li>
                         <li className="flex items-center gap-1.5">
-                            <span className="text-[#0453fb] font-bold text-xs">✓</span>
+                            <span className="text-primary font-bold text-xs">✓</span>
                             <span className="truncate">{t("accessOverLakhBuyers") || "Access 1 Lakh+ buyers"}</span>
                         </li>
                         <li className="flex items-center gap-1.5">
-                            <span className="text-[#0453fb] font-bold text-xs">✓</span>
+                            <span className="text-primary font-bold text-xs">✓</span>
                             <span className="truncate">{t("instantQueriesPhoneEmail") || "Instant buyer inquiries"}</span>
                         </li>
                         <li className="flex items-center gap-1.5">
-                            <span className="text-[#0453fb] font-bold text-xs">✓</span>
+                            <span className="text-primary font-bold text-xs">✓</span>
                             <span className="truncate">{t("trackPerformanceSearch") || "Search performance tracking"}</span>
                         </li>
                     </ul>
                 </div>
 
-                {/* Persona Selector (Magicbricks style) */}
+                {/* Persona Selector */}
                 <div className="flex flex-col gap-1.5 sm:gap-2">
-                    <label className="text-xs font-semibold sm:text-sm text-gray-700 dark:text-gray-200 uppercase tracking-wider">
+                    <label className="text-xs font-semibold sm:text-sm text-muted-foreground uppercase tracking-wider">
                         {t("iAm") || "I am"}
                     </label>
                     <div className="grid grid-cols-3 gap-2">
-                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'buyer' || !registerFormData?.userType ? 'border-[#0453fb] bg-[#0453fb]/10 text-[#0453fb] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+                        <label className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none focus-within:ring-2 focus-within:ring-ring ${registerFormData?.userType === 'buyer' || !registerFormData?.userType ? 'border-primary bg-primary/10 text-primary font-semibold shadow-sm' : 'border-border bg-card text-muted-foreground hover:bg-muted'}`}>
                             <input
                                 type="radio"
                                 name="userType"
                                 value="buyer"
                                 checked={registerFormData?.userType === 'buyer' || !registerFormData?.userType}
                                 onChange={handleRegisterInputChange}
-                                className="accent-[#0453fb] w-3.5 h-3.5 cursor-pointer"
+                                className="accent-primary w-3.5 h-3.5 cursor-pointer"
                             />
                             <span className="truncate">{t("buyerOwnerTenant") || "Buyer/Owner/Tenant"}</span>
                         </label>
-                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'agent' ? 'border-[#0453fb] bg-[#0453fb]/10 text-[#0453fb] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+                        <label className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none focus-within:ring-2 focus-within:ring-ring ${registerFormData?.userType === 'agent' ? 'border-primary bg-primary/10 text-primary font-semibold shadow-sm' : 'border-border bg-card text-muted-foreground hover:bg-muted'}`}>
                             <input
                                 type="radio"
                                 name="userType"
                                 value="agent"
                                 checked={registerFormData?.userType === 'agent'}
                                 onChange={handleRegisterInputChange}
-                                className="accent-[#0453fb] w-3.5 h-3.5 cursor-pointer"
+                                className="accent-primary w-3.5 h-3.5 cursor-pointer"
                             />
                             <span className="truncate">Agent</span>
                         </label>
-                        <label className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none ${registerFormData?.userType === 'builder' ? 'border-[#0453fb] bg-[#0453fb]/10 text-[#0453fb] font-semibold shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+                        <label className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none focus-within:ring-2 focus-within:ring-ring ${registerFormData?.userType === 'builder' ? 'border-primary bg-primary/10 text-primary font-semibold shadow-sm' : 'border-border bg-card text-muted-foreground hover:bg-muted'}`}>
                             <input
                                 type="radio"
                                 name="userType"
                                 value="builder"
                                 checked={registerFormData?.userType === 'builder'}
                                 onChange={handleRegisterInputChange}
-                                className="accent-[#0453fb] w-3.5 h-3.5 cursor-pointer"
+                                className="accent-primary w-3.5 h-3.5 cursor-pointer"
                             />
                             <span className="truncate">{t("builder") || "Builder"}</span>
                         </label>
@@ -103,41 +103,41 @@ const RegisterForm = ({
                 </div>
 
                 <div className="flex flex-col gap-1 sm:gap-2">
-                    <label htmlFor="name" className="text-sm font-medium sm:text-base">
+                    <label htmlFor="name" className="text-sm font-medium text-foreground sm:text-base">
                         {t("name")}
-                        <span className="ms-1 text-red-600">*</span>
+                        <span className="ms-1 text-destructive">*</span>
                     </label>
                     <input
                         type="text"
                         name="name"
                         id="name"
                         placeholder={t("enterYourName")}
-                        className="primaryBackgroundBg w-full rounded border-none p-2 text-sm outline-none sm:p-[10px] sm:text-base md:text-base"
+                        className="bg-background text-foreground w-full rounded-xl border border-input p-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                         value={registerFormData?.name}
                         onChange={handleRegisterInputChange}
                         required
                     />
                 </div>
                 <div className="flex flex-col gap-1 sm:gap-2">
-                    <label htmlFor="email" className="text-sm font-medium sm:text-base">
+                    <label htmlFor="email" className="text-sm font-medium text-foreground sm:text-base">
                         {t("email")}
-                        {!isMobileReq && <span className="ms-1 text-red-600">*</span>}
+                        {!isMobileReq && <span className="ms-1 text-destructive">*</span>}
                     </label>
                     <input
                         type="text"
                         name="email"
                         id="email"
                         placeholder={t("enterEmail")}
-                        className="primaryBackgroundBg w-full rounded border-none p-2 text-sm outline-none sm:p-[10px] sm:text-base md:text-base"
+                        className="bg-background text-foreground w-full rounded-xl border border-input p-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                         value={registerFormData?.email}
                         onChange={handleRegisterInputChange}
                         required={!isMobileReq}
                     />
                 </div>
                 <div className="flex flex-col gap-1 sm:gap-2">
-                    <label htmlFor="phone" className="text-sm font-medium sm:text-base">
+                    <label htmlFor="phone" className="text-sm font-medium text-foreground sm:text-base">
                         {t("phoneNumber")}
-                        {isMobileReq && <span className="ms-1 text-red-600">*</span>}
+                        {isMobileReq && <span className="ms-1 text-destructive">*</span>}
                     </label>
                     <div className="mobile-number">
                         <PhoneInput
@@ -156,20 +156,20 @@ const RegisterForm = ({
                             value={registerFormData?.phone}
                             onChange={handlePhoneChange}
                             containerClass="w-full"
-                            inputClass="!primaryBackgroundBg !w-full !rounded-lg !h-14 !border !newBorderColor "
-                            dropdownClass="!primaryBackgroundBg"
-                            buttonClass="!primaryBackgroundBg !w-10 h-14 !rounded-tl-lg !rounded-bl-lg !newBorderColor"
+                            inputClass="!bg-background !text-foreground !w-full !rounded-xl !h-14 !border !border-input"
+                            dropdownClass="!bg-card !text-card-foreground !border-border"
+                            buttonClass="!bg-background !w-10 h-14 !rounded-s-xl !border-input"
                         />
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-1 sm:gap-2">
+                <div className="flex flex-col gap-2 sm:gap-3">
                     <label
                         htmlFor="password"
-                        className="text-sm font-medium sm:text-base"
+                        className="text-sm font-medium text-foreground sm:text-base"
                     >
                         {t("password")}
-                        <span className="ms-1 text-red-600">*</span>
+                        <span className="ms-1 text-destructive">*</span>
                     </label>
                     <div className="relative">
                         <input
@@ -177,30 +177,31 @@ const RegisterForm = ({
                             name="password"
                             id="password"
                             placeholder={t("enterYourPassword")}
-                            className="primaryBackgroundBg w-full rounded border-none p-2 text-sm outline-none sm:p-[10px] sm:text-base md:text-base"
+                            className="bg-background text-foreground w-full rounded-xl border border-input p-2.5 pe-12 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                             value={registerFormData?.password}
                             onChange={handleRegisterInputChange}
                             required
                         />
                         <button
                             type="button"
-                            className={`absolute w-8 h-8 md:w-10 md:h-10 flex items-center justify-center primaryBackgroundBg ${isRtl ? "left-1 top-1/2 -translate-y-1/2" : "right-2 top-1/2 -translate-y-1/2 sm:right-1"}`}
+                            className="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             onClick={() => setShowPassword(!showPassword)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
                         >
                             {showPassword ? (
-                                <FaEyeSlash className="h-4 w-4 hover:opacity-100 sm:h-5 sm:w-5" />
+                                <FaEyeSlash className="h-4 w-4 sm:h-5 sm:w-5" />
                             ) : (
-                                <FaEye className="h-4 w-4 hover:opacity-100 sm:h-5 sm:w-5" />
+                                <FaEye className="h-4 w-4 sm:h-5 sm:w-5" />
                             )}
                         </button>
                     </div>
                     <div className="flex flex-col gap-1 sm:gap-2">
                         <label
                             htmlFor="confirmPassword"
-                            className="text-sm font-medium sm:text-base"
+                            className="text-sm font-medium text-foreground sm:text-base"
                         >
                             {t("confirmPassword")}
-                            <span className="ms-1 text-red-600">*</span>
+                            <span className="ms-1 text-destructive">*</span>
                         </label>
                         <div className="relative">
                             <input
@@ -208,20 +209,21 @@ const RegisterForm = ({
                                 name="confirmPassword"
                                 id="confirmPassword"
                                 placeholder={t("enterConfirmPassword")}
-                                className="primaryBackgroundBg w-full rounded border-none p-2 text-sm outline-none sm:p-[10px] sm:text-base md:text-base"
+                                className="bg-background text-foreground w-full rounded-xl border border-input p-2.5 pe-12 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                                 value={registerFormData?.confirmPassword}
                                 onChange={handleRegisterInputChange}
                                 required
                             />
                             <button
                                 type="button"
-                                className={`absolute w-8 h-8 md:w-10 md:h-10 flex items-center justify-center primaryBackgroundBg ${isRtl ? "left-1 top-1/2 -translate-y-1/2" : "right-2 top-1/2 -translate-y-1/2 sm:right-1"}`}
+                                className="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                             >
                                 {showConfirmPassword ? (
-                                    <FaEyeSlash className="h-4 w-4  hover:opacity-100 sm:h-5 sm:w-5" />
+                                    <FaEyeSlash className="h-4 w-4 sm:h-5 sm:w-5" />
                                 ) : (
-                                    <FaEye className="h-4 w-4  hover:opacity-100 sm:h-5 sm:w-5" />
+                                    <FaEye className="h-4 w-4 sm:h-5 sm:w-5" />
                                 )}
                             </button>
                         </div>
@@ -229,13 +231,13 @@ const RegisterForm = ({
                 </div>
 
                 {/* Terms and Privacy Checkbox */}
-                <div className="flex items-start gap-2 pt-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                <div className="flex items-start gap-2 pt-1 text-xs sm:text-sm text-muted-foreground">
                     <input
                         type="checkbox"
                         id="agreeTerms"
                         required
                         defaultChecked
-                        className="mt-0.5 accent-[#0453fb] rounded cursor-pointer w-4 h-4"
+                        className="mt-0.5 accent-primary rounded cursor-pointer w-4 h-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                     <label htmlFor="agreeTerms" className="cursor-pointer leading-tight">
                         {t("agreeTermsAndPrivacy") || "I agree to Terms & Conditions, Privacy Policy, & Cookie Policy"}
@@ -244,7 +246,7 @@ const RegisterForm = ({
 
                 <button
                     type="submit"
-                    className="brandBg primaryTextColor w-full rounded-lg p-2 text-sm transition-all hover:primaryBg sm:p-[10px] sm:text-base md:text-base font-semibold"
+                    className="brandBg primaryTextColor w-full rounded-xl p-2.5 text-sm transition-all hover:primaryBg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3 sm:text-base font-semibold"
                 >
                     {showLoader ? (
                         <ButtonLoader />
@@ -252,14 +254,15 @@ const RegisterForm = ({
                         t("register")
                     )}
                 </button>
-                <div className="flex flex-wrap justify-center text-sm sm:text-base">
-                    <p className="me-1 text-[#555]">{t("alreadyHaveAccount")}</p>
-                    <div
-                        className="secondryTextColor font-bold transition-colors hover:cursor-pointer"
+                <div className="flex flex-wrap justify-center items-center gap-1 text-sm sm:text-base">
+                    <p className="text-muted-foreground">{t("alreadyHaveAccount")}</p>
+                    <button
+                        type="button"
+                        className="text-primary font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
                         onClick={handleSignIn}
                     >
                         {t("signIn")}
-                    </div>
+                    </button>
                 </div>
             </div>
         </form>

@@ -69,17 +69,17 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden border border-gray-100 my-8">
+            <div className="bg-card text-card-foreground rounded-2xl shadow-card max-w-3xl w-full overflow-hidden border border-border my-8">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-sky-950 text-white p-6 flex justify-between items-center">
-                    <div>
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 bg-amber-400/20 px-2.5 py-0.5 rounded-full border border-amber-400/30">
+                <div className="bg-primary text-primary-foreground p-6 flex flex-wrap justify-between items-center gap-4 border-b border-border">
+                    <div className="text-start">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-primary-foreground bg-primary-foreground/15 px-2.5 py-0.5 rounded-full border border-primary-foreground/25">
                             Family Co-Shopping Workspace
                         </span>
-                        <h2 className="text-xl font-bold mt-1">
+                        <h2 className="text-xl font-bold mt-1.5">
                             {roomData?.room?.room_name || 'Family Home Hunt Room'}
                         </h2>
-                        <p className="text-xs text-purple-200 mt-0.5">
+                        <p className="text-xs text-primary-foreground/80 mt-0.5">
                             Collaborative shortlist with live voting, pros/cons, and unanimous decision matching.
                         </p>
                     </div>
@@ -87,26 +87,26 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
                     <button
                         type="button"
                         onClick={handleCopyInvite}
-                        className="px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow"
+                        className="px-3.5 py-2 bg-primary-foreground/15 hover:bg-primary-foreground/25 border border-primary-foreground/25 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-soft-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <span>🔗</span> {copied ? 'Copied Invite!' : 'Invite Family'}
                     </button>
                 </div>
 
                 {/* Members Strip */}
-                <div className="bg-purple-50 px-6 py-3 border-b border-purple-100 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-purple-900">Room Members:</span>
-                        <div className="flex gap-1.5">
+                <div className="bg-muted/60 px-6 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-foreground">Room Members:</span>
+                        <div className="flex flex-wrap gap-1.5">
                             {roomData?.members?.map((m, i) => (
                                 <button
                                     key={i}
                                     type="button"
                                     onClick={() => setCurrentMemberId(m.id)}
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                                    className={`px-2.5 py-1 rounded-xl text-xs font-semibold border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                         currentMemberId === m.id
-                                            ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
-                                            : 'bg-white text-gray-700 border-gray-200'
+                                            ? 'bg-primary text-primary-foreground border-primary shadow-soft-xs'
+                                            : 'bg-background text-foreground border-border hover:bg-muted'
                                     }`}
                                 >
                                     {m.member_name} ({m.relationship})
@@ -115,41 +115,41 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
                         </div>
                     </div>
 
-                    <span className="text-[11px] text-purple-700 font-medium">
-                        Voting as: <strong>{roomData?.members?.find(m => m.id === currentMemberId)?.member_name || 'You'}</strong>
+                    <span className="text-[11px] text-muted-foreground font-medium">
+                        Voting as: <strong className="text-foreground">{roomData?.members?.find(m => m.id === currentMemberId)?.member_name || 'You'}</strong>
                     </span>
                 </div>
 
                 {/* Shortlisted Properties & Voting List */}
                 <div className="p-6 max-h-[60vh] overflow-y-auto space-y-4">
                     {loading ? (
-                        <div className="text-center py-12 text-gray-400 text-xs">Loading family shortlist...</div>
+                        <div className="text-center py-12 text-muted-foreground text-xs">Loading family shortlist...</div>
                     ) : roomData?.items?.length === 0 ? (
-                        <div className="text-center py-12 text-gray-400 text-sm">
+                        <div className="text-center py-12 text-muted-foreground text-sm">
                             No properties shortlisted in this room yet. Add properties to start voting!
                         </div>
                     ) : (
                         roomData?.items?.map((item, idx) => (
-                            <div key={idx} className="bg-gray-50 rounded-2xl p-4 border border-gray-200 shadow-sm space-y-3">
-                                <div className="flex justify-between items-start">
-                                    <div>
-                                        <h4 className="font-bold text-sm text-gray-900">
+                            <div key={idx} className="bg-muted/40 rounded-2xl p-4 border border-border shadow-soft-xs space-y-3">
+                                <div className="flex flex-wrap justify-between items-start gap-2">
+                                    <div className="text-start">
+                                        <h4 className="font-bold text-sm text-foreground">
                                             {item.property?.title || item.project?.title || 'Shortlisted Luxury Flat'}
                                         </h4>
-                                        <p className="text-xs text-gray-500">
+                                        <p className="text-xs text-muted-foreground">
                                             📍 {item.property?.locality || 'Satellite'}, {item.property?.city || 'Ahmedabad'} • ₹ {Number(item.property?.price || 8500000).toLocaleString('en-IN')}
                                         </p>
                                     </div>
 
                                     {/* Vote Tallies */}
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs px-2 py-1 bg-red-100 text-red-700 font-bold rounded-lg flex items-center gap-1">
+                                        <span className="text-xs px-2 py-1 bg-danger-soft text-destructive font-bold rounded-xl flex items-center gap-1 border border-destructive/20">
                                             ❤️ {item.tallies.love}
                                         </span>
-                                        <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 font-bold rounded-lg flex items-center gap-1">
+                                        <span className="text-xs px-2 py-1 bg-warning-soft text-warning font-bold rounded-xl flex items-center gap-1 border border-warning/20">
                                             🤔 {item.tallies.maybe}
                                         </span>
-                                        <span className="text-xs px-2 py-1 bg-gray-200 text-gray-700 font-bold rounded-lg flex items-center gap-1">
+                                        <span className="text-xs px-2 py-1 bg-muted text-muted-foreground font-bold rounded-xl flex items-center gap-1 border border-border">
                                             ✕ {item.tallies.pass}
                                         </span>
                                     </div>
@@ -157,14 +157,14 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
 
                                 {/* Pros & Cons Notes */}
                                 {(item.notes_pros || item.notes_cons) && (
-                                    <div className="grid grid-cols-2 gap-2 text-xs">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                                         {item.notes_pros && (
-                                            <div className="p-2 bg-emerald-50 rounded-lg border border-emerald-100 text-emerald-800">
+                                            <div className="p-2.5 bg-success-soft rounded-xl border border-success/20 text-success text-start">
                                                 <strong>Pros:</strong> {item.notes_pros}
                                             </div>
                                         )}
                                         {item.notes_cons && (
-                                            <div className="p-2 bg-red-50 rounded-lg border border-red-100 text-red-800">
+                                            <div className="p-2.5 bg-danger-soft rounded-xl border border-destructive/20 text-destructive text-start">
                                                 <strong>Cons:</strong> {item.notes_cons}
                                             </div>
                                         )}
@@ -172,27 +172,27 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
                                 )}
 
                                 {/* Voting Buttons for Current Member */}
-                                <div className="pt-2 border-t border-gray-200 flex justify-between items-center">
-                                    <span className="text-xs font-semibold text-gray-600">Your Family Vote:</span>
-                                    <div className="flex gap-2">
+                                <div className="pt-2.5 border-t border-border flex flex-wrap justify-between items-center gap-2">
+                                    <span className="text-xs font-semibold text-muted-foreground">Your Family Vote:</span>
+                                    <div className="flex flex-wrap gap-2">
                                         <button
                                             type="button"
                                             onClick={() => handleVote(item.item_id, 'LOVE')}
-                                            className="px-3 py-1 bg-white hover:bg-red-50 text-red-600 border border-red-200 rounded-lg text-xs font-bold transition"
+                                            className="px-3 py-1.5 bg-background hover:bg-danger-soft text-destructive border border-destructive/30 rounded-xl text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             ❤️ Love It
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => handleVote(item.item_id, 'MAYBE')}
-                                            className="px-3 py-1 bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-bold transition"
+                                            className="px-3 py-1.5 bg-background hover:bg-warning-soft text-warning border border-warning/30 rounded-xl text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             🤔 Maybe
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => handleVote(item.item_id, 'PASS')}
-                                            className="px-3 py-1 bg-white hover:bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-xs font-bold transition"
+                                            className="px-3 py-1.5 bg-background hover:bg-muted text-muted-foreground border border-border rounded-xl text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             ✕ Pass
                                         </button>
@@ -204,11 +204,11 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
                 </div>
 
                 {/* Footer */}
-                <div className="bg-gray-50 px-6 py-4 border-t flex justify-end">
+                <div className="bg-muted/50 px-6 py-4 border-t border-border flex justify-end">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-5 py-2 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-black transition shadow"
+                        className="px-5 py-2 bg-primary text-primary-foreground rounded-xl text-xs font-bold hover:bg-primary/90 transition shadow-soft-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         Done
                     </button>

@@ -14,22 +14,22 @@ const RecordingBar = ({ elapsedSeconds = 0, onCancel, className = "" }) => {
 
   return (
     <div
-      className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 py-1.5 sm:gap-3 sm:px-3 ${className}`}
+      className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-xl px-2 py-1.5 sm:gap-3 sm:px-3 ${className}`}
       role="status"
       aria-live="polite"
     >
       <span className="relative flex h-2.5 w-2.5 shrink-0">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-destructive" />
       </span>
 
       {/* Truncates rather than pushing the stop/send buttons out of the row on narrow phones. */}
-      <span className="redColor truncate text-sm font-medium sm:text-base">
+      <span className="text-destructive truncate text-sm font-medium sm:text-base">
         {t("recording")}
       </span>
 
       {/* Digits stay LTR so the timer reads m:ss in RTL locales too. */}
-      <span dir="ltr" className="secondryTextColor shrink-0 text-sm tabular-nums sm:text-base">
+      <span dir="ltr" className="text-muted-foreground shrink-0 text-sm tabular-nums sm:text-base">
         {formatElapsed(elapsedSeconds)}
       </span>
 
@@ -37,7 +37,7 @@ const RecordingBar = ({ elapsedSeconds = 0, onCancel, className = "" }) => {
         type="button"
         onClick={onCancel}
         aria-label={t("cancelRecording")}
-        className="secondryTextColor hover:redColor ms-auto flex shrink-0 items-center justify-center rounded-md p-1"
+        className="text-muted-foreground hover:text-destructive ms-auto flex shrink-0 items-center justify-center rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <IoIosCloseCircleOutline className="h-5 w-5" />
       </button>

@@ -20,9 +20,9 @@ import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 
 // Table skeleton loading component
 const TableLoadingSkeleton = ({ itemLength }) => (
-    <div className="w-full newBorder">
+    <div className="w-full border border-border rounded-2xl overflow-hidden">
         {/* Table Header Skeleton */}
-        <div className="bg-gray-50 border-y">
+        <div className="bg-muted/50 border-b border-border">
             <div className="grid grid-cols-7 px-6 py-4">
                 {['w-32', 'w-24', 'w-24', 'w-24', 'w-24', 'w-24', 'w-16'].map((width, i) => (
                     <Skeleton key={i} className={`h-4 ${width}`} />
@@ -32,7 +32,7 @@ const TableLoadingSkeleton = ({ itemLength }) => (
 
         {/* Table Rows Skeleton */}
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
-            <div key={rowIndex} className="border-b px-6 py-4 last:border-b-0">
+            <div key={rowIndex} className="border-b border-border px-6 py-4 last:border-b-0">
                 <div className="grid grid-cols-7 gap-4 items-center">
                     {/* Listing Title */}
                     <div className="flex items-center gap-3">
@@ -134,7 +134,7 @@ const AgentAdvertisement = () => {
             case 2:
                 return 'status-badge-rejected'
             case 3:
-                return 'bg-red-50 text-red-600'
+                return 'bg-destructive/10 text-destructive'
             default:
                 return ''
         }
@@ -202,7 +202,7 @@ const AgentAdvertisement = () => {
                 return (
                     <div className="flex items-center gap-3">
                         <div className="relative">
-                            <div className="h-12 w-12 rounded-md overflow-hidden bg-gray-100">
+                            <div className="h-12 w-12 rounded-xl overflow-hidden bg-muted">
                                 <ImageWithPlaceholder
                                     src={item.image || item.title_image || '/placeholder.jpg'}
                                     alt={item.title}
@@ -213,8 +213,8 @@ const AgentAdvertisement = () => {
                             </div>
                         </div>
                         <div>
-                            <div className="font-medium text-gray-900 rtl:text-start">{item.translated_title || item.title}</div>
-                            <div className="text-xs text-gray-500 rtl:text-start">
+                            <div className="font-medium text-foreground rtl:text-start">{item.translated_title || item.title}</div>
+                            <div className="text-xs text-muted-foreground rtl:text-start">
                                 {[item.city, item.state, item.country].filter(Boolean).join(", ")}
                             </div>
                         </div>
@@ -239,7 +239,7 @@ const AgentAdvertisement = () => {
             renderCell: (elem) => {
                 try {
                     return (
-                        <span className="text-sm text-gray-600">
+                        <span className="text-sm text-muted-foreground">
                             {getFormattedDate(elem.start_date, t)}
                         </span>
                     );
@@ -255,7 +255,7 @@ const AgentAdvertisement = () => {
             renderCell: (elem) => {
                 try {
                     return (
-                        <span className="text-sm text-gray-600">
+                        <span className="text-sm text-muted-foreground">
                             {getFormattedDate(elem.end_date, t)}
                         </span>
                     );
@@ -275,7 +275,7 @@ const AgentAdvertisement = () => {
                 return (
                     <div className="flex items-center justify-center gap-2">
                         <CustomLink href={path}>
-                            <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0">
+                            <Button size="sm" variant="outline" className="bg-transparent h-8 w-8 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                 <MdRemoveRedEye className="h-4 w-4" />
                             </Button>
                         </CustomLink>
@@ -283,7 +283,7 @@ const AgentAdvertisement = () => {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-8 w-8 p-0 redColorText redColorLightBg"
+                            className="h-8 w-8 p-0 rounded-xl text-destructive bg-destructive/10 border-destructive/20 hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label={t("delete")}
                             onClick={() => handleDeleteAdvertisement(elem)}
                         >
@@ -299,24 +299,24 @@ const AgentAdvertisement = () => {
     const projectTabUrl = `/agent/advertisement?tab=project&lang=${lang}`
     return (
         <div className="space-y-4 p-2 md:p-0">
-            <h1 className="text-2xl font-semibold">{t("myAdvertisement")}</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{t("myAdvertisement")}</h1>
 
-            <div className="bg-white rounded-xl overflow-hidden">
-                <div className="flex border-x border-t rounded-tl-xl rounded-tr-xl">
+            <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
+                <div className="flex border-b border-border rounded-t-2xl">
                     <Link
                         href={propertyTabUrl}
-                        className={`relative px-6 py-3 rounded-none border-b-2 ${activeTab === "property"
-                            ? "primaryBorderColor primaryColor"
-                            : "border-transparent text-gray-500 hover:text-gray-700"
+                        className={`relative px-6 py-3 rounded-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeTab === "property"
+                            ? "border-primary text-primary font-medium"
+                            : "border-transparent text-muted-foreground hover:text-foreground"
                             }`}
                     >
                         {t("myProperties")}
                     </Link>
                     <Link
                         href={projectTabUrl}
-                        className={`relative px-6 py-3 rounded-none border-b-2 ${activeTab === "project"
-                            ? "primaryBorderColor primaryColor"
-                            : "border-transparent text-gray-500 hover:text-gray-700"
+                        className={`relative px-6 py-3 rounded-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeTab === "project"
+                            ? "border-primary text-primary font-medium"
+                            : "border-transparent text-muted-foreground hover:text-foreground"
                             }`}
                     >
                         {t("myProjects")}

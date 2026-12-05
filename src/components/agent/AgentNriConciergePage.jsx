@@ -191,56 +191,56 @@ export default function AgentNriConciergePage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-gray-200 dark:border-gray-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               NRI Video Concierge
             </h1>
-            <span className="px-2.5 py-1 text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300 rounded-full flex items-center gap-1">
+            <span className="px-2.5 py-1 text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center gap-1">
               <Globe className="w-3.5 h-3.5" /> Global Diaspora
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Live cross-currency price conversions, timezone synchronizer, and virtual property walkthroughs.
           </p>
         </div>
 
         <button
           onClick={() => setIsScheduleModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow transition"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Plus className="w-4 h-4" /> Schedule Video Tour
         </button>
       </div>
 
       {/* World Timezones Ribbon with Live Clocks */}
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 shadow-sm">
-        <div className="flex items-center gap-2 mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <div className="bg-card border border-border rounded-2xl p-4 shadow-card">
+        <div className="flex items-center gap-2 mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           <Clock className="w-4 h-4 text-primary" /> Key Diaspora Timezones (Live Clocks)
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {timezones.map((item, idx) => (
             <div
               key={idx}
-              className={`p-3 rounded-lg border text-center ${
+              className={`p-3 rounded-xl border text-center ${
                 item.diff === "Local Time"
                   ? "bg-primary/5 border-primary/30"
-                  : "bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700"
+                  : "bg-muted/50 border-border"
               }`}
             >
-              <div className="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">{item.city}</div>
-              <div className="text-lg font-bold text-gray-900 dark:text-white mt-1">
+              <div className="text-xs font-semibold text-foreground truncate">{item.city}</div>
+              <div className="text-lg font-bold text-foreground mt-1">
                 {formatTzTime(item.tzName)}
               </div>
-              <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{item.diff}</div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">{item.diff}</div>
             </div>
           ))}
         </div>
       </div>
 
       {/* Currency Converter Card */}
-      <div className="p-6 bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl shadow-lg border border-indigo-900/50">
+      <div className="p-6 bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl shadow-card border border-indigo-900/50">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
@@ -259,7 +259,7 @@ export default function AgentNriConciergePage() {
                 type="number"
                 value={inrAmount}
                 onChange={(e) => setInrAmount(Number(e.target.value))}
-                className="w-36 bg-black/40 border border-white/20 rounded-lg px-2.5 py-1.5 text-sm text-white font-mono focus:outline-none"
+                className="w-36 bg-black/40 border border-white/20 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
             <div>
@@ -267,16 +267,16 @@ export default function AgentNriConciergePage() {
               <select
                 value={selectedCurrency}
                 onChange={(e) => setSelectedCurrency(e.target.value)}
-                className="bg-black/40 border border-white/20 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none"
+                className="bg-black/40 border border-white/20 rounded-xl px-2.5 py-1.5 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {Object.keys(rates).map((curr) => (
-                  <option key={curr} value={curr} className="bg-gray-900 text-white">
+                  <option key={curr} value={curr} className="bg-card text-foreground">
                     {curr} ({currencySymbols[curr]})
                   </option>
                 ))}
               </select>
             </div>
-            <div className="pl-3 border-l border-white/20">
+            <div className="ps-3 border-s border-white/20">
               <span className="text-[11px] uppercase text-emerald-300 block font-semibold">Client Equiv.</span>
               <span className="text-lg font-extrabold text-emerald-400">
                 {currencySymbols[selectedCurrency]} {convertedValue}
@@ -289,24 +289,24 @@ export default function AgentNriConciergePage() {
       {/* Scheduled NRI Video Tours */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
             <Video className="w-5 h-5 text-primary" /> Scheduled Remote Video Tours ({tours.length})
           </h2>
-          <span className="text-xs text-gray-500">Auto-synced with calendar</span>
+          <span className="text-xs text-muted-foreground">Auto-synced with calendar</span>
         </div>
 
         {tours.length === 0 ? (
-          <div className="p-12 text-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl space-y-3">
-            <div className="p-3 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
+          <div className="p-12 text-center bg-card border border-border rounded-2xl shadow-card space-y-3">
+            <div className="p-3 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 w-12 h-12 rounded-full mx-auto flex items-center justify-center">
               <Video className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white">No NRI Video Tours Scheduled Yet</h3>
-            <p className="text-sm text-gray-500 max-w-md mx-auto">
+            <h3 className="text-base font-semibold text-foreground">No NRI Video Tours Scheduled Yet</h3>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
               Schedule live virtual walkthroughs for international diaspora buyers living across the UAE, USA, UK, Singapore, and Canada.
             </p>
             <button
               onClick={() => setIsScheduleModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-primary rounded-lg shadow-sm hover:bg-primary/90 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-primary-foreground bg-primary rounded-xl shadow-sm hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Plus className="w-3.5 h-3.5" /> Schedule First Video Tour
             </button>
@@ -316,12 +316,12 @@ export default function AgentNriConciergePage() {
             {tours.map((tour) => (
               <div
                 key={tour.id}
-                className="p-5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm flex flex-col justify-between space-y-4 hover:border-primary/50 transition"
+                className="p-5 bg-card border border-border rounded-2xl shadow-card flex flex-col justify-between space-y-4 hover:border-primary/50 transition"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h4 className="font-bold text-gray-900 dark:text-white">{tour.buyerName}</h4>
+                      <h4 className="font-bold text-foreground">{tour.buyerName}</h4>
                       <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1 mt-0.5">
                         <Globe className="w-3.5 h-3.5" /> {tour.country}
                       </span>
@@ -329,20 +329,20 @@ export default function AgentNriConciergePage() {
                     <span
                       className={`px-2 py-0.5 text-[11px] font-bold rounded-full ${
                         tour.status === "UPCOMING"
-                          ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-                          : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
+                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                       }`}
                     >
                       {tour.status}
                     </span>
                   </div>
 
-                  <div className="p-3 bg-gray-50 dark:bg-gray-800/60 rounded-lg space-y-1.5 text-xs text-gray-600 dark:text-gray-300">
-                    <div className="flex items-center gap-2 font-medium text-gray-900 dark:text-white">
-                      <Building2 className="w-3.5 h-3.5 text-gray-500" /> {tour.property}
+                  <div className="p-3 bg-muted/60 rounded-xl space-y-1.5 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-2 font-medium text-foreground">
+                      <Building2 className="w-3.5 h-3.5 text-muted-foreground" /> {tour.property}
                     </div>
                     <div className="flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-gray-500" /> {tour.scheduledDate}
+                      <Calendar className="w-3.5 h-3.5 text-muted-foreground" /> {tour.scheduledDate}
                     </div>
                     {tour.budget && (
                       <div className="flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400">
@@ -352,21 +352,21 @@ export default function AgentNriConciergePage() {
                   </div>
 
                   {tour.notes && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                    <p className="text-xs text-muted-foreground italic">
                       &ldquo;{tour.notes}&rdquo;
                     </p>
                   )}
                 </div>
 
-                <div className="pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1">
+                <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground flex items-center gap-1">
                     <Video className="w-3.5 h-3.5 text-primary" /> {tour.platform}
                   </span>
                   <a
                     href={tour.meetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-sm transition"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Start Tour
                   </a>
@@ -380,20 +380,20 @@ export default function AgentNriConciergePage() {
       {/* Schedule Modal */}
       {isScheduleModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4">
+          <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full shadow-card space-y-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 rounded-xl">
+              <div className="p-3 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl">
                 <Video className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">Schedule NRI Video Tour</h3>
-                <p className="text-xs text-gray-500">Provide meeting coordinates for international buyer</p>
+                <h3 className="text-lg font-bold text-foreground">Schedule NRI Video Tour</h3>
+                <p className="text-xs text-muted-foreground">Provide meeting coordinates for international buyer</p>
               </div>
             </div>
 
             <form onSubmit={handleCreateTour} className="space-y-3 text-sm">
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Buyer Name
                 </label>
                 <input
@@ -402,19 +402,19 @@ export default function AgentNriConciergePage() {
                   placeholder="e.g. Ramesh Patel"
                   value={newTour.buyerName}
                   onChange={(e) => setNewTour({ ...newTour, buyerName: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  <label className="text-xs font-semibold text-foreground block mb-1">
                     Buyer Country / Timezone
                   </label>
                   <select
                     value={newTour.country}
                     onChange={(e) => setNewTour({ ...newTour, country: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none"
+                    className="w-full px-3 py-2 bg-background border border-input rounded-xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <option value="UAE (Dubai, GST)">UAE (Dubai, GST)</option>
                     <option value="USA (New York, EST)">USA (New York, EST)</option>
@@ -426,13 +426,13 @@ export default function AgentNriConciergePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  <label className="text-xs font-semibold text-foreground block mb-1">
                     Platform
                   </label>
                   <select
                     value={newTour.platform}
                     onChange={(e) => setNewTour({ ...newTour, platform: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none"
+                    className="w-full px-3 py-2 bg-background border border-input rounded-xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <option value="Google Meet">Google Meet</option>
                     <option value="Zoom">Zoom</option>
@@ -442,7 +442,7 @@ export default function AgentNriConciergePage() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Property or Project
                 </label>
                 <input
@@ -451,13 +451,13 @@ export default function AgentNriConciergePage() {
                   placeholder="e.g. 3BHK Luxury Apartment"
                   value={newTour.property}
                   onChange={(e) => setNewTour({ ...newTour, property: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  <label className="text-xs font-semibold text-foreground block mb-1">
                     Date & Time (IST)
                   </label>
                   <input
@@ -466,11 +466,11 @@ export default function AgentNriConciergePage() {
                     placeholder="e.g. 05 Nov, 06:30 PM IST"
                     value={newTour.scheduledDate}
                     onChange={(e) => setNewTour({ ...newTour, scheduledDate: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none"
+                    className="w-full px-3 py-2 bg-background border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                  <label className="text-xs font-semibold text-foreground block mb-1">
                     Budget / Currency
                   </label>
                   <input
@@ -478,13 +478,13 @@ export default function AgentNriConciergePage() {
                     placeholder="e.g. $250,000"
                     value={newTour.budget}
                     onChange={(e) => setNewTour({ ...newTour, budget: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none"
+                    className="w-full px-3 py-2 bg-background border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Client Notes & Preferences
                 </label>
                 <textarea
@@ -492,7 +492,7 @@ export default function AgentNriConciergePage() {
                   placeholder="Special requests, walkthrough angles, amenities focus..."
                   value={newTour.notes}
                   onChange={(e) => setNewTour({ ...newTour, notes: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-background border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
@@ -500,13 +500,13 @@ export default function AgentNriConciergePage() {
                 <button
                   type="button"
                   onClick={() => setIsScheduleModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition"
+                  className="px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow transition"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <CheckCircle className="w-4 h-4" /> Confirm Schedule
                 </button>

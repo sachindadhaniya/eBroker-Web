@@ -21,14 +21,14 @@ const AboutProperty = ({ description, isProject = false }) => {
   );
 
   return (
-    <div className="cardBg newBorder mb-7 flex flex-col rounded-2xl">
-      <div className="brandColor border-b text-base font-bold p-5 md:text-xl">
+    <div className="bg-card border border-border shadow-card mb-7 flex flex-col rounded-2xl overflow-hidden">
+      <div className="text-foreground border-b border-border text-base font-bold p-5 md:text-xl">
         {isProject ? t("aboutProject") : t("aboutProperty")}
       </div>
-      <div className="p-5">
+      <div className="p-5 text-muted-foreground">
         {hasHtml ? (
           <div
-            className={`mb-0 w-full overflow-hidden break-words text-sm md:text-base leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:underline [&_a]:primaryColor ${isExpanded || !isLong ? "h-max" : "max-h-28"}`}
+            className={`mb-0 w-full overflow-hidden break-words text-sm md:text-base leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5 [&_a]:underline [&_a]:primaryColor ${isExpanded || !isLong ? "h-max" : "max-h-28"}`}
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }}
           />
         ) : (
@@ -39,17 +39,18 @@ const AboutProperty = ({ description, isProject = false }) => {
           </p>
         )}
         {isLong && (
-          <div
-            className="primaryColor mt-2 flex items-center justify-start font-medium hover:cursor-pointer"
+          <button
+            type="button"
+            className="primaryColor mt-2 inline-flex items-center justify-start font-semibold text-sm hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
             onClick={toggleExpand}
           >
             {isExpanded ? t("readLess") : t("readMore")}
             {isExpanded ? (
-              <MdOutlineArrowDropUp size={30} />
+              <MdOutlineArrowDropUp size={26} />
             ) : (
-              <MdOutlineArrowDropDown size={30} />
+              <MdOutlineArrowDropDown size={26} />
             )}
-          </div>
+          </button>
         )}
       </div>
     </div>

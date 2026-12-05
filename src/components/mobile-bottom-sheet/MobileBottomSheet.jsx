@@ -164,7 +164,7 @@ const MobileBottomSheet = ({ isOpen = true }) => {
             <Sheet open={isVisible} onOpenChange={setIsVisible}>
                 <SheetContent
                     side="bottom"
-                    className="rounded-t-2xl border-t-0 p-0 h-auto max-h-[80vh] overflow-hidden"
+                    className="rounded-t-2xl border-t border-border bg-card text-card-foreground p-0 h-auto max-h-[80vh] overflow-hidden shadow-card"
                     onInteractOutside={(e) => {
                         // Prevent closing when clicking outside
                         e.preventDefault();
@@ -177,16 +177,16 @@ const MobileBottomSheet = ({ isOpen = true }) => {
                     <div className="p-6">
                         {/* App Promotion Section */}
                         <div className="flex items-center mb-6">
-                            <div className="w-12 h-12 primaryBg rounded-xl flex items-center justify-center mr-4 flex-shrink-0">
-                                <span className="text-white text-2xl font-bold">
+                            <div className="w-12 h-12 bg-primary text-primary-foreground rounded-xl flex items-center justify-center me-4 flex-shrink-0 shadow-sm">
+                                <span className="text-2xl font-bold">
                                     {appName?.charAt(0)?.toUpperCase()}
                                 </span>
                             </div>
-                            <div className="flex-1">
-                                <h4 className="text-lg font-bold secondryTextColor mb-1">
+                            <div className="flex-1 min-w-0">
+                                <h4 className="text-lg font-bold text-foreground mb-1 truncate">
                                     {appName}
                                 </h4>
-                                <p className="text-sm leadColor">
+                                <p className="text-sm text-muted-foreground">
                                     {t("betterExperienceInApp")}
                                 </p>
                             </div>
@@ -195,13 +195,15 @@ const MobileBottomSheet = ({ isOpen = true }) => {
                         {/* Action Buttons */}
                         <div className="flex gap-3">
                             <button
-                                className="flex-1 primaryBg text-white rounded-lg py-3 px-4 font-semibold text-base transition-opacity hover:opacity-90"
+                                type="button"
+                                className="flex-1 bg-primary text-primary-foreground rounded-xl py-3 px-4 font-semibold text-base transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={handleOpenApp}
                             >
                                 {t("openInApp")}
                             </button>
                             <button
-                                className="flex-1 bg-gray-100 secondryTextColor rounded-lg py-3 px-4 font-semibold text-base transition-colors hover:bg-gray-200"
+                                type="button"
+                                className="flex-1 bg-muted text-foreground rounded-xl py-3 px-4 font-semibold text-base transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={handleClose}
                             >
                                 {t("cancel")}
@@ -213,19 +215,23 @@ const MobileBottomSheet = ({ isOpen = true }) => {
 
             {/* App Not Installed Popup */}
             {showAppNotInstalledPopup && (
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+                <div
+                    className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+                    role="dialog"
+                    aria-modal="true"
+                >
                     {/* Backdrop */}
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                         onClick={() => setShowAppNotInstalledPopup(false)}
                     />
 
                     {/* Popup Content */}
-                    <div className="relative cardBg rounded-2xl p-6 max-w-sm w-full shadow-xl">
-                        <h3 className="text-lg font-bold secondryTextColor mb-3">
+                    <div className="relative rounded-2xl border border-border bg-card text-card-foreground p-6 max-w-sm w-full shadow-card">
+                        <h3 className="text-lg font-bold text-foreground mb-3">
                             {t("appNotInstalled", { appName: appName })}
                         </h3>
-                        <p className="text-sm leadColor mb-6">
+                        <p className="text-sm text-muted-foreground mb-6">
                             {isAndroid
                                 ? t("downloadPromptPlayStore")
                                 : t("downloadPromptAppStore")}
@@ -233,13 +239,15 @@ const MobileBottomSheet = ({ isOpen = true }) => {
 
                         <div className="flex gap-3">
                             <button
-                                className="flex-1 primaryBg text-white rounded-lg py-3 px-4 font-semibold text-base transition-opacity hover:opacity-90"
+                                type="button"
+                                className="flex-1 bg-primary text-primary-foreground rounded-xl py-3 px-4 font-semibold text-base transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={handleDownloadApp}
                             >
                                 {isAndroid ? t("playStore") : t("appStore")}
                             </button>
                             <button
-                                className="flex-1 bg-gray-100 secondryTextColor rounded-lg py-3 px-4 font-semibold text-base transition-colors hover:bg-gray-200"
+                                type="button"
+                                className="flex-1 bg-muted text-foreground rounded-xl py-3 px-4 font-semibold text-base transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => setShowAppNotInstalledPopup(false)}
                             >
                                 {t("cancel")}

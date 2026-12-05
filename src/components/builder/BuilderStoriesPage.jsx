@@ -13,7 +13,7 @@ export default function BuilderStoriesPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-amber-900 via-yellow-900 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-amber-900 via-yellow-900 to-slate-900 rounded-2xl p-6 md:p-8 text-white shadow-card relative overflow-hidden">
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-semibold mb-3">
             <Camera className="w-3.5 h-3.5 text-pink-400" />
@@ -28,7 +28,7 @@ export default function BuilderStoriesPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs">
+      <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
         <AgentStories />
       </div>
     </div>

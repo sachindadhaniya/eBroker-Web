@@ -2263,11 +2263,11 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
       <Dialog open={showLogin} onOpenChange={setShowLogin}>
         <DialogContent
           onInteractOutside={(e) => e.preventDefault()}
-          className="mx-auto max-w-md rounded-lg p-0 shadow-lg sm:max-w-lg [&>button]:hidden max-h-screen overflow-y-auto custom-scrollbar"
+          className="mx-auto max-w-md rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-card sm:max-w-lg [&>button]:hidden max-h-[92vh] overflow-y-auto custom-scrollbar"
         >
           <DialogHeader className="w-full">
-            <DialogTitle className="flex w-full items-center justify-between border-b p-3 sm:p-3 md:p-6">
-              <div className="truncate text-base font-semibold sm:text-xl md:text-2xl">
+            <DialogTitle className="flex w-full items-center justify-between gap-3 border-b border-border p-4 sm:p-5 md:p-6">
+              <div className="truncate text-base font-semibold text-foreground sm:text-xl md:text-2xl">
                 {resetMobilePass && t("setPassword")}
                 {showRegisterOptions && t("registerOptions")}
                 {showPhoneLogin && t("loginOrRegister")}
@@ -2277,10 +2277,14 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
                 {showOTPContent && t("verification")}
                 {showRegisterContent && t("registerAccount")}
               </div>
-              <AiOutlineClose
-                className="primaryBackgroundBg leadColor font-bold rounded-xl h-6 w-6 flex-shrink-0 p-1 md:p-2 hover:cursor-pointer sm:h-7 sm:w-7 md:h-10 md:w-10"
+              <button
+                type="button"
                 onClick={onCloseLogin}
-              />
+                aria-label={t("close") || "Close"}
+                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:w-9"
+              >
+                <AiOutlineClose className="h-4 w-4 sm:h-5 sm:w-5" />
+              </button>
             </DialogTitle>
             <DialogDescription className="sr-only">
               Auth Modal
@@ -2396,7 +2400,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
             />
           ) : <GoogleForm handleGoogleSignup={handleGoogleSignup} />}
 
-          <div className="w-full border-t p-3 sm:p-3">
+          <div className="w-full border-t border-border bg-muted/30 p-3 sm:p-4">
             <AuthFooter setShowLogin={setShowLogin} />
           </div>
           <div id="recaptcha-container" style={{ display: "none" }}></div>

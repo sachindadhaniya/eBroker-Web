@@ -56,17 +56,17 @@ const SundayTourPlannerModal = ({ isOpen, onClose, selectedProperties = [] }) =>
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden border border-gray-100 my-8">
+            <div className="bg-card text-card-foreground rounded-2xl shadow-card max-w-2xl w-full overflow-hidden border border-border my-8">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-blue-900 via-sky-950 to-indigo-900 text-white p-6 flex justify-between items-center">
+                <div className="bg-primary text-primary-foreground p-6 flex justify-between items-center">
                     <div>
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 bg-amber-400/20 px-2.5 py-0.5 rounded-full border border-amber-400/30">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-warning bg-warning/20 px-2.5 py-0.5 rounded-full border border-warning/30">
                             Smart Route Optimizer
                         </span>
                         <h2 className="text-xl font-bold mt-1">
                             Sunday Multi-Property Site-Visit Tour Planner
                         </h2>
-                        <p className="text-xs text-blue-200 mt-0.5">
+                        <p className="text-xs text-primary-foreground/80 mt-0.5">
                             Automated shortest driving sequence, synchronized slots & single master gate QR pass.
                         </p>
                     </div>
@@ -79,24 +79,24 @@ const SundayTourPlannerModal = ({ isOpen, onClose, selectedProperties = [] }) =>
                 <div className="p-6 space-y-6 max-h-[65vh] overflow-y-auto">
                     {!itinerary ? (
                         <div className="space-y-4">
-                            <p className="text-xs text-gray-600">
+                            <p className="text-xs text-muted-foreground">
                                 Select your preferred Sunday and starting time. Our route optimization engine will sequence your shortlisted visits to minimize drive time and traffic delays.
                             </p>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs font-bold text-gray-700">Tour Date (Sunday Recommended)</label>
+                                    <label className="text-xs font-bold text-foreground">Tour Date (Sunday Recommended)</label>
                                     <input
                                         type="date"
-                                        className="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-semibold"
+                                        className="w-full mt-1 px-3 py-2 bg-background border border-input text-foreground rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={tourDate}
                                         onChange={(e) => setTourDate(e.target.value)}
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-bold text-gray-700">Tour Departure Time</label>
+                                    <label className="text-xs font-bold text-foreground">Tour Departure Time</label>
                                     <select
-                                        className="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-semibold"
+                                        className="w-full mt-1 px-3 py-2 bg-background border border-input text-foreground rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         value={startTime}
                                         onChange={(e) => setStartTime(e.target.value)}
                                     >
@@ -112,7 +112,7 @@ const SundayTourPlannerModal = ({ isOpen, onClose, selectedProperties = [] }) =>
                                 type="button"
                                 disabled={loading}
                                 onClick={handlePlanTour}
-                                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-lg transition disabled:opacity-50"
+                                className="w-full py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold shadow-soft-md transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {loading ? 'Optimizing Driving Route...' : '🚀 Generate Optimized Sunday Tour Itinerary'}
                             </button>
@@ -120,43 +120,43 @@ const SundayTourPlannerModal = ({ isOpen, onClose, selectedProperties = [] }) =>
                     ) : (
                         <div className="space-y-6">
                             {/* Summary Metrics */}
-                            <div className="grid grid-cols-3 gap-3 p-4 bg-sky-50/60 rounded-2xl border border-sky-100 text-center">
+                            <div className="grid grid-cols-3 gap-3 p-4 bg-info-soft rounded-2xl border border-info/20 text-center">
                                 <div>
-                                    <span className="text-[10px] text-sky-800 uppercase font-bold">Total Stops</span>
-                                    <p className="text-lg font-black text-sky-950">{itinerary.total_properties_count} Properties</p>
+                                    <span className="text-[10px] text-info uppercase font-bold">Total Stops</span>
+                                    <p className="text-lg font-black text-foreground">{itinerary.total_properties_count} Properties</p>
                                 </div>
                                 <div>
-                                    <span className="text-[10px] text-sky-800 uppercase font-bold">Driving Distance</span>
-                                    <p className="text-lg font-black text-sky-950">{itinerary.total_estimated_distance_km} KM</p>
+                                    <span className="text-[10px] text-info uppercase font-bold">Driving Distance</span>
+                                    <p className="text-lg font-black text-foreground">{itinerary.total_estimated_distance_km} KM</p>
                                 </div>
                                 <div>
-                                    <span className="text-[10px] text-sky-800 uppercase font-bold">Tour Duration</span>
-                                    <p className="text-lg font-black text-sky-950">{itinerary.total_duration_hours} Hours</p>
+                                    <span className="text-[10px] text-info uppercase font-bold">Tour Duration</span>
+                                    <p className="text-lg font-black text-foreground">{itinerary.total_duration_hours} Hours</p>
                                 </div>
                             </div>
 
                             {/* Sequential Stops Timeline */}
                             <div className="space-y-3">
-                                <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                                     Optimized Stop Schedule
                                 </h4>
                                 {itinerary.stops?.map((stop, i) => (
-                                    <div key={i} className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
-                                        <div className="w-7 h-7 rounded-full bg-blue-900 text-white font-bold flex items-center justify-center text-xs flex-shrink-0 mt-0.5">
+                                    <div key={i} className="flex items-start gap-3 p-3 bg-muted/40 rounded-xl border border-border">
+                                        <div className="w-7 h-7 rounded-xl bg-primary text-primary-foreground font-bold flex items-center justify-center text-xs flex-shrink-0 mt-0.5">
                                             {stop.stop_sequence}
                                         </div>
                                         <div className="flex-1">
                                             <div className="flex justify-between items-center">
-                                                <h5 className="font-bold text-xs text-gray-900">
+                                                <h5 className="font-bold text-xs text-foreground">
                                                     {stop.property?.title || `Property Stop #${stop.stop_sequence}`}
                                                 </h5>
-                                                <span className="text-[11px] font-mono font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-100">
+                                                <span className="text-[11px] font-mono font-bold text-primary bg-card px-2 py-0.5 rounded-lg border border-border">
                                                     {stop.scheduled_arrival_time?.substring(0, 5)} - {stop.scheduled_departure_time?.substring(0, 5)}
                                                 </span>
                                             </div>
-                                            <div className="flex justify-between items-center text-[11px] text-gray-500 mt-1">
+                                            <div className="flex justify-between items-center text-[11px] text-muted-foreground mt-1">
                                                 <span>Transit: {stop.distance_from_prev_km > 0 ? `${stop.distance_from_prev_km} km from previous` : 'Starting Point'}</span>
-                                                <span className="text-emerald-700 font-semibold font-mono">Gate Pass: {stop.gate_pass_code}</span>
+                                                <span className="text-success font-semibold font-mono">Gate Pass: {stop.gate_pass_code}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -164,19 +164,19 @@ const SundayTourPlannerModal = ({ isOpen, onClose, selectedProperties = [] }) =>
                             </div>
 
                             {/* Master QR Pass Card */}
-                            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between">
+                            <div className="p-4 bg-success-soft border border-success/30 rounded-2xl flex items-center justify-between">
                                 <div>
-                                    <span className="text-[10px] font-extrabold uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                                    <span className="text-[10px] font-extrabold uppercase text-success bg-success/15 px-2 py-0.5 rounded-lg">
                                         Single Master QR Tour Pass
                                     </span>
-                                    <p className="text-xs font-bold text-emerald-950 mt-1">
+                                    <p className="text-xs font-bold text-foreground mt-1">
                                         Pass ID: {itinerary.itinerary_code}
                                     </p>
-                                    <p className="text-[11px] text-emerald-800">
+                                    <p className="text-[11px] text-muted-foreground">
                                         Show this single QR code at all society gates for instant contactless entry.
                                     </p>
                                 </div>
-                                <div className="w-14 h-14 bg-white p-1 rounded-xl border border-emerald-300 flex items-center justify-center font-black text-xs text-gray-900 shadow">
+                                <div className="w-14 h-14 bg-white p-1 rounded-xl border border-success/30 flex items-center justify-center font-black text-xs text-slate-900 shadow-soft-xs">
                                     [QR CODE]
                                 </div>
                             </div>
@@ -185,11 +185,11 @@ const SundayTourPlannerModal = ({ isOpen, onClose, selectedProperties = [] }) =>
                 </div>
 
                 {/* Footer */}
-                <div className="bg-gray-50 px-6 py-4 border-t flex justify-end">
+                <div className="bg-muted/30 px-6 py-4 border-t border-border flex justify-end">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-5 py-2 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-black transition shadow"
+                        className="px-5 py-2 bg-primary text-primary-foreground rounded-xl text-xs font-bold hover:bg-primary/90 transition shadow-soft-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {itinerary ? 'Save to My Calendar' : 'Cancel'}
                     </button>

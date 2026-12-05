@@ -91,44 +91,52 @@ export default function BuyerPrivacyShieldModal({ isOpen, onClose, userId = 1 })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-700 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden text-slate-100 animate-in fade-in zoom-in duration-200">
+      <div className="bg-card border border-border w-full max-w-3xl rounded-2xl shadow-card overflow-hidden text-card-foreground animate-in fade-in zoom-in duration-200 text-start">
         
         {/* Header */}
-        <div className="px-6 py-5 border-b border-slate-800 flex justify-between items-center bg-slate-900/80">
+        <div className="px-6 py-5 border-b border-border flex justify-between items-center bg-card">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl font-bold">
+            <div className="w-10 h-10 rounded-xl bg-success-soft border border-success/25 flex items-center justify-center text-success text-xl font-bold shrink-0">
               🛡️
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-white">My Shared Contacts & Anti-Spam Privacy Shield</h2>
-              <p className="text-xs text-slate-400">Your phone number is never broadcast. Revoke access from individual sellers at any time.</p>
+              <h2 className="text-xl font-semibold text-foreground">My Shared Contacts &amp; Anti-Spam Privacy Shield</h2>
+              <p className="text-xs text-muted-foreground">Your phone number is never broadcast. Revoke access from individual sellers at any time.</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-lg text-lg">✕</button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="text-muted-foreground hover:text-foreground p-2 rounded-xl text-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            ✕
+          </button>
         </div>
 
         {/* VIP Pass Banner */}
-        <div className="px-6 py-4 bg-gradient-to-r from-indigo-950/60 to-purple-950/60 border-b border-indigo-900/40 flex flex-wrap items-center justify-between gap-4">
+        <div className="px-6 py-4 bg-primary/10 border-b border-border flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
                 {vipPass?.tier === 'VIP_MONTHLY' || vipPass?.tier === 'VIP_ANNUAL' ? '⭐ VIP OWNER-DIRECT PASS' : 'STANDARD BUYER PASS'}
               </span>
               {vipPass?.early_access_minutes > 0 && (
-                <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/30">
+                <span className="text-xs bg-warning-soft text-warning px-2 py-0.5 rounded-full border border-warning/25">
                   ⚡ 30-Min Early Access
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-300 mt-1 font-medium">
-              Owner Unlocks: <span className="text-white font-bold">{Math.max(0, (vipPass?.monthly_owner_unlock_limit || 3) - (vipPass?.unlocks_used_this_month || 0))} remaining</span> this month (out of {vipPass?.monthly_owner_unlock_limit || 3}).
+            <p className="text-sm text-muted-foreground mt-1 font-medium">
+              Owner Unlocks: <span className="text-foreground font-bold">{Math.max(0, (vipPass?.monthly_owner_unlock_limit || 3) - (vipPass?.unlocks_used_this_month || 0))} remaining</span> this month (out of {vipPass?.monthly_owner_unlock_limit || 3}).
             </p>
           </div>
           {vipPass?.tier === 'FREE' && (
             <button
+              type="button"
               onClick={handleUpgradeVip}
               disabled={loading}
-              className="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs rounded-xl shadow-lg transition-all"
+              className="px-4 py-2 bg-warning hover:bg-warning/90 text-warning-foreground font-bold text-xs rounded-xl shadow-soft-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
               👑 Upgrade to VIP (25 Unlocks)
             </button>
@@ -137,25 +145,25 @@ export default function BuyerPrivacyShieldModal({ isOpen, onClose, userId = 1 })
 
         {/* Feedback message */}
         {feedback && (
-          <div className="mx-6 mt-4 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs flex items-center gap-2">
+          <div className="mx-6 mt-4 p-3 bg-success-soft border border-success/25 rounded-xl text-success text-xs flex items-center gap-2">
             <span>✓</span> {feedback}
           </div>
         )}
 
         {/* Grants Content */}
         <div className="p-6 max-h-[55vh] overflow-y-auto space-y-3">
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-            <span>Active Permissions: <strong className="text-emerald-400">{data.active_shared}</strong></span>
-            <span>Revoked: <strong className="text-rose-400">{data.revoked_count}</strong></span>
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+            <span>Active Permissions: <strong className="text-success">{data.active_shared}</strong></span>
+            <span>Revoked: <strong className="text-destructive">{data.revoked_count}</strong></span>
           </div>
 
           {loading ? (
-            <div className="text-center py-12 text-slate-400 text-sm">Loading contact permissions...</div>
+            <div className="text-center py-12 text-muted-foreground text-sm">Loading contact permissions...</div>
           ) : data.grants.length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-slate-800 rounded-xl">
+            <div className="text-center py-12 border border-dashed border-border rounded-xl">
               <span className="text-3xl block mb-2">🔒</span>
-              <p className="text-sm text-slate-400 font-medium">No seller currently has access to your contact number.</p>
-              <p className="text-xs text-slate-500 mt-1">When you unlock a property seller, they will be listed here with individual revoke controls.</p>
+              <p className="text-sm text-muted-foreground font-medium">No seller currently has access to your contact number.</p>
+              <p className="text-xs text-muted-foreground/80 mt-1">When you unlock a property seller, they will be listed here with individual revoke controls.</p>
             </div>
           ) : (
             data.grants.map((grant) => (
@@ -163,38 +171,38 @@ export default function BuyerPrivacyShieldModal({ isOpen, onClose, userId = 1 })
                 key={grant.id}
                 className={`p-4 rounded-xl border transition-all flex flex-wrap items-center justify-between gap-3 ${
                   grant.status === 'REVOKED'
-                    ? 'bg-slate-900/40 border-slate-800/60 opacity-60'
-                    : 'bg-slate-800/40 border-slate-700/80 hover:border-slate-600'
+                    ? 'bg-muted/30 border-border opacity-60'
+                    : 'bg-muted/50 border-border hover:border-primary/40'
                 }`}
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-semibold text-white">{grant.seller_name}</h4>
+                    <h4 className="text-sm font-semibold text-foreground">{grant.seller_name}</h4>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                       grant.status === 'ACTIVE'
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                        : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                        ? 'bg-success-soft text-success border border-success/20'
+                        : 'bg-danger-soft text-destructive border border-destructive/20'
                     }`}>
                       {grant.status}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Property: <span className="text-slate-300">{grant.property_title || 'Direct Listing'}</span>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Property: <span className="text-foreground">{grant.property_title || 'Direct Listing'}</span>
                   </p>
                   {grant.virtual_number && (
                     <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[11px]">
-                      <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-mono">
+                      <span className="px-2 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/25 font-mono">
                         Virtual Line: {grant.virtual_number}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-slate-700/60 text-slate-300 border border-slate-600/40">
+                      <span className="px-2 py-0.5 rounded-lg bg-muted text-muted-foreground border border-border">
                         Bridge: {grant.bridge_status || 'ACTIVE'}
                       </span>
-                      <span className="text-slate-400">
-                        Relayed calls: <strong className="text-white">{grant.calls_relayed_count ?? 0}</strong>
+                      <span className="text-muted-foreground">
+                        Relayed calls: <strong className="text-foreground">{grant.calls_relayed_count ?? 0}</strong>
                       </span>
                     </div>
                   )}
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     Unlocked: {new Date(grant.unlocked_at).toLocaleDateString()}
                     {grant.revoked_at && ` • Revoked: ${new Date(grant.revoked_at).toLocaleDateString()}`}
                   </p>
@@ -202,38 +210,39 @@ export default function BuyerPrivacyShieldModal({ isOpen, onClose, userId = 1 })
 
                 {grant.status === 'ACTIVE' ? (
                   <button
+                    type="button"
                     onClick={() => handleRevoke(grant.id)}
                     disabled={revokingId === grant.id}
-                    className="px-3.5 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold rounded-lg transition-colors"
+                    className="px-3.5 py-1.5 bg-danger-soft hover:bg-destructive/20 border border-destructive/30 text-destructive text-xs font-semibold rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                   >
                     {revokingId === grant.id ? 'Revoking...' : 'Revoke Contact Access'}
                   </button>
                 ) : (
-                  <span className="text-xs text-slate-500 italic">Access Blocked</span>
+                  <span className="text-xs text-muted-foreground italic">Access Blocked</span>
                 )}
               </div>
             ))
           )}
 
           {/* Masked Call Relay Audit Log */}
-          <div className="pt-4 mt-4 border-t border-slate-800">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          <div className="pt-4 mt-4 border-t border-border">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
               Masked Call Relay Audit Log ({callLogs.length})
             </h4>
             {callLogs.length === 0 ? (
-              <p className="text-xs text-slate-500">No calls relayed through virtual numbers yet.</p>
+              <p className="text-xs text-muted-foreground">No calls relayed through virtual numbers yet.</p>
             ) : (
               <div className="space-y-2">
                 {callLogs.slice(0, 8).map((log) => (
-                  <div key={log.id} className="p-2.5 rounded-lg bg-slate-800/50 border border-slate-700/60 flex items-center justify-between text-xs">
+                  <div key={log.id} className="p-2.5 rounded-xl bg-muted/50 border border-border flex items-center justify-between text-xs">
                     <div>
-                      <span className="text-slate-200 font-medium">{log.from_masked || 'Protected'} → {log.to_masked || 'Masked'}</span>
-                      <span className="text-slate-500 ml-2">({log.provider || 'internal_bridge'} • {log.duration_seconds || 0}s)</span>
+                      <span className="text-foreground font-medium">{log.from_masked || 'Protected'} → {log.to_masked || 'Masked'}</span>
+                      <span className="text-muted-foreground ms-2">({log.provider || 'internal_bridge'} • {log.duration_seconds || 0}s)</span>
                     </div>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       log.call_status === 'BLOCKED_REVOKED'
-                        ? 'bg-rose-500/15 text-rose-300'
-                        : 'bg-emerald-500/15 text-emerald-300'
+                        ? 'bg-danger-soft text-destructive'
+                        : 'bg-success-soft text-success'
                     }`}>
                       {log.call_status || 'RELAYED'}
                     </span>
@@ -245,9 +254,13 @@ export default function BuyerPrivacyShieldModal({ isOpen, onClose, userId = 1 })
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-slate-900 border-t border-slate-800 flex justify-between items-center text-xs text-slate-500">
-          <span>Compliant with DPDP Act 2023 & Zero-Spam Guarantee</span>
-          <button onClick={onClose} className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-lg">
+        <div className="px-6 py-4 bg-muted/40 border-t border-border flex justify-between items-center text-xs text-muted-foreground">
+          <span>Compliant with DPDP Act 2023 &amp; Zero-Spam Guarantee</span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border font-medium rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             Close
           </button>
         </div>

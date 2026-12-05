@@ -122,37 +122,37 @@ const AgentTransactionHistory = () => {
       case "success":
       case "approved":
         return (
-          <div className="rounded-md bg-[#83B8071F] px-4 py-2 font-medium capitalize text-[#83B807]">
+          <div className="rounded-xl bg-emerald-500/10 px-4 py-2 font-medium capitalize text-emerald-600 dark:text-emerald-400">
             {t("success")}
           </div>
         );
       case "review":
         return (
-          <div className="rounded-md bg-[#0186D81F] px-4 py-2 font-medium capitalize text-[#0186D8]">
+          <div className="rounded-xl bg-blue-500/10 px-4 py-2 font-medium capitalize text-blue-600 dark:text-blue-400">
             {t("review")}
           </div>
         );
       case "pending":
         return (
-          <div className="rounded-md bg-[#DB93051F] px-4 py-2 font-medium capitalize text-[#DB9305]">
+          <div className="rounded-xl bg-amber-500/10 px-4 py-2 font-medium capitalize text-amber-600 dark:text-amber-400">
             {t("pending")}
           </div>
         );
       case "rejected":
         return (
-          <div className="rounded-md bg-[#DB3D261F] px-4 py-2 font-medium capitalize text-[#DB3D26]">
+          <div className="rounded-xl bg-destructive/10 px-4 py-2 font-medium capitalize text-destructive">
             {t("rejected")}
           </div>
         );
       case "failed":
         return (
-          <div className="rounded-md bg-[#DB3D261F] px-4 py-2 font-medium capitalize text-[#DB3D26]">
+          <div className="rounded-xl bg-destructive/10 px-4 py-2 font-medium capitalize text-destructive">
             {t("failed")}
           </div>
         );
       default:
         return (
-          <div className="rounded-md bg-[#808080] px-4 py-2 font-medium capitalize text-[#808080]">
+          <div className="rounded-xl bg-muted px-4 py-2 font-medium capitalize text-muted-foreground">
             {status || "-"}
           </div>
         );
@@ -309,15 +309,15 @@ const AgentTransactionHistory = () => {
     <div className="">
       <div className="mb-6 flex flex-col items-start justify-between md:flex-row md:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold">
+          <h2 className="text-2xl font-bold text-foreground">
             {t("billingAndInvoices") || t("transactionHistory") || "Billing & Invoices"}
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">View and download your official GST Tax Invoices and statutory Bills of Supply (0% GST)</p>
+          <p className="text-xs text-muted-foreground mt-0.5">View and download your official GST Tax Invoices and statutory Bills of Supply (0% GST)</p>
         </div>
 
         <div className="w-full md:w-64">
           <Select value={paymentTypeFilter} onValueChange={handleFilterChange} >
-            <SelectTrigger className="bg-white">
+            <SelectTrigger className="bg-card border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <SelectValue placeholder={t("allPaymentTypes")} />
             </SelectTrigger>
             <SelectContent>
@@ -332,11 +332,11 @@ const AgentTransactionHistory = () => {
         </div>
       </div>
 
-      <Card>
+      <Card className="rounded-2xl shadow-card border-border bg-card">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-gray-100">
+              <TableHeader className="bg-muted">
                 <TableRow>
                   <TableHead className="text-center font-medium">
                     {t("ID")}
@@ -431,7 +431,7 @@ const AgentTransactionHistory = () => {
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <button
-                                    className="border border-indigo-200 bg-indigo-50 text-indigo-700 flex h-8 w-8 items-center justify-center rounded-md hover:bg-indigo-100 transition"
+                                    className="border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex h-8 w-8 items-center justify-center rounded-xl hover:bg-indigo-500/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() => {
                                       const inv = buildInvoiceData(transaction, systemSettings, userData);
                                       setSelectedInvoice(inv);
@@ -451,7 +451,7 @@ const AgentTransactionHistory = () => {
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <button
-                                    className="primaryBgLight border primaryBorderColor primaryColor flex h-8 w-8 items-center justify-center rounded-md hover:opacity-90 transition"
+                                    className="bg-primary/10 border border-primary/20 text-primary flex h-8 w-8 items-center justify-center rounded-xl hover:bg-primary/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() => {
                                       handleDownloadInvoice(transaction);
                                     }}
@@ -472,7 +472,7 @@ const AgentTransactionHistory = () => {
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <button
-                                    className="primaryBgLight border primaryBorderColor primaryColor flex h-8 w-8 items-center justify-center rounded-md"
+                                    className="bg-primary/10 border border-primary/20 text-primary flex h-8 w-8 items-center justify-center rounded-xl hover:bg-primary/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() =>
                                       handleUploadReceipt(transaction)
                                     }
@@ -491,7 +491,7 @@ const AgentTransactionHistory = () => {
                             </TooltipProvider>
                           </div>
                         ) : (
-                          <span className="text-gray-400">-</span>
+                          <span className="text-muted-foreground">-</span>
                         )}
                       </TableCell>
                     </TableRow>
@@ -539,7 +539,7 @@ const AgentTransactionHistory = () => {
 
       {/* Tax Invoice & Bill of Supply Viewer Modal */}
       <Dialog open={isInvoiceViewerOpen} onOpenChange={setIsInvoiceViewerOpen}>
-        <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 bg-gray-50 rounded-2xl">
+        <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 bg-card border border-border rounded-2xl shadow-card">
           <DialogHeader className="sr-only">
             <DialogTitle>Tax Invoice & Bill of Supply Viewer</DialogTitle>
             <DialogDescription>Statutory tax invoice and bill of supply details</DialogDescription>

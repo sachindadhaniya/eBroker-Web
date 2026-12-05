@@ -81,20 +81,22 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
-      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-card text-card-foreground border border-border shadow-card transition-all">
         {/* Header */}
-        <div className="relative bg-gradient-to-r from-emerald-600 to-teal-700 px-6 py-5 text-white">
+        <div className="relative bg-primary px-6 py-5 text-primary-foreground">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 rounded-full bg-white/20 p-1.5 text-white hover:bg-white/30 transition"
+            aria-label="Close modal"
+            className="absolute end-4 top-4 rounded-xl bg-white/15 p-1.5 text-primary-foreground hover:bg-white/25 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <FiX className="h-5 w-5" />
           </button>
-          <div className="flex items-center space-x-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-primary-foreground/80 text-xs font-semibold uppercase tracking-wider">
             <span>Houzez-Style Fast Booking</span>
           </div>
           <h3 className="mt-1 text-xl font-bold">Schedule a Property Showing</h3>
-          <p className="text-xs text-emerald-100 truncate mt-0.5">
+          <p className="text-xs text-primary-foreground/85 truncate mt-0.5">
             {property?.title || 'Selected Residence'}
           </p>
         </div>
@@ -102,38 +104,39 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
         {confirmed ? (
           /* Confirmation State */
           <div className="p-6 text-center space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-soft text-success">
               <FiCheckCircle className="h-10 w-10" />
             </div>
             <div>
-              <h4 className="text-lg font-bold text-gray-900">Showing Confirmed!</h4>
-              <p className="text-xs text-gray-500 mt-1">
-                Ref: <span className="font-mono font-semibold text-gray-800">{bookingDetails?.reference}</span>
+              <h4 className="text-lg font-bold text-foreground">Showing Confirmed!</h4>
+              <p className="text-xs text-muted-foreground mt-1">
+                Ref: <span className="font-mono font-semibold text-foreground">{bookingDetails?.reference}</span>
               </p>
             </div>
 
-            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4 text-left text-sm space-y-2">
+            <div className="rounded-xl border border-border bg-muted/40 p-4 text-start text-sm space-y-2">
               <div className="flex justify-between">
-                <span className="text-gray-500">Showing Type:</span>
-                <span className="font-medium text-gray-800">{bookingDetails?.type}</span>
+                <span className="text-muted-foreground">Showing Type:</span>
+                <span className="font-medium text-foreground">{bookingDetails?.type}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Date:</span>
-                <span className="font-medium text-gray-800">{bookingDetails?.date}</span>
+                <span className="text-muted-foreground">Date:</span>
+                <span className="font-medium text-foreground">{bookingDetails?.date}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Slot:</span>
-                <span className="font-medium text-gray-800">{bookingDetails?.slot}</span>
+                <span className="text-muted-foreground">Slot:</span>
+                <span className="font-medium text-foreground">{bookingDetails?.slot}</span>
               </div>
             </div>
 
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               A gate-pass QR token and WhatsApp confirmation have been dispatched to your registered contact.
             </p>
 
             <button
+              type="button"
               onClick={onClose}
-              className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow-md hover:bg-emerald-700 transition"
+              className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-soft-md hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Done
             </button>
@@ -143,17 +146,17 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
           <form onSubmit={handleSchedule} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
             {/* Tour Type Selector */}
             <div>
-              <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider block mb-2">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">
                 Tour Format
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setTourType('in_person')}
-                  className={`flex items-center justify-center space-x-2 rounded-xl border p-3 text-sm font-medium transition ${
+                  className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     tourType === 'in_person'
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-700 font-semibold shadow-sm'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                      ? 'border-primary bg-primary/10 text-primary font-semibold shadow-soft-xs'
+                      : 'border-border bg-background hover:bg-muted text-foreground'
                   }`}
                 >
                   <FiMapPin className="h-4 w-4" />
@@ -162,10 +165,10 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
                 <button
                   type="button"
                   onClick={() => setTourType('video')}
-                  className={`flex items-center justify-center space-x-2 rounded-xl border p-3 text-sm font-medium transition ${
+                  className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     tourType === 'video'
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-700 font-semibold shadow-sm'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                      ? 'border-primary bg-primary/10 text-primary font-semibold shadow-soft-xs'
+                      : 'border-border bg-background hover:bg-muted text-foreground'
                   }`}
                 >
                   <FiVideo className="h-4 w-4" />
@@ -176,7 +179,7 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
 
             {/* Date Picker */}
             <div>
-              <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider block mb-1">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
                 Select Date
               </label>
               <div className="relative">
@@ -186,14 +189,14 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                  className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </div>
 
             {/* Time Slot Radio Grid */}
             <div>
-              <label className="text-xs font-semibold text-gray-600 uppercase tracking-wider block mb-1.5">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
                 Preferred Time Slot
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -202,10 +205,10 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
                     key={slot}
                     type="button"
                     onClick={() => setSelectedSlot(slot)}
-                    className={`rounded-lg border px-3 py-2 text-xs font-medium text-left transition ${
+                    className={`rounded-xl border px-3 py-2 text-xs font-medium text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       selectedSlot === slot
-                        ? 'border-emerald-600 bg-emerald-600 text-white shadow'
-                        : 'border-gray-200 text-gray-700 hover:bg-gray-50'
+                        ? 'border-primary bg-primary text-primary-foreground shadow-soft-xs'
+                        : 'border-border bg-background text-foreground hover:bg-muted'
                     }`}
                   >
                     {slot}
@@ -216,9 +219,9 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
 
             {/* In-Person Extras */}
             {tourType === 'in_person' && (
-              <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 space-y-3">
+              <div className="rounded-xl border border-border bg-muted/40 p-3 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="pickup-check" className="text-xs font-medium text-gray-700 cursor-pointer">
+                  <label htmlFor="pickup-check" className="text-xs font-medium text-foreground cursor-pointer">
                     Complimentary Pickup & Drop Needed?
                   </label>
                   <input
@@ -226,7 +229,7 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
                     type="checkbox"
                     checked={pickupRequired}
                     onChange={(e) => setPickupRequired(e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                    className="h-4 w-4 rounded border-input text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
 
@@ -237,22 +240,22 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
                     value={pickupAddress}
                     onChange={(e) => setPickupAddress(e.target.value)}
                     required={pickupRequired}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-800 focus:border-emerald-500"
+                    className="w-full rounded-xl border border-input bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 )}
 
-                <div className="flex items-center justify-between text-xs text-gray-600">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Number of Attendees:</span>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center gap-2">
                     {[1, 2, 3, 4].map((num) => (
                       <button
                         key={num}
                         type="button"
                         onClick={() => setAttendees(num)}
-                        className={`h-7 w-7 rounded-full border text-xs font-semibold ${
+                        className={`h-7 w-7 rounded-xl border text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           attendees === num
-                            ? 'border-emerald-600 bg-emerald-600 text-white'
-                            : 'border-gray-200 text-gray-700 hover:bg-white'
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-background text-foreground hover:bg-muted'
                         }`}
                       >
                         {num}
@@ -267,7 +270,7 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 hover:from-emerald-700 hover:to-teal-800 disabled:opacity-50 transition"
+              className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-soft-md hover:bg-primary/90 disabled:opacity-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {loading ? 'Confirming Showing...' : 'Request Tour Reservation'}
             </button>

@@ -56,10 +56,10 @@ export default function BookingRequestForm({
           e.preventDefault();
           mutation.mutate();
         }}
-        className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-border bg-card text-card-foreground p-6 shadow-soft-lg"
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 id="booking-form-title" className="text-lg font-semibold">
+          <h2 id="booking-form-title" className="text-lg font-semibold text-foreground">
             Request booking · Unit {unit.unit_number}
           </h2>
           <button
@@ -67,17 +67,17 @@ export default function BookingRequestForm({
             onClick={onClose}
             disabled={mutation.isPending}
             aria-label="Close booking request"
-            className="p-2"
+            className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             ✕
           </button>
         </div>
-        <div className="rounded-lg bg-purple-50 p-3 text-sm">
-          <p>
+        <div className="rounded-xl bg-primary/10 border border-primary/20 p-3.5 text-sm">
+          <p className="text-foreground">
             Base price:{" "}
             <strong>₹{Number(unit.base_price).toLocaleString("en-IN")}</strong>
           </p>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-muted-foreground">
             Approval is required before the hold expires at{" "}
             {new Date(unit.hold_expires_at).toLocaleString()}. Submitting a
             request does not extend the hold.
@@ -89,7 +89,7 @@ export default function BookingRequestForm({
             placeholder="Search buyer name or phone"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm"
+            className="min-w-0 flex-1 rounded-xl border border-input bg-background text-foreground px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button
             type="button"
@@ -97,18 +97,18 @@ export default function BookingRequestForm({
               setSearch(searchInput);
               setPage(1);
             }}
-            className="rounded-lg border px-3 py-2 text-sm"
+            className="rounded-xl border border-border bg-card text-foreground hover:bg-muted px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Search
           </button>
         </div>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-foreground">
           Buyer lead
           <select
             required
             value={leadId}
             onChange={(e) => setLeadId(e.target.value)}
-            className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"
+            className="mt-1.5 w-full rounded-xl border border-input bg-background text-foreground px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="">Select a lead for this project</option>
             {leads?.data?.map((lead) => (
@@ -119,16 +119,16 @@ export default function BookingRequestForm({
           </select>
         </label>
         {query.isPending && (
-          <p role="status" className="text-xs text-slate-500">
+          <p role="status" className="text-xs text-muted-foreground">
             Loading assigned leads…
           </p>
         )}
         {query.isError && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-destructive">
             {portalError(query.error)}{" "}
             <button
               type="button"
-              className="underline"
+              className="underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
               onClick={() => query.refetch()}
             >
               Retry
@@ -136,18 +136,18 @@ export default function BookingRequestForm({
           </p>
         )}
         {query.isSuccess && !leads?.data?.length && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             No matching project leads. Add or assign a buyer lead in CRM before
             requesting a booking.
           </p>
         )}
         {(leads?.last_page || 1) > 1 && (
-          <div className="flex justify-between text-xs">
+          <div className="flex justify-between text-xs text-muted-foreground">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
-              className="disabled:opacity-40"
+              className="disabled:opacity-40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
             >
               Previous
             </button>
@@ -158,27 +158,27 @@ export default function BookingRequestForm({
               type="button"
               disabled={page >= leads.last_page}
               onClick={() => setPage(page + 1)}
-              className="disabled:opacity-40"
+              className="disabled:opacity-40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
             >
               Next
             </button>
           </div>
         )}
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-foreground">
           Notes
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             maxLength={3000}
             rows={3}
-            className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
+            className="mt-1.5 w-full rounded-xl border border-input bg-background text-foreground px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             placeholder="Buyer requirements or information for the builder"
           />
         </label>
         {mutation.isError && (
           <p
             role="alert"
-            className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive"
           >
             {portalError(mutation.error)}
           </p>
@@ -188,13 +188,13 @@ export default function BookingRequestForm({
             type="button"
             disabled={mutation.isPending}
             onClick={onClose}
-            className="px-3 py-2 text-sm"
+            className="rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Cancel
           </button>
           <button
             disabled={!leadId || mutation.isPending || query.isPending}
-            className="rounded-lg bg-[#7367F0] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {mutation.isPending ? "Submitting…" : "Submit for builder approval"}
           </button>

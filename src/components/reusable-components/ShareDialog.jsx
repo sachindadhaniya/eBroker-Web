@@ -97,7 +97,7 @@ const ShareDialog = ({
                 </span>
                 <button
                   onClick={handleCopyUrl}
-                  className="primaryBg flex items-center justify-center gap-2 rounded-lg p-1 px-2 py-2 text-xs font-medium text-white transition-colors hover:opacity-90 md:w-fit md:text-sm"
+                  className="primaryBg flex items-center justify-center gap-2 rounded-xl p-1 px-2 py-2 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 md:w-fit md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <RiFileCopy2Line className="h-4 w-4 md:h-5 md:w-5" />
                   <span className="hidden md:block text-nowrap">{t("copyLink")}</span>

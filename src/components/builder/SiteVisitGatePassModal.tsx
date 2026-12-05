@@ -47,13 +47,13 @@ export const SiteVisitGatePassModal: React.FC<GatePassProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-100 flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
+      <div className="bg-card text-card-foreground rounded-2xl max-w-md w-full overflow-hidden shadow-soft-lg border border-border flex flex-col">
         {/* Pass Header */}
         <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 relative">
           <button
             onClick={onClose}
-            className="absolute right-4 top-4 text-gray-400 hover:text-white p-1 rounded-full transition"
+            className="absolute end-4 top-4 text-slate-300 hover:text-white p-1.5 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-5 h-5" />
           </button>
@@ -64,74 +64,74 @@ export const SiteVisitGatePassModal: React.FC<GatePassProps> = ({ isOpen, onClos
             </span>
           </div>
           <h2 className="text-xl font-black">{passData.project_title || 'Project Experience Center'}</h2>
-          <p className="text-xs text-gray-300 flex items-center gap-1 mt-1">
-            <MapPin className="w-3.5 h-3.5 text-gray-400" /> {passData.project_location || 'Sales Gallery, Site Entrance'}
+          <p className="text-xs text-slate-300 flex items-center gap-1 mt-1">
+            <MapPin className="w-3.5 h-3.5 text-slate-400" /> {passData.project_location || 'Sales Gallery, Site Entrance'}
           </p>
         </div>
 
         {/* Pass Body with Scannable QR */}
         <div className="p-6 space-y-6 text-center">
           {/* QR Container */}
-          <div className="inline-block p-4 bg-slate-50 border-2 border-dashed border-indigo-200 rounded-2xl shadow-inner relative">
+          <div className="inline-block p-4 bg-muted/50 border-2 border-dashed border-primary/30 rounded-2xl shadow-inner relative">
             <img
               src={qrUrl}
               alt="Site Visit QR Code"
-              className="w-44 h-44 mx-auto object-contain rounded-lg"
+              className="w-44 h-44 mx-auto object-contain rounded-lg bg-white p-1"
             />
-            <div className="mt-2 text-[11px] font-mono font-bold text-gray-600 tracking-wider">
+            <div className="mt-2 text-[11px] font-mono font-bold text-muted-foreground tracking-wider">
               {passData.gate_pass_qr_token}
             </div>
             {passData.gate_pass_pin && (
-              <div className="mt-1 text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full inline-block">
+              <div className="mt-1 text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full inline-block">
                 PIN: {passData.gate_pass_pin}
               </div>
             )}
           </div>
 
           {/* Visitor Details */}
-          <div className="bg-gray-50 rounded-xl p-4 text-left space-y-2 border border-gray-100 text-xs">
-            <div className="flex justify-between items-center pb-2 border-b border-gray-200">
-              <span className="text-gray-500 flex items-center gap-1">
+          <div className="bg-muted/50 rounded-xl p-4 text-start space-y-2 border border-border text-xs">
+            <div className="flex justify-between items-center pb-2 border-b border-border">
+              <span className="text-muted-foreground flex items-center gap-1">
                 <User className="w-3.5 h-3.5" /> Visitor Name:
               </span>
-              <span className="font-bold text-gray-900">{passData.visitor_name}</span>
+              <span className="font-bold text-foreground">{passData.visitor_name}</span>
             </div>
-            <div className="flex justify-between items-center pb-2 border-b border-gray-200">
-              <span className="text-gray-500 flex items-center gap-1">
+            <div className="flex justify-between items-center pb-2 border-b border-border">
+              <span className="text-muted-foreground flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5" /> Date & Slot:
               </span>
-              <span className="font-semibold text-gray-900">
+              <span className="font-semibold text-foreground">
                 {passData.visit_date} ({passData.time_slot})
               </span>
             </div>
             {passData.channel_partner_name && (
-              <div className="flex justify-between items-center pt-1 text-indigo-700 font-semibold">
+              <div className="flex justify-between items-center pt-1 text-primary font-semibold">
                 <span className="flex items-center gap-1 text-[11px]">
                   <Building className="w-3.5 h-3.5" /> Channel Partner:
                 </span>
-                <span className="text-[11px] bg-indigo-100 px-2 py-0.5 rounded-md">
+                <span className="text-[11px] bg-primary/10 px-2 py-0.5 rounded-md">
                   {passData.channel_partner_name} {passData.channel_partner_code ? `(${passData.channel_partner_code})` : ''}
                 </span>
               </div>
             )}
           </div>
 
-          <p className="text-[11px] text-gray-400">
+          <p className="text-[11px] text-muted-foreground">
             Show this QR code at the site office gate. Staff will scan it to verify entry and activate registration.
           </p>
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center gap-3">
+        <div className="p-4 bg-muted/40 border-t border-border flex items-center gap-3">
           <button
             onClick={() => window.print()}
-            className="flex-1 py-2.5 px-4 bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
+            className="flex-1 py-2.5 px-4 bg-background border border-border hover:bg-muted text-foreground font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Download className="w-4 h-4" /> Print / Save
           </button>
           <button
             onClick={handleShareWhatsApp}
-            className="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-sm"
+            className="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Share2 className="w-4 h-4" /> Share WhatsApp
           </button>

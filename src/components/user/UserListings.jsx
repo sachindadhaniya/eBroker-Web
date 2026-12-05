@@ -66,7 +66,7 @@ const HorizontalCardLoadingSkeleton = ({ itemLength }) => (
         {[...Array(Number(itemLength))].map((_, rowIndex) => (
             <div
                 key={rowIndex}
-                className="bg-white border newBorderColor rounded-2xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+                className="bg-card border border-border rounded-2xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-soft-xs"
             >
                 <div className="flex items-center gap-4 min-w-0 flex-1">
                     <Skeleton className="h-[120px] w-[120px] rounded-xl shrink-0" />
@@ -75,15 +75,15 @@ const HorizontalCardLoadingSkeleton = ({ itemLength }) => (
                         <Skeleton className="h-5 w-48 sm:w-64 max-w-full" />
                         <div className="flex items-center gap-2">
                             <Skeleton className="h-4 w-24" />
-                            <div className="h-3 w-px bg-gray-200" />
+                            <div className="h-3 w-px bg-border" />
                             <Skeleton className="h-4 w-24" />
-                            <div className="h-3 w-px bg-gray-200" />
+                            <div className="h-3 w-px bg-border" />
                             <Skeleton className="h-4 w-12" />
                         </div>
                     </div>
                 </div>
 
-                <div className="flex items-center justify-between xl:justify-end gap-5 shrink-0 w-full xl:w-auto pt-3 xl:pt-0 border-t xl:border-t-0 newBorderColor">
+                <div className="flex items-center justify-between xl:justify-end gap-5 shrink-0 w-full xl:w-auto pt-3 xl:pt-0 border-t xl:border-t-0 border-border">
                     <div className="flex flex-col gap-2 items-start min-w-[110px]">
                         <Skeleton className="h-3 w-20" />
                         <Skeleton className="h-7 w-24 rounded-md" />
@@ -100,10 +100,10 @@ const HorizontalCardLoadingSkeleton = ({ itemLength }) => (
                         <Skeleton className="h-5 w-20" />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Skeleton className="h-9 w-9 rounded-lg" />
-                        <Skeleton className="h-9 w-9 rounded-lg" />
-                        <Skeleton className="h-9 w-9 rounded-lg" />
-                        <Skeleton className="h-9 w-9 rounded-lg" />
+                        <Skeleton className="h-9 w-9 rounded-xl" />
+                        <Skeleton className="h-9 w-9 rounded-xl" />
+                        <Skeleton className="h-9 w-9 rounded-xl" />
+                        <Skeleton className="h-9 w-9 rounded-xl" />
                     </div>
                 </div>
             </div>
@@ -434,9 +434,9 @@ const MyListings = () => {
     };
 
     return (
-        <div className="flex flex-col rounded-xl md:rounded-2xl border newBorderColor w-full h-full bg-white overflow-auto">
-            <div className="flex flex-col items-center gap-4 p-6 border-b newBorderColor lg:flex-row lg:items-center lg:justify-between">
-                <h1 className="text-xl font-bold brandColor">
+        <div className="flex flex-col rounded-2xl border border-border w-full h-full bg-card text-card-foreground shadow-card overflow-auto">
+            <div className="flex flex-col items-center gap-4 p-5 sm:p-6 border-b border-border lg:flex-row lg:items-center lg:justify-between">
+                <h1 className="text-xl font-bold text-foreground">
                     {activeTab === "properties" ? t("myProperties") : t("myProjects")}
                 </h1>
                 <div className="w-full lg:w-fit flex flex-col sm:flex-row flex-wrap sm:items-center gap-3">
@@ -445,7 +445,7 @@ const MyListings = () => {
                         setStatusFilter(value);
                         setCurrentPage(1);
                     }}>
-                        <SelectTrigger className="w-full sm:w-[150px] brandColor bg-white newBorder focus:ring-0">
+                        <SelectTrigger className="w-full sm:w-[150px] text-foreground bg-background border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <SelectValue placeholder={t("status")} />
                         </SelectTrigger>
                         <SelectContent>
@@ -464,7 +464,7 @@ const MyListings = () => {
                             setPropertyTypeFilter(value);
                             setCurrentPage(1);
                         }}>
-                            <SelectTrigger className="w-full sm:w-[150px] brandColor bg-white newBorder focus:ring-0">
+                            <SelectTrigger className="w-full sm:w-[150px] text-foreground bg-background border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                 <SelectValue placeholder={t("propertyType")} />
                             </SelectTrigger>
                             <SelectContent>
@@ -477,15 +477,15 @@ const MyListings = () => {
                         </Select>
                     )}
 
-                    <button type="button" onClick={handleAddListing} className="px-3 py-2 brandBg text-white font-medium text-base rounded-lg cursor-pointer">
+                    <button type="button" onClick={handleAddListing} className="px-4 py-2 primaryBg text-white font-semibold text-sm sm:text-base rounded-xl cursor-pointer transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         {activeTab === "projects" ? t("addProject") : t("addProperty")}
                     </button>
-                    <div className="w-full flex items-center justify-between sm:w-fit gap-1 rounded-lg newBorder primaryBackgroundBg p-2">
+                    <div className="w-full flex items-center justify-between sm:w-fit gap-1 rounded-xl border border-border bg-muted p-1.5">
                         <button
                             type="button"
                             onClick={() => handleTabChange("properties")}
                             aria-pressed={activeTab === "properties"}
-                            className={`w-full sm:w-fit rounded-lg px-3 py-2 text-base font-medium transition-colors ${activeTab === "properties" ? "primaryBg text-white shadow-sm" : "brandColor hover:bg-white"}`}
+                            className={`w-full sm:w-fit rounded-lg px-3 py-1.5 text-sm sm:text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeTab === "properties" ? "primaryBg text-white shadow-soft-xs" : "text-foreground hover:bg-card"}`}
                         >
                             {t("properties")}
                         </button>
@@ -493,7 +493,7 @@ const MyListings = () => {
                             type="button"
                             onClick={() => handleTabChange("projects")}
                             aria-pressed={activeTab === "projects"}
-                            className={`w-full sm:w-fit rounded-lg px-3 py-2 text-base font-medium transition-colors ${activeTab === "projects" ? "primaryBg text-white shadow-sm" : "brandColor hover:bg-white"}`}
+                            className={`w-full sm:w-fit rounded-lg px-3 py-1.5 text-sm sm:text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeTab === "projects" ? "primaryBg text-white shadow-soft-xs" : "text-foreground hover:bg-card"}`}
                         >
                             {t("projects")}
                         </button>
@@ -502,7 +502,7 @@ const MyListings = () => {
             </div>
 
             <div className="flex flex-col gap-4 h-full">
-                <div className="hidden lg:flex flex-col gap-4 bg-white p-4 md:p-6 overflow-x-auto overflow-y-visible">
+                <div className="hidden lg:flex flex-col gap-4 bg-card p-4 md:p-6 overflow-x-auto overflow-y-visible">
                     {isLoading ? (
                         <HorizontalCardLoadingSkeleton itemLength={itemsPerPage} />
                     ) : currentListings?.length === 0 ? (
@@ -520,12 +520,12 @@ const MyListings = () => {
                                 return (
                                     <div
                                         key={item.id}
-                                        className="bg-white border newBorderColor rounded-2xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:shadow-sm transition-shadow"
+                                        className="bg-card border border-border rounded-2xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:shadow-card-hover transition-shadow"
                                     >
                                         {/* Left section: Thumbnail + Details */}
                                         <div className="flex items-center gap-4 min-w-0 flex-1">
                                             <div
-                                                className="w-[120px] h-[120px] rounded-xl overflow-hidden shrink-0 cursor-pointer"
+                                                className="w-[120px] h-[120px] rounded-xl overflow-hidden shrink-0 cursor-pointer border border-border/60"
                                                 onClick={() => handleViewListing(item)}
                                             >
                                                 <ImageWithPlaceholder
@@ -542,22 +542,22 @@ const MyListings = () => {
                                                 </div>
                                                 <h3
                                                     onClick={() => handleViewListing(item)}
-                                                    className="text-base font-bold text-[#282f39] truncate hover:primaryColor cursor-pointer transition-colors"
+                                                    className="text-base font-bold text-foreground truncate hover:primaryColor cursor-pointer transition-colors"
                                                     title={item.title}
                                                 >
                                                     {item.title}
                                                 </h3>
-                                                <div className="flex items-center flex-wrap gap-2 text-xs text-gray-500">
+                                                <div className="flex items-center flex-wrap gap-2 text-xs text-muted-foreground">
                                                     <div className="flex items-center gap-1 min-w-0">
                                                         <BiMap size={15} className="shrink-0" />
                                                         <span className="truncate max-w-[150px] sm:max-w-[200px]" title={item.location}>{item.location}</span>
                                                     </div>
-                                                    <div className="h-3 w-px bg-gray-300 shrink-0" />
+                                                    <div className="h-3 w-px bg-border shrink-0" />
                                                     <div className="flex items-center gap-1 shrink-0">
                                                         <BiBuildingHouse size={15} className="shrink-0" />
                                                         <span>{t("category") || t("propertyType")}: {item.propertyType}</span>
                                                     </div>
-                                                    <div className="h-3 w-px bg-gray-300 shrink-0" />
+                                                    <div className="h-3 w-px bg-border shrink-0" />
                                                     <div className="flex items-center gap-1 shrink-0">
                                                         <FiEye size={15} className="shrink-0" />
                                                         <span>{item.views}</span>
@@ -567,10 +567,10 @@ const MyListings = () => {
                                         </div>
 
                                         {/* Right section: Admin Status, Property Status, Price, Expiry Date, Interested Users, Actions */}
-                                        <div className="flex items-center justify-between xl:justify-end gap-5 shrink-0 pt-3 xl:pt-0 border-t xl:border-t-0 newBorderColor">
+                                        <div className="flex items-center justify-between xl:justify-end gap-5 shrink-0 pt-3 xl:pt-0 border-t xl:border-t-0 border-border">
                                             {/* Admin Status */}
                                             <div className="flex flex-col gap-1.5 items-start min-w-[110px]">
-                                                <span className="text-xs font-medium leadColor">{t("adminStatus")}</span>
+                                                <span className="text-xs font-medium text-muted-foreground">{t("adminStatus")}</span>
                                                 <div className="flex items-center gap-1.5">
                                                     {renderStatusBadge(item.requestStatus, t)}
                                                     {item.requestStatus === "rejected" && <RejectionTooltip reason={item?.reject_reason?.reason} t={t} />}
@@ -580,15 +580,15 @@ const MyListings = () => {
 
                                             {/* Property Status */}
                                             <div className="flex flex-col gap-1.5 items-start min-w-[100px]">
-                                                <span className="text-xs font-medium leadColor">{t("status")}</span>
+                                                <span className="text-xs font-medium text-muted-foreground">{t("status")}</span>
                                                 <div className="flex items-center gap-1.5">
                                                     <Switch
                                                         checked={item.statusActive}
                                                         onCheckedChange={() => handleToggleStatus(item.id)}
                                                         disabled={item.requestStatus === "draft" || item.requestStatus === "pending" || item.requestStatus === "rejected" || item.is_expired === 1}
-                                                        className={`${item.statusActive ? "!primaryBg" : "!bg-[#28252566]"} rounded-[100px] h-4 w-8 transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3.5 sm:[&>span]:w-3.5 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
+                                                        className={`${item.statusActive ? "!primaryBg" : "!bg-muted-foreground/40"} rounded-[100px] h-4 w-8 transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3.5 sm:[&>span]:w-3.5 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
                                                     />
-                                                    <span className={`text-xs sm:text-sm ${item.statusActive ? "primaryColor" : "secondryTextColor"} capitalize font-medium`}>
+                                                    <span className={`text-xs sm:text-sm ${item.statusActive ? "primaryColor" : "text-muted-foreground"} capitalize font-medium`}>
                                                         {item.statusActive ? t("active") : t("deactive")}
                                                     </span>
                                                 </div>
@@ -596,22 +596,22 @@ const MyListings = () => {
 
                                             {/* Price */}
                                             <div className="flex flex-col gap-1.5 items-start min-w-[90px]">
-                                                <span className="text-xs font-medium leadColor">{t("price")}</span>
+                                                <span className="text-xs font-medium text-muted-foreground">{t("price")}</span>
                                                 {item?.price !== "-" ? (
                                                     <div className="flex items-center font-bold text-base primaryColor">
                                                         <span>{formatPrice(item.price, getListingCurrencyCode(item), getListingCurrencySymbol(item))}</span>
-                                                        <span className="text-xs leading-none truncate font-normal ml-0.5">{isRent && item?.rentduration ? "/ " + t(item?.rentduration?.toLowerCase()) : ""}</span>
+                                                        <span className="text-xs leading-none truncate font-normal ms-0.5">{isRent && item?.rentduration ? "/ " + t(item?.rentduration?.toLowerCase()) : ""}</span>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-sm font-medium text-gray-500">-</span>
+                                                    <span className="text-sm font-medium text-muted-foreground">-</span>
                                                 )}
                                             </div>
 
                                             {/* Expiry Date */}
                                             {item.expiry_date && (
                                                 <div className="flex flex-col gap-1.5 items-start min-w-[95px]">
-                                                    <span className="text-xs font-medium leadColor">{t("expiryDate")}</span>
-                                                    <span className="text-xs sm:text-sm font-medium secondryTextColor text-nowrap">
+                                                    <span className="text-xs font-medium text-muted-foreground">{t("expiryDate")}</span>
+                                                    <span className="text-xs sm:text-sm font-medium text-muted-foreground text-nowrap">
                                                         {formatExpiryDateLabel(item.expiry_date, t)}
                                                     </span>
                                                 </div>
@@ -620,17 +620,17 @@ const MyListings = () => {
                                             {/* Interested Users */}
                                             {item.interestedUsers?.length > 0 && (
                                                 <div className="flex flex-col gap-1.5 items-start min-w-[90px]">
-                                                    <span className="text-xs font-medium leadColor">{t("interestedUsers")}</span>
-                                                    <CustomLink href={`/user/interested/${item.slugId}?lang=${lang || "en"}`} className="flex items-center">
+                                                    <span className="text-xs font-medium text-muted-foreground">{t("interestedUsers")}</span>
+                                                    <CustomLink href={`/user/interested/${item.slugId}?lang=${lang || "en"}`} className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full">
                                                         <div className="flex overflow-hidden">
                                                             {item.interestedUsers.slice(0, 3).map((user) => (
-                                                                <Avatar key={user?.id} className="h-6 w-6 border border-white">
+                                                                <Avatar key={user?.id} className="h-6 w-6 border border-card">
                                                                     <AvatarImage src={user?.profile || ""} alt={user?.name || "User"} />
                                                                     <AvatarFallback>{user?.name ? user?.name?.charAt(0) : "U"}</AvatarFallback>
                                                                 </Avatar>
                                                             ))}
                                                             {item.interestedUsers.length > 3 && (
-                                                                <div className="flex h-6 w-6 items-center justify-center rounded-full border border-white bg-gray-200 text-[10px]">
+                                                                <div className="flex h-6 w-6 items-center justify-center rounded-full border border-card bg-muted text-foreground text-[10px] font-medium">
                                                                     +{item.interestedUsers.length - 3}
                                                                 </div>
                                                             )}
@@ -644,7 +644,7 @@ const MyListings = () => {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="blueTextColor blueBgLight hover:blueBgLight hover:blueTextColor h-9 w-9 p-0 rounded-lg"
+                                                    className="border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:bg-sky-500/20 h-9 w-9 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     onClick={() => handleViewListing(item)}
                                                     title={t("view")}
                                                 >
@@ -655,7 +655,7 @@ const MyListings = () => {
                                                     <Button
                                                         size="sm"
                                                         variant="ghost"
-                                                        className="primaryBg text-white hover:primaryBg hover:opacity-90 h-9 w-9 p-0 rounded-lg"
+                                                        className="primaryBg text-white hover:primaryBg hover:opacity-90 h-9 w-9 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                         onClick={() => handleSubmitListingForApproval(item)}
                                                         title={t("continueDraft") || t("edit")}
                                                     >
@@ -667,7 +667,7 @@ const MyListings = () => {
                                                     <Button
                                                         size="sm"
                                                         variant="ghost"
-                                                        className="bg-[rgba(234,137,0,0.08)] text-[#ea8900] hover:bg-[rgba(234,137,0,0.15)] hover:text-[#ea8900] h-9 w-9 p-0 rounded-lg"
+                                                        className="bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 h-9 w-9 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                         onClick={() => handleEditListing(item)}
                                                         title={t("edit")}
                                                     >
@@ -678,7 +678,7 @@ const MyListings = () => {
                                                 <Button
                                                     size="sm"
                                                     variant="ghost"
-                                                    className="bg-[rgba(219,61,38,0.04)] text-[#db3d26] hover:bg-[rgba(219,61,38,0.1)] hover:text-[#db3d26] h-9 w-9 p-0 rounded-lg"
+                                                    className="bg-destructive/10 text-destructive hover:bg-destructive/20 h-9 w-9 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     onClick={() => handleDeleteListing(item)}
                                                     title={t("delete")}
                                                 >
@@ -690,16 +690,16 @@ const MyListings = () => {
                                                         <DropdownMenuTrigger asChild>
                                                             <button
                                                                 type="button"
-                                                                className="primaryRentBg primaryRentText hover:primaryRentBg hover:primaryRentText h-9 w-9 p-0 rounded-lg flex items-center justify-center cursor-pointer transition-colors focus:outline-none"
+                                                                className="primaryRentBg primaryRentText hover:opacity-90 h-9 w-9 p-0 rounded-xl flex items-center justify-center cursor-pointer transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                                 aria-label="More actions"
                                                             >
                                                                 <BsThreeDotsVertical className="h-4 w-4" />
                                                             </button>
                                                         </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-48 bg-white shadow-lg border rounded-lg p-1 z-50">
+                                                        <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-48 bg-popover text-popover-foreground shadow-lg border border-border rounded-xl p-1 z-50">
                                                             {isExpired ? (
                                                                 <DropdownMenuItem
-                                                                    className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md"
+                                                                    className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg"
                                                                     onClick={() => handleRenewListing(item)}
                                                                 >
                                                                     <MdAutorenew className="h-4 w-4" />
@@ -709,7 +709,7 @@ const MyListings = () => {
                                                                 <>
                                                                     {hasInterestedUsers && (
                                                                         <DropdownMenuItem
-                                                                            className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md"
+                                                                            className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg"
                                                                             onClick={() => handleInterestedUsers(item)}
                                                                         >
                                                                             <FiEye className="h-4 w-4" />
@@ -718,7 +718,7 @@ const MyListings = () => {
                                                                     )}
                                                                     {canFeature && (
                                                                         <DropdownMenuItem
-                                                                            className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md"
+                                                                            className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg"
                                                                             onClick={(e) => handleFeatureClick(e, item?.id)}
                                                                         >
                                                                             <FaCrown className="h-4 w-4" />
@@ -727,7 +727,7 @@ const MyListings = () => {
                                                                     )}
                                                                     {canChangeStatus && (
                                                                         <DropdownMenuItem
-                                                                            className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md"
+                                                                            className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg"
                                                                             onClick={() => handleOpenStatusModal(item)}
                                                                         >
                                                                             <MdOutlineSell className="h-4 w-4" />
@@ -766,9 +766,9 @@ const MyListings = () => {
                 </div>
             </div>
 
-            <div className="p-4 flex flex-col gap-[30px] mt-4 lg:hidden">
+            <div className="p-4 flex flex-col gap-6 mt-2 lg:hidden">
                 {isLoading ? Array.from({ length: itemsPerPage }).map((_, index) => (
-                    <div key={index} className="h-[360px] rounded-[12px] border-[1px] newBorderColor animate-pulse bg-gray-50" />
+                    <div key={index} className="h-[360px] rounded-2xl border border-border animate-pulse bg-muted/50" />
                 )) : currentListings.map((item) => {
                     const canFeature = item.requestStatus !== "pending" && Boolean(item?.is_feature_available);
                     const canChangeStatus = activeTab === "properties" && item.requestStatus !== "pending" && item.statusActive && item?.property_type !== "sold" && item?.type !== "Sold" && item?.property_type !== 2 && item?.property_type !== "2";
@@ -778,14 +778,14 @@ const MyListings = () => {
                     const isRent = item?.property_type === 1 || item?.property_type === "1" || item?.property_type === "rent" || item?.type === "Rent";
 
                     return (
-                        <div key={item.id} className="flex flex-col gap-2 items-start justify-start lg:items-center lg:justify-between p-4 rounded-[12px] border-[1px] newBorderColor hover:shadow-sm transition-shadow">
+                        <div key={item.id} className="flex flex-col gap-2.5 items-start justify-start lg:items-center lg:justify-between p-4 rounded-2xl border border-border bg-card shadow-soft-xs hover:shadow-card-hover transition-shadow">
                             <div className="flex w-full items-center xl:gap-4">
-                                <div className="flex justify-between w-full border-b pb-2">
-                                    <p className="flex flex-col text-sm leadColor">
+                                <div className="flex justify-between w-full border-b border-border/60 pb-2.5">
+                                    <p className="flex flex-col text-sm text-muted-foreground">
                                         {activeTab === "projects" ? t("projects") : t("property")}
                                     </p>
                                     <div className="flex flex-col items-end justify-end lg:items-start">
-                                        <div className="flex w-[80px] h-[80px] lg:w-[120px] lg:h-[120px] shrink-0 rounded-[8px] overflow-hidden">
+                                        <div className="flex w-[80px] h-[80px] lg:w-[120px] lg:h-[120px] shrink-0 rounded-xl overflow-hidden border border-border/60">
                                             <ImageWithPlaceholder
                                                 src={item.image}
                                                 alt={item.title}
@@ -793,41 +793,41 @@ const MyListings = () => {
                                                 height={120}
                                                 className="w-full h-full object-cover" />
                                         </div>
-                                        <h3 className="text-[16px] font-bold secondaryBorderColor text-end mt-1">{item.title}</h3>
+                                        <h3 className="text-base font-bold text-foreground text-end mt-1.5">{item.title}</h3>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="flex w-full justify-between items-center pb-2 border-b">
-                                <p className="text-sm leadColor">{activeTab === "projects" ? t("type") : t("rentSale")}</p>
-                                <span className={`px-4 py-[2px] rounded-[8px] text-sm font-semibold ${item.type === "Sell" ? "primarySellBg primarySellText" : item.type === "Rent" ? "primaryRentBg primaryRentText" : "premiumBgColor primaryRentText"}`}>
+                            <div className="flex w-full justify-between items-center pb-2 border-b border-border/60">
+                                <p className="text-sm text-muted-foreground">{activeTab === "projects" ? t("type") : t("rentSale")}</p>
+                                <span className={`px-3 py-0.5 rounded-lg text-sm font-semibold ${item.type === "Sell" ? "primarySellBg primarySellText" : item.type === "Rent" ? "primaryRentBg primaryRentText" : "premiumBgColor primaryRentText"}`}>
                                     {item.type}
                                 </span>
                             </div>
-                            <div className="flex flex-col gap-2 text-sm facilitiesTextColor w-full">
-                                <div className="flex justify-between items-center pb-2 border-b">
-                                    <p className="text-sm leadColor">{t("location")}</p>
-                                    <div className="flex items-center">
-                                        <BiMap size={16} />
+                            <div className="flex flex-col gap-2 text-sm text-foreground w-full">
+                                <div className="flex justify-between items-center pb-2 border-b border-border/60">
+                                    <p className="text-sm text-muted-foreground">{t("location")}</p>
+                                    <div className="flex items-center gap-1">
+                                        <BiMap size={16} className="text-muted-foreground shrink-0" />
                                         <span className="truncate max-w-[200px]" title={item.location}>{item.location}</span>
                                     </div>
                                 </div>
-                                <div className="flex justify-between items-center pb-2 border-b">
-                                    <p className="leadColor text-sm">{t("category") || t("propertyType")}:</p>
+                                <div className="flex justify-between items-center pb-2 border-b border-border/60">
+                                    <p className="text-muted-foreground text-sm">{t("category") || t("propertyType")}:</p>
                                     <span>{item.propertyType}</span>
                                 </div>
-                                <div className="flex justify-between items-center pb-2 border-b">
-                                    <p className="leadColor text-sm">{t("views")}:</p>
-                                    <div className="flex items-center">
-                                        <FiEye size={16} />
+                                <div className="flex justify-between items-center pb-2 border-b border-border/60">
+                                    <p className="text-muted-foreground text-sm">{t("views")}:</p>
+                                    <div className="flex items-center gap-1">
+                                        <FiEye size={16} className="text-muted-foreground shrink-0" />
                                         <span>{item.views}</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div className="flex flex-col justify-center gap-2 w-full">
-                                <div className="flex justify-between items-center pb-2 border-b">
-                                    <span className="text-sm font-medium leadColor">{t("adminStatus")}</span>
+                                <div className="flex justify-between items-center pb-2 border-b border-border/60">
+                                    <span className="text-sm font-medium text-muted-foreground">{t("adminStatus")}</span>
                                     <div className="flex justify-start items-center gap-2">
                                         {renderStatusBadge(item.requestStatus, t)}
                                         {item.requestStatus === 'rejected' && <RejectionTooltip reason={item?.reject_reason?.reason} t={t} />}
@@ -835,27 +835,27 @@ const MyListings = () => {
                                     </div>
                                 </div>
 
-                                <div className="flex justify-between items-center pb-2 border-b">
-                                    <span className="text-sm font-medium leadColor">{t("status")}</span>
+                                <div className="flex justify-between items-center pb-2 border-b border-border/60">
+                                    <span className="text-sm font-medium text-muted-foreground">{t("status")}</span>
                                     <div className="flex items-center gap-2 shrink-0">
                                         <Switch
                                             checked={item.statusActive}
                                             onCheckedChange={() => handleToggleStatus(item.id)}
                                             disabled={item.requestStatus === "draft" || item.requestStatus === "pending" || item.requestStatus === "rejected" || item.is_expired === 1}
-                                            className={`${item.statusActive ? "!primaryBg" : "!bg-[#28252566]"} rounded-[100px] h-4 w-8 transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
+                                            className={`${item.statusActive ? "!primaryBg" : "!bg-muted-foreground/40"} rounded-[100px] h-4 w-8 transition-colors duration-300 sm:h-5 sm:w-10 [&>span]:h-2.5 [&>span]:w-2.5 ${isRtl ? "data-[state=checked]:[&>span]:-translate-x-4" : "data-[state=checked]:[&>span]:translate-x-4"} sm:[&>span]:h-3 sm:[&>span]:w-3 ${isRtl ? "sm:data-[state=checked]:[&>span]:-translate-x-5" : "sm:data-[state=checked]:[&>span]:translate-x-5"}`}
                                         />
-                                        <span className={`text-sm ${item.statusActive ? "primaryColor" : "secondryTextColor"} capitalize whitespace-nowrap`}>
+                                        <span className={`text-sm ${item.statusActive ? "primaryColor" : "text-muted-foreground"} capitalize whitespace-nowrap font-medium`}>
                                             {item.statusActive ? t("active") : t("deactive")}
                                         </span>
                                     </div>
                                 </div>
 
                                 {item?.price !== "-" && (
-                                    <div className="flex justify-between items-center pb-2 border-b">
-                                        <span className="text-sm font-medium leadColor">{t("price")}</span>
+                                    <div className="flex justify-between items-center pb-2 border-b border-border/60">
+                                        <span className="text-sm font-medium text-muted-foreground">{t("price")}</span>
                                         <div className="flex items-center font-bold text-base primaryColor">
                                             <span>{formatPrice(item.price, getListingCurrencyCode(item), getListingCurrencySymbol(item))}</span>
-                                            <span className="text-xs leading-none truncate font-normal ml-0.5">
+                                            <span className="text-xs leading-none truncate font-normal ms-0.5">
                                                 {isRent && item?.rentduration ? "/ " + t(item?.rentduration?.toLowerCase()) : ""}
                                             </span>
                                         </div>
@@ -863,18 +863,18 @@ const MyListings = () => {
                                 )}
 
                                 {item.expiry_date && (
-                                    <div className="flex justify-between items-center pb-2 border-b">
-                                        <span className="text-sm font-medium leadColor">{t("expiryDate")}</span>
-                                        <span className="text-sm font-medium secondryTextColor">
+                                    <div className="flex justify-between items-center pb-2 border-b border-border/60">
+                                        <span className="text-sm font-medium text-muted-foreground">{t("expiryDate")}</span>
+                                        <span className="text-sm font-medium text-muted-foreground">
                                             {formatExpiryDateLabel(item.expiry_date, t)}
                                         </span>
                                     </div>
                                 )}
 
                                 {item.interestedUsers?.length > 0 && (
-                                    <div className="flex justify-between items-center pb-2 border-b">
-                                        <span className="text-sm font-medium leadColor">{t("interestedUsers")}</span>
-                                        <CustomLink href={`/user/interested/${item.slugId}?lang=${lang || "en"}`} className="flex items-center">
+                                    <div className="flex justify-between items-center pb-2 border-b border-border/60">
+                                        <span className="text-sm font-medium text-muted-foreground">{t("interestedUsers")}</span>
+                                        <CustomLink href={`/user/interested/${item.slugId}?lang=${lang || "en"}`} className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
                                             <span className="text-sm font-semibold primaryColor underline">
                                                 {item.interestedUsers.length} {t("users")}
                                             </span>
@@ -882,13 +882,13 @@ const MyListings = () => {
                                     </div>
                                 )}
 
-                                <div className="flex justify-between items-center">
-                                    <p className="items-center justify-center text-sm leadColor">{t("actions")}:</p>
+                                <div className="flex justify-between items-center pt-1">
+                                    <p className="items-center justify-center text-sm text-muted-foreground">{t("actions")}:</p>
                                     <div className="flex gap-2 items-center">
                                         <Button
                                             size="sm"
                                             variant="outline"
-                                            className="blueTextColor blueBgLight hover:blueBgLight hover:blueTextColor h-8 w-8 p-0 rounded-lg"
+                                            className="border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:bg-sky-500/20 h-8 w-8 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             onClick={() => handleViewListing(item)}
                                             title={t("view")}
                                         >
@@ -899,7 +899,7 @@ const MyListings = () => {
                                             <Button
                                                 size="sm"
                                                 variant="ghost"
-                                                className="primaryBg text-white hover:primaryBg hover:opacity-90 h-8 w-8 p-0 rounded-lg"
+                                                className="primaryBg text-white hover:primaryBg hover:opacity-90 h-8 w-8 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 onClick={() => handleSubmitListingForApproval(item)}
                                                 title={t("continueDraft") || t("edit")}
                                             >
@@ -911,7 +911,7 @@ const MyListings = () => {
                                             <Button
                                                 size="sm"
                                                 variant="ghost"
-                                                className="bg-[rgba(234,137,0,0.08)] text-[#ea8900] hover:bg-[rgba(234,137,0,0.15)] hover:text-[#ea8900] h-8 w-8 p-0 rounded-lg"
+                                                className="bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 h-8 w-8 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 onClick={() => handleEditListing(item)}
                                                 title={t("edit")}
                                             >
@@ -922,7 +922,7 @@ const MyListings = () => {
                                         <Button
                                             size="sm"
                                             variant="ghost"
-                                            className="bg-[rgba(219,61,38,0.04)] text-[#db3d26] hover:bg-[rgba(219,61,38,0.1)] hover:text-[#db3d26] h-8 w-8 p-0 rounded-lg"
+                                            className="bg-destructive/10 text-destructive hover:bg-destructive/20 h-8 w-8 p-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             onClick={() => handleDeleteListing(item)}
                                             title={t("delete")}
                                         >
@@ -934,16 +934,16 @@ const MyListings = () => {
                                                 <DropdownMenuTrigger asChild>
                                                     <button
                                                         type="button"
-                                                        className="primaryRentBg primaryRentText hover:primaryRentBg hover:primaryRentText h-8 w-8 p-0 rounded-lg flex items-center justify-center cursor-pointer transition-colors focus:outline-none"
+                                                        className="primaryRentBg primaryRentText hover:opacity-90 h-8 w-8 p-0 rounded-xl flex items-center justify-center cursor-pointer transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                         aria-label="More actions"
                                                     >
                                                         <BsThreeDotsVertical className="h-4 w-4" />
                                                     </button>
                                                 </DropdownMenuTrigger>
-                                                <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-44 bg-white shadow-lg border rounded-lg p-1 z-50">
+                                                <DropdownMenuContent align={isRtl ? "start" : "end"} className="w-44 bg-popover text-popover-foreground shadow-lg border border-border rounded-xl p-1 z-50">
                                                     {isExpired ? (
                                                         <DropdownMenuItem
-                                                            className='rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md'
+                                                            className='rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg'
                                                             onClick={() => handleRenewListing(item)}
                                                         >
                                                             <MdAutorenew className="h-4 w-4" />
@@ -953,7 +953,7 @@ const MyListings = () => {
                                                         <>
                                                             {hasInterestedUsers && (
                                                                 <DropdownMenuItem
-                                                                    className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md"
+                                                                    className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg"
                                                                     onClick={() => handleInterestedUsers(item)}
                                                                 >
                                                                     <FiEye className="h-4 w-4" />
@@ -963,7 +963,7 @@ const MyListings = () => {
                                                             {canFeature && (
                                                                 <DropdownMenuItem
                                                                     onClick={(e) => handleFeatureClick(e, item?.id)}
-                                                                    className='rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md'
+                                                                    className='rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg'
                                                                 >
                                                                     <FaCrown className="h-4 w-4" />
                                                                     <span>{t("featured")}</span>
@@ -971,7 +971,7 @@ const MyListings = () => {
                                                             )}
                                                             {canChangeStatus && (
                                                                 <DropdownMenuItem
-                                                                    className='rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-md'
+                                                                    className='rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg'
                                                                     onClick={() => handleOpenStatusModal(item)}
                                                                 >
                                                                     <MdOutlineSell className="h-4 w-4" />

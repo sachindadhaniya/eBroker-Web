@@ -7,7 +7,7 @@ const HomeNewSectionTwoSkeleton = ({ title = "Loading..." }) => {
         {/* Header Section */}
         <div className="mb-8 flex items-center justify-between">
           <Skeleton className="h-9 w-48 md:w-64" />
-          <Skeleton className="h-9 w-32 rounded-lg" />
+          <Skeleton className="h-9 w-32 rounded-xl" />
         </div>
 
         {/* Carousel Section */}
@@ -17,16 +17,16 @@ const HomeNewSectionTwoSkeleton = ({ title = "Loading..." }) => {
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="min-w-0 max-w-[300px] flex-1">
                 {/* Generic Card Skeleton */}
-                <div className="cardBg overflow-hidden rounded-lg shadow-sm">
+                <div className="cardBg overflow-hidden rounded-2xl shadow-card border border-border">
                   {/* Image */}
                   <div className="relative">
                     <Skeleton className="h-48 w-full" />
                     {/* Badge */}
-                    <div className="absolute left-3 top-3">
+                    <div className="absolute start-3 top-3">
                       <Skeleton className="h-6 w-20 rounded-full bg-white/20" />
                     </div>
                     {/* Icon */}
-                    <div className="absolute right-3 top-3">
+                    <div className="absolute end-3 top-3">
                       <Skeleton className="h-6 w-6 rounded-sm bg-white/20" />
                     </div>
                   </div>

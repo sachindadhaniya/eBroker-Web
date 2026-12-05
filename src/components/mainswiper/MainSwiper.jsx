@@ -7,7 +7,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { useFormatPriceAbbreviated, generateBase64FilterUrl, truncate, resolveLocalizedUrl } from "@/utils/helperFunction";
+import { useFormatPriceAbbreviated, generateBase64FilterUrl, truncate, resolveLocalizedUrl, getDisplayValueForOption, isNonEmptyParameter } from "@/utils/helperFunction";
 import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
@@ -16,7 +16,7 @@ import { useTranslation } from "../context/TranslationContext";
 import { FaArrowRight } from "react-icons/fa";
 import CustomLink from "../context/CustomLink";
 import SearchBox from "./SearchBox";
-import { ReactSVG } from "react-svg";
+import CardSvgIcon from "../cards/CardSvgIcon";
 import { premiumIcon } from "@/assets/svg";
 import { useDispatch, useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
@@ -275,7 +275,7 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
         >
           <CarouselContent>
             {images.map((image, index) => (
-              <CarouselItem key={index} className="xl:pl-2">
+              <CarouselItem key={index} className="xl:ps-2">
                 <div className={`relative w-full ${heightClass} ${image?.slider_type === "4" || image?.slider_type === "2" ? "cursor-pointer" : ""}`} onClick={() => handleImageClick(image)} >
                   <ImageWithPlaceholder
                     width={1920}
@@ -476,17 +476,17 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
                   {sliderStyle !== "minimal_clean" && String(image?.type) !== "5" && image?.property && image?.show_property_details && (
                     <div className="absolute inset-0 pointer-events-none">
                       <div className="container mx-auto h-full relative">
-                        <div className="absolute top-1/2 left-0 transform -translate-y-1/2 z-10 pl-9 lg:pl-9 xl:pl-0">
-                          <div className={`flex flex-col items-start p-2 sm:p-4 md:p-5 w-[214px] md:w-[400px] lg:w-[550px] pointer-events-auto gap-1 md:gap-2 ${
+                        <div className="absolute top-1/2 start-0 transform -translate-y-1/2 z-10 ps-9 lg:ps-9 xl:ps-0">
+                          <div className={`flex flex-col items-start p-3 sm:p-4 md:p-5 w-[224px] md:w-[400px] lg:w-[550px] pointer-events-auto gap-1.5 md:gap-2.5 rounded-2xl ${
                             sliderStyle === "glass_card"
-                              ? "bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/50"
-                              : "bg-white shadow-lg"
+                              ? "bg-card/90 dark:bg-card/85 backdrop-blur-xl shadow-soft-lg border border-border/70"
+                              : "bg-card text-card-foreground shadow-card border border-border"
                           }`}>
-                            <div className="flex w-full justify-between">
-                              <h2 className="text-base line-clamp-2 sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900 leading-tight">
+                            <div className="flex w-full justify-between gap-2">
+                              <h2 className="text-base line-clamp-2 sm:text-lg md:text-xl lg:text-2xl font-bold text-foreground leading-tight">
                                 {image.property.translated_title || image.property.title}
                               </h2>
-                              <div className="flex items-center gap-1">
+                              <div className="flex items-center gap-1.5 shrink-0">
                                 {image.property.property_type && (
                                   <span
                                     className={`mt-0.5 shrink-0 flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold ${image.property.property_type === "sell" ? "primarySellBg primarySellText" : "primaryRentBg primaryRentText"}`}
@@ -495,78 +495,49 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
                                   </span>
                                 )}
                                 {image.property.is_premium == 1 ? (
-                                  <span className="flex items-center gap-1 rounded-full bg-[#F9EDD7] py-1 px-2 text-sm font-semibold capitalize">
+                                  <span className="flex items-center gap-1 rounded-full bg-warning-soft text-warning py-1 px-2.5 text-xs md:text-sm font-semibold capitalize">
                                     {premiumIcon()}
                                     <span className="hidden md:block">{t("premium")}</span>
                                   </span>
                                 ) : null}
                               </div>
                             </div>
-                            <div className="flex items-center gap-3">
-                              <ReactSVG
+                            <div className="flex items-center gap-2.5">
+                              <CardSvgIcon
                                 src={image?.category?.image}
-                                beforeInjection={(svg) => {
-                                  svg.setAttribute(
-                                    "style",
-                                    `height: 100%; width: 100%;`,
-                                  );
-                                  svg.querySelectorAll("path").forEach((path) => {
-                                    path.setAttribute(
-                                      "style",
-                                      `fill: var(--facilities-icon-color);`,
-                                    );
-                                  });
-                                }}
-                                className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
                                 alt={image?.category?.translated_name || image?.category?.category || 'parameter icon'}
+                                allElements={false}
                               />
-                              <span className="text-gray-500">{image?.category?.translated_name || image?.category?.category}</span>
+                              <span className="text-sm text-muted-foreground">{image?.category?.translated_name || image?.category?.category}</span>
                             </div>
-                            <div className="p-1 md:p-2 text-sm text-gray-500 font-medium">
+                            <div className="py-0.5 text-xs md:text-sm text-muted-foreground font-medium">
                               {image?.property?.city ? `${image?.property?.city}, ` : ""}{image?.property?.state ? `${image?.property?.state}, ` : ""}{image?.property?.country}
                             </div>
 
                             {/* Display parameters */}
-                            <div className="flex flex-wrap gap-1 md:gap-3 border-y p-1 md:p-2 w-full text-sm text-gray-500 font-medium">
-                              {image?.property?.parameters?.slice(0, 4).map((p) => (
-                                <div key={p.id} className="flex flex-row items-center justify-center gap-1 border-r last:border-r-0 pr-2 ">
-                                  <ReactSVG
+                            <div className="flex flex-wrap gap-1.5 md:gap-3 border-y border-border py-1.5 md:py-2 w-full text-xs md:text-sm text-muted-foreground font-medium">
+                              {image?.property?.parameters?.filter(isNonEmptyParameter).slice(0, 4).map((p) => (
+                                <div key={p.id} className="flex flex-row items-center justify-center gap-1 border-e border-border last:border-e-0 pe-2">
+                                  <CardSvgIcon
                                     src={p.image}
-                                    beforeInjection={(svg) => {
-                                      svg.setAttribute(
-                                        "style",
-                                        `height: 100%; width: 100%;`,
-                                      );
-                                      svg.querySelectorAll("path").forEach((path) => {
-                                        path.setAttribute(
-                                          "style",
-                                          `fill: var(--facilities-icon-color);`,
-                                        );
-                                      });
-                                    }}
-                                    className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
                                     alt={p.translated_name || p.name || 'parameter icon'}
+                                    allElements={false}
                                   />
-                                  {`${truncate(p.translated_name || p.name, 6)}: ${truncate(p.value, 6)}`}
+                                  {`${truncate(p.translated_name || p.name, 6)}: ${truncate(getDisplayValueForOption(p), 6)}`}
                                 </div>
                               ))}
                             </div>
 
-
-                            {/* <hr className="w-full border-t border-gray-200 my-3 sm:my-4 md:my-6" /> */}
-
-                            <div className="flex items-center justify-between w-full">
+                            <div className="flex items-center justify-between w-full pt-0.5">
                               <div className="text-lg md:text-xl font-bold primaryColor">
-                                {formatPrice(image.property.price, getListingCurrencyCode(image?.property), getListingCurrencySymbol(image?.property))} <span className="text-sm font-normal">{image?.property?.property_type === "rent" && image?.property?.rentduration ? "/ " + image?.property?.rentduration : ""}</span>
+                                {formatPrice(image.property.price, getListingCurrencyCode(image?.property), getListingCurrencySymbol(image?.property))} <span className="text-sm font-normal text-muted-foreground">{image?.property?.property_type === "rent" && image?.property?.rentduration ? "/ " + image?.property?.rentduration : ""}</span>
                               </div>
                               <CustomLink
-                                // href={`/property-details/${image.property.slug_id}`}
                                 onClick={() => handleImageClick(image)}
-
-                                className="bg-gray-900 text-white px-2 py-1 md:px-3 md:py-2 rounded-md text-sm font-normal h-auto pointer-events-auto flex items-center gap-1"
+                                className="bg-primary text-primary-foreground hover:bg-primary/90 px-3 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold h-auto pointer-events-auto flex items-center gap-1.5 shadow-soft-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
                                 <span className="hidden md:block">{t("viewDetails")}</span>
-                                <FaArrowRight size={14} className="flex-shrink-0 rtl:rotate-180" />
+                                <FaArrowRight size={13} className="flex-shrink-0 rtl:rotate-180" />
                               </CustomLink>
                             </div>
                           </div>
@@ -581,8 +552,8 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
 
           {sliderShowArrows && images && images.length > 1 && (
             <>
-              <CarouselPrevious className={"hidden md:absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-800 border-0 w-8 h-10 md:w-10 md:h-16 rounded-none"} />
-              <CarouselNext className="hidden md:absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-800 border-0 w-8 h-10 md:w-10 md:h-16 rounded-none" />
+              <CarouselPrevious className="hidden md:flex absolute start-3 top-1/2 -translate-y-1/2 z-10 bg-card/90 hover:bg-card text-foreground border border-border w-10 h-10 rounded-full shadow-soft-md transition-all focus-visible:ring-2 focus-visible:ring-ring rtl:rotate-180" />
+              <CarouselNext className="hidden md:flex absolute end-3 top-1/2 -translate-y-1/2 z-10 bg-card/90 hover:bg-card text-foreground border border-border w-10 h-10 rounded-full shadow-soft-md transition-all focus-visible:ring-2 focus-visible:ring-ring rtl:rotate-180" />
             </>
           )}
         </Carousel>
@@ -591,7 +562,7 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
 
       {showSearchBox && (
         <div className={searchBoxWrapperClassName}>
-          <div className="container mx-auto shadow-[0px_14px_36px_3px_#ADB3B852] rounded-2xl">
+          <div className="container mx-auto shadow-soft-lg rounded-2xl">
             <SearchBox
               propertyType={propertyType}
               selectedCategory={selectedCategory}

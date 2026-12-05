@@ -187,46 +187,46 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
   const COLORS = [themeColor, "#282f39"];
 
   return (
-    <div className="cardBg newBorder flex flex-col gap-4  border rounded-2xl">
-      <div className="blackTextColor border-b p-5 text-base font-bold md:text-lg">
+    <div className="bg-card border border-border shadow-card flex flex-col gap-4 rounded-2xl overflow-hidden">
+      <div className="text-foreground border-b border-border p-5 text-base font-bold md:text-lg">
         {t("MLC")}
       </div>
       <div className="px-5">
-        <p className="blackTextColor text-sm font-semibold">
+        <p className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
           {t("propertyLoanAmount")}
         </p>
-        <p className="primaryColor text-lg font-bold">
+        <p className="primaryColor text-xl font-extrabold mt-0.5">
           {formatPrice(propertyDetails?.price, getListingCurrencyCode(propertyDetails), getListingCurrencySymbol(propertyDetails))}
         </p>
       </div>
       {instantEmi > 0 && (
-        <div className="mx-5 rounded-xl bg-emerald-50/80 border border-emerald-200/60 p-4">
+        <div className="mx-5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-4">
           <div className="flex justify-between items-center mb-1.5">
-            <span className="text-xs font-semibold text-emerald-800">Estimated Monthly EMI</span>
-            <span className="text-lg font-black text-emerald-700">
-              {CurrencySymbol}{Math.round(instantEmi).toLocaleString('en-IN')}<span className="text-xs font-medium text-emerald-600">/mo</span>
+            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Estimated Monthly EMI</span>
+            <span className="text-lg font-black text-emerald-700 dark:text-emerald-300">
+              {CurrencySymbol}{Math.round(instantEmi).toLocaleString('en-IN')}<span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">/mo</span>
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-600 mt-2 pt-2 border-t border-emerald-200/60">
-            <div>Principal Loan: <strong className="text-gray-800 block text-xs">{CurrencySymbol}{Math.round(loanPrincipal).toLocaleString('en-IN')}</strong></div>
-            <div>Total Interest: <strong className="text-gray-800 block text-xs">{CurrencySymbol}{Math.round(instantInterest).toLocaleString('en-IN')}</strong></div>
+          <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground mt-2 pt-2 border-t border-emerald-500/20">
+            <div>Principal Loan: <strong className="text-foreground block text-xs">{CurrencySymbol}{Math.round(loanPrincipal).toLocaleString('en-IN')}</strong></div>
+            <div>Total Interest: <strong className="text-foreground block text-xs">{CurrencySymbol}{Math.round(instantInterest).toLocaleString('en-IN')}</strong></div>
           </div>
         </div>
       )}
       <div className="flex flex-col gap-4 px-5 pb-5">
         <div className="flex flex-col gap-2">
-          <label htmlFor="downPayment" className="text-sm font-medium">
+          <label htmlFor="downPayment" className="text-foreground text-sm font-medium">
             {t("downPayment")}
           </label>
-          <div className="flex min-h-12">
-            <span className="blackBgColor primaryTextColor flex min-w-[72px] items-center justify-center rounded-bl rounded-tl px-4 text-base font-bold">
+          <div className="flex min-h-11">
+            <span className="brandBg text-white flex min-w-[64px] items-center justify-center rounded-s-xl px-3 text-sm font-bold">
               {downPaymentType === "price" ? CurrencySymbol : "%"}
             </span>
             <input
               id="downPayment"
               type="number"
               min={0}
-              className="cardBorder primaryBackgroundBg placeholder:brandColor w-full px-4 py-2 placeholder:text-xs focus:outline-none sm:placeholder:text-sm md:placeholder:text-base"
+              className="border-y border-input bg-background text-foreground placeholder:text-muted-foreground w-full px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder={`${t("EnterDownPayment")} ${downPaymentType === "rate" ? t("rate") : t("price")
                 }`}
               value={downPayment}
@@ -234,7 +234,7 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
               onChange={(e) => handleInputChangeforDownPayment(e)}
             />
             <Select value={downPaymentType} onValueChange={setDownPaymentType}>
-              <SelectTrigger className="cardBorder w-[80px] min-h-12 rounded-bl-none rounded-tl-none rounded-br rounded-tr px-3 focus:outline-none focus:ring-0">
+              <SelectTrigger className="border-input bg-background text-foreground w-[76px] min-h-11 rounded-s-none rounded-e-xl px-3 focus:outline-none focus:ring-0">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent className="!min-w-fit">
@@ -247,19 +247,19 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
         <div className="flex flex-col gap-2">
           <label
             htmlFor="interestRate"
-            className="blackTextColor text-sm font-medium"
+            className="text-foreground text-sm font-medium"
           >
             {t("interestRate")}
           </label>
-          <div className="flex min-h-12">
-            <span className="blackBgColor primaryTextColor flex min-w-[72px] items-center justify-center rounded-bl rounded-tl px-4 text-base font-bold">
+          <div className="flex min-h-11">
+            <span className="brandBg text-white flex min-w-[64px] items-center justify-center rounded-s-xl px-3 text-sm font-bold">
               %
             </span>
             <input
               type="number"
               min={minRateInterest}
               id="interestRate"
-              className="cardBorder primaryBackgroundBg placeholder:brandColor w-full rounded-e px-4 py-2 placeholder:text-xs focus:outline-none sm:placeholder:text-sm md:placeholder:text-base"
+              className="border border-input bg-background text-foreground placeholder:text-muted-foreground w-full rounded-e-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder={t("enterIntrestRate")}
               value={interestRate}
               onChange={handleInputChangeforInterest}
@@ -270,18 +270,18 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
         <div className="flex flex-col gap-2">
           <label
             htmlFor="loanTenure"
-            className="blackTextColor text-sm font-medium"
+            className="text-foreground text-sm font-medium"
           >
             {t("tenures")}
           </label>
-          <div className="flex min-h-12">
-            <span className="blackBgColor primaryTextColor flex min-w-[72px] items-center justify-center rounded-bl rounded-tl px-4 text-base font-bold">
+          <div className="flex min-h-11">
+            <span className="brandBg text-white flex min-w-[64px] items-center justify-center rounded-s-xl px-3 text-sm font-bold">
               {t("yrs")}
             </span>
             <input
               type="number"
               id="loanTenure"
-              className="cardBorder primaryBackgroundBg placeholder:brandColor w-full rounded-e px-4 py-2 placeholder:text-xs focus:outline-none sm:placeholder:text-sm md:placeholder:text-base"
+              className="border border-input bg-background text-foreground placeholder:text-muted-foreground w-full rounded-e-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder={t("enterYears")}
               value={years}
               onChange={handleInputChangeforYear}
@@ -293,7 +293,7 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
         <div>
           <button
             onClick={handleCalculate}
-            className="brandBg primaryTextColor w-full rounded-lg py-3 text-sm font-medium"
+            className="brandBg text-white w-full rounded-xl py-3 text-sm font-semibold shadow-soft-xs transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t("calculate")}
           </button>

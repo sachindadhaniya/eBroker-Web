@@ -84,20 +84,20 @@ const ChangeMeetingTypeModal = ({
 
             {/* Meeting Types */}
             <div className='p-4 flex flex-col primaryBackgroundBg'>
-                <div className='font-semibold text-base rounded-t-2xl border-x-[1.5px] border-t-[1.5px] newBorderColor p-4 brandColor bg-white'>
+                <div className='font-semibold text-base rounded-t-2xl border-x-[1.5px] border-t-[1.5px] border-border p-4 brandColor bg-card'>
                     {t("selectType")}
                 </div>
-                <div className='rounded-b-2xl border-x-[1.5px] border-b-[1.5px] newBorderColor p-4 bg-white flex flex-col gap-4'>
+                <div className='rounded-b-2xl border-x-[1.5px] border-b-[1.5px] border-border p-4 bg-card flex flex-col gap-4'>
                     {meetingTypes.map((type) => {
                         const IconComponent = getIconComponent(type.icon);
                         return (
                             <div 
                                 key={type.id} 
-                                className='flex items-center justify-between py-2 px-3 hover:cursor-pointer rounded-lg hover:bg-gray-50 transition-colors border newBorderColor'
+                                className='flex items-center justify-between py-2 px-3 hover:cursor-pointer rounded-lg hover:bg-muted transition-colors border border-border'
                                 onClick={() => onChangeMeetingType(type.id)}
                             >
                                 <div className="flex items-center">
-                                    <IconComponent className="w-5 h-5 leadColor mr-3" />
+                                    <IconComponent className="w-5 h-5 leadColor me-3" />
                                     <span className='leadColor font-medium text-base'>{t(type.label)}</span>
                                 </div>
                                 <input

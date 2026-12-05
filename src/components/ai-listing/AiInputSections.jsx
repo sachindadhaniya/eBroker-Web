@@ -10,14 +10,14 @@ export const PROMPT_MIN_LENGTH = 10;
 export const PROMPT_MAX_LENGTH = 1000;
 
 export const AiSectionCard = ({ Icon, title, description, children }) => (
-    <section className="w-full bg-white rounded-2xl border newBorderColor flex flex-col overflow-hidden">
-        <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
+    <section className="w-full bg-card text-card-foreground rounded-2xl border border-border shadow-card flex flex-col overflow-hidden">
+        <div className="w-full p-3 sm:p-4 border-b border-border flex items-center gap-3 sm:gap-4">
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
                 <Icon className="w-5 h-5 sm:w-6 sm:h-6 primaryColor" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0 flex flex-col items-start gap-1">
-                <h3 className="brandColor text-lg sm:text-xl font-bold leading-tight sm:leading-6">{title}</h3>
-                {description && <p className="leadColor text-sm sm:text-base font-medium leading-5 sm:leading-6">{description}</p>}
+                <h3 className="text-foreground text-lg sm:text-xl font-bold leading-tight sm:leading-6">{title}</h3>
+                {description && <p className="text-muted-foreground text-sm sm:text-base font-medium leading-5 sm:leading-6">{description}</p>}
             </div>
         </div>
         <div className="w-full p-3 sm:p-4 flex flex-col gap-4">{children}</div>
@@ -73,12 +73,12 @@ export const AiPromptField = ({ entityType, prompt, onChange, disabled }) => {
                 disabled={disabled}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={entityType === "project" ? t("aiPromptPlaceholderProject") : t("aiPromptPlaceholderProperty")}
-                className="w-full min-h-32 sm:min-h-36 p-3 sm:p-4 primaryBackgroundBg border newBorderColor rounded-xl text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:border-[color:var(--primary-color)] focus-visible:ring-0 transition-colors resize-y"
+                className="w-full min-h-32 sm:min-h-36 p-3 sm:p-4 bg-background border border-input rounded-xl text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary transition-colors resize-y"
             />
-            <div className="flex items-center justify-between gap-3 text-xs sm:text-sm leadColor">
+            <div className="flex items-center justify-between gap-3 text-xs sm:text-sm text-muted-foreground">
                 <span>{t("aiCharacters").replace("{{count}}", prompt.length)} / {PROMPT_MAX_LENGTH}</span>
                 {prompt && (
-                    <button type="button" onClick={() => onChange("")} disabled={disabled} className="primaryColor font-semibold hover:underline disabled:opacity-50 cursor-pointer">
+                    <button type="button" onClick={() => onChange("")} disabled={disabled} className="primaryColor font-semibold hover:underline disabled:opacity-50 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         {t("clear")}
                     </button>
                 )}

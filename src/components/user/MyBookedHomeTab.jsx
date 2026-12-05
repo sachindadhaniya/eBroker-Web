@@ -119,28 +119,28 @@ export default function MyBookedHomeTab({ customerId = 1 }) {
     const formatINR = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
 
     return (
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden my-6">
+        <div className="my-6 overflow-hidden rounded-2xl border border-border bg-card shadow-card">
             {/* Header Badge & Hero */}
-            <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className="flex flex-col items-start justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 text-white md:flex-row md:items-center">
                 <div>
                     <div className="flex items-center gap-3">
-                        <span className="bg-emerald-500/20 text-emerald-300 text-xs font-semibold px-2.5 py-1 rounded-full border border-emerald-500/30">
+                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300">
                             Active Booking Verified
                         </span>
-                        <span className="text-xs text-slate-400 font-mono">Ref: {portalData.booking?.booking_reference}</span>
+                        <span className="font-mono text-xs text-slate-400">Ref: {portalData.booking?.booking_reference}</span>
                     </div>
-                    <h2 className="text-2xl font-bold mt-1 text-white tracking-tight">
+                    <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
                         {portalData.booking?.unit_number}
                     </h2>
                     <p className="text-sm text-slate-300">
-                        Allotted to: <span className="font-semibold text-white">{portalData.booking?.applicant_name}</span> • Target Possession: <span className="text-amber-300 font-medium">{portalData.booking?.possession_date}</span>
+                        Allotted to: <span className="font-semibold text-white">{portalData.booking?.applicant_name}</span> • Target Possession: <span className="font-medium text-amber-300">{portalData.booking?.possession_date}</span>
                     </p>
                 </div>
 
                 {/* Financial Summary Pill */}
-                <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10 text-right min-w-[200px]">
-                    <span className="text-xs text-slate-300 block">Total Paid So Far</span>
-                    <span className="text-xl font-bold text-emerald-400 block">
+                <div className="min-w-[200px] rounded-xl border border-white/10 bg-white/10 p-3 text-end backdrop-blur-md">
+                    <span className="block text-xs text-slate-300">Total Paid So Far</span>
+                    <span className="block text-xl font-bold text-emerald-400">
                         {formatINR(portalData.financial_summary?.total_paid)}
                     </span>
                     <span className="text-xs text-slate-400">
@@ -150,33 +150,33 @@ export default function MyBookedHomeTab({ customerId = 1 }) {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-6">
+            <div className="flex gap-6 overflow-x-auto border-b border-border bg-muted/40 px-6 pt-3">
                 <button
                     onClick={() => setActiveTab('construction')}
-                    className={`pb-3 text-sm font-semibold transition-all border-b-2 ${
+                    className={`whitespace-nowrap border-b-2 pb-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         activeTab === 'construction'
-                            ? 'border-indigo-600 text-indigo-600'
-                            : 'border-transparent text-slate-500 hover:text-slate-800'
+                            ? 'primaryBorderColor primaryColor'
+                            : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                 >
                     🏗️ Construction Progress ({portalData.construction_tracker?.completion_percent}%)
                 </button>
                 <button
                     onClick={() => setActiveTab('clp')}
-                    className={`pb-3 text-sm font-semibold transition-all border-b-2 ${
+                    className={`whitespace-nowrap border-b-2 pb-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         activeTab === 'clp'
-                            ? 'border-indigo-600 text-indigo-600'
-                            : 'border-transparent text-slate-500 hover:text-slate-800'
+                            ? 'primaryBorderColor primaryColor'
+                            : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                 >
                     💰 Construction-Linked Payments (CLP)
                 </button>
                 <button
                     onClick={() => setActiveTab('vault')}
-                    className={`pb-3 text-sm font-semibold transition-all border-b-2 ${
+                    className={`whitespace-nowrap border-b-2 pb-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         activeTab === 'vault'
-                            ? 'border-indigo-600 text-indigo-600'
-                            : 'border-transparent text-slate-500 hover:text-slate-800'
+                            ? 'primaryBorderColor primaryColor'
+                            : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                 >
                     📁 Document Vault ({portalData.document_vault?.length})
@@ -188,38 +188,38 @@ export default function MyBookedHomeTab({ customerId = 1 }) {
                 {/* 1. Construction Progress Tab */}
                 {activeTab === 'construction' && (
                     <div className="space-y-6">
-                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                            <div className="flex justify-between items-center mb-2">
-                                <span className="text-sm font-semibold text-slate-700">
-                                    Current Stage: <span className="text-indigo-600 font-bold">{portalData.construction_tracker?.current_stage}</span>
+                        <div className="rounded-xl border border-border bg-muted/40 p-4">
+                            <div className="mb-2 flex items-center justify-between">
+                                <span className="text-sm font-semibold text-foreground">
+                                    Current Stage: <span className="primaryColor font-bold">{portalData.construction_tracker?.current_stage}</span>
                                 </span>
-                                <span className="text-sm font-bold text-slate-900">
+                                <span className="text-sm font-bold text-foreground">
                                     {portalData.construction_tracker?.completion_percent}% Complete
                                 </span>
                             </div>
-                            <div className="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                            <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
                                 <div
-                                    className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full rounded-full transition-all duration-500"
+                                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500"
                                     style={{ width: `${portalData.construction_tracker?.completion_percent}%` }}
                                 />
                             </div>
                         </div>
 
-                        <h4 className="text-base font-bold text-slate-800">📸 Verified On-Site Construction Updates</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <h4 className="text-base font-bold text-foreground">📸 Verified On-Site Construction Updates</h4>
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             {portalData.construction_tracker?.live_updates.map((update) => (
-                                <div key={update.id} className="border border-slate-200 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-                                    <div className="flex justify-between items-start mb-2">
-                                        <span className="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2 py-0.5 rounded">
+                                <div key={update.id} className="rounded-xl border border-border bg-card p-4 shadow-soft-xs transition-shadow hover:shadow-card">
+                                    <div className="mb-2 flex items-start justify-between">
+                                        <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                                             {update.stage}
                                         </span>
-                                        <span className="text-xs text-slate-400">{update.update_date}</span>
+                                        <span className="text-xs text-muted-foreground">{update.update_date}</span>
                                     </div>
-                                    <h5 className="font-semibold text-slate-900 text-sm mb-1">{update.title}</h5>
-                                    <p className="text-xs text-slate-600 mb-3">{update.notes}</p>
-                                    <div className="bg-slate-100 rounded-lg p-2 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                                    <h5 className="mb-1 text-sm font-semibold text-foreground">{update.title}</h5>
+                                    <p className="mb-3 text-xs text-muted-foreground">{update.notes}</p>
+                                    <div className="flex items-center justify-center gap-2 rounded-lg bg-muted/60 p-2 text-center text-xs text-muted-foreground">
                                         <span>📷 Site Inspection Photo Verified</span>
-                                        <span className="font-semibold text-indigo-600 cursor-pointer hover:underline">View HD Photo</span>
+                                        <span className="primaryColor cursor-pointer font-semibold hover:underline">View HD Photo</span>
                                     </div>
                                 </div>
                             ))}
@@ -231,63 +231,63 @@ export default function MyBookedHomeTab({ customerId = 1 }) {
                 {activeTab === 'clp' && (
                     <div className="space-y-6">
                         {portalData.financial_summary?.next_due_date && (
-                            <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                            <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 md:flex-row md:items-center">
                                 <div>
-                                    <span className="text-xs font-bold text-amber-800 uppercase tracking-wider block">Upcoming Installment Due</span>
-                                    <span className="text-sm font-semibold text-slate-900">
-                                        Next milestone payment due on <strong className="text-amber-900">{portalData.financial_summary?.next_due_date}</strong>
+                                    <span className="block text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Upcoming Installment Due</span>
+                                    <span className="text-sm font-semibold text-foreground">
+                                        Next milestone payment due on <strong className="text-amber-800 dark:text-amber-300">{portalData.financial_summary?.next_due_date}</strong>
                                     </span>
                                 </div>
-                                <button className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow">
+                                <button className="primaryBg rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-soft-xs transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                     Pay Online via UPI / NetBanking
                                 </button>
                             </div>
                         )}
 
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left text-sm border-collapse">
+                            <table className="w-full border-collapse text-start text-sm">
                                 <thead>
-                                    <tr className="bg-slate-100 text-slate-700 text-xs font-semibold">
-                                        <th className="p-3 rounded-l-lg">Milestone Name</th>
+                                    <tr className="bg-muted/60 text-xs font-semibold text-muted-foreground">
+                                        <th className="rounded-s-lg p-3">Milestone Name</th>
                                         <th className="p-3">Percentage</th>
                                         <th className="p-3">Demanded</th>
                                         <th className="p-3">Paid Amount</th>
                                         <th className="p-3">Due Date</th>
                                         <th className="p-3">Status</th>
-                                        <th className="p-3 rounded-r-lg text-right">Receipt</th>
+                                        <th className="rounded-e-lg p-3 text-end">Receipt</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody className="divide-y divide-border">
                                     {portalData.clp_milestones.map((milestone) => (
-                                        <tr key={milestone.id} className="hover:bg-slate-50/80 transition-colors">
-                                            <td className="p-3 font-medium text-slate-900">{milestone.milestone_name}</td>
-                                            <td className="p-3 text-slate-600">{milestone.percentage}%</td>
-                                            <td className="p-3 font-semibold text-slate-900">{formatINR(milestone.amount)}</td>
-                                            <td className="p-3 text-emerald-600 font-semibold">{formatINR(milestone.amount_paid)}</td>
-                                            <td className="p-3 text-slate-500 text-xs">{milestone.due_date}</td>
+                                        <tr key={milestone.id} className="transition-colors hover:bg-muted/40">
+                                            <td className="p-3 font-medium text-foreground">{milestone.milestone_name}</td>
+                                            <td className="p-3 text-muted-foreground">{milestone.percentage}%</td>
+                                            <td className="p-3 font-semibold text-foreground">{formatINR(milestone.amount)}</td>
+                                            <td className="p-3 font-semibold text-emerald-600 dark:text-emerald-400">{formatINR(milestone.amount_paid)}</td>
+                                            <td className="p-3 text-xs text-muted-foreground">{milestone.due_date}</td>
                                             <td className="p-3">
-                                                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                                                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                                                     milestone.payment_status === 'PAID'
-                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
                                                         : milestone.payment_status === 'PARTIALLY_PAID'
-                                                        ? 'bg-amber-100 text-amber-800'
-                                                        : 'bg-slate-100 text-slate-700'
+                                                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                                                        : 'bg-muted text-muted-foreground'
                                                 }`}>
                                                     {milestone.payment_status}
                                                 </span>
                                             </td>
-                                            <td className="p-3 text-right">
+                                            <td className="p-3 text-end">
                                                 {milestone.payment_receipt_url ? (
                                                     <a
                                                         href={milestone.payment_receipt_url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold underline"
+                                                        className="primaryColor text-xs font-semibold underline hover:opacity-80"
                                                     >
                                                         Receipt #{milestone.receipt_number}
                                                     </a>
                                                 ) : (
-                                                    <span className="text-xs text-slate-400">Pending Payment</span>
+                                                    <span className="text-xs text-muted-foreground">Pending Payment</span>
                                                 )}
                                             </td>
                                         </tr>
@@ -301,26 +301,26 @@ export default function MyBookedHomeTab({ customerId = 1 }) {
                 {/* 3. Document Vault Tab */}
                 {activeTab === 'vault' && (
                     <div className="space-y-4">
-                        <div className="flex justify-between items-center mb-2">
-                            <h4 className="text-base font-bold text-slate-800">🔒 Official Buyer Document Vault</h4>
-                            <span className="text-xs text-slate-500">Tamper-Proof Digital Storage</span>
+                        <div className="mb-2 flex items-center justify-between">
+                            <h4 className="text-base font-bold text-foreground">🔒 Official Buyer Document Vault</h4>
+                            <span className="text-xs text-muted-foreground">Tamper-Proof Digital Storage</span>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             {portalData.document_vault.map((doc) => (
-                                <div key={doc.id} className="border border-slate-200 rounded-xl p-4 flex items-center justify-between hover:border-indigo-300 hover:shadow-sm transition-all bg-white">
+                                <div key={doc.id} className="flex items-center justify-between rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/40 hover:shadow-soft-xs">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary">
                                             PDF
                                         </div>
                                         <div>
-                                            <h5 className="font-semibold text-slate-900 text-sm">{doc.title}</h5>
-                                            <span className="text-xs text-slate-400">
+                                            <h5 className="text-sm font-semibold text-foreground">{doc.title}</h5>
+                                            <span className="text-xs text-muted-foreground">
                                                 {doc.file_size_kb} KB • Verified on {doc.verified_at}
                                             </span>
                                         </div>
                                     </div>
-                                    <button className="text-xs font-semibold text-indigo-600 hover:bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-lg transition-colors">
+                                    <button className="primaryColor rounded-xl border border-border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                         Download
                                     </button>
                                 </div>

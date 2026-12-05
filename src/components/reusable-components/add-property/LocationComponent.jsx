@@ -166,7 +166,7 @@ const LocationComponent = ({
     return (
         <div className="flex flex-col gap-6 w-full">
             {/* Section 1: Address Card */}
-            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start relative z-20">
+            <div className="w-full bg-card text-card-foreground rounded-2xl border newBorderColor shadow-card flex flex-col justify-start items-start relative z-20">
                 {/* Header */}
                 <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4 rounded-t-2xl">
                     <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
@@ -238,7 +238,7 @@ const LocationComponent = ({
                                     onChange={handleCityInputChange}
                                     onPlaceSelect={handleCustomLocationSelect}
                                     placeholder={t("searchCity") && t("searchCity") !== "searchCity" ? t("searchCity") : "Search City/Village"}
-                                    className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors pr-10"
+                                    className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-xl text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors pe-10"
                                     debounceMs={1000}
                                     maxResults={10}
                                     isPropertyOrProjectOperation={true}
@@ -301,18 +301,18 @@ const LocationComponent = ({
 
                             {/* Pending Suggestion Badge */}
                             {selectedLocationAddress.project_suggestion_id && (
-                                <div className="mt-1 flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
-                                    <HiOutlineCheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                                <div className="mt-1 flex items-center gap-1.5 text-xs text-success bg-success/10 border border-success/20 px-2.5 py-1 rounded-md">
+                                    <HiOutlineCheckCircle className="w-4 h-4 text-success shrink-0" />
                                     <span>Linked to Pending Society Suggestion (Under Review)</span>
                                 </div>
                             )}
 
                             {/* Duplicate / Existing Candidates Dropdown */}
                             {duplicateCandidates.length > 0 && (
-                                <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-2.5 max-h-56 overflow-y-auto">
-                                    <div className="flex items-center justify-between text-xs text-gray-500 font-semibold mb-2 px-1">
+                                <div className="absolute top-full start-0 end-0 mt-1 z-50 bg-popover text-popover-foreground border border-border rounded-2xl shadow-card p-2.5 max-h-56 overflow-y-auto">
+                                    <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold mb-2 px-1">
                                         <span>Existing Developments Found (Click to select):</span>
-                                        <button type="button" onClick={() => setDuplicateCandidates([])} className="text-gray-400 hover:text-gray-600">✕</button>
+                                        <button type="button" onClick={() => setDuplicateCandidates([])} className="text-muted-foreground hover:text-foreground">✕</button>
                                     </div>
                                     <div className="flex flex-col gap-1.5">
                                         {duplicateCandidates.map((cand) => (
@@ -320,15 +320,15 @@ const LocationComponent = ({
                                                 key={`${cand.type}-${cand.id}`}
                                                 type="button"
                                                 onClick={() => handleSelectExistingCandidate(cand)}
-                                                className="text-left p-2 rounded-md hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-200 flex flex-col gap-0.5"
+                                                className="text-start p-2 rounded-xl hover:bg-muted transition-colors border border-transparent hover:border-border flex flex-col gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             >
                                                 <div className="flex items-center justify-between">
-                                                    <span className="font-semibold text-sm text-gray-800">{cand.name}</span>
-                                                    <span className="text-[10px] px-1.5 py-0.5 rounded font-bold uppercase bg-blue-50 text-blue-700">
+                                                    <span className="font-semibold text-sm text-foreground">{cand.name}</span>
+                                                    <span className="text-[10px] px-1.5 py-0.5 rounded font-bold uppercase bg-info/10 text-info">
                                                         {cand.type}
                                                     </span>
                                                 </div>
-                                                <div className="text-xs text-gray-500">
+                                                <div className="text-xs text-muted-foreground">
                                                     {cand.locality ? `${cand.locality}, ` : ''}{cand.city || ''}
                                                     {cand.distance_m ? ` • ${cand.distance_m}m away` : ''}
                                                 </div>
@@ -437,7 +437,7 @@ const LocationComponent = ({
             </div>
 
             {/* Section 2: Map location Card */}
-            <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+            <div className="w-full bg-card text-card-foreground rounded-2xl border newBorderColor shadow-card flex flex-col justify-start items-start overflow-hidden">
                 {/* Header */}
                 <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
                     <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
@@ -484,24 +484,24 @@ const LocationComponent = ({
             {/* Modal: Suggest Missing Society (§ 5A) */}
             {showSuggestModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+                    <div className="bg-card text-card-foreground border border-border rounded-2xl max-w-md w-full p-6 shadow-card relative">
                         <button
                             type="button"
                             onClick={() => setShowSuggestModal(false)}
-                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-lg font-bold"
+                            className="absolute top-4 end-4 text-muted-foreground hover:text-foreground text-lg font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                         >
                             ✕
                         </button>
-                        <h4 className="text-lg font-bold text-gray-900 mb-1">
+                        <h4 className="text-lg font-bold text-foreground mb-1">
                             {t("suggestSocietyTitle") || "Suggest Missing Society / Complex"}
                         </h4>
-                        <p className="text-xs text-gray-500 mb-4">
+                        <p className="text-xs text-muted-foreground mb-4">
                             {t("suggestSocietyDesc") || "Can't find your society? Submit its details. You can post your advertisement immediately while our moderators verify the canonical record."}
                         </p>
 
                         <form onSubmit={handleSuggestSubmit} className="flex flex-col gap-3">
                             <div>
-                                <Label className="text-xs font-semibold text-gray-700 mb-1 block">
+                                <Label className="text-xs font-semibold text-foreground mb-1 block">
                                     {t("societyName") || "Society / Project Name"} *
                                 </Label>
                                 <Input
@@ -510,18 +510,18 @@ const LocationComponent = ({
                                     value={suggestForm.name}
                                     onChange={(e) => setSuggestForm(prev => ({ ...prev, name: e.target.value }))}
                                     placeholder="e.g. Godrej Garden City, Tower C"
-                                    className="w-full h-10 px-3 text-sm border rounded-lg"
+                                    className="w-full h-10 px-3 text-sm border border-input rounded-xl"
                                 />
                             </div>
 
                             <div>
-                                <Label className="text-xs font-semibold text-gray-700 mb-1 block">
+                                <Label className="text-xs font-semibold text-foreground mb-1 block">
                                     {t("developmentType") || "Type"}
                                 </Label>
                                 <select
                                     value={suggestForm.type}
                                     onChange={(e) => setSuggestForm(prev => ({ ...prev, type: e.target.value }))}
-                                    className="w-full h-10 px-3 text-sm border rounded-lg bg-white"
+                                    className="w-full h-10 px-3 text-sm border border-input rounded-xl bg-background text-foreground"
                                 >
                                     <option value="society">Society / Apartment Complex</option>
                                     <option value="project">Builder Project</option>
@@ -530,7 +530,7 @@ const LocationComponent = ({
                             </div>
 
                             <div>
-                                <Label className="text-xs font-semibold text-gray-700 mb-1 block">
+                                <Label className="text-xs font-semibold text-foreground mb-1 block">
                                     {t("addressOrLandmark") || "Address or Nearby Landmark"}
                                 </Label>
                                 <Input
@@ -538,23 +538,23 @@ const LocationComponent = ({
                                     value={suggestForm.address}
                                     onChange={(e) => setSuggestForm(prev => ({ ...prev, address: e.target.value }))}
                                     placeholder="e.g. Near SG Highway, Behind Sola Civil"
-                                    className="w-full h-10 px-3 text-sm border rounded-lg"
+                                    className="w-full h-10 px-3 text-sm border border-input rounded-xl"
                                 />
                             </div>
 
-                            <div className="flex justify-end gap-2 mt-3 pt-2 border-t">
+                            <div className="flex justify-end gap-2 mt-3 pt-2 border-t border-border">
                                 <Button
                                     type="button"
                                     variant="outline"
                                     onClick={() => setShowSuggestModal(false)}
-                                    className="px-4 py-2 text-sm"
+                                    className="px-4 py-2 text-sm rounded-xl"
                                 >
                                     {t("cancel") || "Cancel"}
                                 </Button>
                                 <Button
                                     type="submit"
                                     disabled={isSubmittingSuggestion || !suggestForm.name.trim()}
-                                    className="px-5 py-2 text-sm bg-primary text-white"
+                                    className="px-5 py-2 text-sm bg-primary text-primary-foreground rounded-xl"
                                 >
                                     {isSubmittingSuggestion ? "Submitting..." : (t("submitSuggestion") || "Link & Submit")}
                                 </Button>

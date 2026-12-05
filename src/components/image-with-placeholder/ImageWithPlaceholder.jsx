@@ -6,27 +6,12 @@ import { useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
 import DefaultLogo from "@/assets/logo.png";
-import { getApiHost } from "@/utils/apiBase";
+import { resolveMediaUrl } from "@/utils/apiBase";
 
 const normalizeSrc = (v) => {
-  let src = typeof v === "object" ? v?.src : v;
+  const src = typeof v === "object" ? v?.src : v;
   if (typeof src === "string") {
-    let trimmed = src.trim();
-    const apiHost = getApiHost();
-    // If an image URL was saved with a stale local dev port (e.g. 127.0.0.1:8000 or localhost:8000), rewrite to current API URL
-    trimmed = trimmed.replace(/^http:\/\/(?:127\.0\.0\.1|localhost):8000/, apiHost);
-    // If it's a relative backend upload or storage path (e.g. "category/..." or "properties/..."), prefix with API URL to avoid route collisions
-    if (
-      trimmed &&
-      !trimmed.startsWith("http://") &&
-      !trimmed.startsWith("https://") &&
-      !trimmed.startsWith("/") &&
-      !trimmed.startsWith("data:") &&
-      !trimmed.startsWith("blob:")
-    ) {
-      trimmed = `${apiHost}/${trimmed}`;
-    }
-    return trimmed;
+    return resolveMediaUrl(src);
   }
   return src;
 };

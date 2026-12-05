@@ -28,7 +28,7 @@ const PropertyPhotosFrame = ({
     const t = useTranslation();
 
     return (
-        <div className="w-full bg-white rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
+        <div className="w-full bg-card text-card-foreground shadow-card rounded-2xl border newBorderColor flex flex-col justify-start items-start overflow-hidden">
             {/* Header */}
             <div className="w-full p-3 sm:p-4 border-b newBorderColor flex items-center gap-3 sm:gap-4">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl primaryBgLight12 flex items-center justify-center shrink-0">
@@ -58,7 +58,7 @@ const PropertyPhotosFrame = ({
                     {mediaFormData.titleImages.length > 0 ? (
                         <div className="w-full space-y-2">
                             {mediaFormData.titleImages.map((file, index) => (
-                                <div key={index} className="relative rounded-lg overflow-hidden w-full border newBorderColor">
+                                <div key={index} className="relative rounded-xl overflow-hidden w-full border newBorderColor">
                                     <Image
                                         height={160}
                                         width={240}
@@ -68,7 +68,7 @@ const PropertyPhotosFrame = ({
                                     />
                                     <button
                                         type="button"
-                                        className="absolute top-2 right-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer"
+                                        className="absolute top-2 end-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
@@ -77,7 +77,7 @@ const PropertyPhotosFrame = ({
                                     >
                                         <FaTimes size={12} />
                                     </button>
-                                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-3 py-1.5 flex justify-between items-center">
+                                    <div className="absolute bottom-0 start-0 end-0 bg-black/60 text-white text-xs px-3 py-1.5 flex justify-between items-center">
                                         <span className="truncate max-w-[70%] font-medium">{file.name || t("file")}</span>
                                         <span>{file?.size && Math.round(file.size / 1024) + " KB"}</span>
                                     </div>
@@ -87,7 +87,7 @@ const PropertyPhotosFrame = ({
                     ) : (
                         <div
                             {...getTitleImageRootProps()}
-                            className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-lg p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-neutral-400 min-h-[135px] ${
+                            className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-xl p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-primary/60 min-h-[135px] ${
                                 isTitleImageDragActive ? 'primaryBorderColor primaryBgLight08' : ''
                             }`}
                         >
@@ -109,7 +109,7 @@ const PropertyPhotosFrame = ({
 
                     <div
                         {...getGalleryRootProps()}
-                        className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-lg p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-neutral-400 min-h-[135px] ${
+                        className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-xl p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-primary/60 min-h-[135px] ${
                             isGalleryDragActive ? 'primaryBorderColor primaryBgLight08' : ''
                         }`}
                     >
@@ -124,7 +124,7 @@ const PropertyPhotosFrame = ({
                     {mediaFormData.galleryImages.length > 0 && (
                         <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
                             {mediaFormData.galleryImages.map((file, index) => (
-                                <div key={index} className="relative rounded-lg overflow-hidden w-full aspect-square border newBorderColor">
+                                <div key={index} className="relative rounded-xl overflow-hidden w-full aspect-square border newBorderColor">
                                     <Image
                                         fill
                                         src={getObjectUrl(file, galleryImageUrls)}
@@ -133,7 +133,7 @@ const PropertyPhotosFrame = ({
                                     />
                                     <button
                                         type="button"
-                                        className="absolute top-1.5 right-1.5 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer"
+                                        className="absolute top-1.5 end-1.5 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         onClick={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
@@ -142,7 +142,7 @@ const PropertyPhotosFrame = ({
                                     >
                                         <FaTimes size={12} />
                                     </button>
-                                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[10px] px-2 py-1">
+                                    <div className="absolute bottom-0 start-0 end-0 bg-black/60 text-white text-[10px] px-2 py-1">
                                         <span className="truncate block font-medium">{file.name || t("file")}</span>
                                     </div>
                                 </div>
@@ -161,7 +161,7 @@ const PropertyPhotosFrame = ({
                         {mediaFormData.images3D.length > 0 ? (
                             <div className="w-full space-y-2">
                                 {mediaFormData.images3D.map((file, index) => (
-                                    <div key={index} className="relative rounded-lg overflow-hidden w-full border newBorderColor">
+                                    <div key={index} className="relative rounded-xl overflow-hidden w-full border newBorderColor">
                                         <Image
                                             height={160}
                                             width={240}
@@ -171,7 +171,7 @@ const PropertyPhotosFrame = ({
                                         />
                                         <button
                                             type="button"
-                                            className="absolute top-2 right-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer"
+                                            className="absolute top-2 end-2 bg-black/80 hover:bg-black rounded-full p-1.5 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 e.stopPropagation();
@@ -180,7 +180,7 @@ const PropertyPhotosFrame = ({
                                         >
                                             <FaTimes size={12} />
                                         </button>
-                                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs px-3 py-1.5 flex justify-between items-center">
+                                        <div className="absolute bottom-0 start-0 end-0 bg-black/60 text-white text-xs px-3 py-1.5 flex justify-between items-center">
                                             <span className="truncate max-w-[70%] font-medium">{file.name || t("file")}</span>
                                             <span>{file?.size && Math.round(file.size / 1024) + " KB"}</span>
                                         </div>
@@ -190,7 +190,7 @@ const PropertyPhotosFrame = ({
                         ) : (
                             <div
                                 {...get3DImageRootProps()}
-                                className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-lg p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-neutral-400 min-h-[135px] ${
+                                className={`w-full primaryBackgroundBg border-[1.5px] border-dashed newBorderColor rounded-xl p-5 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors hover:border-primary/60 min-h-[135px] ${
                                     is3DImageDragActive ? 'primaryBorderColor primaryBgLight08' : ''
                                 }`}
                             >

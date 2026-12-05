@@ -8,7 +8,7 @@ const AgentFooter = () => {
     const CompanyName = useSelector(state => state.WebSetting?.data?.company_name)
     return (
         <footer className="w-full h-12 flex justify-center items-center px-4 transition-all duration-300 ease-out">
-            <div className="text-base font-medium secondryTextColor text-center">{t("copyright")} &copy; {currentYear} {CompanyName} {t("allRightsReserved")}</div>
+            <div className="text-sm font-medium text-muted-foreground text-center">{t("copyright")} &copy; {currentYear} {CompanyName} {t("allRightsReserved")}</div>
         </footer>
     )
 }

@@ -312,24 +312,24 @@ const ViewAllProjectListing = () => {
   const isLoading = initialLoading || loadingMore;
 
   return (
-    <main>
+    <main className="primaryBackgroundBg min-h-screen">
       {initialLoading ? (
         <NewBreadcrumbSkeleton />
       ) : (
         <NewBreadcrumb title={t(getCamelCaseSlug(slug))} items={[{ label: t(getCamelCaseSlug(slug)), href: `/projects/${slug}` }]} />
       )}
 
-      <div className="container mx-auto py-10 md:py-[60px] px-4 md:px-2">
+      <div className="container mx-auto px-4 py-8 md:py-12">
         <StoriesRail />
 
-        <div className="grid grid-cols-12 gap-4">
+        <div className="grid grid-cols-12 gap-5 lg:gap-6">
           {/* Mobile Filter Sheet */}
           <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
             <SheetContent
               side={isRtl ? "left" : "right"}
-              className="flex h-full w-full flex-col place-content-center !p-0 [&>button]:hidden"
+              className="flex h-full w-full flex-col place-content-center border-surface-border bg-surface !p-0 [&>button]:hidden"
             >
-              <div className="overflow-y-auto no-scrollbar h-full p-2">
+              <div className="no-scrollbar h-full overflow-y-auto p-3">
                 <ProjectSideFilter
                   showBorder={false}
                   onFilterApply={handleFilterApply}
@@ -346,7 +346,7 @@ const ViewAllProjectListing = () => {
           </Sheet>
 
           {/* Desktop Side Filter */}
-          <div className="col-span-12 xl:col-span-3 sticky xl:top-[5vh] xl:self-start">
+          <div className="col-span-12 xl:col-span-3 xl:sticky xl:top-24 xl:self-start">
             <div className="hidden xl:block">
               {initialLoading ? (
                 <PropertySideFilterSkeleton />
@@ -381,7 +381,7 @@ const ViewAllProjectListing = () => {
             )}
 
             {/* Project Cards Grid */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {/* Loading skeletons for initial load */}
               {isLoading && projectData.length === 0 && (
                 <>
@@ -393,7 +393,7 @@ const ViewAllProjectListing = () => {
 
               {/* No Data Found */}
               {!isLoading && projectData.length === 0 && (
-                <div className="col-span-full flex items-center justify-center">
+                <div className="col-span-full flex items-center justify-center rounded-2xl border border-surface-border bg-surface p-8 shadow-card">
                   <NoDataFound title={t("noDataFound")} />
                 </div>
               )}
@@ -416,9 +416,10 @@ const ViewAllProjectListing = () => {
             </div>
 
             {isLoading === false && hasMoreData ? (
-              <div className="mt-5 flex w-full items-center justify-center text-center">
+              <div className="mt-8 flex w-full items-center justify-center text-center">
                 <button
-                  className="brandText brandBorder hover:border-transparent hover:primaryBg hover:text-white my-5 rounded-lg border bg-transparent px-4 py-3"
+                  type="button"
+                  className="inline-flex items-center justify-center rounded-xl border border-s29-primary/30 bg-surface px-6 py-2.5 text-sm font-semibold text-s29-primary shadow-soft-xs transition-all duration-200 hover:border-transparent hover:bg-s29-primary hover:text-white hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={handleLoadMore}
                 >
                   {t("loadMore")}

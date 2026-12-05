@@ -26,24 +26,24 @@ const RecentChats = ({ chatData = [], isLoading = false }) => {
   // Show loading skeleton for chat content
   if (isLoading) {
     return (
-      <div className="flex-1">
+      <div className="flex-1 animate-pulse">
         <div className="space-y-4">
           {Array.from({ length: 5 }).map((_, index) => (
             <div key={index} className="flex items-start gap-4 p-3">
               {/* Avatar Skeleton */}
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
+                <div className="w-10 h-10 bg-muted rounded-full"></div>
               </div>
 
               {/* Content Skeleton */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1">
-                    <div className="h-4 bg-gray-200 rounded mb-2 w-3/4"></div>
-                    <div className="h-3 bg-gray-100 rounded w-full"></div>
+                    <div className="h-4 bg-muted rounded mb-2 w-3/4"></div>
+                    <div className="h-3 bg-muted rounded w-full"></div>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <div className="h-3 bg-gray-100 rounded w-12"></div>
+                    <div className="h-3 bg-muted rounded w-12"></div>
                   </div>
                 </div>
               </div>
@@ -58,8 +58,8 @@ const RecentChats = ({ chatData = [], isLoading = false }) => {
   if (!chatData || chatData.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-6">
-        <div className="text-center text-gray-500">
-          <p className="text-lg font-medium">{t('noDataAvailable')}</p>
+        <div className="text-center text-muted-foreground">
+          <p className="text-lg font-medium text-foreground">{t('noDataAvailable')}</p>
           <p className="text-sm">{t('noMessagesFound')}</p>
         </div>
       </div>
@@ -68,7 +68,7 @@ const RecentChats = ({ chatData = [], isLoading = false }) => {
 
   return (
     <div className="flex-1">
-      <div className="space-y-4">
+      <div className="space-y-2">
         {chatData.map((chat) => {
           // Directly use API fields
           const propertyId = chat.property?.id;
@@ -79,11 +79,11 @@ const RecentChats = ({ chatData = [], isLoading = false }) => {
             <CustomLink
               href={`/agent/chat?propertyId=${propertyId}&userId=${otherUserId}`}
               key={chat.id}
-              className="flex items-start gap-4 p-3 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+              className="flex items-start gap-4 p-3 hover:bg-muted/60 rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {/* Avatar */}
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-gray-200 rounded-full overflow-hidden">
+                <div className="w-10 h-10 bg-muted rounded-full overflow-hidden">
                   <ImageWithPlaceholder
                     src={otherUser?.profile}
                     alt={otherUser?.name}
@@ -98,10 +98,10 @@ const RecentChats = ({ chatData = [], isLoading = false }) => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1">
-                    <div className="font-semibold text-gray-900 text-sm mb-1">
+                    <div className="font-semibold text-foreground text-sm mb-1">
                       {otherUser?.name}
                     </div>
-                    <div className="text-gray-600 text-sm line-clamp-1">
+                    <div className="text-muted-foreground text-sm line-clamp-1">
                       {chat.last_message} {/* API gives last_message */}
                     </div>
                   </div>
@@ -113,7 +113,7 @@ const RecentChats = ({ chatData = [], isLoading = false }) => {
                         {chat.unread_count}
                       </div>
                     )}
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-muted-foreground">
                       {formatTimestamp(chat.last_message_time)} {/* API gives last_message_time */}
                     </div>
                   </div>

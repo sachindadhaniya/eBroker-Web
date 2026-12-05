@@ -438,9 +438,9 @@ const ViewAllPropertyListing = () => {
             </div>
 
             {isLoading === false && hasMoreData ? (
-              <div className="mt-5 flex w-full items-center justify-center text-center">
+              <div className="mt-6 flex w-full items-center justify-center text-center">
                 <button
-                  className="brandText brandBorder hover:border-transparent hover:primaryBg hover:text-white my-5 rounded-lg border bg-transparent px-4 py-3"
+                  className="my-5 rounded-xl border border-border bg-card text-foreground px-6 py-3 text-sm font-semibold shadow-soft-xs transition-all duration-200 hover:border-transparent hover:primaryBg hover:text-white hover:shadow-soft-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={handleLoadMore}
                 >
                   {t("loadMore")}
@@ -627,9 +627,9 @@ const ViewAllPropertyListing = () => {
               </div>
               {/* Remove the old loading spinner and replace load more with skeleton-aware version */}
               {isLoading === false && hasMoreData ? (
-                <div className="mt-5 flex w-full items-center justify-center text-center">
+                <div className="mt-6 flex w-full items-center justify-center text-center">
                   <button
-                    className="brandText brandBorder hover:border-transparent hover:primaryBg hover:text-white my-5 rounded-lg border bg-transparent px-4 py-3"
+                    className="my-5 rounded-xl border border-border bg-card text-foreground px-6 py-3 text-sm font-semibold shadow-soft-xs transition-all duration-200 hover:border-transparent hover:primaryBg hover:text-white hover:shadow-soft-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={handleLoadMore}
                   >
                     {t("loadMore")}

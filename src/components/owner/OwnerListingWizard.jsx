@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import axios from "axios";
+import api from "@/api/axiosMiddleware";
 import { useTranslation } from "@/components/context/TranslationContext";
 import LocationPicker from "@/components/common/LocationPicker";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ const initialFormData = {
     whatsappLeads: true,
 };
 
-const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 2 } }) => {
+const OwnerListingWizard = ({ propertyId = null, onListingSubmitted, userQuota = { active: 0, max: 2 } }) => {
     const t = useTranslation();
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState(initialFormData);
@@ -144,7 +144,20 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                 mask_phone_number: formData.maskPhoneNumber,
             };
 
-            const res = await axios.post("/api/v1/owner/properties/publish", payload);
+            let targetId = propertyId;
+            if (!targetId) {
+                const draftRes = await api.post("v1/properties/draft", {
+                    draft_step: 5,
+                    payload,
+                });
+                targetId = draftRes.data?.data?.draft_id;
+            }
+
+            if (!targetId) {
+                throw new Error("Unable to resolve property ID for publishing.");
+            }
+
+            const res = await api.post(`v1/owner/properties/${targetId}/publish`, payload);
 
             if (res.data?.error === false) {
                 localStorage.removeItem(DRAFT_STORAGE_KEY);
@@ -168,19 +181,20 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
     ];
 
     return (
-        <div className="max-w-3xl mx-auto bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+        <div className="max-w-3xl mx-auto bg-card text-card-foreground rounded-2xl shadow-card border border-border overflow-hidden">
             {/* Top Quota & Autosave Alert */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-3 border-b border-blue-100 flex justify-between items-center text-xs">
-                <span className="font-medium text-blue-900 flex items-center space-x-2">
-                    <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <div className="bg-primary/10 px-6 py-3 border-b border-border flex justify-between items-center text-xs">
+                <span className="font-medium text-foreground flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
                     <span>Free Owner Listing ({userQuota.active} of {userQuota.max} used)</span>
                 </span>
                 {hasRestoredDraft && (
-                    <div className="flex items-center space-x-2">
-                        <span className="text-gray-500">Draft auto-saved</span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground">Draft auto-saved</span>
                         <button
+                            type="button"
                             onClick={discardDraft}
-                            className="text-red-500 hover:text-red-700 flex items-center space-x-1"
+                            className="text-destructive hover:text-destructive/80 flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <FaTrashAlt className="w-3 h-3" />
                             <span>Discard</span>
@@ -190,29 +204,28 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
             </div>
 
             {/* Stepper Header */}
-            <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
+            <div className="px-6 py-4 bg-muted/50 border-b border-border">
                 <div className="flex justify-between items-center">
                     {steps.map((s) => {
-                        const Icon = s.icon;
                         const isDone = currentStep > s.num;
                         const isCurrent = currentStep === s.num;
 
                         return (
-                            <div key={s.num} className="flex items-center space-x-2">
+                            <div key={s.num} className="flex items-center gap-2">
                                 <div
                                     className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition ${
                                         isDone
-                                            ? "bg-green-600 text-white"
+                                            ? "bg-success text-success-foreground"
                                             : isCurrent
-                                            ? "bg-primary text-white ring-4 ring-primary/20"
-                                            : "bg-gray-200 text-gray-500"
+                                            ? "bg-primary text-primary-foreground ring-4 ring-primary/20"
+                                            : "bg-muted text-muted-foreground border border-border"
                                     }`}
                                 >
                                     {isDone ? <FaCheck className="w-3 h-3" /> : s.num}
                                 </div>
                                 <span
                                     className={`hidden sm:inline text-xs font-medium ${
-                                        isCurrent ? "text-primary font-bold" : "text-gray-500"
+                                        isCurrent ? "text-primary font-bold" : "text-muted-foreground"
                                     }`}
                                 >
                                     {s.title}
@@ -229,7 +242,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                 {currentStep === 1 && (
                     <div className="space-y-6">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-800 mb-2">
+                            <label className="block text-sm font-semibold text-foreground mb-2">
                                 What would you like to do?
                             </label>
                             <div className="grid grid-cols-3 gap-3">
@@ -238,10 +251,10 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                                         key={p}
                                         type="button"
                                         onClick={() => updateField("purpose", p)}
-                                        className={`py-3 px-4 rounded-lg border text-sm font-semibold transition ${
+                                        className={`py-3 px-4 rounded-xl border text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                             formData.purpose === p
-                                                ? "border-primary bg-primary/5 text-primary ring-2 ring-primary/20"
-                                                : "border-gray-200 hover:border-gray-300 text-gray-700"
+                                                ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20"
+                                                : "border-border bg-background hover:bg-muted text-foreground"
                                         }`}
                                     >
                                         {p === "SELL" ? "Sell Property" : p === "RENT" ? "Rent Out" : "Lease"}
@@ -251,7 +264,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                         </div>
 
                         <div>
-                            <label className="block text-sm font-semibold text-gray-800 mb-2">
+                            <label className="block text-sm font-semibold text-foreground mb-2">
                                 Property Category
                             </label>
                             <div className="grid grid-cols-3 gap-3">
@@ -264,10 +277,10 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                                         key={cat.id}
                                         type="button"
                                         onClick={() => updateField("propertyType", cat.id)}
-                                        className={`py-3 px-4 rounded-lg border text-sm font-semibold transition ${
+                                        className={`py-3 px-4 rounded-xl border text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                             formData.propertyType === cat.id
-                                                ? "border-primary bg-primary/5 text-primary ring-2 ring-primary/20"
-                                                : "border-gray-200 hover:border-gray-300 text-gray-700"
+                                                ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20"
+                                                : "border-border bg-background hover:bg-muted text-foreground"
                                         }`}
                                     >
                                         {cat.label}
@@ -282,7 +295,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                 {currentStep === 2 && (
                     <div className="space-y-5">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-800 mb-1">
+                            <label className="block text-sm font-semibold text-foreground mb-1">
                                 Search Locality or Society
                             </label>
                             <LocationPicker
@@ -293,7 +306,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                         </div>
 
                         <div>
-                            <label className="block text-sm font-semibold text-gray-800 mb-1">
+                            <label className="block text-sm font-semibold text-foreground mb-1">
                                 Street Address / Landmark
                             </label>
                             <textarea
@@ -301,7 +314,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                                 value={formData.address}
                                 onChange={(e) => updateField("address", e.target.value)}
                                 placeholder="House / Flat No., Wing, Landmark..."
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                className="w-full px-3 py-2 border border-input bg-background text-foreground placeholder:text-muted-foreground rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
                         </div>
                     </div>
@@ -312,7 +325,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                     <div className="space-y-5">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-semibold text-gray-800 mb-1">
+                                <label className="block text-sm font-semibold text-foreground mb-1">
                                     Expected Price (₹) *
                                 </label>
                                 <input
@@ -320,13 +333,13 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                                     value={formData.price}
                                     onChange={(e) => updateField("price", e.target.value)}
                                     placeholder="e.g. 4500000"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg font-bold text-gray-900"
+                                    className="w-full px-3 py-2 border border-input bg-background text-foreground placeholder:text-muted-foreground rounded-xl font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                             </div>
 
                             {formData.purpose !== "SELL" && (
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-800 mb-1">
+                                    <label className="block text-sm font-semibold text-foreground mb-1">
                                         Security Deposit (₹)
                                     </label>
                                     <input
@@ -334,7 +347,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                                         value={formData.depositAmount}
                                         onChange={(e) => updateField("depositAmount", e.target.value)}
                                         placeholder="e.g. 50000"
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                        className="w-full px-3 py-2 border border-input bg-background text-foreground placeholder:text-muted-foreground rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
                             )}
@@ -342,7 +355,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-semibold text-gray-800 mb-1">
+                                <label className="block text-sm font-semibold text-foreground mb-1">
                                     Carpet Area (sq. ft.)
                                 </label>
                                 <input
@@ -350,12 +363,12 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                                     value={formData.carpetArea}
                                     onChange={(e) => updateField("carpetArea", e.target.value)}
                                     placeholder="e.g. 1150"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                    className="w-full px-3 py-2 border border-input bg-background text-foreground placeholder:text-muted-foreground rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-semibold text-gray-800 mb-1">
+                                <label className="block text-sm font-semibold text-foreground mb-1">
                                     Super Built-up Area (sq. ft.)
                                 </label>
                                 <input
@@ -363,20 +376,20 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                                     value={formData.superBuiltupArea}
                                     onChange={(e) => updateField("superBuiltupArea", e.target.value)}
                                     placeholder="e.g. 1500"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                    className="w-full px-3 py-2 border border-input bg-background text-foreground placeholder:text-muted-foreground rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                             </div>
                         </div>
 
                         {formData.propertyType === "plot" && (
                             <div>
-                                <label className="block text-sm font-semibold text-gray-800 mb-1">
+                                <label className="block text-sm font-semibold text-foreground mb-1">
                                     NA Status
                                 </label>
                                 <select
                                     value={formData.naStatus}
                                     onChange={(e) => updateField("naStatus", e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                    className="w-full px-3 py-2 border border-input bg-background text-foreground rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     <option value="NON_AGRICULTURAL">Non-Agricultural (NA)</option>
                                     <option value="AGRICULTURAL">Agricultural</option>
@@ -390,10 +403,10 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                 {/* STEP 4: PHOTOS */}
                 {currentStep === 4 && (
                     <div className="space-y-4">
-                        <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center bg-gray-50 hover:bg-gray-100/60 transition cursor-pointer">
-                            <FaCamera className="w-10 h-10 text-gray-400 mx-auto mb-2" />
-                            <p className="text-sm font-semibold text-gray-700">Upload Property Photos</p>
-                            <p className="text-xs text-gray-500 mt-1">High quality photos receive 5x more buyer enquiries.</p>
+                        <div className="border-2 border-dashed border-border rounded-2xl p-8 text-center bg-muted/40 hover:bg-muted/70 transition cursor-pointer">
+                            <FaCamera className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+                            <p className="text-sm font-semibold text-foreground">Upload Property Photos</p>
+                            <p className="text-xs text-muted-foreground mt-1">High quality photos receive 5x more buyer enquiries.</p>
                             <input
                                 type="file"
                                 multiple
@@ -403,7 +416,7 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                             />
                             <label
                                 htmlFor="ownerPhotoInput"
-                                className="mt-4 inline-block px-4 py-2 bg-primary text-white text-xs font-semibold rounded-lg cursor-pointer"
+                                className="mt-4 inline-block px-4 py-2 bg-primary text-primary-foreground text-xs font-semibold rounded-xl cursor-pointer hover:bg-primary/90 transition"
                             >
                                 Choose Files
                             </label>
@@ -414,46 +427,46 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
                 {/* STEP 5: CONTACT & PRIVACY */}
                 {currentStep === 5 && (
                     <div className="space-y-6">
-                        <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex items-start space-x-3">
+                        <div className="bg-primary/10 p-4 rounded-2xl border border-primary/20 flex items-start gap-3">
                             <FaShieldAlt className="w-5 h-5 text-primary mt-0.5" />
                             <div>
-                                <h4 className="text-sm font-bold text-gray-900">Lead Privacy Settings</h4>
-                                <p className="text-xs text-gray-600 mt-0.5">
+                                <h4 className="text-sm font-bold text-foreground">Lead Privacy Settings</h4>
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                     Protect your privacy against spam calls from unverified brokers.
                                 </p>
                             </div>
                         </div>
 
                         <div className="space-y-3">
-                            <label className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+                            <label className="flex items-center gap-3 p-3 border border-border rounded-xl cursor-pointer hover:bg-muted/50 transition">
                                 <input
                                     type="checkbox"
                                     checked={formData.maskPhoneNumber}
                                     onChange={(e) => updateField("maskPhoneNumber", e.target.checked)}
-                                    className="w-4 h-4 text-primary rounded"
+                                    className="w-4 h-4 accent-[hsl(var(--primary))] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                                 <div>
-                                    <span className="text-sm font-semibold text-gray-800">
+                                    <span className="text-sm font-semibold text-foreground">
                                         Mask My Telephone Number
                                     </span>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-xs text-muted-foreground">
                                         Buyers connect via verified in-app chat or scheduled visits first.
                                     </p>
                                 </div>
                             </label>
 
-                            <label className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+                            <label className="flex items-center gap-3 p-3 border border-border rounded-xl cursor-pointer hover:bg-muted/50 transition">
                                 <input
                                     type="checkbox"
                                     checked={formData.whatsappLeads}
                                     onChange={(e) => updateField("whatsappLeads", e.target.checked)}
-                                    className="w-4 h-4 text-primary rounded"
+                                    className="w-4 h-4 accent-[hsl(var(--primary))] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                                 <div>
-                                    <span className="text-sm font-semibold text-gray-800">
+                                    <span className="text-sm font-semibold text-foreground">
                                         Receive WhatsApp Enquiries
                                     </span>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-xs text-muted-foreground">
                                         Instant notifications when serious buyers show interest.
                                     </p>
                                 </div>
@@ -464,30 +477,30 @@ const OwnerListingWizard = ({ onListingSubmitted, userQuota = { active: 0, max: 
             </div>
 
             {/* Stepper Footer */}
-            <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center">
+            <div className="px-6 py-4 bg-muted/50 border-t border-border flex justify-between items-center">
                 <Button
                     variant="outline"
                     onClick={prevStep}
                     disabled={currentStep === 1 || isSubmitting}
-                    className="flex items-center space-x-2 text-xs"
+                    className="flex items-center gap-2 text-xs rounded-xl"
                 >
-                    <FaArrowLeft className="w-3 h-3" />
+                    <FaArrowLeft className="w-3 h-3 rtl:rotate-180" />
                     <span>Back</span>
                 </Button>
 
                 {currentStep < 5 ? (
                     <Button
                         onClick={nextStep}
-                        className="flex items-center space-x-2 text-xs font-semibold"
+                        className="flex items-center gap-2 text-xs font-semibold rounded-xl"
                     >
                         <span>Next</span>
-                        <FaArrowRight className="w-3 h-3" />
+                        <FaArrowRight className="w-3 h-3 rtl:rotate-180" />
                     </Button>
                 ) : (
                     <Button
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="bg-green-600 hover:bg-green-700 text-white flex items-center space-x-2 text-xs font-bold"
+                        className="bg-success hover:bg-success/90 text-success-foreground flex items-center gap-2 text-xs font-bold rounded-xl"
                     >
                         <span>{isSubmitting ? "Publishing..." : "Publish Free Listing"}</span>
                         <FaCheck className="w-3 h-3" />

@@ -79,24 +79,25 @@ export default function MassPriceRevisionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in" role="dialog" aria-modal="true">
+      <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-soft-lg max-w-lg w-full overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div className="px-6 py-4 bg-muted/50 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="p-2 bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 rounded-lg">
+            <span className="p-2 bg-primary/15 text-primary rounded-lg">
               <TrendingUp className="w-5 h-5" />
             </span>
             <div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-base">
+              <h3 className="font-bold text-foreground text-base">
                 Mass Price Revision
               </h3>
-              <p className="text-xs text-slate-500">{projectTitle}</p>
+              <p className="text-xs text-muted-foreground">{projectTitle}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg"
+            aria-label="Close modal"
+            className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-5 h-5" />
           </button>
@@ -105,26 +106,26 @@ export default function MassPriceRevisionModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* RERA Safety Notice */}
-          <div className="p-3 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 rounded-xl flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
-            <p className="text-xs text-purple-900 dark:text-purple-300">
+          <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <p className="text-xs text-foreground">
               <strong>RERA Strict Protection:</strong> Price revisions apply <em>strictly</em> to units in <strong>AVAILABLE</strong> status. Units that are <strong>BOOKED, SOLD, or actively ON HOLD</strong> are immutable and automatically preserved.
             </p>
           </div>
 
           {/* Revision Mode Selector */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-bold text-foreground uppercase mb-1.5">
               Revision Type
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setRevisionType('FLAT_PER_SQFT')}
-                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   revisionType === 'FLAT_PER_SQFT'
-                    ? 'border-purple-600 bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 shadow-sm'
-                    : 'border-slate-300 dark:border-slate-700 text-slate-600 hover:bg-slate-50'
+                    ? 'border-primary bg-primary/10 text-primary shadow-sm'
+                    : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
                 <DollarSign className="w-4 h-4" />
@@ -133,10 +134,10 @@ export default function MassPriceRevisionModal({
               <button
                 type="button"
                 onClick={() => setRevisionType('PERCENTAGE')}
-                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   revisionType === 'PERCENTAGE'
-                    ? 'border-purple-600 bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 shadow-sm'
-                    : 'border-slate-300 dark:border-slate-700 text-slate-600 hover:bg-slate-50'
+                    ? 'border-primary bg-primary/10 text-primary shadow-sm'
+                    : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
                 <TrendingUp className="w-4 h-4" />
@@ -147,7 +148,7 @@ export default function MassPriceRevisionModal({
 
           {/* Value Input */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-bold text-foreground uppercase mb-1.5">
               {revisionType === 'FLAT_PER_SQFT' ? 'Price Delta (+₹ or -₹ per sq.ft)' : 'Percentage Delta (+% or -%)'}
             </label>
             <div className="relative">
@@ -157,20 +158,20 @@ export default function MassPriceRevisionModal({
                 value={revisionValue}
                 onChange={(e) => setRevisionValue(e.target.value)}
                 placeholder={revisionType === 'FLAT_PER_SQFT' ? '+250' : '+5.0'}
-                className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl font-bold text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full ps-9 pe-4 py-2.5 bg-background border border-input rounded-xl font-bold text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
-              <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">
+              <span className="absolute start-3 top-2.5 text-muted-foreground font-bold text-sm">
                 {revisionType === 'FLAT_PER_SQFT' ? '₹' : '%'}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="text-[11px] text-muted-foreground mt-1">
               Enter positive value to increase prices (e.g. <code>+200</code>) or negative to discount.
             </p>
           </div>
 
           {/* Scope Filters */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-bold text-foreground uppercase mb-1.5">
               Unit Configuration Scope
             </label>
             <div className="flex flex-wrap gap-2">
@@ -179,10 +180,10 @@ export default function MassPriceRevisionModal({
                   type="button"
                   key={bhk}
                   onClick={() => setSelectedBhk(bhk)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     selectedBhk === bhk
-                      ? 'border-purple-600 bg-purple-600 text-white'
-                      : 'border-slate-300 dark:border-slate-700 text-slate-600 hover:bg-slate-50'
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
                   {bhk === 'ALL' ? 'All Configurations' : `${bhk} BHK`}
@@ -193,7 +194,7 @@ export default function MassPriceRevisionModal({
 
           {/* Reason Field */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-bold text-foreground uppercase mb-1.5">
               Audit Reason (Required for Compliance)
             </label>
             <input
@@ -201,14 +202,14 @@ export default function MassPriceRevisionModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Stage 2 Slab Casting milestone price revision"
-              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full px-3 py-2 bg-background border border-input rounded-xl text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               required
             />
           </div>
 
           {/* Error Message */}
           {errorMsg && (
-            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -216,25 +217,25 @@ export default function MassPriceRevisionModal({
 
           {/* Success Result */}
           {successData && (
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600" />
+            <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>Successfully revised <strong>{successData.revised_units_count}</strong> AVAILABLE units across {successData.affected_towers_count} tower(s)!</span>
             </div>
           )}
 
           {/* Action Footer */}
-          <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="pt-2 flex items-center justify-end gap-3 border-t border-border">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800"
+              className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-md transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-bold rounded-xl shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {isSubmitting ? (
                 <>

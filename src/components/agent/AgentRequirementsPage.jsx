@@ -23,7 +23,7 @@ export default function AgentRequirementsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs">
+      <div className="bg-card rounded-2xl border border-border p-6 shadow-card">
         <BuyerRequirementBoardCard />
       </div>
     </div>

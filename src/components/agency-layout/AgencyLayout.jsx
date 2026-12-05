@@ -9,22 +9,22 @@ export default function AgencyLayout({ children }) {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen overflow-hidden bg-[#F8F7FA] w-full font-sans">
+      <div className="flex h-screen overflow-hidden bg-background w-full font-sans">
         <Sidebar
           side="left"
           variant="sidebar"
           collapsible="icon"
-          className="border-r border-[#DBDADE] bg-white flex-shrink-0"
+          className="border-e border-border bg-card flex-shrink-0"
         >
           <AgencySidebar isMobile={isMobile} />
         </Sidebar>
 
-        <SidebarInset className="flex flex-col flex-1 min-w-0 overflow-hidden bg-[#F8F7FA]">
+        <SidebarInset className="flex flex-col flex-1 min-w-0 overflow-hidden bg-background">
           <header className="flex-shrink-0 relative z-50">
             <AgencyHeader isMobile={isMobile} />
           </header>
 
-          <main className="flex-1 overflow-y-auto bg-[#F8F7FA] relative p-4 sm:p-6 lg:p-7">
+          <main className="flex-1 overflow-y-auto bg-background relative p-4 sm:p-6 lg:p-7">
             <div className="max-w-7xl mx-auto w-full">
               {children}
             </div>

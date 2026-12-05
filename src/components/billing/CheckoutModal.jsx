@@ -144,67 +144,67 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl transition-all">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-soft-lg transition-all">
         {/* Header */}
-        <div className="flex items-center justify-between border-b pb-4">
+        <div className="flex items-center justify-between border-b border-border pb-4">
           <div>
-            <h3 className="text-xl font-bold text-gray-900">
+            <h3 className="text-xl font-bold text-foreground">
               {isGstRegistered ? 'Checkout & GST Tax Invoice' : 'Checkout & Bill of Supply'}
             </h3>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               Service Accounting Code (SAC): {sacCode}
               {!isGstRegistered && ' • Bill of Supply (0% GST)'}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             ✕
           </button>
         </div>
 
         {/* Package Summary */}
-        <div className="mt-4 rounded-xl bg-gray-50 p-4 border border-gray-100">
+        <div className="mt-4 rounded-xl bg-muted/50 p-4 border border-border">
           <div className="flex justify-between items-center">
-            <span className="font-semibold text-gray-800">{packageData.name}</span>
-            <span className="text-lg font-bold text-gray-900">₹{basePrice.toLocaleString('en-IN')}</span>
+            <span className="font-semibold text-foreground">{packageData.name}</span>
+            <span className="text-lg font-bold text-foreground">₹{basePrice.toLocaleString('en-IN')}</span>
           </div>
-          <p className="mt-1 text-xs text-gray-500">Duration: {packageData.duration || 30} Days | Role: {packageData.user_type || 'General'}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Duration: {packageData.duration || 30} Days | Role: {packageData.user_type || 'General'}</p>
         </div>
 
         {/* Coupon Code */}
         <div className="mt-4">
-          <label className="block text-xs font-semibold text-gray-700">Apply Promo Code</label>
+          <label className="block text-xs font-semibold text-foreground">Apply Promo Code</label>
           <div className="mt-1 flex gap-2">
             <input
               type="text"
               placeholder="e.g. FESTIVE20"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-              className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm uppercase focus:border-indigo-500 focus:outline-none"
+              className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground uppercase placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <button
               onClick={handleApplyCoupon}
               disabled={isVerifyingCoupon || !couponCode.trim()}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-xl primaryBg px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {isVerifyingCoupon ? 'Applying...' : 'Apply'}
             </button>
           </div>
           {couponMsg.text && (
-            <p className={`mt-1 text-xs font-medium ${couponMsg.type === 'success' ? 'text-green-600' : 'text-red-500'}`}>{couponMsg.text}</p>
+            <p className={`mt-1 text-xs font-medium ${couponMsg.type === 'success' ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'}`}>{couponMsg.text}</p>
           )}
         </div>
 
         {/* State & B2B GSTIN */}
         <div className={`mt-4 ${isGstRegistered ? 'grid grid-cols-2 gap-3' : ''}`}>
           <div>
-            <label className="block text-xs font-semibold text-gray-700">Billing State</label>
+            <label className="block text-xs font-semibold text-foreground">Billing State</label>
             <select
               value={buyerState}
               onChange={(e) => setBuyerState(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-input bg-background p-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="Gujarat">Gujarat {isGstRegistered ? '(Intra-state: CGST+SGST)' : ''}</option>
               <option value="Maharashtra">Maharashtra {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
@@ -217,16 +217,16 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
           </div>
           {isGstRegistered ? (
             <div>
-              <label className="block text-xs font-semibold text-gray-700">GST Input Credit (B2B)</label>
+              <label className="block text-xs font-semibold text-foreground">GST Input Credit (B2B)</label>
               <div className="mt-2 flex items-center gap-2">
                 <input
                   type="checkbox"
                   id="b2bToggle"
                   checked={isB2B}
                   onChange={(e) => setIsB2B(e.target.checked)}
-                  className="h-4 w-4 rounded text-indigo-600"
+                  className="h-4 w-4 rounded border-input text-primary focus-visible:ring-2 focus-visible:ring-ring"
                 />
-                <label htmlFor="b2bToggle" className="text-xs text-gray-600 cursor-pointer">Claim B2B Input Tax Credit (Have GSTIN?)</label>
+                <label htmlFor="b2bToggle" className="text-xs text-muted-foreground cursor-pointer">Claim B2B Input Tax Credit (Have GSTIN?)</label>
               </div>
             </div>
           ) : null}
@@ -234,12 +234,12 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
 
         {/* Pre-GST Note: B2B ITC disclaimer */}
         {!isGstRegistered && (
-          <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-            <div className="flex items-center gap-1.5 font-semibold text-amber-800">
+          <div className="mt-3 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-800 dark:text-amber-300">
+            <div className="flex items-center gap-1.5 font-semibold">
               <span>ℹ️</span>
               <span>B2B Input Tax Credit Not Applicable</span>
             </div>
-            <p className="mt-1 text-[11px] text-amber-700 leading-relaxed">
+            <p className="mt-1 text-[11px] opacity-90 leading-relaxed">
               B2B Input Tax Credit is not applicable as supplier is currently unregistered under GST (turnover below threshold). A statutory Bill of Supply will be issued without tax.
             </p>
           </div>
@@ -247,7 +247,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
 
         {isGstRegistered && isB2B && (
           <div className="mt-3">
-            <label className="block text-xs font-semibold text-gray-700">Company GSTIN</label>
+            <label className="block text-xs font-semibold text-foreground">Company GSTIN</label>
             <input
               type="text"
               placeholder="24AABCS1429B1Z2"
@@ -256,21 +256,21 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
                 setBuyerGstin(e.target.value.toUpperCase());
                 validateGstin(e.target.value);
               }}
-              className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-xs font-mono uppercase focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-input bg-background p-2 text-xs font-mono text-foreground uppercase placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
-            {gstinError && <p className="mt-1 text-xs text-red-500">{gstinError}</p>}
+            {gstinError && <p className="mt-1 text-xs text-destructive">{gstinError}</p>}
           </div>
         )}
 
         {/* Price Breakdown */}
-        <div className="mt-5 rounded-xl border border-dashed border-gray-300 p-4 space-y-2 text-xs">
-          <div className="flex justify-between text-gray-600">
+        <div className="mt-5 rounded-xl border border-dashed border-border bg-muted/20 p-4 space-y-2 text-xs">
+          <div className="flex justify-between text-muted-foreground">
             <span>Base Fee</span>
             <span>₹{basePrice.toFixed(2)}</span>
           </div>
 
           {couponDiscount > 0 && (
-            <div className="flex justify-between text-green-600 font-medium">
+            <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-medium">
               <span>Coupon Discount</span>
               <span>-₹{couponDiscount.toFixed(2)}</span>
             </div>
@@ -278,39 +278,39 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
 
           {isGstRegistered ? (
             <>
-              <div className="flex justify-between font-medium text-gray-700 border-t pt-1">
+              <div className="flex justify-between font-medium text-foreground border-t border-border pt-1">
                 <span>Taxable Amount</span>
                 <span>₹{taxableAmount.toFixed(2)}</span>
               </div>
 
               {!isInterstate ? (
                 <>
-                  <div className="flex justify-between text-gray-500">
+                  <div className="flex justify-between text-muted-foreground">
                     <span>CGST ({gstRate / 2}%)</span>
                     <span>₹{cgst.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-gray-500">
+                  <div className="flex justify-between text-muted-foreground">
                     <span>SGST ({gstRate / 2}%)</span>
                     <span>₹{sgst.toFixed(2)}</span>
                   </div>
                 </>
               ) : (
-                <div className="flex justify-between text-gray-500">
+                <div className="flex justify-between text-muted-foreground">
                   <span>IGST ({gstRate}%)</span>
                   <span>₹{igst.toFixed(2)}</span>
                 </div>
               )}
             </>
           ) : (
-            <div className="flex justify-between text-gray-500 border-t pt-1">
+            <div className="flex justify-between text-muted-foreground border-t border-border pt-1">
               <span>GST (Unregistered Supplier - 0%)</span>
               <span>₹0.00</span>
             </div>
           )}
 
-          <div className="flex justify-between border-t pt-2 text-sm font-bold text-gray-900">
+          <div className="flex justify-between border-t border-border pt-2 text-sm font-bold text-foreground">
             <span>{isGstRegistered ? `Total Payable (incl. ${gstRate}% GST)` : 'Total Payable'}</span>
-            <span className="text-indigo-600">₹{totalPayable.toFixed(2)}</span>
+            <span className="primaryColor">₹{totalPayable.toFixed(2)}</span>
           </div>
         </div>
 
@@ -318,14 +318,14 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
         <div className="mt-6 flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 rounded-xl border border-gray-300 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            className="flex-1 rounded-xl border border-border bg-background py-3 text-sm font-semibold text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Cancel
           </button>
           <button
             onClick={handleInitiatePayment}
             disabled={isProcessing || (isGstRegistered && isB2B && !!gstinError)}
-            className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 py-3 text-sm font-bold text-white shadow-lg hover:from-indigo-700 hover:to-blue-700 disabled:opacity-50"
+            className="flex-1 rounded-xl primaryBg py-3 text-sm font-bold text-white shadow-soft-md hover:opacity-90 disabled:opacity-50 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {isProcessing ? 'Processing...' : `Pay ₹${totalPayable.toFixed(2)}`}
           </button>

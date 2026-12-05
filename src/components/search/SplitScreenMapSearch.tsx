@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import MultiPropertyComparisonModal, { ComparisonItem, DimensionCategory } from './MultiPropertyComparisonModal';
+import { resolveMediaUrl } from '@/utils/apiBase';
 
 export interface MapCluster {
   cluster_id: string;
@@ -111,15 +112,15 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-[85vh] w-full bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden shadow-lg">
+    <div className="flex flex-col h-[85vh] w-full bg-background border border-border rounded-2xl overflow-hidden shadow-card">
       {/* Top Map Control Bar */}
-      <div className="flex items-center justify-between px-6 py-3 bg-white border-b border-gray-200 z-10">
+      <div className="flex items-center justify-between px-6 py-3 bg-card text-card-foreground border-b border-border z-10">
         <div className="flex items-center gap-3">
-          <span className="font-bold text-gray-800 text-sm flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+          <span className="font-bold text-foreground text-sm flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-success animate-pulse"></span>
             Interactive Map Search
           </span>
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-muted-foreground">
             {clusters.length} Clusters | {pins.length} Price Pills Loaded
           </span>
         </div>
@@ -131,10 +132,10 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
               setIsDrawingPolygon(!isDrawingPolygon);
               if (isDrawingPolygon) setPolygonCoords([]);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               isDrawingPolygon
-                ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-purple-600 text-white shadow-soft-xs'
+                : 'bg-muted text-foreground hover:bg-muted/80'
             }`}
           >
             ✏️ {isDrawingPolygon ? 'Drawing Active (Click to Finish)' : 'Draw Search Area'}
@@ -143,10 +144,10 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
           {/* Heatmap Toggle */}
           <button
             onClick={() => setShowHeatmap(!showHeatmap)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               showHeatmap
-                ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-amber-600 text-white shadow-soft-xs'
+                : 'bg-muted text-foreground hover:bg-muted/80'
             }`}
           >
             🔥 {showHeatmap ? 'Heatmap: On' : 'Price Heatmap'}
@@ -156,7 +157,7 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
           {compareItems.length > 0 && (
             <button
               onClick={handleOpenComparison}
-              className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-md flex items-center gap-1.5 transition animate-bounce"
+              className="px-3.5 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-soft-sm flex items-center gap-1.5 transition animate-bounce focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               ⚖️ Compare ({compareItems.length}/4)
             </button>
@@ -167,9 +168,9 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
       {/* Split-Screen: Map Left / List Right */}
       <div className="flex flex-1 overflow-hidden relative">
         {/* Left Side: Interactive Map & Price-Pill Overlay */}
-        <div className="w-7/12 h-full bg-slate-200 relative overflow-hidden flex items-center justify-center border-r border-gray-200">
+        <div className="w-7/12 h-full bg-muted relative overflow-hidden flex items-center justify-center border-e border-border">
           {/* Simulated Map Canvas */}
-          <div className="absolute inset-0 bg-[#e5e3df] flex items-center justify-center">
+          <div className="absolute inset-0 bg-[#e5e3df] dark:bg-slate-900 flex items-center justify-center">
             {/* Map Grid Pattern background */}
             <div
               className="w-full h-full opacity-40"
@@ -187,7 +188,7 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
                   <div
                     key={cluster.cluster_id}
                     onClick={() => setZoom(14)}
-                    className="pointer-events-auto cursor-pointer transform hover:scale-110 transition bg-blue-600/90 hover:bg-blue-700 text-white rounded-full w-14 h-14 flex flex-col items-center justify-center shadow-xl border-2 border-white"
+                    className="pointer-events-auto cursor-pointer transform hover:scale-110 transition bg-primary/95 hover:bg-primary text-primary-foreground rounded-full w-14 h-14 flex flex-col items-center justify-center shadow-soft-lg border-2 border-white"
                   >
                     <span className="text-xs font-extrabold">{cluster.count}</span>
                     <span className="text-[9px] opacity-90">{cluster.price_label}</span>
@@ -201,12 +202,12 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
                   <div
                     key={pin.id}
                     onClick={() => setSelectedPin(pin)}
-                    className={`pointer-events-auto cursor-pointer px-2.5 py-1 rounded-full text-xs font-black shadow-lg border transition transform hover:scale-110 flex items-center gap-1 ${
+                    className={`pointer-events-auto cursor-pointer px-2.5 py-1 rounded-full text-xs font-black shadow-soft-md border transition transform hover:scale-110 flex items-center gap-1 ${
                       selectedPin?.id === pin.id
-                        ? 'bg-gray-900 text-white border-black scale-105'
+                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white scale-105'
                         : pin.is_promoted
                         ? 'bg-amber-500 text-white border-amber-600'
-                        : 'bg-white text-gray-900 border-gray-300 hover:bg-blue-600 hover:text-white'
+                        : 'bg-card text-foreground border-border hover:bg-primary hover:text-primary-foreground'
                     }`}
                   >
                     <span>{pin.price_label}</span>
@@ -218,23 +219,23 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
 
             {/* Polygon Status Toast */}
             {isDrawingPolygon && (
-              <div className="absolute top-4 left-4 bg-purple-900/90 text-white text-xs px-3 py-2 rounded-lg shadow-xl backdrop-blur-sm pointer-events-auto">
+              <div className="absolute top-4 start-4 bg-purple-900/90 text-white text-xs px-3 py-2 rounded-xl shadow-soft-lg backdrop-blur-sm pointer-events-auto">
                 <p className="font-bold">Drawing Polygon Boundary</p>
                 <p className="text-[11px] text-purple-200">Click corners on map to enclose target search locality.</p>
               </div>
             )}
 
             {/* Zoom Controls */}
-            <div className="absolute bottom-6 right-6 flex flex-col gap-1.5 shadow-md">
+            <div className="absolute bottom-6 end-6 flex flex-col gap-0.5 shadow-soft-md rounded-xl overflow-hidden border border-border">
               <button
                 onClick={() => setZoom((z) => Math.min(18, z + 1))}
-                className="w-8 h-8 bg-white hover:bg-gray-100 rounded-t-lg font-bold text-gray-700 text-sm flex items-center justify-center"
+                className="w-8 h-8 bg-card hover:bg-muted font-bold text-foreground text-sm flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 +
               </button>
               <button
                 onClick={() => setZoom((z) => Math.max(8, z - 1))}
-                className="w-8 h-8 bg-white hover:bg-gray-100 rounded-b-lg font-bold text-gray-700 text-sm flex items-center justify-center"
+                className="w-8 h-8 bg-card hover:bg-muted border-t border-border font-bold text-foreground text-sm flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 -
               </button>
@@ -243,12 +244,12 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
         </div>
 
         {/* Right Side: Synchronized Listing Feed & Quick Inspection Card */}
-        <div className="w-5/12 h-full bg-white overflow-y-auto p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">
+        <div className="w-5/12 h-full bg-card text-card-foreground overflow-y-auto p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between pb-2 border-b border-border">
+            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
               Listings in Current Map Area
             </span>
-            <span className="text-xs font-semibold text-blue-600">{pins.length} Results</span>
+            <span className="text-xs font-semibold text-primary">{pins.length} Results</span>
           </div>
 
           {pins.map((pin) => {
@@ -261,18 +262,18 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
                 onClick={() => setSelectedPin(pin)}
                 className={`p-3 rounded-xl border transition cursor-pointer flex gap-3 ${
                   isSelected
-                    ? 'border-blue-500 bg-blue-50/40 shadow-sm'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'
+                    ? 'border-primary bg-primary/5 shadow-soft-xs'
+                    : 'border-border hover:border-primary/40 bg-card'
                 }`}
               >
-                <div className="w-24 h-20 bg-gray-200 rounded-lg overflow-hidden relative flex-shrink-0">
+                <div className="w-24 h-20 bg-muted rounded-lg overflow-hidden relative flex-shrink-0">
                   {pin.image ? (
-                    <img src={pin.image} alt={pin.title} className="w-full h-full object-cover" />
+                    <img src={resolveMediaUrl(pin.image)} alt={pin.title} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">Photo</div>
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">Photo</div>
                   )}
                   {pin.is_rera && (
-                    <span className="absolute top-1 left-1 bg-green-600 text-white text-[9px] px-1 py-0.2 rounded font-bold">
+                    <span className="absolute top-1 start-1 bg-success text-success-foreground text-[9px] px-1.5 py-0.5 rounded font-bold">
                       ✓ RERA
                     </span>
                   )}
@@ -281,32 +282,32 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
                 <div className="flex flex-col justify-between flex-1 min-w-0">
                   <div>
                     <div className="flex items-start justify-between gap-1">
-                      <h4 className="font-semibold text-xs text-gray-900 truncate">{pin.title}</h4>
-                      <span className="font-bold text-xs text-blue-700 flex-shrink-0">{pin.price_label}</span>
+                      <h4 className="font-semibold text-xs text-foreground truncate">{pin.title}</h4>
+                      <span className="font-bold text-xs text-primary flex-shrink-0">{pin.price_label}</span>
                     </div>
-                    <p className="text-[11px] text-gray-500 truncate mt-0.5">{pin.address || pin.city}</p>
-                    <div className="flex items-center gap-2 mt-1 text-[10px] text-gray-600">
-                      {pin.bhk && <span className="bg-gray-100 px-1.5 py-0.5 rounded">{pin.bhk} BHK</span>}
+                    <p className="text-[11px] text-muted-foreground truncate mt-0.5">{pin.address || pin.city}</p>
+                    <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
+                      {pin.bhk && <span className="bg-muted px-1.5 py-0.5 rounded">{pin.bhk} BHK</span>}
                       {pin.area_sqft && <span>{pin.area_sqft} sq.ft</span>}
                     </div>
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="flex items-center justify-between pt-1 mt-1 border-t border-gray-100">
+                  <div className="flex items-center justify-between pt-1 mt-1 border-t border-border">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleToggleCompare(pin.id);
                       }}
-                      className={`text-[11px] font-semibold flex items-center gap-1 transition ${
-                        isComparing ? 'text-blue-600 font-bold' : 'text-gray-500 hover:text-gray-900'
+                      className={`text-[11px] font-semibold flex items-center gap-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded ${
+                        isComparing ? 'text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={isComparing}
                         onChange={() => {}}
-                        className="rounded text-blue-600 w-3.5 h-3.5"
+                        className="rounded accent-primary w-3.5 h-3.5"
                       />
                       Compare
                     </button>
@@ -316,7 +317,7 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
                         e.stopPropagation();
                         onSelectProperty?.(pin.id);
                       }}
-                      className="text-[11px] font-semibold text-blue-600 hover:underline"
+                      className="text-[11px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                     >
                       View Details →
                     </button>

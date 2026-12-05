@@ -11,23 +11,23 @@ const ProfileCard = ({ userName }) => {
     const t = useTranslation();
     const router = useRouter();
     return (
-        <div className="relative bg-black rounded-2xl text-white w-full h-fit overflow-hidden shadow-2xl">
+        <div className="relative bg-slate-950 dark:bg-card border border-border/60 rounded-2xl text-white w-full h-fit overflow-hidden shadow-card">
 
             {/* Top Section - Greeting */}
             <div className="p-8 lg:p-12 relative z-10">
                 <h1 className="text-[20px] md:text-[36px] lg:text-[48px] font-bold mb-4 leading-tight line-clamp-2">
                     {t("hy")}, {userName}
                 </h1>
-                <p className="text-md md:text-lg text-gray-300 leading-relaxed z-50">
+                <p className="text-md md:text-lg text-slate-300 leading-relaxed z-50">
                     {t("manageYourProfileAndViewProperty")}
                 </p>
             </div>
 
             {/* Bottom Section - Button + Image */}
             <div className="relative p-6 rounded-b-2xl flex items-center min-h-[200px] md:min-h-[260px] after:content-[''] 
-            after:absolute after:bottom-0 after:left-0 after:w-full after:h-[120px] md:after:h-[160px] after:bg-white/10 after:rounded-b-2xl">
+            after:absolute after:bottom-0 after:start-0 after:w-full after:h-[120px] md:after:h-[160px] after:bg-white/10 after:rounded-b-2xl">
                 {/* Add Property Button */}
-                <button className="bg-white text-black p-2 md:py-3 md:px-4 rounded-[8px] flex items-center gap-2 z-20 text-base md:text-xl font-medium absolute right-5 left-auto md:left-5 md:right-auto bottom-10"
+                <button className="bg-background text-foreground hover:bg-background/90 p-2 md:py-3 md:px-4 rounded-xl flex items-center gap-2 z-20 text-base md:text-xl font-medium absolute end-5 start-auto md:start-5 md:end-auto bottom-10 shadow-soft-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={(e) => handlePackageCheck(e, PackageTypes.PROPERTY_LIST, router, null, null, true, null, t)}>
                     <div className="w-5 h-5 rounded-full flex items-center justify-center ">
                         <Plus size={20} />
@@ -36,7 +36,7 @@ const ProfileCard = ({ userName }) => {
                 </button>
 
                 {/* Building Image */}
-                <div className="absolute bottom-0 right-0 w-[466px] z-10 h-[200px] md:h-[344px]">
+                <div className="absolute bottom-0 end-0 w-[466px] z-10 h-[200px] md:h-[344px]">
                     {/* Uncomment this and add your image path */}
                     <ImageWithPlaceholder
                         priority={true}

@@ -105,8 +105,8 @@ const ChangeStatus = ({
   };
 
   return (
-    <div className={"mb-4 w-full rounded-2xl border bg-white"}>
-      <div className="border-b px-4 py-3">
+    <div className={"mb-4 w-full rounded-2xl border border-border bg-card text-card-foreground shadow-card"}>
+      <div className="border-b border-border px-4 py-3">
         <h2 className="blackTextColor text-base font-extrabold">
           {type === "project"
             ? t("changeProjectStatus")
@@ -122,7 +122,7 @@ const ChangeStatus = ({
             {t("status")}
           </label>
           <Select value={status} onValueChange={handleStatusChange}>
-            <SelectTrigger className="!secondryTextColor h-10 w-full rounded-md border bg-white focus:ring-0 focus:ring-offset-0">
+            <SelectTrigger className="!secondryTextColor h-10 w-full rounded-xl border border-input bg-background focus:ring-0 focus:ring-offset-0">
               <SelectValue placeholder="Select status" />
             </SelectTrigger>
             <SelectContent>
@@ -140,7 +140,7 @@ const ChangeStatus = ({
         </div>
         <button
           onClick={handleSave}
-          className="brandBg h-11 w-full rounded-md font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-90"
+          className="brandBg h-11 w-full rounded-xl font-medium text-primary-foreground transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           disabled={status === initialStatus}
         >
           {t("save")}

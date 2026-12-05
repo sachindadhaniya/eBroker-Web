@@ -184,9 +184,9 @@ export default function PublicProjectMicrosite({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
         <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-slate-600 font-medium text-sm">Loading Flagship Project Microsite...</p>
+        <p className="text-muted-foreground font-medium text-sm">Loading Flagship Project Microsite...</p>
       </div>
     );
   }
@@ -245,7 +245,7 @@ export default function PublicProjectMicrosite({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen bg-background text-foreground antialiased selection:bg-emerald-500 selection:text-white">
       {/* Inject SEO JSON-LD Structured Data */}
       {proj.json_ld_schema && (
         <script
@@ -263,7 +263,7 @@ export default function PublicProjectMicrosite({
           </span>
           <button
             onClick={() => setShowReraModal(true)}
-            className="ml-auto text-emerald-300 hover:text-white underline font-semibold flex items-center gap-1 shrink-0"
+            className="ms-auto text-emerald-300 hover:text-white underline font-semibold flex items-center gap-1 shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span>Verify on State Portal</span>
             <ExternalLink className="w-3 h-3" />
@@ -285,7 +285,7 @@ export default function PublicProjectMicrosite({
 
                 <button
                   onClick={() => setShowReraModal(true)}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm transition"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   ✓ RERA Verified Badge
@@ -340,7 +340,7 @@ export default function PublicProjectMicrosite({
               <div className="flex flex-wrap items-center gap-3 pt-4">
                 <button
                   onClick={() => setShowBrochureModal(true)}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-6 py-3 rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-900/30 transition transform hover:-translate-y-0.5"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-6 py-3 rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-900/30 transition transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Download className="w-4 h-4" />
                   Download Official Brochure
@@ -348,7 +348,7 @@ export default function PublicProjectMicrosite({
 
                 <button
                   onClick={() => setShowWhatsappModal(true)}
-                  className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/50 font-bold text-sm px-6 py-3 rounded-xl flex items-center gap-2 transition"
+                  className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/50 font-bold text-sm px-6 py-3 rounded-xl flex items-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <MessageSquare className="w-4 h-4 text-emerald-400" />
                   Get Unit Cost Sheet on WhatsApp
@@ -358,25 +358,25 @@ export default function PublicProjectMicrosite({
 
             {/* Right Media Player / Showcase Column */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-2xl overflow-hidden bg-slate-800 border border-white/15 shadow-2xl aspect-[4/3]">
+              <div className="relative rounded-2xl overflow-hidden bg-slate-800 border border-white/15 shadow-soft-lg aspect-[4/3]">
                 {/* Media Switcher Tabs */}
-                <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 bg-black/60 backdrop-blur-md p-1 rounded-lg border border-white/10 text-xs">
+                <div className="absolute top-3 start-3 z-10 flex items-center gap-1.5 bg-black/60 backdrop-blur-md p-1 rounded-xl border border-white/10 text-xs">
                   <button
                     onClick={() => setActiveMediaTab('photos')}
-                    className={`px-3 py-1 rounded-md font-semibold transition ${activeMediaTab === 'photos' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'}`}
+                    className={`px-3 py-1 rounded-lg font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeMediaTab === 'photos' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'}`}
                   >
                     Photos
                   </button>
                   <button
                     onClick={() => setActiveMediaTab('drone')}
-                    className={`px-3 py-1 rounded-md font-semibold flex items-center gap-1 transition ${activeMediaTab === 'drone' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'}`}
+                    className={`px-3 py-1 rounded-lg font-semibold flex items-center gap-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeMediaTab === 'drone' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'}`}
                   >
                     <Play className="w-3 h-3" />
                     Drone Video
                   </button>
                   <button
                     onClick={() => setActiveMediaTab('360')}
-                    className={`px-3 py-1 rounded-md font-semibold flex items-center gap-1 transition ${activeMediaTab === '360' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'}`}
+                    className={`px-3 py-1 rounded-lg font-semibold flex items-center gap-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeMediaTab === '360' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'}`}
                   >
                     <Eye className="w-3 h-3" />
                     360° Tour
@@ -438,7 +438,7 @@ export default function PublicProjectMicrosite({
       </section>
 
       {/* STICKY NAVIGATION BAR */}
-      <nav className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+      <nav className="sticky top-0 z-30 bg-card/95 backdrop-blur-md border-b border-border shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar py-3">
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -447,7 +447,7 @@ export default function PublicProjectMicrosite({
                   key={link.id}
                   href={`#${link.id}`}
                   onClick={() => setActiveNav(link.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${activeNav === link.id ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeNav === link.id ? 'bg-emerald-600 text-white shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
                 >
                   {link.label}
                 </a>
@@ -458,14 +458,14 @@ export default function PublicProjectMicrosite({
             <div className="hidden lg:flex items-center gap-2 shrink-0">
               <button
                 onClick={() => setShowWhatsappModal(true)}
-                className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition"
+                className="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 Cost Sheet
               </button>
               <button
                 onClick={() => setShowBrochureModal(true)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Download className="w-3.5 h-3.5" />
                 Brochure
@@ -478,63 +478,63 @@ export default function PublicProjectMicrosite({
       {/* MAIN CONTENT BODY */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
         {/* SECTION 1: OVERVIEW & QUICK HIGHLIGHTS */}
-        <section id="overview" className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-emerald-600" />
+        <section id="overview" className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 border border-border shadow-card">
+          <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             Project Overview & Master Plan
           </h2>
-          <p className="text-slate-600 text-sm leading-relaxed mb-6">
+          <p className="text-muted-foreground text-sm leading-relaxed mb-6">
             {proj.description}
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <span className="text-xs text-slate-500 font-medium block">Total Towers</span>
-              <span className="text-lg font-bold text-slate-900">{proj.inventory_stats?.total_towers} High-Rise Wings</span>
+            <div className="bg-muted/50 p-4 rounded-xl border border-border">
+              <span className="text-xs text-muted-foreground font-medium block">Total Towers</span>
+              <span className="text-lg font-bold text-foreground">{proj.inventory_stats?.total_towers} High-Rise Wings</span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <span className="text-xs text-slate-500 font-medium block">Available Units</span>
-              <span className="text-lg font-bold text-emerald-600">{proj.inventory_stats?.available_units} / {proj.inventory_stats?.total_units}</span>
+            <div className="bg-muted/50 p-4 rounded-xl border border-border">
+              <span className="text-xs text-muted-foreground font-medium block">Available Units</span>
+              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{proj.inventory_stats?.available_units} / {proj.inventory_stats?.total_units}</span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <span className="text-xs text-slate-500 font-medium block">Price Range</span>
-              <span className="text-lg font-bold text-slate-900">
+            <div className="bg-muted/50 p-4 rounded-xl border border-border">
+              <span className="text-xs text-muted-foreground font-medium block">Price Range</span>
+              <span className="text-lg font-bold text-foreground">
                 {formatInr(proj.inventory_stats?.min_all_inclusive_price || 4800000)} - {formatInr(proj.inventory_stats?.max_all_inclusive_price || 14000000)}
               </span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <span className="text-xs text-slate-500 font-medium block">Project Stage</span>
-              <span className="text-lg font-bold text-slate-900">{proj.project_stage?.replace('_', ' ')}</span>
+            <div className="bg-muted/50 p-4 rounded-xl border border-border">
+              <span className="text-xs text-muted-foreground font-medium block">Project Stage</span>
+              <span className="text-lg font-bold text-foreground">{proj.project_stage?.replace('_', ' ')}</span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <span className="text-xs text-slate-500 font-medium block">RERA Status</span>
-              <span className="text-lg font-bold text-emerald-600">✓ Registered</span>
+            <div className="bg-muted/50 p-4 rounded-xl border border-border">
+              <span className="text-xs text-muted-foreground font-medium block">RERA Status</span>
+              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">✓ Registered</span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <span className="text-xs text-slate-500 font-medium block">Handover Target</span>
-              <span className="text-lg font-bold text-slate-900">{proj.rera_compliance?.valid_until}</span>
+            <div className="bg-muted/50 p-4 rounded-xl border border-border">
+              <span className="text-xs text-muted-foreground font-medium block">Handover Target</span>
+              <span className="text-lg font-bold text-foreground">{proj.rera_compliance?.valid_until}</span>
             </div>
           </div>
         </section>
 
         {/* SECTION 2: UNIT FLOOR PLANS & PRICING */}
-        <section id="floor-plans" className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <section id="floor-plans" className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 border border-border shadow-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Unit Configurations & Pricing Cards
               </h2>
-              <p className="text-xs text-slate-500 mt-1">Carpet areas verified per Gujarat RERA rules.</p>
+              <p className="text-xs text-muted-foreground mt-1">Carpet areas verified per Gujarat RERA rules.</p>
             </div>
 
             {/* BHK Filter */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
+            <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl self-start">
               {['ALL', '2 BHK', '3 BHK', '4 BHK Penthouse'].map((bhk) => (
                 <button
                   key={bhk}
                   onClick={() => setSelectedBhk(bhk)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${selectedBhk === bhk ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedBhk === bhk ? 'bg-emerald-600 text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   {bhk}
                 </button>
@@ -546,17 +546,17 @@ export default function PublicProjectMicrosite({
             {(proj.inventory_stats?.configurations || [])
               .filter((c: any) => selectedBhk === 'ALL' || c.bhk_type === selectedBhk)
               .map((cfg: any, idx: number) => (
-                <div key={idx} className="rounded-xl border border-slate-200 overflow-hidden hover:shadow-md transition bg-white flex flex-col">
-                  <div className="bg-slate-100 h-44 relative flex items-center justify-center border-b border-slate-200 p-4">
+                <div key={idx} className="rounded-2xl border border-border overflow-hidden hover:shadow-card transition bg-card flex flex-col">
+                  <div className="bg-muted/70 h-44 relative flex items-center justify-center border-b border-border p-4">
                     <img
                       src={`https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80`}
                       alt={cfg.bhk_type}
-                      className="max-h-full object-contain mix-blend-multiply opacity-80"
+                      className="max-h-full object-contain opacity-90 rounded-lg"
                     />
-                    <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-slate-800 text-xs font-bold px-2.5 py-1 rounded-md border border-slate-200 shadow-sm">
+                    <span className="absolute top-3 start-3 bg-card/90 backdrop-blur-sm text-foreground text-xs font-bold px-2.5 py-1 rounded-lg border border-border shadow-sm">
                       {cfg.bhk_type}
                     </span>
-                    <span className="absolute bottom-3 right-3 bg-emerald-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-sm">
+                    <span className="absolute bottom-3 end-3 bg-emerald-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-md shadow-sm">
                       {cfg.count} Units Built
                     </span>
                   </div>
@@ -564,24 +564,24 @@ export default function PublicProjectMicrosite({
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div>
                       <div className="flex items-baseline justify-between mb-1">
-                        <span className="text-xs text-slate-500 font-medium">Starting from</span>
-                        <span className="text-lg font-black text-emerald-600">
+                        <span className="text-xs text-muted-foreground font-medium">Starting from</span>
+                        <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
                           {formatInr(cfg.starting_price)}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-600 flex items-center justify-between border-t border-slate-100 pt-2">
+                      <div className="text-xs text-muted-foreground flex items-center justify-between border-t border-border pt-2">
                         <span>RERA Carpet Area</span>
-                        <strong className="text-slate-800">{cfg.carpet_range}</strong>
+                        <strong className="text-foreground">{cfg.carpet_range}</strong>
                       </div>
                     </div>
 
-                    <div className="space-y-2 pt-2 border-t border-slate-100">
+                    <div className="space-y-2 pt-2 border-t border-border">
                       <button
                         onClick={() => {
                           setPreferredBhk(cfg.bhk_type);
                           setShowWhatsappModal(true);
                         }}
-                        className="w-full py-2 px-3 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center gap-1.5 transition"
+                        className="w-full py-2 px-3 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center justify-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         Get Cost Sheet on WhatsApp
@@ -591,7 +591,7 @@ export default function PublicProjectMicrosite({
                           setPreferredBhk(cfg.bhk_type);
                           setShowBrochureModal(true);
                         }}
-                        className="w-full py-2 px-3 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1.5 transition"
+                        className="w-full py-2 px-3 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Download Unit Cutaway Plan
@@ -604,16 +604,16 @@ export default function PublicProjectMicrosite({
         </section>
 
         {/* SECTION 3: LIVE TOWER STACK MATRIX EMBED */}
-        <section id="tower-stack" className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <section id="tower-stack" className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 border border-border shadow-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Live Tower Stack Inventory Matrix
               </h2>
-              <p className="text-xs text-slate-500 mt-1">Real-time floor-by-floor unit status with pessimistic concurrency locking.</p>
+              <p className="text-xs text-muted-foreground mt-1">Real-time floor-by-floor unit status with pessimistic concurrency locking.</p>
             </div>
-            <div className="flex items-center gap-3 text-xs font-semibold">
+            <div className="flex items-center gap-3 text-xs font-semibold text-foreground">
               <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500" /> Available</span>
               <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-amber-500" /> On 60m Hold</span>
               <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-blue-500" /> Booked</span>
@@ -628,14 +628,14 @@ export default function PublicProjectMicrosite({
         </section>
 
         {/* SECTION 4: AMENITIES GROUPED INTO 7 INDIAN CATEGORIES */}
-        <section id="amenities" className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <section id="amenities" className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 border border-border shadow-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Lifestyle Amenities (7 Standard Categories)
               </h2>
-              <p className="text-xs text-slate-500 mt-1">Curated amenities designed for healthy multi-generational living.</p>
+              <p className="text-xs text-muted-foreground mt-1">Curated amenities designed for healthy multi-generational living.</p>
             </div>
           </div>
 
@@ -677,15 +677,15 @@ export default function PublicProjectMicrosite({
                 amenities: ['High-Speed OTIS Elevators', '100% DG Power Backup', '24-Hour Pressurized Water Supply', 'Piped Natural Gas (PNG)'],
               },
             ]).map((cat: any, idx: number) => (
-              <div key={idx} className="bg-slate-50/70 p-5 rounded-xl border border-slate-200/80 hover:border-emerald-300 transition">
-                <h4 className="font-bold text-slate-900 text-sm mb-3 flex items-center gap-2">
+              <div key={idx} className="bg-muted/50 p-5 rounded-xl border border-border hover:border-emerald-500/50 transition">
+                <h4 className="font-bold text-foreground text-sm mb-3 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   {cat.title}
                 </h4>
                 <ul className="space-y-2">
                   {cat.amenities.map((item: string, i: number) => (
-                    <li key={i} className="text-xs text-slate-600 flex items-start gap-2">
-                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-2">
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -696,21 +696,21 @@ export default function PublicProjectMicrosite({
         </section>
 
         {/* SECTION 5: CONSTRUCTION TIMELINE */}
-        <section id="construction-tracker" className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <section id="construction-tracker" className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 border border-border shadow-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <Activity className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                <Activity className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Construction Milestone Tracker & Site Inspection Photos
               </h2>
-              <p className="text-xs text-slate-500 mt-1">Date-stamped photographic progress reports direct from project engineers.</p>
+              <p className="text-xs text-muted-foreground mt-1">Date-stamped photographic progress reports direct from project engineers.</p>
             </div>
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-3.5 py-1.5 rounded-lg font-bold">
+            <div className="bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs px-3.5 py-1.5 rounded-xl font-bold">
               Current Overall Progress: {proj.construction_timeline?.latest_progress_pct || 65}%
             </div>
           </div>
 
-          <div className="relative border-l-2 border-emerald-500 ml-4 pl-6 space-y-6">
+          <div className="relative border-s-2 border-emerald-500 ms-4 ps-6 space-y-6">
             {(proj.construction_timeline?.milestones || [
               {
                 title: 'Superstructure 12th Floor Slab Cast Complete',
@@ -728,14 +728,14 @@ export default function PublicProjectMicrosite({
               },
             ]).map((ms: any, i: number) => (
               <div key={i} className="relative">
-                <span className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-white border-4 border-emerald-600" />
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <span className="absolute -start-[31px] top-1 w-4 h-4 rounded-full bg-card border-4 border-emerald-600" />
+                <div className="bg-muted/50 p-4 rounded-xl border border-border">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <h4 className="font-bold text-slate-900 text-sm">{ms.title}</h4>
-                    <span className="text-xs font-mono text-slate-500">{ms.date_stamped}</span>
+                    <h4 className="font-bold text-foreground text-sm">{ms.title}</h4>
+                    <span className="text-xs font-mono text-muted-foreground">{ms.date_stamped}</span>
                   </div>
-                  <div className="text-xs text-emerald-700 font-semibold mb-2">Stage: {ms.milestone_stage} ({ms.progress_percentage}% Done)</div>
-                  <p className="text-xs text-slate-600">{ms.description}</p>
+                  <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-2">Stage: {ms.milestone_stage} ({ms.progress_percentage}% Done)</div>
+                  <p className="text-xs text-muted-foreground">{ms.description}</p>
                 </div>
               </div>
             ))}
@@ -743,42 +743,42 @@ export default function PublicProjectMicrosite({
         </section>
 
         {/* SECTION 6: INTERACTIVE CLP PAYMENT SCHEDULE & EMI BREAKDOWN WIDGET */}
-        <section id="clp-emi-calculator" className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-emerald-600" />
+        <section id="clp-emi-calculator" className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 border border-border shadow-card">
+          <h2 className="text-xl font-bold text-foreground mb-2 flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             Interactive CLP Payment Schedule & EMI Breakdown Widget
           </h2>
-          <p className="text-xs text-slate-500 mb-6">
+          <p className="text-xs text-muted-foreground mb-6">
             RERA Section 13-compliant payment linked strictly to verified structural construction milestones.
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* CLP Schedule List */}
             <div className="lg:col-span-7 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
                 Construction-Linked Payment Plan (CLP)
               </h4>
               {(proj.clp_payment_schedule || []).map((step: any, i: number) => (
-                <div key={i} className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-4">
+                <div key={i} className="bg-muted/50 p-3.5 rounded-xl border border-border flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">
                       {step.stage_no || i + 1}
                     </span>
                     <div>
-                      <div className="text-xs font-bold text-slate-800">{step.milestone_title}</div>
-                      {step.notes && <div className="text-[11px] text-slate-500">{step.notes}</div>}
+                      <div className="text-xs font-bold text-foreground">{step.milestone_title}</div>
+                      {step.notes && <div className="text-[11px] text-muted-foreground">{step.notes}</div>}
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-sm font-black text-emerald-600">{step.percentage}%</div>
-                    <div className="text-[10px] text-slate-400 font-medium">Cum: {step.cumulative_pct || ''}%</div>
+                  <div className="text-end shrink-0">
+                    <div className="text-sm font-black text-emerald-600 dark:text-emerald-400">{step.percentage}%</div>
+                    <div className="text-[10px] text-muted-foreground font-medium">Cum: {step.cumulative_pct || ''}%</div>
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Interactive Loan EMI Calculator */}
-            <div className="lg:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-xl space-y-5">
+            <div className="lg:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-soft-lg space-y-5">
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <h4 className="font-bold text-sm text-white flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-emerald-400" />
@@ -860,31 +860,31 @@ export default function PublicProjectMicrosite({
         </section>
 
         {/* SECTION 7: BUILDER TRACK RECORD & PROMOTER PROFILE */}
-        <section id="builder-track-record" className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <section id="builder-track-record" className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 border border-border shadow-card">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 Developer Track Record & Corporate Credentials
               </h2>
-              <p className="text-xs text-slate-500 mt-1">Direct verification with registered builder entity.</p>
+              <p className="text-xs text-muted-foreground mt-1">Direct verification with registered builder entity.</p>
             </div>
-            <span className="bg-emerald-50 text-emerald-800 text-xs px-3 py-1 rounded-full border border-emerald-200 font-bold">
+            <span className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs px-3 py-1 rounded-full border border-emerald-500/30 font-bold">
               ✓ Direct Builder Sales Desk
             </span>
           </div>
 
-          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="bg-muted/50 p-6 rounded-xl border border-border flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center font-black text-xl text-emerald-700 shadow-sm shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-card border border-border flex items-center justify-center font-black text-xl text-emerald-600 dark:text-emerald-400 shadow-sm shrink-0">
                 {proj.builder_track_record?.name?.slice(0, 2).toUpperCase() || 'SI'}
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 text-lg">{proj.builder_track_record?.name}</h3>
-                <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-1">
+                <h3 className="font-bold text-foreground text-lg">{proj.builder_track_record?.name}</h3>
+                <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-2 mt-1">
                   <span>Est. {proj.builder_track_record?.established_year}</span>
                   <span>•</span>
-                  <span>Trust Score: <strong className="text-emerald-600">{proj.builder_track_record?.trust_score}/100</strong></span>
+                  <span>Trust Score: <strong className="text-emerald-600 dark:text-emerald-400">{proj.builder_track_record?.trust_score}/100</strong></span>
                   <span>•</span>
                   <span>RERA Registered Promoter</span>
                 </div>
@@ -893,13 +893,13 @@ export default function PublicProjectMicrosite({
 
             <div className="flex items-center gap-6 text-center shrink-0">
               <div>
-                <div className="text-2xl font-black text-slate-900">{proj.builder_track_record?.completed_projects_count}</div>
-                <div className="text-[11px] text-slate-500 uppercase font-semibold">Delivered Projects</div>
+                <div className="text-2xl font-black text-foreground">{proj.builder_track_record?.completed_projects_count}</div>
+                <div className="text-[11px] text-muted-foreground uppercase font-semibold">Delivered Projects</div>
               </div>
-              <div className="w-px h-8 bg-slate-200" />
+              <div className="w-px h-8 bg-border" />
               <div>
-                <div className="text-2xl font-black text-emerald-600">{proj.builder_track_record?.ongoing_projects_count}</div>
-                <div className="text-[11px] text-slate-500 uppercase font-semibold">Under Construction</div>
+                <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{proj.builder_track_record?.ongoing_projects_count}</div>
+                <div className="text-[11px] text-muted-foreground uppercase font-semibold">Under Construction</div>
               </div>
             </div>
           </div>
@@ -909,50 +909,50 @@ export default function PublicProjectMicrosite({
       {/* RERA VERIFIED MODAL */}
       {showReraModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-slate-100">
+          <div className="bg-card text-card-foreground rounded-2xl max-w-md w-full p-6 shadow-soft-lg relative border border-border">
             <button
               onClick={() => setShowReraModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+              className="absolute top-4 end-4 text-muted-foreground hover:text-foreground rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 text-base">Government RERA Verification</h3>
-                <p className="text-xs text-slate-500">Official Gujarat Real Estate Regulatory Authority</p>
+                <h3 className="font-bold text-foreground text-base">Government RERA Verification</h3>
+                <p className="text-xs text-muted-foreground">Official Gujarat Real Estate Regulatory Authority</p>
               </div>
             </div>
 
-            <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-700 mb-5">
+            <div className="space-y-3 bg-muted/50 p-4 rounded-xl border border-border text-xs text-foreground mb-5">
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">RERA Registration No</span>
-                <strong className="text-slate-900 font-mono text-sm">{proj.rera_compliance?.rera_number}</strong>
+                <span className="text-muted-foreground block text-[10px] uppercase font-bold">RERA Registration No</span>
+                <strong className="text-foreground font-mono text-sm">{proj.rera_compliance?.rera_number}</strong>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Registered Promoter</span>
-                <strong className="text-slate-900">{proj.rera_compliance?.promoter_name}</strong>
+                <span className="text-muted-foreground block text-[10px] uppercase font-bold">Registered Promoter</span>
+                <strong className="text-foreground">{proj.rera_compliance?.promoter_name}</strong>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Validity / Completion Target</span>
-                <strong className="text-slate-900">{proj.rera_compliance?.valid_until}</strong>
+                <span className="text-muted-foreground block text-[10px] uppercase font-bold">Validity / Completion Target</span>
+                <strong className="text-foreground">{proj.rera_compliance?.valid_until}</strong>
               </div>
             </div>
 
             <div className="space-y-2">
               <button
                 onClick={() => window.open(proj.rera_compliance?.rera_state_portal_url || 'https://gujrera.gujarat.gov.in', '_blank')}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span>Verify Live on GujRERA Portal</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setShowReraModal(false)}
-                className="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 text-center"
+                className="w-full py-2 text-xs font-semibold text-muted-foreground hover:text-foreground text-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Close
               </button>
@@ -964,46 +964,46 @@ export default function PublicProjectMicrosite({
       {/* OTP-GATED BROCHURE DOWNLOAD MODAL */}
       {showBrochureModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-slate-100">
+          <div className="bg-card text-card-foreground rounded-2xl max-w-md w-full p-6 shadow-soft-lg relative border border-border">
             <button
               onClick={() => setShowBrochureModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+              className="absolute top-4 end-4 text-muted-foreground hover:text-foreground rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <Download className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 text-base">Download Official Brochure</h3>
-                <p className="text-xs text-slate-500">Instant PDF download with full specs & floor cuts</p>
+                <h3 className="font-bold text-foreground text-base">Download Official Brochure</h3>
+                <p className="text-xs text-muted-foreground">Instant PDF download with full specs & floor cuts</p>
               </div>
             </div>
 
             {leadSuccessMsg ? (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl text-xs text-center font-bold">
+              <div className="bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 p-4 rounded-xl text-xs text-center font-bold">
                 ✓ {leadSuccessMsg}
               </div>
             ) : (
               <form onSubmit={handleDownloadBrochure} className="space-y-3.5">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Your Full Name</label>
+                  <label className="text-xs font-bold text-foreground block mb-1">Your Full Name</label>
                   <input
                     type="text"
                     required
                     placeholder="Enter your name"
                     value={buyerName}
                     onChange={(e) => setBuyerName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-background border border-input text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Mobile Number (WhatsApp Enabled)</label>
+                  <label className="text-xs font-bold text-foreground block mb-1">Mobile Number (WhatsApp Enabled)</label>
                   <div className="flex gap-2">
-                    <span className="bg-slate-100 border border-slate-300 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-600">
+                    <span className="bg-muted border border-input px-2.5 py-2 rounded-xl text-xs font-semibold text-muted-foreground">
                       +91
                     </span>
                     <input
@@ -1012,34 +1012,34 @@ export default function PublicProjectMicrosite({
                       placeholder="98765 43210"
                       value={buyerMobile}
                       onChange={(e) => setBuyerMobile(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                      className="w-full px-3 py-2 text-xs rounded-xl bg-background border border-input text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Email Address (Optional)</label>
+                  <label className="text-xs font-bold text-foreground block mb-1">Email Address (Optional)</label>
                   <input
                     type="email"
                     placeholder="name@example.com"
                     value={buyerEmail}
                     onChange={(e) => setBuyerEmail(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-background border border-input text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
 
-                <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   Your privacy is 100% protected. Zero broker spam guarantee.
                 </div>
 
                 <button
                   type="submit"
                   disabled={leadSubmitting}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {leadSubmitting ? 'Verifying & Unlocking...' : 'Unlock & Download Official PDF'}
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </button>
               </form>
             )}
@@ -1050,46 +1050,46 @@ export default function PublicProjectMicrosite({
       {/* WHATSAPP GATED COST SHEET MODAL */}
       {showWhatsappModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-slate-100">
+          <div className="bg-card text-card-foreground rounded-2xl max-w-md w-full p-6 shadow-soft-lg relative border border-border">
             <button
               onClick={() => setShowWhatsappModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+              className="absolute top-4 end-4 text-muted-foreground hover:text-foreground rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <MessageSquare className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 text-base">Get All-Inclusive Cost Sheet</h3>
-                <p className="text-xs text-slate-500">Sent directly to your WhatsApp in seconds</p>
+                <h3 className="font-bold text-foreground text-base">Get All-Inclusive Cost Sheet</h3>
+                <p className="text-xs text-muted-foreground">Sent directly to your WhatsApp in seconds</p>
               </div>
             </div>
 
             {leadSuccessMsg ? (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl text-xs text-center font-bold">
+              <div className="bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 p-4 rounded-xl text-xs text-center font-bold">
                 ✓ {leadSuccessMsg}
               </div>
             ) : (
               <form onSubmit={handleSendWhatsappCostSheet} className="space-y-3.5">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Your Full Name</label>
+                  <label className="text-xs font-bold text-foreground block mb-1">Your Full Name</label>
                   <input
                     type="text"
                     required
                     placeholder="Enter your name"
                     value={buyerName}
                     onChange={(e) => setBuyerName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-background border border-input text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">WhatsApp Mobile Number</label>
+                  <label className="text-xs font-bold text-foreground block mb-1">WhatsApp Mobile Number</label>
                   <div className="flex gap-2">
-                    <span className="bg-slate-100 border border-slate-300 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-600">
+                    <span className="bg-muted border border-input px-2.5 py-2 rounded-xl text-xs font-semibold text-muted-foreground">
                       +91
                     </span>
                     <input
@@ -1098,17 +1098,17 @@ export default function PublicProjectMicrosite({
                       placeholder="98765 43210"
                       value={buyerMobile}
                       onChange={(e) => setBuyerMobile(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                      className="w-full px-3 py-2 text-xs rounded-xl bg-background border border-input text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Preferred Configuration</label>
+                  <label className="text-xs font-bold text-foreground block mb-1">Preferred Configuration</label>
                   <select
                     value={preferredBhk}
                     onChange={(e) => setPreferredBhk(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-background border border-input text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <option value="2 BHK">2 BHK Luxury (750 - 820 sq.ft)</option>
                     <option value="3 BHK">3 BHK Premium (1120 - 1380 sq.ft)</option>
@@ -1119,7 +1119,7 @@ export default function PublicProjectMicrosite({
                 <button
                   type="submit"
                   disabled={leadSubmitting}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {leadSubmitting ? 'Sending to WhatsApp...' : 'Send Verified Cost Sheet to WhatsApp'}
                   <MessageSquare className="w-3.5 h-3.5" />

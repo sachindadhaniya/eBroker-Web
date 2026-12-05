@@ -1,6 +1,5 @@
 
 import PanoramaViewerModal from './PanoramaViewerModal';
-import ScheduleTourModal from '../tours/ScheduleTourModal';
 import PropertyFloorPlanTabs from './PropertyFloorPlanTabs';
 import PropertyReviewsSection from './PropertyReviewsSection';
 import { useEffect, useRef, useState } from "react";
@@ -73,7 +72,6 @@ const FamilyCoShoppingRoomModal = dynamic(() => import("@/components/coshopping/
 const SundayTourPlannerModal = dynamic(() => import("@/components/tours/SundayTourPlannerModal"), { ssr: false });
 
 const PropertyDetails = () => {
-    const [showScheduleTourModal, setShowScheduleTourModal] = useState(false);
   const t = useTranslation();
   const router = useRouter();
   const dispatch = useDispatch();
@@ -732,11 +730,11 @@ const PropertyDetails = () => {
           {propertyDetails && <PropertyInfoBanner property={propertyDetails} />}
         </div>
       </div>
-      <div className="bg-white">
+      <div className="bg-background">
         <div className="container mx-auto px-4 py-10">
-          <div className="grid grid-cols-12 gap-3">
+          <div className="grid grid-cols-12 gap-5 lg:gap-6">
             {/* Property Gallery */}
-            <div className="col-span-12 h-full w-full rounded-lg xl:col-span-9">
+            <div className="col-span-12 h-full w-full rounded-2xl xl:col-span-9">
               {/* About Property */}
               {propertyDetails && propertyDetails?.description && (
                 <AboutProperty description={propertyDetails?.translated_description || propertyDetails?.description} />
@@ -768,14 +766,14 @@ const PropertyDetails = () => {
 
               {/* 360° Virtual Tour & Video Walkthrough Showcase */}
               {(imageURL || propertyDetails?.virtual_tour_url || propertyDetails?.video_link) && (
-                <div className="cardBg newBorder mb-6 flex flex-col rounded-2xl overflow-hidden border">
-                  <div className="blackTextColor border-b p-5 text-base font-bold md:text-xl flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
+                <div className="bg-card border border-border shadow-card mb-6 flex flex-col rounded-2xl overflow-hidden">
+                  <div className="text-foreground border-b border-border p-5 text-base font-bold md:text-xl flex items-center justify-between">
+                    <div className="flex items-center gap-2">
                       <span className="text-xl">🌐</span>
                       <span>{t("virtualTour") || "Virtual Tour & Video Walkthrough"}</span>
                     </div>
                     {propertyDetails?.virtual_tour_url && (
-                      <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                      <span className="text-xs bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                         360° Interactive
                       </span>
                     )}
@@ -843,31 +841,32 @@ const PropertyDetails = () => {
                 <div className="mb-6">
                   
                                         {/* Houzez-Parity Schedule a Tour Widget */}
-                                        <div className="mt-4 rounded-xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 text-emerald-900 shadow-sm">
+                                        <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 sm:p-5 text-foreground shadow-soft-xs">
                                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                                                 <div>
-                                                    <span className="inline-block rounded-full bg-emerald-600/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                                                    <span className="inline-block rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                                                         Tour This Property
                                                     </span>
-                                                    <h4 className="text-sm font-bold text-gray-900 mt-1">Schedule an In-Person or Live Video Walkthrough</h4>
-                                                    <p className="text-xs text-gray-600">Free expert accompaniment with instant gate-pass QR token</p>
+                                                    <h4 className="text-sm font-bold text-foreground mt-1">Schedule an In-Person or Live Video Walkthrough</h4>
+                                                    <p className="text-xs text-muted-foreground">Request an appointment for this property.</p>
                                                 </div>
                                                 <button
                                                     type="button"
-                                                    onClick={() => setShowScheduleTourModal(true)}
-                                                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shrink-0"
+                                                    onClick={() => {
+                                                        if (!userData) {
+                                                            showLoginSwal("oops", "plzLoginFirstToBook", () => setShowLoginModal(true), t);
+                                                            return;
+                                                        }
+                                                        setCurrentStep(2);
+                                                        setShowAppointmentModal(true);
+                                                    }}
+                                                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-xs hover:bg-emerald-700 transition inline-flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                 >
                                                     <Calendar className="w-4 h-4" />
                                                     <span>Schedule Showing</span>
                                                 </button>
                                             </div>
                                         </div>
-
-                                        <ScheduleTourModal
-                                            isOpen={showScheduleTourModal}
-                                            onClose={() => setShowScheduleTourModal(false)}
-                                            property={propertyDetails}
-                                        />
 
                                         <PropertyFloorPlanTabs property={propertyDetails} />
                                         {isModuleVisible('reviews', Boolean(userCurrentId)) && (
@@ -966,7 +965,7 @@ const PropertyDetails = () => {
             </div>
 
             {/* Sidebar */}
-            <div className="col-span-12 h-full w-full xl:col-span-3">
+            <div className="col-span-12 h-fit w-full xl:col-span-3 xl:sticky xl:top-24 xl:self-start">
               {/* Property Owner */}
               {propertyDetails && (
                 <OwnerDetailsCard
@@ -988,16 +987,16 @@ const PropertyDetails = () => {
               )}
 
               {/* Square29 Indian Marketplace & Diligence Action Hub */}
-              <div className="newBorder mb-6 rounded-2xl bg-gradient-to-b from-blue-50/60 via-white to-white p-4 shadow-sm border border-blue-100">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-blue-100">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold text-xs">
+              <div className="mb-6 rounded-2xl bg-card p-4 shadow-card border border-border">
+                <div className="flex items-center gap-2.5 mb-3 pb-2.5 border-b border-border">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold text-xs shrink-0">
                     ✓
                   </span>
                   <div>
-                    <h4 className="text-sm font-bold text-gray-900 leading-tight">
+                    <h4 className="text-sm font-bold text-foreground leading-tight">
                       {t("Marketplace & Diligence Hub")}
                     </h4>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-[11px] text-muted-foreground">
                       {t("Verified RERA, Escrow & Title Diligence")}
                     </p>
                   </div>
@@ -1014,7 +1013,7 @@ const PropertyDetails = () => {
                       }
                       setIsTokenModalOpen(true);
                     }}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-sm shadow-sm hover:from-emerald-700 hover:to-teal-700 transition"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-sm shadow-soft-xs hover:from-emerald-700 hover:to-teal-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex items-center gap-3 text-start">
                       <span className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
@@ -1032,19 +1031,19 @@ const PropertyDetails = () => {
                   <button
                     type="button"
                     onClick={() => setIsVaultModalOpen(true)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 text-gray-800 font-medium text-sm hover:bg-gray-50 hover:border-gray-300 transition"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-background border border-border text-foreground font-medium text-sm hover:bg-accent/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex items-center gap-3 text-start">
-                      <span className="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-lg bg-muted text-foreground flex items-center justify-center shrink-0">
                         <Lock className="w-4 h-4" />
                       </span>
                       <div>
-                        <div className="leading-tight font-semibold text-gray-900 text-xs sm:text-sm">{t("Document Title Vault")}</div>
-                        <div className="text-[11px] text-gray-500">{t("7/12 Satbara, Index II & Deeds")}</div>
+                        <div className="leading-tight font-semibold text-foreground text-xs sm:text-sm">{t("Document Title Vault")}</div>
+                        <div className="text-[11px] text-muted-foreground">{t("7/12 Satbara, Index II & Deeds")}</div>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold shrink-0">
-                      Inspect <ArrowRight className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 text-xs text-primary font-semibold shrink-0">
+                      Inspect <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </span>
                   </button>
 
@@ -1052,19 +1051,19 @@ const PropertyDetails = () => {
                   <button
                     type="button"
                     onClick={() => setIsCalcModalOpen(true)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 text-gray-800 font-medium text-sm hover:bg-gray-50 hover:border-gray-300 transition"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-background border border-border text-foreground font-medium text-sm hover:bg-accent/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex items-center gap-3 text-start">
-                      <span className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                         <Calculator className="w-4 h-4" />
                       </span>
                       <div>
-                        <div className="leading-tight font-semibold text-gray-900 text-xs sm:text-sm">{t("EMI & Stamp Duty Calc")}</div>
-                        <div className="text-[11px] text-gray-500">{t("State Circle Rates & Yield")}</div>
+                        <div className="leading-tight font-semibold text-foreground text-xs sm:text-sm">{t("EMI & Stamp Duty Calc")}</div>
+                        <div className="text-[11px] text-muted-foreground">{t("State Circle Rates & Yield")}</div>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs text-indigo-600 font-semibold shrink-0">
-                      Calculate <ArrowRight className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">
+                      Calculate <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </span>
                   </button>
 
@@ -1077,19 +1076,19 @@ const PropertyDetails = () => {
                   <button
                     type="button"
                     onClick={() => setIsPhoneUnlockOpen(true)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-emerald-200 text-emerald-800 font-medium text-sm hover:bg-emerald-50 transition"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-medium text-sm hover:bg-emerald-500/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex items-center gap-3 text-start">
-                      <span className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                         <Smartphone className="w-4 h-4" />
                       </span>
                       <div>
                         <div className="leading-tight font-semibold text-xs sm:text-sm">{t("Reveal Seller Phone (OTP)")}</div>
-                        <div className="text-[11px] text-emerald-600">{t("Anti-Spam Verified Contact")}</div>
+                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400">{t("Anti-Spam Verified Contact")}</div>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0">
-                      Unlock <ArrowRight className="w-3.5 h-3.5" />
+                      Unlock <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </span>
                   </button>
 
@@ -1097,19 +1096,19 @@ const PropertyDetails = () => {
                   <button
                     type="button"
                     onClick={() => setIsCoShoppingOpen(true)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-purple-200 text-purple-900 font-medium text-sm hover:bg-purple-50 transition"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-purple-500/10 border border-purple-500/25 text-purple-700 dark:text-purple-300 font-medium text-sm hover:bg-purple-500/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex items-center gap-3 text-start">
-                      <span className="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                         <Users className="w-4 h-4" />
                       </span>
                       <div>
                         <div className="leading-tight font-semibold text-xs sm:text-sm">{t("Family Co-Shopping Room")}</div>
-                        <div className="text-[11px] text-purple-600">{t("Vote & Share with Family")}</div>
+                        <div className="text-[11px] text-purple-600 dark:text-purple-400">{t("Vote & Share with Family")}</div>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0">
-                      Open <ArrowRight className="w-3.5 h-3.5" />
+                      Open <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </span>
                   </button>
 
@@ -1117,19 +1116,19 @@ const PropertyDetails = () => {
                   <button
                     type="button"
                     onClick={() => setIsSundayTourOpen(true)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white border border-blue-200 text-blue-900 font-medium text-sm hover:bg-blue-50 transition"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-blue-500/10 border border-blue-500/25 text-blue-700 dark:text-blue-300 font-medium text-sm hover:bg-blue-500/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex items-center gap-3 text-start">
-                      <span className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                         <Map className="w-4 h-4" />
                       </span>
                       <div>
                         <div className="leading-tight font-semibold text-xs sm:text-sm">{t("Sunday Tour Route Planner")}</div>
-                        <div className="text-[11px] text-blue-600">{t("Optimized Visit Itinerary")}</div>
+                        <div className="text-[11px] text-blue-600 dark:text-blue-400">{t("Optimized Visit Itinerary")}</div>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold shrink-0">
-                      Plan <ArrowRight className="w-3.5 h-3.5" />
+                      Plan <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </span>
                   </button>
 
@@ -1137,10 +1136,10 @@ const PropertyDetails = () => {
                   <button
                     type="button"
                     onClick={() => setIsReportSoldOpen(true)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-700 font-medium text-xs hover:bg-rose-100 transition"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 font-medium text-xs hover:bg-rose-500/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="inline-flex items-center gap-2">
-                      <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                       {t("Report Sold Out / Wrong Info")}
                     </span>
                     <span className="font-semibold">Flag</span>
@@ -1151,26 +1150,29 @@ const PropertyDetails = () => {
               {handleReportProperty &&
                 userCurrentId !== propertyDetails?.added_by &&
                 !isReported && showReport && (
-                  <div className="newBorder mb-7 flex flex-col justify-between gap-2  p-3 md:flex-row rounded-2xl">
+                  <div className="bg-card border border-border shadow-card mb-7 flex flex-col justify-between gap-2 p-3 md:flex-row rounded-2xl">
                     <button
-                      className="flex items-center gap-2 py-2 text-sm font-medium text-red-500"
+                      className="flex items-center gap-2.5 py-1.5 text-sm font-medium text-destructive"
                       onClick={handleReportProperty}
                     >
-                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-100 p-2">
-                        <BiSolidErrorAlt className="h-7 w-7 text-red-500" />
+                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-destructive/10 p-2">
+                        <BiSolidErrorAlt className="h-6 w-6 text-destructive" />
                       </div>
-                      <span className="brandColor text-start text-sm font-medium">
+                      <span className="text-foreground text-start text-sm font-medium">
                         {t("reportPropertyPlaceholder")}
                       </span>
                     </button>
                     <div className="flex items-center gap-2">
-                      <div
-                        className="border brandBorder hover:brandBg flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium hover:text-white hover:cursor-pointer"
+                      <button
+                        type="button"
+                        className="border border-border bg-background hover:brandBg flex-1 rounded-xl px-3 py-2 text-center text-sm font-semibold text-foreground hover:text-white transition-colors"
                         onClick={handleReportProperty}
                       >
                         {t("yes")}
-                      </div>
-                      <button className="brandColor flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium"
+                      </button>
+                      <button
+                        type="button"
+                        className="text-muted-foreground hover:text-foreground flex-1 rounded-xl px-3 py-2 text-center text-sm font-semibold transition-colors"
                         onClick={() => setShowReport(false)}>
                         {t("no")}
                       </button>

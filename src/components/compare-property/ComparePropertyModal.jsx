@@ -128,14 +128,14 @@ const ComparePropertyModal = ({
   };
   return (
     <Dialog open={show} onOpenChange={handleClose}>
-      <DialogContent className="cardBg max-h-[90vh] max-w-3xl p-0 [&>button]:hidden overflow-hidden">
-        <DialogHeader className="newBorder mb-3 border-b p-6 pb-4">
-          <DialogTitle className="blackTextColor flex items-center justify-between text-xl font-semibold">
+      <DialogContent className="bg-card border border-border rounded-2xl shadow-soft-lg max-h-[90vh] max-w-3xl p-0 [&>button]:hidden overflow-hidden">
+        <DialogHeader className="border-border mb-3 border-b p-5 sm:p-6 pb-4">
+          <DialogTitle className="text-foreground flex items-center justify-between text-xl font-bold">
             {t("selectPropertyToCompare")}
             <button
               type="button"
               onClick={handleClose}
-              className="primaryBackgroundBg inline-flex h-10 w-10 items-center justify-center rounded-xl"
+              className="bg-muted text-foreground hover:bg-accent inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={t("close")}
             >
               <AiOutlineClose aria-hidden="true" />
@@ -146,24 +146,24 @@ const ComparePropertyModal = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="px-6">
+        <div className="px-5 sm:px-6">
           {/* Search Container */}
-          <div className="relative mb-6">
-            <div className="newBorder primaryBackgroundBg relative flex items-center overflow-hidden rounded-lg">
+          <div className="relative mb-5">
+            <div className="border border-input bg-background relative flex items-center overflow-hidden rounded-xl focus-within:ring-2 focus-within:ring-ring focus-within:border-primary transition-all">
               <input
                 type="text"
                 placeholder={t("searchProperties")}
                 value={searchQuery}
                 onChange={handleSearchChange}
                 onKeyPress={handleKeyPress}
-                className="blackTextColor placeholder:leadColor w-full border-none bg-transparent px-4 text-sm outline-none"
+                className="text-foreground placeholder:text-muted-foreground w-full border-none bg-transparent px-4 py-2.5 text-sm outline-none"
               />
               <button
                 onClick={handleSearchClick}
                 disabled={!searchQuery}
-                className={`primaryBg m-2 flex items-center gap-3 rounded-md px-2 py-2 transition-all duration-200 md:px-3 md:py-2 ${searchQuery
-                  ? "primaryBg text-white hover:opacity-90"
-                  : "cursor-not-allowed bg-gray-100 text-white"
+                className={`m-1.5 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${searchQuery
+                  ? "primaryBg text-white hover:opacity-90 shadow-soft-xs"
+                  : "cursor-not-allowed bg-muted text-muted-foreground"
                   }`}
               >
                 <BiSearchAlt />
@@ -174,21 +174,21 @@ const ComparePropertyModal = ({
         </div>
 
         {/* Properties List */}
-        <div className="md:px-4 px-6 pb-6">
-          <div className="max-h-96 space-y-3 overflow-y-auto">
+        <div className="px-5 sm:px-6 pb-6">
+          <div className="max-h-96 space-y-3 overflow-y-auto pe-1">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <div className="leadColor text-center">{t("loading")}</div>
+                <div className="text-muted-foreground text-center">{t("loading")}</div>
               </div>
             ) : (
               propertiesToShow?.map((property) => (
                 <div
                   key={property.id}
-                  className="newBorder cardBg flex flex-col items-center justify-between rounded-xl transition-all p-4 duration-200 sm:flex-row"
+                  className="border border-border bg-background hover:bg-accent/40 flex flex-col items-center justify-between rounded-2xl transition-all p-4 duration-200 sm:flex-row"
                 >
                   <div className="flex w-full flex-col items-center gap-4 sm:flex-row sm:gap-0">
                     {/* Property Image */}
-                    <div className="relative md:mr-4 h-[116px] w-full md:w-28 md:h-28 overflow-hidden rounded-lg sm:h-28">
+                    <div className="relative sm:me-4 h-[116px] w-full sm:w-28 sm:h-28 shrink-0 overflow-hidden rounded-xl">
                       <ImageWithPlaceholder
                         src={property.title_image}
                         alt={property.translated_title || property.title}
@@ -199,7 +199,7 @@ const ComparePropertyModal = ({
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <div className="absolute right-2 top-2">
+                              <div className="absolute end-2 top-2">
                                 <ImageWithPlaceholder
                                   src={premiumIcon}
                                   alt="premium"
@@ -215,16 +215,16 @@ const ComparePropertyModal = ({
                       )}
                     </div>
                     {/* Property Details */}
-                    <div className="flex flex-col items-start w-full px-2">
-                      <h5 className="blackTextColor mb-1 text-base font-semibold">
+                    <div className="flex flex-col items-start w-full px-1">
+                      <h5 className="text-foreground mb-1 text-base font-semibold line-clamp-1">
                         {property.translated_title || property.title}
                       </h5>
-                      <div className="leadColor mb-2 flex items-center text-sm">
+                      <div className="text-muted-foreground mb-2 flex items-center text-sm">
                         <SlLocationPin
                           size={14}
-                          className="mr-1 flex-shrink-0"
+                          className="me-1.5 flex-shrink-0"
                         />
-                        <span className="">
+                        <span className="line-clamp-1">
                           {`${property?.city ? property?.city + ", " : ""}${property?.state ? property?.state + ", " : ""
                             }${property?.country || ""}`}
                         </span>
@@ -237,15 +237,15 @@ const ComparePropertyModal = ({
                             .map((elem, index) => (
                               <div
                                 key={index}
-                                className="flex h-full items-center justify-center gap-2 rounded p-[5px] text-sm primaryBackgroundBg leadColor"
+                                className="flex h-full items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium bg-muted text-muted-foreground"
                               >
-                                <span>{getDisplayValueForOption(elem)}</span>
-                                <span >{elem?.translated_name || elem?.name}</span>
+                                <span className="text-foreground font-semibold">{getDisplayValueForOption(elem)}</span>
+                                <span>{elem?.translated_name || elem?.name}</span>
                               </div>
                             ))}
                         </div>
                       )}
-                      <p className="blackTextColor text-lg font-semibold">
+                      <p className="text-foreground text-base font-bold">
                         {formatPrice(property.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
                       </p>
                     </div>
@@ -254,17 +254,17 @@ const ComparePropertyModal = ({
                   {/* Compare Button */}
                   <button
                     onClick={() => handleCompare(property)}
-                    className="primaryBg mt-4 md:mt-0 md:ml-4 flex flex-shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:opacity-90"
+                    className="primaryBg mt-4 sm:mt-0 sm:ms-4 flex flex-shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-soft-xs transition-all duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <FaArrowRightArrowLeft size={14} />
-                    <span className="">{t("compare")}</span>
+                    <span>{t("compare")}</span>
                   </button>
                 </div>
               ))
             )}
 
             {!isLoading && !propertiesToShow?.length && (
-              <div className="leadColor py-8 text-center">
+              <div className="text-muted-foreground py-8 text-center">
                 {isShowingSearchResults ? t("noPropertiesFound") : t("noSimilarProperties")}
               </div>
             )}

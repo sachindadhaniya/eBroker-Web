@@ -10,11 +10,11 @@ const CategoryViewChart = ({ selectedTimeframe = 'weekly', categoryData = null, 
   // Show loading skeleton for chart content
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center flex-1 p-3 md:p-6">
+      <div className="flex flex-col items-center justify-center flex-1 p-3 md:p-6 animate-pulse">
         {/* Chart Skeleton */}
         <div className="flex justify-center relative mb-4 md:mb-8 w-full">
           <div className="relative w-full max-w-sm md:max-w-lg lg:max-w-xl">
-            <div className="w-full h-80 bg-gray-100 rounded-full"></div>
+            <div className="w-full h-80 bg-muted rounded-full"></div>
           </div>
         </div>
 
@@ -22,8 +22,8 @@ const CategoryViewChart = ({ selectedTimeframe = 'weekly', categoryData = null, 
         <div className="flex items-center justify-center flex-wrap gap-2 md:gap-4 px-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <div key={index} className="flex items-center gap-1 md:gap-2">
-              <div className="w-3 h-3 md:w-4 md:h-4 bg-gray-200 rounded-full"></div>
-              <div className="h-4 w-16 bg-gray-100 rounded"></div>
+              <div className="w-3 h-3 md:w-4 md:h-4 bg-muted-foreground/20 rounded-full"></div>
+              <div className="h-4 w-16 bg-muted rounded"></div>
             </div>
           ))}
         </div>
@@ -169,7 +169,7 @@ const CategoryViewChart = ({ selectedTimeframe = 'weekly', categoryData = null, 
   if (currentData.labels.length === 0) {
     return (
       <div className="flex flex-col h-full items-center justify-center flex-1 p-3 md:p-6">
-        <p className="leadColor text-sm md:text-base">{t('noDataFound')}</p>
+        <p className="text-muted-foreground text-sm md:text-base">{t('noDataFound')}</p>
       </div>
     );
   }
@@ -179,8 +179,8 @@ const CategoryViewChart = ({ selectedTimeframe = 'weekly', categoryData = null, 
       {/* Donut Chart */}
       <div className="flex justify-center relative mb-4 md:mb-8 w-full">
         <div className="relative w-full max-w-sm md:max-w-lg lg:max-w-xl">
-          {/* Inner white glow effect */}
-          <div className="absolute inset-0 rounded-full bg-white opacity-10 blur-md scale-90"></div>
+          {/* Inner glow effect */}
+          <div className="absolute inset-0 rounded-full bg-card opacity-10 blur-md scale-90"></div>
           <div className="relative z-10">
             <Chart
               options={getChartOptions(currentData)}
@@ -198,10 +198,10 @@ const CategoryViewChart = ({ selectedTimeframe = 'weekly', categoryData = null, 
         {currentData.labels.map((label, index) => (
           <div key={index} className="flex items-center gap-1 md:gap-2">
             <div
-              className="w-3 h-3 md:w-4 md:h-4 rounded-full shadow-sm"
+              className="w-3 h-3 md:w-4 md:h-4 rounded-full shadow-soft-xs"
               style={{ backgroundColor: currentColors[index] }}
             ></div>
-            <span className="text-xs md:text-sm text-gray-700 font-medium max-w-32 md:max-w-none truncate">
+            <span className="text-xs md:text-sm text-foreground/80 font-medium max-w-32 md:max-w-none truncate">
               {label}
             </span>
           </div>

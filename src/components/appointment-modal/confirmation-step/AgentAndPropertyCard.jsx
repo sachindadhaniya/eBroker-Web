@@ -18,8 +18,8 @@ const AgentAndPropertyCard = ({
     );
 
     return (
-        <div className="newBorder rounded-2xl bg-white">
-            <div className="p-3 md:p-4 text-sm md:text-base font-semibold border-b newBorderColor">
+        <div className="border border-border rounded-2xl bg-card">
+            <div className="p-3 md:p-4 text-sm md:text-base font-semibold border-b border-border">
                 {t("agentAndProperty")}
             </div>
 

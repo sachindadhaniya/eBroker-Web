@@ -98,7 +98,7 @@ const AgentFavourites = () => {
     if (isLoading) {
         return (
             <div className="space-y-4">
-                <h1 className="text-2xl font-semibold">{t("myFavourites")}</h1>
+                <h1 className="text-2xl font-semibold text-foreground">{t("myFavourites")}</h1>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {Array.from({ length: LIMIT }).map((_, i) => (
                         <VerticlePropertyCardSkeleton key={i} />
@@ -112,7 +112,7 @@ const AgentFavourites = () => {
     if (error) {
         return (
             <div className="space-y-4">
-                <h1 className="text-2xl font-semibold">{t("myFavourites")}</h1>
+                <h1 className="text-2xl font-semibold text-foreground">{t("myFavourites")}</h1>
                 <NoDataFound
                     title={t("errorLoadingFavorites")}
                     description={t("pleaseTryAgainLater")}
@@ -120,7 +120,7 @@ const AgentFavourites = () => {
                 <div className="flex justify-center">
                     <button
                         onClick={() => fetchFavouriteProperty()}
-                        className="primaryBg primaryTextColor px-6 py-2 rounded-md hover:opacity-90"
+                        className="bg-primary text-primary-foreground px-6 py-2 rounded-xl hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {t("tryAgain")}
                     </button>
@@ -131,7 +131,7 @@ const AgentFavourites = () => {
 
     return (
         <div className="space-y-4">
-            <h1 className="text-2xl font-semibold">
+            <h1 className="text-2xl font-semibold text-foreground">
                 {t("myFavourites")}
             </h1>
 
@@ -158,7 +158,7 @@ const AgentFavourites = () => {
                             <button
                                 onClick={() => fetchFavouriteProperty(true)}
                                 disabled={loadingMore}
-                                className={`border brandBorder brandColor px-6 py-2 rounded-md transition-all hover:primaryTextColor hover:brandBg hover:brandBorder ${loadingMore ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}`}
+                                className={`border border-primary text-primary px-6 py-2 rounded-xl transition-all hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${loadingMore ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}`}
                             >
                                 {loadingMore ? t("loading") : t("loadMore")}
                             </button>

@@ -55,7 +55,7 @@ export default function UnifiedAiFab({ onOpenSmartMatch, onOpenCopilot }) {
   return (
     <div
       ref={menuRef}
-      className="fixed bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end select-none"
+      className="fixed bottom-6 end-4 sm:end-6 z-40 flex flex-col items-end select-none"
     >
       {/* Expandable Speed-Dial Menu */}
       {isOpen && (
@@ -64,18 +64,18 @@ export default function UnifiedAiFab({ onOpenSmartMatch, onOpenCopilot }) {
           <button
             type="button"
             onClick={() => handleSelectOption("smart-match")}
-            className="group flex items-center gap-3 bg-white hover:bg-blue-50 text-gray-800 hover:text-blue-700 px-4 py-2.5 rounded-2xl shadow-xl border border-gray-100 hover:border-blue-200 transition-all duration-200 transform hover:scale-102 active:scale-98"
+            className="group flex items-center gap-3 bg-card hover:bg-primary/10 text-card-foreground hover:text-primary px-4 py-2.5 rounded-2xl shadow-card border border-border hover:border-primary/30 transition-all duration-200 transform hover:scale-102 active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title="Search properties with natural language and voice"
           >
-            <div className="flex flex-col text-right">
-              <span className="text-xs font-bold text-gray-900 group-hover:text-blue-700">
+            <div className="flex flex-col text-end">
+              <span className="text-xs font-bold text-foreground group-hover:text-primary">
                 AI Smart Search
               </span>
-              <span className="text-[10px] text-gray-500">
+              <span className="text-[10px] text-muted-foreground">
                 Voice & natural language search
               </span>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-md group-hover:shadow-blue-200">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center text-primary-foreground shadow-md">
               <Search className="w-4 h-4" />
             </div>
           </button>
@@ -84,18 +84,18 @@ export default function UnifiedAiFab({ onOpenSmartMatch, onOpenCopilot }) {
           <button
             type="button"
             onClick={() => handleSelectOption("copilot")}
-            className="group flex items-center gap-3 bg-white hover:bg-indigo-50 text-gray-800 hover:text-indigo-700 px-4 py-2.5 rounded-2xl shadow-xl border border-gray-100 hover:border-indigo-200 transition-all duration-200 transform hover:scale-102 active:scale-98"
+            className="group flex items-center gap-3 bg-card hover:bg-primary/10 text-card-foreground hover:text-primary px-4 py-2.5 rounded-2xl shadow-card border border-border hover:border-primary/30 transition-all duration-200 transform hover:scale-102 active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title="Chat with Square29 Real Estate AI Advisor"
           >
-            <div className="flex flex-col text-right">
-              <span className="text-xs font-bold text-gray-900 group-hover:text-indigo-700">
+            <div className="flex flex-col text-end">
+              <span className="text-xs font-bold text-foreground group-hover:text-primary">
                 AI Real Estate Advisor
               </span>
-              <span className="text-[10px] text-gray-500">
+              <span className="text-[10px] text-muted-foreground">
                 Pricing, RERA & market advice
               </span>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md group-hover:shadow-indigo-200">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md">
               <Sparkles className="w-4 h-4 text-amber-300" />
             </div>
           </button>
@@ -108,10 +108,10 @@ export default function UnifiedAiFab({ onOpenSmartMatch, onOpenCopilot }) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-label="Square29 AI Assistant"
-        className={`group relative flex items-center gap-2 px-4 py-3 rounded-full text-white shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 ${
+        className={`group relative flex items-center gap-2 px-4 py-3 rounded-full text-white shadow-card hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           isOpen
-            ? "bg-gray-900 hover:bg-black"
-            : "bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:via-indigo-700 hover:to-violet-700 ring-2 ring-white/20"
+            ? "bg-slate-900 hover:bg-slate-800"
+            : "bg-gradient-to-r from-primary via-indigo-600 to-violet-600 hover:opacity-95 ring-2 ring-white/20"
         }`}
       >
         {isOpen ? (
@@ -123,7 +123,7 @@ export default function UnifiedAiFab({ onOpenSmartMatch, onOpenCopilot }) {
           <>
             <div className="relative">
               <Sparkles className="w-5 h-5 text-amber-300 animate-spin-slow" />
-              <span className="absolute -top-1 -right-1 flex h-2 w-2">
+              <span className="absolute -top-1 -end-1 flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>

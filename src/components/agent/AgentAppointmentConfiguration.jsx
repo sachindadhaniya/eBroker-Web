@@ -27,7 +27,7 @@ const ConfigurationSkeleton = () => {
             </div>
 
             {/* Tabs Skeleton */}
-            <div className="bg-white border-b newBorderColor overflow-x-auto">
+            <div className="bg-card border-b border-border overflow-x-auto rounded-t-2xl">
                 <div className="flex items-center gap-4 sm:gap-7 px-4 sm:px-7 min-w-max">
                     <div className="flex items-center px-2 sm:px-4 py-3 sm:py-4">
                         <Skeleton className="h-4 sm:h-5 w-28 sm:w-36" />
@@ -42,10 +42,10 @@ const ConfigurationSkeleton = () => {
             </div>
 
             {/* Content Skeleton */}
-            <div className="bg-white px-4 sm:px-7 py-4 sm:py-7">
+            <div className="bg-card px-4 sm:px-7 py-4 sm:py-7 rounded-b-2xl">
                 <div className="space-y-4 sm:space-y-6">
                     {Array.from({ length: 4 }, (_, i) => (
-                        <Skeleton key={i} className="h-24 w-full rounded-lg" />
+                        <Skeleton key={i} className="h-24 w-full rounded-xl" />
                     ))}
                 </div>
             </div>
@@ -256,51 +256,51 @@ const AgentAppointmentConfiguration = () => {
         <div className="w-full mx-auto space-y-4 sm:space-y-7">
             {/* Page Header */}
             <div className="flex flex-wrap gap-3 items-center justify-between">
-                <h1 className="text-xl sm:text-2xl font-bold brandColor font-manrope">
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground font-manrope">
                     {t("configuration")}
                 </h1>
                 {/* <div className="flex items-center gap-1 text-xs sm:text-sm">
-                    <CustomLink href={"/user/bookings"} className="brandColor font-medium">{t("myAppointment")}</CustomLink>
-                    <span className="brandColor">/</span>
-                    <span className="primaryColor font-semibold">{t("configuration")}</span>
+                    <CustomLink href={"/user/bookings"} className="text-foreground font-medium">{t("myAppointment")}</CustomLink>
+                    <span className="text-foreground">/</span>
+                    <span className="text-primary font-semibold">{t("configuration")}</span>
                 </div> */}
             </div>
 
             {/* Tabs Container */}
-            <div className="bg-white border newBorderColor rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
                 <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
                     {/* Custom Tabs Header */}
-                    <div className="border-b newBorderColor overflow-x-auto">
+                    <div className="border-b border-border overflow-x-auto">
                         <TabsList className="w-full h-auto bg-transparent p-0 gap-7 rounded-none justify-start px-7">
                             <TabsTrigger
                                 value="booking-preferences"
-                                className="px-4 py-4 rounded-none border-b-2 border-transparent data-[state=active]:primaryBorderColor data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none"
+                                className="px-4 py-4 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <span className={`text-sm sm:text-base font-manrope whitespace-nowrap ${activeTab === 'booking-preferences'
-                                    ? 'font-bold primaryColor'
-                                    : 'font-medium brandColor'
+                                    ? 'font-bold text-primary'
+                                    : 'font-medium text-muted-foreground'
                                     }`}>
                                     {t("bookingPreferences")}
                                 </span>
                             </TabsTrigger>
                             <TabsTrigger
                                 value="set-availability"
-                                className="px-4 py-4 rounded-none border-b-2 border-transparent data-[state=active]:primaryBorderColor data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none"
+                                className="px-4 py-4 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <span className={`text-sm sm:text-base font-manrope whitespace-nowrap ${activeTab === 'set-availability'
-                                    ? 'font-bold primaryColor'
-                                    : 'font-medium brandColor'
+                                    ? 'font-bold text-primary'
+                                    : 'font-medium text-muted-foreground'
                                     }`}>
                                     {t("setAvailability")}
                                 </span>
                             </TabsTrigger>
                             <TabsTrigger
                                 value="all-schedule"
-                                className="px-4 py-4 rounded-none border-b-2 border-transparent data-[state=active]:primaryBorderColor data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none"
+                                className="px-4 py-4 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent bg-transparent hover:bg-transparent transition-colors !shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <span className={`text-sm sm:text-base font-manrope whitespace-nowrap ${activeTab === 'all-schedule'
-                                    ? 'font-bold primaryColor'
-                                    : 'font-medium brandColor'
+                                    ? 'font-bold text-primary'
+                                    : 'font-medium text-muted-foreground'
                                     }`}>
                                     {t("allSchedule")}
                                 </span>

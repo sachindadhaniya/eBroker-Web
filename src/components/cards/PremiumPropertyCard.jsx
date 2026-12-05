@@ -8,7 +8,7 @@ import { useTranslation } from '../context/TranslationContext';
 import { useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 import { webSettingsQueryDef } from '@/lib/siteQueries';
-import { ReactSVG } from 'react-svg';
+import CardSvgIcon from './CardSvgIcon';
 import { handlePackageCheck, showLoginSwal, resolveLocalizedUrl } from '@/utils/helperFunction';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
 import { useRouter } from 'next/router';
@@ -65,7 +65,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
     return (
         <div
             ref={cardRef}
-            className="group relative h-full cursor-pointer overflow-hidden rounded-2xl bg-white p-3"
+            className="group relative h-full cursor-pointer overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/[0.06] dark:hover:shadow-black/40"
             onClick={handleClick}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
@@ -75,7 +75,7 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
         >
             {/* Main image with outside rounded corners */}
             {/* <div className="w-full h-full"> */}
-            <div className={`relative w-full aspect-[355/270] overflow-hidden rounded-br-2xl rounded-bl-2xl ${isRtl
+            <div className={`relative w-full aspect-[355/270] overflow-hidden bg-slate-100 dark:bg-slate-800 rounded-br-2xl rounded-bl-2xl ${isRtl
                 ? "rounded-tl-2xl rounded-tr-[0px]"
                 : "rounded-tl-[0px] rounded-tr-2xl"
                 }`}
@@ -85,12 +85,12 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                     alt={property?.title || 'Property'}
                     loading='lazy'
                     blurDataURL={property?.low_quality_title_image}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
 
                 {/* Badge container with custom corner cut */}
                 {(showPremiumBadge || showFeaturedBadge) && (
-                    <div className={`absolute top-0 z-10 flex items-center gap-2 bg-white py-2 px-2 ${isRtl
+                    <div className={`absolute top-0 z-10 flex items-center gap-2 bg-white dark:bg-slate-900 py-2 px-2 ${isRtl
                         ? "right-0 rounded-bl-[10px]"
                         : "left-0 rounded-br-[10px]"
                         }`}
@@ -98,14 +98,14 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                         {/* Badges container */}
                         <div className={`flex items-center gap-2 ${isRtl ? "flex-row-reverse" : ""}`}>
                             {showPremiumBadge ? (
-                                <span className="text-xs font-semibold p-1 rounded-md bg-[#F9EDD7] flex items-center gap-1 capitalize">
+                                <span className="text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30 flex items-center gap-1 capitalize">
                                     {premiumIcon()}
                                     {t('premium')}
                                 </span>
                             ) : null}
                             {showFeaturedBadge && (
-                                <span className="bg-black text-white text-xs font-semibold p-1 rounded-md flex items-center gap-1">
-                                    <span className="w-5 h-5">{featuredIcon()}</span>
+                                <span className="bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold px-2 py-1 rounded-md flex items-center gap-1">
+                                    <span className="w-4 h-4">{featuredIcon()}</span>
                                     {t('featured')}
                                 </span>
                             )}
@@ -115,13 +115,13 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
                         {/* Concave corners using box-shadow overlays */}
                         {!isRtl ? (
                             <>
-                                <div className="absolute top-full left-0 w-[20px] h-[20px] rounded-full bg-transparent shadow-[-10px_-10px_0_0_#fff] pointer-events-none" />
-                                <div className="absolute top-0 left-full w-[20px] h-[20px] rounded-full bg-transparent shadow-[-10px_-10px_0_0_#fff] pointer-events-none" />
+                                <div className="absolute top-full left-0 w-[20px] h-[20px] rounded-full bg-transparent shadow-[-10px_-10px_0_0_#ffffff] dark:shadow-[-10px_-10px_0_0_#0f172a] pointer-events-none" />
+                                <div className="absolute top-0 left-full w-[20px] h-[20px] rounded-full bg-transparent shadow-[-10px_-10px_0_0_#ffffff] dark:shadow-[-10px_-10px_0_0_#0f172a] pointer-events-none" />
                             </>
                         ) : (
                             <>
-                                <div className="absolute top-full right-0 w-[20px] h-[20px] rounded-full bg-transparent shadow-[10px_-10px_0_0_#fff] pointer-events-none" />
-                                <div className="absolute top-0 right-full w-[20px] h-[20px] rounded-full bg-transparent shadow-[10px_-10px_0_0_#fff] pointer-events-none" />
+                                <div className="absolute top-full right-0 w-[20px] h-[20px] rounded-full bg-transparent shadow-[10px_-10px_0_0_#ffffff] dark:shadow-[10px_-10px_0_0_#0f172a] pointer-events-none" />
+                                <div className="absolute top-0 right-full w-[20px] h-[20px] rounded-full bg-transparent shadow-[10px_-10px_0_0_#ffffff] dark:shadow-[10px_-10px_0_0_#0f172a] pointer-events-none" />
                             </>
                         )}
                     </div>
@@ -130,50 +130,33 @@ const PremiumPropertyCard = ({ property, type = "" }) => {
 
 
             {/* Details rise from the bottom of the image on hover. */}
-            <div className={`absolute inset-x-3 bottom-3 z-20 flex justify-between gap-3 bg-white p-3 transition-all duration-500 ease-out flex-row items-end ${isHovered
+            <div className={`absolute inset-x-3 bottom-3 z-20 flex justify-between gap-3 rounded-b-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 p-3.5 transition-all duration-500 ease-out flex-row items-end ${isHovered
                 ? 'translate-y-0 opacity-100'
                 : 'translate-y-[calc(85%+0.75rem)] opacity-0 lg:translate-y-[calc(100%+0.75rem)]'
                 }`}>
                 <div className='flex flex-col gap-1 min-w-0'>
-                    <div className="flex items-center gap-1.5 bg-[#F5F5F4] rounded-md py-1 px-1.5 mb-2 w-fit">
-                        <ReactSVG
+                    <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg py-1 px-2 mb-1.5 w-fit">
+                        <CardSvgIcon
                             src={property?.category?.image}
-                            beforeInjection={(svg) => {
-                                svg.setAttribute(
-                                    "style",
-                                    `height: 100%; width: 100%;`,
-                                );
-                                svg.querySelectorAll("path,text,tspan,circle,rect,line,polyline,polygon").forEach((el) => {
-                                    const hasStroke = el.getAttribute("stroke") || svg.getAttribute("stroke");
-                                    const fillAttr = el.getAttribute("fill") || svg.getAttribute("fill");
-                                    if (fillAttr === "none" || (hasStroke && (!fillAttr || fillAttr === "none"))) {
-                                        el.style.stroke = "var(--facilities-icon-color)";
-                                        el.style.fill = "none";
-                                    } else {
-                                        el.style.fill = "var(--facilities-icon-color)";
-                                    }
-                                });
-                            }}
-                            className="w-4 h-4 flex items-center justify-center object-contain shrink-0"
                             alt={property?.category?.translated_name || property?.category?.name || 'category icon'}
                         />
-                        <span className="line-clamp-1 text-xs font-bold leadColor">{property?.category?.translated_name || property?.category?.category || 'N/A'}</span>
+                        <span className="line-clamp-1 text-xs font-semibold text-slate-700 dark:text-slate-200">{property?.category?.translated_name || property?.category?.category || 'N/A'}</span>
                     </div>
 
-                    <h3 className="text-sm font-semibold line-clamp-1" title={property?.translated_title || property?.title}>
+                    <h3 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 line-clamp-1" title={property?.translated_title || property?.title}>
                         {property?.translated_title || property?.title}
                     </h3>
 
-                    <div className="flex items-center gap-1.5 text-gray-500 min-w-0">
-                        <MapPin size={14} className="text-gray-400 flex-shrink-0" />
-                        <p className="text-xs text-gray-500 truncate">
+                    <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 min-w-0">
+                        <MapPin size={14} className="text-slate-400 dark:text-slate-500 flex-shrink-0" />
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                             {[property?.society, property?.area, property?.city, property?.state, property?.country].filter(Boolean).join(", ") || property?.address || ""}
                         </p>
                     </div>
                 </div>
                 <div className="flex justify-end shrink-0">
                     <button
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors text-xs font-medium whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-xs font-semibold whitespace-nowrap"
                     >
                         {t('seeDetails')}
                         <ArrowRight size={14} className={`flex-shrink-0 ${isRtl ? "rotate-180" : ""}`} />

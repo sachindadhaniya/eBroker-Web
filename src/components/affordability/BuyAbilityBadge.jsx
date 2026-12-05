@@ -41,10 +41,10 @@ const BuyAbilityBadge = ({ propertyPrice = 7500000, className = '' }) => {
     const isStretch = evaluation.status === 'STRETCH_BUDGET';
 
     const colorClasses = isComfort
-        ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
         : isStretch
-        ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-        : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100';
+        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
+        : 'bg-destructive/10 text-destructive border-destructive/30 hover:bg-destructive/20';
 
     return (
         <div className={`relative inline-block ${className}`}>
@@ -53,7 +53,7 @@ const BuyAbilityBadge = ({ propertyPrice = 7500000, className = '' }) => {
                 onMouseEnter={() => setShowPopover(true)}
                 onMouseLeave={() => setShowPopover(false)}
                 onClick={() => setShowPopover(!showPopover)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-black border shadow-xs transition flex items-center gap-1.5 ${colorClasses}`}
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-black border shadow-xs transition flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${colorClasses}`}
             >
                 <span>{evaluation.icon}</span>
                 <span>{evaluation.badge_label}</span>
@@ -62,24 +62,24 @@ const BuyAbilityBadge = ({ propertyPrice = 7500000, className = '' }) => {
 
             {/* Explainer Popover */}
             {showPopover && (
-                <div className="absolute left-0 mt-1.5 w-64 p-3 bg-white rounded-xl shadow-xl border border-gray-100 text-xs z-50 space-y-1.5">
-                    <div className="font-bold text-gray-900 flex items-center justify-between">
+                <div className="absolute start-0 mt-1.5 w-64 p-3 bg-popover text-popover-foreground rounded-2xl shadow-card border border-border text-xs z-50 space-y-1.5">
+                    <div className="font-bold text-foreground flex items-center justify-between">
                         <span>BuyAbility Assessment</span>
-                        <span className={isComfort ? 'text-emerald-700' : isStretch ? 'text-amber-700' : 'text-red-700'}>
+                        <span className={isComfort ? 'text-emerald-600 dark:text-emerald-400' : isStretch ? 'text-amber-600 dark:text-amber-400' : 'text-destructive'}>
                             {evaluation.icon}
                         </span>
                     </div>
-                    <p className="text-[11px] text-gray-600 leading-snug">
+                    <p className="text-[11px] text-muted-foreground leading-snug">
                         {evaluation.description}
                     </p>
-                    <div className="pt-1.5 border-t border-gray-100 text-[10px] space-y-0.5 text-gray-500">
+                    <div className="pt-1.5 border-t border-border text-[10px] space-y-0.5 text-muted-foreground">
                         <div className="flex justify-between">
                             <span>Your Comfort Ceiling:</span>
-                            <strong className="text-gray-800">₹ {Number(evaluation.comfort_limit).toLocaleString('en-IN')}</strong>
+                            <strong className="text-foreground">₹ {Number(evaluation.comfort_limit).toLocaleString('en-IN')}</strong>
                         </div>
                         <div className="flex justify-between">
                             <span>Your Stretch Ceiling:</span>
-                            <strong className="text-gray-800">₹ {Number(evaluation.stretch_limit).toLocaleString('en-IN')}</strong>
+                            <strong className="text-foreground">₹ {Number(evaluation.stretch_limit).toLocaleString('en-IN')}</strong>
                         </div>
                     </div>
                 </div>

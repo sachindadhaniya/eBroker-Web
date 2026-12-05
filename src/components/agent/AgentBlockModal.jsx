@@ -42,7 +42,7 @@ const AgentBlockModal = ({
 
                     <div className='flex flex-col gap-4 mt-6'>
                         <textarea
-                            className="w-full p-2 newBorder primaryBackgroundBg rounded-md focus:outline-none resize-none"
+                            className="w-full p-3 border border-input bg-background text-foreground placeholder:text-muted-foreground rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
                             placeholder={`${t('reason')} ${t('optional')}`}
                             value={reason}
                             onChange={(e) => setReason(e.target.value)}
@@ -50,13 +50,13 @@ const AgentBlockModal = ({
                         />
                         <div className='flex justify-end gap-2'>
                             <button
-                                className="px-4 py-2 primaryBackground border brandBorder rounded-md"
+                                className="px-4 py-2 bg-muted text-foreground border border-border rounded-xl hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={onClose}
                             >
                                 {t('cancel')}
                             </button>
                             <button
-                                className="px-4 py-2 primaryBg text-white rounded-md"
+                                className="px-4 py-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => {
                                     onConfirm(activeChat);
                                     setReason("");

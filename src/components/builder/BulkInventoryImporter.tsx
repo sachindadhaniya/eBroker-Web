@@ -144,27 +144,27 @@ export default function BulkInventoryImporter({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-card overflow-hidden">
       {/* Header Banner */}
-      <div className="p-6 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-6 bg-muted/40 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-lg">
+            <span className="p-2 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-xl">
               <FileSpreadsheet className="w-5 h-5" />
             </span>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-foreground">
               2-Step Bulk Inventory Importer
             </h2>
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Safely ingest and upsert units for <strong className="text-slate-700 dark:text-slate-300">{projectTitle}</strong> with automatic dry-run diff preview and RERA protection.
+          <p className="text-sm text-muted-foreground mt-1">
+            Safely ingest and upsert units for <strong className="text-foreground">{projectTitle}</strong> with automatic dry-run diff preview and RERA protection.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowRevisionModal(true)}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 rounded-lg hover:bg-purple-100 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-500/15 border border-purple-500/30 rounded-xl hover:bg-purple-500/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <DollarSign className="w-4 h-4" />
             Mass Price Revision Tool
@@ -172,9 +172,9 @@ export default function BulkInventoryImporter({
 
           <button
             onClick={handleDownloadSample}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-foreground bg-background border border-border rounded-xl hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Download className="w-4 h-4 text-emerald-600" />
+            <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             Download Sample CSV
           </button>
         </div>
@@ -183,13 +183,13 @@ export default function BulkInventoryImporter({
       {/* Main Form Section */}
       <div className="p-6">
         {/* Step Indicator Tabs */}
-        <div className="flex items-center border-b border-slate-200 dark:border-slate-800 mb-6">
+        <div className="flex items-center border-b border-border mb-6">
           <button
             onClick={() => setActiveTab('upload')}
-            className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
+            className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'upload'
                 ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             <Upload className="w-4 h-4" />
@@ -197,10 +197,10 @@ export default function BulkInventoryImporter({
           </button>
           <button
             onClick={() => setActiveTab('paste')}
-            className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
+            className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === 'paste'
                 ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             <FileSpreadsheet className="w-4 h-4" />
@@ -212,7 +212,7 @@ export default function BulkInventoryImporter({
         {activeTab === 'upload' && (
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-xl p-8 text-center cursor-pointer bg-slate-50/50 dark:bg-slate-900/50 transition-all"
+            className="border-2 border-dashed border-border hover:border-emerald-500 rounded-2xl p-8 text-center cursor-pointer bg-muted/30 transition-all"
           >
             <input
               type="file"
@@ -221,21 +221,21 @@ export default function BulkInventoryImporter({
               onChange={handleFileChange}
               className="hidden"
             />
-            <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-12 h-12 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-3">
               <Upload className="w-6 h-6" />
             </div>
             {csvFile ? (
               <div>
-                <p className="font-semibold text-slate-900 dark:text-white">{csvFile.name}</p>
-                <p className="text-xs text-slate-500 mt-1">{(csvFile.size / 1024).toFixed(1)} KB • Click to choose a different file</p>
+                <p className="font-semibold text-foreground">{csvFile.name}</p>
+                <p className="text-xs text-muted-foreground mt-1">{(csvFile.size / 1024).toFixed(1)} KB • Click to choose a different file</p>
               </div>
             ) : (
               <div>
-                <p className="font-semibold text-slate-900 dark:text-white">
+                <p className="font-semibold text-foreground">
                   Click to browse or drag and drop your inventory CSV
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Required columns: <code className="text-emerald-600">tower_name</code>, <code className="text-emerald-600">floor_number</code>, <code className="text-emerald-600">unit_number</code>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Required columns: <code className="text-emerald-600 dark:text-emerald-400">tower_name</code>, <code className="text-emerald-600 dark:text-emerald-400">floor_number</code>, <code className="text-emerald-600 dark:text-emerald-400">unit_number</code>
                 </p>
               </div>
             )}
@@ -250,22 +250,22 @@ export default function BulkInventoryImporter({
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
               placeholder="tower_name,floor_number,unit_number,bhk,super_builtup_area,base_rate_sqft,status&#10;Tower A,1,101,3,1500,6200,AVAILABLE&#10;Tower A,1,102,2,1150,6000,AVAILABLE"
-              className="w-full p-4 font-mono text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800 dark:text-slate-200"
+              className="w-full p-4 font-mono text-xs bg-background border border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-foreground"
             />
           </div>
         )}
 
         {/* Action Button: Dry-Run Trigger */}
-        <div className="mt-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>Step 1 produces a non-destructive dry-run diff preview without modifying database records.</span>
           </div>
 
           <button
             onClick={handleDryRunPreview}
             disabled={isProcessing || (!csvFile && !csvText.trim())}
-            className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-all shadow-sm"
+            className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-all shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {isProcessing ? (
               <>
@@ -275,7 +275,7 @@ export default function BulkInventoryImporter({
             ) : (
               <>
                 <span>Run Dry-Run Preview</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </>
             )}
           </button>
@@ -283,38 +283,38 @@ export default function BulkInventoryImporter({
 
         {/* Error Alert */}
         {errorMsg && (
-          <div className="mt-6 p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl flex items-start gap-3">
-            <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+          <div className="mt-6 p-4 bg-destructive/10 border border-destructive/30 rounded-xl flex items-start gap-3">
+            <XCircle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
             <div>
-              <h4 className="text-sm font-bold text-red-900 dark:text-red-300">Import Validation Error</h4>
-              <p className="text-xs text-red-700 dark:text-red-400 mt-1">{errorMsg}</p>
+              <h4 className="text-sm font-bold text-destructive">Import Validation Error</h4>
+              <p className="text-xs text-destructive/90 mt-1">{errorMsg}</p>
             </div>
           </div>
         )}
 
         {/* Success Confirmation Alert */}
         {successResult && (
-          <div className="mt-6 p-5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl">
-            <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-base">
-              <CheckCircle className="w-5 h-5 text-emerald-600" />
+          <div className="mt-6 p-5 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl">
+            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-base">
+              <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
               Bulk Inventory Import Successfully Committed!
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-center">
-              <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-emerald-100 dark:border-emerald-900">
-                <span className="text-xs text-slate-500">Created Units</span>
-                <p className="text-lg font-bold text-emerald-600">{successResult.created_units_count}</p>
+              <div className="p-3 bg-card rounded-xl border border-border">
+                <span className="text-xs text-muted-foreground">Created Units</span>
+                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{successResult.created_units_count}</p>
               </div>
-              <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-emerald-100 dark:border-emerald-900">
-                <span className="text-xs text-slate-500">Updated Units</span>
-                <p className="text-lg font-bold text-blue-600">{successResult.updated_units_count}</p>
+              <div className="p-3 bg-card rounded-xl border border-border">
+                <span className="text-xs text-muted-foreground">Updated Units</span>
+                <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{successResult.updated_units_count}</p>
               </div>
-              <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-emerald-100 dark:border-emerald-900">
-                <span className="text-xs text-slate-500">Protected Units Preserved</span>
-                <p className="text-lg font-bold text-amber-600">{successResult.protected_units_count}</p>
+              <div className="p-3 bg-card rounded-xl border border-border">
+                <span className="text-xs text-muted-foreground">Protected Units Preserved</span>
+                <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{successResult.protected_units_count}</p>
               </div>
-              <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-emerald-100 dark:border-emerald-900">
-                <span className="text-xs text-slate-500">Project Total Units</span>
-                <p className="text-lg font-bold text-purple-600">{successResult.total_units_in_project}</p>
+              <div className="p-3 bg-card rounded-xl border border-border">
+                <span className="text-xs text-muted-foreground">Project Total Units</span>
+                <p className="text-lg font-bold text-purple-600 dark:text-purple-400">{successResult.total_units_in_project}</p>
               </div>
             </div>
           </div>
@@ -322,29 +322,29 @@ export default function BulkInventoryImporter({
 
         {/* Dry-Run Diff Preview Section */}
         {previewData && (
-          <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+          <div className="mt-8 pt-6 border-t border-border">
             {/* Diff Summary Badges */}
             <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-foreground">
                   Step 2: Dry-Run Diff Analysis
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Carefully review the proposed changes below before confirming database persistence.
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded-full">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded-full">
                   <CheckCircle className="w-3.5 h-3.5" />
                   {previewData.summary.to_create_count} to Create
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 rounded-full">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 rounded-full">
                   <RefreshCw className="w-3.5 h-3.5" />
                   {previewData.summary.to_update_count} to Update
                 </span>
                 {previewData.summary.blocked_count > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 rounded-full">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 rounded-full">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     {previewData.summary.blocked_count} RERA Protected
                   </span>
@@ -354,17 +354,17 @@ export default function BulkInventoryImporter({
 
             {/* Blocked Units Protection Banner */}
             {previewData.blocked_rows && previewData.blocked_rows.length > 0 && (
-              <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl">
-                <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-sm">
-                  <AlertOctagon className="w-4 h-4 text-amber-600" />
+              <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl">
+                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-sm">
+                  <AlertOctagon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                   RERA Customer Protection Guardrail Active ({previewData.blocked_rows.length} units blocked)
                 </div>
-                <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+                <p className="text-xs text-amber-800 dark:text-amber-200/80 mt-1">
                   The following units in your CSV are currently marked as <strong>BOOKED, SOLD, or ON HOLD</strong>. To prevent contract disputes and RERA non-compliance, our engine automatically prevents bulk overwriting of booked units.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {previewData.blocked_rows.map((b: any, i: number) => (
-                    <span key={i} className="px-2 py-1 bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 text-xs font-mono rounded">
+                    <span key={i} className="px-2 py-1 bg-amber-500/20 text-amber-800 dark:text-amber-200 text-xs font-mono rounded-lg">
                       {b.tower_name} - {b.unit_number} ({b.existing_status})
                     </span>
                   ))}
@@ -373,64 +373,64 @@ export default function BulkInventoryImporter({
             )}
 
             {/* Units Preview Table */}
-            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto max-h-96">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100 dark:bg-slate-800 sticky top-0 text-slate-700 dark:text-slate-300 font-semibold">
+            <div className="border border-border rounded-2xl overflow-x-auto max-h-96">
+              <table className="w-full text-start text-xs">
+                <thead className="bg-muted sticky top-0 text-muted-foreground font-semibold">
                   <tr>
-                    <th className="p-3">Action</th>
-                    <th className="p-3">Tower</th>
-                    <th className="p-3">Floor</th>
-                    <th className="p-3">Unit No</th>
-                    <th className="p-3">BHK</th>
-                    <th className="p-3">Super Builtup</th>
-                    <th className="p-3">Base Price</th>
-                    <th className="p-3">All-Inclusive Est.</th>
-                    <th className="p-3">Status</th>
+                    <th className="p-3 text-start">Action</th>
+                    <th className="p-3 text-start">Tower</th>
+                    <th className="p-3 text-start">Floor</th>
+                    <th className="p-3 text-start">Unit No</th>
+                    <th className="p-3 text-start">BHK</th>
+                    <th className="p-3 text-start">Super Builtup</th>
+                    <th className="p-3 text-start">Base Price</th>
+                    <th className="p-3 text-start">All-Inclusive Est.</th>
+                    <th className="p-3 text-start">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {/* To Create Rows */}
                   {previewData.to_create.map((row: any, i: number) => (
-                    <tr key={`create-${i}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <tr key={`create-${i}`} className="hover:bg-muted/40">
                       <td className="p-3">
-                        <span className="px-2 py-0.5 font-bold text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 rounded">
+                        <span className="px-2 py-0.5 font-bold text-[10px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded">
                           CREATE
                         </span>
                       </td>
-                      <td className="p-3 font-semibold">{row.tower_name}</td>
-                      <td className="p-3">{row.floor_number}</td>
-                      <td className="p-3 font-bold">{row.unit_number}</td>
-                      <td className="p-3">{row.bhk} BHK</td>
-                      <td className="p-3">{row.super_builtup_area} sq.ft</td>
-                      <td className="p-3">{formatInr(row.base_price)}</td>
-                      <td className="p-3 font-semibold text-emerald-600">{formatInr(row.all_inclusive_price)}</td>
-                      <td className="p-3">{row.status}</td>
+                      <td className="p-3 font-semibold text-foreground">{row.tower_name}</td>
+                      <td className="p-3 text-foreground">{row.floor_number}</td>
+                      <td className="p-3 font-bold text-foreground">{row.unit_number}</td>
+                      <td className="p-3 text-foreground">{row.bhk} BHK</td>
+                      <td className="p-3 text-foreground">{row.super_builtup_area} sq.ft</td>
+                      <td className="p-3 text-foreground">{formatInr(row.base_price)}</td>
+                      <td className="p-3 font-semibold text-emerald-600 dark:text-emerald-400">{formatInr(row.all_inclusive_price)}</td>
+                      <td className="p-3 text-muted-foreground">{row.status}</td>
                     </tr>
                   ))}
 
                   {/* To Update Rows */}
                   {previewData.to_update.map((row: any, i: number) => (
-                    <tr key={`update-${i}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 bg-blue-50/20">
+                    <tr key={`update-${i}`} className="hover:bg-muted/40 bg-blue-500/5">
                       <td className="p-3">
-                        <span className="px-2 py-0.5 font-bold text-[10px] bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400 rounded">
+                        <span className="px-2 py-0.5 font-bold text-[10px] bg-blue-500/15 text-blue-700 dark:text-blue-300 rounded">
                           UPDATE
                         </span>
                       </td>
-                      <td className="p-3 font-semibold">{row.tower_name}</td>
-                      <td className="p-3">{row.floor_number}</td>
-                      <td className="p-3 font-bold">{row.unit_number}</td>
-                      <td className="p-3">{row.bhk} BHK</td>
-                      <td className="p-3">{row.super_builtup_area} sq.ft</td>
-                      <td className="p-3">
+                      <td className="p-3 font-semibold text-foreground">{row.tower_name}</td>
+                      <td className="p-3 text-foreground">{row.floor_number}</td>
+                      <td className="p-3 font-bold text-foreground">{row.unit_number}</td>
+                      <td className="p-3 text-foreground">{row.bhk} BHK</td>
+                      <td className="p-3 text-foreground">{row.super_builtup_area} sq.ft</td>
+                      <td className="p-3 text-foreground">
                         {formatInr(row.base_price)}
                         {row.price_delta !== 0 && (
-                          <span className={`ml-1 text-[10px] font-bold ${row.price_delta > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          <span className={`ms-1 text-[10px] font-bold ${row.price_delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                             ({row.price_delta > 0 ? '+' : ''}{formatInr(row.price_delta)})
                           </span>
                         )}
                       </td>
-                      <td className="p-3 font-semibold text-blue-600">{formatInr(row.all_inclusive_price)}</td>
-                      <td className="p-3">{row.status}</td>
+                      <td className="p-3 font-semibold text-blue-600 dark:text-blue-400">{formatInr(row.all_inclusive_price)}</td>
+                      <td className="p-3 text-muted-foreground">{row.status}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -441,7 +441,7 @@ export default function BulkInventoryImporter({
             <div className="mt-6 flex items-center justify-end gap-3">
               <button
                 onClick={() => setPreviewData(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800"
+                className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Cancel & Re-upload
               </button>
@@ -449,7 +449,7 @@ export default function BulkInventoryImporter({
               <button
                 onClick={handleConfirmImport}
                 disabled={isProcessing || !previewData.summary.is_safe_to_import}
-                className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-bold rounded-xl shadow-md transition-all"
+                className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-bold rounded-xl shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isProcessing ? (
                   <>

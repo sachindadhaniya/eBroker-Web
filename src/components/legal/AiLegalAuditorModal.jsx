@@ -43,18 +43,22 @@ export default function AiLegalAuditorModal({ isOpen = true, onClose, embedded =
   };
 
   const panel = (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-5">
+    <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-card p-6 space-y-5 text-start">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-destructive bg-danger-soft px-2.5 py-1 rounded-full border border-destructive/20">
             AI Legal Red-Flag Auditor
           </span>
-          <h3 className="text-xl font-extrabold text-slate-900 mt-1">
+          <h3 className="text-xl font-extrabold text-foreground mt-1.5">
             Audit Sale Deed, Builder BBA, or Lease Agreement
           </h3>
         </div>
         {!embedded && onClose && (
-          <button type="button" onClick={onClose} className="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             Close
           </button>
         )}
@@ -63,20 +67,20 @@ export default function AiLegalAuditorModal({ isOpen = true, onClose, embedded =
       <form onSubmit={handleAudit} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-bold text-slate-700">Document Title</label>
+            <label className="text-xs font-bold text-foreground">Document Title</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full mt-1 px-3 py-2 border border-slate-200 rounded-xl text-sm"
+              className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-slate-700">Contract Type</label>
+            <label className="text-xs font-bold text-foreground">Contract Type</label>
             <select
               value={docType}
               onChange={(e) => setDocType(e.target.value)}
-              className="w-full mt-1 px-3 py-2 border border-slate-200 rounded-xl text-sm"
+              className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="BUILDER_BBA">Builder-Buyer Agreement (RERA)</option>
               <option value="SALE_AGREEMENT">Agreement to Sale (Banakhat)</option>
@@ -86,39 +90,39 @@ export default function AiLegalAuditorModal({ isOpen = true, onClose, embedded =
         </div>
 
         <div>
-          <label className="text-xs font-bold text-slate-700">Paste Clause / Contract Text</label>
+          <label className="text-xs font-bold text-foreground">Paste Clause / Contract Text</label>
           <textarea
             rows={4}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            className="w-full mt-1 px-3 py-2 border border-slate-200 rounded-xl text-sm"
+            className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
 
-        {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl">{error}</div>}
+        {error && <div className="p-3 bg-danger-soft border border-destructive/25 text-destructive text-xs rounded-xl">{error}</div>}
 
         <button
           type="submit"
           disabled={loading}
-          className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow disabled:opacity-50"
+          className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
           {loading ? 'Scanning Clauses...' : 'Run RERA & Contract Risk Scan'}
         </button>
       </form>
 
       {audit && (
-        <div className="space-y-4 pt-3 border-t border-slate-200">
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-slate-900 text-white">
+        <div className="space-y-4 pt-3 border-t border-border">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-muted border border-border text-foreground">
             <div>
-              <div className="text-xs text-slate-400">Audit Code: {audit.audit_code} ({audit.ai_provider})</div>
+              <div className="text-xs text-muted-foreground">Audit Code: {audit.audit_code} ({audit.ai_provider})</div>
               <div className="text-sm font-bold mt-0.5">{audit.summary}</div>
             </div>
             <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${
               audit.risk_level === 'CRITICAL' || audit.risk_level === 'HIGH'
-                ? 'bg-rose-500 text-white'
+                ? 'bg-destructive text-destructive-foreground'
                 : audit.risk_level === 'MEDIUM'
-                  ? 'bg-amber-400 text-slate-900'
-                  : 'bg-emerald-500 text-white'
+                  ? 'bg-warning text-warning-foreground'
+                  : 'bg-success text-success-foreground'
             }`}>
               {audit.risk_level} ({audit.risk_score}/100)
             </span>
@@ -126,22 +130,22 @@ export default function AiLegalAuditorModal({ isOpen = true, onClose, embedded =
 
           {Array.isArray(audit.red_flags) && audit.red_flags.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-xs font-bold uppercase text-rose-700">Red Flags &amp; Suggested Counter-Drafts</h4>
+              <h4 className="text-xs font-bold uppercase text-destructive">Red Flags &amp; Suggested Counter-Drafts</h4>
               {audit.red_flags.map((flag, i) => (
-                <div key={i} className="p-3 rounded-xl border border-rose-200 bg-rose-50/60 text-xs space-y-1">
-                  <div className="flex justify-between font-bold text-rose-900">
+                <div key={i} className="p-3 rounded-xl border border-destructive/25 bg-danger-soft text-xs space-y-1">
+                  <div className="flex justify-between font-bold text-destructive">
                     <span>{flag.clause_title}</span>
                     <span>{flag.severity}</span>
                   </div>
-                  <p className="text-slate-700">{flag.explanation}</p>
-                  <p className="text-emerald-800 font-semibold">Suggested Counter-Draft: {flag.counter_draft}</p>
+                  <p className="text-foreground">{flag.explanation}</p>
+                  <p className="text-success font-semibold">Suggested Counter-Draft: {flag.counter_draft}</p>
                 </div>
               ))}
             </div>
           )}
 
           {Array.isArray(audit.compliant_clauses) && audit.compliant_clauses.length > 0 && (
-            <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-xs text-emerald-900 space-y-1">
+            <div className="p-3 rounded-xl border border-success/25 bg-success-soft text-xs text-success space-y-1">
               <strong>Compliant Protections Verified:</strong>
               {audit.compliant_clauses.map((c, idx) => (
                 <div key={idx}>• {c}</div>

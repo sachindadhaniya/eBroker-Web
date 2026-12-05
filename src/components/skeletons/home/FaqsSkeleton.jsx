@@ -20,15 +20,15 @@ const FaqsSkeleton = () => {
                         </div>
 
                         {/* Button skeleton - matches px-4 py-3 styling */}
-                        <Skeleton className="h-12 w-44 rounded-md" />
+                        <Skeleton className="h-12 w-44 rounded-xl" />
                     </div>
 
                     {/* Right Column - FAQ Accordion Items */}
                     <div className="col-span-6">
                         <div className="w-full flex flex-col gap-4">
                             {/* First item - expanded state with dark background */}
-                            <div className="border rounded-lg overflow-hidden">
-                                <div className="brandBg flex justify-between items-center w-full py-4 px-5 rounded-t-lg">
+                            <div className="border border-border rounded-2xl overflow-hidden bg-card text-card-foreground shadow-card">
+                                <div className="brandBg flex justify-between items-center w-full py-4 px-5 rounded-t-2xl">
                                     <Skeleton className="h-5 w-4/5 bg-white/20" />
                                     <Skeleton className="h-6 w-6 rounded-full shrink-0 bg-white/20" />
                                 </div>
@@ -43,7 +43,7 @@ const FaqsSkeleton = () => {
 
                             {/* Collapsed FAQ items */}
                             {[1, 2, 3].map((_, index) => (
-                                <div key={index} className="border rounded-lg">
+                                <div key={index} className="border border-border rounded-2xl bg-card text-card-foreground">
                                     <div className="flex justify-between items-center w-full py-4 px-5">
                                         <Skeleton className="h-5 w-4/5" />
                                         <Skeleton className="h-6 w-6 rounded-full shrink-0" />

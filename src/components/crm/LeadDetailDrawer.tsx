@@ -59,12 +59,12 @@ const STAGES = [
 ];
 
 const DISPOSITIONS = [
-  { value: 'INTERESTED', label: 'Interested / Qualified', color: 'bg-emerald-50 text-emerald-700 border-emerald-300' },
-  { value: 'CALL_BACK_REQUESTED', label: 'Call Back Requested', color: 'bg-blue-50 text-blue-700 border-blue-300' },
-  { value: 'NOT_REACHABLE', label: 'Ringing / Not Reachable', color: 'bg-amber-50 text-amber-700 border-amber-300' },
-  { value: 'BUDGET_MISMATCH', label: 'Budget Mismatch', color: 'bg-purple-50 text-purple-700 border-purple-300' },
-  { value: 'WRONG_NUMBER', label: 'Wrong Number', color: 'bg-rose-50 text-rose-700 border-rose-300' },
-  { value: 'NOT_INTERESTED', label: 'Not Interested', color: 'bg-gray-50 text-gray-700 border-gray-300' },
+  { value: 'INTERESTED', label: 'Interested / Qualified', color: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40' },
+  { value: 'CALL_BACK_REQUESTED', label: 'Call Back Requested', color: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/40' },
+  { value: 'NOT_REACHABLE', label: 'Ringing / Not Reachable', color: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40' },
+  { value: 'BUDGET_MISMATCH', label: 'Budget Mismatch', color: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40' },
+  { value: 'WRONG_NUMBER', label: 'Wrong Number', color: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/40' },
+  { value: 'NOT_INTERESTED', label: 'Not Interested', color: 'bg-muted text-muted-foreground border-border' },
 ];
 
 export const LeadDetailDrawer: React.FC<Props> = ({
@@ -117,11 +117,11 @@ export const LeadDetailDrawer: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm transition-opacity">
-      <div className="w-full max-w-xl h-full bg-white shadow-2xl flex flex-col overflow-hidden animate-slide-left">
+      <div className="w-full max-w-xl h-full bg-card text-card-foreground border-s border-border shadow-soft-lg flex flex-col overflow-hidden animate-slide-left">
         {/* Header */}
-        <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-slate-900 text-white">
+        <div className="p-5 border-b border-border flex items-center justify-between bg-slate-900 text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-lg">
+            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold text-white text-lg">
               {lead.buyer_name.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -133,7 +133,7 @@ export const LeadDetailDrawer: React.FC<Props> = ({
                   </span>
                 ) : null}
               </h2>
-              <p className="text-xs text-gray-300 flex items-center gap-2">
+              <p className="text-xs text-slate-300 flex items-center gap-2">
                 <span>{lead.buyer_phone}</span>
                 {lead.buyer_email && <span>• {lead.buyer_email}</span>}
               </p>
@@ -141,28 +141,29 @@ export const LeadDetailDrawer: React.FC<Props> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-slate-800 transition-colors"
+            aria-label="Close drawer"
+            className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-6">
+        <div className="flex-1 overflow-y-auto p-5 space-y-6 bg-background/40">
           {/* Top Indicators: SLA & AI Intent Score */}
           <div className="grid grid-cols-2 gap-3">
             {/* 15-Minute SLA Pill */}
-            <div className={`p-3.5 rounded-xl border flex items-center gap-3 ${
+            <div className={`p-3.5 rounded-2xl border flex items-center gap-3 ${
               slaStatus === 'MET'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                 : slaStatus === 'BREACHED' || slaStatus === 'ESCALATED'
-                ? 'bg-rose-50 border-rose-200 text-rose-800'
-                : 'bg-amber-50 border-amber-200 text-amber-800'
+                ? 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
             }`}>
               {slaStatus === 'MET' ? (
-                <CheckCircle className="w-6 h-6 text-emerald-600 shrink-0" />
+                <CheckCircle className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
               ) : (
-                <Clock className="w-6 h-6 text-amber-600 shrink-0" />
+                <Clock className="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0" />
               )}
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider block opacity-75">15-Min Response SLA</span>
@@ -179,14 +180,14 @@ export const LeadDetailDrawer: React.FC<Props> = ({
             </div>
 
             {/* AI Intent Score */}
-            <div className={`p-3.5 rounded-xl border flex items-center gap-3 ${
+            <div className={`p-3.5 rounded-2xl border flex items-center gap-3 ${
               intentCategory === 'HOT'
-                ? 'bg-orange-50 border-orange-200 text-orange-800'
+                ? 'bg-orange-500/10 border-orange-500/30 text-orange-700 dark:text-orange-300'
                 : intentCategory === 'WARM'
-                ? 'bg-blue-50 border-blue-200 text-blue-800'
-                : 'bg-gray-50 border-gray-200 text-gray-700'
+                ? 'bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-300'
+                : 'bg-muted border-border text-muted-foreground'
             }`}>
-              <TrendingUp className="w-6 h-6 text-orange-600 shrink-0" />
+              <TrendingUp className="w-6 h-6 text-orange-600 dark:text-orange-400 shrink-0" />
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider block opacity-75">AI Intent Score</span>
                 <span className="text-xs font-bold">
@@ -197,18 +198,18 @@ export const LeadDetailDrawer: React.FC<Props> = ({
           </div>
 
           {/* 1-Tap Communication Bar */}
-          <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-            <span className="text-xs font-semibold text-gray-600 block">Instant First Response (Resolves 15-Min SLA)</span>
+          <div className="p-4 bg-card border border-border rounded-2xl shadow-card space-y-3">
+            <span className="text-xs font-semibold text-muted-foreground block">Instant First Response (Resolves 15-Min SLA)</span>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={handleCall}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow-sm transition-colors text-sm"
+                className="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl shadow-soft-sm transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Phone className="w-4 h-4" /> 1-Tap Call
               </button>
               <button
                 onClick={handleWhatsApp}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-medium rounded-lg shadow-sm transition-colors text-sm"
+                className="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-medium rounded-xl shadow-soft-sm transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <MessageSquare className="w-4 h-4" /> WhatsApp
               </button>
@@ -216,32 +217,32 @@ export const LeadDetailDrawer: React.FC<Props> = ({
           </div>
 
           {/* 3-Tier Attribution & Commercials */}
-          <div className="border border-gray-200 rounded-xl p-4 bg-white space-y-3">
-            <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-              <Tag className="w-4 h-4 text-blue-600" /> Lead Attribution & Preferences
+          <div className="border border-border rounded-2xl p-4 bg-card shadow-card space-y-3">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <Tag className="w-4 h-4 text-primary" /> Lead Attribution & Preferences
             </h3>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                <span className="text-gray-500 block">Platform & Touchpoint</span>
-                <span className="font-semibold text-gray-800 capitalize">
+              <div className="bg-muted/60 p-2.5 rounded-xl border border-border">
+                <span className="text-muted-foreground block">Platform & Touchpoint</span>
+                <span className="font-semibold text-foreground capitalize">
                   {lead.source_platform || 'Web'} • {lead.touchpoint?.replace(/_/g, ' ') || 'Inquiry'}
                 </span>
               </div>
-              <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                <span className="text-gray-500 block">Campaign Attribution</span>
-                <span className="font-semibold text-gray-800">
+              <div className="bg-muted/60 p-2.5 rounded-xl border border-border">
+                <span className="text-muted-foreground block">Campaign Attribution</span>
+                <span className="font-semibold text-foreground">
                   {lead.utm_campaign || 'Organic / Direct'}
                 </span>
               </div>
-              <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                <span className="text-gray-500 block">Budget Range</span>
-                <span className="font-semibold text-gray-800">
+              <div className="bg-muted/60 p-2.5 rounded-xl border border-border">
+                <span className="text-muted-foreground block">Budget Range</span>
+                <span className="font-semibold text-foreground">
                   {formatPrice(lead.budget_min)} - {formatPrice(lead.budget_max)}
                 </span>
               </div>
-              <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                <span className="text-gray-500 block">Requirement & Location</span>
-                <span className="font-semibold text-gray-800">
+              <div className="bg-muted/60 p-2.5 rounded-xl border border-border">
+                <span className="text-muted-foreground block">Requirement & Location</span>
+                <span className="font-semibold text-foreground">
                   {lead.preferred_bhk || 'Any BHK'} {lead.preferred_location ? `in ${lead.preferred_location}` : ''}
                 </span>
               </div>
@@ -249,12 +250,12 @@ export const LeadDetailDrawer: React.FC<Props> = ({
           </div>
 
           {/* Pipeline Stage Transition */}
-          <div className="border border-gray-200 rounded-xl p-4 bg-white space-y-2">
-            <label className="text-xs font-bold text-gray-900 uppercase tracking-wider block">Pipeline Stage</label>
+          <div className="border border-border rounded-2xl p-4 bg-card shadow-card space-y-2">
+            <label className="text-xs font-bold text-foreground uppercase tracking-wider block">Pipeline Stage</label>
             <select
               value={lead.stage}
               onChange={(e) => onStageChange && onStageChange(lead.id, e.target.value)}
-              className="w-full text-sm font-semibold border border-gray-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full text-sm font-semibold border border-input rounded-xl p-2.5 bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {STAGES.map((s) => (
                 <option key={s} value={s}>
@@ -265,9 +266,9 @@ export const LeadDetailDrawer: React.FC<Props> = ({
           </div>
 
           {/* Post-Call Disposition & Notes */}
-          <div className="border border-gray-200 rounded-xl p-4 bg-white space-y-3">
-            <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-indigo-600" /> Post-Call Disposition & Notes
+          <div className="border border-border rounded-2xl p-4 bg-card shadow-card space-y-3">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <FileText className="w-4 h-4 text-primary" /> Post-Call Disposition & Notes
             </h3>
 
             <div className="grid grid-cols-2 gap-1.5">
@@ -276,10 +277,10 @@ export const LeadDetailDrawer: React.FC<Props> = ({
                   key={d.value}
                   type="button"
                   onClick={() => setSelectedDisposition(d.value)}
-                  className={`text-left p-2 rounded-lg border text-xs font-medium transition-all ${
+                  className={`text-start p-2 rounded-xl border text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     selectedDisposition === d.value
-                      ? `${d.color} ring-2 ring-blue-500 font-bold`
-                      : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                      ? `${d.color} ring-2 ring-ring font-bold`
+                      : 'bg-background border-border text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   {d.label}
@@ -292,20 +293,20 @@ export const LeadDetailDrawer: React.FC<Props> = ({
               value={responseNotes}
               onChange={(e) => setResponseNotes(e.target.value)}
               placeholder="Add call notes or next action steps..."
-              className="w-full text-xs p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full text-xs p-2.5 border border-input bg-background text-foreground placeholder:text-muted-foreground rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
 
             <button
               onClick={() => handleSubmitDisposition('CALL')}
               disabled={isSubmittingResponse}
-              className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+              className="w-full py-2.5 bg-primary hover:opacity-90 text-primary-foreground rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-opacity disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Send className="w-3.5 h-3.5" />
               {isSubmittingResponse ? 'Saving...' : 'Save Disposition & Log Activity'}
             </button>
 
             {responseLogged && (
-              <p className="text-xs text-emerald-600 font-medium flex items-center gap-1">
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
                 <CheckCircle className="w-3.5 h-3.5" /> Disposition logged & SLA status refreshed.
               </p>
             )}
@@ -313,25 +314,25 @@ export const LeadDetailDrawer: React.FC<Props> = ({
 
           {/* Timeline Activities */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider">Activity Timeline</h3>
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Activity Timeline</h3>
             <div className="space-y-2">
               {lead.activities && lead.activities.length > 0 ? (
                 lead.activities.map((act) => (
-                  <div key={act.id} className="p-3 bg-gray-50 border border-gray-100 rounded-lg text-xs space-y-1">
+                  <div key={act.id} className="p-3 bg-card border border-border rounded-xl text-xs space-y-1 shadow-soft-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-blue-700 bg-blue-100/60 px-1.5 py-0.5 rounded text-[10px]">
+                      <span className="font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded text-[10px]">
                         {act.activity_type}
                       </span>
-                      <span className="text-[10px] text-gray-400">
+                      <span className="text-[10px] text-muted-foreground">
                         {act.completed_at ? new Date(act.completed_at).toLocaleString('en-IN') : 'Just now'}
                       </span>
                     </div>
-                    <p className="font-semibold text-gray-800">{act.summary}</p>
-                    {act.description && <p className="text-gray-600 text-[11px]">{act.description}</p>}
+                    <p className="font-semibold text-foreground">{act.summary}</p>
+                    {act.description && <p className="text-muted-foreground text-[11px]">{act.description}</p>}
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-gray-400 italic">No previous activities logged yet.</p>
+                <p className="text-xs text-muted-foreground italic">No previous activities logged yet.</p>
               )}
             </div>
           </div>

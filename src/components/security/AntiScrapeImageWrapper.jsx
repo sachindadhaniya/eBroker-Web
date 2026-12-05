@@ -72,10 +72,10 @@ export default function AntiScrapeImageWrapper({
       )}
 
       {/* 4. Bottom Verified Shield & RERA Stamp */}
-      <div className="absolute bottom-2.5 right-2.5 z-30 pointer-events-none">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/80 backdrop-blur-md border border-white/10 shadow-lg text-[11px] font-semibold text-white tracking-wide">
+      <div className="absolute bottom-2.5 end-2.5 z-30 pointer-events-none">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 shadow-soft-md text-[11px] font-semibold text-white tracking-wide">
           <svg
-            className="w-3.5 h-3.5 text-emerald-400 shrink-0"
+            className="w-3.5 h-3.5 text-success shrink-0"
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -87,7 +87,7 @@ export default function AntiScrapeImageWrapper({
           </svg>
           <span className="truncate max-w-[180px]">{brandingText}</span>
           {reraNumber && (
-            <span className="hidden sm:inline text-slate-300 border-l border-slate-700 pl-1.5 text-[10px]">
+            <span className="hidden sm:inline text-white/75 border-s border-white/20 ps-1.5 text-[10px]">
               RERA: {reraNumber}
             </span>
           )}

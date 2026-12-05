@@ -19,7 +19,7 @@ import PortalInventory from "./PortalInventory";
 import PortalLeadDesk from "./PortalLeadDesk";
 import PortalBookingDesk from './PortalBookingDesk';
 
-const card = "vuexy-card p-5 sm:p-6";
+const card = "rounded-2xl border border-border bg-card text-card-foreground shadow-card p-5 sm:p-6";
 export default function BuilderTeamDashboard({ showHeader = false, activeView = "all" }) {
   const token = useSelector((state) => state.User?.jwtToken);
   const userId = useSelector((state) => state.User?.data?.id);
@@ -66,27 +66,27 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
         .includes(visitSearch.toLowerCase()),
   );
   return (
-    <div className="w-full text-[#2F2B3D]">
+    <div className="w-full text-foreground">
       {showHeader && (
-        <header className="sticky top-0 z-20 border-b border-[#DBDADE] bg-white/95 backdrop-blur mb-6">
+        <header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur mb-6">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-[#7367F0]/10 p-2.5 text-[#7367F0]">
+              <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
                 <Building2 size={24} />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#7367F0]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                   Square29
                 </p>
-                <p className="font-semibold">Builder team workspace</p>
+                <p className="font-semibold text-foreground">Builder team workspace</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
               <CustomLink
                 href="/"
-                className="flex items-center gap-1 text-sm text-slate-500"
+                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
               >
-                <ArrowLeft size={15} />
+                <ArrowLeft size={15} className="rtl:rotate-180" />
                 Home
               </CustomLink>
               <button
@@ -95,7 +95,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                   visits.refetch();
                 }}
                 disabled={!token || dashboard.isFetching}
-                className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <RefreshCw
                   size={15}
@@ -109,7 +109,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
       )}
 
       <div className="w-full space-y-6">
-        <div className="rounded-2xl bg-gradient-to-r from-[#7367F0] to-[#8F85F3] p-6 text-white sm:p-8 shadow-[0_4px_18px_rgba(115,103,240,0.35)]">
+        <div className="rounded-2xl bg-gradient-to-r from-[#7367F0] to-[#8F85F3] p-6 text-white sm:p-8 shadow-soft-lg">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-purple-100">
@@ -133,7 +133,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                   visits.refetch();
                 }}
                 disabled={!token || dashboard.isFetching}
-                className="flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/30 backdrop-blur-sm transition disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/30 backdrop-blur-sm transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <RefreshCw
                   size={15}
@@ -157,7 +157,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
               <CustomLink
                 key={href}
                 href={href}
-                className="rounded-lg bg-white/20 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/30 backdrop-blur-sm transition"
+                className="rounded-xl bg-white/20 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/30 backdrop-blur-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 {title}
               </CustomLink>
@@ -173,11 +173,11 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
               Loading your assigned workspace…
             </div>
           ) : dashboard.isError ? (
-            <div role="alert" className={`${card} text-red-700`}>
+            <div role="alert" className={`${card} text-destructive`}>
               {portalError(dashboard.error)}
               <button
                 onClick={() => dashboard.refetch()}
-                className="ml-3 underline"
+                className="ms-3 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
               >
                 Try again
               </button>
@@ -204,19 +204,19 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                   [Users, metrics?.active_crm_leads, "Assigned CRM leads"],
                 ].map(([Icon, value, title]) => (
                   <div key={title} className={card}>
-                    <Icon className="mb-3 text-[#7367F0]" size={22} />
-                    <p className="text-2xl font-bold">{value ?? "—"}</p>
-                    <p className="mt-1 text-xs text-slate-500">{title}</p>
+                    <Icon className="mb-3 text-primary" size={22} />
+                    <p className="text-2xl font-bold text-foreground">{value ?? "—"}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{title}</p>
                   </div>
                 ))}
               </div>
               {(activeView === "all" || activeView === "scanner" || activeView === "visits" || activeView === "checkin") && (
                 <section id="gatepass-scanner" className={`${card} scroll-mt-24`}>
-                  <h2 className="flex items-center gap-2 text-xl font-bold">
-                    <QrCode size={22} className="text-[#7367F0]" />
+                  <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
+                    <QrCode size={22} className="text-primary" />
                     Visitor Check-in & Gate-Pass Verification
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     Enter the visitor’s gate-pass token or PIN. Only today’s
                     confirmed visits can be checked in.
                   </p>
@@ -235,12 +235,12 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                     }}
                     className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
                   >
-                    <label className="text-xs font-semibold">
+                    <label className="text-xs font-semibold text-foreground">
                       Project
                       <select
                         value={project}
                         onChange={(e) => setProject(e.target.value)}
-                        className="mt-2 w-full rounded-lg border border-[#DBDADE] bg-white px-3 py-2.5 text-sm"
+                        className="mt-2 w-full rounded-xl border border-input bg-background text-foreground px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <option value="">All assigned projects</option>
                         {projects.map((p) => (
@@ -250,7 +250,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                         ))}
                       </select>
                     </label>
-                    <label className="text-xs font-semibold">
+                    <label className="text-xs font-semibold text-foreground">
                       Gate-pass token
                       <input
                         value={qrToken}
@@ -259,10 +259,10 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                           if (e.target.value) setPin("");
                         }}
                         placeholder="Paste or scan token"
-                        className="mt-2 w-full rounded-lg border border-[#DBDADE] px-3 py-2.5 text-sm"
+                        className="mt-2 w-full rounded-xl border border-input bg-background text-foreground px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
                     </label>
-                    <label className="text-xs font-semibold">
+                    <label className="text-xs font-semibold text-foreground">
                       Visitor PIN
                       <input
                         inputMode="numeric"
@@ -273,7 +273,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                           if (e.target.value) setQrToken("");
                         }}
                         placeholder="Four-digit PIN"
-                        className="mt-2 w-full rounded-lg border border-[#DBDADE] px-3 py-2.5 text-sm tracking-widest"
+                        className="mt-2 w-full rounded-xl border border-input bg-background text-foreground px-3 py-2.5 text-sm tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
                     </label>
                     <button
@@ -281,7 +281,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                         checkin.isPending ||
                         data?.capabilities?.verify_checkin === false
                       }
-                      className="self-end rounded-lg vuexy-btn-primary px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50"
+                      className="self-end rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold transition hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {checkin.isPending ? "Verifying…" : "Verify & check in"}
                     </button>
@@ -289,7 +289,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                   {(formError || checkin.isError) && (
                     <p
                       role="alert"
-                      className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                      className="mt-4 rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive"
                     >
                       {formError || portalError(checkin.error)}
                     </p>
@@ -297,7 +297,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                   {checkin.isSuccess && (
                     <div
                       role="status"
-                      className="mt-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-700"
+                      className="mt-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-4 text-sm text-emerald-700 dark:text-emerald-300"
                     >
                       <p className="flex items-center gap-2 font-semibold">
                         <CheckCircle2 size={18} />
@@ -318,52 +318,52 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                     </div>
                   )}
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-sm font-semibold">Today’s visit queue</h3>
+                    <h3 className="text-sm font-semibold text-foreground">Today’s visit queue</h3>
                     <input
                       aria-label="Search visitors"
                       value={visitSearch}
                       onChange={(e) => setVisitSearch(e.target.value)}
                       placeholder="Search visitor or phone"
-                      className="rounded-lg border border-[#DBDADE] px-3 py-2 text-sm"
+                      className="rounded-xl border border-input bg-background text-foreground px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </div>
                   {visits.isPending ? (
-                    <p className="py-6 text-sm text-slate-500">Loading visits…</p>
+                    <p className="py-6 text-sm text-muted-foreground">Loading visits…</p>
                   ) : visits.isError ? (
-                    <p role="alert" className="py-4 text-sm text-red-700">
+                    <p role="alert" className="py-4 text-sm text-destructive">
                       {portalError(visits.error)}
                       <button
                         onClick={() => visits.refetch()}
-                        className="ml-2 underline"
+                        className="ms-2 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                       >
                         Retry
                       </button>
                     </p>
                   ) : (
-                    <div className="mt-3 divide-y divide-[#DBDADE] rounded-lg border border-[#DBDADE]">
+                    <div className="mt-3 divide-y divide-border rounded-xl border border-border overflow-hidden">
                       {queue.map((v) => (
                         <div
                           key={v.id}
-                          className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white hover:bg-slate-50/50 transition"
+                          className="flex flex-wrap items-center justify-between gap-3 p-4 bg-card hover:bg-muted/50 transition"
                         >
                           <div>
-                            <p className="text-sm font-semibold text-[#2F2B3D]">
+                            <p className="text-sm font-semibold text-foreground">
                               {v.visitor_name}
                             </p>
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-xs text-muted-foreground">
                               {v.project_title || "Assigned project"} ·{" "}
                               {v.time_slot || "Time not set"} · {v.visitor_phone}
                             </p>
                           </div>
                           <span
-                            className={`rounded-md px-2.5 py-1 text-xs font-semibold ${v.status === "VISITED_VERIFIED" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}`}
+                            className={`rounded-md px-2.5 py-1 text-xs font-semibold ${v.status === "VISITED_VERIFIED" ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30" : "bg-muted text-muted-foreground"}`}
                           >
                             {v.status?.replaceAll("_", " ")}
                           </span>
                         </div>
                       ))}
                       {!queue.length && (
-                        <p className="p-8 text-center text-sm text-slate-500">
+                        <p className="p-8 text-center text-sm text-muted-foreground">
                           No visits match this view.
                         </p>
                       )}

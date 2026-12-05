@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { store } from '@/redux/store';
 import { X, Bell, ShieldCheck, Mail, MessageSquare, Check, Sparkles } from 'lucide-react';
 
 interface Props {
@@ -49,9 +50,14 @@ export const SavedSearchModal: React.FC<Props> = ({
     }
 
     try {
+      const token = store.getState()?.User?.jwtToken;
       const res = await fetch('/api/v1/search/saved', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           search_name: searchName,
           vertical: currentFilters.vertical || 'BUY',
@@ -80,21 +86,21 @@ export const SavedSearchModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-100 p-6 space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-blue-100 text-blue-600 rounded-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
+      <div className="bg-card text-card-foreground rounded-2xl max-w-md w-full overflow-hidden shadow-soft-lg border border-border p-6 space-y-6">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 bg-primary/10 text-primary rounded-xl">
               <Bell className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-black text-gray-900">Save Search & Price Alerts</h3>
-              <p className="text-xs text-gray-500">Get notified when new listings match or prices drop</p>
+              <h3 className="text-base font-black text-foreground">Save Search & Price Alerts</h3>
+              <p className="text-xs text-muted-foreground">Get notified when new listings match or prices drop</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 p-1 rounded-full transition"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted p-1.5 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-5 h-5" />
           </button>
@@ -102,22 +108,22 @@ export const SavedSearchModal: React.FC<Props> = ({
 
         {success ? (
           <div className="text-center py-6 space-y-3">
-            <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 bg-success-soft text-success rounded-full flex items-center justify-center mx-auto">
               <Check className="w-6 h-6" />
             </div>
-            <h4 className="font-bold text-gray-900 text-sm">Search Alert Activated!</h4>
-            <p className="text-xs text-gray-500">You will receive instant alerts for matches and price drops.</p>
+            <h4 className="font-bold text-foreground text-sm">Search Alert Activated!</h4>
+            <p className="text-xs text-muted-foreground">You will receive instant alerts for matches and price drops.</p>
           </div>
         ) : (
           <form onSubmit={handleSave} className="space-y-4">
             {errorMsg && (
-              <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl">
+              <div className="p-2.5 bg-danger-soft border border-destructive/30 text-destructive text-xs rounded-xl">
                 {errorMsg}
               </div>
             )}
 
             <div>
-              <label className="text-xs font-semibold text-gray-700 block mb-1">
+              <label className="text-xs font-semibold text-foreground block mb-1.5">
                 Alert Name
               </label>
               <input
@@ -126,22 +132,22 @@ export const SavedSearchModal: React.FC<Props> = ({
                 value={searchName}
                 onChange={(e) => setSearchName(e.target.value)}
                 placeholder="e.g. 2 & 3 BHK under 1.5 Cr in Whitefield"
-                className="w-full p-2.5 border rounded-xl text-xs font-semibold focus:ring-2 focus:ring-blue-500"
+                className="w-full p-2.5 bg-muted/50 border border-input text-foreground placeholder:text-muted-foreground rounded-xl text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-gray-700 block mb-2">
+              <label className="text-xs font-semibold text-foreground block mb-2">
                 Notification Channels
               </label>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => toggleChannel('push')}
-                  className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition ${
+                  className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     channels.push
-                      ? 'border-blue-600 bg-blue-50 text-blue-700'
-                      : 'border-gray-200 text-gray-400'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   <Bell className="w-4 h-4" /> Push App
@@ -149,10 +155,10 @@ export const SavedSearchModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => toggleChannel('whatsapp')}
-                  className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition ${
+                  className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     channels.whatsapp
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                      : 'border-gray-200 text-gray-400'
+                      ? 'border-success bg-success-soft text-success'
+                      : 'border-border text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   <MessageSquare className="w-4 h-4" /> WhatsApp
@@ -160,10 +166,10 @@ export const SavedSearchModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => toggleChannel('email')}
-                  className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition ${
+                  className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     channels.email
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                      : 'border-gray-200 text-gray-400'
+                      ? 'border-info bg-info-soft text-info'
+                      : 'border-border text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   <Mail className="w-4 h-4" /> Email
@@ -172,17 +178,17 @@ export const SavedSearchModal: React.FC<Props> = ({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-gray-700 block mb-2">
+              <label className="text-xs font-semibold text-foreground block mb-2">
                 Alert Frequency
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setFrequency('INSTANT')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-semibold transition ${
+                  className={`py-2 px-3 rounded-xl border text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     frequency === 'INSTANT'
-                      ? 'border-blue-600 bg-blue-600 text-white'
-                      : 'border-gray-200 text-gray-600'
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   ⚡ Instant Notification
@@ -190,10 +196,10 @@ export const SavedSearchModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setFrequency('DAILY_DIGEST')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-semibold transition ${
+                  className={`py-2 px-3 rounded-xl border text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     frequency === 'DAILY_DIGEST'
-                      ? 'border-blue-600 bg-blue-600 text-white'
-                      : 'border-gray-200 text-gray-600'
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   📅 Daily Digest (8 PM)
@@ -204,7 +210,7 @@ export const SavedSearchModal: React.FC<Props> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-md disabled:opacity-50"
+              className="w-full py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl text-xs transition shadow-soft-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {isSubmitting ? 'Saving...' : 'Set Active Alert'}
             </button>

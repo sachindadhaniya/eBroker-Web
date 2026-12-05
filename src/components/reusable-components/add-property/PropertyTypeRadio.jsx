@@ -8,7 +8,7 @@ const PropertyTypeRadio = ({ value, checked, onChange, label, name }) => {
         <button
             type="button"
             onClick={handleClick}
-            className="flex-1 primaryBackgroundBg rounded-lg p-4 cursor-pointer flex items-center gap-3 transition-colors text-left hover:bg-neutral-100/80 border border-transparent"
+            className="flex-1 primaryBackgroundBg rounded-xl p-4 cursor-pointer flex items-center gap-3 transition-colors text-start hover:bg-muted border border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
             <div className="w-5 h-5 rounded-full border-[1.5px] brandBorder flex items-center justify-center shrink-0">
                 {checked && (

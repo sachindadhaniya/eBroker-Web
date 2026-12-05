@@ -67,7 +67,7 @@ const UserPersonalizedFeeds = () => {
     }, [language]);
 
     return (
-        <main className=''>
+        <main className='bg-background min-h-screen'>
             {isLoading ? (
                 <NewBreadcrumbSkeleton />
             ) : (
@@ -101,7 +101,7 @@ const UserPersonalizedFeeds = () => {
                                 <button
                                     onClick={() => fetchPersonalizedFeeds(true)}
                                     disabled={loadingMore}
-                                    className={`border brandBorder brandColor px-6 py-2 rounded-md transition-all hover:primaryTextColor hover:brandBg hover:brandBorder ${loadingMore ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}`}
+                                    className={`border brandBorder brandColor px-6 py-2.5 rounded-xl font-medium transition-all hover:primaryTextColor hover:brandBg hover:brandBorder focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${loadingMore ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}`}
                                 >
                                     {loadingMore ? t('loading') : t('loadMore')}
                                 </button>
