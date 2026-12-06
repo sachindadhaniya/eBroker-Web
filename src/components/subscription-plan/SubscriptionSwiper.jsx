@@ -501,16 +501,6 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
         />
       )}
 
-      {/* Alert Banner */}
-      {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
-        <div className="w-full border-b border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 sm:text-sm">
-          <div className="container mx-auto flex items-center gap-2">
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white">i</span>
-            <span>{t("viewingFinalPricesNotice")}</span>
-          </div>
-        </div>
-      )}
-
       {/* Role Plan Tabs (User, Agent, Agency, Builder) */}
       {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
         <div className="container mx-auto px-4 pt-6">
