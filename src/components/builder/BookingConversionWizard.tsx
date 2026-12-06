@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { store } from '@/redux/store';
+import api from '@/api/axiosMiddleware';
 import {
   CheckCircle2, AlertTriangle, ShieldAlert, ArrowRight, ArrowLeft,
   Building, User, CreditCard, Calendar, FileText, Check, Percent, Sparkles
@@ -143,26 +144,16 @@ export const BookingConversionWizard: React.FC<Props> = ({
     };
 
     try {
-      const token = store.getState()?.User?.jwtToken;
-      const res = await fetch('/api/v1/builder/bookings/convert', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const json = await res.json();
-      if (!res.ok || json.error) {
+      const res = await api.post('v1/builder/bookings/convert', payload);
+      const json = res.data || {};
+      if (json.error) {
         throw new Error(json.message || 'Failed to convert unit booking.');
       }
 
       setBookingConfirmed(json.data);
       if (onSuccess) onSuccess(json.data);
     } catch (err: any) {
-      setErrorMsg(err.message || 'An error occurred during booking conversion.');
+      setErrorMsg(err?.response?.data?.message || err.message || 'An error occurred during booking conversion.');
     } finally {
       setIsSubmitting(false);
     }

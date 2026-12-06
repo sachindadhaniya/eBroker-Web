@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function HomeServicesHubSection({ city = 'Ahmedabad', propertyId = null }) {
   const [services, setServices] = useState([]);
@@ -20,7 +21,10 @@ export default function HomeServicesHubSection({ city = 'Ahmedabad', propertyId 
   const fetchServices = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/home-services/services');
+      const res = await fetch(`${getApiBaseUrl()}/v1/home-services/services`);
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) {
+        return;
+      }
       const json = await res.json();
       if (!json.error) {
         setServices(json.catalog);
@@ -36,7 +40,7 @@ export default function HomeServicesHubSection({ city = 'Ahmedabad', propertyId 
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch('/api/v1/home-services/inquire', {
+      const res = await fetch(`${getApiBaseUrl()}/v1/home-services/inquire`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -47,6 +51,9 @@ export default function HomeServicesHubSection({ city = 'Ahmedabad', propertyId 
         }),
       });
 
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) {
+        return;
+      }
       const json = await res.json();
       if (!json.error) {
         setSubmittedLead(json.lead);

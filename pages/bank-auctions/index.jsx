@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Layout from '@/components/layout/Layout';
 import NewBreadcrumb from '@/components/breadcrumb/NewBreadCrumb';
 import BankAuctionsHubCard from '@/components/auctions/BankAuctionsHubCard';
-import axios from 'axios';
+import api from '@/api/axiosMiddleware';
 import { BiBuildingHouse, BiMap, BiSearch, BiFilterAlt, BiShieldQuarter } from 'react-icons/bi';
 import { FaLandmark, FaPercent, FaGavel } from 'react-icons/fa';
 import { useTranslation } from '@/components/context/TranslationContext';
@@ -21,7 +21,7 @@ export default function BankAuctionsPage() {
     const fetchAuctions = async () => {
         setLoading(true);
         try {
-            const res = await axios.get('/api/v1/bank-auctions', {
+            const res = await api.get('v1/bank-auctions', {
                 params: {
                     city: city || undefined,
                     bank_name: bankName || undefined,

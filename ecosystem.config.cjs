@@ -7,7 +7,7 @@ module.exports = {
   apps: [
     {
       name: appName,
-      script: ".next/standalone/server.js",
+      script: "server.js",
       instances: 1,
       exec_mode: "fork",
       autorestart: true,
@@ -15,6 +15,7 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         PORT: port,
+        NODE_PORT: port,
         HOSTNAME: "0.0.0.0",
       },
       out_file: `./logs/${appName}-out.log`,

@@ -53,22 +53,28 @@ const verifiedHttpsHosts = [
   "ebweb.cc",
 ];
 
+const isVercel = process.env.VERCEL === "1";
+const isDev = process.env.NODE_ENV !== "production" || process.argv.some(arg => arg.includes("dev"));
+const isStaticExport = process.env.NEXT_PUBLIC_SEO === "false" && !isDev;
+
 const remotePatterns = verifiedHttpsHosts.map((hostname) => ({
   protocol: "https",
   hostname,
   pathname: "/**",
 }));
 
-// Local & development HTTP host patterns
-remotePatterns.push(
-  { protocol: "http", hostname: "localhost", pathname: "/**" },
-  { protocol: "http", hostname: "127.0.0.1", pathname: "/**" },
-  { protocol: "http", hostname: "ebadmin.cc", pathname: "/**" },
-  { protocol: "http", hostname: "ebweb.cc", pathname: "/**" },
-  { protocol: "http", hostname: "square29.in", pathname: "/**" },
-  { protocol: "http", hostname: "*.square29.in", pathname: "/**" },
-  { protocol: "http", hostname: "imagecdn.square29.in", pathname: "/**" }
-);
+// Local & development HTTP host patterns (excluded in production builds)
+if (isDev) {
+  remotePatterns.push(
+    { protocol: "http", hostname: "localhost", pathname: "/**" },
+    { protocol: "http", hostname: "127.0.0.1", pathname: "/**" },
+    { protocol: "http", hostname: "ebadmin.cc", pathname: "/**" },
+    { protocol: "http", hostname: "ebweb.cc", pathname: "/**" },
+    { protocol: "http", hostname: "square29.in", pathname: "/**" },
+    { protocol: "http", hostname: "*.square29.in", pathname: "/**" },
+    { protocol: "http", hostname: "imagecdn.square29.in", pathname: "/**" }
+  );
+}
 
 // Dynamically add backend API host if configured and not already present
 const apiHostConfig = extractHostname(process.env.NEXT_PUBLIC_API_URL);
@@ -90,10 +96,6 @@ if (cnameConfig && !remotePatterns.some((p) => p.hostname === cnameConfig.hostna
     pathname: "/**",
   });
 }
-
-const isVercel = process.env.VERCEL === "1";
-const isDev = process.env.NODE_ENV !== "production" || process.argv.some(arg => arg.includes("dev"));
-const isStaticExport = process.env.NEXT_PUBLIC_SEO === "false" && !isDev;
 
 const nextConfig = {
   reactStrictMode: false,

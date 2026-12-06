@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import api from '@/api/axiosMiddleware';
 
 /**
  * SundayTourPlannerModal - Multi-Property Sunday Site-Visit Route Planner
@@ -32,16 +33,12 @@ const SundayTourPlannerModal = ({ isOpen, onClose, selectedProperties = [] }) =>
         try {
             const propsToPlan = selectedProperties;
 
-            const res = await fetch('/api/v1/tours/plan', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    properties: propsToPlan,
-                    tour_date: tourDate,
-                    start_time: startTime,
-                })
+            const res = await api.post('v1/tours/plan', {
+                properties: propsToPlan,
+                tour_date: tourDate,
+                start_time: startTime,
             });
-            const data = await res.json();
+            const data = res.data || {};
             if (!data.error && data.itinerary) {
                 setItinerary(data.itinerary);
             } else {

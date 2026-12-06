@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import KanbanLeadBoard from '../../../src/components/crm/KanbanLeadBoard';
+import api from '@/api/axiosMiddleware';
 import { Users, Clock, Flame, RefreshCw, Plus, Filter } from 'lucide-react';
 
 export default function DeveloperCrmPage() {
@@ -10,12 +11,9 @@ export default function DeveloperCrmPage() {
   const fetchKanbanData = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/crm/leads/kanban');
-      if (res.ok) {
-        const json = await res.json();
-        if (json.data) {
-          setBoardData(json.data);
-        }
+      const res = await api.get('v1/crm/leads/kanban');
+      if (res.data?.data) {
+        setBoardData(res.data.data);
       }
     } catch (err) {
       console.error('Failed to load CRM board:', err);
@@ -30,11 +28,7 @@ export default function DeveloperCrmPage() {
 
   const handleStageChange = async (leadId, targetStage) => {
     try {
-      await fetch(`/api/v1/crm/leads/${leadId}/stage`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: targetStage })
-      });
+      await api.put(`v1/crm/leads/${leadId}/stage`, { stage: targetStage });
     } catch (err) {
       console.error('Failed to update stage:', err);
     }
@@ -42,14 +36,10 @@ export default function DeveloperCrmPage() {
 
   const handleRecordResponse = async (leadId, channel, disposition, notes) => {
     try {
-      await fetch(`/api/v1/crm/leads/${leadId}/first-response`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          channel,
-          call_disposition: disposition,
-          notes
-        })
+      await api.post(`v1/crm/leads/${leadId}/first-response`, {
+        channel,
+        call_disposition: disposition,
+        notes
       });
     } catch (err) {
       console.error('Failed to record response:', err);

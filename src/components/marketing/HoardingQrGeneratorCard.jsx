@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import api from '@/api/axiosMiddleware';
 
 /**
  * HoardingQrGeneratorCard
@@ -27,26 +28,19 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
     setError(null);
 
     try {
-      const response = await fetch('/api/v1/marketing/hoarding-shortcodes', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-          property_id: propertyId || null,
-          project_id: projectId || null,
-          campaign_title: formData.title,
-          media_type: formData.mediaType,
-          location_description: formData.locationDescription,
-          newspaper_name: formData.mediaType === 'NEWSPAPER_PRINT_AD' ? formData.newspaperName : null,
-          edition_city: formData.editionCity,
-          inbound_whatsapp_number: formData.phoneOverride || undefined,
-        }),
+      const response = await api.post('v1/marketing/hoarding-shortcodes', {
+        property_id: propertyId || null,
+        project_id: projectId || null,
+        campaign_title: formData.title,
+        media_type: formData.mediaType,
+        location_description: formData.locationDescription,
+        newspaper_name: formData.mediaType === 'NEWSPAPER_PRINT_AD' ? formData.newspaperName : null,
+        edition_city: formData.editionCity,
+        inbound_whatsapp_number: formData.phoneOverride || undefined,
       });
 
-      const resData = await response.json();
-      if (!response.ok || !resData.success) {
+      const resData = response.data || {};
+      if (!resData.success) {
         throw new Error(resData.message || 'Failed to generate hoarding shortcode & QR');
       }
 

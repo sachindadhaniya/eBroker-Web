@@ -24,6 +24,7 @@ import { webSettingsQueryDef } from "@/lib/siteQueries";
 import { setRole } from "@/redux/slices/authSlice";
 import Swal from "sweetalert2";
 import Autoplay from "embla-carousel-autoplay";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
   const router = useRouter();
@@ -430,7 +431,7 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
                             {hasBlocks ? (
                               cd.blocks.map((blk, bIdx) => renderSlideBlock(blk, bIdx))
                             ) : cd.custom_html ? (
-                              <div dangerouslySetInnerHTML={{ __html: cd.custom_html }} />
+                              <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(cd.custom_html) }} />
                             ) : (
                               <>
                                 {cd.badge && (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { store } from '@/redux/store';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 const getAuthHeaders = (extra = {}) => {
     const token = store.getState()?.User?.jwtToken;
@@ -49,7 +50,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
     const loadWebhooks = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`/api/v1/builder/webhooks?builder_id=${builderId}`, {
+            const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks?builder_id=${builderId}`, {
                 headers: getAuthHeaders(),
             });
             const json = await res.json();
@@ -73,7 +74,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
 
     const loadDeliveries = async (webhookId) => {
         try {
-            const res = await fetch(`/api/v1/builder/webhooks/${webhookId}/deliveries`, {
+            const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks/${webhookId}/deliveries`, {
                 headers: getAuthHeaders(),
             });
             const json = await res.json();
@@ -89,7 +90,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
     const handleCreateWebhook = async (e) => {
         e.preventDefault();
         try {
-            const res = await fetch('/api/v1/builder/webhooks', {
+            const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks`, {
                 method: 'POST',
                 headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({ ...formData, builder_id: builderId }),
@@ -121,7 +122,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
         setTestingWebhookId(webhookId);
         setTestResult(null);
         try {
-            const res = await fetch(`/api/v1/builder/webhooks/${webhookId}/test`, { method: 'POST', headers: getAuthHeaders() });
+            const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks/${webhookId}/test`, { method: 'POST', headers: getAuthHeaders() });
             const json = await res.json();
             setTestResult(json);
             if (selectedWebhook?.id === webhookId) {
@@ -137,7 +138,7 @@ export default function CrmWebhookInspector({ builderId = 1 }) {
     const handleRetryDelivery = async (deliveryId) => {
         setRetryingDeliveryId(deliveryId);
         try {
-            const res = await fetch(`/api/v1/builder/webhooks/deliveries/${deliveryId}/retry`, { method: 'POST', headers: getAuthHeaders() });
+            const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks/deliveries/${deliveryId}/retry`, { method: 'POST', headers: getAuthHeaders() });
             const json = await res.json();
             if (selectedWebhook) {
                 await loadDeliveries(selectedWebhook.id);

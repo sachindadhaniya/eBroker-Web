@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getCategoriesApi, getFacilitiesForFilterApi, getNearbyPlacesForFilterApi } from "@/api/apiRoutes";
+import { getCategoriesApi, getFacilitiesForFilterApi } from "@/api/apiRoutes";
 import {
   MdOutlineKeyboardArrowDown,
   MdOutlineKeyboardArrowUp,

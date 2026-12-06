@@ -93,7 +93,7 @@ const AgencyDetailsPage = ({ initialAgency = null }) => {
                         {/* Logo */}
                         <div className="w-28 h-28 bg-card rounded-2xl shadow-card flex items-center justify-center overflow-hidden flex-shrink-0 p-2 border-2 border-border">
                             {agency.logo ? (
-                                <img src={resolveMediaUrl(agency.logo)} alt={agency.name} className="w-full h-full object-contain" />
+                                <Image src={resolveMediaUrl(agency.logo)} alt={agency.name || "Agency"} width={112} height={112} unoptimized className="w-full h-full object-contain" />
                             ) : (
                                 <FaBuilding className="w-12 h-12 text-primary" />
                             )}

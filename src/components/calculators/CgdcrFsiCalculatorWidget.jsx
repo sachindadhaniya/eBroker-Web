@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import api from '@/api/axiosMiddleware';
 
 export default function CgdcrFsiCalculatorWidget({ defaultPlotSqyd = 500, defaultRoadWidthMeters = 12 }) {
   const [params, setParams] = useState({
@@ -18,12 +19,8 @@ export default function CgdcrFsiCalculatorWidget({ defaultPlotSqyd = 500, defaul
   const calculate = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/urban-planning/cgdcr-fsi', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(params),
-      });
-      const json = await res.json();
+      const res = await api.post('v1/urban-planning/cgdcr-fsi', params);
+      const json = res.data || {};
       if (!json.error) {
         setResult(json.calculation);
       }

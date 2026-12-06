@@ -26,6 +26,14 @@ const UserSubscription = ({ isUser = true }) => {
     const [isLoading, setIsLoading] = useState(true);
     const [activePackages, setActivePackages] = useState([]);
     const [allFeatures, setAllFeatures] = useState([]);
+    const [isDesktop, setIsDesktop] = useState(false);
+
+    useEffect(() => {
+        const updateDesktop = () => setIsDesktop(window.innerWidth >= 1280);
+        updateDesktop();
+        window.addEventListener("resize", updateDesktop);
+        return () => window.removeEventListener("resize", updateDesktop);
+    }, []);
 
     // Payment related states
     const [paymentSettingsdata, setPaymentSettingsData] = useState([]);
@@ -273,13 +281,13 @@ const UserSubscription = ({ isUser = true }) => {
                 </div>
             ) : activePackages && activePackages.length > 0 ? (
                 // Create a container for sticky scroll sections with enough space to scroll
-                <div className={`px-2 md:px-4 ${window?.innerWidth >= 1280 ? 'space-y-6' : 'space-y-4 sm:space-y-6'}`}>
+                <div className={`px-2 md:px-4 ${isDesktop ? 'space-y-6' : 'space-y-4 sm:space-y-6'}`}>
                     {activePackages.map((subscriptionData, index) => (
                         <div
                             key={subscriptionData.id || index}
-                            className={`${window?.innerWidth >= 1280 ? 'sticky-section ' : ''} ${window?.innerWidth >= 1280 && index === activePackages?.length - 1 ? '!mb-[102px]' : ''}`}
+                            className={`${isDesktop ? 'sticky-section ' : ''} ${isDesktop && index === activePackages?.length - 1 ? '!mb-[102px]' : ''}`}
                             style={
-                                window?.innerWidth >= 1280 ? {
+                                isDesktop ? {
                                     position: 'sticky',
                                     top: `${index}px`,
                                     zIndex: index,

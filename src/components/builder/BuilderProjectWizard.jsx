@@ -6,7 +6,7 @@ import {
   Sparkles, CheckCircle, ArrowRight, ArrowLeft, Upload, QrCode, 
   Calendar, Info, AlertCircle, FileSpreadsheet, Check
 } from 'lucide-react';
-import axios from 'axios';
+import api from '@/api/axiosMiddleware';
 import toast from 'react-hot-toast';
 
 const STAGES = [
@@ -180,7 +180,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
       if (files.price_sheet_pdf) payload.append('price_sheet_pdf', files.price_sheet_pdf);
 
       // Submit to backend
-      const res = await axios.post('/api/v1/builder/projects/wizard', payload, {
+      const res = await api.post('v1/builder/projects/wizard', payload, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
 

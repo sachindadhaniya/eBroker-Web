@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '@/api/axiosMiddleware';
 
 /**
  * SocietyGatePassFunnelModal
@@ -60,7 +60,7 @@ export default function SocietyGatePassFunnelModal({
         is_vacating: isVacating || passType === 'MOVER_PACKER',
       };
 
-      const res = await axios.post('/api/v1/society/gate-pass/generate', payload);
+      const res = await api.post('v1/society/gate-pass/generate', payload);
       if (res.data && !res.data.error) {
         setGeneratedPass(res.data.data);
       } else {
@@ -100,7 +100,7 @@ export default function SocietyGatePassFunnelModal({
   const handleConvertResidentListing = async (listingType = 'RENT') => {
     try {
       if (generatedPass?.id) {
-        await axios.post('/api/v1/society/gate-pass/convert-intent', {
+        await api.post('v1/society/gate-pass/convert-intent', {
           gate_pass_id: generatedPass.id,
           listing_type: listingType,
           expected_price: listingType === 'RENT' ? 25000 : 7500000,

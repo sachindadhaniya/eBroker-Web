@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { store } from '@/redux/store';
+import api from '@/api/axiosMiddleware';
 
 export default function TdsCertificateManagerModal({ isOpen, onClose, bookingId = 1, isBuilderStaff = false }) {
   const [loading, setLoading] = useState(false);
@@ -30,8 +31,8 @@ export default function TdsCertificateManagerModal({ isOpen, onClose, bookingId 
   const loadLedger = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/v1/tax/bookings/${bookingId}/tds-ledger`);
-      const json = await res.json();
+      const res = await api.get(`v1/tax/bookings/${bookingId}/tds-ledger`);
+      const json = res.data || {};
       if (!json.error) {
         setLedger(json.ledger);
       }
@@ -46,20 +47,12 @@ export default function TdsCertificateManagerModal({ isOpen, onClose, bookingId 
     e.preventDefault();
     setSubmitting(true);
     try {
-      const token = store.getState()?.User?.jwtToken;
-      const res = await fetch('/api/v1/tax/form-16b', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          certificate_id: selectedMilestone.id,
-          buyer_id: selectedMilestone.buyer_id,
-          ...uploadData,
-        }),
+      const res = await api.post('v1/tax/form-16b', {
+        certificate_id: selectedMilestone.id,
+        buyer_id: selectedMilestone.buyer_id,
+        ...uploadData,
       });
-      const json = await res.json();
+      const json = res.data || {};
       if (!json.error) {
         setFeedback('Form 16B certificate submitted! Builder Finance will verify and credit your TDS.');
         setSelectedMilestone(null);
@@ -74,20 +67,12 @@ export default function TdsCertificateManagerModal({ isOpen, onClose, bookingId 
 
   const handleBuilderVerify = async (milestoneId, isApproved) => {
     try {
-      const token = store.getState()?.User?.jwtToken;
-      const res = await fetch('/api/v1/tax/verify-tds', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          certificate_id: milestoneId,
-          verified_by_user_id: 1,
-          is_approved: isApproved,
-        }),
+      const res = await api.post('v1/tax/verify-tds', {
+        certificate_id: milestoneId,
+        verified_by_user_id: 1,
+        is_approved: isApproved,
       });
-      const json = await res.json();
+      const json = res.data || {};
       if (!json.error) {
         setFeedback(isApproved ? 'TDS credit verified and reconciled!' : 'TDS submission rejected.');
         loadLedger();

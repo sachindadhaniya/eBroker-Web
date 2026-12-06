@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import api from '@/api/axiosMiddleware';
 
 /**
  * HomeLoanMarketplaceWidget — Multi-Bank Comparison, 60-Second Eligibility & 1-Click Multi-Bank DSA Application
@@ -43,8 +44,14 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
     const fetchBankOffers = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`/api/v1/home-loans/banks?loan_amount=${loanAmount}&tenure_years=${tenureYears}&property_value=${propertyPrice}`);
-            const json = await res.json();
+            const res = await api.get('v1/home-loans/banks', {
+                params: {
+                    loan_amount: loanAmount,
+                    tenure_years: tenureYears,
+                    property_value: propertyPrice,
+                },
+            });
+            const json = res.data || {};
             if (!json.error && json.data?.offers) {
                 setBankOffers(json.data.offers);
                 // Pre-select top 2 banks by default if none selected
@@ -63,12 +70,8 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
         e.preventDefault();
         setEligibilityLoading(true);
         try {
-            const res = await fetch('/api/v1/home-loans/eligibility', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(eligibilityData),
-            });
-            const json = await res.json();
+            const res = await api.post('v1/home-loans/eligibility', eligibilityData);
+            const json = res.data || {};
             if (!json.error) {
                 setEligibilityResult(json.data);
                 if (json.data.eligible && json.data.max_eligible_loan > 0) {
@@ -113,12 +116,8 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
                 project_id: projectId,
             };
 
-            const res = await fetch('/api/v1/home-loans/apply', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-            });
-            const json = await res.json();
+            const res = await api.post('v1/home-loans/apply', payload);
+            const json = res.data || {};
             if (!json.error) {
                 setApplySuccess(json.data);
             } else {

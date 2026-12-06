@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import MultiPropertyComparisonModal, { ComparisonItem, DimensionCategory } from './MultiPropertyComparisonModal';
 import { resolveMediaUrl } from '@/utils/apiBase';
 
@@ -268,7 +269,7 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
               >
                 <div className="w-24 h-20 bg-muted rounded-lg overflow-hidden relative flex-shrink-0">
                   {pin.image ? (
-                    <img src={resolveMediaUrl(pin.image)} alt={pin.title} className="w-full h-full object-cover" />
+                    <Image src={resolveMediaUrl(pin.image)} alt={pin.title || 'Property'} fill unoptimized className="object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">Photo</div>
                   )}

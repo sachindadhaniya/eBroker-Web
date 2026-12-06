@@ -10,6 +10,7 @@ import {
     CarouselPrevious,
     CarouselNext,
 } from "@/components/ui/carousel";
+import { deduplicateFeatures, findMatchingFeature } from "@/utils/checkPackages/packageTypes";
 
 export const SubscriptionTable = ({ packages = [], features = [], currencySymbol = "" }) => {
     const t = useTranslation();
@@ -21,9 +22,9 @@ export const SubscriptionTable = ({ packages = [], features = [], currencySymbol
     };
 
     const getFeatureValue = (pkg, feature) => {
-        const matchedFeature = pkg?.package_features?.find(
-            (item) => item?.feature_id === feature?.id || item?.feature?.type === feature?.type,
-        );
+        const matchedFeature = findMatchingFeature(pkg?.package_features, feature, {
+            useFeatureId: true,
+        });
 
         if (!matchedFeature) {
             return false;
@@ -67,7 +68,10 @@ export const SubscriptionTable = ({ packages = [], features = [], currencySymbol
     };
 
     const activePackages = packages.filter(Boolean);
-    const activeFeatures = features.filter(Boolean);
+    const activeFeatures = deduplicateFeatures(
+        features.filter(Boolean),
+        activePackages.flatMap((pkg) => pkg?.package_features || pkg?.features || []),
+    );
 
     if (!activePackages.length || !activeFeatures.length) {
         return null;

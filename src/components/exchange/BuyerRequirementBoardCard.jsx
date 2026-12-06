@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import api from '@/api/axiosMiddleware';
 
 export default function BuyerRequirementBoardCard() {
     const [activeTab, setActiveTab] = useState('requirements'); // 'requirements' | 'mls'
@@ -17,8 +18,8 @@ export default function BuyerRequirementBoardCard() {
     const loadData = () => {
         setLoading(true);
         if (activeTab === 'requirements') {
-            fetch('/api/v1/requirements')
-                .then((r) => r.json())
+            api.get('v1/requirements')
+                .then((r) => r.data)
                 .then((res) => {
                     if (res && res.data && res.data.data) {
                         setRequirements(res.data.data);
@@ -27,8 +28,8 @@ export default function BuyerRequirementBoardCard() {
                 .catch((e) => console.error(e))
                 .finally(() => setLoading(false));
         } else {
-            fetch('/api/v1/mls/posts')
-                .then((r) => r.json())
+            api.get('v1/mls/posts')
+                .then((r) => r.data)
                 .then((res) => {
                     if (res && res.data && res.data.data) {
                         setMlsPosts(res.data.data);
@@ -40,12 +41,8 @@ export default function BuyerRequirementBoardCard() {
     };
 
     const handleAcceptPitch = (pitchId) => {
-        fetch(`/api/v1/pitches/${pitchId}/accept`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ buyer_id: 1 })
-        })
-            .then((r) => r.json())
+        api.post(`v1/pitches/${pitchId}/accept`, { buyer_id: 1 })
+            .then((r) => r.data)
             .then((res) => {
                 if (res && !res.error && res.data) {
                     setRevealedContacts((prev) => ({
@@ -58,11 +55,8 @@ export default function BuyerRequirementBoardCard() {
     };
 
     const handleConnectMls = (postId) => {
-        fetch(`/api/v1/mls/posts/${postId}/connect`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' }
-        })
-            .then((r) => r.json())
+        api.post(`v1/mls/posts/${postId}/connect`)
+            .then((r) => r.data)
             .then((res) => {
                 if (res && !res.error && res.data?.whatsapp_connect_url) {
                     window.open(res.data.whatsapp_connect_url, '_blank');

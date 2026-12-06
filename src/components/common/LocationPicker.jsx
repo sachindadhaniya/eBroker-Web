@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import axios from "axios";
+import api from "@/api/axiosMiddleware";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { IoLocationOutline, IoCloseCircleOutline, IoSearchOutline } from "react-icons/io5";
 
@@ -66,8 +66,8 @@ const LocationPicker = ({
     // Load initial cities for cascading mode
     useEffect(() => {
         if (mode === "cascading") {
-            axios
-                .get("/api/v1/locations/cities")
+            api
+                .get("v1/locations/cities")
                 .then((res) => {
                     if (res.data?.data) {
                         setCities(res.data.data);
@@ -91,7 +91,7 @@ const LocationPicker = ({
         }
 
         try {
-            const res = await axios.get(`/api/v1/locations/localities?city_id=${cityId}`);
+            const res = await api.get(`v1/locations/localities?city_id=${cityId}`);
             setLocalities(res.data?.data || []);
             const cityObj = cities.find((c) => String(c.id) === String(cityId));
             if (onLocationSelect) {
@@ -119,7 +119,7 @@ const LocationPicker = ({
         }
 
         try {
-            const res = await axios.get(`/api/v1/locations/societies?locality_id=${localityId}`);
+            const res = await api.get(`v1/locations/societies?locality_id=${localityId}`);
             setSocieties(res.data?.data || []);
             const locObj = localities.find((l) => String(l.id) === String(localityId));
             const cityObj = cities.find((c) => String(c.id) === String(selectedCityId));
@@ -178,8 +178,8 @@ const LocationPicker = ({
 
             debounceTimerRef.current = setTimeout(async () => {
                 try {
-                    const res = await axios.get(
-                        `/api/v1/locations/autocomplete?q=${encodeURIComponent(query.trim())}`
+                    const res = await api.get(
+                        `v1/locations/autocomplete?q=${encodeURIComponent(query.trim())}`
                     );
                     if (res.data?.error === false) {
                         setSuggestions(res.data.data || []);

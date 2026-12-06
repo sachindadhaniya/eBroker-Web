@@ -7,6 +7,7 @@ import {
   AlertOctagon, Info
 } from 'lucide-react';
 import MassPriceRevisionModal from './MassPriceRevisionModal';
+import api from '@/api/axiosMiddleware';
 
 interface BulkInventoryImporterProps {
   projectId: number;
@@ -31,18 +32,19 @@ export default function BulkInventoryImporter({
 
   const handleDownloadSample = async () => {
     try {
-      const response = await fetch('/api/v1/builder/projects/inventory/template?download=1');
-      if (response.ok) {
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'builder_inventory_import_sample.csv';
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-      }
+      const response = await api.get('v1/builder/projects/inventory/template', {
+        params: { download: 1 },
+        responseType: 'blob',
+      });
+      const blob = response.data;
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'builder_inventory_import_sample.csv';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
     } catch (e) {
       console.error('Failed to download template', e);
     }
@@ -75,17 +77,12 @@ export default function BulkInventoryImporter({
         formData.append('csv_text', csvText);
       }
 
-      const res = await fetch(`/api/v1/builder/projects/${projectId}/inventory/import-preview`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          // Sanctum Authorization header attached by browser cookie / token
-        },
-        body: formData,
+      const res = await api.post(`v1/builder/projects/${projectId}/inventory/import-preview`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
-      const json = await res.json();
-      if (!res.ok || json.error) {
+      const json = res.data || {};
+      if (json.error) {
         setErrorMsg(json.message || 'Validation failed during dry run.');
       } else {
         setPreviewData(json.data);
@@ -111,16 +108,12 @@ export default function BulkInventoryImporter({
         formData.append('csv_text', csvText);
       }
 
-      const res = await fetch(`/api/v1/builder/projects/${projectId}/inventory/import-confirm`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-        },
-        body: formData,
+      const res = await api.post(`v1/builder/projects/${projectId}/inventory/import-confirm`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
-      const json = await res.json();
-      if (!res.ok || json.error) {
+      const json = res.data || {};
+      if (json.error) {
         setErrorMsg(json.message || 'Transaction error during inventory import.');
       } else {
         setSuccessResult(json.data);

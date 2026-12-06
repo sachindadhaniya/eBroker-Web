@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
 import Link from 'next/link';
 import Layout from '@/components/layout/Layout';
 import NewBreadcrumb from '@/components/breadcrumb/NewBreadCrumb';
-import axios from 'axios';
+import api from '@/api/axiosMiddleware';
 import { BiBuilding, BiMap, BiSearch, BiShieldQuarter, BiGroup } from 'react-icons/bi';
 import { FaPhoneAlt, FaEnvelope, FaArrowRight } from 'react-icons/fa';
 import { HiOutlineOfficeBuilding } from 'react-icons/hi';
@@ -30,7 +31,7 @@ export default function AgenciesDirectoryPage() {
     const fetchAgencies = async (searchQuery = '', cityQuery = '', pageNum = 1) => {
         setLoading(true);
         try {
-            const res = await axios.get('/api/v1/agencies', {
+            const res = await api.get('v1/agencies', {
                 params: {
                     search: searchQuery,
                     city: cityQuery,
@@ -179,7 +180,7 @@ export default function AgenciesDirectoryPage() {
                                             <div className="flex items-start justify-between gap-4 mb-4">
                                                 <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 p-2 flex items-center justify-center overflow-hidden shrink-0">
                                                     {agency.logo ? (
-                                                        <img src={agency.logo} alt={agency.name} className="w-full h-full object-contain" />
+                                                        <Image src={agency.logo} alt={agency.name || 'Agency'} width={64} height={64} unoptimized className="w-full h-full object-contain" />
                                                     ) : (
                                                         <HiOutlineOfficeBuilding className="size-8 text-purple-600" />
                                                     )}

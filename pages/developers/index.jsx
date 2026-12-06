@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
 import Link from 'next/link';
 import Layout from '@/components/layout/Layout';
 import NewBreadcrumb from '@/components/breadcrumb/NewBreadCrumb';
-import axios from 'axios';
+import api from '@/api/axiosMiddleware';
 import { BiBuildingHouse, BiMap, BiSearch, BiCalendar, BiShieldQuarter } from 'react-icons/bi';
 import { FaPhoneAlt, FaEnvelope, FaGlobe, FaArrowRight } from 'react-icons/fa';
 import { useTranslation } from '@/components/context/TranslationContext';
@@ -29,7 +30,7 @@ export default function DevelopersDirectoryPage() {
     const fetchDevelopers = async (searchQuery = '', cityQuery = '', pageNum = 1) => {
         setLoading(true);
         try {
-            const res = await axios.get('/api/v1/developers', {
+            const res = await api.get('v1/developers', {
                 params: {
                     search: searchQuery,
                     city: cityQuery,
@@ -176,10 +177,12 @@ export default function DevelopersDirectoryPage() {
                                         {/* Cover Image */}
                                         <div className="h-32 bg-gray-100 relative overflow-hidden">
                                             {dev.cover_image ? (
-                                                <img
+                                                <Image
                                                     src={dev.cover_image}
-                                                    alt={dev.company_name}
-                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                    alt={dev.company_name || 'Developer cover'}
+                                                    fill
+                                                    unoptimized
+                                                    className="object-cover group-hover:scale-105 transition-transform duration-300"
                                                 />
                                             ) : (
                                                 <div className="w-full h-full bg-gradient-to-r from-blue-900 to-indigo-900 flex items-center justify-center">
@@ -200,7 +203,7 @@ export default function DevelopersDirectoryPage() {
                                             {/* Floating Logo */}
                                             <div className="-mt-9 mb-3 w-16 h-16 rounded-xl bg-white border-2 border-white shadow-md p-1.5 flex items-center justify-center overflow-hidden shrink-0">
                                                 {dev.logo ? (
-                                                    <img src={dev.logo} alt={dev.company_name} className="w-full h-full object-contain" />
+                                                    <Image src={dev.logo} alt={dev.company_name || 'Developer logo'} width={64} height={64} unoptimized className="w-full h-full object-contain" />
                                                 ) : (
                                                     <BiBuildingHouse className="size-8 text-blue-600" />
                                                 )}

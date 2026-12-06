@@ -7,35 +7,13 @@ import {
   getFilteredParams,
 } from "@/utils/helperFunction";
 
-// Not
-// export const getSetting = async () => {
-//   const res = await api.post(apiEndpoints.GET_SETTINGS);
-//   return res.data;
-// };
-
 // 1.Get Web Settings
 export const getWebSetting = async () => {
   const res = await api.get(apiEndpoints.WEB_SETTINGS);
   return res.data;
 };
 
-// 2.Get Home Page Data
-export const getHomePageData = async ({
-  latitude = "",
-  longitude = "",
-  radius = "",
-}) => {
-  // Only include params that have values
-  const params = {};
-  if (latitude) params.latitude = latitude;
-  if (longitude) params.longitude = longitude;
-  if (radius) params.radius = radius;
-
-  const res = await api.get(apiEndpoints.HOMEPAGE_DATA, { params });
-  return res.data;
-};
-
-// 3.Get Cities Data
+// 2.Get Cities Data
 export const getCitiesData = async ({ offset, limit }) => {
   const params = getFilteredParams({ offset, limit });
   const res = await api.get(apiEndpoints.GET_CITYS_DATA, { params });
@@ -175,16 +153,6 @@ export const getOTPApi = async ({ number = "", email = "", country_code = "" }) 
     country_code
   });
   const res = await api.get(apiEndpoints.GET_OTP, { params });
-  return res.data;
-};
-
-// 10.Forgot Password
-// This api is no longer used as it is handled by getOTPApi 
-export const forgotPasswordApi = async ({ email = "" }) => {
-  const params = {
-    email,
-  };
-  const res = await api.get(apiEndpoints.FORGOT_PASSWORD, { params });
   return res.data;
 };
 
@@ -377,28 +345,31 @@ export const paymentTransactionFailApi = async ({
   return res.data;
 };
 
-// Verify an SDK payment server-side; the package is only assigned by this call or the webhook
+// Verify an SDK payment server-side via payment transaction details; the package is assigned by webhook/backend fulfillment
 export const verifyPaymentApi = async ({ payment_transaction_id = "" }) => {
-  const formData = createFilteredFormData({ payment_transaction_id });
-  const res = await api.post(apiEndpoints.VERIFY_PAYMENT, formData);
-  return res.data;
-};
-
-// 22. Paypal Api
-export const paypalApi = async ({ amount = "", package_id = "" }) => {
-  const params = getFilteredParams({
-    amount,
-    package_id,
+  const res = await api.get(apiEndpoints.VERIFY_PAYMENT, {
+    params: { limit: 20 },
   });
-  const res = await api.get(apiEndpoints.PAYPAL, { params });
-  return res.data;
-};
+  const payload = res.data || {};
+  const transactions = Array.isArray(payload?.data) ? payload.data : [];
+  const matchedTx = transactions.find(
+    (tx) => String(tx?.id) === String(payment_transaction_id),
+  );
+  const rawStatus = String(matchedTx?.payment_status || "").toLowerCase();
+  const normalizedStatus =
+    rawStatus === "success" || rawStatus === "succeeded"
+      ? "succeeded"
+      : rawStatus === "failed"
+        ? "failed"
+        : "pending";
 
-//  23. FlutterWave Api
-export const flutterWaveApi = async ({ package_id = "" }) => {
-  const formData = createFilteredFormData({ package_id });
-  const res = await api.post(apiEndpoints.FLUTTERWAVE, formData);
-  return res.data;
+  return {
+    ...payload,
+    data: {
+      status: normalizedStatus,
+      payment_transaction: matchedTx || null,
+    },
+  };
 };
 
 // 24. Get FAQs

@@ -17,6 +17,7 @@ import PaymentSelectionModal from '../subscription-plan/PaymentSelectionModal';
 import NoDataFoundPlaceholder from '../reusable-components/icons/NoDataFoundPlaceholder';
 import { useSSRSafeIsRTL } from '@/hooks/useSSRSafeIsRTL';
 import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { PackageTypes, findMatchingFeature } from '@/utils/checkPackages/packageTypes';
 
 const AgentSubscription = ({ isUser = false }) => {
     const t = useTranslation();
@@ -282,17 +283,34 @@ const AgentSubscription = ({ isUser = false }) => {
             [20, 0, -10, -20]
         );
 
-        // Get feature names from API data
-        const propertyListFeature = allFeatures?.find(f => f.id === 1);
-        const projectListFeature = allFeatures?.find(f => f.id === 3);
-        const propertyFeatureListFeature = allFeatures?.find(f => f.id === 2);
-        const projectFeatureListFeature = allFeatures?.find(f => f.id === 4);
+        // Get feature names from API data (matching legacy IDs as well as canonical types/aliases)
+        const propertyListTarget = { id: 1, type: PackageTypes.PROPERTY_LIST };
+        const propertyFeatureTarget = { id: 2, type: PackageTypes.PROPERTY_FEATURE };
+        const projectListTarget = { id: 3, type: PackageTypes.PROJECT_LIST };
+        const projectFeatureTarget = { id: 4, type: PackageTypes.PROJECT_FEATURE };
+
+        const propertyListFeature = findMatchingFeature(allFeatures, propertyListTarget);
+        const projectListFeature = findMatchingFeature(allFeatures, projectListTarget);
+        const propertyFeatureListFeature = findMatchingFeature(allFeatures, propertyFeatureTarget);
+        const projectFeatureListFeature = findMatchingFeature(allFeatures, projectFeatureTarget);
 
         // Get limits for each relevant feature
-        const propertyList = getFeatureLimit(subscriptionData.features, 1); // Property List
-        const projectList = getFeatureLimit(subscriptionData.features, 3); // Project List
-        const propertyFeatureList = getFeatureLimit(subscriptionData.features, 2); // Property Feature List
-        const projectFeatureList = getFeatureLimit(subscriptionData.features, 4); // Project Feature List
+        const propertyList = getFeatureLimit(
+            subscriptionData.features,
+            findMatchingFeature(subscriptionData.features, propertyListTarget)?.id ?? 1,
+        );
+        const projectList = getFeatureLimit(
+            subscriptionData.features,
+            findMatchingFeature(subscriptionData.features, projectListTarget)?.id ?? 3,
+        );
+        const propertyFeatureList = getFeatureLimit(
+            subscriptionData.features,
+            findMatchingFeature(subscriptionData.features, propertyFeatureTarget)?.id ?? 2,
+        );
+        const projectFeatureList = getFeatureLimit(
+            subscriptionData.features,
+            findMatchingFeature(subscriptionData.features, projectFeatureTarget)?.id ?? 4,
+        );
 
         // Get feature limits
         const propertyListLimit = propertyList?.limit || 0;

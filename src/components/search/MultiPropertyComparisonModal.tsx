@@ -102,10 +102,12 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
                   <div>
                     <div className="w-full h-24 bg-muted rounded-lg overflow-hidden relative mb-2">
                       {item.title_image ? (
-                        <img
+                        <Image
                           src={item.title_image}
-                          alt={item.title}
-                          className="w-full h-full object-cover"
+                          alt={item.title || 'Property'}
+                          fill
+                          unoptimized
+                          className="object-cover"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">No Image</div>

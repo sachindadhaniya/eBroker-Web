@@ -371,24 +371,26 @@ export function validateUdyamOffline(udyam) {
   };
 }
 
+import { getApiBaseUrl } from './apiBase';
+
 /**
  * 9. Online Verification Connector (Calls Backend /api/v1/kyc/*)
  */
 export async function verifyKycOnline(type, payload = {}) {
   const endpointMap = {
-    pan: '/api/v1/kyc/verify-pan',
-    gst: '/api/v1/kyc/verify-gst',
-    aadhaar: '/api/v1/kyc/verify-aadhaar',
-    bank: '/api/v1/kyc/verify-bank',
-    upi: '/api/v1/kyc/verify-upi',
-    ifsc: '/api/v1/kyc/verify-ifsc',
-    pincode: '/api/v1/kyc/verify-pincode',
-    cin: '/api/v1/kyc/verify-cin',
-    dl: '/api/v1/kyc/verify-dl',
-    din: '/api/v1/kyc/verify-din',
-    udyam: '/api/v1/kyc/verify-udyam',
-    companySearch: '/api/v1/kyc/company/search',
-    companyVerify: '/api/v1/kyc/company/verify'
+    pan: 'v1/kyc/verify-pan',
+    gst: 'v1/kyc/verify-gst',
+    aadhaar: 'v1/kyc/verify-aadhaar',
+    bank: 'v1/kyc/verify-bank',
+    upi: 'v1/kyc/verify-upi',
+    ifsc: 'v1/kyc/verify-ifsc',
+    pincode: 'v1/kyc/verify-pincode',
+    cin: 'v1/kyc/verify-cin',
+    dl: 'v1/kyc/verify-dl',
+    din: 'v1/kyc/verify-din',
+    udyam: 'v1/kyc/verify-udyam',
+    companySearch: 'v1/kyc/company/search',
+    companyVerify: 'v1/kyc/company/verify'
   };
 
   const endpoint = endpointMap[type];
@@ -396,8 +398,7 @@ export async function verifyKycOnline(type, payload = {}) {
     throw new Error(`Unsupported KYC type: ${type}`);
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
-  const response = await fetch(`${baseUrl}${endpoint}`, {
+  const response = await fetch(`${getApiBaseUrl()}/${endpoint}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -415,9 +416,8 @@ export async function verifyKycOnline(type, payload = {}) {
  */
 export async function fetchKycRules(role = '') {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
     const query = role ? `?role=${encodeURIComponent(role)}` : '';
-    const response = await fetch(`${baseUrl}/api/v1/kyc/rules${query}`, {
+    const response = await fetch(`${getApiBaseUrl()}/v1/kyc/rules${query}`, {
       method: 'GET',
       headers: {
         'Accept': 'application/json'

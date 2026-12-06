@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import api from '@/api/axiosMiddleware';
 
 /**
  * BuyAbilityBadge - Live Personal Affordability Evaluator Badge
@@ -18,12 +19,8 @@ const BuyAbilityBadge = ({ propertyPrice = 7500000, className = '' }) => {
 
         const evaluate = async () => {
             try {
-                const res = await fetch('/api/v1/affordability/evaluate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ property_price: propertyPrice })
-                });
-                const data = await res.json();
+                const res = await api.post('v1/affordability/evaluate', { property_price: propertyPrice });
+                const data = res.data || {};
                 if (!data.error && data.evaluation) {
                     setEvaluation(data.evaluation);
                 }

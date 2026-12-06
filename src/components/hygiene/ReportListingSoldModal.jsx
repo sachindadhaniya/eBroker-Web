@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import api from '@/api/axiosMiddleware';
 
 export default function ReportListingSoldModal({ isOpen, onClose, propertyId, propertyTitle, buyerId = 1 }) {
   const [flagType, setFlagType] = useState('CROWD_REPORT_SOLD');
@@ -12,18 +13,14 @@ export default function ReportListingSoldModal({ isOpen, onClose, propertyId, pr
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch('/api/v1/hygiene/report-sold', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          property_id: propertyId,
-          buyer_id: buyerId,
-          flag_type: flagType,
-          notes: notes,
-        }),
+      const res = await api.post('v1/hygiene/report-sold', {
+        property_id: propertyId,
+        buyer_id: buyerId,
+        flag_type: flagType,
+        notes: notes,
       });
 
-      const json = await res.json();
+      const json = res.data || {};
       if (!json.error) {
         setResult(json.result);
       }

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import api from '@/api/axiosMiddleware';
 
 export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft, initialData = {} }) {
   const [bhk, setBhk] = useState(initialData.bhk || '3');
@@ -20,22 +21,18 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
 
     setIsLoading(true);
     try {
-      const res = await fetch('/api/v1/ai/listing/draft', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          bhk,
-          property_type: propertyType,
-          locality,
-          carpet_area: carpetArea ? Number(carpetArea) : null,
-          furnishing_status: furnishing,
-          facing,
-          amenities: amenitiesInput.split(',').map(s => s.trim()).filter(Boolean),
-          language,
-        }),
+      const res = await api.post('v1/ai/listing/draft', {
+        bhk,
+        property_type: propertyType,
+        locality,
+        carpet_area: carpetArea ? Number(carpetArea) : null,
+        furnishing_status: furnishing,
+        facing,
+        amenities: amenitiesInput.split(',').map(s => s.trim()).filter(Boolean),
+        language,
       });
 
-      const data = await res.json();
+      const data = res.data || {};
       if (data.success) {
         setGeneratedDraft(data.data);
       } else {

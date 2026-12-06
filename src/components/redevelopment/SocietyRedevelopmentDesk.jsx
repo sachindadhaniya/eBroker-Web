@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function SocietyRedevelopmentDesk({ userId = 1, isBuilder = false }) {
   const [tenders, setTenders] = useState([]);
@@ -38,7 +39,10 @@ export default function SocietyRedevelopmentDesk({ userId = 1, isBuilder = false
   const loadTenders = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/redevelopment/tenders');
+      const res = await fetch(`${getApiBaseUrl()}/v1/redevelopment/tenders`);
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) {
+        return;
+      }
       const json = await res.json();
       if (!json.error) {
         setTenders(json.data.tenders || []);
@@ -53,11 +57,14 @@ export default function SocietyRedevelopmentDesk({ userId = 1, isBuilder = false
   const handlePostTender = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('/api/v1/redevelopment/tenders', {
+      const res = await fetch(`${getApiBaseUrl()}/v1/redevelopment/tenders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...postFormData, poster_id: userId }),
       });
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) {
+        return;
+      }
       const json = await res.json();
       if (!json.error) {
         setFeedback('Redevelopment tender published! Verified builders will submit sealed proposals.');
@@ -72,11 +79,14 @@ export default function SocietyRedevelopmentDesk({ userId = 1, isBuilder = false
   const handleBidSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`/api/v1/redevelopment/tenders/${selectedTender.id}/bids`, {
+      const res = await fetch(`${getApiBaseUrl()}/v1/redevelopment/tenders/${selectedTender.id}/bids`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...bidFormData, builder_id: userId }),
       });
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) {
+        return;
+      }
       const json = await res.json();
       if (!json.error) {
         setFeedback('Sealed proposal submitted to society committee!');

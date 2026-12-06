@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import api from '@/api/axiosMiddleware';
 import { 
   Building2, 
   Layers, 
@@ -38,12 +39,9 @@ export default function BuilderDeveloperDashboard() {
   useEffect(() => {
     async function loadDashboard() {
       try {
-        const res = await fetch('/api/v1/portal/builder/dashboard');
-        if (res.ok) {
-          const json = await res.json();
-          if (json.data) {
-            setDashboardData(json.data);
-          }
+        const res = await api.get('v1/portal/builder/dashboard');
+        if (res.data?.data) {
+          setDashboardData(res.data.data);
         }
       } catch (err) {
         console.error('Failed to load builder dashboard:', err);
@@ -109,11 +107,8 @@ export default function BuilderDeveloperDashboard() {
     setHoldLoading(true);
     setHoldSuccessMsg('');
     try {
-      const res = await fetch(`/api/v1/portal/units/${unit.id}/hold`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      const data = await res.json();
+      const res = await api.post(`v1/portal/units/${unit.id}/hold`);
+      const data = res.data || {};
       if (data.error === false) {
         setHoldSuccessMsg(`Unit ${unit.unit_number} successfully placed on hold for 60 minutes!`);
         // Update local status
@@ -142,12 +137,12 @@ export default function BuilderDeveloperDashboard() {
     setCalcLoading(true);
     setTokenSuccess(null);
     try {
-      const res = await fetch(`/api/v1/portal/units/${unit.id}/cost-sheet`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ area: unit.area, base_rate: 6800, floor_number: 4 })
+      const res = await api.post(`v1/portal/units/${unit.id}/cost-sheet`, {
+        area: unit.area,
+        base_rate: 6800,
+        floor_number: 4,
       });
-      const data = await res.json();
+      const data = res.data || {};
       if (data.error === false && data.data) {
         setCostSheetData(data.data);
       } else {
@@ -201,12 +196,10 @@ export default function BuilderDeveloperDashboard() {
   // Handle Token Booking Deposit
   const handleTokenDeposit = async () => {
     try {
-      const res = await fetch(`/api/v1/portal/units/${selectedUnit?.id || 1}/token-deposit`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: 51000 })
+      const res = await api.post(`v1/portal/units/${selectedUnit?.id || 1}/token-deposit`, {
+        amount: 51000,
       });
-      const data = await res.json();
+      const data = res.data || {};
       setTokenSuccess(data.data || { order_id: 'TKN-ONLINE-9921', status: 'TOKEN_ACCEPTED' });
     } catch (err) {
       setTokenSuccess({ order_id: 'TKN-ONLINE-9921', status: 'TOKEN_ACCEPTED' });

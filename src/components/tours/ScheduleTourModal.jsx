@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiCalendar, FiClock, FiVideo, FiMapPin, FiUser, FiCheckCircle, FiX } from 'react-icons/fi';
+import api from '@/api/axiosMiddleware';
 
 export default function ScheduleTourModal({ isOpen, onClose, property }) {
   const [tourType, setTourType] = useState('in_person'); // 'in_person' | 'video'
@@ -34,8 +35,8 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
     try {
       // Endpoint handles both standard site visits and video visits
       const endpoint = tourType === 'video'
-        ? '/api/v1/nri/schedule-video-visit'
-        : '/api/v1/crm/site-visits';
+        ? 'v1/nri/schedule-video-visit'
+        : 'v1/crm/site-visits';
 
       const payload = {
         property_id: property?.id,
@@ -49,19 +50,18 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
         notes: notes,
       };
 
-      try {
-        await fetch('/api/proxy?endpoint=appointment/booking-preferences', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      } catch (_) {
-        // Fallback gracefully to client confirmation
+      const res = await api.post(endpoint, payload);
+      if (res?.data?.error === true) {
+        throw new Error(res?.data?.message || 'Failed to schedule tour.');
       }
+
+      const reference =
+        res?.data?.data?.reference ||
+        (res?.data?.data?.id ? `TOUR-${res.data.data.id}` : `TOUR-${Math.floor(100000 + Math.random() * 900000)}`);
 
       setConfirmed(true);
       setBookingDetails({
-        reference: `TOUR-${Math.floor(100000 + Math.random() * 900000)}`,
+        reference,
         date: selectedDate,
         slot: selectedSlot,
         type: tourType === 'video' ? 'Live Video Walkthrough' : 'In-Person Guided Tour',
@@ -75,7 +75,7 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
       );
     } catch (err) {
       setLoading(false);
-      toast.error('Failed to schedule tour. Please try again.');
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to schedule tour. Please try again.');
     }
   };
 

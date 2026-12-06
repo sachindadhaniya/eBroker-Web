@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from "framer-motion";
 import { CheckCircle2, XCircle, Calendar, Megaphone, Store } from "lucide-react";
 import Swal from 'sweetalert2';
+import { PackageTypes, findMatchingFeature } from '@/utils/checkPackages/packageTypes';
 
 const UserSubscriptionCard = ({
     subscriptionData,
@@ -34,15 +35,32 @@ const UserSubscriptionCard = ({
         offset: ["start end", "end start"],
     });
 
-    const propertyListFeature = allFeatures?.find(f => f.id === 1);
-    const projectListFeature = allFeatures?.find(f => f.id === 3);
-    const propertyFeatureListFeature = allFeatures?.find(f => f.id === 2);
-    const projectFeatureListFeature = allFeatures?.find(f => f.id === 4);
+    const propertyListTarget = { id: 1, type: PackageTypes.PROPERTY_LIST };
+    const propertyFeatureTarget = { id: 2, type: PackageTypes.PROPERTY_FEATURE };
+    const projectListTarget = { id: 3, type: PackageTypes.PROJECT_LIST };
+    const projectFeatureTarget = { id: 4, type: PackageTypes.PROJECT_FEATURE };
 
-    const propertyList = getFeatureLimit(subscriptionData.features, 1);
-    const projectList = getFeatureLimit(subscriptionData.features, 3);
-    const propertyFeatureList = getFeatureLimit(subscriptionData.features, 2);
-    const projectFeatureList = getFeatureLimit(subscriptionData.features, 4);
+    const propertyListFeature = findMatchingFeature(allFeatures, propertyListTarget);
+    const projectListFeature = findMatchingFeature(allFeatures, projectListTarget);
+    const propertyFeatureListFeature = findMatchingFeature(allFeatures, propertyFeatureTarget);
+    const projectFeatureListFeature = findMatchingFeature(allFeatures, projectFeatureTarget);
+
+    const propertyList = getFeatureLimit(
+        subscriptionData.features,
+        findMatchingFeature(subscriptionData.features, propertyListTarget)?.id ?? 1,
+    );
+    const projectList = getFeatureLimit(
+        subscriptionData.features,
+        findMatchingFeature(subscriptionData.features, projectListTarget)?.id ?? 3,
+    );
+    const propertyFeatureList = getFeatureLimit(
+        subscriptionData.features,
+        findMatchingFeature(subscriptionData.features, propertyFeatureTarget)?.id ?? 2,
+    );
+    const projectFeatureList = getFeatureLimit(
+        subscriptionData.features,
+        findMatchingFeature(subscriptionData.features, projectFeatureTarget)?.id ?? 4,
+    );
 
     const propertyListLimit = propertyList?.limit || 0;
     const projectListLimit = projectList?.limit || 0;

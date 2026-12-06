@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import api from '@/api/axiosMiddleware';
 
 export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
   const [formData, setFormData] = useState({
@@ -29,16 +30,12 @@ export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await fetch('/api/v1/rent-pay/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          tenant_id: tenantId,
-        }),
+      const res = await api.post('v1/rent-pay/checkout', {
+        ...formData,
+        tenant_id: tenantId,
       });
 
-      const json = await res.json();
+      const json = res.data || {};
       if (!json.error) {
         setReceipt(json.receipt);
       } else {

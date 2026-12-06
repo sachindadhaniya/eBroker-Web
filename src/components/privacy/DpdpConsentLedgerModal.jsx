@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { store } from '@/redux/store';
+import api from '@/api/axiosMiddleware';
 
 /**
  * DpdpConsentLedgerModal
@@ -28,11 +29,8 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
       if (userId) query.append('user_id', userId);
       if (userPhone) query.append('phone', userPhone);
 
-      const token = store.getState()?.User?.jwtToken;
-      const response = await fetch(`/api/v1/privacy/dpdp-consents?${query.toString()}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      const data = await response.json();
+      const response = await api.get(`v1/privacy/dpdp-consents?${query.toString()}`);
+      const data = response.data || {};
       if (data.success) {
         setConsents(data.data || []);
       }
@@ -47,21 +45,12 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
     setRevokingId(consentId);
     setActionMessage(null);
     try {
-      const token = store.getState()?.User?.jwtToken;
-      const response = await fetch('/api/v1/privacy/dpdp-consents/withdraw', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          consent_id: consentId,
-          withdrawal_reason: 'User exercised DPDP Act statutory right to withdraw marketing / sharing consent.',
-        }),
+      const response = await api.post('v1/privacy/dpdp-consents/withdraw', {
+        consent_id: consentId,
+        withdrawal_reason: 'User exercised DPDP Act statutory right to withdraw marketing / sharing consent.',
       });
 
-      const data = await response.json();
+      const data = response.data || {};
       if (data.success) {
         setActionMessage({
           type: 'success',

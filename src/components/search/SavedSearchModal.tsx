@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { store } from '@/redux/store';
+import api from '@/api/axiosMiddleware';
 import { X, Bell, ShieldCheck, Mail, MessageSquare, Check, Sparkles } from 'lucide-react';
 
 interface Props {
@@ -50,25 +51,16 @@ export const SavedSearchModal: React.FC<Props> = ({
     }
 
     try {
-      const token = store.getState()?.User?.jwtToken;
-      const res = await fetch('/api/v1/search/saved', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          search_name: searchName,
-          vertical: currentFilters.vertical || 'BUY',
-          criteria: currentFilters,
-          notification_channels: activeChannels,
-          frequency: frequency,
-        }),
+      const res = await api.post('v1/search/saved', {
+        search_name: searchName,
+        vertical: currentFilters.vertical || 'BUY',
+        criteria: currentFilters,
+        notification_channels: activeChannels,
+        frequency: frequency,
       });
 
-      const json = await res.json();
-      if (!res.ok || json.error) {
+      const json = res.data || {};
+      if (json.error) {
         throw new Error(json.message || 'Failed to save search.');
       }
 

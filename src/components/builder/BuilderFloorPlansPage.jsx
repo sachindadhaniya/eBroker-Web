@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Layers, Building2, RefreshCw } from "lucide-react";
 import dynamic from "next/dynamic";
+import api from "@/api/axiosMiddleware";
 
 const FloorPlanViewer = dynamic(
   () => import("./FloorPlanViewer"),
@@ -16,8 +17,8 @@ export default function BuilderFloorPlansPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/v1/projects")
-      .then((r) => r.json())
+    api.get("v1/projects")
+      .then((r) => r.data)
       .then((res) => {
         if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
           setProjects(res.data);

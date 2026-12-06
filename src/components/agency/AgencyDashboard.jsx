@@ -5,6 +5,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
+import api from "@/api/axiosMiddleware";
 import { 
   Briefcase, 
   Users, 
@@ -70,12 +71,9 @@ export default function AgencyEnterpriseDashboard() {
 
     async function loadAgencyData() {
       try {
-        const res = await fetch("/api/v1/portal/agency/dashboard");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.data) {
-            setDashboardData(json.data);
-          }
+        const res = await api.get("v1/portal/agency/dashboard");
+        if (res.data?.data) {
+          setDashboardData(res.data.data);
         }
       } catch (err) {
         // Fallback to logged-in user profile

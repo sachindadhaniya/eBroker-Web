@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
+import Image from "next/image";
 import Link from "next/link";
 import Layout from "@/components/layout/Layout";
+import MetaData from "@/components/meta/MetaData";
 import { getSocietyProfileApi } from "@/api/apiRoutes";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { 
@@ -89,10 +91,17 @@ export default function SocietyProfilePage() {
 
   return (
     <Layout>
-      <Head>
-        <title>{`${society.name} - Resale, Rent & Society Profile | eBroker`}</title>
-        <meta name="description" content={`Explore properties in ${society.name}, ${society.locality?.name}, ${society.city?.name}. View average price per sq.ft, Jantri rates, amenities and active listings.`} />
-      </Head>
+      <MetaData
+        title={society?.name ? `${society.name} - Resale, Rent & Society Profile | Square29` : "Society Profile | Square29"}
+        description={
+          society?.name
+            ? `Explore properties in ${society.name}${society.locality?.name ? `, ${society.locality.name}` : ""}${society.city?.name ? `, ${society.city.name}` : ""}. View average price per sq.ft, Jantri rates, amenities and active listings.`
+            : "Explore verified residential societies and listings on Square29."
+        }
+        pageName={`/societies/${slug || ""}`}
+        canonicalUrl={slug ? `${process.env.NEXT_PUBLIC_WEB_URL || ""}/societies/${slug}/` : null}
+        language={currentLang}
+      />
 
       <div className="bg-gray-50/60 min-h-screen py-8">
         <div className="container px-4 md:px-6">
@@ -247,7 +256,7 @@ export default function SocietyProfilePage() {
                       >
                         <div className="w-24 h-24 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
                           {item.title_image ? (
-                            <img src={item.title_image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                            <Image src={item.title_image} alt={item.title || "Property"} width={96} height={96} unoptimized className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-gray-400">
                               <BiBuilding className="w-6 h-6" />

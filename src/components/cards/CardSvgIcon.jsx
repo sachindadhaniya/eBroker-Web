@@ -47,9 +47,18 @@ export default function CardSvgIcon({
     );
   }
 
-  // If URL is non-SVG or ReactSVG fetch failed (e.g. cross-origin SVG without CORS headers),
+  const isCrossOrigin = (() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return new URL(resolvedSrc, window.location.origin).origin !== window.location.origin;
+    } catch {
+      return false;
+    }
+  })();
+
+  // If URL is non-SVG, cross-origin (avoids XMLHttpRequest CORS errors), or ReactSVG failed,
   // render via <img> which loads cross-origin SVGs/images without requiring CORS.
-  if (!isSvgUrl(resolvedSrc) || svgFailed) {
+  if (!isSvgUrl(resolvedSrc) || isCrossOrigin || svgFailed) {
     return (
       <img
         src={resolvedSrc}

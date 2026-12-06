@@ -19,28 +19,7 @@ import { uploadBankReceiptFileApi } from "@/api/apiRoutes";
 import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useQuery } from "@tanstack/react-query";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
-
-const FEATURE_TYPE_ALIASES = {
-  property_listing_quota: "property_list",
-  property_list: "property_list",
-};
-
-const FEATURE_NAME_ALIASES = {
-  "property list": "property_list",
-  "property listing quota": "property_list",
-};
-
-const normalizeFeatureType = (type) => {
-  if (!type || typeof type !== "string") return "";
-  const normalized = type.trim().toLowerCase();
-  return FEATURE_TYPE_ALIASES[normalized] || normalized;
-};
-
-const normalizeFeatureName = (name) => {
-  if (!name || typeof name !== "string") return "";
-  const normalized = name.trim().toLowerCase().replace(/\s+/g, " ");
-  return FEATURE_NAME_ALIASES[normalized] || "";
-};
+import { deduplicateFeatures, findMatchingFeature } from "@/utils/checkPackages/packageTypes";
 
 const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) => {
   const t = useTranslation();
@@ -50,7 +29,8 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
   const { lang } = router?.query;
   const isRtl = useSSRSafeIsRTL();
   const initialFeatureCount = 7;
-  const featureList = allFeatures || [];
+  const assignedCandidates = page === "become-agent" ? data?.package_features : data?.features;
+  const featureList = deduplicateFeatures(allFeatures || [], assignedCandidates || []);
 
   // Prefer the SSR-prefetched react-query cache over Redux (redux-persist'd, populated post-mount only) to avoid a "$" vs real currency_symbol hydration mismatch, same as StoriesRail's webSettings; Redux is the fallback for static-export builds where nothing prefetches the query.
   const webSettingsQuery = useQuery(webSettingsQueryDef());
@@ -66,37 +46,10 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
   const planDurationMonths = Math.max(1, Math.round(planDurationDays / 30));
   const planDurationLabel = `${planDurationDays} ${t("days")}`;
 
-  const findAssignedFeature = (feature) => {
-    const candidates = page === "become-agent" ? data?.package_features : data?.features;
-    if (!Array.isArray(candidates) || !feature) return null;
-
-    const idMatch = candidates.find((item) =>
-      page === "become-agent"
-        ? item?.feature_id === feature.id || item?.feature?.id === feature.id
-        : item?.id === feature.id,
-    );
-    if (idMatch) return idMatch;
-
-    const targetType = normalizeFeatureType(feature?.type);
-    if (targetType) {
-      const typeMatch = candidates.find(
-        (item) => normalizeFeatureType(item?.type ?? item?.feature?.type) === targetType,
-      );
-      if (typeMatch) return typeMatch;
-    }
-
-    const targetNameAlias = normalizeFeatureName(feature?.name);
-    if (targetNameAlias) {
-      const aliasMatch = candidates.find((item) => {
-        const itemType = normalizeFeatureType(item?.type ?? item?.feature?.type);
-        const itemNameAlias = normalizeFeatureName(item?.name ?? item?.feature?.name);
-        return itemType === targetNameAlias || itemNameAlias === targetNameAlias;
-      });
-      if (aliasMatch) return aliasMatch;
-    }
-
-    return null;
-  };
+  const findAssignedFeature = (feature) =>
+    findMatchingFeature(assignedCandidates, feature, {
+      useFeatureId: page === "become-agent",
+    });
 
   const resolvedFeatures = featureList
     .map((feature, index) => ({

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { store } from "@/redux/store";
+import { getApiBaseUrl } from "@/utils/apiBase";
 import CrmWebhookInspector from "../crm/CrmWebhookInspector";
 
 const getAuthHeaders = (extra = {}) => {
@@ -47,7 +48,7 @@ export default function BuilderCrmWebhooksPage() {
   const fetchWebhooks = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/builder/webhooks", {
+      const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks`, {
         headers: getAuthHeaders()
       });
       const data = await res.json();
@@ -77,7 +78,7 @@ export default function BuilderCrmWebhooksPage() {
 
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/v1/builder/webhooks", {
+      const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks`, {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify(formData)
@@ -109,7 +110,7 @@ export default function BuilderCrmWebhooksPage() {
   const handleTestWebhook = async (id) => {
     setTestingId(id);
     try {
-      const res = await fetch(`/api/v1/builder/webhooks/${id}/test`, {
+      const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks/${id}/test`, {
         method: "POST",
         headers: getAuthHeaders()
       });
@@ -131,7 +132,7 @@ export default function BuilderCrmWebhooksPage() {
   const handleDeleteWebhook = async (id) => {
     if (!confirm("Are you sure you want to delete this CRM webhook integration?")) return;
     try {
-      const res = await fetch(`/api/v1/builder/webhooks/${id}`, {
+      const res = await fetch(`${getApiBaseUrl()}/v1/builder/webhooks/${id}`, {
         method: "DELETE",
         headers: getAuthHeaders()
       });

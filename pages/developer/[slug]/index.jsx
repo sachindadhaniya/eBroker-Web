@@ -6,6 +6,7 @@ import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
 import NewBreadcrumb from "@/components/breadcrumb/NewBreadCrumb";
+import MetaData from "@/components/meta/MetaData";
 import { 
   Building2, ShieldCheck, Award, Star, Phone, Mail, 
   Globe, MapPin, CheckCircle2, FileText, ArrowRight, 
@@ -67,10 +68,12 @@ export default function DeveloperShowcasePage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Head>
-        <title>{(dev?.company_name || dev?.name) ? `${dev.company_name || dev.name} — Verified Developer Profile | Square29` : "Developer Showcase | Square29"}</title>
-        <meta name="description" content={dev?.about || "Verified Tier-1 Real Estate Builder Showcase and Portfolio on Square29."} />
-      </Head>
+      <MetaData
+        title={(dev?.company_name || dev?.name) ? `${dev.company_name || dev.name} — Verified Developer Profile | Square29` : "Developer Showcase | Square29"}
+        description={dev?.about || "Verified Tier-1 Real Estate Builder Showcase and Portfolio on Square29."}
+        pageName={`/developer/${slug || ""}`}
+        canonicalUrl={slug ? `${process.env.NEXT_PUBLIC_WEB_URL || ""}/developer/${slug}/` : null}
+      />
 
       {/* Breadcrumb */}
       <div className="bg-white border-b border-slate-200">
@@ -104,18 +107,23 @@ export default function DeveloperShowcasePage() {
           {/* Hero Banner */}
           <div className="relative bg-slate-900 text-white">
             <div className="absolute inset-0 opacity-25 overflow-hidden">
-              <img
+              <Image
                 src={dev.cover_image || "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80"}
                 alt="Developer Cover"
-                className="w-full h-full object-cover"
+                fill
+                unoptimized
+                className="object-cover"
               />
             </div>
             <div className="relative container mx-auto px-4 py-12 md:py-16">
               <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
                 <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-white p-2 shadow-xl border-2 border-emerald-500 flex items-center justify-center shrink-0">
-                  <img
+                  <Image
                     src={dev.logo || "https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?auto=format&fit=crop&w=300&q=80"}
-                    alt={dev.company_name || dev.name}
+                    alt={dev.company_name || dev.name || "Developer"}
+                    width={112}
+                    height={112}
+                    unoptimized
                     className="w-full h-full object-contain rounded-xl"
                   />
                 </div>
@@ -286,10 +294,12 @@ export default function DeveloperShowcasePage() {
                           className="group border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition bg-white flex flex-col"
                         >
                           <div className="relative h-44 bg-slate-100 overflow-hidden">
-                            <img
+                            <Image
                               src={proj.image || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80"}
-                              alt={proj.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                              alt={proj.title || "Project"}
+                              fill
+                              unoptimized
+                              className="object-cover group-hover:scale-105 transition duration-300"
                             />
                             <span className="absolute top-2.5 left-2.5 px-2.5 py-1 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-medium rounded-md">
                               {proj.category?.category || "Residential"}
