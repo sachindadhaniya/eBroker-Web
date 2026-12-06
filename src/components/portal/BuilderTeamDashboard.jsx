@@ -109,7 +109,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
       )}
 
       <div className="w-full space-y-6">
-        <div className="rounded-2xl bg-gradient-to-r from-[#7367F0] to-[#8F85F3] p-6 text-white sm:p-8 shadow-soft-lg">
+        <div className="rounded-2xl bg-gradient-to-r from-[var(--primary-color)] to-[var(--primary-color-light)] p-6 text-white sm:p-8 shadow-soft-lg">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-purple-100">

@@ -514,10 +514,10 @@ const Home = () => {
     const hasLiveSections = Array.isArray(homepageSectionsResponse?.section_data) && homepageSectionsResponse.section_data.length > 0;
     const homepageSections = hasLiveSections
         ? homepageSectionsResponse.section_data
-        : (sectionsQuery.isLoading ? DEFAULT_HOMEPAGE_SECTIONS : []);
+        : DEFAULT_HOMEPAGE_SECTIONS;
     const showMainSwiper = homepageSectionsResponse?.slider_section ?? true;
     const showSearchBox = homepageSectionsResponse?.search_section ?? true;
-    const showAllPropertiesSection = homepageSectionsResponse?.all_properties_section === true;
+    const showAllPropertiesSection = homepageSectionsResponse?.all_properties_section === true || !hasLiveSections;
 
     return (
         <section className="">

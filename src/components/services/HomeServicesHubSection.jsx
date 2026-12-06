@@ -89,6 +89,17 @@ export default function HomeServicesHubSection({ city = 'Ahmedabad', propertyId 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
         {loading ? (
           <div className="col-span-full text-center py-12 text-slate-400 text-sm">Loading available services...</div>
+        ) : services.length === 0 ? (
+          <div className="col-span-full text-center py-8 text-slate-400 text-sm">
+            No home services available right now.
+            <button
+              type="button"
+              onClick={fetchServices}
+              className="ms-2 text-primary underline hover:opacity-80"
+            >
+              Retry
+            </button>
+          </div>
         ) : (
           services.map((srv) => (
             <div

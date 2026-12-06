@@ -1,11 +1,19 @@
 {
-  "name": "eBroker",
-  "short_name": "eBroker",
-  "description": "Empower Your Real Estate Business",
+  "id": "/",
+  "name": "Square29",
+  "short_name": "Square29",
+  "description": "Find flats, houses, plots & commercial properties across India on Square29. Buy, sell, rent, post property free & explore new projects.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
+  "lang": "en",
+  "dir": "ltr",
   "theme_color": "#0453fb",
-  "background_color": "#f5f5f4",
+  "background_color": "#ffffff",
+  "categories": ["business", "real-estate", "lifestyle"],
+  "prefer_related_applications": false,
+  "related_applications": [],
   "icons": [
     {
       "src": "/favicon-16x16.png",
@@ -29,55 +37,48 @@
       "src": "/android-chrome-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
     {
       "name": "Home",
+      "short_name": "Home",
       "url": "/"
     },
     {
       "name": "Properties",
-      "url": "/en-new/properties"
+      "short_name": "Properties",
+      "url": "/properties/"
     },
     {
-      "name": "Profile",
-      "url": "/en-new/user/dashboard"
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/user/dashboard/"
     }
   ],
-  "scope": "/",
-  "orientation": "portrait",
-  "lang": "en",
-  "dir": "ltr",
-  "categories": ["business", "realestate", "brokerage"],
-  "prefer_related_applications": false,
-  "related_applications": [],
-  "iarc_rating_id": "",
   "screenshots": [
     {
       "src": "/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "platform": "wide",
-      "label": "eBroker Home Screen"
+      "form_factor": "wide",
+      "label": "Square29 Home Screen"
     }
   ],
-  "capture_links": "existing-client-navigate",
-  "handle_links": "auto",
   "launch_handler": {
     "client_mode": ["navigate-existing", "auto"]
-  },
-  "edge_side_panel": {
-    "preferred_width": 400
-  },
-  "id": "ebroker-pwa",
-  "file_handlers": [],
-  "protocol_handlers": []
+  }
 }

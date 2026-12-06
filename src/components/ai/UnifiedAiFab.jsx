@@ -95,7 +95,7 @@ export default function UnifiedAiFab({ onOpenSmartMatch, onOpenCopilot }) {
                 Pricing, RERA & market advice
               </span>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--primary-color)] to-[var(--primary-color-dark)] flex items-center justify-center text-white shadow-md">
               <Sparkles className="w-4 h-4 text-amber-300" />
             </div>
           </button>
@@ -111,7 +111,7 @@ export default function UnifiedAiFab({ onOpenSmartMatch, onOpenCopilot }) {
         className={`group relative flex items-center gap-2 px-4 py-3 rounded-full text-white shadow-card hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           isOpen
             ? "bg-slate-900 hover:bg-slate-800"
-            : "bg-gradient-to-r from-primary via-indigo-600 to-violet-600 hover:opacity-95 ring-2 ring-white/20"
+            : "bg-gradient-to-r from-[var(--primary-color)] to-[var(--primary-color-dark)] hover:opacity-95 ring-2 ring-white/20"
         }`}
       >
         {isOpen ? (

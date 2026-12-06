@@ -10,11 +10,11 @@
   --font-family: var(--font-sans);
 
   /* Brand & Core Palette (Light Mode) */
-  --primary-color: #7367f0;
-  --primary-color-dark: #5e50ee;
-  --primary-color-light: #9e95f5;
+  --primary-color: #0453fb;
+  --primary-color-dark: #0346d8;
+  --primary-color-light: #6b9dff;
   --primary-background: #f8f7fa;
-  --primary-category-background: #7367f014;
+  --primary-category-background: #0453fb14;
   --primary-sell: #00bad1;
   --primary-rent: #ff9f43;
   --primary-sell-bg: #d6f4f8;
@@ -58,7 +58,7 @@
   --shadow-nav: 0 2px 12px -2px rgba(47, 43, 61, 0.07);
 
   /* Focus Ring Tokens */
-  --focus-ring-color: rgba(115, 103, 240, 0.35);
+  --focus-ring-color: rgba(4, 83, 251, 0.35);
   --focus-ring: 0 0 0 3px var(--focus-ring-color);
 
   /* Semantic Soft Tints (Light Mode) */
@@ -395,14 +395,14 @@ body[data-scroll-locked].antialiased {
     --card-foreground: 253 18% 20%;
     --popover: 0 0% 100%;
     --popover-foreground: 253 18% 20%;
-    --primary: 245 78% 60%;
+    --primary: 221 97% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 249 18% 95%;
-    --secondary-foreground: 253 18% 20%;
-    --muted: 249 18% 95%;
-    --muted-foreground: 252 10% 38%;
-    --accent: 245 65% 96%;
-    --accent-foreground: 245 72% 46%;
+    --secondary: 220 20% 95%;
+    --secondary-foreground: 222 25% 18%;
+    --muted: 220 20% 95%;
+    --muted-foreground: 220 10% 40%;
+    --accent: 221 90% 96%;
+    --accent-foreground: 221 90% 42%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --success: 146 67% 37%;
@@ -413,21 +413,21 @@ body[data-scroll-locked].antialiased {
     --info-foreground: 0 0% 100%;
     --border: 240 6% 90%;
     --input: 240 6% 88%;
-    --ring: 245 82% 67%;
-    --chart-1: 245 82% 67%;
+    --ring: 221 97% 50%;
+    --chart-1: 221 97% 50%;
     --chart-2: 146 64% 47%;
     --chart-3: 187 100% 41%;
     --chart-4: 30 100% 63%;
     --chart-5: 358 100% 65%;
     --radius: 0.75rem;
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 253 18% 20%;
-    --sidebar-primary: 245 78% 60%;
+    --sidebar-foreground: 222 25% 18%;
+    --sidebar-primary: 221 97% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 245 65% 96%;
-    --sidebar-accent-foreground: 245 72% 46%;
-    --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 245 82% 67%;
+    --sidebar-accent: 221 90% 96%;
+    --sidebar-accent-foreground: 221 90% 42%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 221 97% 50%;
   }
 
   .dark,
@@ -438,14 +438,14 @@ body[data-scroll-locked].antialiased {
     --card-foreground: 230 33% 93%;
     --popover: 231 22% 26%;
     --popover-foreground: 230 33% 93%;
-    --primary: 245 82% 69%;
+    --primary: 221 95% 60%;
     --primary-foreground: 0 0% 100%;
     --secondary: 231 19% 29%;
     --secondary-foreground: 230 33% 93%;
     --muted: 231 19% 28%;
     --muted-foreground: 231 20% 72%;
-    --accent: 245 35% 30%;
-    --accent-foreground: 245 85% 86%;
+    --accent: 221 45% 24%;
+    --accent-foreground: 221 90% 85%;
     --destructive: 358 95% 63%;
     --destructive-foreground: 0 0% 100%;
     --success: 146 64% 47%;
@@ -456,20 +456,20 @@ body[data-scroll-locked].antialiased {
     --info-foreground: 229 24% 14%;
     --border: 231 16% 32%;
     --input: 231 16% 34%;
-    --ring: 245 82% 69%;
-    --chart-1: 245 82% 69%;
+    --ring: 221 95% 60%;
+    --chart-1: 221 95% 60%;
     --chart-2: 146 64% 52%;
     --chart-3: 187 100% 45%;
     --chart-4: 30 100% 65%;
     --chart-5: 358 95% 65%;
     --sidebar-background: 231 22% 22%;
     --sidebar-foreground: 230 33% 93%;
-    --sidebar-primary: 245 82% 69%;
+    --sidebar-primary: 221 95% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 245 35% 30%;
-    --sidebar-accent-foreground: 245 85% 86%;
+    --sidebar-accent: 221 45% 24%;
+    --sidebar-accent-foreground: 221 90% 85%;
     --sidebar-border: 231 16% 32%;
-    --sidebar-ring: 245 82% 69%;
+    --sidebar-ring: 221 95% 60%;
   }
 }
 
@@ -971,10 +971,10 @@ input[type="range"].location-slider::-moz-range-thumb {
    Vuexy Admin Theme System (v10.11.1) for Agent, Agency, Builder & Builder Team
    ========================================================================== */
 :root {
-  --vuexy-primary: #7367F0;
-  --vuexy-primary-light: #8F85F3;
-  --vuexy-primary-dark: #675DD8;
-  --vuexy-primary-rgb: 115, 103, 240;
+  --vuexy-primary: var(--primary-color, #0453FB);
+  --vuexy-primary-light: var(--primary-color-light, #6B9DFF);
+  --vuexy-primary-dark: var(--primary-color-dark, #0346D8);
+  --vuexy-primary-rgb: 4, 83, 251;
   --vuexy-secondary: #A8AAAE;
   --vuexy-success: #28C76F;
   --vuexy-danger: #FF4C51;
@@ -1014,9 +1014,9 @@ input[type="range"].location-slider::-moz-range-thumb {
 }
 
 .vuexy-menu-active {
-  background: linear-gradient(72.44deg, #7367F0 0%, #8F85F3 100%) !important;
+  background: linear-gradient(72.44deg, var(--vuexy-primary) 0%, var(--vuexy-primary-light) 100%) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 2px 6px 0 rgba(115, 103, 240, 0.4) !important;
+  box-shadow: 0 2px 6px 0 rgba(4, 83, 251, 0.35) !important;
   font-weight: 600 !important;
 }
 
@@ -1031,26 +1031,26 @@ input[type="range"].location-slider::-moz-range-thumb {
 }
 
 .vuexy-menu-item:hover {
-  background-color: rgba(115, 103, 240, 0.08);
+  background-color: rgba(4, 83, 251, 0.08);
   color: var(--vuexy-primary);
 }
 
 .vuexy-btn-primary {
-  background: linear-gradient(72.44deg, #7367F0 0%, #8F85F3 100%);
+  background: linear-gradient(72.44deg, var(--vuexy-primary) 0%, var(--vuexy-primary-light) 100%);
   color: #FFFFFF;
-  box-shadow: 0 2px 6px 0 rgba(115, 103, 240, 0.35);
+  box-shadow: 0 2px 6px 0 rgba(4, 83, 251, 0.35);
   transition: all 0.2s ease;
 }
 
 .vuexy-btn-primary:hover {
-  background: linear-gradient(72.44deg, #675DD8 0%, #7E74EB 100%);
-  box-shadow: 0 4px 10px 0 rgba(115, 103, 240, 0.45);
+  background: linear-gradient(72.44deg, var(--vuexy-primary-dark) 0%, var(--vuexy-primary) 100%);
+  box-shadow: 0 4px 10px 0 rgba(4, 83, 251, 0.45);
 }
 
 .vuexy-badge-primary {
-  background-color: rgba(115, 103, 240, 0.12);
-  color: #7367F0;
-  border: 1px solid rgba(115, 103, 240, 0.2);
+  background-color: rgba(4, 83, 251, 0.12);
+  color: var(--vuexy-primary);
+  border: 1px solid rgba(4, 83, 251, 0.2);
 }
 
 .vuexy-badge-success {
@@ -1103,7 +1103,7 @@ html[data-theme="dark"] {
   --border-color: #44485e;
   --new-border-color: #44485e;
   --brand-color: #cfd3ec;
-  --primary-category-background: rgba(115, 103, 240, 0.16);
+  --primary-category-background: rgba(4, 83, 251, 0.16);
   --primary-sell-bg: rgba(0, 186, 209, 0.16);
   --primary-rent-bg: rgba(255, 159, 67, 0.16);
   --green-color: #4ade80;
@@ -1122,7 +1122,7 @@ html[data-theme="dark"] {
   --shadow-card: var(--card-shadow, var(--shadow-sm));
   --shadow-card-hover: 0 12px 30px -4px rgba(10, 12, 22, 0.65), 0 4px 12px -2px rgba(10, 12, 22, 0.4);
   --shadow-nav: 0 2px 14px -2px rgba(10, 12, 22, 0.5);
-  --focus-ring-color: rgba(143, 133, 243, 0.45);
+  --focus-ring-color: rgba(59, 130, 246, 0.45);
   --success-soft: rgba(74, 222, 128, 0.16);
   --warning-soft: rgba(251, 191, 36, 0.16);
   --info-soft: rgba(0, 186, 209, 0.16);
