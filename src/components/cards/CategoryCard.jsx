@@ -9,7 +9,7 @@ import { getCategoryLink } from '@/utils/helperFunction';
 import CustomLink from '../context/CustomLink';
 import { useSSRSafeLocation } from '@/hooks/useSSRSafeLocation';
 import { useActiveLocale } from '@/hooks/useActiveLocale';
-import { resolveMediaUrl } from '@/utils/apiBase';
+import { resolveMediaUrl, isCrossOriginUrl } from '@/utils/apiBase';
 
 const CategoryFallbackIcon = ({ color }) => (
     <svg
@@ -46,6 +46,7 @@ const CategoryCard = ({ category, passLocationFilter }) => {
 
     const resolvedCategoryImage = resolveMediaUrl(category?.image);
     const isSvgCategoryImage = typeof resolvedCategoryImage === "string" && resolvedCategoryImage.split("?")[0].split("#")[0].toLowerCase().endsWith(".svg");
+    const useInlineSvg = Boolean(resolvedCategoryImage && isSvgCategoryImage && !isCrossOriginUrl(resolvedCategoryImage));
     const iconColor = webSettings?.system_color || "#0453fb";
 
     return (
@@ -55,7 +56,7 @@ const CategoryCard = ({ category, passLocationFilter }) => {
             className='bg-white dark:bg-slate-900/95 relative rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row justify-center md:justify-normal items-center gap-6 group transition-all duration-300 ease-out overflow-hidden hover:cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/[0.06] dark:hover:shadow-black/40 hover:border-primaryColor'
         >
             <div className='bg-slate-100 dark:bg-slate-800 group-hover:primaryBg rounded-xl p-3 flex items-center justify-center transition-colors duration-500 ease-in-out'>
-                {resolvedCategoryImage && isSvgCategoryImage ? (
+                {useInlineSvg ? (
                     <ReactSVG
                         src={resolvedCategoryImage}
                         wrapper="span"

@@ -1,7 +1,7 @@
 import { ReactSVG } from "react-svg";
 import { useTranslation } from "../context/TranslationContext";
 import { getDisplayValueForOption, getParameterRawValue, isNonEmptyParameter } from "@/utils/helperFunction";
-import { resolveMediaUrl } from "@/utils/apiBase";
+import { resolveMediaUrl, isCrossOriginUrl } from "@/utils/apiBase";
 import Link from "next/link";
 
 const isSvg = (url) => typeof url === "string" && url.split("?")[0].toLowerCase().endsWith(".svg");
@@ -10,7 +10,7 @@ const getFacilityName = (elem) => elem?.translated_name || elem?.name || elem?.o
 
 const renderIcon = (imgSrc, altText, keyPrefix) => {
   const resolvedSrc = resolveMediaUrl(imgSrc);
-  if (isSvg(resolvedSrc)) {
+  if (isSvg(resolvedSrc) && !isCrossOriginUrl(resolvedSrc)) {
     return (
       <ReactSVG
         src={resolvedSrc}

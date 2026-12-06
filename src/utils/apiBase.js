@@ -37,3 +37,12 @@ export function resolveMediaUrl(src) {
   }
   return `${apiHost}/storage/${cleanPath}`;
 }
+
+export function isCrossOriginUrl(url) {
+  if (typeof window === "undefined" || typeof url !== "string" || !url) return false;
+  try {
+    return new URL(url, window.location.origin).origin !== window.location.origin;
+  } catch {
+    return false;
+  }
+}
