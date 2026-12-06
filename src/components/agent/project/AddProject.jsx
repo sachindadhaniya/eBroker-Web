@@ -575,15 +575,15 @@ const AddProject = () => {
                     const packagesRes = await getPackagesApi();
                     payAsYouGoList = packagesRes?.pay_as_you_go || [];
                     projectPayAsYouGo = payAsYouGoList.find(
-                        (item) => item.type === "project" && item.status === 1
+                        (item) => item.type === "project" && Number(item.status) === 1
                     );
-                    setPayAsYouGoData(projectPayAsYouGo || []);
+                    setPayAsYouGoData(projectPayAsYouGo || null);
                 } catch (err) {
                     console.error("Error fetching pay as you go data:", err);
-                    setPayAsYouGoData([]);
+                    setPayAsYouGoData(null);
                 }
 
-                if (payAsYouGoList?.length !== 0 && isUserRoute) {
+                if (projectPayAsYouGo && projectPayAsYouGo.id) {
                     setHasPendingPayAsYouGoSubmission(true);
                     setShowPayAsYouGoModal(true);
                 } else if (!isUserRoute) {

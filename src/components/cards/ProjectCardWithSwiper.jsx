@@ -241,7 +241,13 @@ const ProjectCardWithSwiper = ({ data }) => {
         {/* Project Type Badge + Premium / Featured icons — no favourite button for projects */}
         <div className="absolute left-3 right-3 top-3 z-[5] flex items-center justify-between gap-2">
           <div className="primaryBg min-w-0 max-w-full truncate rounded-lg px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-md">
-            {t(data?.type)}
+            {(() => {
+              const rawType = data?.type || "";
+              const translated = t(rawType);
+              return translated && translated !== rawType
+                ? translated
+                : rawType.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+            })()}
           </div>
 
           {(data?.is_premium || data?.is_promoted) && (

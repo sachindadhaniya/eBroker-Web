@@ -78,6 +78,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
   const [allFeatures, setAllFeatures] = useState(() => packagesQuery.data?.all_features || []);
   const [loading, setLoading] = useState(() => !packagesQuery.data);
   const [priceData, setPriceData] = useState("");
+  const [selectedPayAsYouGo, setSelectedPayAsYouGo] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showPaymentSelection, setShowPaymentSelection] = useState(false);
   const [activePlanTab, setActivePlanTab] = useState(() => {
@@ -280,6 +281,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
     }
 
     trackEvent('begin_checkout', { plan_id: data?.id, price: data?.price });
+    setSelectedPayAsYouGo(null);
     setPriceData(data);
 
     // Handle free packages
@@ -417,6 +419,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
   // Close payment selection modal
   const handleClosePaymentSelection = () => {
     setShowPaymentSelection(false);
+    setSelectedPayAsYouGo(null);
   };
 
   // Payment handlers — popup-based flow
@@ -432,6 +435,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
     cleanupListener,
   } = PaymentHandlers({
     priceData,
+    payAsYouGoId: selectedPayAsYouGo?.id,
     setLoading,
     router,
     onPaymentSuccess: async () => {
@@ -634,6 +638,67 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
             ) : (
               renderEmptyState()
             )}
+
+            {/* Pay-As-You-Go Single Listing Credits (when subscription limit is reached) */}
+            {!isAgentSubscriptionSwiper && (() => {
+              const payAsYouGoItems = (packagesQuery.data?.pay_as_you_go || []).filter(
+                (item) => Number(item.status) === 1
+              );
+              if (payAsYouGoItems.length === 0) return null;
+              return (
+                <div className="w-full rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                        {t("payAsYouGo") || "Pay As You Go"}
+                      </span>
+                      <h3 className="text-lg font-bold text-foreground sm:text-xl">
+                        {t("needMoreListings") || "Listing Limit Reached? Add Single Listings Anytime"}
+                      </h3>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {payAsYouGoItems.map((addon) => (
+                      <div
+                        key={addon.id}
+                        className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm"
+                      >
+                        <div>
+                          <div className="text-sm font-bold text-foreground capitalize">
+                            {addon.name || `${addon.type} Listing Credit`}
+                          </div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">
+                            {addon.type === "project"
+                              ? t("payAsYouGoDescriptionProject")
+                              : t("payAsYouGoDescription")}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3">
+                          <span className="text-lg font-extrabold text-primary">
+                            {webSettings?.currency_symbol || "₹"}{addon.price}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!isUserLoggedIn) {
+                                setShowModal(true);
+                                return;
+                              }
+                              setSelectedPayAsYouGo(addon);
+                              setPriceData(addon);
+                              setShowPaymentSelection(true);
+                            }}
+                            className="primaryBg rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                          >
+                            {t("buyNow") || "Buy Credit"}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {page === "become-agent" && (
               <SubscriptionBenefits
@@ -949,7 +1014,8 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
           bankDetails={bankDetails}
           bankTransferActive={bankTransferActive}
           hasOnlinePayment={hasActiveOnlinePayment()}
-          packageId={priceData?.id}
+          packageId={selectedPayAsYouGo ? undefined : priceData?.id}
+          payAsYouGoId={selectedPayAsYouGo?.id}
           priceData={priceData}
           CurrencySymbol={webSettings?.currency_symbol}
         />

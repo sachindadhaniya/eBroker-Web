@@ -667,15 +667,15 @@ const AddProperty = () => {
                     const packagesRes = await getPackagesApi();
                     payAsYouGoList = packagesRes?.pay_as_you_go || [];
                     propertyPayAsYouGo = payAsYouGoList.find(
-                        (item) => item.type === "property" && item.status === 1
+                        (item) => item.type === "property" && Number(item.status) === 1
                     );
-                    setPayAsYouGoData(propertyPayAsYouGo || []);
+                    setPayAsYouGoData(propertyPayAsYouGo || null);
                 } catch (err) {
                     console.error("Error fetching pay as you go data:", err);
-                    setPayAsYouGoData([]);
+                    setPayAsYouGoData(null);
                 }
 
-                if (payAsYouGoList?.length !== 0 && isUserRoute) {
+                if (propertyPayAsYouGo && propertyPayAsYouGo.id) {
                     setHasPendingPayAsYouGoSubmission(true);
                     setShowPayAsYouGoModal(true);
                 } else if (!isUserRoute) {

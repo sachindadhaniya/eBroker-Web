@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ReactSVG } from "react-svg";
 import { resolveMediaUrl } from "@/utils/apiBase";
 
@@ -30,8 +30,14 @@ export default function CardSvgIcon({
   color = "var(--facilities-icon-color)",
   allElements = true,
 }) {
+  const [svgFailed, setSvgFailed] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const resolvedSrc = resolveMediaUrl(src);
+
+  useEffect(() => {
+    setSvgFailed(false);
+    setImgFailed(false);
+  }, [resolvedSrc]);
 
   if (!resolvedSrc || imgFailed) {
     return (
@@ -41,7 +47,9 @@ export default function CardSvgIcon({
     );
   }
 
-  if (!isSvgUrl(resolvedSrc)) {
+  // If URL is non-SVG or ReactSVG fetch failed (e.g. cross-origin SVG without CORS headers),
+  // render via <img> which loads cross-origin SVGs/images without requiring CORS.
+  if (!isSvgUrl(resolvedSrc) || svgFailed) {
     return (
       <img
         src={resolvedSrc}
@@ -80,7 +88,16 @@ export default function CardSvgIcon({
           }
         });
       }}
-      fallback={() => <FallbackIcon className="w-full h-full" color={color} />}
+      onError={() => setSvgFailed(true)}
+      fallback={() => (
+        <img
+          src={resolvedSrc}
+          alt={alt}
+          className={className}
+          loading="lazy"
+          onError={() => setImgFailed(true)}
+        />
+      )}
       className={className}
       aria-label={alt}
     />

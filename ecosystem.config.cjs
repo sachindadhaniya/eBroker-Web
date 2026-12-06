@@ -1,6 +1,6 @@
 require("dotenv").config();
 
-const appName = `${process.env.NEXT_PUBLIC_APPLICATION_NAME || "eBroker"}-Website`;
+const appName = `${process.env.NEXT_PUBLIC_APPLICATION_NAME || "Square29"}-Website`;
 const port = Number(process.env.PORT || 8001);
 
 module.exports = {
