@@ -20,6 +20,28 @@ import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useQuery } from "@tanstack/react-query";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
 
+const FEATURE_TYPE_ALIASES = {
+  property_listing_quota: "property_list",
+  property_list: "property_list",
+};
+
+const FEATURE_NAME_ALIASES = {
+  "property list": "property_list",
+  "property listing quota": "property_list",
+};
+
+const normalizeFeatureType = (type) => {
+  if (!type || typeof type !== "string") return "";
+  const normalized = type.trim().toLowerCase();
+  return FEATURE_TYPE_ALIASES[normalized] || normalized;
+};
+
+const normalizeFeatureName = (name) => {
+  if (!name || typeof name !== "string") return "";
+  const normalized = name.trim().toLowerCase().replace(/\s+/g, " ");
+  return FEATURE_NAME_ALIASES[normalized] || "";
+};
+
 const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) => {
   const t = useTranslation();
   const [isUploading, setIsUploading] = useState(false);
@@ -38,14 +60,63 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
   const planName = data?.translated_name || data?.name;
   const isPaidPlan = data?.package_type === "paid";
   const planDurationHours = Number(data?.duration) || 0;
+  const isForeverFree = !isPaidPlan && planDurationHours <= 0;
   const isLongTermPlan = isPaidPlan && planDurationHours > 24 * 30;
   const planDurationDays = Math.ceil(planDurationHours / 24);
   const planDurationMonths = Math.max(1, Math.round(planDurationDays / 30));
   const planDurationLabel = `${planDurationDays} ${t("days")}`;
-  const hasExtraFeatures = featureList.length > initialFeatureCount;
+
+  const findAssignedFeature = (feature) => {
+    const candidates = page === "become-agent" ? data?.package_features : data?.features;
+    if (!Array.isArray(candidates) || !feature) return null;
+
+    const idMatch = candidates.find((item) =>
+      page === "become-agent"
+        ? item?.feature_id === feature.id || item?.feature?.id === feature.id
+        : item?.id === feature.id,
+    );
+    if (idMatch) return idMatch;
+
+    const targetType = normalizeFeatureType(feature?.type);
+    if (targetType) {
+      const typeMatch = candidates.find(
+        (item) => normalizeFeatureType(item?.type ?? item?.feature?.type) === targetType,
+      );
+      if (typeMatch) return typeMatch;
+    }
+
+    const targetNameAlias = normalizeFeatureName(feature?.name);
+    if (targetNameAlias) {
+      const aliasMatch = candidates.find((item) => {
+        const itemType = normalizeFeatureType(item?.type ?? item?.feature?.type);
+        const itemNameAlias = normalizeFeatureName(item?.name ?? item?.feature?.name);
+        return itemType === targetNameAlias || itemNameAlias === targetNameAlias;
+      });
+      if (aliasMatch) return aliasMatch;
+    }
+
+    return null;
+  };
+
+  const resolvedFeatures = featureList
+    .map((feature, index) => ({
+      feature,
+      assignedFeature: findAssignedFeature(feature),
+      index,
+    }))
+    .sort((a, b) => {
+      const aIncluded = Boolean(a.assignedFeature);
+      const bIncluded = Boolean(b.assignedFeature);
+      if (aIncluded !== bIncluded) {
+        return aIncluded ? -1 : 1;
+      }
+      return a.index - b.index;
+    });
+
+  const hasExtraFeatures = resolvedFeatures.length > initialFeatureCount;
   const visibleFeatures = showAllFeatures
-    ? featureList
-    : featureList.slice(0, initialFeatureCount);
+    ? resolvedFeatures
+    : resolvedFeatures.slice(0, initialFeatureCount);
 
   const formatPlanPrice = (value) =>
     new Intl.NumberFormat(undefined, {
@@ -203,7 +274,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
                 : t("free")}
           </p>
           <div className={`text-base font-medium ${data?.is_active ? "text-white/80" : "text-muted-foreground"}`}>
-            {!isPaidPlan ? (
+            {isForeverFree ? (
               <p>{t("foreverFree")}</p>
             ) : (
               <div className="h-6" aria-hidden="true" />
@@ -216,20 +287,7 @@ const SubscriptionCard = ({ data, allFeatures, subscribePayment, page = "" }) =>
         <section className="flex flex-col">
           <div className="flex flex-col overflow-y-auto h-[275px] lg:h-[320px] xl:h-[360px]">
             <div className="flex flex-col gap-2 md:gap-3 lg:gap-5">
-              {visibleFeatures.map((feature) => {
-                let assignedFeature = null;
-                if (page === "become-agent") {
-                  assignedFeature = data?.package_features?.find(
-                    (item) => item.feature_id === feature.id,
-                  );
-                } else {
-                  assignedFeature = data?.features?.find(
-                    (item) => item.id === feature.id,
-                  );
-                }
-                {/* const assignedFeature = data?.features?.find(
-                  (item) => item.feature_id === feature.id,
-                ); */}
+              {visibleFeatures.map(({ feature, assignedFeature }) => {
 
                 return (
                   <div
