@@ -51,6 +51,15 @@ const verifiedHttpsHosts = [
   "ebroker.wrteam.me",
   "ebadmin.cc",
   "ebweb.cc",
+  "*.amazonaws.com",
+  "*.s3.amazonaws.com",
+  "*.cloudfront.net",
+  "*.r2.dev",
+  "*.r2.cloudflarestorage.com",
+  "*.digitaloceanspaces.com",
+  "*.wasabisys.com",
+  "*.backblazeb2.com",
+  "*.contabostorage.com",
 ];
 
 const isVercel = process.env.VERCEL === "1";
@@ -87,14 +96,23 @@ if (apiHostConfig && !remotePatterns.some((p) => p.hostname === apiHostConfig.ho
   });
 }
 
-// Dynamically add custom media CNAME domain if configured
-const cnameConfig = extractHostname(process.env.NEXT_PUBLIC_MEDIA_CNAME_DOMAIN);
-if (cnameConfig && !remotePatterns.some((p) => p.hostname === cnameConfig.hostname)) {
-  remotePatterns.push({
-    protocol: cnameConfig.protocol,
-    hostname: cnameConfig.hostname,
-    pathname: "/**",
-  });
+// Dynamically add custom media CNAME domain or storage endpoint if configured
+const mediaEnvHosts = [
+  process.env.NEXT_PUBLIC_MEDIA_CNAME_DOMAIN,
+  process.env.NEXT_PUBLIC_MEDIA_STORAGE_ENDPOINT,
+  process.env.NEXT_PUBLIC_MINIO_ENDPOINT,
+  process.env.NEXT_PUBLIC_S3_ENDPOINT,
+];
+for (const envHost of mediaEnvHosts) {
+  const hostConfig = extractHostname(envHost);
+  if (hostConfig && !remotePatterns.some((p) => p.hostname === hostConfig.hostname && p.protocol === hostConfig.protocol)) {
+    remotePatterns.push({
+      protocol: hostConfig.protocol,
+      hostname: hostConfig.hostname,
+      ...(hostConfig.port ? { port: hostConfig.port } : {}),
+      pathname: "/**",
+    });
+  }
 }
 
 const nextConfig = {
@@ -108,7 +126,7 @@ const nextConfig = {
     remotePatterns,
     unoptimized: isVercel || isStaticExport,
     formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 86400,
+    minimumCacheTTL: 300,
   },
   trailingSlash: true,
   devIndicators: {

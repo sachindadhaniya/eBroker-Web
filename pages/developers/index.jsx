@@ -8,6 +8,7 @@ import api from '@/api/axiosMiddleware';
 import { BiBuildingHouse, BiMap, BiSearch, BiCalendar, BiShieldQuarter } from 'react-icons/bi';
 import { FaPhoneAlt, FaEnvelope, FaGlobe, FaArrowRight } from 'react-icons/fa';
 import { useTranslation } from '@/components/context/TranslationContext';
+import { resolveMediaUrl } from '@/utils/apiBase';
 
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
@@ -26,6 +27,7 @@ export default function DevelopersDirectoryPage() {
     const [city, setCity] = useState('');
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
+    const [failedMedia, setFailedMedia] = useState({});
 
     const fetchDevelopers = async (searchQuery = '', cityQuery = '', pageNum = 1) => {
         setLoading(true);
@@ -176,13 +178,14 @@ export default function DevelopersDirectoryPage() {
                                     >
                                         {/* Cover Image */}
                                         <div className="h-32 bg-gray-100 relative overflow-hidden">
-                                            {dev.cover_image ? (
+                                            {dev.cover_image && !failedMedia[`cover-${dev.id}`] ? (
                                                 <Image
-                                                    src={dev.cover_image}
+                                                    src={resolveMediaUrl(dev.cover_image)}
                                                     alt={dev.company_name || 'Developer cover'}
                                                     fill
                                                     unoptimized
                                                     className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                                    onError={() => setFailedMedia((prev) => ({ ...prev, [`cover-${dev.id}`]: true }))}
                                                 />
                                             ) : (
                                                 <div className="w-full h-full bg-gradient-to-r from-blue-900 to-indigo-900 flex items-center justify-center">
@@ -202,8 +205,16 @@ export default function DevelopersDirectoryPage() {
                                         <div className="px-5 pt-0 pb-5 flex-1 flex flex-col relative">
                                             {/* Floating Logo */}
                                             <div className="-mt-9 mb-3 w-16 h-16 rounded-xl bg-white border-2 border-white shadow-md p-1.5 flex items-center justify-center overflow-hidden shrink-0">
-                                                {dev.logo ? (
-                                                    <Image src={dev.logo} alt={dev.company_name || 'Developer logo'} width={64} height={64} unoptimized className="w-full h-full object-contain" />
+                                                {dev.logo && !failedMedia[`logo-${dev.id}`] ? (
+                                                    <Image
+                                                        src={resolveMediaUrl(dev.logo)}
+                                                        alt={dev.company_name || 'Developer logo'}
+                                                        width={64}
+                                                        height={64}
+                                                        unoptimized
+                                                        className="w-full h-full object-contain"
+                                                        onError={() => setFailedMedia((prev) => ({ ...prev, [`logo-${dev.id}`]: true }))}
+                                                    />
                                                 ) : (
                                                     <BiBuildingHouse className="size-8 text-blue-600" />
                                                 )}

@@ -104,18 +104,29 @@ export default function ImageWithPlaceholder({
   }, [priority, realSrc, fallbackSrc]);
 
   const isPlaceholder = currentSrc === fallbackSrc;
+  const resolvedImageSrc = currentSrc || fallbackSrc || DefaultLogo;
+  const shouldUnoptimize =
+    unoptimized !== undefined
+      ? unoptimized
+      : typeof resolvedImageSrc === "string" &&
+        /^https?:\/\//i.test(resolvedImageSrc) &&
+        !resolvedImageSrc.includes("square29.in");
 
   return (
     <Image
-      src={currentSrc || fallbackSrc || DefaultLogo}
+      src={resolvedImageSrc}
       alt={alt}
       {...(fill ? { fill: true } : { width, height })}
       placeholder={blurDataURL ? "blur" : undefined}
       blurDataURL={blurDataURL}
       loading={priority ? "eager" : loading}
       priority={priority}
+      unoptimized={shouldUnoptimize}
       fetchPriority={priority ? "high" : undefined}
-      onError={() => {
+      onError={(e) => {
+        if (typeof onError === "function") {
+          onError(e);
+        }
         if (currentSrc !== fallbackSrc && fallbackSrc) {
           setCurrentSrc(fallbackSrc);
         } else if (currentSrc !== DefaultLogo) {

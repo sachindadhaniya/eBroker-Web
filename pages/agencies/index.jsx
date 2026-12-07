@@ -9,6 +9,7 @@ import { BiBuilding, BiMap, BiSearch, BiShieldQuarter, BiGroup } from 'react-ico
 import { FaPhoneAlt, FaEnvelope, FaArrowRight } from 'react-icons/fa';
 import { HiOutlineOfficeBuilding } from 'react-icons/hi';
 import { useTranslation } from '@/components/context/TranslationContext';
+import { resolveMediaUrl } from '@/utils/apiBase';
 
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
@@ -27,6 +28,7 @@ export default function AgenciesDirectoryPage() {
     const [city, setCity] = useState('');
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
+    const [failedLogos, setFailedLogos] = useState({});
 
     const fetchAgencies = async (searchQuery = '', cityQuery = '', pageNum = 1) => {
         setLoading(true);
@@ -179,8 +181,16 @@ export default function AgenciesDirectoryPage() {
                                             {/* Top Row: Logo & Badges */}
                                             <div className="flex items-start justify-between gap-4 mb-4">
                                                 <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 p-2 flex items-center justify-center overflow-hidden shrink-0">
-                                                    {agency.logo ? (
-                                                        <Image src={agency.logo} alt={agency.name || 'Agency'} width={64} height={64} unoptimized className="w-full h-full object-contain" />
+                                                    {agency.logo && !failedLogos[agency.id] ? (
+                                                        <Image
+                                                            src={resolveMediaUrl(agency.logo)}
+                                                            alt={agency.name || 'Agency'}
+                                                            width={64}
+                                                            height={64}
+                                                            unoptimized
+                                                            className="w-full h-full object-contain"
+                                                            onError={() => setFailedLogos((prev) => ({ ...prev, [agency.id]: true }))}
+                                                        />
                                                     ) : (
                                                         <HiOutlineOfficeBuilding className="size-8 text-purple-600" />
                                                     )}

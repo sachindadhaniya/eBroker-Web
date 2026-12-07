@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from '../context/TranslationContext';
 import { MdArrowForward } from 'react-icons/md';
 import { ReactSVG } from 'react-svg';
@@ -39,6 +40,8 @@ const CategoryCard = ({ category, passLocationFilter }) => {
     const webSettings = webSettingsQuery.data || webSettingsFromRedux;
     // SSR-safe: {} (no location filter) until mounted, matching what SSR always produces — see useSSRSafeLocation.
     const locationData = useSSRSafeLocation();
+
+    const [imgError, setImgError] = useState(false);
 
     const handleClick = () => {
         dispatch(setLockedFilter("category"));
@@ -90,12 +93,13 @@ const CategoryCard = ({ category, passLocationFilter }) => {
                         className={`flex w-12 h-12 items-center justify-center object-cover`}
                         alt={category?.translated_name || category?.category}
                     />
-                ) : resolvedCategoryImage ? (
+                ) : resolvedCategoryImage && !imgError ? (
                     <img
                         src={resolvedCategoryImage}
                         alt={category?.translated_name || category?.category || "category"}
                         className="w-12 h-12 object-contain"
                         loading="lazy"
+                        onError={() => setImgError(true)}
                     />
                 ) : (
                     <div className="flex w-12 h-12 items-center justify-center">

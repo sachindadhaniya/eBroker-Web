@@ -7,12 +7,21 @@ export function getApiBaseUrl() {
   return `${getApiHost()}/api`;
 }
 
+export function getMediaHost() {
+  const cname = (process.env.NEXT_PUBLIC_MEDIA_CNAME_DOMAIN || "").trim();
+  if (cname) {
+    const withProto = /^https?:\/\//i.test(cname) ? cname : `https://${cname}`;
+    return withProto.replace(/\/+$/, "");
+  }
+  return getApiHost();
+}
+
 export function resolveMediaUrl(src) {
   if (typeof src !== "string") return "";
   let trimmed = src.trim();
   if (!trimmed) return "";
-  const apiHost = getApiHost();
-  trimmed = trimmed.replace(/^http:\/\/(?:127\.0\.0\.1|localhost):8000/, apiHost);
+  const mediaHost = getMediaHost();
+  trimmed = trimmed.replace(/^http:\/\/(?:127\.0\.0\.1|localhost):8000/, mediaHost);
   if (
     trimmed.startsWith("http://") ||
     trimmed.startsWith("https://") ||
@@ -33,9 +42,9 @@ export function resolveMediaUrl(src) {
 
   const cleanPath = trimmed.replace(/^\/+/, "");
   if (cleanPath.startsWith("storage/") || cleanPath.startsWith("images/")) {
-    return `${apiHost}/${cleanPath}`;
+    return `${mediaHost}/${cleanPath}`;
   }
-  return `${apiHost}/storage/${cleanPath}`;
+  return `${mediaHost}/storage/${cleanPath}`;
 }
 
 export function isCrossOriginUrl(url) {

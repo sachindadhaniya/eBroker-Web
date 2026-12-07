@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { PiPlayCircleThin } from 'react-icons/pi';
 import { useTranslation } from '../context/TranslationContext';
+import { resolveMediaUrl } from '@/utils/apiBase';
 
 // See PropertyGallery.jsx's matching comment — react-player must stay client-only, it can't SSR synchronously.
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
@@ -52,7 +53,7 @@ const Video = (props) => {
                     <div className='flex justify-center w-full h-[360px] sm:h-[460px] p-5'>
                         <div className='w-full bg-blend-darken videoBgContainer rounded-xl overflow-hidden'
                             style={{
-                                backgroundImage: `url(${props.bgImageUrl})`,
+                                backgroundImage: props.bgImageUrl ? `url(${resolveMediaUrl(props.bgImageUrl)})` : undefined,
                                 backgroundSize: 'cover',
                                 backgroundPosition: 'center center',
                             }}
