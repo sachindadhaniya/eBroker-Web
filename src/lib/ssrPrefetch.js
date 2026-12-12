@@ -14,7 +14,7 @@ export const ssrPrefetch = async (definitions) => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: parseInt(process.env.NEXT_PUBLIC_API_STALE_TIME) || 0,
+        staleTime: parseInt(process.env.NEXT_PUBLIC_API_STALE_TIME) || 60_000,
         retry: false,
       },
     },

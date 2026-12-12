@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import api from '@/api/axiosMiddleware';
+import withRoleGuard from '@/hooks/withRoleGuard';
 import { 
   Building2, 
   Layers, 
@@ -20,7 +21,7 @@ import {
   X
 } from 'lucide-react';
 
-export default function BuilderDeveloperDashboard() {
+function BuilderDeveloperDashboard() {
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState(null);
 
@@ -53,54 +54,31 @@ export default function BuilderDeveloperDashboard() {
   }, []);
 
   const builder = dashboardData?.builder || {
-    company_name: 'Apex Infrastructure & Developers',
-    rera_number: 'RERA-GJ-2026-DEVELOPER-8841',
-    trust_score: 98,
-    is_verified: true,
-    ongoing_projects: 4,
-    completed_projects: 8
+    company_name: 'Developer Workspace',
+    rera_number: 'Pending Verification',
+    trust_score: 0,
+    is_verified: false,
+    ongoing_projects: 0,
+    completed_projects: 0
   };
 
   const metrics = dashboardData?.metrics || {
-    total_projects: 6,
-    total_towers: 14,
-    total_units: 420,
-    available_units: 165,
-    booked_units: 255,
-    total_crm_leads: 89,
-    team_members_count: 12
+    total_projects: 0,
+    total_towers: 0,
+    total_units: 0,
+    available_units: 0,
+    booked_units: 0,
+    total_crm_leads: 0,
+    team_members_count: 0
   };
 
-  // Mock interactive tower floors for Stack Matrix
-  const [stackFloors, setStackFloors] = useState([
-    {
-      floorNumber: 5,
-      units: [
-        { id: 501, unit_number: '501', bhk: '3 BHK', area: 1350, price: '₹95.5 L', status: 'AVAILABLE' },
-        { id: 502, unit_number: '502', bhk: '3 BHK', area: 1350, price: '₹96.0 L', status: 'ON_HOLD', holdMins: 42 },
-        { id: 503, unit_number: '503', bhk: '2 BHK', area: 1050, price: '₹74.5 L', status: 'AVAILABLE' },
-        { id: 504, unit_number: '504', bhk: '2 BHK', area: 1050, price: '₹74.5 L', status: 'BOOKED' },
-      ]
-    },
-    {
-      floorNumber: 4,
-      units: [
-        { id: 401, unit_number: '401', bhk: '3 BHK', area: 1350, price: '₹94.5 L', status: 'AVAILABLE' },
-        { id: 402, unit_number: '402', bhk: '3 BHK', area: 1350, price: '₹94.8 L', status: 'AVAILABLE' },
-        { id: 403, unit_number: '403', bhk: '2 BHK', area: 1050, price: '₹73.5 L', status: 'SOLD' },
-        { id: 404, unit_number: '404', bhk: '2 BHK', area: 1050, price: '₹73.5 L', status: 'AVAILABLE' },
-      ]
-    },
-    {
-      floorNumber: 3,
-      units: [
-        { id: 301, unit_number: '301', bhk: '3 BHK', area: 1350, price: '₹93.5 L', status: 'BOOKED' },
-        { id: 302, unit_number: '302', bhk: '3 BHK', area: 1350, price: '₹93.8 L', status: 'AVAILABLE' },
-        { id: 303, unit_number: '303', bhk: '2 BHK', area: 1050, price: '₹72.5 L', status: 'AVAILABLE' },
-        { id: 304, unit_number: '304', bhk: '2 BHK', area: 1050, price: '₹72.5 L', status: 'SOLD' },
-      ]
+  const [stackFloors, setStackFloors] = useState([]);
+
+  useEffect(() => {
+    if (Array.isArray(dashboardData?.stack_floors)) {
+      setStackFloors(dashboardData.stack_floors);
     }
-  ]);
+  }, [dashboardData]);
 
   // Handle Unit Hold
   const handleHoldUnit = async (unit) => {
@@ -121,12 +99,7 @@ export default function BuilderDeveloperDashboard() {
         alert(data.message || 'Could not hold unit.');
       }
     } catch (err) {
-      // Local fallback
-      setHoldSuccessMsg(`Unit ${unit.unit_number} held for 60 mins (Mock mode)`);
-      setStackFloors(prev => prev.map(f => ({
-        ...f,
-        units: f.units.map(u => u.id === unit.id ? { ...u, status: 'ON_HOLD', holdMins: 60 } : u)
-      })));
+      alert(err?.response?.data?.message || 'Could not hold unit. Please try again.');
     } finally {
       setHoldLoading(false);
     }
@@ -139,70 +112,38 @@ export default function BuilderDeveloperDashboard() {
     try {
       const res = await api.post(`v1/portal/units/${unit.id}/cost-sheet`, {
         area: unit.area,
-        base_rate: 6800,
-        floor_number: 4,
+        base_rate: unit.base_rate || 6800,
+        floor_number: unit.floor_number || 1,
       });
       const data = res.data || {};
       if (data.error === false && data.data) {
         setCostSheetData(data.data);
+        setCostSheetModalOpen(true);
       } else {
-        // Fallback default
-        generateFallbackCostSheet(unit);
+        alert(data.message || 'Could not calculate cost sheet.');
       }
     } catch (err) {
-      generateFallbackCostSheet(unit);
+      alert(err?.response?.data?.message || 'Could not calculate cost sheet.');
     } finally {
       setCalcLoading(false);
-      setCostSheetModalOpen(true);
     }
-  };
-
-  const generateFallbackCostSheet = (unit) => {
-    const area = unit.area || 1200;
-    const base = area * 6800;
-    const floorRise = area * 50 * 4;
-    const gross = base + floorRise + 350000 + 150000;
-    const gst = gross * 0.05;
-    const stamp = gross * 0.06;
-    const total = gross + gst + stamp + 30000;
-
-    setCostSheetData({
-      quote_number: 'CS-' + Math.random().toString(36).substring(2, 9).toUpperCase(),
-      unit_number: unit.unit_number,
-      area_sqft: area,
-      breakdown: {
-        base_cost: base,
-        floor_rise_cost: floorRise,
-        plc_cost: 200000,
-        car_parking_charge: 350000,
-        clubhouse_charge: 150000,
-        net_property_cost: gross,
-        gst: { rate_pct: 5, amount: gst },
-        stamp_duty: { rate_pct: 6, amount: stamp },
-        registration_charges: 30000,
-        all_inclusive_grand_total: total
-      },
-      clp_schedule: [
-        { stage: 'Booking Token Deposit (10%)', amount: total * 0.10, due: 'Immediate' },
-        { stage: 'Agreement Execution (10%)', amount: total * 0.10, due: '30 Days' },
-        { stage: 'Plinth Completion (15%)', amount: total * 0.15, due: 'Milestone' },
-        { stage: 'Top Floor Slab (20%)', amount: total * 0.20, due: 'Milestone' },
-        { stage: 'Possession Handover (15%)', amount: total * 0.15, due: 'On Handover' },
-      ],
-      token_amount_recommended: 51000
-    });
   };
 
   // Handle Token Booking Deposit
   const handleTokenDeposit = async () => {
+    if (!selectedUnit?.id) return;
     try {
-      const res = await api.post(`v1/portal/units/${selectedUnit?.id || 1}/token-deposit`, {
-        amount: 51000,
+      const res = await api.post(`v1/portal/units/${selectedUnit.id}/token-deposit`, {
+        amount: costSheetData?.token_amount_recommended || 51000,
       });
       const data = res.data || {};
-      setTokenSuccess(data.data || { order_id: 'TKN-ONLINE-9921', status: 'TOKEN_ACCEPTED' });
+      if (data.error === false && data.data) {
+        setTokenSuccess(data.data);
+      } else {
+        alert(data.message || 'Token deposit failed.');
+      }
     } catch (err) {
-      setTokenSuccess({ order_id: 'TKN-ONLINE-9921', status: 'TOKEN_ACCEPTED' });
+      alert(err?.response?.data?.message || 'Token deposit failed.');
     }
   };
 
@@ -332,7 +273,11 @@ export default function BuilderDeveloperDashboard() {
 
             {/* Matrix Floor Rows */}
             <div className="mt-6 space-y-3">
-              {stackFloors.map((floor) => (
+              {stackFloors.length === 0 ? (
+                <div className="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 text-sm text-slate-500">
+                  No live tower inventory available. Add a project or import units in the Inventory Matrix to manage live units.
+                </div>
+              ) : stackFloors.map((floor) => (
                 <div key={floor.floorNumber} className="flex items-center gap-3 p-2 bg-slate-50/80 rounded-xl border border-slate-100">
                   <div className="w-20 text-xs font-bold text-slate-600 uppercase tracking-wider text-center shrink-0">
                     Floor {floor.floorNumber}
@@ -513,3 +458,9 @@ export default function BuilderDeveloperDashboard() {
     </>
   );
 }
+
+export default withRoleGuard(
+  BuilderDeveloperDashboard,
+  ['builder', 'builder_team', 'developer', 'admin'],
+  '/'
+);

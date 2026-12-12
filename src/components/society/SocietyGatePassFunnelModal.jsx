@@ -14,7 +14,7 @@ import api from '@/api/axiosMiddleware';
 export default function SocietyGatePassFunnelModal({
   isOpen,
   onClose,
-  defaultSocietyName = 'Godrej Garden City',
+  defaultSocietyName = '',
   defaultFlatNumber = '',
 }) {
   const [passType, setPassType] = useState('VISITOR');
@@ -31,6 +31,7 @@ export default function SocietyGatePassFunnelModal({
   const [generatedPass, setGeneratedPass] = useState(null);
   const [funnelConverted, setFunnelConverted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [funnelError, setFunnelError] = useState('');
 
   if (!isOpen) return null;
 
@@ -42,7 +43,7 @@ export default function SocietyGatePassFunnelModal({
   };
 
   const handleGeneratePass = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     setLoading(true);
     setErrorMsg('');
 
@@ -61,54 +62,44 @@ export default function SocietyGatePassFunnelModal({
       };
 
       const res = await api.post('v1/society/gate-pass/generate', payload);
-      if (res.data && !res.data.error) {
+      if (res.data && !res.data.error && res.data.data) {
         setGeneratedPass(res.data.data);
       } else {
-        // Fallback mock pass for client demo
-        setGeneratedPass({
-          id: Date.now(),
-          gate_pass_qr_token: `SGP-${Date.now().toString().slice(-8)}`,
-          gate_pass_pin: Math.floor(100000 + Math.random() * 900000).toString(),
-          society_name: societyName,
-          flat_number: flatNumber,
-          visitor_name: visitorName,
-          pass_type: passType,
-          valid_date: new Date().toISOString().split('T')[0],
-          time_slot: 'Anytime Today',
-          vacating_detected: isVacating || passType === 'MOVER_PACKER',
-        });
+        setErrorMsg(res.data?.message || 'Unable to generate gate pass. Please verify details and try again.');
       }
     } catch (err) {
-      // Graceful fallback for offline / preview
-      setGeneratedPass({
-        id: Date.now(),
-        gate_pass_qr_token: `SGP-${Date.now().toString().slice(-8)}`,
-        gate_pass_pin: Math.floor(100000 + Math.random() * 900000).toString(),
-        society_name: societyName,
-        flat_number: flatNumber,
-        visitor_name: visitorName,
-        pass_type: passType,
-        valid_date: new Date().toISOString().split('T')[0],
-        time_slot: 'Anytime Today',
-        vacating_detected: isVacating || passType === 'MOVER_PACKER',
-      });
+      setErrorMsg(
+        err?.response?.data?.message ||
+        err?.message ||
+        'Unable to connect to gate pass service. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   const handleConvertResidentListing = async (listingType = 'RENT') => {
+    setFunnelError('');
     try {
-      if (generatedPass?.id) {
-        await api.post('v1/society/gate-pass/convert-intent', {
-          gate_pass_id: generatedPass.id,
-          listing_type: listingType,
-          expected_price: listingType === 'RENT' ? 25000 : 7500000,
-        });
+      if (!generatedPass?.id) {
+        setFunnelError('Missing gate pass reference. Please generate a pass first.');
+        return;
       }
-      setFunnelConverted(true);
+      const res = await api.post('v1/society/gate-pass/convert-intent', {
+        gate_pass_id: generatedPass.id,
+        listing_type: listingType,
+        expected_price: listingType === 'RENT' ? 25000 : 7500000,
+      });
+      if (res.data && !res.data.error) {
+        setFunnelConverted(true);
+      } else {
+        setFunnelError(res.data?.message || 'Unable to submit concierge request. Please try again.');
+      }
     } catch (err) {
-      setFunnelConverted(true);
+      setFunnelError(
+        err?.response?.data?.message ||
+        'Unable to submit concierge request. Please try again.'
+      );
     }
   };
 
@@ -283,6 +274,22 @@ export default function SocietyGatePassFunnelModal({
                 </label>
               </div>
 
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="flex items-start justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+                >
+                  <span>{errorMsg}</span>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="shrink-0 font-semibold underline hover:no-underline disabled:opacity-50"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={loading}
@@ -347,21 +354,28 @@ export default function SocietyGatePassFunnelModal({
                         Avoid high brokerage fees! List your flat at {generatedPass.society_name} directly with verified buyers & tenants.
                       </p>
                       {!funnelConverted ? (
-                        <div className="mt-3 flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleConvertResidentListing('RENT')}
-                            className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            List for Rent (0 Brokerage)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleConvertResidentListing('SALE')}
-                            className="px-3 py-1.5 bg-success hover:bg-success/90 text-success-foreground text-xs font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            List for Resale
-                          </button>
+                        <div className="mt-3 space-y-2">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleConvertResidentListing('RENT')}
+                              className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              List for Rent (0 Brokerage)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleConvertResidentListing('SALE')}
+                              className="px-3 py-1.5 bg-success hover:bg-success/90 text-success-foreground text-xs font-bold rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              List for Resale
+                            </button>
+                          </div>
+                          {funnelError && (
+                            <p role="alert" className="text-xs text-destructive font-medium">
+                              {funnelError}
+                            </p>
+                          )}
                         </div>
                       ) : (
                         <div className="mt-2.5 p-2 bg-success-soft text-success rounded-xl text-xs font-semibold flex items-center gap-2">

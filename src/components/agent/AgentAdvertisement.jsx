@@ -5,7 +5,7 @@ import { Button } from '../ui/button'
 import { useTranslation } from '../context/TranslationContext'
 import Swal from 'sweetalert2';
 import { toast } from 'react-hot-toast';
-import { deleteAdvertisementApi, getFeaturedDataApi } from '@/api/apiRoutes'
+import { deleteAdvertisementApi, getFeaturedDataApi, getMyAdBannerAnalyticsApi } from '@/api/apiRoutes'
 import { Skeleton } from "@/components/ui/skeleton"
 import CustomLink from '../context/CustomLink'
 import CustomPagination from '@/components/ui/custom-pagination'
@@ -124,6 +124,26 @@ const AgentAdvertisement = () => {
     useEffect(() => {
         fetchAdvertisement()
     }, [activeTab, currentPage, language])
+
+    const [bannerAnalytics, setBannerAnalytics] = useState([]);
+    const [bannerAnalyticsLoading, setBannerAnalyticsLoading] = useState(true);
+
+    useEffect(() => {
+        let active = true;
+        setBannerAnalyticsLoading(true);
+        getMyAdBannerAnalyticsApi()
+            .then((res) => {
+                if (!active) return;
+                setBannerAnalytics(Array.isArray(res?.data?.banners) ? res.data.banners : (Array.isArray(res?.banners) ? res.banners : []));
+            })
+            .catch(() => {
+                if (active) setBannerAnalytics([]);
+            })
+            .finally(() => {
+                if (active) setBannerAnalyticsLoading(false);
+            });
+        return () => { active = false; };
+    }, []);
 
     const getStatusBadge = (status) => {
         switch (status) {
@@ -374,6 +394,66 @@ const AgentAdvertisement = () => {
                         />
                     </div>}
                 </div>
+            </div>
+
+            {/* Self-Serve Ad Banner Campaigns (WP-6) */}
+            <div className="bg-card border border-border rounded-2xl shadow-card p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 className="text-lg font-semibold text-foreground">
+                            {t("adBannerCampaigns") || "Banner Ad Campaigns"}
+                        </h2>
+                        <p className="text-xs text-muted-foreground">
+                            {t("adBannerCampaignsDesc") || "Track impressions, clicks, and CTR for your self-serve homepage & search banner slots."}
+                        </p>
+                    </div>
+                    <Link
+                        href="/advertise-with-us"
+                        className="primaryBg rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90"
+                    >
+                        {t("bookBannerSlot") || "Book Banner Slot"}
+                    </Link>
+                </div>
+
+                {bannerAnalyticsLoading ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <Skeleton className="h-20 w-full rounded-xl" />
+                        <Skeleton className="h-20 w-full rounded-xl" />
+                    </div>
+                ) : bannerAnalytics.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                        {t("noBannerCampaignsYet") || "No self-serve banner campaigns booked yet."}
+                    </p>
+                ) : (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {bannerAnalytics.map((banner) => (
+                            <div key={banner.id} className="rounded-xl border border-border bg-background p-4 space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                                        {String(banner.slot_type || "banner").replace(/_/g, " ")}
+                                    </span>
+                                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${banner.is_active ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"}`}>
+                                        {banner.approval_status || (banner.is_active ? "Active" : "Pending")}
+                                    </span>
+                                </div>
+                                <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                                    <div className="rounded-lg bg-muted/60 p-2">
+                                        <p className="text-[10px] text-muted-foreground">Impressions</p>
+                                        <p className="text-sm font-bold text-foreground">{banner.impressions_count ?? 0}</p>
+                                    </div>
+                                    <div className="rounded-lg bg-muted/60 p-2">
+                                        <p className="text-[10px] text-muted-foreground">Clicks</p>
+                                        <p className="text-sm font-bold text-foreground">{banner.clicks_count ?? 0}</p>
+                                    </div>
+                                    <div className="rounded-lg bg-muted/60 p-2">
+                                        <p className="text-[10px] text-muted-foreground">CTR</p>
+                                        <p className="text-sm font-bold text-primary">{banner.ctr ?? 0}%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     )

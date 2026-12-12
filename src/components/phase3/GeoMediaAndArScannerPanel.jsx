@@ -5,19 +5,19 @@ import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function GeoMediaAndArScannerPanel() {
   // Geo-Verified Anti-Fake Media State
-  const [propertyId, setPropertyId] = useState('1');
-  const [mediaUrl, setMediaUrl] = useState('https://cdn.example.com/site-capture.jpg');
-  const [capturedLat, setCapturedLat] = useState('23.02255');
-  const [capturedLng, setCapturedLng] = useState('72.57142');
-  const [propertyLat, setPropertyLat] = useState('23.02250');
-  const [propertyLng, setPropertyLng] = useState('72.57140');
+  const [propertyId, setPropertyId] = useState('');
+  const [mediaUrl, setMediaUrl] = useState('');
+  const [capturedLat, setCapturedLat] = useState('');
+  const [capturedLng, setCapturedLng] = useState('');
+  const [propertyLat, setPropertyLat] = useState('');
+  const [propertyLng, setPropertyLng] = useState('');
   const [mediaResult, setMediaResult] = useState(null);
   const [loadingGeo, setLoadingGeo] = useState(false);
 
   // AR/LiDAR Room Scan State
-  const [roomName, setRoomName] = useState('Living Lounge');
-  const [widthFt, setWidthFt] = useState('14');
-  const [lengthFt, setLengthFt] = useState('18');
+  const [roomName, setRoomName] = useState('');
+  const [widthFt, setWidthFt] = useState('');
+  const [lengthFt, setLengthFt] = useState('');
   const [scanResult, setScanResult] = useState(null);
   const [loadingScan, setLoadingScan] = useState(false);
 

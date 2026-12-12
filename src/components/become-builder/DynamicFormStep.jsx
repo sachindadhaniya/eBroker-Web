@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 import { BiCloudUpload } from "react-icons/bi";
 import { FiCheck } from "react-icons/fi";
 import { FaTimes } from 'react-icons/fa';
@@ -47,7 +48,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
             if (acceptedFiles?.length > 0) {
                 onChange({
                     target: {
-                        name: field.name,
+                        name: field.formKey || field.name,
                         files: acceptedFiles
                     }
                 });
@@ -60,10 +61,12 @@ const DropzoneField = ({ field, value, onChange, t }) => {
 
     const isPdf = previewUrl?.toLowerCase().endsWith('.pdf') || (value instanceof File && value.type === 'application/pdf');
 
+    const fieldKey = field.formKey || field.name;
+
     return (
-        <div className="flex flex-col gap-2 w-full " key={field.name}>
+        <div className="flex flex-col gap-2 w-full " key={fieldKey}>
             <label className="text-md font-medium text-foreground">
-                {field.label} <span className="text-destructive">*</span>
+                {field.label} {field.required && <span className="text-destructive">*</span>}
             </label>
             <div
                 {...getRootProps()}
@@ -83,7 +86,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
                                 onClick={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    onChange({ target: { name: field.name, files: [] } });
+                                    onChange({ target: { name: fieldKey, files: [] } });
                                 }}
                             >
                                 <FaTimes size={14} />
@@ -97,7 +100,7 @@ const DropzoneField = ({ field, value, onChange, t }) => {
                                 onClick={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    onChange({ target: { name: field.name, files: [] } });
+                                    onChange({ target: { name: fieldKey, files: [] } });
                                 }}
                             >
                                 <FaTimes size={14} />
@@ -138,95 +141,96 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
     const t = useTranslation()
 
     const renderField = (field) => {
+        const fieldKey = field.formKey || field.name;
         switch (field.type) {
             case 'text':
             case 'email':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={fieldKey}>
                         <label className="text-md font-medium text-foreground">
-                            {field.label} <span className="text-destructive">*</span>
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <input
                             type={field.type}
-                            name={field.name}
-                            value={formData[field.name] || ''}
+                            name={fieldKey}
+                            value={formData[fieldKey] || ''}
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
-                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}
+                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[fieldKey] ? 'border-2 border-destructive' : 'border border-input'}`}
                         />
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[fieldKey]} />
                     </div>
                 );
             case 'number':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={fieldKey}>
                         <label className="text-md font-medium text-foreground">
-                            {field.label} <span className="text-destructive">*</span>
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <input
                             type="number"
-                            name={field.name}
-                            value={formData[field.name] || ''}
+                            name={fieldKey}
+                            value={formData[fieldKey] || ''}
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
-                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}
+                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[fieldKey] ? 'border-2 border-destructive' : 'border border-input'}`}
                         />
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[fieldKey]} />
                     </div>
                 );
             case 'textarea':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={fieldKey}>
                         <label className="text-md font-medium text-foreground">
-                            {field.label} <span className="text-destructive">*</span>
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <textarea
-                            name={field.name}
-                            value={formData[field.name] || ''}
+                            name={fieldKey}
+                            value={formData[fieldKey] || ''}
                             onChange={handleInputChange}
                             placeholder={field.placeholder}
                             rows={4}
-                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl p-4 text-md resize-none h-32 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}
+                            className={`w-full bg-background text-foreground placeholder:text-muted-foreground rounded-xl p-4 text-md resize-none h-32 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[fieldKey] ? 'border-2 border-destructive' : 'border border-input'}`}
                         />
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[fieldKey]} />
                     </div>
                 );
             case 'phone':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={fieldKey}>
                         <label className="text-md font-medium text-foreground">
-                            {field.label} <span className="text-destructive">*</span>
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <PhoneInput
                             country={process.env.NEXT_PUBLIC_DEFAULT_COUNTRY?.toLowerCase()}
                             enableAreaCodes={true}
-                            inputProps={{ name: field.name }}
+                            inputProps={{ name: fieldKey }}
                             enableSearch={true}
                             searchPlaceholder={t("search")}
-                            value={formData[field.name]}
-                            onChange={(val) => handlePhoneChange(field.name, val)}
+                            value={formData[fieldKey]}
+                            onChange={(val) => handlePhoneChange(fieldKey, val)}
                             containerClass="w-full"
-                            inputClass={`!bg-background !text-foreground !w-full !rounded-xl !h-14 !border !outline-none !ps-14 !pe-4 !text-sm ${errors[field.name] ? '!border-destructive' : '!border-input'}`}
+                            inputClass={`!bg-background !text-foreground !w-full !rounded-xl !h-14 !border !outline-none !ps-14 !pe-4 !text-sm ${errors[fieldKey] ? '!border-destructive' : '!border-input'}`}
                             dropdownClass="!bg-card !text-foreground"
                             buttonClass="!bg-transparent !w-12 !h-14 !rounded-s-xl !border-none"
                         />
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[fieldKey]} />
                     </div>
                 );
             case 'location':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={fieldKey}>
                         <label className="text-md font-medium text-foreground">
-                            {field.label} <span className="text-destructive">*</span>
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <div className="flex items-center gap-2 w-full">
                             <input
                                 type="text"
-                                name={field.name}
-                                value={formData[field.name] || ''}
+                                name={fieldKey}
+                                value={formData[fieldKey] || ''}
                                 onChange={handleInputChange}
                                 placeholder={field.placeholder}
-                                className={`flex-1 bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}
+                                className={`flex-1 bg-background text-foreground placeholder:text-muted-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[fieldKey] ? 'border-2 border-destructive' : 'border border-input'}`}
                             />
                             <button type="button" className="w-14 h-14 flex items-center justify-center rounded-xl border border-input bg-background hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-muted-foreground">
@@ -235,21 +239,21 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                 </svg>
                             </button>
                         </div>
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[fieldKey]} />
                     </div>
                 );
             case 'dropdown':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={fieldKey}>
                         <label className="text-md font-medium text-foreground">
-                            {field.label} <span className="text-destructive">*</span>
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
                         <Select
-                            value={field.form_fields_values?.find((opt) => opt.value == formData[field.name])?.translated_value || ""}
+                            value={field.form_fields_values?.find((opt) => opt.value == formData[fieldKey])?.translated_value || ""}
                             onValueChange={(value) => {
                                 const syntheticEvent = {
                                     target: {
-                                        name: field.name,
+                                        name: fieldKey,
                                         value: field.form_fields_values?.find((opt) => opt.translated_value == value)?.value,
                                         type: 'select'
                                     }
@@ -257,7 +261,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                 handleInputChange(syntheticEvent);
                             }}
                         >
-                            <SelectTrigger className={`w-full bg-background text-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[field.name] ? 'border-2 border-destructive' : 'border border-input'}`}>
+                            <SelectTrigger className={`w-full bg-background text-foreground rounded-xl px-4 text-md h-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${errors[fieldKey] ? 'border-2 border-destructive' : 'border border-input'}`}>
                                 <SelectValue
                                     placeholder={
                                         <span className="max-w-md overflow-hidden text-ellipsis whitespace-nowrap">
@@ -265,9 +269,9 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                         </span>
                                     }
                                 >
-                                    {formData[field.name] ? (
+                                    {formData[fieldKey] ? (
                                         <span className="max-w-md overflow-hidden text-ellipsis whitespace-nowrap">
-                                            {truncate(field.form_fields_values?.find((opt) => opt.value == formData[field.name])?.translated_value || "", 30)}
+                                            {truncate(field.form_fields_values?.find((opt) => opt.value == formData[fieldKey])?.translated_value || "", 30)}
                                         </span>
                                     ) : null}
                                 </SelectValue>
@@ -288,32 +292,32 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                     ))}
                             </SelectContent>
                         </Select>
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[fieldKey]} />
                     </div>
                 );
             case 'radio':
                 return (
-                    <div className="flex flex-col gap-2 w-full" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full" key={fieldKey}>
                         <label className="text-md font-medium text-foreground">
-                            {field.label} <span className="text-destructive">*</span>
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
-                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.name] ? 'p-2 border-2 border-destructive rounded-xl' : ''}`}>
+                        <div className={`flex flex-row flex-wrap gap-4 ${errors[fieldKey] ? 'p-2 border-2 border-destructive rounded-xl' : ''}`}>
                             {field.form_fields_values &&
                                 field.form_fields_values.map((option, optionIndex) => {
-                                    const isChecked = formData[field.name] === option.value;
+                                    const isChecked = formData[fieldKey] === option.value;
                                     return (
                                         <div key={`radio_${option?.id}_${optionIndex}`} className='flex items-center max-w-full'>
                                             <input
                                                 type="radio"
-                                                id={`radio_${option?.id}_${optionIndex}`}
-                                                name={field.name}
+                                                id={`radio_${fieldKey}_${option?.id}_${optionIndex}`}
+                                                name={fieldKey}
                                                 className="hidden"
                                                 value={option.value}
                                                 checked={isChecked}
                                                 onChange={handleInputChange}
                                             />
                                             <label
-                                                htmlFor={`radio_${option?.id}_${optionIndex}`}
+                                                htmlFor={`radio_${fieldKey}_${option?.id}_${optionIndex}`}
                                                 className={`flex items-center gap-3 w-fit max-w-full min-h-14 px-4 bg-background border border-input rounded-xl cursor-pointer transition-colors hover:border-primary/50`}
                                             >
                                                 <div className={`flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-full border-2 ${isChecked ? 'border-primary' : 'border-muted-foreground bg-background'}`}>
@@ -325,32 +329,32 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                     );
                                 })}
                         </div>
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[fieldKey]} />
                     </div>
                 );
             case 'checkbox':
                 return (
-                    <div className="flex flex-col gap-2 w-full mt-2" key={field.name}>
+                    <div className="flex flex-col gap-2 w-full mt-2" key={fieldKey}>
                         <label className="text-md font-medium text-foreground">
-                            {field.label} <span className="text-destructive">*</span>
+                            {field.label} {field.required && <span className="text-destructive">*</span>}
                         </label>
-                        <div className={`flex flex-row flex-wrap gap-4 ${errors[field.name] ? 'p-2 border-2 border-destructive rounded-xl' : ''}`}>
+                        <div className={`flex flex-row flex-wrap gap-4 ${errors[fieldKey] ? 'p-2 border-2 border-destructive rounded-xl' : ''}`}>
                             {field.form_fields_values &&
                                 field.form_fields_values.map((option, optionIndex) => {
-                                    const isChecked = (formData[field.name] || []).includes(option.value);
+                                    const isChecked = (formData[fieldKey] || []).includes(option.value);
                                     return (
                                         <div key={`checkbox_${option?.id}_${optionIndex}`} className='flex items-center max-w-full'>
                                             <input
                                                 type="checkbox"
-                                                id={`checkbox_${option?.id}_${optionIndex}`}
-                                                name={field.name}
+                                                id={`checkbox_${fieldKey}_${option?.id}_${optionIndex}`}
+                                                name={fieldKey}
                                                 className="hidden"
                                                 value={option.value}
                                                 checked={isChecked}
                                                 onChange={(e) => {
                                                     const syntheticEvent = {
                                                         target: {
-                                                            name: field.name,
+                                                            name: fieldKey,
                                                             type: 'checkbox',
                                                             checked: e.target.checked,
                                                             value: option.value
@@ -360,7 +364,7 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                                 }}
                                             />
                                             <label
-                                                htmlFor={`checkbox_${option?.id}_${optionIndex}`}
+                                                htmlFor={`checkbox_${fieldKey}_${option?.id}_${optionIndex}`}
                                                 className={`flex items-center gap-3 w-fit max-w-full min-h-14 px-4 bg-background border border-input rounded-xl cursor-pointer transition-colors hover:border-primary/50`}
                                             >
                                                 <div className={`flex flex-shrink-0 items-center justify-center w-5 h-5 rounded border-[1.5px] ${isChecked ? 'border-primary' : 'border-muted-foreground bg-background'}`}>
@@ -372,32 +376,31 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
                                     );
                                 })}
                         </div>
-                        <ErrorMessage error={errors[field.name]} />
+                        <ErrorMessage error={errors[fieldKey]} />
                     </div>
                 );
             case 'file':
                 return (
                     <DropzoneField
-                        key={field.name}
+                        key={fieldKey}
                         field={field}
-                        value={formData[field.name]}
+                        value={formData[fieldKey]}
                         onChange={handleFileChange}
                         t={t}
                     />
                 );
             case 'toggle':
                 return (
-                    <div className="flex flex-col w-full" key={field.name}>
+                    <div className="flex flex-col w-full" key={fieldKey}>
                         <div className="flex items-center justify-between w-full h-16 bg-background rounded-xl px-4 border border-border">
                             <span className="text-md font-medium text-foreground">{field.label}</span>
                             <label className="relative inline-flex items-center cursor-pointer">
                                 <input
                                     type="checkbox"
-                                    name={field.name}
-                                    checked={formData[field.name] || false}
+                                    name={fieldKey}
+                                    checked={formData[fieldKey] || false}
                                     onChange={handleToggleChange}
                                     className="sr-only peer"
-                                    required
                                 />
                                 <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-0.5 after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:primaryBg"></div>
                             </label>
@@ -411,14 +414,17 @@ const DynamicFormStep = ({ stepData, formData, errors = {}, handleInputChange, h
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 w-full p-3 md:p-6">
-            {stepData.fields.map((field) => (
-                <div
-                    key={field.name}
-                    className={`${field.type === 'toggle' || field.type === 'textarea' ? 'col-span-1 md:col-span-2' : ''} ${field.type === 'radio' || field.type === 'checkbox' ? 'col-span-1 ' : ''}`}
-                >
-                    {renderField(field)}
-                </div>
-            ))}
+            {stepData.fields.map((field) => {
+                const fieldKey = field.formKey || field.name;
+                return (
+                    <div
+                        key={fieldKey}
+                        className={`${field.type === 'toggle' || field.type === 'textarea' ? 'col-span-1 md:col-span-2' : ''} ${field.type === 'radio' || field.type === 'checkbox' ? 'col-span-1 ' : ''}`}
+                    >
+                        {renderField(field)}
+                    </div>
+                );
+            })}
 
             {/* Conditional Rendering for nested data structures (like social media links when toggled) */}
             {stepData.socialMedia && formData['socialLinksToggle'] && (

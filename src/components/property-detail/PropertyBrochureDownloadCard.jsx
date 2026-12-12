@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function PropertyBrochureDownloadCard({ propertyId, propertyTitle }) {
@@ -116,9 +117,12 @@ export default function PropertyBrochureDownloadCard({ propertyId, propertyTitle
                             <span className="text-[11px] text-muted-foreground">Generating QR...</span>
                         </div>
                     ) : qrData?.qr_data_uri ? (
-                        <img
+                        <Image
                             src={qrData.qr_data_uri}
                             alt="Property QR Pass"
+                            width={130}
+                            height={130}
+                            unoptimized
                             className="mx-auto block h-[130px] w-[130px] rounded-md bg-white p-1"
                         />
                     ) : (

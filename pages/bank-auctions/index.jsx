@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import Layout from '@/components/layout/Layout';
 import NewBreadcrumb from '@/components/breadcrumb/NewBreadCrumb';
 import BankAuctionsHubCard from '@/components/auctions/BankAuctionsHubCard';
@@ -9,6 +10,7 @@ import { FaLandmark, FaPercent, FaGavel } from 'react-icons/fa';
 import { useTranslation } from '@/components/context/TranslationContext';
 
 export default function BankAuctionsPage() {
+    const router = useRouter();
     const t = useTranslation();
     const translate = (key, fallback) => (typeof t === 'function' ? t(key) : fallback) || fallback;
 
@@ -17,6 +19,13 @@ export default function BankAuctionsPage() {
     const [city, setCity] = useState('');
     const [bankName, setBankName] = useState('');
     const [propertyType, setPropertyType] = useState('');
+    const [sortBy, setSortBy] = useState('soonest_auction');
+
+    useEffect(() => {
+        if (!router.isReady) return;
+        if (typeof router.query.city === 'string') setCity(router.query.city);
+        if (typeof router.query.property_type === 'string') setPropertyType(router.query.property_type);
+    }, [router.isReady, router.query.city, router.query.property_type]);
 
     const fetchAuctions = async () => {
         setLoading(true);
@@ -30,66 +39,12 @@ export default function BankAuctionsPage() {
             });
             if (res.data && !res.data.error) {
                 setAuctions(res.data.auctions?.data || res.data.auctions || []);
+            } else {
+                setAuctions([]);
             }
         } catch (error) {
             console.error('Failed to fetch bank auctions:', error);
-            // Fallback seed display for high-quality instant UX
-            setAuctions([
-                {
-                    id: 1,
-                    bank_name: 'State Bank of India (SBI)',
-                    branch_name: 'Stressed Assets Recovery Branch, Ahmedabad',
-                    property_title: '3 BHK Luxury Apartment in Bodakdev',
-                    city: 'Ahmedabad',
-                    locality: 'Bodakdev',
-                    property_type: 'Residential Flat',
-                    possession_type: 'Physical Possession',
-                    reserve_price: 11000000,
-                    estimated_market_value: 15500000,
-                    emd_amount: 1100000,
-                    emd_submission_deadline: new Date(Date.now() + 86400000 * 7).toISOString(),
-                    auction_start_datetime: new Date(Date.now() + 86400000 * 9).toISOString(),
-                    borrower_name_masked: 'R**** Patel',
-                    sarfaesi_notice_pdf: '/storage/notices/sample_sarfaesi_notice.pdf',
-                    contact_person_phone: '+91 79 2658 0000',
-                },
-                {
-                    id: 2,
-                    bank_name: 'HDFC Bank Limited',
-                    branch_name: 'Specialized Loan Recovery Branch, Mumbai',
-                    property_title: 'Commercial Office Space at Bandra-Kurla Complex',
-                    city: 'Mumbai',
-                    locality: 'BKC',
-                    property_type: 'Commercial Office',
-                    possession_type: 'Physical Possession',
-                    reserve_price: 34000000,
-                    estimated_market_value: 48000000,
-                    emd_amount: 3400000,
-                    emd_submission_deadline: new Date(Date.now() + 86400000 * 4).toISOString(),
-                    auction_start_datetime: new Date(Date.now() + 86400000 * 6).toISOString(),
-                    borrower_name_masked: 'M**** Enterprises Ltd',
-                    sarfaesi_notice_pdf: '/storage/notices/sample_sarfaesi_notice.pdf',
-                    contact_person_phone: '+91 22 6600 0000',
-                },
-                {
-                    id: 3,
-                    bank_name: 'Bank of Baroda',
-                    branch_name: 'Zonal Stressed Asset Management, Pune',
-                    property_title: 'Industrial Plot & Factory Shed in Chakan MIDC',
-                    city: 'Pune',
-                    locality: 'Chakan',
-                    property_type: 'Industrial Land',
-                    possession_type: 'Symbolic Possession',
-                    reserve_price: 22000000,
-                    estimated_market_value: 30000000,
-                    emd_amount: 2200000,
-                    emd_submission_deadline: new Date(Date.now() + 86400000 * 12).toISOString(),
-                    auction_start_datetime: new Date(Date.now() + 86400000 * 14).toISOString(),
-                    borrower_name_masked: 'S**** Precision Tooling',
-                    sarfaesi_notice_pdf: '/storage/notices/sample_sarfaesi_notice.pdf',
-                    contact_person_phone: '+91 20 2550 0000',
-                }
-            ]);
+            setAuctions([]);
         } finally {
             setLoading(false);
         }
@@ -98,6 +53,29 @@ export default function BankAuctionsPage() {
     useEffect(() => {
         fetchAuctions();
     }, [city, bankName, propertyType]);
+
+    const sortedAuctions = useMemo(() => {
+        const list = [...auctions];
+        const getDiscount = (a) => {
+            if (a.discount_pct_vs_market) return Number(a.discount_pct_vs_market);
+            const mv = Number(a.estimated_market_value || 0);
+            const rp = Number(a.reserve_price || 0);
+            return mv > rp && mv > 0 ? ((mv - rp) / mv) * 100 : 0;
+        };
+
+        if (sortBy === 'lowest_reserve') {
+            list.sort((a, b) => Number(a.reserve_price || 0) - Number(b.reserve_price || 0));
+        } else if (sortBy === 'highest_discount') {
+            list.sort((a, b) => getDiscount(b) - getDiscount(a));
+        } else {
+            list.sort((a, b) => {
+                const ta = a.auction_start_datetime ? new Date(a.auction_start_datetime).getTime() : Number.MAX_SAFE_INTEGER;
+                const tb = b.auction_start_datetime ? new Date(b.auction_start_datetime).getTime() : Number.MAX_SAFE_INTEGER;
+                return ta - tb;
+            });
+        }
+        return list;
+    }, [auctions, sortBy]);
 
     return (
         <Layout>
@@ -111,43 +89,42 @@ export default function BankAuctionsPage() {
 
             <NewBreadcrumb
                 items={[
-                    { label: translate('home', 'Home'), href: '/' },
                     { label: 'Bank Auction Hub', href: '/bank-auctions' },
                 ]}
             />
 
             {/* Header Banner */}
-            <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white py-14 px-4 sm:px-6 lg:px-8 border-b border-blue-900/40">
+            <div className="bg-white text-slate-900 py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
                 <div className="max-w-6xl mx-auto">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold uppercase tracking-wider mb-4">
-                        <FaGavel className="text-amber-400" /> SARFAESI Act, 2002 Bank Foreclosures
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider mb-4">
+                        <FaGavel className="text-amber-600" /> SARFAESI Act, 2002 Bank Foreclosures
                     </div>
-                    <h1 className="text-3xl sm:text-5xl font-black tracking-tight mb-4">
-                        SARFAESI <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-200">Bank Auction</span> Hub
+                    <h1 className="text-3xl sm:text-5xl font-black tracking-tight mb-4 text-slate-900">
+                        SARFAESI <span className="text-indigo-600">Bank Auction</span> Hub
                     </h1>
-                    <p className="text-slate-300 text-sm sm:text-base max-w-2xl">
+                    <p className="text-slate-600 text-sm sm:text-base max-w-2xl">
                         Discover verified bank-seized distressed properties, foreclosures, and direct auctions from India&apos;s leading PSU and Private banks at 20% to 40% below market value with transparent EMD deadlines.
                     </p>
 
                     {/* Filter Bar */}
-                    <div className="mt-8 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="mt-8 bg-slate-50 rounded-2xl p-4 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label className="text-xs text-blue-200 font-semibold mb-1 block">City / Location</label>
+                            <label className="text-xs text-slate-600 font-semibold mb-1 block">City / Location</label>
                             <input
                                 type="text"
                                 placeholder="e.g. Ahmedabad, Mumbai..."
                                 value={city}
                                 onChange={(e) => setCity(e.target.value)}
-                                className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-blue-200/60 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
                         </div>
 
                         <div>
-                            <label className="text-xs text-blue-200 font-semibold mb-1 block">Bank Name</label>
+                            <label className="text-xs text-slate-600 font-semibold mb-1 block">Bank Name</label>
                             <select
                                 value={bankName}
                                 onChange={(e) => setBankName(e.target.value)}
-                                className="w-full bg-slate-900 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
                                 <option value="">All Banks</option>
                                 <option value="SBI">State Bank of India (SBI)</option>
@@ -159,11 +136,11 @@ export default function BankAuctionsPage() {
                         </div>
 
                         <div>
-                            <label className="text-xs text-blue-200 font-semibold mb-1 block">Asset Type</label>
+                            <label className="text-xs text-slate-600 font-semibold mb-1 block">Asset Type</label>
                             <select
                                 value={propertyType}
                                 onChange={(e) => setPropertyType(e.target.value)}
-                                className="w-full bg-slate-900 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
                                 <option value="">All Asset Types</option>
                                 <option value="Residential">Residential Flats / Bungalows</option>
@@ -177,14 +154,26 @@ export default function BankAuctionsPage() {
 
             {/* Auction Listings Grid */}
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                <div className="flex justify-between items-center mb-8">
+                <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
                     <div>
                         <h2 className="text-2xl font-black text-gray-900">Active Bank Auctions</h2>
                         <p className="text-sm text-gray-500">Live auctions with pending EMD submission windows</p>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                        {auctions.length} Properties Listed
-                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <select
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value)}
+                            aria-label="Sort bank auctions"
+                            className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        >
+                            <option value="soonest_auction">Sort: Soonest Auction Date</option>
+                            <option value="lowest_reserve">Sort: Lowest Reserve Price</option>
+                            <option value="highest_discount">Sort: Highest Discount vs Market</option>
+                        </select>
+                        <span className="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                            {sortedAuctions.length} Properties Listed
+                        </span>
+                    </div>
                 </div>
 
                 {loading ? (
@@ -193,7 +182,7 @@ export default function BankAuctionsPage() {
                             <div key={n} className="h-96 rounded-2xl bg-gray-100 animate-pulse" />
                         ))}
                     </div>
-                ) : auctions.length === 0 ? (
+                ) : sortedAuctions.length === 0 ? (
                     <div className="text-center py-16 bg-gray-50 rounded-3xl border border-gray-200">
                         <FaLandmark className="mx-auto text-4xl text-gray-400 mb-3" />
                         <h3 className="text-lg font-bold text-gray-900 mb-1">No Auctions Found</h3>
@@ -201,7 +190,7 @@ export default function BankAuctionsPage() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {auctions.map((auction) => (
+                        {sortedAuctions.map((auction) => (
                             <BankAuctionsHubCard key={auction.id} auction={auction} />
                         ))}
                     </div>

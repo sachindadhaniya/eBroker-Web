@@ -1,5 +1,5 @@
 export function getApiHost() {
-  const raw = (process.env.NEXT_PUBLIC_API_URL || "http://ebadmin.cc").trim();
+  const raw = (process.env.NEXT_PUBLIC_API_URL || "").trim();
   return raw.replace(/\/+$/, "").replace(/\/api$/, "");
 }
 

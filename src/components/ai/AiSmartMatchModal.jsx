@@ -114,21 +114,22 @@ export default function AiSmartMatchModal({
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
                     <div className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-card relative border border-border max-h-[90vh] flex flex-col">
-                        <button
-                            onClick={handleClose}
-                            aria-label="Close"
-                            className="absolute top-5 end-5 text-muted-foreground hover:text-foreground w-8 h-8 rounded-xl flex items-center justify-center bg-muted hover:bg-muted/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            <LuX className="text-lg" />
-                        </button>
-
-                        <div className="flex items-center gap-2.5 mb-2">
-                            <span className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-lg">
-                                <LuSparkles />
-                            </span>
-                            <h3 className="text-xl font-bold text-foreground tracking-tight">
-                                Square29 AI Smart Match
-                            </h3>
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-lg shrink-0">
+                                    <LuSparkles />
+                                </span>
+                                <h3 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate">
+                                    Square29 AI Smart Match
+                                </h3>
+                            </div>
+                            <button
+                                onClick={handleClose}
+                                aria-label="Close"
+                                className="shrink-0 text-muted-foreground hover:text-foreground w-8 h-8 rounded-xl flex items-center justify-center bg-muted hover:bg-muted/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <LuX className="text-lg" />
+                            </button>
                         </div>
                         <p className="text-xs text-muted-foreground mb-5">
                             Search naturally in plain English (e.g. budget, locality, bedrooms, amenities).
@@ -197,25 +198,30 @@ export default function AiSmartMatchModal({
                             {results && results.results && (
                                 <div className="space-y-3">
                                     {results.copilot_summary && (
-                                        <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 text-xs text-foreground font-medium flex flex-wrap justify-between gap-2">
+                                        <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 text-xs text-foreground font-medium">
                                             <span>{results.copilot_summary}</span>
-                                            {results.embedding_provider && (
-                                                <span className="font-mono text-[10px] px-2 py-0.5 rounded-lg bg-card border border-border text-muted-foreground">
-                                                    {results.embedding_provider}
-                                                </span>
-                                            )}
                                         </div>
                                     )}
                                     <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground px-1">
                                         <span>Found {results.results.length} Semantic Matches</span>
                                         {results.parsed_intent?.city && <span>City: {results.parsed_intent.city}</span>}
                                     </div>
-                                    {results.results.map((entry, idx) => {
+                                    {results.results.length === 0 ? (
+                                        <div className="p-6 text-center rounded-2xl border border-dashed border-border text-xs text-muted-foreground">
+                                            No matching properties found. Try broadening your city, budget, or property type.
+                                        </div>
+                                    ) : results.results.map((entry, idx) => {
                                         const prop = entry.property || entry;
                                         const scorePct = entry.semantic_score !== undefined
                                             ? Math.round(Number(entry.semantic_score) * 100)
                                             : (entry.ai_match_score || 85);
                                         const reasons = entry.why_matched || entry.ai_match_reasons || [];
+                                        const numericPrice = Number(prop.price || 0);
+                                        const displayPrice = prop.formatted_price
+                                            ? prop.formatted_price
+                                            : numericPrice > 1
+                                                ? `₹${numericPrice.toLocaleString('en-IN')}`
+                                                : 'Price on Request';
                                         return (
                                             <div
                                                 key={prop.id || idx}
@@ -229,22 +235,22 @@ export default function AiSmartMatchModal({
                                                 }}
                                                 className="p-4 rounded-2xl border border-border hover:border-primary/40 bg-card hover:bg-muted/40 cursor-pointer transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-xs"
                                             >
-                                                <div className="flex-1">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                                <div className="flex-1 min-w-0 w-full">
+                                                    <div className="flex flex-col gap-1.5 min-w-0">
+                                                        <span className="self-start shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                                                             {scorePct}% Semantic Match
                                                         </span>
-                                                        <h4 className="text-sm font-bold text-foreground line-clamp-1">
+                                                        <h4 className="text-sm font-bold text-foreground line-clamp-2 break-words">
                                                             {prop.title}
                                                         </h4>
                                                     </div>
                                                     <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-                                                        {prop.city} • {Array.isArray(reasons) ? reasons.join(' • ') : ''}
+                                                        {[prop.city, ...(Array.isArray(reasons) ? reasons : [])].filter(Boolean).join(' • ')}
                                                     </p>
                                                 </div>
-                                                <div className="flex items-center gap-3 shrink-0">
+                                                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-border/50">
                                                     <span className="text-sm font-extrabold text-primary">
-                                                        ₹{Number(prop.price || 0).toLocaleString('en-IN')}
+                                                        {displayPrice}
                                                     </span>
                                                     <span className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
                                                         <LuArrowRight className="text-sm rtl:rotate-180" />

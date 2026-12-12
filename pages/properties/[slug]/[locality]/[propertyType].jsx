@@ -1,10 +1,20 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
+import axios from 'axios';
 import MetaData from '@/components/meta/MetaData';
 import Breadcrumb from '@/components/breadcrumb/Breadcrumb';
 import PropertyList from '@/components/pagescomponents/PropertyList';
 import AntiScrapeImageWrapper from '@/components/security/AntiScrapeImageWrapper';
 import SocietyGatePassFunnelModal from '@/components/society/SocietyGatePassFunnelModal';
+import { PSEO_LANDING_PAGE } from '@/api/apiEndpoints';
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { getValidAuthToken } from '@/utils/serverAuthToken';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { buildPropertyListFilters } from '@/utils/propertyListFilters';
+import { buildPropertyApiParams } from '@/utils/helperFunction';
+import { propertyListQueryDef } from '@/lib/propertyListQueries';
+import { resolvedLocaleQueryDef, resolvedCountryIdQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
 /**
  * Programmatic SEO (pSEO) Landing Page Engine
@@ -30,15 +40,16 @@ export default function ProgrammaticSeoLocalityPage({
   const [isPassModalOpen, setIsPassModalOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState(null);
 
-  const city = initialData?.route?.city || (queryCity ? String(queryCity).replace(/-/g, ' ') : 'Ahmedabad');
-  const locality = initialData?.route?.locality || (queryLocality ? String(queryLocality).replace(/-/g, ' ') : 'Bodakdev');
-  const propertyType = initialData?.route?.property_type || (queryType ? String(queryType).replace(/-/g, ' ') : 'Apartments');
+  const city = initialData?.route?.city || (queryCity ? String(queryCity).replace(/-/g, ' ') : '');
+  const locality = initialData?.route?.locality || (queryLocality ? String(queryLocality).replace(/-/g, ' ') : '');
+  const propertyType = initialData?.route?.property_type || (queryType ? String(queryType).replace(/-/g, ' ') : 'Properties');
 
+  const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
   const meta = initialData?.seo_meta || {
-    title: `${propertyType} for Sale in ${locality}, ${city} | Verified Rates & Trends | eBroker`,
-    description: `Browse verified ${propertyType} for sale in ${locality}, ${city}. Current rate: ₹6,500/sq.ft with 8.5% YoY growth. Direct owner listings and RERA approved new launches with 0 brokerage.`,
-    canonical_url: `https://square29.com/properties/${(queryCity || 'ahmedabad')}/${(queryLocality || 'bodakdev')}/${(queryType || 'apartments')}`,
-    keywords: `${propertyType} in ${locality}, flats in ${locality} ${city}, buy property in ${locality}, ebroker`,
+    title: `${propertyType} for Sale in ${[locality, city].filter(Boolean).join(', ')} | Verified Rates & Trends`,
+    description: `Browse verified ${propertyType} for sale in ${[locality, city].filter(Boolean).join(', ')}. Direct owner listings and RERA approved new launches.`,
+    canonical_url: webUrl ? `${webUrl}/properties/${queryCity || ''}/${queryLocality || ''}/${queryType || ''}` : null,
+    keywords: `${propertyType} in ${locality}, flats in ${locality} ${city}, buy property in ${locality}`,
   };
 
   const breadcrumbs = [
@@ -48,46 +59,9 @@ export default function ProgrammaticSeoLocalityPage({
     { name: propertyType, href: router.asPath },
   ];
 
-  const insights = initialData?.locality_insights || {
-    metrics: {
-      avg_price_per_sqft: 6500,
-      annual_appreciation: 8.5,
-      gross_rental_yield: 3.8,
-      sample_size: 24,
-      confidence_rating: 'HIGH',
-    },
-    price_trends: {
-      appreciation_summary: {
-        '1_year_growth_pct': 7.5,
-        '3_year_growth_pct': 28.2,
-        trend_label: 'High Capital Appreciation',
-      },
-    },
-    top_societies: [
-      { name: 'Godrej Garden City', rating: 4.6, starting_price_formatted: '₹52 Lakh', active_listings: 18 },
-      { name: 'Shivalik Parkview', rating: 4.5, starting_price_formatted: '₹68 Lakh', active_listings: 12 },
-      { name: 'Venus Parkland', rating: 4.4, starting_price_formatted: '₹45 Lakh', active_listings: 9 },
-    ],
-  };
+  const insights = initialData?.locality_insights || null;
 
-  const faqs = initialData?.faqs || [
-    {
-      question: `What is the average price of ${propertyType} in ${locality}, ${city}?`,
-      answer: `The average property rate in ${locality}, ${city} is approximately ₹${insights.metrics.avg_price_per_sqft} per sq.ft. Prices range between ₹45 Lakh to ₹2.5 Crore depending on society amenities and configuration.`,
-    },
-    {
-      question: `What is the rental yield and annual capital appreciation in ${locality}?`,
-      answer: `${locality} delivers an estimated gross residential rental yield of ${insights.metrics.gross_rental_yield}% and a steady annual capital appreciation rate of ${insights.metrics.annual_appreciation}% YoY.`,
-    },
-    {
-      question: `Which are the top residential societies in ${locality}?`,
-      answer: `Top residential communities include ${insights.top_societies.map((s) => s.name).join(', ')}, offering multi-tier security and clubhouse amenities.`,
-    },
-    {
-      question: `Are all properties in ${locality} verified by eBroker?`,
-      answer: `Yes, all properties and new developer launches are cross-verified with official RERA registration certificates and Title Clear legal documentation.`,
-    },
-  ];
+  const faqs = initialData?.faqs || [];
 
   return (
     <div className="bg-gray-50 min-h-screen">
@@ -97,7 +71,7 @@ export default function ProgrammaticSeoLocalityPage({
         description={meta.description}
         keywords={meta.keywords}
         pageName={router.asPath}
-        canonical={meta.canonical_url}
+        canonicalUrl={meta.canonical_url}
         structuredData={initialData?.schemas?.aggregate_offer}
       />
 
@@ -105,7 +79,7 @@ export default function ProgrammaticSeoLocalityPage({
       {initialData?.schemas?.faq_page && (
         <script
           type="application/ld+json"
-          dangerouslySetString={{ __html: JSON.stringify(initialData.schemas.faq_page) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(initialData.schemas.faq_page) }}
         />
       )}
 
@@ -113,7 +87,7 @@ export default function ProgrammaticSeoLocalityPage({
       {initialData?.schemas?.breadcrumb && (
         <script
           type="application/ld+json"
-          dangerouslySetString={{ __html: JSON.stringify(initialData.schemas.breadcrumb) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(initialData.schemas.breadcrumb) }}
         />
       )}
 
@@ -148,32 +122,42 @@ export default function ProgrammaticSeoLocalityPage({
           </div>
 
           {/* 3. Micro-Market Statistics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-gray-100">
-            <div className="bg-gray-50 p-3.5 rounded-xl">
-              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Average Rate</span>
-              <span className="text-xl font-black text-gray-900">₹{insights.metrics.avg_price_per_sqft.toLocaleString()}</span>
-              <span className="text-[11px] text-gray-500"> / sq.ft</span>
+          {insights?.metrics && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-gray-100">
+              <div className="bg-gray-50 p-3.5 rounded-xl">
+                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Average Rate</span>
+                <span className="text-xl font-black text-gray-900">
+                  {insights.metrics.avg_price_per_sqft != null ? `₹${insights.metrics.avg_price_per_sqft.toLocaleString()}` : "—"}
+                </span>
+                <span className="text-[11px] text-gray-500"> / sq.ft</span>
+              </div>
+              <div className="bg-emerald-50 p-3.5 rounded-xl border border-emerald-100">
+                <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">YoY Capital Growth</span>
+                <span className="text-xl font-black text-emerald-800">
+                  {insights.metrics.annual_appreciation != null ? `+${insights.metrics.annual_appreciation}%` : "—"}
+                </span>
+                <span className="text-[11px] text-emerald-600 block">Annual Appreciation</span>
+              </div>
+              <div className="bg-indigo-50 p-3.5 rounded-xl border border-indigo-100">
+                <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider block">Rental Yield</span>
+                <span className="text-xl font-black text-indigo-800">
+                  {insights.metrics.gross_rental_yield != null ? `${insights.metrics.gross_rental_yield}%` : "—"}
+                </span>
+                <span className="text-[11px] text-indigo-600 block">Gross Yield (p.a.)</span>
+              </div>
+              <div className="bg-purple-50 p-3.5 rounded-xl border border-purple-100">
+                <span className="text-[11px] font-bold text-purple-700 uppercase tracking-wider block">Verified Units</span>
+                <span className="text-xl font-black text-purple-800">
+                  {insights.metrics.sample_size != null ? `${insights.metrics.sample_size}+` : "—"}
+                </span>
+                <span className="text-[11px] text-purple-600 block">Active Micro-Market</span>
+              </div>
             </div>
-            <div className="bg-emerald-50 p-3.5 rounded-xl border border-emerald-100">
-              <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">YoY Capital Growth</span>
-              <span className="text-xl font-black text-emerald-800">+{insights.metrics.annual_appreciation}%</span>
-              <span className="text-[11px] text-emerald-600 block">Annual Appreciation</span>
-            </div>
-            <div className="bg-indigo-50 p-3.5 rounded-xl border border-indigo-100">
-              <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider block">Rental Yield</span>
-              <span className="text-xl font-black text-indigo-800">{insights.metrics.gross_rental_yield}%</span>
-              <span className="text-[11px] text-indigo-600 block">Gross Yield (p.a.)</span>
-            </div>
-            <div className="bg-purple-50 p-3.5 rounded-xl border border-purple-100">
-              <span className="text-[11px] font-bold text-purple-700 uppercase tracking-wider block">Verified Units</span>
-              <span className="text-xl font-black text-purple-800">{insights.metrics.sample_size}+</span>
-              <span className="text-[11px] text-purple-600 block">Active Micro-Market</span>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* 4. Top Societies in Locality Carousel */}
-        {insights.top_societies?.length > 0 && (
+        {insights?.top_societies?.length > 0 && (
           <div className="mb-8">
             <h2 className="text-lg font-bold text-gray-900 mb-3">
               Top Residential Societies in {locality}
@@ -215,6 +199,7 @@ export default function ProgrammaticSeoLocalityPage({
         </div>
 
         {/* 6. Localized SEO FAQ Accordion (For SERP Rich Snippets) */}
+        {faqs.length > 0 && (
         <div className="mt-8 bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
           <h2 className="text-lg font-black text-gray-900 mb-4">
             Frequently Asked Questions about {propertyType} in {locality}, {city}
@@ -244,6 +229,7 @@ export default function ProgrammaticSeoLocalityPage({
             ))}
           </div>
         </div>
+        )}
       </div>
 
       {/* Society Gate Pass & Captive Funnel Modal */}
@@ -256,16 +242,75 @@ export default function ProgrammaticSeoLocalityPage({
   );
 }
 
-export async function getServerSideProps(context) {
-  const { params } = context;
-  const city = params?.slug || params?.city || 'ahmedabad';
-  const locality = params?.locality || 'bodakdev';
-  const propertyType = params?.propertyType || 'apartments';
+let serverSidePropsFunction = null;
+if (process.env.NEXT_PUBLIC_SEO === "true") {
+  serverSidePropsFunction = async (context) => {
+    const { params, query, req } = context;
+    const citySlug = params?.slug || '';
+    const localitySlug = params?.locality || '';
+    const propertyTypeSlug = params?.propertyType || 'apartments';
+    const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
 
-  // In production, Next.js calls backend API; provide fallback data for build
-  return {
-    props: {
-      initialData: null,
-    },
+    let lang = query?.lang || req?.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || 'en';
+    }
+    const activeCountryId = req?.cookies?.country_id || '';
+    const authToken = getValidAuthToken(req);
+    const serverApi = createServerApiClient({ locale: lang, countryId: activeCountryId, authToken });
+
+    let initialData = null;
+    try {
+      const pseoRes = await axios.get(
+        `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}${PSEO_LANDING_PAGE}`,
+        {
+          params: {
+            city: citySlug,
+            locality: localitySlug,
+            property_type: propertyTypeSlug,
+            base_url: webUrl,
+          },
+          timeout: 5000,
+        }
+      );
+      if (pseoRes?.data?.status === 'success' && pseoRes?.data?.data) {
+        initialData = pseoRes.data.data;
+      }
+    } catch {
+      initialData = null;
+    }
+
+    const filters = buildPropertyListFilters({
+      query,
+      isCityPage: true,
+      citySlug,
+      lockedFilter: null,
+      locationData: {},
+    });
+    const apiParams = buildPropertyApiParams(filters, {
+      isCityPage: true,
+      citySlug,
+      sortBy: '',
+      limit: 9,
+      offset: 0,
+    });
+
+    const dehydratedState = await ssrPrefetch([
+      propertyListQueryDef(apiParams, activeCountryId, lang, serverApi),
+      resolvedLocaleQueryDef(lang),
+      resolvedCountryIdQueryDef(activeCountryId),
+      webSettingsQueryDef(),
+      languageDataQueryDef(lang),
+    ]);
+
+    return {
+      props: {
+        initialData,
+        dehydratedState,
+        lang,
+      },
+    };
   };
 }
+
+export const getServerSideProps = serverSidePropsFunction;

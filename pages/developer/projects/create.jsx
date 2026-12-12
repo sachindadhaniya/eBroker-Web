@@ -2,13 +2,14 @@ import React from 'react';
 import MetaData from '@/components/meta/MetaData';
 import dynamic from 'next/dynamic';
 import Layout from '@/components/layout/Layout';
+import withRoleGuard from '@/hooks/withRoleGuard';
 
 const BuilderProjectWizard = dynamic(
   () => import('@/components/builder/BuilderProjectWizard'),
   { ssr: false }
 );
 
-export default function CreateBuilderProjectPage() {
+function CreateBuilderProjectPage() {
   return (
     <Layout>
       <MetaData
@@ -23,3 +24,9 @@ export default function CreateBuilderProjectPage() {
     </Layout>
   );
 }
+
+export default withRoleGuard(
+  CreateBuilderProjectPage,
+  ['builder', 'developer', 'admin'],
+  '/'
+);

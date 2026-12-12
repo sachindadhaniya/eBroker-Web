@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function SocietyRedevelopmentDesk({ userId = 1, isBuilder = false }) {
@@ -187,17 +188,43 @@ export default function SocietyRedevelopmentDesk({ userId = 1, isBuilder = false
                         <strong className="text-primary">₹{(t.expected_corpus_fund_per_member / 100000).toFixed(1)}L / flat</strong>
                       </div>
                     </div>
+
+                    {Array.isArray(t.bids) && t.bids.length > 0 && (() => {
+                      const bestCarpet = Math.max(...t.bids.map((b) => Number(b.offered_carpet_increment_pct || 0)));
+                      const bestCorpus = Math.max(...t.bids.map((b) => Number(b.offered_corpus_fund_per_member || 0)));
+                      const bestRent = Math.max(...t.bids.map((b) => Number(b.offered_hardship_rent_per_month || 0)));
+                      return (
+                        <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] space-y-1">
+                          <span className="font-bold text-emerald-800 block">
+                            Bid Comparison Highlights ({t.bids.length} Proposals)
+                          </span>
+                          <div className="flex flex-wrap gap-3 text-emerald-700 font-semibold">
+                            <span>Best Carpet: +{bestCarpet}%</span>
+                            <span>Best Corpus: ₹{(bestCorpus / 100000).toFixed(1)}L</span>
+                            <span>Best Rent: ₹{bestRent.toLocaleString('en-IN')}/mo</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
-                  <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[10px] text-muted-foreground font-mono">Ref: {t.tender_code}</span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedTender(t)}
-                      className="px-4 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      Submit Builder Proposal
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href="/tax-tds"
+                        className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-200 transition"
+                      >
+                        FSI Calculator
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTender(t)}
+                        className="px-4 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-xl shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        Submit Builder Proposal
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}

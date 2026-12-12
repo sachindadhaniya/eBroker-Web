@@ -45,7 +45,7 @@ const ArticleCategoryFilter = ({
                 {String(idx + 1).padStart(2, "0")}. <span className="text-wrap">{category?.translated_name || category?.category}</span>
               </span>
               <span className="text-sm text-muted-foreground">
-                ({category?.articles_count || 0})
+                ({Number.isFinite(Number(category?.articles_count)) ? Number(category.articles_count) : 0})
               </span>
             </div>
           </button>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Image from 'next/image';
 import { useTranslation } from '../context/TranslationContext';
 import { MdArrowForward } from 'react-icons/md';
 import { ReactSVG } from 'react-svg';
@@ -94,11 +95,13 @@ const CategoryCard = ({ category, passLocationFilter }) => {
                         alt={category?.translated_name || category?.category}
                     />
                 ) : resolvedCategoryImage && !imgError ? (
-                    <img
+                    <Image
                         src={resolvedCategoryImage}
                         alt={category?.translated_name || category?.category || "category"}
+                        width={48}
+                        height={48}
+                        unoptimized
                         className="w-12 h-12 object-contain"
-                        loading="lazy"
                         onError={() => setImgError(true)}
                     />
                 ) : (

@@ -1,5 +1,8 @@
 "use client";
-import { changePropertyStatusApi, deletePropertyApi, getAddedPropertiesApi, renewListingApi, getPackagesApi, getPaymentSettingsApi } from '@/api/apiRoutes';
+import { changePropertyStatusApi, deletePropertyApi, getAddedPropertiesApi, renewListingApi, getPackagesApi, getPaymentSettingsApi, sendMarketingBlastApi } from '@/api/apiRoutes';
+import { Film, Megaphone, Rocket } from "lucide-react";
+import MicroBoostModal from "../advertisement/MicroBoostModal";
+import AiShortsCreatorModal from "../reels/AiShortsCreatorModal";
 import PremiumIcon from "@/assets/premium.svg";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -126,6 +129,26 @@ const AgentProperties = () => {
     const [isLoading, setIsLoading] = useState(false);
     // State for status change modal
     const [statusModalOpen, setStatusModalOpen] = useState(false);
+    const [boostTarget, setBoostTarget] = useState(null);
+    const [shortsTarget, setShortsTarget] = useState(null);
+    const [blastingId, setBlastingId] = useState(null);
+
+    const handleBlastToBuyers = async (propertyId) => {
+        if (!propertyId || blastingId === propertyId) return;
+        setBlastingId(propertyId);
+        try {
+            const res = await sendMarketingBlastApi({ property_id: propertyId, channel: "whatsapp" });
+            if (!res?.error) {
+                toast.success(res?.message || t("blastSentSuccess") || "Marketing blast queued for matching buyers!");
+            } else {
+                toast.error(res?.message || t("somethingWentWrong") || "Failed to send blast.");
+            }
+        } catch (err) {
+            toast.error(err?.response?.data?.message || t("somethingWentWrong") || "Failed to send blast.");
+        } finally {
+            setBlastingId(null);
+        }
+    };
     const [selectedProperty, setSelectedProperty] = useState(null);
 
     // Renew listing state
@@ -602,6 +625,31 @@ const AgentProperties = () => {
                                                         <MdOutlineSell />{t("changeStatus")}
                                                     </NavigationMenuLink>
                                                 ) : null}
+                                                {elem.request_status !== "pending" && (
+                                                    <>
+                                                        <NavigationMenuLink
+                                                            className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-card text-foreground hover:bg-muted hover:text-primary rounded-lg hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                                                            onClick={() => setBoostTarget(elem)}
+                                                        >
+                                                            <Rocket className="h-4 w-4 shrink-0" />
+                                                            <span>{t("boostListing") || "Boost Listing"}</span>
+                                                        </NavigationMenuLink>
+                                                        <NavigationMenuLink
+                                                            className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-card text-foreground hover:bg-muted hover:text-primary rounded-lg hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                                                            onClick={() => setShortsTarget(elem)}
+                                                        >
+                                                            <Film className="h-4 w-4 shrink-0" />
+                                                            <span>{t("generateAiShort") || "Generate AI Short"}</span>
+                                                        </NavigationMenuLink>
+                                                        <NavigationMenuLink
+                                                            className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-card text-foreground hover:bg-muted hover:text-primary rounded-lg hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                                                            onClick={() => handleBlastToBuyers(elem?.id)}
+                                                        >
+                                                            <Megaphone className="h-4 w-4 shrink-0" />
+                                                            <span>{blastingId === elem?.id ? (t("sending") || "Sending...") : (t("blastToBuyers") || "Blast to Buyers")}</span>
+                                                        </NavigationMenuLink>
+                                                    </>
+                                                )}
                                                 <NavigationMenuLink className='rtl:text-start px-3 py-2 flex justify-start items-center gap-2 bg-card text-foreground hover:bg-muted hover:text-primary rounded-lg hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                                     onClick={() => handleDeleteProperty(elem?.id)}
                                                 >
@@ -737,6 +785,18 @@ const AgentProperties = () => {
                 websettings={webSettings}
                 onPaymentSuccess={handlePayAsYouGoPaymentSuccess}
                 onPaymentFailed={clearPayAsYouGoFlow}
+            />
+
+            <MicroBoostModal
+                isOpen={Boolean(boostTarget)}
+                onClose={() => setBoostTarget(null)}
+                property={boostTarget}
+                onSuccess={fetchProperties}
+            />
+            <AiShortsCreatorModal
+                isOpen={Boolean(shortsTarget)}
+                onClose={() => setShortsTarget(null)}
+                property={shortsTarget}
             />
         </div>
     );

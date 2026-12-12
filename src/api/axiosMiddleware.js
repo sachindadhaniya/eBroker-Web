@@ -104,7 +104,16 @@ api.interceptors.request.use(
       ) {
         delete config.headers["X-Country-Id"];
       }
-      config.headers["Content-Type"] = "multipart/form-data";
+      if (config.data instanceof FormData) {
+        config.headers["Content-Type"] = "multipart/form-data";
+      } else if (
+        config.data !== undefined &&
+        config.data !== null &&
+        typeof config.data === "object" &&
+        !config.headers["Content-Type"]
+      ) {
+        config.headers["Content-Type"] = "application/json";
+      }
 
       return config;
     } catch (error) {

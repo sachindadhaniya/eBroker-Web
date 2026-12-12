@@ -83,20 +83,38 @@ const BecomeAgencyForm = () => {
     }, [userData, isDataLoaded]);
 
     useEffect(() => {
-        if (agencyVerificationFormValuesQuery.data?.agency && !isDataLoaded) {
-            const agency = agencyVerificationFormValuesQuery.data.agency;
-            setFormData(prev => ({
-                ...prev,
-                agency_name: agency.name || prev.agency_name || '',
-                agency_email: agency.email || prev.agency_email || '',
-                agency_mobile: agency.phone || prev.agency_mobile || '',
-                agency_address: agency.address || prev.agency_address || '',
-                agency_about: agency.about || prev.agency_about || '',
-                agency_rera: agency.rera_number || prev.agency_rera || '',
-            }));
+        if (agencyVerificationFormValuesQuery.data && !isDataLoaded) {
+            const agency = agencyVerificationFormValuesQuery.data.agency || {};
+            const values = agencyVerificationFormValuesQuery.data.values || [];
+            const valuesById = {};
+            values.forEach(item => {
+                const id = item.verify_form?.id ?? item.agency_verification_form_id;
+                if (id != null) valuesById[id] = item.value;
+            });
+            setFormData(prev => {
+                const next = {
+                    ...prev,
+                    agency_name: agency.name || prev.agency_name || '',
+                    agency_email: agency.email || prev.agency_email || '',
+                    agency_mobile: agency.phone || prev.agency_mobile || '',
+                    agency_address: agency.address || prev.agency_address || '',
+                    agency_about: agency.about || prev.agency_about || '',
+                    agency_rera: agency.rera_number || prev.agency_rera || '',
+                };
+                if (Array.isArray(formQuery.data)) {
+                    formQuery.data.forEach(section => {
+                        (section.agency_verification_forms || []).forEach(field => {
+                            if (Object.prototype.hasOwnProperty.call(valuesById, field.id)) {
+                                next[`${section.id}_${field.id}`] = valuesById[field.id];
+                            }
+                        });
+                    });
+                }
+                return next;
+            });
             setIsDataLoaded(true);
         }
-    }, [agencyVerificationFormValuesQuery.data, isDataLoaded]);
+    }, [agencyVerificationFormValuesQuery.data, formQuery.data, isDataLoaded]);
 
     // Transform API response into steps with Agency Profile as Step 1
     const steps = useMemo(() => {
@@ -166,12 +184,16 @@ const BecomeAgencyForm = () => {
             const fields = Array.isArray(section.agency_verification_forms)
                 ? section.agency_verification_forms.map(field => ({
                     id: field.id,
+                    formKey: `${section.id}_${field.id}`,
                     name: field.name,
                     label: field.translated_name || field.name,
                     type: field.field_type || 'text',
                     placeholder: field.placeholder || `Enter ${field.translated_name || field.name}`,
-                    required: field.required === 1 || field.required === true,
-                    form_fields_values: field.form_fields_values || [],
+                    required: field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
+                    form_fields_values: (field.form_fields_values || []).map(opt => ({
+                        ...opt,
+                        translated_value: opt.translated_value ?? opt.value,
+                    })),
                 }))
                 : [];
 
@@ -188,9 +210,10 @@ const BecomeAgencyForm = () => {
     const isLastStep = steps.length > 0 && stepIndex === steps.length - 1;
 
     const getFieldValue = (field) => {
-        const value = formData[field.name];
+        const key = field.formKey || field.name;
+        const value = formData[key];
 
-        if (field.type === 'checkbox') {
+        if (field.type === 'checkbox' || field.type === 'chips') {
             return Array.isArray(value) ? value.join(',') : '';
         }
 
@@ -205,22 +228,23 @@ const BecomeAgencyForm = () => {
         const newErrors = {};
         for (const field of fields) {
             if (!field.required) continue;
-            if (field.type === 'checkbox') {
-                const rawValue = formData[field.name];
+            const key = field.formKey || field.name;
+            if (field.type === 'checkbox' || field.type === 'chips') {
+                const rawValue = formData[key];
                 if (!Array.isArray(rawValue) || rawValue.length === 0) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired") || "is required"}`;
+                    newErrors[key] = `${field.label} ${t("isRequired") || "is required"}`;
                 }
             } else if (field.type === 'file') {
                 const value = getFieldValue(field);
                 if (!value) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired") || "is required"}`;
+                    newErrors[key] = `${field.label} ${t("isRequired") || "is required"}`;
                 }
             } else if (field.type === 'toggle') {
                 // boolean
             } else {
                 const value = getFieldValue(field);
                 if (value === '' || value === null || value === undefined) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired") || "is required"}`;
+                    newErrors[key] = `${field.label} ${t("isRequired") || "is required"}`;
                 }
             }
         }
@@ -342,14 +366,34 @@ const BecomeAgencyForm = () => {
         clearError(name);
     };
 
-    const handleFileChange = (name, file) => {
-        setFormData(prev => ({ ...prev, [name]: file }));
-        clearError(name);
+    const handleFileChange = (e) => {
+        const { name, files, value } = e.target;
+        if (files && files.length > 0) {
+            setFormData(prev => ({ ...prev, [name]: files[0] }));
+            clearError(name);
+        } else if (value instanceof File) {
+            setFormData(prev => ({ ...prev, [name]: value }));
+            clearError(name);
+        } else {
+            setFormData(prev => ({ ...prev, [name]: null }));
+        }
     };
 
-    const handleToggleChange = (name, checked) => {
-        setFormData(prev => ({ ...prev, [name]: checked ? 1 : 0 }));
-        clearError(name);
+    const handleToggleChange = (e) => {
+        const { name, checked, type, value } = e.target;
+        if (type === 'checkbox' && value) {
+            setFormData(prevData => {
+                const existing = prevData[name] || [];
+                const next = checked
+                    ? [...existing, value]
+                    : existing.filter(v => v !== value);
+                if (next.length > 0) clearError(name);
+                return { ...prevData, [name]: next };
+            });
+        } else {
+            setFormData(prev => ({ ...prev, [name]: checked ? 1 : 0 }));
+            clearError(name);
+        }
     };
 
     const handleNext = () => {
@@ -396,7 +440,7 @@ const BecomeAgencyForm = () => {
                     >
                         {t("loginOrRegister") || "Login / Register"}
                     </button>
-                    <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
+                    <LoginModal showLogin={showLogin} setShowLogin={setShowLogin} />
                 </div>
             </div>
         );
@@ -492,7 +536,7 @@ const BecomeAgencyForm = () => {
                     </div>
                 </div>
             </div>
-            <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
+            <LoginModal showLogin={showLogin} setShowLogin={setShowLogin} />
         </div>
     );
 };

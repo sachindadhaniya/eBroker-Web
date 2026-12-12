@@ -8,6 +8,8 @@ import { IoMdTime } from "react-icons/io";
 import CardSvgIcon from "../cards/CardSvgIcon";
 import { useFormatPrice } from "@/hooks/useFormatPrice";
 import PropertyBrochureButton from "../brochure/PropertyBrochureButton";
+import ReraVerificationBadge from "../common/ReraVerificationBadge";
+import { FaCrown } from "react-icons/fa";
 
 const PropertyInfoBanner = ({ property }) => {
   const t = useTranslation();
@@ -35,6 +37,23 @@ const PropertyInfoBanner = ({ property }) => {
               </div>
             )}
           </div>
+          {(Boolean(property?.is_prime_exclusive) || property?.rera_number || (property?.verification_tier && property?.verification_tier !== "NONE")) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {Boolean(property?.is_prime_exclusive) && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                  <FaCrown className="h-3.5 w-3.5" />
+                  {t("primeExclusive") || "Prime Exclusive"}
+                </span>
+              )}
+              {(property?.rera_number || (property?.verification_tier && property?.verification_tier !== "NONE")) && (
+                <ReraVerificationBadge
+                  reraNumber={property?.rera_number || ""}
+                  verificationTier={property?.verification_tier || ""}
+                  size="sm"
+                />
+              )}
+            </div>
+          )}
           <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-lg md:text-xl lg:text-2xl">
             {capitalizeFirstLetter(property?.translated_title || property?.title)}
           </h2>

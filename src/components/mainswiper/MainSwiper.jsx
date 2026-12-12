@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import Image from "next/image";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import {
   Carousel,
@@ -284,7 +285,7 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
                     src={image?.web_image}
                     alt={`Property ${index + 1}`}
                     className="w-full h-full object-cover"
-                    priority={true}
+                    priority={index === 0}
                   />
                   {sliderOverlayOpacity !== "0" && (
                     <div className={`absolute inset-0 pointer-events-none ${overlayClass}`} />
@@ -351,10 +352,13 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
                       if (blk.type === "image" && blk.url) {
                         const radCls = blk.rounded === "full" ? "rounded-full" : blk.rounded === "xl" ? "rounded-2xl" : blk.rounded === "md" ? "rounded-lg" : "rounded-none";
                         return (
-                          <img
+                          <Image
                             key={blk.id || bIdx}
                             src={blk.url}
                             alt={blk.alt || "Slide graphic"}
+                            width={400}
+                            height={160}
+                            unoptimized
                             onClick={(e) => e.stopPropagation()}
                             className={`object-cover ${radCls} ${alignCls}`}
                             style={{ width: blk.width || "100%", maxHeight: blk.height || "160px" }}

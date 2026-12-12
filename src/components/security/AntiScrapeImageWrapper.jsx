@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 
 /**
  * AntiScrapeImageWrapper
@@ -38,12 +39,13 @@ export default function AntiScrapeImageWrapper({
       }}
     >
       {/* 1. Underlying Media Image */}
-      <img
+      <Image
         src={src}
         alt={alt}
-        loading="lazy"
+        fill
+        unoptimized
         draggable={false}
-        className={`w-full h-full object-cover pointer-events-none transition-transform duration-500 group-hover:scale-105 ${imageClassName}`}
+        className={`object-cover pointer-events-none transition-transform duration-500 group-hover:scale-105 ${imageClassName}`}
       />
 
       {/* 2. Transparent Protection Overlay Shield */}
@@ -65,7 +67,7 @@ export default function AntiScrapeImageWrapper({
               key={i}
               className="text-white text-xs font-black uppercase tracking-widest drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] whitespace-nowrap"
             >
-              ebroker.app • anti-scrape protected
+              {`${process.env.NEXT_PUBLIC_APP_NAME || "Protected"} • anti-scrape protected`}
             </span>
           ))}
         </div>

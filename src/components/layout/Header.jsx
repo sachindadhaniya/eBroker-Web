@@ -12,12 +12,6 @@ import { setIsLanguageLoaded } from "@/redux/slices/languageSlice";
 import { setActiveCountry } from "@/redux/slices/countrySlice";
 import Cookies from "js-cookie";
 import { clearLocationAction } from "@/redux/slices/locationSlice";
-import {
-  registerServiceWorker,
-  generateFCMToken,
-  requestNotificationPermission,
-} from "@/firebase/messaging";
-import FirebaseData from "@/utils/Firebase";
 import GlobalCurrencySwitcher from "@/components/common/GlobalCurrencySwitcher";
 import { showLoginSwal, truncate } from "@/utils/helperFunction";
 import { buildLanguageSwitchUrl } from "@/utils/buildLanguageSwitchUrl";
@@ -30,13 +24,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import toast from "react-hot-toast";
 import { AiFillInstagram } from "react-icons/ai";
-import { BiMapPin, BiBuildingHouse } from "react-icons/bi";
+import { BiMapPin } from "react-icons/bi";
 import { FaChevronDown, FaExclamation, FaFacebookF, FaRegClock, FaRegUserCircle, FaYoutube } from "react-icons/fa";
 import { FaPhone, FaXTwitter } from "react-icons/fa6";
-import { MdEmail, MdOutlineVerifiedUser, MdOutlineHandshake, MdOutlinePlayCircle } from "react-icons/md";
-import { HiOutlineOfficeBuilding } from "react-icons/hi";
+import { MdEmail, MdOutlineVerifiedUser, MdOutlinePlayCircle } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
-import Swal from "sweetalert2";
 import { useTranslation } from "../context/TranslationContext";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import LocationSearchWithRadius from "../location-search/LocationSearchWithRadius";
@@ -48,7 +40,14 @@ import WorkspaceRoleSwitcher from "../common/WorkspaceRoleSwitcher";
 import { IoCaretDownSharp } from "react-icons/io5";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
 import { canAccessRoleProgram } from "@/utils/roleExclusivity";
-import { getHeaderStyleConfig, getMenuItemMeta } from "./headerStyleConfig";
+import { getHeaderStyleConfig } from "./headerStyleConfig";
+import { MenuBadge, MenuIcon } from "./MenuBadgeAndIcon";
+import {
+  getHighlightStyleClasses,
+  normalizeHeaderMenuItems,
+  normalizeTopBarItems,
+  resolveCustomPageRoute,
+} from "@/utils/headerMenuUtils";
 
 const LoginModal = dynamic(() => import("../modal/LoginModal"), { ssr: false });
 const AreaConverter = dynamic(() => import("../area-converter/AreaConverter"), { ssr: false });
@@ -88,7 +87,6 @@ const Header = () => {
     : [];
   const [isLocationDialogOpen, setIsLocationDialogOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
-  const [showPartnerDropdown, setShowPartnerDropdown] = useState(false);
   const [isReelsOpen, setIsReelsOpen] = useState(false);
   const [headerSearchQuery, setHeaderSearchQuery] = useState("");
 
@@ -154,7 +152,6 @@ const activeLang = useActiveLocale();
     isAgent && isAgentOwnListingDetailsPage
       ? getLocalizedHref("/agent/dashboard")
       : getLocalizedHref("/");
-  const { signOut } = FirebaseData();
   const agentStatusButtonClass =
     "hidden m-2 xl:flex items-center gap-2 rounded-lg border brandBorder px-4 py-2 text-base font-medium brandColor max-h-14 justify-center hover:brandBg hover:text-white";
   const handleBecomeAgentClick = () => {
@@ -214,9 +211,6 @@ const activeLang = useActiveLocale();
       // Check if the click is outside the country dropdown
       const isInsideCountryDropdown = event.target.closest('.country-dropdown');
 
-      // Check if the click is outside the partner dropdown
-      const isInsidePartnerDropdown = event.target.closest('.partner-dropdown');
-
       if (!isInsideDropdown && openMenu) {
         setOpenMenu(null);
       }
@@ -228,20 +222,16 @@ const activeLang = useActiveLocale();
       if (!isInsideCountryDropdown && showCountryDropdown) {
         setShowCountryDropdown(false);
       }
-
-      if (!isInsidePartnerDropdown && showPartnerDropdown) {
-        setShowPartnerDropdown(false);
-      }
     };
 
-    if (openMenu || showLangDropdown || showCountryDropdown || showPartnerDropdown) {
+    if (openMenu || showLangDropdown || showCountryDropdown) {
       document.addEventListener('click', handleClickOutside);
     }
 
     return () => {
       document.removeEventListener('click', handleClickOutside);
     };
-  }, [openMenu, showLangDropdown, showCountryDropdown, showPartnerDropdown]);
+  }, [openMenu, showLangDropdown, showCountryDropdown]);
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
@@ -252,6 +242,13 @@ const activeLang = useActiveLocale();
 
     const timeoutId = window.setTimeout(async () => {
       const shouldRefreshToken = Notification.permission === "granted" && !FcmToken;
+      if (Notification.permission !== "default" && !shouldRefreshToken) return;
+
+      const {
+        registerServiceWorker,
+        generateFCMToken,
+        requestNotificationPermission,
+      } = await import("@/firebase/messaging");
 
       if (Notification.permission === "default") {
         const permission = await requestNotificationPermission();
@@ -312,7 +309,6 @@ const activeLang = useActiveLocale();
   const topBarShowSocial = webSettings?.top_bar_show_social !== '0' && webSettings?.top_bar_show_social !== 0;
   const showLocationPicker = webSettings?.header_show_location_picker !== '0' && webSettings?.header_show_location_picker !== 0;
   const showReels = webSettings?.header_show_reels !== '0' && webSettings?.header_show_reels !== 0;
-  const showPartnerDropdownBtn = webSettings?.header_show_partner_dropdown !== '0' && webSettings?.header_show_partner_dropdown !== 0;
   const showPostPropertyBtn = webSettings?.header_show_post_property !== '0' && webSettings?.header_show_post_property !== 0;
 
   const topBarLinks = useMemo(() => {
@@ -326,16 +322,12 @@ const activeLang = useActiveLocale();
       return null;
     };
 
-    let raw = webSettings?.top_bar_navigation_menu;
-    if (typeof raw === 'string') {
-      try {
-        raw = JSON.parse(raw);
-      } catch (e) {
-        raw = null;
-      }
-    }
-    const items = Array.isArray(raw) && raw.length > 0
-      ? raw.filter(item => item.is_active !== false && item.is_active !== 0 && item.is_active !== '0')
+    const normalized = normalizeTopBarItems(webSettings?.top_bar_navigation_menu, {
+      isUserLoggedIn,
+      platform: "web",
+    });
+    const items = normalized && normalized.length > 0
+      ? normalized
       : [
           { id: 'tb_buyers', title: 'For Buyers', route: '/properties?action=sell' },
           { id: 'tb_tenants', title: 'For Tenants', route: '/properties?action=rent' },
@@ -350,60 +342,20 @@ const activeLang = useActiveLocale();
       const roleKey = resolveRoleKey(item);
       return !roleKey || canAccessRoleProgram(userData, roleKey);
     });
-  }, [webSettings?.top_bar_navigation_menu, userData]);
+  }, [webSettings?.top_bar_navigation_menu, userData, isUserLoggedIn]);
 
   // Dynamic header menu from Admin settings
   const adminMenus = useMemo(() => {
-    let raw = webSettings?.header_navigation_menu;
-    if (typeof raw === 'string') {
-      try {
-        raw = JSON.parse(raw);
-      } catch (e) {
-        raw = null;
-      }
-    }
-    return Array.isArray(raw) && raw.length > 0 ? raw : null;
-  }, [webSettings?.header_navigation_menu]);
+    return normalizeHeaderMenuItems(webSettings?.header_navigation_menu, {
+      isUserLoggedIn,
+      platform: "web",
+      customPages: customPages?.data || [],
+    });
+  }, [webSettings?.header_navigation_menu, isUserLoggedIn, customPages?.data]);
 
   const resolvedNavItems = useMemo(() => {
     if (Array.isArray(adminMenus) && adminMenus.length > 0) {
-      return adminMenus
-        .filter(item => item.is_active !== false)
-        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-        .map(item => {
-          if (item.type === 'dropdown') {
-            let links = (item.children || []).filter(sub => sub.is_active !== false).map(sub => ({
-              id: sub.id || null,
-              name: sub.id || sub.title,
-              title: sub.title,
-              route: sub.route,
-              icon: sub.icon || null,
-              column_index: Math.max(1, Math.min(4, Number(sub.column_index) || 1)),
-              row_group: sub.row_group || null,
-              open_new_tab: sub.open_new_tab || false,
-              filters: sub.id === 'featured_projects' ? { flags: { promoted: 1 } }
-                : sub.id === 'most_viewed_projects' ? { flags: { most_views: 1 } }
-                : sub.id === 'most_favourite_projects' ? { flags: { most_liked: 1 } }
-                : undefined
-            }));
-
-            // If this is the pages dropdown, append customPages if available
-            if (item.id === 'pages' && customPages?.data?.length > 0) {
-              const customPageLinks = customPages.data.map((page) => ({
-                name: page?.translated_title || page?.title,
-                title: page?.translated_title || page?.title,
-                route: `/more-pages/${page?.slug_id}`,
-              }));
-              links = [...links, ...customPageLinks];
-            }
-
-            return {
-              ...item,
-              links
-            };
-          }
-          return item;
-        });
+      return adminMenus;
     }
 
     // Default streamlined, spacious navigation fallback
@@ -449,39 +401,62 @@ const activeLang = useActiveLocale();
         ]
       },
       {
-        id: 'services_tools',
-        name: 'servicesTools',
-        title: 'Services & Tools',
+        id: 'more',
+        name: 'more',
+        title: 'More',
         type: 'dropdown',
+        columns: 2,
         is_active: true,
         links: [
-          { name: 'reraVerify', title: 'RERA Verification', route: '/rera-verify' },
-          { name: 'calculators', title: 'EMI Calculators', route: '/calculators' },
-          { name: 'nriCorner', title: 'NRI Investment Corner', route: '/nri-corner' },
-          { name: 'aiFintechHub', title: 'AI & Fintech Hub', route: '/ai-fintech-hub' },
-          { name: 'globalProptechLab', title: 'Global PropTech Lab', route: '/global-proptech-lab' },
-          ...(!router?.asPath?.includes("/agent/") ? [{ name: 'areaConverter', title: 'Area Converter', route: '/area-converter' }] : []),
-        ]
-      },
-      {
-        id: 'pages',
-        name: 'pages',
-        title: 'More Pages',
-        type: 'dropdown',
-        is_active: true,
-        links: [
-          { name: 'subscriptionPlan', title: 'Subscription Plans', route: '/subscription-plan' },
-          { name: 'articles', title: 'Articles & Insights', route: '/all/articles' },
-          { name: 'faqs', title: 'FAQs', route: '/faqs' },
-          { name: 'aboutUs', title: 'About Us', route: '/about-us' },
-          { name: 'contactUs', title: 'Contact Us', route: '/contact-us' },
-          { name: 'termsAndConditions', title: 'Terms & Conditions', route: '/terms-and-conditions' },
-          { name: 'privacyPolicy', title: 'Privacy Policy', route: '/privacy-policy' },
-          ...(customPages?.data?.map((page) => ({
-            name: page?.translated_title || page?.title,
-            title: page?.translated_title || page?.title,
-            route: `/more-pages/${page?.slug_id}`,
-          })) || [])
+          { name: 'marketplaceHub', title: 'Marketplace & Diligence Hub', route: '/marketplace', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'propertyIntelligence', title: 'Property Intelligence Hub', route: '/property-intelligence', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'homeServices', title: 'Home Services Marketplace', route: '/home-services', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'redevelopmentJv', title: 'Redevelopment & Land JV', route: '/redevelopment-jv', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'jantriRates', title: 'Jantri / Circle Rates', route: '/jantri-rates', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'taxTds', title: '1% TDS & CGDCR FSI', route: '/tax-tds', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'landLegal', title: 'Land & Revenue Legal', route: '/land-legal', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'groupBuy', title: 'Group-Buy Pools', route: '/group-buy', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'bankAuctions', title: 'Bank Auctions Hub', route: '/bank-auctions', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'rentAgreement', title: 'Digital Rent Agreement', route: '/rent-agreement', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'reraVerify', title: 'RERA Verification', route: '/rera-verify', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'calculators', title: 'EMI Calculators', route: '/calculators', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'myBookedHome', title: 'My Booked Home', route: '/my-booked-home', column_index: 1, row_group: 'Services & Tools' },
+          { name: 'nriCorner', title: 'NRI Investment Corner', route: '/nri-corner', column_index: 2, row_group: 'Pages' },
+          { name: 'aiFintechHub', title: 'AI & Fintech Hub', route: '/ai-fintech-hub', column_index: 2, row_group: 'Pages' },
+          { name: 'globalProptechLab', title: 'Global PropTech Lab', route: '/global-proptech-lab', column_index: 2, row_group: 'Pages' },
+          ...(!router?.asPath?.includes("/agent/") ? [{ name: 'areaConverter', title: 'Area Converter', route: '/area-converter', column_index: 2, row_group: 'Pages' }] : []),
+          { name: 'subscriptionPlan', title: 'Subscription Plans', route: '/subscription-plan', column_index: 2, row_group: 'Pages' },
+          { name: 'articles', title: 'Articles & Insights', route: '/all/articles', column_index: 2, row_group: 'Pages' },
+          { name: 'faqs', title: 'FAQs', route: '/faqs', column_index: 2, row_group: 'Pages' },
+          { name: 'aboutUs', title: 'About Us', route: '/about-us', column_index: 2, row_group: 'Pages' },
+          { name: 'contactUs', title: 'Contact Us', route: '/contact-us', column_index: 2, row_group: 'Pages' },
+          { name: 'termsAndConditions', title: 'Terms & Conditions', route: '/terms-and-conditions', column_index: 2, row_group: 'Pages' },
+          { name: 'privacyPolicy', title: 'Privacy Policy', route: '/privacy-policy', column_index: 2, row_group: 'Pages' },
+          ...(customPages?.data
+            ?.map((page) => ({
+              name: page?.translated_title || page?.title,
+              title: page?.translated_title || page?.title,
+              route: resolveCustomPageRoute(page),
+              column_index: 2,
+              row_group: 'Pages',
+            }))
+            .filter(
+              (l) =>
+                ![
+                  '/jantri-rates',
+                  '/nri-corner',
+                  '/ai-fintech-hub',
+                  '/global-proptech-lab',
+                  '/area-converter',
+                  '/subscription-plan',
+                  '/all/articles',
+                  '/faqs',
+                  '/about-us',
+                  '/contact-us',
+                  '/terms-and-conditions',
+                  '/privacy-policy',
+                ].includes(l.route)
+            ) || [])
         ]
       }
     ];
@@ -588,6 +563,7 @@ const activeLang = useActiveLocale();
 
   const handleLogout = async () => {
     setIsMenuOpen(false);
+    const { default: Swal } = await import("sweetalert2");
     Swal.fire({
       title: t("areYouSure"),
       text: t("youNotAbelToRevertThis"),
@@ -602,6 +578,8 @@ const activeLang = useActiveLocale();
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
+          const { default: FirebaseData } = await import("@/utils/Firebase");
+          const { signOut } = FirebaseData();
           if (FcmToken) {
             const res = await beforeLogoutApi({ fcm_id: FcmToken });
             if (!res.error) {
@@ -734,9 +712,11 @@ const activeLang = useActiveLocale();
                           <Link
                             href={tbLink.route || '#'}
                             target={tbLink.open_new_tab ? '_blank' : undefined}
-                            className="hover:text-white transition-colors"
+                            rel={tbLink.open_new_tab ? 'noopener noreferrer' : undefined}
+                            className="inline-flex items-center gap-1 hover:text-white transition-colors"
                           >
-                            {t(tbLink.id) && t(tbLink.id) !== tbLink.id ? t(tbLink.id) : tbLink.title}
+                            <MenuIcon icon={tbLink.icon} className="text-xs" />
+                            <span>{t(tbLink.id) && t(tbLink.id) !== tbLink.id ? t(tbLink.id) : tbLink.title}</span>
                           </Link>
                           {idx < topBarLinks.length - 1 && <span className="text-white/30">•</span>}
                         </span>
@@ -889,16 +869,33 @@ const activeLang = useActiveLocale();
             color: (!headerCfg.isDark && !headerCfg.isBrandGradient && webSettings?.header_text_color) ? webSettings.header_text_color : undefined,
           }}
         >
-          <div className="container px-3 py-2.5 w-full">
-            <div className="flex items-center justify-between gap-3">
-              <div className={`flex items-center gap-3 lg:gap-4 shrink-0 ${headerCfg.isCenterLogo ? "xl:order-2" : ""}`}>
-                <Link href={logoHref} title="Home" className="shrink-0 block min-w-[130px] md:min-w-[164px]" onClick={() => dispatch(setLockedFilter(null))}>
+          <div className="w-full max-w-[1640px] mx-auto px-3 xl:px-5 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className={`flex items-center gap-2 shrink-0 ${headerCfg.isCenterLogo ? "xl:order-2" : ""}`}>
+                <MobileMenu
+                  isScrolled={isScrolled}
+                  isMenuOpen={isMenuOpen}
+                  toggleMenu={toggleMenu}
+                  languages={languages}
+
+                  menus={dropdownMenus}
+                  navItems={resolvedNavItems}
+                  activeCountry={activeCountry}
+                  countries={countries}
+                  handleCountryChange={handleCountryChange}
+
+                  handleLanguageChange={handleLanguageChange}
+                  handleShowLogin={handleShowLogin}
+                  handleLogout={handleLogout}
+                  handleShowAreaConverter={handleShowAreaConverter}
+                />
+                <Link href={logoHref} title="Home" className="shrink-0 block min-w-[112px] xl:min-w-[124px]" onClick={() => dispatch(setLockedFilter(null))}>
                   <ImageWithPlaceholder
                     src={webSettings?.web_logo ? webSettings?.web_logo : Logo}
                     alt="logo"
                     width={176}
                     height={56}
-                    className="md:w-40 md:h-12 w-32 h-10 aspect-[176/56] object-contain"
+                    className="w-28 h-9 md:w-32 md:h-10 aspect-[176/56] object-contain"
                     priority={true}
                   />
                 </Link>
@@ -907,15 +904,15 @@ const activeLang = useActiveLocale();
                     <button
                       type="button"
                       onClick={() => setIsLocationDialogOpen(true)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-all ${headerCfg.locationPillClass}`}
+                      className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold transition-all ${headerCfg.locationPillClass}`}
                     >
-                      <BiMapPin size={16} />
-                      <span className="max-w-[130px] truncate">
+                      <BiMapPin size={14} className="shrink-0" />
+                      <span className="max-w-[90px] 3xl:max-w-[130px] truncate">
                         {location && location?.filter(Boolean)?.length > 0
                           ? location?.filter(Boolean)?.join(", ")
                           : t("selectLocation")}
                       </span>
-                      <FaChevronDown size={10} className="opacity-70" />
+                      <FaChevronDown size={10} className="opacity-70 shrink-0" />
                     </button>
                   </div>
                 )}
@@ -945,7 +942,7 @@ const activeLang = useActiveLocale();
                 )}
               </div>
 
-              <div className={`flex items-center gap-2.5 ${headerCfg.isCenterLogo ? "xl:order-1 xl:flex-1" : ""}`}>
+              <div className={`flex items-center gap-1.5 3xl:gap-2.5 shrink-0 ${headerCfg.isCenterLogo ? "xl:order-1 xl:flex-1" : ""}`}>
                 <div className="xl:hidden">
                   {userData ?
                     (
@@ -988,25 +985,8 @@ const activeLang = useActiveLocale();
                       </div>
                     )}
                 </div>
-                <MobileMenu
-                  isScrolled={isScrolled}
-                  isMenuOpen={isMenuOpen}
-                  toggleMenu={toggleMenu}
-                  languages={languages}
 
-                  menus={dropdownMenus}
-                  navItems={resolvedNavItems}
-                  activeCountry={activeCountry}
-                  countries={countries}
-                  handleCountryChange={handleCountryChange}
-
-                  handleLanguageChange={handleLanguageChange}
-                  handleShowLogin={handleShowLogin}
-                  handleLogout={handleLogout}
-                  handleShowAreaConverter={handleShowAreaConverter}
-                />
-
-                <ul className="hidden items-center gap-1.5 xl:flex">
+                <ul className="hidden items-center gap-0.5 3xl:gap-1 xl:flex shrink-0">
 
                   {resolvedNavItems.map((item) => {
                     if (item.type === 'dropdown') {
@@ -1015,19 +995,27 @@ const activeLang = useActiveLocale();
                       const translatedMenu = t(menuKey);
                       const menuLabel = (translatedMenu && translatedMenu !== menuKey) ? translatedMenu : (item.title || menuKey);
 
+                      const highlightClass = getHighlightStyleClasses(item.highlight_style, {
+                        isDark: headerCfg.isDark,
+                        variant: "nav",
+                      });
+
                       return (
-                        <li key={menuKey} className="relative dropdown-menu flex flex-col items-center">
+                        <li key={menuKey} className="relative dropdown-menu flex flex-col items-center shrink-0">
                           <button
                             type="button"
                             aria-expanded={openMenu === menuKey}
-                            className={`dropdown-trigger flex items-center gap-1.5 whitespace-nowrap text-sm font-medium ${isSubActive ? headerCfg.activeNavClass : headerCfg.navLinkClass}`}
+                            className={`dropdown-trigger flex items-center gap-1 whitespace-nowrap text-xs 2xl:text-[13px] 3xl:text-sm font-medium !px-1.5 2xl:!px-2 3xl:!px-2.5 !py-1.5 ${
+                              highlightClass || (isSubActive ? headerCfg.activeNavClass : headerCfg.navLinkClass)
+                            }`}
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
                               handleMenuToggle(menuKey);
                             }}
                           >
-                            {item.icon && <span className="text-sm leading-none">{item.icon}</span>}
+                            <MenuIcon icon={item.icon} className="text-sm" />
+                            <MenuBadge badge={item.badge} badgeColor={item.badge_color} />
                             <span>{menuLabel}</span>
                             <FaChevronDown
                               size={10}
@@ -1037,67 +1025,112 @@ const activeLang = useActiveLocale();
 
                           {openMenu === menuKey && (() => {
                             const cols = Math.max(1, Math.min(4, Number(item.columns) || 1));
-                            const widthClass = cols === 4 ? "w-[860px]" : cols === 3 ? "w-[680px]" : cols === 2 ? "w-[520px]" : "w-[300px]";
+                            const widthClass = cols === 4 ? "w-[860px]" : cols === 3 ? "w-[680px]" : cols === 2 ? "w-[560px]" : "w-[300px]";
                             const gridClass = cols === 4 ? "grid-cols-4" : cols === 3 ? "grid-cols-3" : cols === 2 ? "grid-cols-2" : "grid-cols-1";
+                            const allLinks = item?.links || [];
+                            const hasRowGroups = allLinks.some((l) => Boolean(l.row_group));
+
+                            const renderLinkItem = (link) => {
+                              const linkTitle = (t(link.name) && t(link.name) !== link.name) ? t(link.name) : (link.title || link.name);
+                              const subtitleText = link.description ? String(link.description).trim() : "";
+                              const hasIcon = Boolean(link.icon && String(link.icon).trim());
+                              const linkHighlightClass = getHighlightStyleClasses(link.highlight_style, {
+                                isDark: headerCfg.isDark,
+                                variant: "dropdown_item",
+                              });
+                              const isCtaPrimary = link.highlight_style === "cta_primary";
+                              return (
+                                <li key={link.id || link.name || link.title}>
+                                  <button
+                                    type="button"
+                                    className={`group flex w-full cursor-pointer ${subtitleText ? "items-start" : "items-center"} gap-2.5 p-2 text-start transition-all duration-150 ${
+                                      linkHighlightClass || headerCfg.dropdownItemClass
+                                    }`}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      if (link.open_new_tab || (link.route && link.route.startsWith('http'))) {
+                                        window.open(link.route, '_blank', 'noopener,noreferrer');
+                                      } else if (link.name === "areaConverter") {
+                                        setShowAreaConverter(true);
+                                      } else {
+                                        handleNavigateLinks(e, link);
+                                      }
+                                      setOpenMenu(null);
+                                    }}
+                                  >
+                                    {hasIcon && (
+                                      <span className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 transition-transform duration-150 group-hover:scale-105 ${isCtaPrimary ? "bg-white/20 text-white" : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"}`}>
+                                        <MenuIcon icon={link.icon} />
+                                      </span>
+                                    )}
+                                    <span className="min-w-0 flex-1">
+                                      <span className="flex items-center gap-1.5 text-[13px] font-semibold leading-snug">
+                                        <span className="truncate">{truncate(linkTitle, 32)}</span>
+                                        <MenuBadge badge={link.badge} badgeColor={link.badge_color} />
+                                      </span>
+                                      {subtitleText && (
+                                        <span className={`block text-[11px] truncate mt-0.5 ${isCtaPrimary ? "text-white/85" : "text-slate-500 dark:text-slate-400"}`}>
+                                          {subtitleText}
+                                        </span>
+                                      )}
+                                    </span>
+                                  </button>
+                                </li>
+                              );
+                            };
+
+                            if (hasRowGroups) {
+                              const rowCols = cols > 1 ? cols : 2;
+                              const rowWidthClass = rowCols === 4 ? "w-[860px]" : rowCols === 3 ? "w-[680px]" : "w-[560px]";
+                              const rowGridClass = rowCols === 4 ? "grid-cols-4" : rowCols === 3 ? "grid-cols-3" : "grid-cols-2";
+                              const rowGroups = [];
+                              const groupMap = new Map();
+                              allLinks.forEach((link) => {
+                                const groupName = link.row_group || '';
+                                if (!groupMap.has(groupName)) {
+                                  const group = { name: groupName, links: [] };
+                                  groupMap.set(groupName, group);
+                                  rowGroups.push(group);
+                                }
+                                groupMap.get(groupName).links.push(link);
+                              });
+
+                              return (
+                                <div className={`dropdown-content absolute end-0 top-full z-30 mt-2.5 ${rowWidthClass} max-w-[92vw] p-3.5 ${headerCfg.dropdownClass}`}>
+                                  <div className="space-y-3">
+                                    {rowGroups.map((group, gIdx) => (
+                                      <div
+                                        key={group.name || gIdx}
+                                        className={gIdx > 0 ? (headerCfg.isDark ? "border-t border-slate-800 pt-3" : "border-t border-slate-100 dark:border-slate-800 pt-3") : ""}
+                                      >
+                                        {group.name && (
+                                          <div className="px-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider primaryColor">
+                                            {group.name}
+                                          </div>
+                                        )}
+                                        <ul className={`grid ${rowGridClass} gap-1.5`}>
+                                          {group.links.map(renderLinkItem)}
+                                        </ul>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            }
+
                             const colBuckets = Array.from({ length: cols }, (_, idx) =>
-                              (item?.links || []).filter((l) => Math.min(cols, Math.max(1, Number(l.column_index) || 1)) === idx + 1)
+                              allLinks.filter((l) => Math.min(cols, Math.max(1, Number(l.column_index) || 1)) === idx + 1)
                             );
 
                             return (
                               <div className={`dropdown-content absolute start-0 top-full z-30 mt-2.5 ${widthClass} max-w-[92vw] p-3.5 ${headerCfg.dropdownClass}`}>
                                 <div className={`grid ${gridClass} gap-3`}>
-                                  {colBuckets.map((colLinks, colIdx) => {
-                                    let lastGroup = null;
-                                    return (
-                                      <ul key={colIdx} className={`space-y-1 ${colIdx > 0 ? (headerCfg.isDark ? "border-s border-slate-800 ps-3" : "border-s border-slate-100 dark:border-slate-800 ps-3") : ""}`}>
-                                        {colLinks.map((link) => {
-                                          const meta = getMenuItemMeta(link.id || link.name);
-                                          const linkTitle = (t(link.name) && t(link.name) !== link.name) ? t(link.name) : (link.title || link.name);
-                                          const showGroupHeading = link.row_group && link.row_group !== lastGroup;
-                                          if (link.row_group) lastGroup = link.row_group;
-                                          return (
-                                            <li key={link.name || link.title}>
-                                              {showGroupHeading && (
-                                                <div className="px-2 pt-1 pb-1 text-[10px] font-extrabold uppercase tracking-wider primaryColor">
-                                                  {link.row_group}
-                                                </div>
-                                              )}
-                                              <button
-                                                type="button"
-                                                className={`group flex w-full cursor-pointer items-start gap-2.5 p-2 text-start transition-all duration-150 ${headerCfg.dropdownItemClass}`}
-                                                onClick={(e) => {
-                                                  e.preventDefault();
-                                                  e.stopPropagation();
-                                                  if (link.open_new_tab || (link.route && link.route.startsWith('http'))) {
-                                                    window.open(link.route, '_blank');
-                                                  } else if (link.name === "areaConverter") {
-                                                    setShowAreaConverter(true);
-                                                  } else {
-                                                    handleNavigateLinks(e, link);
-                                                  }
-                                                  setOpenMenu(null);
-                                                }}
-                                              >
-                                                <span className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 transition-transform duration-150 group-hover:scale-105 ${meta.tint}`}>
-                                                  {link.icon || meta.icon}
-                                                </span>
-                                                <span className="min-w-0 flex-1">
-                                                  <span className="block text-[13px] font-semibold leading-snug">
-                                                    {truncate(linkTitle, 32)}
-                                                  </span>
-                                                  {meta.subtitle && (
-                                                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                                      {meta.subtitle}
-                                                    </span>
-                                                  )}
-                                                </span>
-                                              </button>
-                                            </li>
-                                          );
-                                        })}
-                                      </ul>
-                                    );
-                                  })}
+                                  {colBuckets.map((colLinks, colIdx) => (
+                                    <ul key={colIdx} className={`space-y-1 ${colIdx > 0 ? (headerCfg.isDark ? "border-s border-slate-800 ps-3" : "border-s border-slate-100 dark:border-slate-800 ps-3") : ""}`}>
+                                      {colLinks.map(renderLinkItem)}
+                                    </ul>
+                                  ))}
                                 </div>
                               </div>
                             );
@@ -1114,26 +1147,24 @@ const activeLang = useActiveLocale();
                     const translatedLink = t(linkKey);
                     const linkLabel = (translatedLink && translatedLink !== linkKey) ? translatedLink : (item.title || linkKey);
 
+                    const highlightClass = getHighlightStyleClasses(item.highlight_style, {
+                      isDark: headerCfg.isDark,
+                      variant: "nav",
+                    });
+
                     return (
-                      <li key={item.id}>
+                      <li key={item.id || linkKey} className="shrink-0">
                         <Link
-                          href={item.route}
-                          className={`flex items-center gap-1.5 whitespace-nowrap text-sm font-medium ${isLinkActive ? headerCfg.activeNavClass : headerCfg.navLinkClass}`}
+                          href={item.route || '#'}
+                          className={`flex items-center gap-1 whitespace-nowrap text-xs 2xl:text-[13px] 3xl:text-sm font-medium !px-1.5 2xl:!px-2 3xl:!px-2.5 !py-1.5 ${
+                            highlightClass || (isLinkActive ? headerCfg.activeNavClass : headerCfg.navLinkClass)
+                          }`}
                           onClick={() => dispatch(setLockedFilter(null))}
                           target={item.open_new_tab ? "_blank" : undefined}
+                          rel={item.open_new_tab ? "noopener noreferrer" : undefined}
                         >
-                          {item.icon && <span className="text-sm leading-none">{item.icon}</span>}
-                          {item.badge && (
-                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
-                              item.badge_color === 'indigo' ? 'text-indigo-700 bg-indigo-50 border-indigo-200' :
-                              item.badge_color === 'amber' ? 'text-amber-700 bg-amber-50 border-amber-200' :
-                              item.badge_color === 'purple' ? 'text-purple-700 bg-purple-50 border-purple-200' :
-                              item.badge_color === 'rose' ? 'text-rose-700 bg-rose-50 border-rose-200' :
-                              'text-emerald-700 bg-emerald-50 border-emerald-200'
-                            }`}>
-                              {item.badge}
-                            </span>
-                          )}
+                          <MenuIcon icon={item.icon} className="text-sm" />
+                          <MenuBadge badge={item.badge} badgeColor={item.badge_color} />
                           <span>{linkLabel}</span>
                         </Link>
                       </li>
@@ -1147,7 +1178,7 @@ const activeLang = useActiveLocale();
                   <button
                     type="button"
                     onClick={() => setIsReelsOpen(true)}
-                    className={`hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-all shadow-sm hover:shadow active:scale-95 ${
+                    className={`hidden xl:inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 3xl:px-3 py-1.5 text-xs font-bold shrink-0 transition-all shadow-sm hover:shadow active:scale-95 ${
                       headerCfg.isDark
                         ? "border-rose-400/30 bg-rose-500/20 text-rose-100 hover:bg-rose-500/30"
                         : "border-rose-200/80 dark:border-rose-500/30 bg-rose-50/90 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-200"
@@ -1159,149 +1190,15 @@ const activeLang = useActiveLocale();
                   </button>
                 )}
 
-                {/* Partner with Us Dropdown (1 Account = 1 Exclusive Access) */}
-                {showPartnerDropdownBtn &&
-                  (canAccessRoleProgram(userData, "agent") ||
-                    canAccessRoleProgram(userData, "builder") ||
-                    canAccessRoleProgram(userData, "agency")) && (
-                <div className="relative partner-dropdown hidden xl:block">
-                  <button
-                    type="button"
-                    aria-expanded={showPartnerDropdown}
-                    onClick={() => setShowPartnerDropdown((prev) => !prev)}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-all shadow-sm hover:shadow ${
-                      headerCfg.isDark
-                        ? "border-white/25 bg-white/10 hover:bg-white/20 text-white"
-                        : "primaryBorderColor primaryBgLight dark:bg-primary/15 primaryColor hover:opacity-90"
-                    }`}
-                    title={t("partnerWithUs") || "Partner with Us"}
-                  >
-                    <MdOutlineHandshake className={`size-4 shrink-0 ${headerCfg.isDark ? "text-white" : "primaryColor"}`} />
-                    <span>{t("partnerWithUs") || "Partner with Us"}</span>
-                    <FaChevronDown className={`size-2.5 transition-transform duration-200 ${showPartnerDropdown ? 'rotate-180' : ''}`} />
-                  </button>
-
-                  {showPartnerDropdown && (
-                    <div className="absolute end-0 top-full mt-2.5 w-72 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-2 shadow-2xl z-[9999]">
-                      <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                          {t("growWithUs") || "Grow Your Real Estate Business"}
-                        </p>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                          Select your professional partnership program
-                        </p>
-                      </div>
-
-                      {/* Become an Agent */}
-                      {canAccessRoleProgram(userData, "agent") && (
-                      <Link
-                        href={getLocalizedHref("/become-agent")}
-                        onClick={() => setShowPartnerDropdown(false)}
-                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
-                      >
-                        <div className="size-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                          <MdOutlineVerifiedUser className="size-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
-                              {t("becomeAgent") || "Become an Agent"}
-                            </span>
-                            {isAgent && (
-                              <span className="text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded-full">
-                                Active
-                              </span>
-                            )}
-                            {isAgentRequestPending && (
-                              <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
-                                Pending
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                            List properties & receive direct buyer inquiries
-                          </p>
-                        </div>
-                      </Link>
-                      )}
-
-                      {/* Become a Builder */}
-                      {canAccessRoleProgram(userData, "builder") && (
-                      <Link
-                        href={getLocalizedHref("/become-builder")}
-                        onClick={() => setShowPartnerDropdown(false)}
-                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors"
-                      >
-                        <div className="size-9 rounded-xl bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                          <BiBuildingHouse className="size-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-300">
-                              {t("becomeBuilder") || "Become a Builder"}
-                            </span>
-                            {isBuilder && (
-                              <span className="text-[10px] font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-full">
-                                Active
-                              </span>
-                            )}
-                            {isBuilderRequestPending && (
-                              <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
-                                Pending
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                            Showcase projects, towers & inventory matrix
-                          </p>
-                        </div>
-                      </Link>
-                      )}
-
-                      {/* Become an Agency */}
-                      {canAccessRoleProgram(userData, "agency") && (
-                      <Link
-                        href={getLocalizedHref("/become-agency")}
-                        onClick={() => setShowPartnerDropdown(false)}
-                        className="group flex items-start gap-3 rounded-xl p-2.5 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition-colors"
-                      >
-                        <div className="size-9 rounded-xl bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                          <HiOutlineOfficeBuilding className="size-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-purple-700 dark:group-hover:text-purple-300">
-                              {t("becomeAgency") || "Become an Agency"}
-                            </span>
-                            {isAgency && (
-                              <span className="text-[10px] font-bold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded-full">
-                                Active
-                              </span>
-                            )}
-                            {isAgencyRequestPending && (
-                              <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
-                                Pending
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                            Manage agent teams & collective brokerage listings
-                          </p>
-                        </div>
-                      </Link>
-                      )}
-                    </div>
-                  )}
-                </div>
-                )}
-
                 {/* 99acres Post Property FREE Button */}
                 {showPostPropertyBtn && (
                   <Link
                     href="/post-property"
-                    className="hidden md:inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-full border border-emerald-600/80 dark:border-emerald-500/60 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-800 dark:text-slate-100 text-xs font-semibold shadow-sm hover:shadow transition-all"
+                    title={t("postProperty")}
+                    className="hidden md:inline-flex items-center gap-1 whitespace-nowrap px-2.5 3xl:px-3 py-1.5 rounded-full border border-emerald-600/80 dark:border-emerald-500/60 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-800 dark:text-slate-100 text-xs font-semibold shadow-sm hover:shadow transition-all shrink-0"
                   >
-                    <span>{t("postProperty")}</span>
+                    <span className="hidden 3xl:inline">{t("postProperty")}</span>
+                    <span className="3xl:hidden">Post</span>
                     <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                       {t("free")}
                     </span>
@@ -1309,15 +1206,15 @@ const activeLang = useActiveLocale();
                 )}
 
                 {/* Workspace Role Switcher (Multi-Role RBAC) */}
-                <div className="hidden md:flex items-center">
+                <div className="hidden md:flex items-center shrink-0">
                   <WorkspaceRoleSwitcher />
                 </div>
 
-                <div className={`hidden items-center gap-3 font-medium xl:flex ${headerCfg.actionWrapClass || ""}`}>
+                <div className={`hidden items-center gap-2 font-medium xl:flex shrink-0 ${headerCfg.actionWrapClass || ""}`}>
                   {userData === null ? (
                     <button
                       type="button"
-                      className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-bold transition-all shadow-sm ${headerCfg.loginBtnClass}`}
+                      className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs font-bold transition-all shadow-sm shrink-0 ${headerCfg.loginBtnClass}`}
                       onClick={handleShowLogin}
                     >
                       <FaRegUserCircle size={15} className="shrink-0" />
@@ -1326,11 +1223,11 @@ const activeLang = useActiveLocale();
                   ) : (userData && userData?.name) ||
                     userData?.email ||
                     userData?.mobile ? (
-                    <div className="relative dropdown-menu">
+                    <div className="relative dropdown-menu shrink-0">
                       <button
                         type="button"
                         aria-expanded={openMenu === "user"}
-                        className={`dropdown-trigger flex w-max items-center gap-1.5 bg-transparent p-0 text-sm font-semibold transition-all ${headerCfg.isDark ? "text-white hover:text-emerald-300" : "hover:primaryColor text-slate-700 dark:text-slate-200"}`}
+                        className={`dropdown-trigger flex items-center gap-1.5 bg-transparent p-0 text-xs 3xl:text-sm font-semibold transition-all shrink-0 ${headerCfg.isDark ? "text-white hover:text-emerald-300" : "hover:primaryColor text-slate-700 dark:text-slate-200"}`}
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -1341,23 +1238,21 @@ const activeLang = useActiveLocale();
                           <ImageWithPlaceholder
                             src={userData?.profile}
                             alt={userData?.name}
-                            width={40}
-                            height={40}
-                            className="rounded-full aspect-square h-10 w-10 border newBorderColor p-0.5 object-cover"
+                            width={36}
+                            height={36}
+                            className="rounded-full aspect-square h-8 w-8 3xl:h-9 3xl:w-9 shrink-0 border newBorderColor p-0.5 object-cover"
                           />
                         ) : (
-                          <div className="rounded-full aspect-square h-10 w-10 flex items-center justify-center primaryBg text-white text-base font-bold uppercase border newBorderColor">
+                          <div className="rounded-full aspect-square h-8 w-8 3xl:h-9 3xl:w-9 shrink-0 flex items-center justify-center primaryBg text-white text-sm 3xl:text-base font-bold uppercase border newBorderColor">
                             {(userData?.name)?.charAt(0) || t("user")}
                           </div>
                         )}
-                        <span>
-                          {userData?.name
-                            ? truncate(userData?.name, 15)
-                            : t("welcomeUser")}
+                        <span className="max-w-[90px] 3xl:max-w-[115px] truncate">
+                          {userData?.name || t("welcomeUser")}
                         </span>
                         <FaChevronDown
                           size={10}
-                          className={`transition-transform duration-200 ${openMenu === "user" ? 'rotate-180' : ''
+                          className={`shrink-0 transition-transform duration-200 ${openMenu === "user" ? 'rotate-180' : ''
                             }`}
                         />
                       </button>

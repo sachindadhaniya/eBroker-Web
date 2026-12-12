@@ -26,7 +26,7 @@ export const resolvedCountryIdQueryDef = (countryId) => ({
 export const webSettingsQueryDef = () => ({
   queryKey: ["webSettings"],
   queryFn: () => getWebSettingsCached(),
-  staleTime: 0,
+  staleTime: 60_000,
   refetchOnWindowFocus: false,
   refetchOnReconnect: false,
   refetchOnMount: false,

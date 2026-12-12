@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Loader from "@/components/ui/loaders/Loader";
-import Swal from "sweetalert2";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { useAuthStatus } from '@/hooks/useAuthStatus';
 import { useSelector } from 'react-redux';
@@ -12,11 +11,21 @@ import toast from "react-hot-toast";
 const PRIVATE_ROUTES = [
     "/user",
     "/agent",
+    "/agency",
+    "/builder",
+    "/owner/dashboard",
+    "/service-provider",
     "/my-property",
     "/my-project",
     "/all-personalized-feeds",
     "/become-agent-form",
-    "/become-agent"
+    "/become-agent",
+    "/become-agency-form",
+    "/become-builder-form",
+    "/developer/crm",
+    "/developer/dashboard",
+    "/developer/bookings",
+    "/developer/projects"
 ];
 
 const isPrivateRoute = (currentPath) =>
@@ -108,7 +117,7 @@ const withAuth = (WrappedComponent) => {
             setAuthChecked(true);
             wasLoggedInRef.current = isUserLoggedIn;
 
-            if (isUserLoggedIn || !isPrivateRoute) {
+            if (isUserLoggedIn || !isPrivateRouteMatch) {
                 loginToastShownRef.current = false;
             }
         }, [userData, router, hasSubscription, isPremiumUser, isUserLoggedIn, lang, t]);

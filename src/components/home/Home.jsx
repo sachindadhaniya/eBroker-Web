@@ -28,6 +28,7 @@ import toast from 'react-hot-toast';
 import { MdInfoOutline } from 'react-icons/md';
 import { useTranslation } from '../context/TranslationContext';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { trackAdBannerEventApi } from "@/api/apiRoutes";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from "next/router";
@@ -44,7 +45,7 @@ import {
     homeAdBannersQueryDef,
     ssrHomepageContextQueryDef,
 } from "@/lib/homepageQueries";
-const MainSwiper = dynamic(() => import('../mainswiper/MainSwiper'), { loading: () => <MainSwiperSkeleton /> });
+import MainSwiper from '../mainswiper/MainSwiper';
 const Faqs = dynamic(() => import('../faqs/Faqs'), { loading: () => <FaqsSkeleton /> });
 
 // Specific Dynamic Components with specific Skeletons to prevent CLS
@@ -65,8 +66,7 @@ const MapSection = dynamic(() => import('../homepagesections/HomePropertiesOnMap
 const AllPropertiesSection = dynamic(() => import('../homepagesections/AllPropertiesSection'), { ssr: false, loading: () => <PropertySectionSkeleton /> });
 const CuratedPropertiesSection = dynamic(() => import('../homepagesections/CuratedSection'), { loading: () => <PropertySectionSkeleton /> });
 const CuratedProjectsSection = dynamic(() => import('../homepagesections/CuratedSection'), { loading: () => <ProjectsSkeleton /> });
-const HomeServicesHubSection = dynamic(() => import('../services/HomeServicesHubSection'), { ssr: false });
-const SocietyRedevelopmentDesk = dynamic(() => import('../redevelopment/SocietyRedevelopmentDesk'), { ssr: false });
+const HomepageServiceBannerSection = dynamic(() => import('../homepagesections/HomepageServiceBannerSection'), { ssr: false });
 
 // Mapping section types to API response keys
 const SECTION_TYPE_TO_KEY_MAP = {
@@ -88,7 +88,9 @@ const SECTION_TYPE_TO_KEY_MAP = {
     'slider_section': 'slider',
     'premium_projects_section': 'premium_projects',
     'curated_properties_section': 'curated_properties',
-    'curated_projects_section': 'curated_projects'
+    'curated_projects_section': 'curated_projects',
+    'home_services_section': 'home_services',
+    'redevelopment_jv_section': 'redevelopment_jv'
 };
 
 // Property section types for mapping
@@ -374,6 +376,10 @@ const Home = () => {
                 return { Component: CuratedPropertiesSection, style: null, itemType: "property" };
             case "curated_projects_section":
                 return { Component: CuratedProjectsSection, style: null, itemType: "project" };
+            case "home_services_section":
+                return { Component: HomepageServiceBannerSection, style: null, buttonLink: "/home-services" };
+            case "redevelopment_jv_section":
+                return { Component: HomepageServiceBannerSection, style: null, buttonLink: "/redevelopment-jv" };
             default:
                 console.warn("Unknown section type:", type);
                 return { Component: null, style: null };
@@ -453,6 +459,14 @@ const Home = () => {
             return {
                 isLoading: citiesQuery.isLoading,
                 data: citiesQuery.data?.data
+            };
+        }
+
+        if (sectionType === 'home_services_section' || sectionType === 'redevelopment_jv_section') {
+            const sectionInfo = otherSectionsQuery.data?.[dataKey];
+            return {
+                isLoading: otherSectionsQuery.isLoading,
+                data: sectionInfo || null
             };
         }
 
@@ -548,6 +562,9 @@ const Home = () => {
                 <div
                     className={`container mx-auto ${showMainSwiper && showSearchBox ? 'mt-4 xl:mt-12' : 'mt-4'} mb-4 px-4 lg:px-0 max-h-[350px] aspect-[1920/350]`}
                     onClick={() => {
+                        if (belowSliderAdBanner?.id) {
+                            trackAdBannerEventApi(belowSliderAdBanner.id, "click").catch(() => {});
+                        }
                         if (belowSliderAdBanner?.external_link_url) {
                             window.open(belowSliderAdBanner.external_link_url, "_blank");
                         } else if (belowSliderAdBanner?.property?.slug_id) {
@@ -644,20 +661,15 @@ const Home = () => {
             </div>
 
             {/* ===================== */}
-            {/* HOME SERVICES & REDEVELOPMENT */}
-            {/* ===================== */}
-            <div className="container mx-auto px-4 my-8 space-y-8">
-                <HomeServicesHubSection city={userSelectedLocation?.city || "Ahmedabad"} />
-                <SocietyRedevelopmentDesk />
-            </div>
-
-            {/* ===================== */}
             {/* ABOVE FOOTER AD */}
             {/* ===================== */}
             {aboveFooterAdBanner && (
                 <div
                     className="container mx-auto mb-4 px-4 lg:px-0 lg:mb-[60px]"
                     onClick={() => {
+                        if (aboveFooterAdBanner?.id) {
+                            trackAdBannerEventApi(aboveFooterAdBanner.id, "click").catch(() => {});
+                        }
                         if (aboveFooterAdBanner?.external_link_url) {
                             window.open(aboveFooterAdBanner.external_link_url, "_blank");
                         } else if (aboveFooterAdBanner?.property?.slug_id) {

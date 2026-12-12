@@ -19,6 +19,7 @@ import {
   UserCheck
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { portalGet, portalPost } from "@/api/portalApi";
 
 export default function AgencyNriConciergePage() {
   const [inrAmount, setInrAmount] = useState(35000000); // 3.5 Crore default
@@ -27,22 +28,9 @@ export default function AgencyNriConciergePage() {
   const [tours, setTours] = useState([]);
   const [currentTime, setCurrentTime] = useState(new Date());
 
-  const fleetAgents = [
-    { id: 1, name: "Rajesh Sharma (Senior NRI Desk)" },
-    { id: 2, name: "Priya Patel (GCC & Dubai Desk)" },
-    { id: 3, name: "Amitabh Verma (US & UK Desk)" }
-  ];
+  const fleetAgents = [];
 
-  // Interbank currency rates relative to 1 INR
-  const rates = {
-    USD: 0.0118,
-    AED: 0.0433,
-    GBP: 0.0093,
-    EUR: 0.0109,
-    SGD: 0.0157,
-    CAD: 0.0163,
-    AUD: 0.0179
-  };
+  const [rates, setRates] = useState({});
 
   const currencySymbols = {
     USD: "$",
@@ -81,18 +69,39 @@ export default function AgencyNriConciergePage() {
     { city: "India (HQ)", tz: "IST (UTC+5:30)", tzName: "Asia/Kolkata", diff: "Local Brokerage Time" }
   ];
 
-  // Load agency NRI tours from localStorage
+  // Load live currency rates and scheduled NRI video tours
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("square29_agency_nri_tours");
-      if (saved) {
-        setTours(JSON.parse(saved));
-      } else {
-        setTours([]);
+    let mounted = true;
+    (async () => {
+      try {
+        const ratesData = await portalGet("nri/currency-rates");
+        if (mounted && ratesData) {
+          const list = ratesData.currencies || ratesData.data?.currencies || (Array.isArray(ratesData) ? ratesData : null);
+          if (Array.isArray(list)) {
+            const mapped = {};
+            list.forEach((c) => {
+              if (c.code && c.rate_to_inr > 0) {
+                mapped[c.code] = 1.0 / Number(c.rate_to_inr);
+              }
+            });
+            setRates(mapped);
+          } else if (typeof ratesData === "object") {
+            setRates(ratesData);
+          }
+        }
+      } catch (e) {
+        if (mounted) setRates({});
       }
-    } catch (e) {
-      setTours([]);
-    }
+
+      try {
+        const visitList = await portalGet("nri/video-visits");
+        const list = Array.isArray(visitList) ? visitList : (visitList?.data || []);
+        if (mounted) setTours(list);
+      } catch (e) {
+        if (mounted) setTours([]);
+      }
+    })();
+    return () => { mounted = false; };
   }, []);
 
   const [newTour, setNewTour] = useState({
@@ -102,46 +111,55 @@ export default function AgencyNriConciergePage() {
     scheduledDate: "",
     platform: "Google Meet",
     budget: "",
-    hostAgent: "Priya Patel (GCC & Dubai Desk)",
+    hostAgent: "",
     notes: ""
   });
 
-  const convertedValue = (inrAmount * rates[selectedCurrency]).toLocaleString("en-US", {
-    maximumFractionDigits: 0
-  });
+  const activeRate = rates[selectedCurrency];
+  const convertedValue = activeRate
+    ? (inrAmount * activeRate).toLocaleString("en-US", { maximumFractionDigits: 0 })
+    : "—";
 
-  const handleCreateTour = (e) => {
+  const handleCreateTour = async (e) => {
     e.preventDefault();
     if (!newTour.buyerName || !newTour.property || !newTour.scheduledDate) {
       toast.error("Please fill in buyer name, property, and tour schedule.");
       return;
     }
 
-    const created = {
-      id: Date.now(),
-      ...newTour,
-      status: "CONFIRMED",
-      meetUrl: `https://meet.google.com/new`
-    };
-
-    const updated = [created, ...tours];
-    setTours(updated);
     try {
-      localStorage.setItem("square29_agency_nri_tours", JSON.stringify(updated));
-    } catch (e) {}
+      const created = await portalPost("nri/schedule-video-visit", {
+        buyer_name: newTour.buyerName,
+        country: newTour.country,
+        property_title: newTour.property,
+        scheduled_at: newTour.scheduledDate,
+        platform: newTour.platform,
+        budget: newTour.budget,
+        host_agent: newTour.hostAgent,
+        notes: newTour.notes,
+      });
 
-    setIsScheduleModalOpen(false);
-    toast.success("NRI Virtual Tour scheduled and assigned to fleet broker!");
-    setNewTour({
-      buyerName: "",
-      country: "UAE (Dubai, GST)",
-      property: "",
-      scheduledDate: "",
-      platform: "Google Meet",
-      budget: "",
-      hostAgent: "Priya Patel (GCC & Dubai Desk)",
-      notes: ""
-    });
+      if (!created) {
+        toast.error("Unable to schedule NRI tour. Please try again.");
+        return;
+      }
+
+      setTours((prev) => [created, ...prev]);
+      setIsScheduleModalOpen(false);
+      toast.success("NRI Virtual Tour scheduled and assigned to fleet broker!");
+      setNewTour({
+        buyerName: "",
+        country: "UAE (Dubai, GST)",
+        property: "",
+        scheduledDate: "",
+        platform: "Google Meet",
+        budget: "",
+        hostAgent: "",
+        notes: ""
+      });
+    } catch (err) {
+      toast.error(err?.message || "Failed to schedule NRI tour.");
+    }
   };
 
   const handleDispatchWhatsAppInvite = (tour) => {

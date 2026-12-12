@@ -213,13 +213,15 @@ export default function OwnerDashboard() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => router.push("/developer/crm")}
-              className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl font-bold text-sm backdrop-blur-md flex items-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span>📊 Pipeline CRM</span>
-            </button>
+            {(userData?.is_builder || userData?.is_agent || userData?.is_agency) && (
+              <button
+                type="button"
+                onClick={() => router.push("/developer/crm")}
+                className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl font-bold text-sm backdrop-blur-md flex items-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span>📊 Pipeline CRM</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => router.push("/post-property")}

@@ -29,7 +29,7 @@ export default function NriCornerPage() {
         scheduled_date: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
         scheduled_time: '10:00',
         fema_poa_requested: true,
-        notes: 'Interested in 3-4 BHK luxury apartments or high-yield pre-leased commercial property in Gujarat.',
+        notes: '',
     });
 
     useEffect(() => {
@@ -90,7 +90,7 @@ export default function NriCornerPage() {
                     <div className="flex items-center gap-3">
                         <GlobalCurrencySwitcher onCurrencyChange={(c) => setSelectedCurrency(c)} />
                         <a
-                            href="https://wa.me/919825099887?text=Hello%20eBroker%20NRI%20Desk,%20I%20am%20interested%20in%20property%20investment."
+                            href="https://wa.me/?text=Hello%20eBroker%20NRI%20Desk,%20I%20am%20interested%20in%20property%20investment."
                             target="_blank"
                             rel="noopener noreferrer"
                             className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow"

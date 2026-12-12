@@ -19,6 +19,7 @@ export default function AgencyQuotaPage() {
     is_active: false
   });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
     let mounted = true;
@@ -41,7 +42,9 @@ export default function AgencyQuotaPage() {
           });
         }
       } catch (err) {
-        console.warn("Agency quota fetch fallback:", err);
+        if (mounted) {
+          setLoadError(err?.message || "Unable to load agency quota.");
+        }
       } finally {
         if (mounted) setLoading(false);
       }
@@ -53,6 +56,11 @@ export default function AgencyQuotaPage() {
 
   return (
     <div className="space-y-6">
+      {loadError && (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {loadError}
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
         <div>
           <div className="flex items-center gap-2">

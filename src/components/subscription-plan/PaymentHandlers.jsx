@@ -62,7 +62,7 @@ const PaymentHandlers = ({
   const [stripeSession, setStripeSession] = useState(null);
 
   // Build payment params based on whether this is a pay-as-you-go or package purchase
-  const getPaymentParams = (payment_method) => {
+  const getPaymentParams = (payment_method, overrideBillingMetadata = null) => {
     const params = {
       platform_type: "web",
       payment_method,
@@ -72,10 +72,11 @@ const PaymentHandlers = ({
     } else {
       params.package_id = priceData?.id;
     }
-    if (priceData?.billingMetadata) {
-      if (priceData.billingMetadata.buyer_state) params.buyer_state = priceData.billingMetadata.buyer_state;
-      if (priceData.billingMetadata.buyer_gstin) params.buyer_gstin = priceData.billingMetadata.buyer_gstin;
-      if (priceData.billingMetadata.coupon_code) params.coupon_code = priceData.billingMetadata.coupon_code;
+    const billingMeta = overrideBillingMetadata || priceData?.billingMetadata;
+    if (billingMeta) {
+      if (billingMeta.buyer_state) params.buyer_state = billingMeta.buyer_state;
+      if (billingMeta.buyer_gstin) params.buyer_gstin = billingMeta.buyer_gstin;
+      if (billingMeta.coupon_code) params.coupon_code = billingMeta.coupon_code;
     }
     return params;
   };
@@ -362,30 +363,34 @@ const PaymentHandlers = ({
     return data?.message || fallback;
   };
 
-  const createIntent = (paymentMethod, checkoutMode = "webview") =>
-    createAllPaymentIntentApi({ ...getPaymentParams(paymentMethod), checkout_mode: checkoutMode });
+  const createIntent = (paymentMethod, checkoutMode = "webview", overrideBillingMetadata = null) =>
+    createAllPaymentIntentApi({
+      ...getPaymentParams(paymentMethod, overrideBillingMetadata),
+      checkout_mode: checkoutMode,
+    });
 
   /**
    * Generic handler that creates a payment intent and opens the popup.
    * Stripe, Razorpay and Cashfree try SDK checkout first and fall back to the popup if the backend rejects it.
    * @param {string} paymentMethod - The payment method key
+   * @param {object|null} overrideBillingMetadata - Optional synchronous billing metadata
    */
-  const handlePayment = async (paymentMethod) => {
+  const handlePayment = async (paymentMethod, overrideBillingMetadata = null) => {
     try {
       updateLoading(true);
       let res;
       if (SDK_GATEWAYS.includes(paymentMethod)) {
         try {
-          res = await createIntent(paymentMethod, "sdk");
+          res = await createIntent(paymentMethod, "sdk", overrideBillingMetadata);
         } catch (error) {
           // A too-low amount is a real error, not an SDK-unsupported 400, so a webview retry would only fail again
           const isSdkUnsupported =
             error?.response?.status === 400 && error?.response?.data?.key !== AMOUNT_TOO_LOW_KEY;
           if (!isSdkUnsupported) throw error;
-          res = await createIntent(paymentMethod);
+          res = await createIntent(paymentMethod, "webview", overrideBillingMetadata);
         }
       } else {
-        res = await createIntent(paymentMethod);
+        res = await createIntent(paymentMethod, "webview", overrideBillingMetadata);
       }
 
       if (!res?.error) {
@@ -425,16 +430,16 @@ const PaymentHandlers = ({
   };
 
   // Individual payment method handlers (all use the same generic flow)
-  const createPaymentIntent = () => handlePayment("stripe");
-  const handleRazorpayPayment = () => handlePayment("razorpay");
-  const handlePayStackPayment = () => handlePayment("paystack");
-  const handlePaypalPayment = () => handlePayment("paypal");
-  const handleFlutterwavePayment = () => handlePayment("flutterwave");
-  const handleCashfreePayment = () => handlePayment("cashfree");
-  const handlePhonepePayment = () => handlePayment("phonepe");
-  const handleMidtransPayment = () => handlePayment("midtrans");
+  const createPaymentIntent = (meta = null) => handlePayment("stripe", meta);
+  const handleRazorpayPayment = (meta = null) => handlePayment("razorpay", meta);
+  const handlePayStackPayment = (meta = null) => handlePayment("paystack", meta);
+  const handlePaypalPayment = (meta = null) => handlePayment("paypal", meta);
+  const handleFlutterwavePayment = (meta = null) => handlePayment("flutterwave", meta);
+  const handleCashfreePayment = (meta = null) => handlePayment("cashfree", meta);
+  const handlePhonepePayment = (meta = null) => handlePayment("phonepe", meta);
+  const handleMidtransPayment = (meta = null) => handlePayment("midtrans", meta);
   // Plugin gateways (e.g. PayU) share the generic flow; the slug goes straight to payment_method, so no fixed list is checked
-  const handlePluginPayment = (slug) => handlePayment(slug);
+  const handlePluginPayment = (slug, meta = null) => handlePayment(slug, meta);
 
   const stripeCheckoutDialog = stripeSession ? (
     <StripeCheckoutDialog

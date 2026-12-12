@@ -1,18 +1,45 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/router";
 import Layout from "@/components/layout/Layout";
 import NewBreadcrumb from "@/components/breadcrumb/NewBreadCrumb";
 import MetaData from "@/components/meta/MetaData";
+import { getIntelligenceConfigApi, verifyReraRegistrationApi } from "@/api/apiRoutes";
 import { MdOutlineVerifiedUser } from "react-icons/md";
 import { FaExternalLinkAlt, FaSearch } from "react-icons/fa";
 
 export default function ReraVerifyPage() {
-  const [reraNumber, setReraNumber] = useState("PR/GJ/AHMEDABAD/AUDA/RAA00001/010118");
-  const [stateCode, setStateCode] = useState("GJ");
+  const router = useRouter();
+  const [reraNumber, setReraNumber] = useState("");
+  const [stateCode, setStateCode] = useState("");
+  const [reraStates, setReraStates] = useState([]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!router.isReady) return;
+    if (typeof router.query.rera_number === "string") setReraNumber(router.query.rera_number);
+    if (typeof router.query.state_code === "string") setStateCode(router.query.state_code);
+  }, [router.isReady, router.query.rera_number, router.query.state_code]);
+
+  useEffect(() => {
+    let active = true;
+    getIntelligenceConfigApi()
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.data?.rera_states) ? res.data.rera_states : [];
+        setReraStates(list);
+        if (list.length > 0) {
+          setStateCode((prev) => prev || list[0].code);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleVerify = async (e) => {
     e.preventDefault();
@@ -23,15 +50,17 @@ export default function ReraVerifyPage() {
     setResult(null);
 
     try {
-      const res = await fetch(`/api/v1/rera/verify?rera_number=${encodeURIComponent(reraNumber.trim())}&state_code=${stateCode}`);
-      const data = await res.json();
-      if (data.data) {
+      const data = await verifyReraRegistrationApi({
+        rera_number: reraNumber.trim(),
+        state_code: stateCode || undefined,
+      });
+      if (data?.data) {
         setResult(data.data);
       } else {
-        setError(data.message || "Failed to query RERA registry");
+        setError(data?.message || "Failed to query RERA registry");
       }
     } catch (err) {
-      setError("Network or server connection failed. Please retry.");
+      setError(err?.message || "Network or server connection failed. Please retry.");
     } finally {
       setLoading(false);
     }
@@ -44,7 +73,7 @@ export default function ReraVerifyPage() {
         description="Verify real estate project RERA registrations across Gujarat (GujRERA), Maharashtra (MahaRERA), Karnataka, and Haryana."
       />
       <div className="container mx-auto px-4 pt-4">
-        <NewBreadcrumb items={[{ label: "Home", href: "/" }, { label: "RERA Verification", href: "/rera-verify" }]} />
+        <NewBreadcrumb items={[{ label: "RERA Verification", href: "/rera-verify" }]} />
       </div>
 
       <div className="container mx-auto px-4 py-12 max-w-4xl">
@@ -69,12 +98,15 @@ export default function ReraVerifyPage() {
                   onChange={(e) => setStateCode(e.target.value)}
                   className="w-full rounded-xl border border-gray-200 p-3 text-xs font-semibold text-gray-800"
                 >
-                  <option value="GJ">Gujarat (GujRERA)</option>
-                  <option value="MH">Maharashtra (MahaRERA)</option>
-                  <option value="KA">Karnataka (K-RERA)</option>
-                  <option value="HR">Haryana (HRERA)</option>
-                  <option value="DL">Delhi (DLRERA)</option>
-                  <option value="UP">Uttar Pradesh (UPRERA)</option>
+                  {reraStates.length === 0 ? (
+                    <option value="">No RERA states configured</option>
+                  ) : (
+                    reraStates.map((st) => (
+                      <option key={st.code} value={st.code}>
+                        {st.label}
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
               <div className="md:col-span-3">
@@ -93,14 +125,38 @@ export default function ReraVerifyPage() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="rounded-xl bg-emerald-600 px-6 py-3 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition disabled:opacity-50"
-              >
-                {loading ? "Checking State Registry..." : "Verify RERA Approval"}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              {(() => {
+                const activeState = reraStates.find((s) => s.code === stateCode);
+                return activeState?.portal_url ? (
+                  <a
+                    href={activeState.portal_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+                  >
+                    Official State RERA Portal <FaExternalLinkAlt className="text-[10px]" />
+                  </a>
+                ) : (
+                  <span />
+                );
+              })()}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => typeof window !== "undefined" && window.print()}
+                  className="rounded-xl bg-slate-100 hover:bg-slate-200 px-4 py-3 text-xs font-bold text-slate-800 border border-slate-200 transition"
+                >
+                  Print Summary
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="rounded-xl bg-emerald-600 px-6 py-3 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition disabled:opacity-50"
+                >
+                  {loading ? "Checking State Registry..." : "Verify RERA Approval"}
+                </button>
+              </div>
             </div>
           </form>
         </div>

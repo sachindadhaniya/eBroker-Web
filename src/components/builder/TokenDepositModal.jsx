@@ -21,15 +21,22 @@ export default function TokenDepositModal({
   const [paymentMethod, setPaymentMethod] = useState('UPI'); // 'UPI', 'CARD', 'NETBANKING'
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+  const [errorMsg, setErrorMsg] = useState(null);
 
   if (!isOpen) return null;
 
-  const unitNumber = unit?.unit_number || unit?.unitNumber || 'A-502';
-  const unitConfig = unit?.configuration || unit?.bhk ? `${unit.bhk} BHK` : '3 BHK Luxury';
-  const unitFloor = unit?.floor_number || unit?.floorNumber || 5;
-  const unitPrice = unit?.total_price || unit?.totalPrice || 7500000;
+  const unitNumber = unit?.unit_number || unit?.unitNumber || '';
+  const unitConfig = unit?.configuration || (unit?.bhk ? `${unit.bhk} BHK` : '');
+  const unitFloor = unit?.floor_number || unit?.floorNumber || null;
+  const unitPrice = unit?.total_price || unit?.totalPrice || 0;
 
   const handlePay = async () => {
+    setErrorMsg(null);
+    if (typeof onDepositConfirmed !== 'function') {
+      setErrorMsg('Payment gateway handler is not configured.');
+      return;
+    }
+
     setIsProcessing(true);
 
     try {
@@ -41,15 +48,14 @@ export default function TokenDepositModal({
         payment_method: paymentMethod,
       };
 
-      // Call API or callback
-      const result = await onDepositConfirmed?.(payload) || {
-        booking_reference: 'ESC-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
-        amount: selectedTier,
-      };
-
-      setConfirmedBooking(result);
+      const result = await onDepositConfirmed(payload);
+      if (result && result.booking_reference) {
+        setConfirmedBooking(result);
+      } else if (result === false) {
+        setErrorMsg('Token deposit could not be confirmed.');
+      }
     } catch (err) {
-      alert(err.message || 'Payment initiation failed.');
+      setErrorMsg(err?.message || 'Payment initiation failed.');
     } finally {
       setIsProcessing(false);
     }
@@ -64,6 +70,13 @@ export default function TokenDepositModal({
         >
           <X className="w-5 h-5" />
         </button>
+
+        {errorMsg && (
+          <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-700 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
 
         {confirmedBooking ? (
           /* Success Receipt Screen */

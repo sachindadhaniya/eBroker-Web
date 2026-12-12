@@ -36,8 +36,8 @@ test('apiBase normalizes trailing slashes and avoids double /api', () => {
   const prev = process.env.NEXT_PUBLIC_API_URL;
   try {
     delete process.env.NEXT_PUBLIC_API_URL;
-    assert.equal(getApiHost(), 'http://ebadmin.cc');
-    assert.equal(getApiBaseUrl(), 'http://ebadmin.cc/api');
+    assert.equal(getApiHost(), '');
+    assert.equal(getApiBaseUrl(), '/api');
 
     process.env.NEXT_PUBLIC_API_URL = 'https://api.example.com/';
     assert.equal(getApiHost(), 'https://api.example.com');

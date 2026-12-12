@@ -105,6 +105,14 @@ const staticRoutes = [
   { path: '/categories/',             priority: 0.8, changefreq: 'weekly',  scoped: false },
   { path: '/agents/',                 priority: 0.8, changefreq: 'weekly',  scoped: false },
   { path: '/articles/',               priority: 0.8, changefreq: 'weekly',  scoped: false },
+  { path: '/property-intelligence/',  priority: 0.8, changefreq: 'weekly',  scoped: false },
+  { path: '/marketplace/',            priority: 0.8, changefreq: 'weekly',  scoped: false },
+  { path: '/home-services/',          priority: 0.8, changefreq: 'weekly',  scoped: false },
+  { path: '/bank-auctions/',          priority: 0.8, changefreq: 'weekly',  scoped: false },
+  { path: '/rera-verify/',            priority: 0.7, changefreq: 'weekly',  scoped: false },
+  { path: '/rent-agreement/',         priority: 0.7, changefreq: 'monthly', scoped: false },
+  { path: '/tax-tds/',                priority: 0.7, changefreq: 'monthly', scoped: false },
+  { path: '/land-legal/',             priority: 0.7, changefreq: 'monthly', scoped: false },
 
   // Informational pages - Medium priority (Global: only generated for 'all')
   { path: '/about-us/',                   priority: 0.7, changefreq: 'monthly', scoped: false },
@@ -469,6 +477,30 @@ const fetchDynamicRoutes = async (parsedCountries = []) => {
     } catch (err) {
       console.error(`❌ Error fetching ${config.name}:`, err.message);
     }
+  }
+
+  // Fetch programmatic pSEO locality/city routes if available
+  try {
+    const pseoRes = await axios.get(`${getApiBase()}v1/seo/programmatic-routes`, { timeout: 10000 });
+    const pseoRoutes = pseoRes?.data?.routes || pseoRes?.data?.data || [];
+    if (Array.isArray(pseoRoutes)) {
+      pseoRoutes.forEach((entry) => {
+        const rawPath = typeof entry === 'string' ? entry : entry?.path || entry?.url;
+        if (!rawPath || typeof rawPath !== 'string') return;
+        const normalizedPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+        const withSlash = normalizedPath.endsWith('/') ? normalizedPath : `${normalizedPath}/`;
+        allRoutes.push({
+          path: withSlash,
+          countrySlug: 'all',
+          countryCode: null,
+          priority: 0.75,
+          changefreq: 'weekly',
+          lastmod: new Date(),
+        });
+      });
+    }
+  } catch (err) {
+    console.warn('⚠️ Programmatic SEO routes unavailable for sitemap:', err.message);
   }
 
   return allRoutes;

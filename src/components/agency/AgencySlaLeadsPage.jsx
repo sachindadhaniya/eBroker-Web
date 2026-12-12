@@ -27,11 +27,7 @@ export default function AgencySlaLeadsPage() {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [fleetAgents, setFleetAgents] = useState([
-    { id: 1, name: "Rajesh Sharma", phone: "+91 98201 11223" },
-    { id: 2, name: "Priya Patel", phone: "+91 98202 22334" },
-    { id: 3, name: "Amitabh Verma", phone: "+91 98203 33445" }
-  ]);
+  const [fleetAgents, setFleetAgents] = useState([]);
 
   // Fetch real leads from CRM / appointments endpoint
   const fetchRealLeads = async () => {

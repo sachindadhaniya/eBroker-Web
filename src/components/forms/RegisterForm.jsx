@@ -65,7 +65,7 @@ const RegisterForm = ({
                     <label className="text-xs font-semibold sm:text-sm text-muted-foreground uppercase tracking-wider">
                         {t("iAm") || "I am"}
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <label className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none focus-within:ring-2 focus-within:ring-ring ${registerFormData?.userType === 'buyer' || !registerFormData?.userType ? 'border-primary bg-primary/10 text-primary font-semibold shadow-sm' : 'border-border bg-card text-muted-foreground hover:bg-muted'}`}>
                             <input
                                 type="radio"
@@ -98,6 +98,17 @@ const RegisterForm = ({
                                 className="accent-primary w-3.5 h-3.5 cursor-pointer"
                             />
                             <span className="truncate">{t("builder") || "Builder"}</span>
+                        </label>
+                        <label className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border cursor-pointer text-xs sm:text-sm font-medium transition-all select-none focus-within:ring-2 focus-within:ring-ring ${registerFormData?.userType === 'agency' ? 'border-primary bg-primary/10 text-primary font-semibold shadow-sm' : 'border-border bg-card text-muted-foreground hover:bg-muted'}`}>
+                            <input
+                                type="radio"
+                                name="userType"
+                                value="agency"
+                                checked={registerFormData?.userType === 'agency'}
+                                onChange={handleRegisterInputChange}
+                                className="accent-primary w-3.5 h-3.5 cursor-pointer"
+                            />
+                            <span className="truncate">{t("agency") || "Agency"}</span>
                         </label>
                     </div>
                 </div>

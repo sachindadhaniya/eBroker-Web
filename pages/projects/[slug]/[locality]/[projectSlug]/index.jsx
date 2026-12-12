@@ -8,17 +8,19 @@ import { getApiHost } from '@/utils/apiBase';
 
 export default function ProjectMicrositePage({ initialData, city, locality, slug }) {
   const router = useRouter();
-  const activeCity = city || (typeof router?.query?.slug === 'string' ? router.query.slug : 'Rajkot');
-  const activeLocality = locality || (typeof router?.query?.locality === 'string' ? router.query.locality : 'Kalawad Road');
+  const activeCity = city || (typeof router?.query?.slug === 'string' ? router.query.slug : '');
+  const activeLocality = locality || (typeof router?.query?.locality === 'string' ? router.query.locality : '');
   const activeSlug = slug || (typeof router?.query?.projectSlug === 'string' ? router.query.projectSlug : '');
 
   const title = initialData?.title
-    ? `${initialData.title} in ${activeLocality}, ${activeCity} — Price, Floor Plans & Stack Matrix`
-    : `New Luxury Project in ${activeLocality}, ${activeCity}`;
+    ? `${initialData.title}${activeLocality || activeCity ? ` in ${[activeLocality, activeCity].filter(Boolean).join(', ')}` : ''} — Price, Floor Plans & Stack Matrix`
+    : `Project Details${activeLocality || activeCity ? ` in ${[activeLocality, activeCity].filter(Boolean).join(', ')}` : ''}`;
   const description = initialData?.description
     ? initialData.description.slice(0, 160)
-    : `Explore ${initialData?.title || 'luxury project'} in ${activeLocality}, ${activeCity}. Check RERA registration, live tower availability, floor plans, and all-inclusive pricing.`;
-  const canonicalUrl = `${process.env.NEXT_PUBLIC_WEB_URL || 'https://ebroker.in'}/projects/${activeCity}/${activeLocality}/${activeSlug}`;
+    : `Explore ${initialData?.title || 'project details'}${activeLocality || activeCity ? ` in ${[activeLocality, activeCity].filter(Boolean).join(', ')}` : ''}. Check RERA registration, live tower availability, floor plans, and all-inclusive pricing.`;
+  const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
+  const canonicalPath = `/projects/${activeCity}/${activeLocality}/${activeSlug}`;
+  const canonicalUrl = webUrl ? `${webUrl}${canonicalPath}` : canonicalPath;
 
   return (
     <Layout>

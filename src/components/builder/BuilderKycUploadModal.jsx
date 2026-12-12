@@ -6,6 +6,7 @@ import {
   XCircle, Clock, AlertCircle, ExternalLink, X, Building, Receipt, FileSpreadsheet
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { store } from "@/redux/store";
 import { getApiHost } from "@/utils/apiBase";
 
 const DOC_TYPES = [
@@ -29,10 +30,15 @@ export default function BuilderKycUploadModal({ isOpen, onClose, builderId, onRe
   }, [isOpen, builderId]);
 
   const fetchDocuments = async () => {
+    const token = store.getState()?.User?.jwtToken;
+    if (!token) {
+      toast.error("Please sign in to view KYC documents.");
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const apiUrl = getApiHost();
-      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
       const res = await fetch(`${apiUrl}/api/v1/builders/kyc/documents?builder_id=${builderId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -64,9 +70,14 @@ export default function BuilderKycUploadModal({ isOpen, onClose, builderId, onRe
       formData.append("document_number", docNumber);
     }
 
+    const token = store.getState()?.User?.jwtToken;
+    if (!token) {
+      toast.error("Please sign in to upload KYC documents.");
+      return;
+    }
+
     try {
       const apiUrl = getApiHost();
-      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
       const res = await fetch(`${apiUrl}/api/v1/builders/kyc/upload`, {
         method: "POST",
         headers: {

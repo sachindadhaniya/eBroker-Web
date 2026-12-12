@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Image from 'next/image';
 import api from '@/api/axiosMiddleware';
 
 /**
@@ -215,9 +216,12 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
 
               {/* Vector QR Preview */}
               <div className="p-3 bg-white rounded-xl shadow-soft-sm border border-border text-center">
-                <img
+                <Image
                   src={campaign.qr_code_svg}
                   alt={`QR Code for ${campaign.shortcode}`}
+                  width={128}
+                  height={128}
+                  unoptimized
                   className="w-32 h-32 mx-auto object-contain"
                 />
                 <span className="block mt-1 text-[10px] text-slate-600 font-semibold uppercase">

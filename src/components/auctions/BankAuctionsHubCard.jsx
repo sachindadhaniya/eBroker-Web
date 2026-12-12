@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 /**
  * BankAuctionsHubCard - SARFAESI Act Bank Auction Hub Card
@@ -39,10 +40,14 @@ const BankAuctionsHubCard = ({ auction }) => {
 
     if (!auction) return null;
 
-    const discount = auction.discount_pct_vs_market || 
-        (auction.estimated_market_value > auction.reserve_price 
-            ? Math.round(((auction.estimated_market_value - auction.reserve_price) / auction.estimated_market_value) * 100) 
+    const marketVal = Number(auction.estimated_market_value || 0);
+    const reserveVal = Number(auction.reserve_price || 0);
+    const discount = auction.discount_pct_vs_market ||
+        (marketVal > reserveVal && marketVal > 0
+            ? Math.round(((marketVal - reserveVal) / marketVal) * 100)
             : 0);
+    const savingsAmount = marketVal > reserveVal ? marketVal - reserveVal : 0;
+    const reserveRatioPct = marketVal > 0 ? Math.min(100, Math.round((reserveVal / marketVal) * 100)) : 100;
 
     return (
         <div className="bg-card text-card-foreground rounded-2xl shadow-card border border-border overflow-hidden hover:shadow-lg transition-all duration-300">
@@ -60,10 +65,19 @@ const BankAuctionsHubCard = ({ auction }) => {
                     </div>
                 </div>
 
-                <div className="text-end">
+                <div className="text-end flex flex-col items-end gap-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
                         {auction.possession_type || 'PHYSICAL'} POSSESSION
                     </span>
+                    {!timeLeft.isPassed && auction?.emd_submission_deadline && (
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            timeLeft.days <= 3
+                                ? 'bg-rose-500/20 text-rose-200 border border-rose-400/30'
+                                : 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30'
+                        }`}>
+                            {timeLeft.days <= 3 ? `Closing Soon (${timeLeft.days}d left)` : `${timeLeft.days} days left`}
+                        </span>
+                    )}
                 </div>
             </div>
 
@@ -86,20 +100,35 @@ const BankAuctionsHubCard = ({ auction }) => {
                     )}
                 </div>
 
-                {/* Price Grid */}
-                <div className="mt-4 grid grid-cols-2 gap-3 p-3 bg-muted/50 rounded-xl border border-border">
-                    <div>
-                        <span className="text-[11px] text-muted-foreground uppercase tracking-wide">Reserve Price</span>
-                        <p className="text-lg font-black text-primary">
-                            ₹ {Number(auction.reserve_price).toLocaleString('en-IN')}
-                        </p>
+                {/* Price Grid & Savings vs Market Value Bar */}
+                <div className="mt-4 p-3 bg-muted/50 rounded-xl border border-border space-y-2.5">
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <span className="text-[11px] text-muted-foreground uppercase tracking-wide">Reserve Price</span>
+                            <p className="text-lg font-black text-primary">
+                                ₹ {Number(auction.reserve_price).toLocaleString('en-IN')}
+                            </p>
+                        </div>
+                        <div>
+                            <span className="text-[11px] text-muted-foreground uppercase tracking-wide">Est. Market Value</span>
+                            <p className="text-sm font-semibold text-muted-foreground line-through">
+                                ₹ {Number(auction.estimated_market_value).toLocaleString('en-IN')}
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <span className="text-[11px] text-muted-foreground uppercase tracking-wide">Est. Market Value</span>
-                        <p className="text-sm font-semibold text-muted-foreground line-through">
-                            ₹ {Number(auction.estimated_market_value).toLocaleString('en-IN')}
-                        </p>
-                    </div>
+                    {savingsAmount > 0 && (
+                        <div className="space-y-1">
+                            <div className="flex justify-between text-[10px] font-semibold">
+                                <span className="text-emerald-700 dark:text-emerald-300">
+                                    Est. Savings: ₹ {savingsAmount.toLocaleString('en-IN')}
+                                </span>
+                                <span className="text-muted-foreground">{reserveRatioPct}% of Market</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                                <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.max(10, 100 - reserveRatioPct)}%` }} />
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* EMD & Auction Countdown */}
@@ -127,7 +156,7 @@ const BankAuctionsHubCard = ({ auction }) => {
                 </div>
 
                 {/* Actions */}
-                <div className="mt-4 pt-4 border-t border-border flex gap-2">
+                <div className="mt-4 pt-4 border-t border-border flex flex-wrap gap-2">
                     {auction.auction_notice_pdf_url && (
                         <a
                             href={auction.auction_notice_pdf_url}
@@ -138,13 +167,21 @@ const BankAuctionsHubCard = ({ auction }) => {
                             📄 SARFAESI Notice
                         </a>
                     )}
-                    <button
-                        type="button"
-                        onClick={() => alert(`Contact Nodal Officer: ${auction.authorized_officer_name || 'Chief Manager'} at ${auction.authorized_officer_phone || '+91 1800 22 2244'}`)}
-                        className="flex-1 py-2 px-3 bg-primary text-primary-foreground rounded-xl text-xs font-bold hover:bg-primary/90 transition shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    {(auction.authorized_officer_name || auction.authorized_officer_phone) && (
+                        <button
+                            type="button"
+                            onClick={() => alert(`Contact Nodal Officer: ${[auction.authorized_officer_name, auction.authorized_officer_phone].filter(Boolean).join(' at ')}`)}
+                            className="flex-1 py-2 px-3 bg-primary text-primary-foreground rounded-xl text-xs font-bold hover:bg-primary/90 transition shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            📞 Contact Officer
+                        </button>
+                    )}
+                    <Link
+                        href="/property-intelligence"
+                        className="w-full py-2 px-3 text-center rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition"
                     >
-                        📞 Contact Officer
-                    </button>
+                        🏦 Check Home Loan Eligibility
+                    </Link>
                 </div>
             </div>
         </div>

@@ -70,6 +70,7 @@ const ReportListingSoldModal = dynamic(() => import("@/components/hygiene/Report
 const BuyAbilityBadge = dynamic(() => import("@/components/affordability/BuyAbilityBadge"), { ssr: false });
 const FamilyCoShoppingRoomModal = dynamic(() => import("@/components/coshopping/FamilyCoShoppingRoomModal"), { ssr: false });
 const SundayTourPlannerModal = dynamic(() => import("@/components/tours/SundayTourPlannerModal"), { ssr: false });
+const ContextualIntelligenceMarketplaceSection = dynamic(() => import("@/components/intelligence/ContextualIntelligenceMarketplaceSection"), { ssr: false });
 
 const PropertyDetails = () => {
   const t = useTranslation();
@@ -925,7 +926,7 @@ const PropertyDetails = () => {
                       state={propertyDetails?.state || ''}
                       city={propertyDetails?.city || 'Ahmedabad'}
                       locality={propertyDetails?.area || propertyDetails?.society || 'City Center'}
-                      askingPrice={propertyDetails?.price || 7500000}
+                      askingPrice={propertyDetails?.price ?? 0}
                       areaSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
                     />
                   )}
@@ -959,6 +960,16 @@ const PropertyDetails = () => {
                   <PropertyStampDutyCalculator
                     propertyPrice={propertyDetails?.price}
                     state={propertyDetails?.state || 'Gujarat'}
+                  />
+                  <ContextualIntelligenceMarketplaceSection
+                    entityType="property"
+                    entityId={propertyDetails?.id}
+                    title={propertyDetails?.title}
+                    city={propertyDetails?.city}
+                    state={propertyDetails?.state}
+                    locality={propertyDetails?.area || propertyDetails?.society}
+                    category={propertyDetails?.category?.category || propertyDetails?.property_type}
+                    reraNumber={propertyDetails?.rera_number}
                   />
                 </div>
               )}
@@ -1320,7 +1331,7 @@ const PropertyDetails = () => {
         <FinancialCalculatorsModal
           isOpen={isCalcModalOpen}
           onClose={() => setIsCalcModalOpen(false)}
-          propertyPrice={propertyDetails?.price || 5000000}
+          propertyPrice={propertyDetails?.price ?? 0}
         />
       )}
 

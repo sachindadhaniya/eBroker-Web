@@ -57,8 +57,6 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         const authToken = getValidAuthToken(req);
         const serverApi = createServerApiClient({ locale: lang, countryId: activeCountryId, authToken });
         const pageName = `/properties/?lang=${lang}`;
-        const seoData = await fetchDataFromSeo();
-
         const filters = buildPropertyListFilters({
             query,
             isCityPage: false,
@@ -74,16 +72,19 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
             offset: 0,
         });
 
-        const dehydratedState = await ssrPrefetch([
-            propertyListQueryDef(apiParams, activeCountryId, lang, serverApi),
-            propertyListAdBannersQueryDef({ activeCountryId }, serverApi),
-            resolvedLocaleQueryDef(lang),
-            resolvedCountryIdQueryDef(activeCountryId),
-            webSettingsQueryDef(),
-            languageDataQueryDef(lang),
-            categoriesFilterQueryDef(10, lang, serverApi),
-            advancedFilterDataQueryDef(lang, serverApi),
-            storiesQueryDef({ category_id: "", limit: 20, isUserLoggedIn: Boolean(authToken), activeCountryId }, serverApi),
+        const [seoData, dehydratedState] = await Promise.all([
+            fetchDataFromSeo(),
+            ssrPrefetch([
+                propertyListQueryDef(apiParams, activeCountryId, lang, serverApi),
+                propertyListAdBannersQueryDef({ activeCountryId }, serverApi),
+                resolvedLocaleQueryDef(lang),
+                resolvedCountryIdQueryDef(activeCountryId),
+                webSettingsQueryDef(),
+                languageDataQueryDef(lang),
+                categoriesFilterQueryDef(10, lang, serverApi),
+                advancedFilterDataQueryDef(lang, serverApi),
+                storiesQueryDef({ category_id: "", limit: 20, isUserLoggedIn: Boolean(authToken), activeCountryId }, serverApi),
+            ]),
         ]);
 
         return {

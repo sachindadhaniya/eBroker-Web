@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { CheckCircle2, Clock, Calendar, ShieldCheck, ChevronRight, Eye, HardHat, Camera, RefreshCw } from 'lucide-react';
 import { resolveMediaUrl } from '@/utils/apiBase';
 
@@ -175,10 +176,12 @@ export default function ConstructionTimeline({
                 className="bg-muted/40 rounded-xl border border-border overflow-hidden hover:shadow-card transition group"
               >
                 <div className="relative h-40 w-full overflow-hidden cursor-pointer" onClick={() => setActivePhoto(update.image)}>
-                  <img
+                  <Image
                     src={update.image}
                     alt={update.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    fill
+                    unoptimized
+                    className="object-cover group-hover:scale-105 transition duration-300"
                   />
                   <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition" />
                   <span className="absolute top-2 start-2 bg-black/70 text-white text-[10px] font-semibold px-2 py-0.5 rounded backdrop-blur-md">
@@ -208,7 +211,7 @@ export default function ConstructionTimeline({
           aria-modal="true"
         >
           <div className="relative max-w-3xl max-h-[90vh]">
-            <img src={resolveMediaUrl(activePhoto)} alt="Site inspection" className="rounded-xl max-h-[85vh] object-contain" />
+            <Image src={resolveMediaUrl(activePhoto)} alt="Site inspection" width={900} height={700} unoptimized className="rounded-xl max-h-[85vh] w-auto object-contain" />
             <button
               onClick={() => setActivePhoto(null)}
               className="absolute -top-10 end-0 text-white text-sm font-bold bg-white/20 px-3 py-1 rounded-lg hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

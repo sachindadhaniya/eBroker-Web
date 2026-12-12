@@ -9,15 +9,18 @@ import { FaChartLine, FaPercent, FaBuilding, FaHospital, FaGraduationCap, FaSubw
 
 export default function LocalityLandingPage({ city, locality, cityName, localityName, insights, canonicalUrl, schemaData, faqSchema }) {
   const router = useRouter();
-  const rawCity = city || (typeof router?.query?.city === 'string' ? router.query.city : 'ahmedabad');
-  const rawLocality = locality || (typeof router?.query?.locality === 'string' ? router.query.locality : 'sg-highway');
-  cityName = cityName || rawCity.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  localityName = localityName || rawLocality.split('-').map((w) => (w.toUpperCase() === 'SG' ? 'SG' : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
-  canonicalUrl = canonicalUrl || `https://square29.com/localities/${rawCity.toLowerCase()}/${rawLocality.toLowerCase()}`;
+  const rawCity = city || (typeof router?.query?.city === 'string' ? router.query.city : '');
+  const rawLocality = locality || (typeof router?.query?.locality === 'string' ? router.query.locality : '');
+  cityName = cityName || (rawCity ? rawCity.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : '');
+  localityName = localityName || (rawLocality ? rawLocality.split('-').map((w) => (w.toUpperCase() === 'SG' ? 'SG' : w.charAt(0).toUpperCase() + w.slice(1))).join(' ') : '');
+  const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
+  canonicalUrl = canonicalUrl || (rawCity && rawLocality ? `${webUrl}/localities/${rawCity.toLowerCase()}/${rawLocality.toLowerCase()}` : null);
   const [trendPeriod, setTrendPeriod] = useState('1_year');
 
-  const title = `${localityName}, ${cityName} Real Estate — Property Rates, Price Trends & Top Societies | Square29`;
-  const description = `In-depth property market intelligence for ${localityName}, ${cityName}. Current rate: ₹${insights?.metrics?.avg_price_per_sqft?.toLocaleString()}/sq.ft. 1-Year growth ${insights?.price_trends?.appreciation_summary?.['1_year_growth_pct'] || 7.5}%, Rental yield ${insights?.metrics?.gross_rental_yield || 3.8}%. Explore top societies and listings.`;
+  const title = `${[localityName, cityName].filter(Boolean).join(', ')} Real Estate — Property Rates, Price Trends & Top Societies`;
+  const description = insights?.metrics?.avg_price_per_sqft
+    ? `In-depth property market intelligence for ${localityName}, ${cityName}. Current rate: ₹${insights.metrics.avg_price_per_sqft.toLocaleString()}/sq.ft.`
+    : `In-depth property market intelligence for ${[localityName, cityName].filter(Boolean).join(', ')}. Explore top societies and listings.`;
 
   const breadcrumbs = [
     { name: 'Home', href: '/' },
@@ -54,36 +57,42 @@ export default function LocalityLandingPage({ city, locality, cityName, locality
           </p>
 
           {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-blue-800">
-            <div>
-              <span className="text-xs text-blue-300">Avg. Rate / Sq.Ft</span>
-              <div className="text-xl sm:text-2xl font-bold mt-0.5">
-                ₹{insights?.metrics?.avg_price_per_sqft?.toLocaleString()}
+          {insights?.metrics && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-blue-800">
+              <div>
+                <span className="text-xs text-blue-300">Avg. Rate / Sq.Ft</span>
+                <div className="text-xl sm:text-2xl font-bold mt-0.5">
+                  {insights.metrics.avg_price_per_sqft != null ? `₹${insights.metrics.avg_price_per_sqft.toLocaleString()}` : "—"}
+                </div>
+                {insights.metrics.annual_appreciation != null && (
+                  <span className="text-[11px] text-emerald-400">+{insights.metrics.annual_appreciation}% YoY</span>
+                )}
               </div>
-              <span className="text-[11px] text-emerald-400">+{insights?.metrics?.annual_appreciation}% YoY</span>
-            </div>
-            <div>
-              <span className="text-xs text-blue-300">Avg. Property Price</span>
-              <div className="text-xl sm:text-2xl font-bold mt-0.5">
-                ₹{((insights?.metrics?.avg_property_price || 0) / 100000).toFixed(1)} Lakh
+              <div>
+                <span className="text-xs text-blue-300">Avg. Property Price</span>
+                <div className="text-xl sm:text-2xl font-bold mt-0.5">
+                  {insights.metrics.avg_property_price != null ? `₹${(insights.metrics.avg_property_price / 100000).toFixed(1)} Lakh` : "—"}
+                </div>
+                <span className="text-[11px] text-blue-200">Across active listings</span>
               </div>
-              <span className="text-[11px] text-blue-200">Across active listings</span>
-            </div>
-            <div>
-              <span className="text-xs text-blue-300">Gross Rental Yield</span>
-              <div className="text-xl sm:text-2xl font-bold mt-0.5 text-amber-300">
-                {insights?.metrics?.gross_rental_yield}%
+              <div>
+                <span className="text-xs text-blue-300">Gross Rental Yield</span>
+                <div className="text-xl sm:text-2xl font-bold mt-0.5 text-amber-300">
+                  {insights.metrics.gross_rental_yield != null ? `${insights.metrics.gross_rental_yield}%` : "—"}
+                </div>
+                <span className="text-[11px] text-blue-200">Annual benchmark</span>
               </div>
-              <span className="text-[11px] text-blue-200">Annual benchmark</span>
-            </div>
-            <div>
-              <span className="text-xs text-blue-300">Sample Size</span>
-              <div className="text-xl sm:text-2xl font-bold mt-0.5">
-                {insights?.metrics?.sample_size}
+              <div>
+                <span className="text-xs text-blue-300">Sample Size</span>
+                <div className="text-xl sm:text-2xl font-bold mt-0.5">
+                  {insights.metrics.sample_size ?? "—"}
+                </div>
+                {insights.metrics.confidence_rating && (
+                  <span className="text-[11px] text-emerald-300 font-semibold">{insights.metrics.confidence_rating} Confidence</span>
+                )}
               </div>
-              <span className="text-[11px] text-emerald-300 font-semibold">{insights?.metrics?.confidence_rating} Confidence</span>
             </div>
-          </div>
+          )}
         </div>
 
         {/* 1Y / 3Y Price Trends Card */}
@@ -245,65 +254,27 @@ let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
   const { params } = context;
-  const rawCity = params?.city || 'ahmedabad';
-  const rawLocality = params?.locality || 'sg-highway';
+  const rawCity = params?.city || '';
+  const rawLocality = params?.locality || '';
 
   const cityName = rawCity
-    .split('-')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+    ? rawCity
+        .split('-')
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ')
+    : '';
 
   const localityName = rawLocality
-    .split('-')
-    .map((word) => (word.toUpperCase() === 'SG' ? 'SG' : word.charAt(0).toUpperCase() + word.slice(1)))
-    .join(' ');
+    ? rawLocality
+        .split('-')
+        .map((word) => (word.toUpperCase() === 'SG' ? 'SG' : word.charAt(0).toUpperCase() + word.slice(1)))
+        .join(' ')
+    : '';
 
-  const canonicalUrl = `https://square29.com/localities/${rawCity.toLowerCase()}/${rawLocality.toLowerCase()}`;
+  const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
+  const canonicalUrl = rawCity && rawLocality ? `${webUrl}/localities/${rawCity.toLowerCase()}/${rawLocality.toLowerCase()}` : '';
 
-  const baseRate = 6850;
-  const insights = {
-    locality_name: localityName,
-    city_name: cityName,
-    metrics: {
-      avg_price_per_sqft: baseRate,
-      avg_property_price: 8500000,
-      min_price: 4200000,
-      max_price: 22000000,
-      annual_appreciation: 9.2,
-      gross_rental_yield: 4.1,
-      sample_size: 48,
-      confidence_rating: 'HIGH',
-    },
-    price_trends: {
-      '1_year': [
-        { period: 'Q4 2025', rate_per_sqft: Math.round(baseRate * 0.93), growth_pct: 1.8 },
-        { period: 'Q1 2026', rate_per_sqft: Math.round(baseRate * 0.95), growth_pct: 2.1 },
-        { period: 'Q2 2026', rate_per_sqft: Math.round(baseRate * 0.97), growth_pct: 2.3 },
-        { period: 'Q3 2026', rate_per_sqft: Math.round(baseRate * 0.99), growth_pct: 1.9 },
-        { period: 'Q4 2026', rate_per_sqft: baseRate, growth_pct: 2.2 },
-      ],
-      '3_year': [
-        { period: '2024', rate_per_sqft: Math.round(baseRate * 0.78), growth_pct: 9.5 },
-        { period: '2025', rate_per_sqft: Math.round(baseRate * 0.88), growth_pct: 12.8 },
-        { period: '2026', rate_per_sqft: baseRate, growth_pct: 13.6 },
-      ],
-      appreciation_summary: {
-        '1_year_growth_pct': 7.5,
-        '3_year_growth_pct': 28.2,
-      },
-    },
-    top_societies: [
-      { name: 'Godrej Garden City', rating: 4.6, starting_price_formatted: '₹52 Lakh', active_listings: 18 },
-      { name: 'Shivalik Parkview', rating: 4.5, starting_price_formatted: '₹68 Lakh', active_listings: 12 },
-      { name: 'Venus Parkland', rating: 4.4, starting_price_formatted: '₹45 Lakh', active_listings: 9 },
-    ],
-    infrastructure: {
-      transit: ['Metro station (within 1.2 km)', 'Ring Road connectivity', 'BRTS Corridor'],
-      education: ['Top CBSE & IB International Schools', 'Nirma University'],
-      healthcare: ['Apollo & Sterling multi-specialty hospitals', '24x7 Emergency Care'],
-      lifestyle: ['High street retail & Palladium Mall (5 mins)', 'Public garden'],
-    },
-  };
+  const insights = null;
 
   const schemaData = {
     '@context': 'https://schema.org',
@@ -314,40 +285,10 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
       '@type': 'PostalAddress',
       addressLocality: localityName,
       addressRegion: cityName,
-      addressCountry: 'IN',
-    },
-    makesOffer: {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'INR',
-      lowPrice: 4200000,
-      highPrice: 22000000,
-      offerCount: 48,
-      url: canonicalUrl,
     },
   };
 
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `What is the average price per sq.ft in ${localityName}, ${cityName}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `The average property price in ${localityName}, ${cityName} is approximately ₹${baseRate.toLocaleString()} per sq.ft with annual capital appreciation of 9.2%.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `What is the rental yield in ${localityName}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Gross residential rental yield in ${localityName} ranges between 3.8% and 4.2% per year.`,
-        },
-      },
-    ],
-  };
+  const faqSchema = null;
 
   return {
     props: {

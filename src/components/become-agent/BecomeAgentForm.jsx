@@ -96,7 +96,7 @@ const BecomeAgentForm = () => {
                     label: field.translated_name || field.name,
                     type: field.field_type || 'text',
                     placeholder: field.placeholder || `Enter ${field.translated_name || field.name}`,
-                    required: field.is_required === 1 || field.is_required === true,
+                    required: field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
                     icon: field.icon,
                     form_fields_values: field.form_fields_values || [],
                 }))

@@ -6,9 +6,10 @@ import Breadcrumb from '@/components/breadcrumb/Breadcrumb';
 
 export default function PlotsForSaleInCityPage({ city, cityName, schemaData, canonicalUrl }) {
   const router = useRouter();
-  const rawCity = city || (typeof router?.query?.city === 'string' ? router.query.city : 'ahmedabad');
-  const effectiveCityName = cityName || (rawCity.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' '));
-  const effectiveCanonicalUrl = canonicalUrl || `https://square29.com/plots-for-sale-in-${rawCity.toLowerCase()}`;
+  const rawCity = city || (typeof router?.query?.city === 'string' ? router.query.city : '');
+  const effectiveCityName = cityName || (rawCity ? rawCity.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '');
+  const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
+  const effectiveCanonicalUrl = canonicalUrl || (rawCity ? `${webUrl}/plots-for-sale-in-${rawCity.toLowerCase()}` : null);
 
   const title = `Plots & Land for Sale in ${effectiveCityName} — Residential NA & Commercial | Square29`;
   const description = `Find verified residential NA plots, farmland, and commercial land for sale in ${effectiveCityName}. Title clear plots with RERA registration and accurate Vaar/Sq.Yard measurements.`;
@@ -77,13 +78,16 @@ let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
     const { params } = context;
-    const rawCity = params?.city || 'ahmedabad';
+    const rawCity = params?.city || '';
     const cityName = rawCity
-      .split('-')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+      ? rawCity
+          .split('-')
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' ')
+      : '';
 
-    const canonicalUrl = `https://square29.com/plots-for-sale-in-${rawCity.toLowerCase()}`;
+    const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
+    const canonicalUrl = rawCity ? `${webUrl}/plots-for-sale-in-${rawCity.toLowerCase()}` : '';
 
     const schemaData = {
       '@context': 'https://schema.org',
@@ -94,8 +98,8 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://square29.com/' },
-          { '@type': 'ListItem', position: 2, name: `Properties in ${cityName}`, item: `https://square29.com/property-for-sale-in-${rawCity.toLowerCase()}` },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${webUrl}/` },
+          { '@type': 'ListItem', position: 2, name: `Properties in ${cityName}`, item: `${webUrl}/property-for-sale-in-${rawCity.toLowerCase()}` },
           { '@type': 'ListItem', position: 3, name: `Plots in ${cityName}`, item: canonicalUrl },
         ],
       },

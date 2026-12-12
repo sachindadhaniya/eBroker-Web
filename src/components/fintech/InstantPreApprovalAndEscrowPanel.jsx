@@ -5,17 +5,18 @@ import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function InstantPreApprovalAndEscrowPanel() {
   // AA Mortgage Pre-Approval State
-  const [applicantName, setApplicantName] = useState('Aarav Mehta');
-  const [monthlyIncome, setMonthlyIncome] = useState('200000');
-  const [existingEmi, setExistingEmi] = useState('10000');
-  const [creditScore, setCreditScore] = useState('785');
-  const [propertyValue, setPropertyValue] = useState('8500000');
+  const [applicantName, setApplicantName] = useState('');
+  const [applicantPhone, setApplicantPhone] = useState('');
+  const [monthlyIncome, setMonthlyIncome] = useState('');
+  const [existingEmi, setExistingEmi] = useState('0');
+  const [creditScore, setCreditScore] = useState('');
+  const [propertyValue, setPropertyValue] = useState('');
   const [cert, setCert] = useState(null);
   const [loadingLoan, setLoadingLoan] = useState(false);
 
   // Escrow 1% TDS Split State
-  const [grossAmount, setGrossAmount] = useState('1000000');
-  const [splitPropValue, setSplitPropValue] = useState('8500000');
+  const [grossAmount, setGrossAmount] = useState('');
+  const [splitPropValue, setSplitPropValue] = useState('');
   const [splitPreview, setSplitPreview] = useState(null);
   const [settlement, setSettlement] = useState(null);
   const [loadingSplit, setLoadingSplit] = useState(false);
@@ -28,7 +29,7 @@ export default function InstantPreApprovalAndEscrowPanel() {
       const consentRes = await fetch(`${api}/v1/mortgage/aa-consent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ applicant_phone: '+919825000001' }),
+        body: JSON.stringify({ applicant_phone: applicantPhone }),
       });
       const consentJson = await consentRes.json();
 

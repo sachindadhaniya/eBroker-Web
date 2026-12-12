@@ -66,11 +66,13 @@ const isVercel = process.env.VERCEL === "1";
 const isDev = process.env.NODE_ENV !== "production" || process.argv.some(arg => arg.includes("dev"));
 const isStaticExport = process.env.NEXT_PUBLIC_SEO === "false" && !isDev;
 
-const remotePatterns = verifiedHttpsHosts.map((hostname) => ({
-  protocol: "https",
-  hostname,
-  pathname: "/**",
-}));
+const remotePatterns = [
+  ...verifiedHttpsHosts.map((hostname) => ({
+    protocol: "https",
+    hostname,
+    pathname: "/**",
+  })),
+];
 
 // Local & development HTTP host patterns (excluded in production builds)
 if (isDev) {
@@ -98,6 +100,7 @@ if (apiHostConfig && !remotePatterns.some((p) => p.hostname === apiHostConfig.ho
 
 // Dynamically add custom media CNAME domain or storage endpoint if configured
 const mediaEnvHosts = [
+  process.env.NEXT_PUBLIC_IMG_URL,
   process.env.NEXT_PUBLIC_MEDIA_CNAME_DOMAIN,
   process.env.NEXT_PUBLIC_MEDIA_STORAGE_ENDPOINT,
   process.env.NEXT_PUBLIC_MINIO_ENDPOINT,
@@ -121,12 +124,13 @@ const nextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
   },
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   experimental: {},
   images: {
     remotePatterns,
-    unoptimized: isVercel || isStaticExport,
+    unoptimized: isStaticExport,
     formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 300,
+    minimumCacheTTL: 86400,
   },
   trailingSlash: true,
   devIndicators: {

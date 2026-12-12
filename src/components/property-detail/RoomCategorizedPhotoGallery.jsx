@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
 /**
@@ -144,10 +145,12 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                     return (
                         <div key={idx} className="bg-background rounded-2xl overflow-hidden border border-border shadow-soft-xs hover:shadow-card transition">
                             <div className="relative aspect-video bg-slate-900">
-                                <img
+                                <Image
                                     src={currentImg}
                                     alt={photo.room_category}
-                                    className="w-full h-full object-cover"
+                                    fill
+                                    unoptimized
+                                    className="object-cover"
                                 />
 
                                 {/* Category Tag */}

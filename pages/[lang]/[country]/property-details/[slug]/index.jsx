@@ -37,6 +37,7 @@ const PropertyDetailsRoute = ({ seoData, pageName, lang }) => {
                 keywords={seo?.meta_keywords}
                 ogImage={seo?.meta_image}
                 pageName={pageName}
+                structuredData={seo?.schema_markup}
             />
             <PropertyDetailPage />
         </div>
@@ -51,7 +52,7 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         const slugValue = params?.slug;
         const { lang, activeCountryId } = await resolveLocaleAndCountryFromParams({ params, req });
         const serverApi = createServerApiClient({ locale: lang });
-        const pageName = `/${params.lang}/${params.country}/property-details/${slugValue}`;
+        const pageName = `/${params.lang}/${params.country}/property-details/${slugValue}/`;
 
         const seoData = await fetchDataFromSeo(slugValue, lang);
 

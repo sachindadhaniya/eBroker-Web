@@ -3,8 +3,9 @@ import React, { useState } from "react";
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
 import BuilderSidebar from "./BuilderSidebar";
 import BuilderHeader from "./BuilderHeader";
+import withRoleGuard from "@/hooks/withRoleGuard";
 
-export default function BuilderLayout({ children }) {
+function BuilderLayout({ children }) {
   const [isMobile, setIsMobile] = useState(false);
 
   return (
@@ -34,4 +35,10 @@ export default function BuilderLayout({ children }) {
     </SidebarProvider>
   );
 }
+
+export default withRoleGuard(
+  BuilderLayout,
+  ["builder", "builder_team", "developer", "admin"],
+  "/"
+);
 

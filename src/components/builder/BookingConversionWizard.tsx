@@ -40,12 +40,12 @@ export const BookingConversionWizard: React.FC<Props> = ({
   const [currentStep, setCurrentStep] = useState<number>(1);
 
   // Financials
-  const basePrice = unit.base_price || unit.price || 7500000;
-  const floorRise = unit.floor_rise_charge || 150000;
-  const plcCharge = unit.plc_charge || 200000;
-  const parkingCharge = unit.parking_charge || 300000;
-  const clubhouseCharge = unit.clubhouse_charge || 150000;
-  const otherCharges = unit.other_charges || 100000;
+  const basePrice = unit.base_price ?? unit.price ?? 0;
+  const floorRise = unit.floor_rise_charge ?? 0;
+  const plcCharge = unit.plc_charge ?? 0;
+  const parkingCharge = unit.parking_charge ?? 0;
+  const clubhouseCharge = unit.clubhouse_charge ?? 0;
+  const otherCharges = unit.other_charges ?? 0;
   const subtotal = basePrice + floorRise + plcCharge + parkingCharge + clubhouseCharge + otherCharges;
   const gstAmount = Math.round(subtotal * 0.05);
   const totalSaleConsideration = subtotal + gstAmount;

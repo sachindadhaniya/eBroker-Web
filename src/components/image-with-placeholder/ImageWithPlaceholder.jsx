@@ -55,53 +55,13 @@ export default function ImageWithPlaceholder({
   const isCleanValid = isValidSrc(cleanSrc);
   const realSrc = isCleanValid ? cleanSrc : null;
 
-  // Priority (LCP) images must render their real src immediately so the browser preloads it from initial HTML; a placeholder first would make Next.js preload that instead.
-  const [currentSrc, setCurrentSrc] = useState(
-    priority ? realSrc || fallbackSrc : blurDataURL || fallbackSrc
-  );
-  const [isLoading, setIsLoading] = useState(!priority);
+  // Initialize directly with realSrc (falling back to fallbackSrc) so native <Image loading="lazy">
+  // controls network fetching without an eager new window.Image() preloader defeating lazy loading.
+  const [currentSrc, setCurrentSrc] = useState(realSrc || fallbackSrc);
 
-  // Priority (LCP) images: ensure currentSrc stays in sync if realSrc or fallbackSrc loads asynchronously
   useEffect(() => {
-    if (priority) {
-      setCurrentSrc(realSrc || fallbackSrc);
-      setIsLoading(false);
-      return;
-    }
-
-    if (!realSrc) {
-      setCurrentSrc(fallbackSrc);
-      setIsLoading(false);
-      return;
-    }
-
-
-    let isCancelled = false;
-
-    const img = new window.Image();
-    img.src = cleanSrc;
-
-    img.onload = () => {
-
-      if (isCancelled) return;
-      setCurrentSrc(realSrc);
-
-      setIsLoading(false);
-    };
-
-    img.onerror = () => {
-
-      if (isCancelled) return;
-
-      setCurrentSrc(fallbackSrc);
-      setIsLoading(false);
-    };
-
-    return () => {
-
-      isCancelled = true;
-    };
-  }, [priority, realSrc, fallbackSrc]);
+    setCurrentSrc(realSrc || fallbackSrc);
+  }, [realSrc, fallbackSrc]);
 
   const isPlaceholder = currentSrc === fallbackSrc;
   const resolvedImageSrc = currentSrc || fallbackSrc || DefaultLogo;
@@ -110,13 +70,17 @@ export default function ImageWithPlaceholder({
       ? unoptimized
       : typeof resolvedImageSrc === "string" &&
         /^https?:\/\//i.test(resolvedImageSrc) &&
-        !resolvedImageSrc.includes("square29.in");
+        (process.env.NODE_ENV === "development" || !resolvedImageSrc.includes("square29.in"));
+  const resolvedSizes = fill
+    ? restProps.sizes || "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+    : restProps.sizes;
 
   return (
     <Image
       src={resolvedImageSrc}
       alt={alt}
       {...(fill ? { fill: true } : { width, height })}
+      {...(resolvedSizes ? { sizes: resolvedSizes } : {})}
       placeholder={blurDataURL ? "blur" : undefined}
       blurDataURL={blurDataURL}
       loading={priority ? "eager" : loading}

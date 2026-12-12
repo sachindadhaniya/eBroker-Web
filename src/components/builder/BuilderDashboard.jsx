@@ -43,9 +43,11 @@ export default function BuilderDashboard() {
   const router = useRouter();
   const { tab } = router.query;
   const userData = useSelector((state) => state?.User?.data);
+  const authToken = useSelector((state) => state?.User?.jwtToken);
 
   const [activeTab, setActiveTab] = useState("overview");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [builderData, setBuilderData] = useState(null);
 
   // Modals state
@@ -70,12 +72,17 @@ export default function BuilderDashboard() {
 
   useEffect(() => {
     async function loadBuilderProfile() {
+      if (!authToken) {
+        setLoadError("Please sign in to view your developer portal.");
+        setLoading(false);
+        return;
+      }
+      setLoadError(null);
       try {
         const apiUrl = getApiHost();
-        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
         const res = await fetch(`${apiUrl}/api/v1/builders?user_id=${userData?.id || ''}`, {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${authToken}`,
             Accept: "application/json",
           }
         });
@@ -87,15 +94,17 @@ export default function BuilderDashboard() {
               setProjects(json.data.projects);
             }
           }
+        } else {
+          setLoadError(`Unable to load developer profile (HTTP ${res.status}).`);
         }
       } catch (err) {
-        // Fallback to empty
+        setLoadError(err?.message || "Failed to load developer profile.");
       } finally {
         setLoading(false);
       }
     }
     loadBuilderProfile();
-  }, [userData]);
+  }, [userData, authToken]);
 
   const developerName = builderData?.company_name || userData?.name || "Registered Developer";
   const reraNo = builderData?.rera_number || (userData?.rera_number || "RERA Verification Pending");
@@ -115,6 +124,14 @@ export default function BuilderDashboard() {
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-16">
+      {loadError && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{loadError}</span>
+          </div>
+        </div>
+      )}
       {/* Top Developer Portal Header */}
       <div className="bg-gradient-to-r from-amber-900 via-yellow-900 to-slate-900 text-white py-10 px-4 sm:px-6 lg:px-8 border-b border-amber-800 shadow-md">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">

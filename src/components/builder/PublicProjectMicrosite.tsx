@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
   ShieldCheck, Download, MessageSquare, Building2, MapPin, Calendar,
   Layers, CheckCircle2, ChevronRight, Activity, Tv, Trees, Coffee,
@@ -191,48 +192,17 @@ export default function PublicProjectMicrosite({
     );
   }
 
-  const proj = data || {
-    id: 1,
-    title: 'Signature Elite Township',
-    project_stage: 'UNDER_CONSTRUCTION',
-    description: 'An iconic ultra-luxury residential landmark featuring 2, 3 & 4 BHK apartments with panoramic green views, international club lifestyle, and 100% RERA compliance.',
-    location: {
-      address: 'Near Nana Mava Circle, 150 Feet Ring Road',
-      city: 'Rajkot',
-      state: 'Gujarat',
-      pincode: '360005',
-    },
-    rera_compliance: {
-      rera_number: 'PR/GJ/RAJKOT/SIGNATURE/RAA09823/251026',
-      is_rera_verified: true,
-      rera_state_portal_url: 'https://gujrera.gujarat.gov.in',
-      valid_until: '31 Dec 2028',
-      promoter_name: 'Signature Infra Realty LLP',
-    },
-    inventory_stats: {
-      total_towers: 3,
-      total_units: 144,
-      available_units: 92,
-      min_rate_sqft: 4200,
-      max_rate_sqft: 5800,
-      min_all_inclusive_price: 5200000,
-      max_all_inclusive_price: 13500000,
-      configurations: [
-        { bhk_type: '2 BHK', count: 48, carpet_range: '750 - 820 sq.ft', starting_price: 5200000 },
-        { bhk_type: '3 BHK', count: 72, carpet_range: '1120 - 1380 sq.ft', starting_price: 7800000 },
-        { bhk_type: '4 BHK Penthouse', count: 24, carpet_range: '1950 - 2400 sq.ft', starting_price: 13500000 },
-      ],
-    },
-    builder_track_record: {
-      name: 'Signature Infra Realty',
-      established_year: '2011',
-      trust_score: 95,
-      completed_projects_count: 14,
-      ongoing_projects_count: 3,
-      is_verified: true,
-      is_rera_verified: true,
-    },
-  };
+  const proj = data;
+
+  if (!proj) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
+        <Building2 className="w-12 h-12 text-muted-foreground mb-3" />
+        <h2 className="text-lg font-bold text-foreground mb-1">Project Not Found</h2>
+        <p className="text-sm text-muted-foreground">This project microsite is unavailable or has been removed.</p>
+      </div>
+    );
+  }
 
   const navLinks = [
     { id: 'overview', label: 'Overview' },
@@ -250,7 +220,7 @@ export default function PublicProjectMicrosite({
       {proj.json_ld_schema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(proj.json_ld_schema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(proj.json_ld_schema).replace(/</g, "\\u003c") }}
         />
       )}
 
@@ -385,16 +355,21 @@ export default function PublicProjectMicrosite({
 
                 {/* Media Viewport */}
                 {activeMediaTab === 'photos' && (
-                  <div className="w-full h-full relative group">
-                    <img
-                      src={proj.media_showcase?.hero_cover_image || 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80'}
-                      alt={proj.title}
-                      className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
-                    />
+                  <div className="w-full h-full relative group flex items-center justify-center bg-slate-800">
+                    {proj.media_showcase?.hero_cover_image ? (
+                      <Image
+                        src={proj.media_showcase.hero_cover_image}
+                        alt={proj.title}
+                        fill
+                        unoptimized
+                        className="object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <Building2 className="w-14 h-14 text-slate-600" />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
                       <div className="text-xs text-slate-300 flex items-center justify-between w-full">
                         <span>Architectural Render & Master Plan View</span>
-                        <span className="bg-black/50 px-2 py-0.5 rounded text-[11px] font-mono">1 of 12</span>
                       </div>
                     </div>
                   </div>
@@ -548,11 +523,18 @@ export default function PublicProjectMicrosite({
               .map((cfg: any, idx: number) => (
                 <div key={idx} className="rounded-2xl border border-border overflow-hidden hover:shadow-card transition bg-card flex flex-col">
                   <div className="bg-muted/70 h-44 relative flex items-center justify-center border-b border-border p-4">
-                    <img
-                      src={`https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80`}
-                      alt={cfg.bhk_type}
-                      className="max-h-full object-contain opacity-90 rounded-lg"
-                    />
+                    {cfg.floor_plan_image ? (
+                      <Image
+                        src={cfg.floor_plan_image}
+                        alt={cfg.bhk_type}
+                        width={320}
+                        height={160}
+                        unoptimized
+                        className="max-h-full w-auto object-contain opacity-90 rounded-lg"
+                      />
+                    ) : (
+                      <Building2 className="w-10 h-10 text-muted-foreground/40" />
+                    )}
                     <span className="absolute top-3 start-3 bg-card/90 backdrop-blur-sm text-foreground text-xs font-bold px-2.5 py-1 rounded-lg border border-border shadow-sm">
                       {cfg.bhk_type}
                     </span>
@@ -706,27 +688,12 @@ export default function PublicProjectMicrosite({
               <p className="text-xs text-muted-foreground mt-1">Date-stamped photographic progress reports direct from project engineers.</p>
             </div>
             <div className="bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs px-3.5 py-1.5 rounded-xl font-bold">
-              Current Overall Progress: {proj.construction_timeline?.latest_progress_pct || 65}%
+              Current Overall Progress: {proj.construction_timeline?.latest_progress_pct ?? 0}%
             </div>
           </div>
 
           <div className="relative border-s-2 border-emerald-500 ms-4 ps-6 space-y-6">
-            {(proj.construction_timeline?.milestones || [
-              {
-                title: 'Superstructure 12th Floor Slab Cast Complete',
-                milestone_stage: 'SLAB_CASTING',
-                progress_percentage: 65.0,
-                date_stamped: '2026-10-18',
-                description: 'M40 concrete poured with high-precision boom placer. 7-day cube compression test passed.',
-              },
-              {
-                title: 'Basement Double Raft Foundation Complete',
-                milestone_stage: 'FOUNDATION',
-                progress_percentage: 25.0,
-                date_stamped: '2026-06-10',
-                description: 'Dual-level basement waterproofing and heavy reinforcement binding certified by structural engineer.',
-              },
-            ]).map((ms: any, i: number) => (
+            {(proj.construction_timeline?.milestones || []).map((ms: any, i: number) => (
               <div key={i} className="relative">
                 <span className="absolute -start-[31px] top-1 w-4 h-4 rounded-full bg-card border-4 border-emerald-600" />
                 <div className="bg-muted/50 p-4 rounded-xl border border-border">
@@ -943,13 +910,15 @@ export default function PublicProjectMicrosite({
             </div>
 
             <div className="space-y-2">
-              <button
-                onClick={() => window.open(proj.rera_compliance?.rera_state_portal_url || 'https://gujrera.gujarat.gov.in', '_blank')}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span>Verify Live on GujRERA Portal</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </button>
+              {proj.rera_compliance?.rera_state_portal_url && (
+                <button
+                  onClick={() => window.open(proj.rera_compliance.rera_state_portal_url, '_blank')}
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span>Verify Live on State RERA Portal</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </button>
+              )}
               <button
                 onClick={() => setShowReraModal(false)}
                 className="w-full py-2 text-xs font-semibold text-muted-foreground hover:text-foreground text-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

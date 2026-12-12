@@ -198,6 +198,19 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
 
   const currentConfig = ROLE_CONFIG[currentRoleKey] || ROLE_CONFIG.BUYER;
   const CurrentIcon = currentConfig.icon;
+  const crmAllowedRoles = new Set([
+    "AGENT",
+    "BUILDER",
+    "BUILDER_TEAM",
+    "BUILDER_ADMIN",
+    "AGENCY",
+    "AGENCY_ADMIN",
+    "DEVELOPER",
+    "ADMIN",
+  ]);
+  const canAccessCrm =
+    availableRoles.some((r) => crmAllowedRoles.has(r)) ||
+    crmAllowedRoles.has(currentRoleKey);
 
   const handleRoleSwitch = async (targetRole) => {
     if (targetRole === currentRoleKey) {
@@ -327,20 +340,22 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
             })}
           </div>
 
-          {/* Context Footer */}
-          <div className="px-3.5 py-2 bg-muted/40 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>Enterprise Multi-Role CRM</span>
-            <button
-              type="button"
-              onClick={() => {
-                setIsOpen(false);
-                router.push('/developer/crm');
-              }}
-              className="text-primary hover:text-primary/80 font-bold hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Open CRM Board →
-            </button>
-          </div>
+          {/* Context Footer — only visible to CRM-authorized roles */}
+          {canAccessCrm && (
+            <div className="px-3.5 py-2 bg-muted/40 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground">
+              <span>Enterprise Multi-Role CRM</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  router.push('/developer/crm');
+                }}
+                className="text-primary hover:text-primary/80 font-bold hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Open CRM Board →
+              </button>
+            </div>
+          )}
           {contextData?.active_tenant && (
             <div className="px-3.5 py-1.5 bg-muted/40 border-t border-border text-[10px] text-muted-foreground">
               Tenant: <span className="font-semibold text-foreground">{contextData.active_tenant.name}</span>

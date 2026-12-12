@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Users, Flame, Phone, MessageSquare, Calendar, ChevronRight, 
   DollarSign, MapPin, Search, Filter, Plus, Clock, CheckCircle2, 
   XCircle, ArrowRightLeft, MoreVertical, AlertTriangle, ShieldCheck
 } from 'lucide-react';
 import LeadDetailDrawer from './LeadDetailDrawer';
+import ReportInvalidLeadModal from '../leads/ReportInvalidLeadModal';
 
 const STAGE_CONFIG = {
   NEW: { label: 'New Inquiries', color: 'border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400', badge: 'bg-blue-500/15 text-blue-700 dark:text-blue-300' },
@@ -17,164 +18,38 @@ const STAGE_CONFIG = {
   LOST: { label: 'Lost / Inactive', color: 'border-border bg-muted text-muted-foreground', badge: 'bg-muted text-muted-foreground' },
 };
 
-const SAMPLE_LEADS = {
-  NEW: [
-    {
-      id: 101,
-      customerName: 'Aarav Sharma',
-      buyer_name: 'Aarav Sharma',
-      phone: '+91 98251 22345',
-      buyer_phone: '9825122345',
-      propertyTitle: 'Signature Elite 3BHK',
-      budgetMin: 8500000,
-      budgetMax: 9500000,
-      location: 'Bodakdev, Ahmedabad',
-      score: 85,
-      ai_intent_score: 85,
-      intent_category: 'HOT',
-      sla_status: 'PENDING',
-      source: 'WEB',
-      source_platform: 'web',
-      touchpoint: 'gated_brochure_download',
-      utm_campaign: 'DiwaliLaunch2026',
-      merged_inquiries_count: 2,
-      lastContacted: '8 mins ago',
-      dealValue: 9000000,
-      stage: 'NEW'
-    },
-    {
-      id: 102,
-      customerName: 'Meera Patel',
-      buyer_name: 'Meera Patel',
-      phone: '+91 94280 11990',
-      buyer_phone: '9428011990',
-      propertyTitle: 'Prestige Skyline Penthouse',
-      budgetMin: 15000000,
-      budgetMax: 18000000,
-      location: 'SG Highway',
-      score: 92,
-      ai_intent_score: 92,
-      intent_category: 'HOT',
-      sla_status: 'MET',
-      source: 'WHATSAPP',
-      source_platform: 'whatsapp',
-      touchpoint: 'whatsapp_cost_sheet',
-      utm_campaign: 'LuxuryRealtyAds',
-      merged_inquiries_count: 1,
-      lastContacted: '2 hours ago',
-      dealValue: 16500000,
-      stage: 'NEW'
-    }
-  ],
-  ASSIGNED: [
-    {
-      id: 103,
-      customerName: 'Vikram Rajput',
-      buyer_name: 'Vikram Rajput',
-      phone: '+91 99090 33441',
-      buyer_phone: '9909033441',
-      propertyTitle: 'Godrej Palm Grove 2BHK',
-      budgetMin: 5000000,
-      budgetMax: 5500000,
-      location: 'Jagatpur',
-      score: 65,
-      ai_intent_score: 65,
-      intent_category: 'WARM',
-      sla_status: 'BREACHED',
-      source: 'DIRECT',
-      source_platform: 'web',
-      touchpoint: 'inquiry_form',
-      lastContacted: '22 mins ago',
-      dealValue: 5200000,
-      stage: 'ASSIGNED'
-    }
-  ],
-  CONTACTED: [
-    {
-      id: 104,
-      customerName: 'Dr. Ramesh Joshi',
-      buyer_name: 'Dr. Ramesh Joshi',
-      phone: '+91 97129 88712',
-      buyer_phone: '9712988712',
-      propertyTitle: 'Prestige Falcon City 4BHK',
-      budgetMin: 22000000,
-      budgetMax: 25000000,
-      location: 'South Bopal',
-      score: 78,
-      ai_intent_score: 78,
-      intent_category: 'HOT',
-      sla_status: 'MET',
-      source: 'CAMPAIGN',
-      source_platform: 'landing_page',
-      touchpoint: 'schedule_visit_form',
-      lastContacted: 'Called & Interested',
-      dealValue: 24000000,
-      stage: 'CONTACTED'
-    }
-  ],
+const EMPTY_BOARD = {
+  NEW: [],
+  ASSIGNED: [],
+  CONTACTED: [],
   QUALIFIED: [],
-  SITE_VISIT_SCHEDULED: [
-    {
-      id: 105,
-      customerName: 'Sunita Desai',
-      buyer_name: 'Sunita Desai',
-      phone: '+91 98980 44556',
-      buyer_phone: '9898044556',
-      propertyTitle: 'Iscon Platinum 3BHK',
-      budgetMin: 11000000,
-      budgetMax: 12000000,
-      location: 'Bopal Cross Roads',
-      score: 95,
-      ai_intent_score: 95,
-      intent_category: 'HOT',
-      sla_status: 'MET',
-      source: 'WALK_IN',
-      source_platform: 'direct',
-      touchpoint: 'office_walkin',
-      lastContacted: 'Site Visit Confirmed for Tomorrow 11 AM',
-      dealValue: 11500000,
-      stage: 'SITE_VISIT_SCHEDULED'
-    }
-  ],
+  SITE_VISIT_SCHEDULED: [],
   NEGOTIATION: [],
-  DEAL_WON: [
-    {
-      id: 106,
-      customerName: 'Harshil Shah',
-      buyer_name: 'Harshil Shah',
-      phone: '+91 98240 66789',
-      buyer_phone: '9824066789',
-      propertyTitle: 'Goyal Orchid 2BHK',
-      budgetMin: 6500000,
-      budgetMax: 7000000,
-      location: 'Makarba',
-      score: 100,
-      ai_intent_score: 100,
-      intent_category: 'HOT',
-      sla_status: 'MET',
-      source: 'WHATSAPP',
-      source_platform: 'whatsapp',
-      touchpoint: 'whatsapp_cost_sheet',
-      lastContacted: 'Agreement Registered',
-      dealValue: 6800000,
-      stage: 'DEAL_WON'
-    }
-  ],
-  LOST: []
+  DEAL_WON: [],
+  LOST: [],
 };
 
 export default function KanbanLeadBoard({
-  initialData = SAMPLE_LEADS,
+  initialData = null,
   onStageChange,
   onScheduleVisit,
   onRecordResponse,
   activeWorkspace = 'all' // 'agent', 'agency', 'builder', 'builder_team', 'all'
 }) {
-  const [boardData, setBoardData] = useState(initialData);
+  const [boardData, setBoardData] = useState(initialData || EMPTY_BOARD);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLead, setSelectedLead] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [workspaceFilter, setWorkspaceFilter] = useState(activeWorkspace);
+  const [disputeLead, setDisputeLead] = useState(null);
+
+  useEffect(() => {
+    if (initialData && typeof initialData === 'object') {
+      setBoardData({ ...EMPTY_BOARD, ...initialData });
+    } else {
+      setBoardData(EMPTY_BOARD);
+    }
+  }, [initialData]);
 
   const stages = Object.keys(STAGE_CONFIG);
 
@@ -531,6 +406,14 @@ export default function KanbanLeadBoard({
                             >
                               <Calendar className="w-3 h-3" />
                             </button>
+                            <button
+                              type="button"
+                              onClick={() => setDisputeLead(lead)}
+                              className="p-1 rounded-lg bg-muted hover:bg-rose-500/15 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              title="Report Invalid Lead"
+                            >
+                              <AlertTriangle className="w-3 h-3" />
+                            </button>
                           </div>
 
                           {/* Stage Selector Dropdown */}
@@ -561,6 +444,14 @@ export default function KanbanLeadBoard({
         onClose={() => setIsDrawerOpen(false)}
         onStageChange={(id, newSt) => handleMoveStage(selectedLead, newSt)}
         onRecordResponse={handleRecordResponseInBoard}
+      />
+
+      <ReportInvalidLeadModal
+        isOpen={Boolean(disputeLead)}
+        onClose={() => setDisputeLead(null)}
+        leadType="crm_lead"
+        leadId={disputeLead?.id}
+        leadLabel={disputeLead?.buyer_name || disputeLead?.name || ""}
       />
     </div>
   );

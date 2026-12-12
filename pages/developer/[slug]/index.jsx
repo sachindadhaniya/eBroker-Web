@@ -107,25 +107,31 @@ export default function DeveloperShowcasePage() {
           {/* Hero Banner */}
           <div className="relative bg-slate-900 text-white">
             <div className="absolute inset-0 opacity-25 overflow-hidden">
-              <Image
-                src={dev.cover_image || "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80"}
-                alt="Developer Cover"
-                fill
-                unoptimized
-                className="object-cover"
-              />
+              {dev.cover_image && (
+                <Image
+                  src={dev.cover_image}
+                  alt="Developer Cover"
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              )}
             </div>
             <div className="relative container mx-auto px-4 py-12 md:py-16">
               <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
                 <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-white p-2 shadow-xl border-2 border-emerald-500 flex items-center justify-center shrink-0">
-                  <Image
-                    src={dev.logo || "https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?auto=format&fit=crop&w=300&q=80"}
-                    alt={dev.company_name || dev.name || "Developer"}
-                    width={112}
-                    height={112}
-                    unoptimized
-                    className="w-full h-full object-contain rounded-xl"
-                  />
+                  {dev.logo ? (
+                    <Image
+                      src={dev.logo}
+                      alt={dev.company_name || dev.name || "Developer"}
+                      width={112}
+                      height={112}
+                      unoptimized
+                      className="w-full h-full object-contain rounded-xl"
+                    />
+                  ) : (
+                    <Building2 className="w-10 h-10 text-slate-400" />
+                  )}
                 </div>
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -293,14 +299,18 @@ export default function DeveloperShowcasePage() {
                           key={proj.id}
                           className="group border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition bg-white flex flex-col"
                         >
-                          <div className="relative h-44 bg-slate-100 overflow-hidden">
-                            <Image
-                              src={proj.image || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80"}
-                              alt={proj.title || "Project"}
-                              fill
-                              unoptimized
-                              className="object-cover group-hover:scale-105 transition duration-300"
-                            />
+                          <div className="relative h-44 bg-slate-100 overflow-hidden flex items-center justify-center">
+                            {proj.image ? (
+                              <Image
+                                src={proj.image}
+                                alt={proj.title || "Project"}
+                                fill
+                                unoptimized
+                                className="object-cover group-hover:scale-105 transition duration-300"
+                              />
+                            ) : (
+                              <Building2 className="w-10 h-10 text-slate-300" />
+                            )}
                             <span className="absolute top-2.5 left-2.5 px-2.5 py-1 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-medium rounded-md">
                               {proj.category?.category || "Residential"}
                             </span>
@@ -416,7 +426,12 @@ export default function DeveloperShowcasePage() {
                   <div className="space-y-2.5">
                     <button
                       onClick={() => {
-                        window.open(`https://wa.me/${(dev.phone || "912268902900").replace(/[^0-9]/g, '')}?text=Hi,%20I%20am%20inquiring%20about%20developments%20by%20${encodeURIComponent(dev.name)}.`, '_blank');
+                        const cleanPhone = (dev.phone || "").replace(/[^0-9]/g, '');
+                        if (!cleanPhone) {
+                          toast.error("Developer phone number is not available.");
+                          return;
+                        }
+                        window.open(`https://wa.me/${cleanPhone}?text=Hi,%20I%20am%20inquiring%20about%20developments%20by%20${encodeURIComponent(dev.name || dev.company_name || '')}.`, '_blank');
                       }}
                       className="w-full py-3 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition"
                     >

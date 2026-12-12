@@ -241,3 +241,40 @@ export const GET_COMMUNICATION_TEMPLATES = "v1/communication/templates";
 export const GET_BILLING_CONFIG = "v1/billing/config";
 export const APPLY_BILLING_COUPON = "v1/billing/coupons/apply";
 export const INITIATE_BILLING_CHECKOUT = "v1/billing/checkout/initiate";
+
+// Home Services Marketplace
+export const HOME_SERVICES_CATALOG = "v1/home-services/services";
+export const HOME_SERVICES_PROVIDERS = "v1/home-services/providers";
+export const HOME_SERVICES_PROVIDER_REGISTER = "v1/home-services/providers/register";
+export const HOME_SERVICES_PROVIDER_DASHBOARD = "v1/home-services/provider/dashboard";
+export const HOME_SERVICES_PROVIDER_PROFILE = "v1/home-services/provider/profile";
+export const HOME_SERVICES_PROVIDER_PACKAGES = "v1/home-services/provider/packages";
+export const HOME_SERVICES_INQUIRE = "v1/home-services/inquire";
+export const HOME_SERVICES_MY_INQUIRIES = "v1/home-services/my-inquiries";
+
+// Property Intelligence & Diligence
+export const INTELLIGENCE_CONFIG = "v1/intelligence/config";
+export const INTELLIGENCE_SUMMARY = "v1/intelligence/summary";
+export const RERA_VERIFY = "v1/rera/verify";
+export const RENT_AGREEMENT_FORMATS = "v1/rent-agreements/formats";
+
+// Group-Buy, Land Legal & CGDCR FSI
+export const GROUP_BUY_POOLS = "v1/group-buy/pools";
+export const GROUP_BUY_BASE = "v1/group-buy";
+export const CGDCR_FSI_CALCULATE = "v1/urban-planning/cgdcr-fsi";
+export const PLOT_PRICE_TOGGLE = "v1/properties/plot-price-toggle";
+export const PROPERTIES_V1_BASE = "v1/properties";
+
+// WP-5..WP-9 Monetization, Boosts, Banners, Callbacks, Disputes & AI Shorts
+export const MICRO_BOOST_SKUS = "v1/micro-boosts/skus";
+export const MICRO_BOOST_PURCHASE = "v1/micro-boosts/purchase";
+export const AD_BANNER_SLOTS = "v1/ad-banners/slots";
+export const AD_BANNER_BOOK = "v1/ad-banners/book";
+export const AD_BANNER_BASE = "v1/ad-banners";
+export const AD_BANNER_MY_ANALYTICS = "v1/ad-banners/my-analytics";
+export const CALLBACK_REQUEST = "v1/callbacks/request";
+export const CALLBACK_MY_REQUESTS = "v1/callbacks/my-requests";
+export const LEAD_DISPUTE = "v1/leads/dispute";
+export const LEAD_DISPUTES_LIST = "v1/leads/disputes";
+export const MARKETING_BLAST = "v1/marketing/blast";
+export const REELS_GENERATE_FROM_PROPERTY = "v1/reels/generate-from-property";

@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { store } from "@/redux/store";
 import { getApiHost } from "@/utils/apiBase";
 import dynamic from "next/dynamic";
 
@@ -54,16 +55,23 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
   });
   const [applying, setApplying] = useState(false);
 
+  const getAuthToken = () => store.getState()?.User?.jwtToken || null;
+
   const getHeaders = () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const token = getAuthToken();
     return {
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       "Content-Type": "application/json",
       Accept: "application/json",
     };
   };
 
   const fetchCommissions = async () => {
+    if (!getAuthToken()) {
+      setCommissions([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const apiUrl = getApiHost();
@@ -89,6 +97,11 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
   };
 
   const fetchEmpanelments = async () => {
+    if (!getAuthToken()) {
+      setEmpanelments([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const apiUrl = getApiHost();

@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { X, QrCode, ShieldCheck, MapPin, Calendar, Clock, Download, Share2, User, Building } from 'lucide-react';
 
 interface GatePassProps {
@@ -73,9 +74,12 @@ export const SiteVisitGatePassModal: React.FC<GatePassProps> = ({ isOpen, onClos
         <div className="p-6 space-y-6 text-center">
           {/* QR Container */}
           <div className="inline-block p-4 bg-muted/50 border-2 border-dashed border-primary/30 rounded-2xl shadow-inner relative">
-            <img
+            <Image
               src={qrUrl}
               alt="Site Visit QR Code"
+              width={176}
+              height={176}
+              unoptimized
               className="w-44 h-44 mx-auto object-contain rounded-lg bg-white p-1"
             />
             <div className="mt-2 text-[11px] font-mono font-bold text-muted-foreground tracking-wider">

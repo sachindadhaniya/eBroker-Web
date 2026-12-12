@@ -13,7 +13,10 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMe
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { changePropertyStatusApi, changeProjectStatusApi, deletePropertyApi, deleteProjectApi, getAddedPropertiesApi, getUserProjectsApi, getPackagesApi, getPaymentSettingsApi, renewListingApi } from "@/api/apiRoutes";
+import { changePropertyStatusApi, changeProjectStatusApi, deletePropertyApi, deleteProjectApi, getAddedPropertiesApi, getUserProjectsApi, getPackagesApi, getPaymentSettingsApi, renewListingApi, sendMarketingBlastApi } from "@/api/apiRoutes";
+import { Film, Megaphone, Rocket } from "lucide-react";
+import MicroBoostModal from "../advertisement/MicroBoostModal";
+import AiShortsCreatorModal from "../reels/AiShortsCreatorModal";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import { useTranslation } from "../context/TranslationContext";
@@ -194,6 +197,26 @@ const MyListings = () => {
     const [pendingPayAsYouGoAction, setPendingPayAsYouGoAction] = useState(null);
     const [statusFilter, setStatusFilter] = useState('');
     const [propertyTypeFilter, setPropertyTypeFilter] = useState('');
+    const [boostTarget, setBoostTarget] = useState(null);
+    const [shortsTarget, setShortsTarget] = useState(null);
+    const [blastingId, setBlastingId] = useState(null);
+
+    const handleBlastToBuyers = async (propertyId) => {
+        if (!propertyId || blastingId === propertyId) return;
+        setBlastingId(propertyId);
+        try {
+            const res = await sendMarketingBlastApi({ property_id: propertyId, channel: "whatsapp" });
+            if (!res?.error) {
+                toast.success(res?.message || t("blastSentSuccess") || "Marketing blast queued for matching buyers!");
+            } else {
+                toast.error(res?.message || t("somethingWentWrong") || "Failed to send blast.");
+            }
+        } catch (err) {
+            toast.error(err?.response?.data?.message || t("somethingWentWrong") || "Failed to send blast.");
+        } finally {
+            setBlastingId(null);
+        }
+    };
 
     const handleOpenStatusModal = (item) => {
         setSelectedListing(item);
@@ -734,6 +757,31 @@ const MyListings = () => {
                                                                             <span>{t("changeStatus")}</span>
                                                                         </DropdownMenuItem>
                                                                     )}
+                                                                    {activeTab === "properties" && (
+                                                                        <>
+                                                                            <DropdownMenuItem
+                                                                                className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg"
+                                                                                onClick={() => setBoostTarget(item)}
+                                                                            >
+                                                                                <Rocket className="h-4 w-4" />
+                                                                                <span>{t("boostListing") || "Boost Listing"}</span>
+                                                                            </DropdownMenuItem>
+                                                                            <DropdownMenuItem
+                                                                                className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg"
+                                                                                onClick={() => setShortsTarget(item)}
+                                                                            >
+                                                                                <Film className="h-4 w-4" />
+                                                                                <span>{t("generateAiShort") || "Generate AI Short"}</span>
+                                                                            </DropdownMenuItem>
+                                                                            <DropdownMenuItem
+                                                                                className="rtl:text-start px-3 py-2 flex items-center gap-2 text-sm cursor-pointer hover:primaryBgLight hover:primaryColor rounded-lg"
+                                                                                onClick={() => handleBlastToBuyers(item?.id)}
+                                                                            >
+                                                                                <Megaphone className="h-4 w-4" />
+                                                                                <span>{blastingId === item?.id ? (t("sending") || "Sending...") : (t("blastToBuyers") || "Blast to Buyers")}</span>
+                                                                            </DropdownMenuItem>
+                                                                        </>
+                                                                    )}
                                                                 </>
                                                             )}
                                                         </DropdownMenuContent>
@@ -1025,6 +1073,18 @@ const MyListings = () => {
                 websettings={webSettings}
                 onPaymentSuccess={handlePostPaymentRenew}
                 onPaymentFailed={clearPayAsYouGoFlow}
+            />
+
+            <MicroBoostModal
+                isOpen={Boolean(boostTarget)}
+                onClose={() => setBoostTarget(null)}
+                property={boostTarget}
+                onSuccess={() => listingsQuery.refetch()}
+            />
+            <AiShortsCreatorModal
+                isOpen={Boolean(shortsTarget)}
+                onClose={() => setShortsTarget(null)}
+                property={shortsTarget}
             />
         </div>
     )

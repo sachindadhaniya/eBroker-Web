@@ -115,8 +115,86 @@ const MetaData = ({
   const safeTwitterDescription = twitterDescription !== null ? (twitterDescription || safeOgDescription) : safeOgDescription;
   const safeTwitterImage = twitterImage || safeOgImage;
 
-  // Canonical URL should also include language parameter
-  const safeCanonicalUrl = canonicalUrl || safeOgUrl;
+  // Canonical URL should strip default ?lang= and enforce trailingSlash: true consistency
+  const languageState = store.getState()?.LanguageSettings;
+  const defaultLang = (languageState?.default_language || 'en').toLowerCase();
+  const availableLanguages = Array.isArray(languageState?.languages) ? languageState.languages : [];
+
+  const normalizeSeoUrl = (rawUrl) => {
+    if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
+    try {
+      const isAbsolute = /^https?:\/\//i.test(rawUrl);
+      if (isAbsolute || baseUrl) {
+        const parsed = isAbsolute ? new URL(rawUrl) : new URL(rawUrl, baseUrl);
+        if (parsed.searchParams.get('lang')?.toLowerCase() === defaultLang) {
+          parsed.searchParams.delete('lang');
+        }
+        if (
+          parsed.pathname &&
+          !parsed.pathname.endsWith('/') &&
+          !/\.[a-z0-9]{2,5}$/i.test(parsed.pathname)
+        ) {
+          parsed.pathname = `${parsed.pathname}/`;
+        }
+        return baseUrl || isAbsolute ? parsed.toString() : `${parsed.pathname}${parsed.search}`;
+      }
+
+      const [pathPart, queryPart = ''] = rawUrl.split('?');
+      const normalizedPath =
+        pathPart && !pathPart.endsWith('/') && !/\.[a-z0-9]{2,5}$/i.test(pathPart)
+          ? `${pathPart}/`
+          : pathPart;
+      if (!queryPart) return normalizedPath;
+      const params = new URLSearchParams(queryPart);
+      if (params.get('lang')?.toLowerCase() === defaultLang) {
+        params.delete('lang');
+      }
+      const qs = params.toString();
+      return qs ? `${normalizedPath}?${qs}` : normalizedPath;
+    } catch {
+      return rawUrl;
+    }
+  };
+
+  const safeCanonicalUrl = normalizeSeoUrl(canonicalUrl || safeOgUrl);
+
+  const hreflangAlternates = React.useMemo(() => {
+    if (!baseUrl || availableLanguages.length === 0) return [];
+    try {
+      const canonicalParsed = new URL(safeCanonicalUrl, baseUrl);
+      const langCodes = availableLanguages
+        .map((l) => (typeof l === 'string' ? l : l?.code)?.toLowerCase())
+        .filter(Boolean);
+      if (langCodes.length === 0) return [];
+
+      const segments = canonicalParsed.pathname.split('/').filter(Boolean);
+      const hasLangPrefix = segments.length > 0 && langCodes.includes(segments[0].toLowerCase());
+      const basePath = hasLangPrefix ? `/${segments.slice(1).join('/')}` : canonicalParsed.pathname;
+      const normalizedBasePath = basePath.endsWith('/') ? basePath : `${basePath}/`;
+
+      const items = langCodes.map((code) => {
+        const altUrl = new URL(canonicalParsed.toString());
+        altUrl.searchParams.delete('lang');
+        if (hasLangPrefix) {
+          altUrl.pathname = code === defaultLang ? normalizedBasePath : `/${code}${normalizedBasePath}`;
+        } else {
+          altUrl.pathname = normalizedBasePath;
+          if (code !== defaultLang) {
+            altUrl.searchParams.set('lang', code);
+          }
+        }
+        return { hrefLang: code, href: altUrl.toString() };
+      });
+
+      const defaultUrl = new URL(canonicalParsed.toString());
+      defaultUrl.searchParams.delete('lang');
+      defaultUrl.pathname = normalizedBasePath;
+      items.push({ hrefLang: 'x-default', href: defaultUrl.toString() });
+      return items;
+    } catch {
+      return [];
+    }
+  }, [baseUrl, availableLanguages, safeCanonicalUrl, defaultLang]);
 
   // Parse structured data if it's a string, handling both server-side (object) and client-side (string) cases
   let parsedStructuredData = structuredData;
@@ -168,6 +246,16 @@ const MetaData = ({
       {/* Canonical URL */}
       <link rel="canonical" href={safeCanonicalUrl} />
 
+      {/* Hreflang Alternates */}
+      {hreflangAlternates.map((alt) => (
+        <link
+          key={`hreflang-${alt.hrefLang}`}
+          rel="alternate"
+          hrefLang={alt.hrefLang}
+          href={alt.href}
+        />
+      ))}
+
       {/* Theme Color */}
       <meta name="theme-color" content={themeColor} />
 
@@ -185,7 +273,7 @@ const MetaData = ({
       {parsedStructuredData && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(parsedStructuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(parsedStructuredData).replace(/</g, "\\u003c") }}
           key="structured-data"
         />
       )}

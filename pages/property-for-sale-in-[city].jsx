@@ -3,12 +3,21 @@ import { useRouter } from 'next/router';
 import MetaData from '@/components/meta/MetaData';
 import PropertyList from '@/components/pagescomponents/PropertyList';
 import Breadcrumb from '@/components/breadcrumb/Breadcrumb';
+import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { createServerApiClient } from '@/api/serverApiClient';
+import { getValidAuthToken } from '@/utils/serverAuthToken';
+import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
+import { buildPropertyListFilters } from '@/utils/propertyListFilters';
+import { buildPropertyApiParams } from '@/utils/helperFunction';
+import { propertyListQueryDef } from '@/lib/propertyListQueries';
+import { resolvedLocaleQueryDef, resolvedCountryIdQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
 export default function PropertyForSaleInCityPage({ city, cityName, schemaData, canonicalUrl }) {
   const router = useRouter();
-  const rawCity = city || (typeof router?.query?.city === 'string' ? router.query.city : 'ahmedabad');
-  const effectiveCityName = cityName || (rawCity.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' '));
-  const effectiveCanonicalUrl = canonicalUrl || `https://square29.com/property-for-sale-in-${rawCity.toLowerCase()}`;
+  const rawCity = city || (typeof router?.query?.city === 'string' ? router.query.city : '');
+  const effectiveCityName = cityName || (rawCity ? rawCity.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '');
+  const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
+  const effectiveCanonicalUrl = canonicalUrl || (rawCity ? `${webUrl}/property-for-sale-in-${rawCity.toLowerCase()}` : null);
 
   const title = `Properties for Sale in ${effectiveCityName} — Flats, Plots & Villas | Square29`;
   const description = `Discover verified residential apartments, builder floors, plots, and luxury villas for sale in ${effectiveCityName}. 100% verified listings with zero brokerage owner options and RERA approved projects.`;
@@ -24,8 +33,8 @@ export default function PropertyForSaleInCityPage({ city, cityName, schemaData, 
         title={title}
         description={description}
         keywords={`property in ${effectiveCityName}, buy flat in ${effectiveCityName}, apartments for sale in ${effectiveCityName}, real estate in ${effectiveCityName}`}
-        pageName={`/property-for-sale-in-${rawCity}`}
-        canonical={effectiveCanonicalUrl}
+        pageName={`/property-for-sale-in-${rawCity}/`}
+        canonicalUrl={effectiveCanonicalUrl}
         structuredData={schemaData}
       />
 
@@ -75,14 +84,48 @@ export default function PropertyForSaleInCityPage({ city, cityName, schemaData, 
 let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
-    const { params } = context;
-    const rawCity = params?.city || 'ahmedabad';
+    const { params, query, req } = context;
+    const rawCity = params?.city || '';
     const cityName = rawCity
-      .split('-')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+      ? rawCity
+          .split('-')
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' ')
+      : '';
 
-    const canonicalUrl = `https://square29.com/property-for-sale-in-${rawCity.toLowerCase()}`;
+    const webUrl = (process.env.NEXT_PUBLIC_WEB_URL || '').replace(/\/+$/, '');
+    const canonicalUrl = rawCity ? `${webUrl}/property-for-sale-in-${rawCity.toLowerCase()}/` : '';
+
+    let lang = query?.lang || req?.cookies?.lang;
+    if (!lang) {
+      lang = (await fetchDefaultLocale()) || 'en';
+    }
+    const activeCountryId = req?.cookies?.country_id || '';
+    const authToken = getValidAuthToken(req);
+    const serverApi = createServerApiClient({ locale: lang, countryId: activeCountryId, authToken });
+
+    const filters = buildPropertyListFilters({
+      query,
+      isCityPage: true,
+      citySlug: rawCity,
+      lockedFilter: null,
+      locationData: {},
+    });
+    const apiParams = buildPropertyApiParams(filters, {
+      isCityPage: true,
+      citySlug: rawCity,
+      sortBy: '',
+      limit: 9,
+      offset: 0,
+    });
+
+    const dehydratedState = await ssrPrefetch([
+      propertyListQueryDef(apiParams, activeCountryId, lang, serverApi),
+      resolvedLocaleQueryDef(lang),
+      resolvedCountryIdQueryDef(activeCountryId),
+      webSettingsQueryDef(),
+      languageDataQueryDef(lang),
+    ]);
 
     const schemaData = {
       '@context': 'https://schema.org',
@@ -93,7 +136,7 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://square29.com/' },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${webUrl}/` },
           { '@type': 'ListItem', position: 2, name: `Properties for Sale in ${cityName}`, item: canonicalUrl },
         ],
       },
@@ -105,6 +148,8 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         cityName,
         canonicalUrl,
         schemaData,
+        dehydratedState,
+        lang,
       },
     };
   };

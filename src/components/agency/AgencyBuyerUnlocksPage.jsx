@@ -21,6 +21,7 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 import { getAgentDashboardActivePackagesApi, getAgentAppointmentsApi, unlockFreeListingLeadApi } from "@/api/apiRoutes";
 import api from "@/api/axiosMiddleware";
+import ReportInvalidLeadModal from "../leads/ReportInvalidLeadModal";
 
 export default function AgencyBuyerUnlocksPage() {
   const [credits, setCredits] = useState(25);
@@ -33,12 +34,9 @@ export default function AgencyBuyerUnlocksPage() {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [disputeLead, setDisputeLead] = useState(null);
 
-  const [fleetAgents] = useState([
-    { id: 1, name: "Rajesh Sharma" },
-    { id: 2, name: "Priya Patel" },
-    { id: 3, name: "Amitabh Verma" }
-  ]);
+  const [fleetAgents] = useState([]);
 
   const fetchRealData = async () => {
     setIsRefreshing(true);
@@ -48,10 +46,10 @@ export default function AgencyBuyerUnlocksPage() {
         if (pkgRes?.data && Array.isArray(pkgRes.data) && pkgRes.data.length > 0) {
           const activePkg = pkgRes.data[0];
           setPackageName(activePkg.translated_name || activePkg.name || "Agency Enterprise Tier");
-          const totalLimit = activePkg.property_limit || activePkg.package?.property_limit || 100;
-          const remaining = activePkg.remaining_property_limit ?? activePkg.remaining_limit ?? 75;
-          setTotalCredits(Number(totalLimit) || 100);
-          setCredits(Number(remaining) || 75);
+          const totalLimit = activePkg.property_limit || activePkg.package?.property_limit || 0;
+          const remaining = activePkg.remaining_property_limit ?? activePkg.remaining_limit ?? 0;
+          setTotalCredits(Number(totalLimit) || 0);
+          setCredits(Number(remaining) || 0);
         }
       } catch (e) {}
 
@@ -60,20 +58,21 @@ export default function AgencyBuyerUnlocksPage() {
         const res = await getAgentAppointmentsApi({ limit: "50", offset: "0" });
         if (res?.data && Array.isArray(res.data)) {
           realInquiries = res.data.map((item, idx) => {
-            const hasPhone = Boolean(item.user_mobile || item.customer?.mobile);
-            const fullPhone = item.user_mobile || item.customer?.mobile || "+91 98200 00000";
-            const masked = fullPhone.replace(/(\+?\d{2,4}\s?\d{2,3})\d{4,6}/, "$1 •••••");
+            const fullPhone = item.user_mobile || item.customer?.mobile || "";
+            const masked = fullPhone ? fullPhone.replace(/(\+?\d{2,4}\s?\d{2,3})\d{4,6}/, "$1 •••••") : "Not provided";
             return {
               id: item.id || idx + 1,
+              propertyId: item.property_id || item.property?.id || null,
+              buyerCustomerId: item.user_id || item.customer_id || item.customer?.id || null,
               name: item.user_name || item.customer?.name || "Verified Buyer Mandate",
               fullPhone: fullPhone,
               phone: masked,
               propertyTitle: item.property?.title || "Fleet Property Inquiry",
-              price: item.property?.price ? `₹${item.property.price}` : "Budget: ₹1.5 Cr+",
-              city: item.property?.city || item.meeting_type || "Premium Locality",
+              price: item.property?.price ? `₹${item.property.price}` : "Price on request",
+              city: item.property?.city || item.meeting_type || "—",
               unlocked: false,
               verifiedRera: true,
-              intentScore: 85 + (idx % 12),
+              intentScore: item.intent_score ?? null,
               date: item.created_at ? new Date(item.created_at).toLocaleDateString() : "Recent",
               assigned_agent: null
             };
@@ -106,10 +105,21 @@ export default function AgencyBuyerUnlocksPage() {
     }
 
     try {
-      if (selectedLead?.id) {
-        await unlockFreeListingLeadApi({ inquiry_id: selectedLead.id }).catch(() => {});
+      if (selectedLead?.propertyId && selectedLead?.buyerCustomerId) {
+        const res = await unlockFreeListingLeadApi({
+          property_id: selectedLead.propertyId,
+          buyer_customer_id: selectedLead.buyerCustomerId,
+          payment_method: "pay_as_you_go",
+        });
+        if (res?.error) {
+          toast.error(res?.message || "Failed to unlock buyer contact.");
+          return;
+        }
       }
-    } catch (e) {}
+    } catch (e) {
+      toast.error(e?.response?.data?.message || e?.message || "Failed to unlock buyer contact.");
+      return;
+    }
 
     setCredits((prev) => Math.max(0, prev - 1));
     setLeads((prev) =>
@@ -328,6 +338,16 @@ export default function AgencyBuyerUnlocksPage() {
                         <Phone className="w-3.5 h-3.5" />
                         Call
                       </a>
+
+                      <button
+                        type="button"
+                        onClick={() => setDisputeLead(lead)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        title="Report Invalid Lead"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        Report
+                      </button>
                     </>
                   ) : (
                     <button
@@ -392,6 +412,14 @@ export default function AgencyBuyerUnlocksPage() {
           </div>
         </div>
       )}
+
+      <ReportInvalidLeadModal
+        isOpen={Boolean(disputeLead)}
+        onClose={() => setDisputeLead(null)}
+        leadType="unlock_lead"
+        leadId={disputeLead?.id}
+        leadLabel={disputeLead?.name || disputeLead?.propertyTitle || ""}
+      />
     </div>
   );
 }

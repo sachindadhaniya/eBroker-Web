@@ -39,7 +39,11 @@ const ChangeStatusModal = ({ open, onOpenChange, propertyId, propertyType, onSta
             if (!res?.error) {
                 if (onStatusChanged) onStatusChanged();
                 onOpenChange(false);
-                toast.success(t(res.message) || t("statusUpdatedSuccessfully"));
+                if (res?.slot_released || res?.data?.slot_released) {
+                    toast.success(t("slotReleasedFeedback") || "Listing marked sold/rented & 1 reusable slot returned to your plan!");
+                } else {
+                    toast.success(t(res.message) || t("statusUpdatedSuccessfully"));
+                }
             } else {
                 toast.error(t(res?.message) || t("failedToUpdateStatus"));
             }

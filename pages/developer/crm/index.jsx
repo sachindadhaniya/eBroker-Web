@@ -2,21 +2,28 @@ import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import KanbanLeadBoard from '../../../src/components/crm/KanbanLeadBoard';
 import api from '@/api/axiosMiddleware';
-import { Users, Clock, Flame, RefreshCw, Plus, Filter } from 'lucide-react';
+import withRoleGuard from '@/hooks/withRoleGuard';
+import { Users, Clock, Flame, RefreshCw, Plus, Filter, AlertCircle } from 'lucide-react';
 
-export default function DeveloperCrmPage() {
+function DeveloperCrmPage() {
   const [loading, setLoading] = useState(false);
   const [boardData, setBoardData] = useState(null);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const fetchKanbanData = async () => {
     setLoading(true);
+    setErrorMsg('');
     try {
       const res = await api.get('v1/crm/leads/kanban');
       if (res.data?.data) {
         setBoardData(res.data.data);
+      } else {
+        setBoardData(null);
       }
     } catch (err) {
       console.error('Failed to load CRM board:', err);
+      setBoardData(null);
+      setErrorMsg(err?.response?.data?.message || 'Unable to load CRM leads. Please check your permissions.');
     } finally {
       setLoading(false);
     }
@@ -80,9 +87,16 @@ export default function DeveloperCrmPage() {
             </div>
           </div>
 
+          {errorMsg && (
+            <div className="flex items-center gap-2 p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium rounded-xl">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
           {/* Kanban Board */}
           <KanbanLeadBoard
-            initialData={boardData || undefined}
+            initialData={boardData}
             onStageChange={handleStageChange}
             onRecordResponse={handleRecordResponse}
           />
@@ -91,3 +105,9 @@ export default function DeveloperCrmPage() {
     </>
   );
 }
+
+export default withRoleGuard(
+  DeveloperCrmPage,
+  ['builder', 'builder_team', 'developer', 'agency', 'agent', 'admin'],
+  '/'
+);

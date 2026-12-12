@@ -32,8 +32,8 @@ export default function AgencyProfilePage() {
     city: userData?.city || "",
     address: userData?.address || "",
     about: userData?.about || "",
-    cin_number: "",
-    gstin: "",
+    cin_number: userData?.cin_number || "",
+    gstin: userData?.gstin || "",
     is_verified: Boolean(userData?.is_agency_verified)
   });
 
@@ -54,6 +54,8 @@ export default function AgencyProfilePage() {
           mobile: data.phone || data.mobile || prev.mobile,
           address: data.address || prev.address,
           about: data.about || prev.about,
+          cin_number: data.cin_number || prev.cin_number,
+          gstin: data.gstin || prev.gstin,
           is_verified: Boolean(data.status === "ACTIVE" || data.status === "APPROVED" || prev.is_verified)
         }));
       }
@@ -74,7 +76,9 @@ export default function AgencyProfilePage() {
         email: profile.email,
         phone: profile.mobile,
         address: profile.address,
-        about: profile.about
+        about: profile.about,
+        cin_number: profile.cin_number,
+        gstin: profile.gstin
       });
       setIsEditing(false);
       toast.success("Brokerage profile updated successfully!");

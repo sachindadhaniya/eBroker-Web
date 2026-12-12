@@ -3,8 +3,9 @@ import React, { useState } from "react";
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
 import AgencySidebar from "./AgencySidebar";
 import AgencyHeader from "./AgencyHeader";
+import withRoleGuard from "@/hooks/withRoleGuard";
 
-export default function AgencyLayout({ children }) {
+function AgencyLayout({ children }) {
   const [isMobile, setIsMobile] = useState(false);
 
   return (
@@ -34,4 +35,6 @@ export default function AgencyLayout({ children }) {
     </SidebarProvider>
   );
 }
+
+export default withRoleGuard(AgencyLayout, ["agency", "admin"], "/");
 

@@ -1191,7 +1191,9 @@ const MONTH_NAMES = [
 ];
 
 export const getFormattedDate = (date, t) => {
+  if (!date) return "";
   const dateObj = new Date(date);
+  if (Number.isNaN(dateObj.getTime())) return "";
   const day = dateObj.getUTCDate();
   const month = MONTH_NAMES[dateObj.getUTCMonth()];
   return `${t(month)} ${day}, ${dateObj.getUTCFullYear()}`; // e.g., January 1, 2025

@@ -12,9 +12,6 @@ import { useEffect, useRef, useState, startTransition } from "react";
 import { Toaster } from "react-hot-toast";
 import { Provider, useSelector } from "react-redux";
 import { QueryClient, QueryClientProvider, HydrationBoundary } from "@tanstack/react-query";
-import "react-phone-input-2/lib/style.css";
-import "leaflet/dist/leaflet.css";
-import { Public_Sans } from "next/font/google";
 import dynamic from "next/dynamic";
 import { isGoogleMapsProvider } from "@/utils/mapProvider";
 import { hasAdvertisingConsent, hasAnalyticsConsent } from "@/utils/cookieConsent";
@@ -34,12 +31,6 @@ const FCMProvider = dynamic(
   () => import("@/providers/FCMProvider"),
   { ssr: false }
 );
-
-const publicSans = Public_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800"],
-});
 
 const MapProviderAssets = () => {
   const webSettings = useSelector((state) => state.WebSetting?.data);
@@ -61,7 +52,7 @@ export default function App({ Component, pageProps }) {
   const [queryClient] = useState(() => new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: parseInt(process.env.NEXT_PUBLIC_API_STALE_TIME) || 0,
+        staleTime: parseInt(process.env.NEXT_PUBLIC_API_STALE_TIME) || 60_000,
         refetchOnWindowFocus: false,
         retry: 3,
       },
@@ -75,9 +66,7 @@ export default function App({ Component, pageProps }) {
     });
   }, []);
 
-  const [adConsentGranted, setAdConsentGranted] = useState(() =>
-    typeof window !== 'undefined' ? hasAdvertisingConsent() : false
-  );
+  const [adConsentGranted, setAdConsentGranted] = useState(false);
 
   useEffect(() => {
     setAdConsentGranted(hasAdvertisingConsent());
@@ -86,9 +75,7 @@ export default function App({ Component, pageProps }) {
     return () => window.removeEventListener('cookieConsentChanged', onConsentChange);
   }, []);
 
-  const [gaConsentGranted, setGaConsentGranted] = useState(() =>
-    typeof window !== 'undefined' ? hasAnalyticsConsent() : false
-  );
+  const [gaConsentGranted, setGaConsentGranted] = useState(false);
   const gaConsentRef = useRef(gaConsentGranted);
 
   useEffect(() => {
@@ -157,11 +144,6 @@ export default function App({ Component, pageProps }) {
     Router.events.on("routeChangeError", onRouteError)
     return () => Router.events.off("routeChangeError", onRouteError)
   }, [])
-
-  // Font (Vuexy Public Sans)
-  useEffect(() => {
-    document.body.classList.add(publicSans.className);
-  }, []);
 
   const router = useRouter();
   const [needsPannellum, setNeedsPannellum] = useState(false);

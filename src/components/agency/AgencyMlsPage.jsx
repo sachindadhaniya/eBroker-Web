@@ -22,19 +22,10 @@ export default function AgencyMlsPage() {
       setLoading(true);
       const res = await portalGet("agency/mls-posts");
       const list = res?.data || res || [];
-      if (Array.isArray(list) && list.length > 0) {
-        setMlsPosts(list);
-      } else {
-        // Fallback to local storage if API returned empty
-        const saved = localStorage.getItem("square29_agency_mls_posts");
-        setMlsPosts(saved ? JSON.parse(saved) : []);
-      }
+      setMlsPosts(Array.isArray(list) ? list : []);
     } catch (e) {
-      console.warn("MLS live fetch fallback:", e);
-      try {
-        const saved = localStorage.getItem("square29_agency_mls_posts");
-        setMlsPosts(saved ? JSON.parse(saved) : []);
-      } catch (err) {}
+      toast.error(e?.message || "Unable to load MLS posts.");
+      setMlsPosts([]);
     } finally {
       setLoading(false);
     }
@@ -64,25 +55,12 @@ export default function AgencyMlsPage() {
         commission_rate_pct: 2.0
       });
 
-      const newDeal = created || {
-        id: Date.now(),
-        post_code: "MLS-" + Math.floor(10000 + Math.random() * 90000),
-        post_type: postType,
-        title: postTitle,
-        city: postCity,
-        locality: "Prime Location",
-        price: postPrice.startsWith("₹") ? postPrice : `₹${postPrice}`,
-        brokerage_split: postSplit,
-        commission_rate_pct: 2.0,
-        agent_name: "Gujarat Agency",
-        connects_count: 0
-      };
+      if (!created) {
+        toast.error("Unable to broadcast deal. Please try again.");
+        return;
+      }
 
-      const updated = [newDeal, ...mlsPosts];
-      setMlsPosts(updated);
-      try {
-        localStorage.setItem("square29_agency_mls_posts", JSON.stringify(updated));
-      } catch (err) {}
+      setMlsPosts((prev) => [created, ...prev]);
 
       setPostTitle("");
       setPostPrice("");
@@ -105,10 +83,10 @@ export default function AgencyMlsPage() {
           return;
         }
       }
+      toast.error("Co-broking contact link is unavailable for this post.");
     } catch (e) {
-      console.warn("Connect fallback:", e);
+      toast.error(e?.message || "Unable to connect on this MLS post.");
     }
-    toast.success(`Connecting on ${post.brokerage_split || "50/50"} terms via WhatsApp.`);
   };
 
   const filteredPosts = mlsTab === "ALL" ? mlsPosts : mlsPosts.filter((p) => p.post_type === mlsTab);

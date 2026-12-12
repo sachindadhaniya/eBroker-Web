@@ -23,23 +23,23 @@ import { setCategories, setInitialLoadComplete } from "@/redux/slices/cacheSlice
 import withAuth from "../HOC/withAuth";
 import Header from "./Header";
 import Footer from "./Footer";
-import FullScreenSpinLoader from "../ui/loaders/FullScreenSpinLoader";
 // Service worker registration and the global foreground listener are handled by FCMProvider in pages/_app.js — no push notification wrapper needed here.
 
+import dynamic from "next/dynamic";
 import { useTranslation } from "../context/TranslationContext";
-import CookieComponent from "../cookie/Cookie";
-import PWAInstallButton from "../PWAInstallButton";
 import UnderMaintenance from "../under-maintenance/UnderMaintenance";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import SomethingWentWrong from "../error/SomethingWentWrong";
-import AiSmartMatchModal from "../ai/AiSmartMatchModal";
-import PropertyAiCopilotModal from "../ai/PropertyAiCopilotModal";
-import UnifiedAiFab from "../ai/UnifiedAiFab";
 import { Sparkles } from "lucide-react";
 import { updateUserProfile } from "@/redux/slices/authSlice";
 import { useResolvedLocale } from "@/hooks/useResolvedLocale";
-import { useHasRehydrated } from "@/hooks/useHasRehydrated";
+
+const CookieComponent = dynamic(() => import("../cookie/Cookie"), { ssr: false });
+const PWAInstallButton = dynamic(() => import("../PWAInstallButton"), { ssr: false });
+const AiSmartMatchModal = dynamic(() => import("../ai/AiSmartMatchModal"), { ssr: false });
+const PropertyAiCopilotModal = dynamic(() => import("../ai/PropertyAiCopilotModal"), { ssr: false });
+const UnifiedAiFab = dynamic(() => import("../ai/UnifiedAiFab"), { ssr: false });
 import {
   webSettingsQueryDef,
   languageDataQueryDef,
@@ -52,19 +52,9 @@ const Layout = ({ children }) => {
   const t = useTranslation();
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
-  const [isInitialLoading, setIsInitialLoading] = useState(false); // Only for initial app load
-  const [isRouteChanging, setIsRouteChanging] = useState(false); // Only for route changes
   const [isError, setIsError] = useState(false);
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
   const [isSmartMatchOpen, setIsSmartMatchOpen] = useState(false);
-
-  // Starts false on both server and the client's first render so SSR output matches exactly; only flips true after mount (effect below), keeping isPageNotReady from gating the very first paint (webSettings/language bootstrap can never be "ready" during SSR).
-  const [hasMounted, setHasMounted] = useState(false);
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-  const hasRehydrated = useHasRehydrated();
-  const isLoadCompleted = useSelector((state) => state.cacheData.initialLoadComplete); // Track if initial load finished
 
   // Get language settings from Redux
   const defaultLanguage = useSelector((state) => state.LanguageSettings?.default_language);
@@ -389,13 +379,6 @@ const Layout = ({ children }) => {
       // Mark this as the latest requested locale before awaiting anything, so an older in-flight request (e.g. a previous urlLocale) can detect it's been superseded once it resolves.
       latestLocaleRequestRef.current = targetLocale;
 
-      // fetchLanguageData bails out immediately (no fetch, no dispatch) when this is already true — exactly what redux-persist rehydration produces for a returning visitor. Flipping isInitialLoading on anyway would still bounce isPageNotReady false->true->false, unmounting/remounting {children} for no reason and double-firing every data-fetching effect underneath (e.g. get-added-properties, ad-banners in UserPropertyDetails). Only show the loader when a real fetch is about to happen.
-      const alreadyLoaded = targetLocale === activeLanguage && isLanguageLoaded;
-
-      // Only show loading for initial app load
-      if (!hasLoadedLanguageRef.current && !alreadyLoaded) {
-        setIsInitialLoading(true);
-      }
       try {
         await fetchLanguageData(targetLocale);
       } catch (error) {
@@ -406,7 +389,6 @@ const Layout = ({ children }) => {
       } finally {
         hasLoadedLanguageRef.current = true;
         dispatch(setInitialLoadComplete(true));
-        setIsInitialLoading(false);
       }
     };
 
@@ -414,28 +396,6 @@ const Layout = ({ children }) => {
 
     return () => {};
   }, [urlLocale, resolvedLocale, activeLanguage, isLanguageLoaded, fetchLanguageData, dispatch]);
-
-  // Safety timeout: Never let the full-screen loader block the user indefinitely if a background query stalls
-  const [loadTimeoutReached, setLoadTimeoutReached] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoadTimeoutReached(true);
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const isSsrBuild = process.env.NEXT_PUBLIC_SEO === "true";
-  const isPageNotReady =
-    !loadTimeoutReached &&
-    (isSsrBuild ? hasMounted : true) &&
-    (isInitialLoading ||
-      webSettingsQuery.isLoading ||
-      countriesQuery.isLoading ||
-      !isLanguageLoaded ||
-      !isFetched ||
-      !isLoadCompleted ||
-      // Without this, {children} can mount before redux-persist's rehydration lands, then a persisted slice (LanguageSettings, User, ...) changes value once rehydration completes — re-triggering every data-fetching effect in the page a second time (e.g. get-added-properties, ad-banners in UserPropertyDetails). Holding the mount until hasRehydrated guarantees no persisted value changes out from under it post-mount.
-      !hasRehydrated);
 
   if (underMaintenance) {
     return <UnderMaintenance />;
@@ -445,7 +405,6 @@ const Layout = ({ children }) => {
     return <SomethingWentWrong />;
   }
 
-  // {children} must stay mounted regardless of isPageNotReady once rendered. isPageNotReady is forced false on the very first render so SSR/first paint match; once hasMounted flips true it re-evaluates and can find webSettingsQuery/language still loading (any ssr:false page never gets SSR-prefetched data), flipping back to "not ready". Previously that rendered <FullScreenSpinLoader/> INSTEAD of {children}, unmounting/remounting the page and re-running every effect from scratch — a real duplicate-request bug (get-added-properties/ad-banners firing twice in UserPropertyDetails), not just a wasted render. FullScreenSpinLoader is a `fixed inset-0 z-50` opaque overlay, so rendering it alongside {children} instead looks identical with none of the remount cost.
   return (
     <>
       <Head>
@@ -456,21 +415,27 @@ const Layout = ({ children }) => {
           />
         )}
         {webSettings?.custom_css && (
-          <style id="homzen-custom-appearance-css" dangerouslySetInnerHTML={{ __html: webSettings.custom_css }} />
-        )}
-        {webSettings?.custom_header_js && (
-          <script id="homzen-custom-header-js" dangerouslySetInnerHTML={{ __html: webSettings.custom_header_js }} />
+          <style
+            id="homzen-custom-appearance-css"
+            dangerouslySetInnerHTML={{
+              __html: String(webSettings.custom_css)
+                .replace(/<\/style/gi, "")
+                .replace(/@import\b/gi, "")
+                .replace(/expression\s*\(/gi, "")
+                .replace(/behavior\s*:/gi, "")
+                .replace(/-moz-binding\s*:/gi, "")
+                .replace(/javascript\s*:/gi, "")
+                .replace(/vbscript\s*:/gi, "")
+                .replace(/data\s*:\s*text\/html/gi, ""),
+            }}
+          />
         )}
       </Head>
       <Header />
       <main className={`h-full ${isUserListingPages ? "" : "min-h-screen"} w-full`}>{children}</main>
       <Footer />
-      {webSettings?.custom_footer_js && (
-        <script id="homzen-custom-footer-js" dangerouslySetInnerHTML={{ __html: webSettings.custom_footer_js }} />
-      )}
       {allowCookies && <CookieComponent />}
       {process.env.NEXT_PUBLIC_PWA_ENABLED === "true" && <PWAInstallButton />}
-      {isPageNotReady && <FullScreenSpinLoader />}
       {/* Consolidated AI Assistant FAB Launcher & Modals */}
       <UnifiedAiFab
         onOpenSmartMatch={() => setIsSmartMatchOpen(true)}

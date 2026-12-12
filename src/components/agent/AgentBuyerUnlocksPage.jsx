@@ -21,6 +21,7 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 import { getAgentDashboardActivePackagesApi, getAgentAppointmentsApi, unlockFreeListingLeadApi } from "@/api/apiRoutes";
 import api from "@/api/axiosMiddleware";
+import ReportInvalidLeadModal from "../leads/ReportInvalidLeadModal";
 
 export default function AgentBuyerUnlocksPage() {
   const [credits, setCredits] = useState(0);
@@ -33,6 +34,7 @@ export default function AgentBuyerUnlocksPage() {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [disputeLead, setDisputeLead] = useState(null);
 
   const fetchRealData = async () => {
     setIsRefreshing(true);
@@ -43,19 +45,18 @@ export default function AgentBuyerUnlocksPage() {
         if (pkgRes?.data && Array.isArray(pkgRes.data) && pkgRes.data.length > 0) {
           const activePkg = pkgRes.data[0];
           setPackageName(activePkg.translated_name || activePkg.name || "Active Plan");
-          const totalLimit = activePkg.property_limit || activePkg.package?.property_limit || 50;
-          const remaining = activePkg.remaining_property_limit ?? activePkg.remaining_limit ?? 38;
-          setTotalCredits(Number(totalLimit) || 50);
+          const totalLimit = activePkg.property_limit || activePkg.package?.property_limit || 0;
+          const remaining = activePkg.remaining_property_limit ?? activePkg.remaining_limit ?? 0;
+          setTotalCredits(Number(totalLimit) || 0);
           setCredits(Number(remaining) || 0);
         } else {
-          // Free tier or default
-          setPackageName("Free Listing Tier");
-          setTotalCredits(5);
-          setCredits(3);
+          setPackageName("No Active Plan");
+          setTotalCredits(0);
+          setCredits(0);
         }
       } catch (e) {
-        setTotalCredits(5);
-        setCredits(3);
+        setTotalCredits(0);
+        setCredits(0);
       }
 
       // 2. Fetch real inquiries / leads for this agent
@@ -64,20 +65,19 @@ export default function AgentBuyerUnlocksPage() {
         const res = await getAgentAppointmentsApi({ limit: "50", offset: "0" });
         if (res?.data && Array.isArray(res.data)) {
           realInquiries = res.data.map((item, idx) => {
-            const hasPhone = Boolean(item.user_mobile || item.customer?.mobile);
-            const fullPhone = item.user_mobile || item.customer?.mobile || "+91 98000 00000";
-            const masked = fullPhone.replace(/(\+?\d{2,4}\s?\d{2,3})\d{4,6}/, "$1 •••••");
+            const fullPhone = item.user_mobile || item.customer?.mobile || "";
+            const masked = fullPhone ? fullPhone.replace(/(\+?\d{2,4}\s?\d{2,3})\d{4,6}/, "$1 •••••") : "Not provided";
             return {
               id: item.id || idx + 1,
               name: item.user_name || item.customer?.name || "Interested Buyer",
               maskedPhone: masked,
               fullPhone: fullPhone,
-              email: item.user_email || item.customer?.email || "buyer@square29.com",
+              email: item.user_email || item.customer?.email || "",
               locality: item.property?.city || item.meeting_type || "Direct Search",
               budget: item.property?.price ? `₹${item.property.price}` : "Budget on request",
               propertyInterest: item.property?.title || "Property Consultation",
               verificationType: "Verified Inquiry",
-              intentScore: "High Intent (90%)",
+              intentScore: item.intent_score || "Pending",
               unlocked: item.status === "confirmed",
               date: item.created_at ? new Date(item.created_at).toLocaleDateString() : "Recent"
             };
@@ -402,6 +402,14 @@ export default function AgentBuyerUnlocksPage() {
                           >
                             <MessageCircle className="w-4 h-4" />
                           </a>
+                          <button
+                            type="button"
+                            onClick={() => setDisputeLead(lead)}
+                            className="p-2 text-rose-600 dark:text-rose-400 bg-rose-500/10 rounded-xl hover:bg-rose-500/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            title="Report Invalid Lead"
+                          >
+                            <AlertTriangle className="w-4 h-4" />
+                          </button>
                         </div>
                       ) : (
                         <button
@@ -470,6 +478,14 @@ export default function AgentBuyerUnlocksPage() {
           </div>
         </div>
       )}
+
+      <ReportInvalidLeadModal
+        isOpen={Boolean(disputeLead)}
+        onClose={() => setDisputeLead(null)}
+        leadType="unlock_lead"
+        leadId={disputeLead?.id}
+        leadLabel={disputeLead?.name || disputeLead?.propertyTitle || ""}
+      />
     </div>
   );
 }

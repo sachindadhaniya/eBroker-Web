@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { 
   Building2, MapPin, Layers, ShieldCheck, FileText, Image as ImageIcon, 
   Sparkles, CheckCircle, ArrowRight, ArrowLeft, Upload, QrCode, 
@@ -59,8 +60,8 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
     total_units: initialData?.total_units || 120,
     launch_date: initialData?.launch_date || '2026-11-01',
     possession_date: initialData?.possession_date || '2028-12-31',
-    rera_number: initialData?.rera_number || 'PR/GJ/RAJKOT/RAJKOT/Others/RAA10023/251026',
-    rera_state_portal_url: initialData?.rera_state_portal_url || 'https://gujrera.gujarat.gov.in',
+    rera_number: initialData?.rera_number || '',
+    rera_state_portal_url: initialData?.rera_state_portal_url || '',
     rera_qr_code_url: initialData?.rera_qr_code_image || '',
     master_plan_url: initialData?.master_plan_image || '',
     brochure_url: initialData?.brochure_pdf || '',
@@ -495,7 +496,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
               <label className="cursor-pointer block">
                 {previews.rera_qr ? (
                   <div className="flex flex-col items-center">
-                    <img src={previews.rera_qr} alt="RERA QR Preview" className="w-36 h-36 object-contain rounded-xl border border-border shadow-md mb-3 bg-white p-1" />
+                    <Image src={previews.rera_qr} alt="RERA QR Preview" width={144} height={144} unoptimized className="w-36 h-36 object-contain rounded-xl border border-border shadow-md mb-3 bg-white p-1" />
                     <span className="text-xs text-primary font-semibold hover:underline">Click to change QR Code Image</span>
                   </div>
                 ) : (
@@ -531,7 +532,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
                 <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-2">Master Layout Plan</span>
                 <label className="cursor-pointer block border border-dashed border-border rounded-xl p-4 text-center">
                   {previews.master_plan ? (
-                    <img src={previews.master_plan} alt="Master Plan" className="h-28 mx-auto object-cover rounded-lg" />
+                    <Image src={previews.master_plan} alt="Master Plan" width={240} height={112} unoptimized className="h-28 w-auto mx-auto object-cover rounded-lg" />
                   ) : (
                     <div className="py-4">
                       <Upload className="w-6 h-6 text-muted-foreground mx-auto mb-1" />
@@ -579,7 +580,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
               <label className="block text-sm font-semibold text-foreground mb-1">Title / Banner Showcase Image *</label>
               <label className="cursor-pointer block border-2 border-dashed border-border rounded-2xl p-6 text-center hover:border-primary transition-colors">
                 {previews.image ? (
-                  <img src={previews.image} alt="Hero Banner Preview" className="h-44 mx-auto object-cover rounded-xl shadow-md" />
+                  <Image src={previews.image} alt="Hero Banner Preview" width={360} height={176} unoptimized className="h-44 w-auto mx-auto object-cover rounded-xl shadow-md" />
                 ) : (
                   <div>
                     <Upload className="w-8 h-8 text-muted-foreground mx-auto mb-2" />

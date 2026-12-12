@@ -5,6 +5,7 @@ import { useTranslation } from "../context/TranslationContext";
 import { useSelector } from "react-redux";
 import { useRouter } from "next/router";
 import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 import LoginModal from "../modal/LoginModal";
 import toast from "react-hot-toast";
 import { FaCheckCircle, FaLaptopHouse, FaHome, FaBuilding, FaStoreAlt, FaKey, FaArrowRight } from "react-icons/fa";

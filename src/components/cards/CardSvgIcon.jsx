@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { ReactSVG } from "react-svg";
 import { resolveMediaUrl } from "@/utils/apiBase";
 
@@ -60,9 +61,12 @@ export default function CardSvgIcon({
   // render via <img> which loads cross-origin SVGs/images without requiring CORS.
   if (!isSvgUrl(resolvedSrc) || isCrossOrigin || svgFailed) {
     return (
-      <img
+      <Image
         src={resolvedSrc}
         alt={alt}
+        width={24}
+        height={24}
+        unoptimized
         className={className}
         loading="lazy"
         onError={() => setImgFailed(true)}
@@ -99,9 +103,12 @@ export default function CardSvgIcon({
       }}
       onError={() => setSvgFailed(true)}
       fallback={() => (
-        <img
+        <Image
           src={resolvedSrc}
           alt={alt}
+          width={24}
+          height={24}
+          unoptimized
           className={className}
           loading="lazy"
           onError={() => setImgFailed(true)}

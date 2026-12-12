@@ -53,15 +53,16 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         const serverApi = createServerApiClient({ locale: lang });
         const pageName = `/property-details/${slugValue}/?lang=${lang}`;
 
-        const seoData = await fetchDataFromSeo(slugValue);
-
-        const dehydratedState = await ssrPrefetch([
-            propertyDetailQueryDef(slugValue, lang, serverApi),
-            propertyDetailAdBannersQueryDef({ activeCountryId }, serverApi),
-            resolvedLocaleQueryDef(lang),
-            resolvedCountryIdQueryDef(activeCountryId),
-            webSettingsQueryDef(),
-            languageDataQueryDef(lang),
+        const [seoData, dehydratedState] = await Promise.all([
+            fetchDataFromSeo(slugValue),
+            ssrPrefetch([
+                propertyDetailQueryDef(slugValue, lang, serverApi),
+                propertyDetailAdBannersQueryDef({ activeCountryId }, serverApi),
+                resolvedLocaleQueryDef(lang),
+                resolvedCountryIdQueryDef(activeCountryId),
+                webSettingsQueryDef(),
+                languageDataQueryDef(lang),
+            ]),
         ]);
 
         return {

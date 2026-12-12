@@ -88,7 +88,7 @@
     "postcss": "^8",
     "prettier": "^3.5.3",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5.9.3"
+    "typescript": "5.9.3"
   },
   "overrides": {
     "glob": "^10.4.6"

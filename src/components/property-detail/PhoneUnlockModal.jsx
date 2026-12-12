@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import axios from "axios";
 import { getApiBaseUrl } from "@/utils/apiBase";
 
@@ -9,7 +10,7 @@ export default function PhoneUnlockModal({
   onClose,
   propertyId,
   propertyTitle,
-  initialMaskedPhone = "+91 98765 *****",
+  initialMaskedPhone = "",
   sellerName = "Verified Seller",
   onContactUnlocked,
 }) {
@@ -19,6 +20,7 @@ export default function PhoneUnlockModal({
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [primeRequired, setPrimeRequired] = useState(false);
   const [unlockedData, setUnlockedData] = useState(null);
 
   if (!isOpen) return null;
@@ -73,7 +75,13 @@ export default function PhoneUnlockModal({
         setError(res.data.message || "Verification failed.");
       }
     } catch (err) {
-      if (err?.response?.status === 429) {
+      if (err?.response?.status === 403 && err?.response?.data?.prime_required) {
+        setPrimeRequired(true);
+        setError(
+          err?.response?.data?.message ||
+            "This is a Prime Exclusive owner listing. Upgrade to Buyer Prime to unlock direct owner contact."
+        );
+      } else if (err?.response?.status === 429) {
         setError("Daily contact unlock limit reached (15/day). Please try again tomorrow.");
       } else {
         setError(err?.response?.data?.message || "Invalid OTP code.");
@@ -112,9 +120,20 @@ export default function PhoneUnlockModal({
         {/* Content */}
         <div className="p-6">
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-destructive/15 text-destructive text-xs border border-destructive/30 flex items-center gap-2">
-              <span>⚠️</span>
-              <span>{error}</span>
+            <div className="mb-4 p-3 rounded-xl bg-destructive/15 text-destructive text-xs border border-destructive/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <span>⚠️</span>
+                <span>{error}</span>
+              </div>
+              {primeRequired && (
+                <Link
+                  href="/subscription-plan?tab=buyer"
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-400"
+                >
+                  Upgrade to Buyer Prime →
+                </Link>
+              )}
             </div>
           )}
 

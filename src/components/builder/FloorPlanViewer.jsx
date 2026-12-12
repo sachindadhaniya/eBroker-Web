@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { ZoomIn, ZoomOut, Maximize2, Download, Layers, Ruler, CheckCircle2 } from 'lucide-react';
 
 export default function FloorPlanViewer({ plans = [], onInquire }) {
@@ -118,10 +119,13 @@ export default function FloorPlanViewer({ plans = [], onInquire }) {
               className="w-full h-full flex items-center justify-center transition-transform duration-200 ease-out p-6 cursor-grab active:cursor-grabbing"
               style={{ transform: `scale(${zoomLevel})` }}
             >
-              <img
+              <Image
                 src={plan.image}
                 alt={plan.name}
-                className="max-h-full max-w-full object-contain rounded-lg filter drop-shadow-lg"
+                width={800}
+                height={600}
+                unoptimized
+                className="max-h-full max-w-full w-auto h-auto object-contain rounded-lg filter drop-shadow-lg"
               />
             </div>
           </div>

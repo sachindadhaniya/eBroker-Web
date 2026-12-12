@@ -9,9 +9,11 @@ import {
   CarouselNext,
 } from "@/components/ui/carousel";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import { useTranslation } from "../context/TranslationContext";
 import SubscriptionCard from "./SubscriptionCard";
 import SubscriptionSkeletonCard from "./SubscriptionSkeletonCard";
+import RequestCallbackCard from "../common/RequestCallbackCard";
 import {
   assignFreePackageApi, getPackagesApi,
   getAgentPackagesApi,
@@ -39,6 +41,9 @@ import {
   FaUserTie,
   FaUser,
   FaBriefcase,
+  FaTools,
+  FaCrown,
+  FaHome,
 } from "react-icons/fa";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { packagesQueryDef, agentPackagesQueryDef, paymentSettingsQueryDef } from "@/lib/subscriptionQueries";
@@ -76,6 +81,8 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
     return sortSubscriptionPackages(packagesQuery.data?.data, packagesQuery.data?.active_packages);
   });
   const [allFeatures, setAllFeatures] = useState(() => packagesQuery.data?.all_features || []);
+  const [payAsYouGoList, setPayAsYouGoList] = useState(() => packagesQuery.data?.pay_as_you_go || []);
+  const [payAsYouGoCredits, setPayAsYouGoCredits] = useState(() => packagesQuery.data?.user_pay_as_you_go_credits || {});
   const [loading, setLoading] = useState(() => !packagesQuery.data);
   const [priceData, setPriceData] = useState("");
   const [selectedPayAsYouGo, setSelectedPayAsYouGo] = useState(null);
@@ -86,12 +93,17 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
     if (panelType === "builder" || page === "become-builder" || page === "builder-packages" || qTab === "builder") return "builder";
     if (panelType === "agency" || page === "become-agency" || page === "agency-packages" || qTab === "agency") return "agency";
     if (panelType === "agent" || page === "become-agent" || page === "agent-packages" || qTab === "agent" || qTab === "dealer") return "agent";
+    if (qTab === "buyer") return "buyer";
+    if (qTab === "tenant") return "tenant";
+    if (qTab === "commercial") return "commercial";
     if (qTab === "user" || qTab === "owner") return "user";
     if (router?.pathname?.includes('/agency')) return "agency";
     if (router?.pathname?.includes('/builder')) return "builder";
     if (router?.pathname?.includes('/agent')) return "agent";
     return "user";
   });
+  const [ownerIntent, setOwnerIntent] = useState("ALL");
+  const [selectedGroupTiers, setSelectedGroupTiers] = useState({});
 
   const user = useSelector((state) => state.User?.data);
   const webSettings = useSelector((state) => state.WebSetting?.data);
@@ -175,14 +187,14 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
 
   // Resyncs local state whenever the packages query's data changes post-mount (a genuine client-side refetch, since page/queryKey is fixed per mount).
   useEffect(() => {
-    fetchPackages(activePlanTab);
-  }, [isUserLoggedIn, lang, activePlanTab, page]);
+    fetchPackages(activePlanTab, ownerIntent);
+  }, [isUserLoggedIn, lang, activePlanTab, ownerIntent, page]);
 
   useEffect(() => {
     if (packagesQuery.isError) setLoading(false);
   }, [packagesQuery.isError]);
 
-  const fetchPackages = async (selectedTab = activePlanTab) => {
+  const fetchPackages = async (selectedTab = activePlanTab, selectedIntent = ownerIntent) => {
     try {
       setLoading(true);
 
@@ -196,14 +208,31 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
         }
       } else {
         const effectiveTab = panelType || selectedTab;
-        const roleTarget = effectiveTab === "builder" ? "builder" : (effectiveTab === "agency" ? "agency" : (effectiveTab === "agent" || effectiveTab === "dealer" ? "agent" : "user"));
-        let res = await getPackagesApi({ user_type: roleTarget });
+        const roleTarget =
+          effectiveTab === "builder"
+            ? "builder"
+            : effectiveTab === "agency"
+              ? "agency"
+              : effectiveTab === "agent" || effectiveTab === "dealer"
+                ? "agent"
+                : effectiveTab === "buyer"
+                  ? "buyer"
+                  : effectiveTab === "tenant"
+                    ? "tenant"
+                    : effectiveTab === "commercial"
+                      ? "commercial"
+                      : "user";
+        const queryParams = { user_type: roleTarget };
+        if (roleTarget === "user" && selectedIntent && selectedIntent !== "ALL") {
+          queryParams.intent = selectedIntent;
+        }
+        let res = await getPackagesApi(queryParams);
         let packageData = res?.data || [];
         let allFeatures = res?.all_features || [];
         let allActivePackages = res?.active_packages || [];
 
-        // Only fallback if on user tab and no packages specifically returned
-        if (roleTarget === "user" && packageData.length === 0 && allActivePackages.length === 0) {
+        // Only fallback if on user tab without an intent filter and no packages specifically returned
+        if (roleTarget === "user" && (!selectedIntent || selectedIntent === "ALL") && packageData.length === 0 && allActivePackages.length === 0) {
           res = await getPackagesApi({ user_type: "user" });
           packageData = res?.data || [];
           allFeatures = res?.all_features || [];
@@ -227,6 +256,8 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
         // Set final sorted data
         setPackageData(sortedPackages);
         setAllFeatures(allFeatures);
+        setPayAsYouGoList(res?.pay_as_you_go || []);
+        setPayAsYouGoCredits(res?.user_pay_as_you_go_credits || {});
       }
 
       setLoading(false);
@@ -376,7 +407,7 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
     }
   };
 
-  // Handle online payment selection — directly triggers the payment handler
+  // Handle online payment selection — directly triggers the payment handler with synchronous billingMetadata
   const handleOnlinePayment = (selectedGateway, billingMetadata = {}) => {
     setShowPaymentSelection(false);
     if (billingMetadata && priceData) {
@@ -388,28 +419,28 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
 
     switch (selectedGateway) {
       case "stripe":
-        if (stripeActive) createPaymentIntent();
+        if (stripeActive) createPaymentIntent(billingMetadata);
         break;
       case "razorpay":
-        if (razorpayActive) handleRazorpayPayment();
+        if (razorpayActive) handleRazorpayPayment(billingMetadata);
         break;
       case "paystack":
-        if (payStackActive) handlePayStackPayment();
+        if (payStackActive) handlePayStackPayment(billingMetadata);
         break;
       case "paypal":
-        if (payPalActive) handlePaypalPayment();
+        if (payPalActive) handlePaypalPayment(billingMetadata);
         break;
       case "flutterwave":
-        if (FlutterwaveActive) handleFlutterwavePayment();
+        if (FlutterwaveActive) handleFlutterwavePayment(billingMetadata);
         break;
       case "cashfree":
-        if (cashFreeActive) handleCashfreePayment();
+        if (cashFreeActive) handleCashfreePayment(billingMetadata);
         break;
       case "phonepe":
-        if (phonepeActive) handlePhonepePayment();
+        if (phonepeActive) handlePhonepePayment(billingMetadata);
         break;
       case "midtrans":
-        if (midtransActive) handleMidtransPayment();
+        if (midtransActive) handleMidtransPayment(billingMetadata);
         break;
       default:
         console.error("Unknown payment gateway:", selectedGateway);
@@ -554,8 +585,81 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
                 <FaBuilding className={`h-4 w-4 ${activePlanTab === "builder" ? "primaryColor" : "text-muted-foreground"}`} />
                 <span>{t("builderPlans") || "Builder Plans"}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("buyer")}
+                className={`flex select-none items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-base ${
+                  activePlanTab === "buyer"
+                    ? "primaryColor border border-border bg-card shadow-soft-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <FaCrown className={`h-4 w-4 ${activePlanTab === "buyer" ? "primaryColor" : "text-muted-foreground"}`} />
+                <span>{t("buyerPrimePlans") || "Buyer Prime"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("tenant")}
+                className={`flex select-none items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-base ${
+                  activePlanTab === "tenant"
+                    ? "primaryColor border border-border bg-card shadow-soft-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <FaHome className={`h-4 w-4 ${activePlanTab === "tenant" ? "primaryColor" : "text-muted-foreground"}`} />
+                <span>{t("tenantPlans") || "Tenant Plans"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("commercial")}
+                className={`flex select-none items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-base ${
+                  activePlanTab === "commercial"
+                    ? "primaryColor border border-border bg-card shadow-soft-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <FaStore className={`h-4 w-4 ${activePlanTab === "commercial" ? "primaryColor" : "text-muted-foreground"}`} />
+                <span>{t("commercialPlans") || "Commercial"}</span>
+              </button>
+              <Link
+                href="/service-provider/subscription"
+                className="flex select-none items-center gap-2 rounded-xl border border-dashed border-primary/40 bg-primary/5 px-4 py-2.5 text-sm font-semibold text-primary transition-all hover:bg-primary/10 md:text-base"
+              >
+                <FaTools className="h-4 w-4" />
+                <span>{t("serviceProviderPlans") || "Service Providers"}</span>
+                <FaArrowRight className="h-3 w-3" />
+              </Link>
             </div>
           </div>
+
+          {/* Owner / User Intent Sub-Tabs (WP-2) */}
+          {activePlanTab === "user" && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <span className="text-xs font-semibold text-muted-foreground">
+                {t("listingIntent") || "Listing Intent:"}
+              </span>
+              {[
+                { key: "ALL", label: t("all") || "All" },
+                { key: "SELL", label: t("sell") || "Sell" },
+                { key: "RENT", label: t("rent") || "Rent" },
+                { key: "PG", label: t("pg") || "PG / Hostel" },
+                { key: "COMMERCIAL", label: t("commercial") || "Commercial" },
+              ].map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setOwnerIntent(item.key)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    ownerIntent === item.key
+                      ? "primaryBg text-white shadow-sm"
+                      : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -587,7 +691,13 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
                       ? (t("agencyPlans") || "Agency Plans")
                       : (activePlanTab === "agent" || activePlanTab === "dealer"
                         ? (t("agentPlans") || t("dealerPlans") || "Agent Plans")
-                        : (t("userPlans") || "User Plans")))}
+                        : (activePlanTab === "buyer"
+                          ? (t("buyerPrimePlans") || "Buyer Prime Plans")
+                          : (activePlanTab === "tenant"
+                            ? (t("tenantPlans") || "Tenant Plans")
+                            : (activePlanTab === "commercial"
+                              ? (t("commercialPlans") || "Commercial Plans")
+                              : (t("userPlans") || "User Plans"))))))}
                 </span>
                 <h1 className="text-2xl font-bold text-foreground md:text-3xl lg:text-4xl">
                   {activePlanTab === "builder"
@@ -596,7 +706,13 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
                       ? (t("agencyPlansHeadline") || "Enterprise solutions for real estate agencies")
                       : (activePlanTab === "agent" || activePlanTab === "dealer"
                         ? (t("dealerPlansHeadline") || "High-impact listing plans for real estate agents")
-                        : (t("userPlansHeadline") || "Affordable plans for individual property owners")))}
+                        : (activePlanTab === "buyer"
+                          ? (t("buyerPrimeHeadline") || "Unlock Prime Exclusive owner properties & early alerts")
+                          : (activePlanTab === "tenant"
+                            ? (t("tenantPlansHeadline") || "Zero-brokerage owner contacts for tenants")
+                            : (activePlanTab === "commercial"
+                              ? (t("commercialPlansHeadline") || "Dedicated plans for commercial offices, retail & warehouses")
+                              : (t("userPlansHeadline") || "Affordable plans for individual property owners"))))))}
                 </h1>
               </div>
             )}
@@ -629,15 +745,67 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
               renderEmptyState()
             )}
 
-            {/* Pay-As-You-Go Single Listing Credits (when subscription limit is reached) */}
+            {/* Pay-As-You-Go Single Listing & Add-On Credits */}
             {!isAgentSubscriptionSwiper && (() => {
-              const payAsYouGoItems = (packagesQuery.data?.pay_as_you_go || []).filter(
-                (item) => Number(item.status) === 1
-              );
-              if (payAsYouGoItems.length === 0) return null;
+              const rawPayAsYouGo = Array.isArray(payAsYouGoList)
+                ? payAsYouGoList
+                : (packagesQuery.data?.pay_as_you_go || []);
+              const payAsYouGoItems = rawPayAsYouGo.filter((item) => Number(item.status) === 1);
+              const creditEntries = Object.entries(payAsYouGoCredits || {}).filter(([, count]) => Number(count) > 0);
+              const currencySymbol = webSettings?.currency_symbol || "$";
+
+              if (payAsYouGoItems.length === 0 && creditEntries.length === 0) {
+                return null;
+              }
+
+              const handleBuyPayAsYouGo = (addon) => {
+                if (!isUserLoggedIn) {
+                  setShowModal(true);
+                  return;
+                }
+                if (webSettings?.demo_mode && user?.is_demo_user) {
+                  Swal.fire({
+                    title: t("oops"),
+                    text: t("notAllowdDemo"),
+                    icon: "warning",
+                    showCancelButton: false,
+                    customClass: {
+                      confirmButton: "Swal-confirm-buttons",
+                      cancelButton: "Swal-cancel-buttons",
+                    },
+                    confirmButtonText: t("ok"),
+                  });
+                  return;
+                }
+                if (!(hasActiveOnlinePayment() || bankTransferActive)) {
+                  Swal.fire({
+                    title: t("oops"),
+                    text: t("noPaymentActive") || "No payment method is active",
+                    icon: "warning",
+                    showCancelButton: false,
+                    customClass: {
+                      confirmButton: "Swal-confirm-buttons",
+                      cancelButton: "Swal-cancel-buttons",
+                    },
+                    confirmButtonText: t("ok"),
+                  }).then(() => {
+                    router.push(`/contact-us/?lang=${lang}`);
+                  });
+                  return;
+                }
+                trackEvent("begin_checkout", {
+                  plan_id: addon?.id,
+                  price: addon?.price,
+                  item_category: "pay_as_you_go",
+                });
+                setSelectedPayAsYouGo(addon);
+                setPriceData(addon);
+                setShowPaymentSelection(true);
+              };
+
               return (
                 <div className="w-full rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <span className="text-xs font-bold uppercase tracking-wider text-primary">
                         {t("payAsYouGo") || "Pay As You Go"}
@@ -646,46 +814,125 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
                         {t("needMoreListings") || "Listing Limit Reached? Add Single Listings Anytime"}
                       </h3>
                     </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {payAsYouGoItems.map((addon) => (
-                      <div
-                        key={addon.id}
-                        className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm"
-                      >
-                        <div>
-                          <div className="text-sm font-bold text-foreground capitalize">
-                            {addon.name || `${addon.type} Listing Credit`}
-                          </div>
-                          <div className="mt-0.5 text-xs text-muted-foreground">
-                            {addon.type === "project"
-                              ? t("payAsYouGoDescriptionProject")
-                              : t("payAsYouGoDescription")}
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-3">
-                          <span className="text-lg font-extrabold text-primary">
-                            {webSettings?.currency_symbol || "₹"}{addon.price}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!isUserLoggedIn) {
-                                setShowModal(true);
-                                return;
-                              }
-                              setSelectedPayAsYouGo(addon);
-                              setPriceData(addon);
-                              setShowPaymentSelection(true);
-                            }}
-                            className="primaryBg rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                    {creditEntries.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-muted-foreground">
+                          {t("activeCredits") || "Your Credits:"}
+                        </span>
+                        {creditEntries.map(([creditType, count]) => (
+                          <span
+                            key={creditType}
+                            className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
                           >
-                            {t("buyNow") || "Buy Credit"}
-                          </button>
-                        </div>
+                            {creditType.replace(/_/g, " ")}: {count}
+                          </span>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
+                  {payAsYouGoItems.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      {t("noPayAsYouGoAvailable") || "No pay-as-you-go credit packs are currently available."}
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      {(() => {
+                        const groupedMap = new Map();
+                        payAsYouGoItems.forEach((item) => {
+                          const gKey = item.group_key || `single-${item.id}`;
+                          if (!groupedMap.has(gKey)) groupedMap.set(gKey, []);
+                          groupedMap.get(gKey).push(item);
+                        });
+                        return Array.from(groupedMap.entries()).map(([gKey, tiers]) => {
+                          const selectedTierId = selectedGroupTiers[gKey];
+                          const addon =
+                            tiers.find((item) => String(item.id) === String(selectedTierId)) ||
+                            tiers[0];
+                          const creditsCount = Number(addon.credits) || 1;
+                          const durationDays = Number(addon.duration_days) || 30;
+                          const listingDurationDays = addon.listing_duration_days
+                            ? Number(addon.listing_duration_days)
+                            : null;
+                          return (
+                            <div
+                              key={gKey}
+                              className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center"
+                            >
+                              <div className="space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-bold text-foreground capitalize">
+                                    {addon.name || `${addon.type} Listing Credit`}
+                                  </span>
+                                  {addon.user_type && addon.user_type !== "all" && (
+                                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase text-primary">
+                                      {t(addon.user_type) || addon.user_type}
+                                    </span>
+                                  )}
+                                  {tiers.length > 1 && (
+                                    <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                                      {t("sachetPack") || "Sachet Pack"}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                  {addon.description ||
+                                    (addon.type === "project"
+                                      ? t("payAsYouGoDescriptionProject")
+                                      : t("payAsYouGoDescription"))}
+                                </p>
+                                {tiers.length > 1 && (
+                                  <div className="pt-1">
+                                    <select
+                                      aria-label={t("selectTier") || "Select tier"}
+                                      value={addon.id}
+                                      onChange={(e) =>
+                                        setSelectedGroupTiers((prev) => ({
+                                          ...prev,
+                                          [gKey]: e.target.value,
+                                        }))
+                                      }
+                                      className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+                                    >
+                                      {tiers.map((tier) => (
+                                        <option key={tier.id} value={tier.id}>
+                                          {tier.tier_label || tier.name || `${tier.credits} Credits`} — {currencySymbol}{tier.price}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                )}
+                                <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-muted-foreground">
+                                  <span className="rounded bg-muted px-2 py-0.5">
+                                    {creditsCount} {creditsCount === 1 ? (t("credit") || "Credit") : (t("credits") || "Credits")}
+                                  </span>
+                                  <span className="rounded bg-muted px-2 py-0.5">
+                                    {t("packValidity") || "Pack Validity"}: {durationDays} {t("days") || "Days"}
+                                  </span>
+                                  {listingDurationDays && (
+                                    <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">
+                                      {t("listingLiveDuration") || "Listing Live"}: {listingDurationDays} {t("days") || "Days"}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                                <span className="text-lg font-extrabold text-primary">
+                                  {currencySymbol}{addon.price}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleBuyPayAsYouGo(addon)}
+                                  className="primaryBg rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                                >
+                                  {t("buyNow") || "Buy Credit"}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        });
+                      })()}
+                    </div>
+                  )}
                 </div>
               );
             })()}
@@ -978,6 +1225,16 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
                     </div>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {!isAgentSubscriptionSwiper && page === "subscription-plan" && (
+              <div className="w-full">
+                <RequestCallbackCard
+                  source={`subscription_${activePlanTab}`}
+                  title={t("needHelpChoosingPlan") || "Not sure which plan fits your portfolio?"}
+                  subtitle={t("requestCallbackSubtitle") || "Talk to our dedicated real estate relationship manager for custom pricing and enterprise onboarding."}
+                />
               </div>
             )}
 

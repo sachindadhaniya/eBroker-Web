@@ -6,13 +6,13 @@ import { getApiBaseUrl } from '@/utils/apiBase';
 export default function GlobalComplianceAndWhiteLabelPanel() {
   const [packs, setPacks] = useState([]);
   const [countryCode, setCountryCode] = useState('IN');
-  const [price, setPrice] = useState('10000000');
+  const [price, setPrice] = useState('');
   const [isForeignBuyer, setIsForeignBuyer] = useState(false);
   const [calcResult, setCalcResult] = useState(null);
 
-  const [brandName, setBrandName] = useState('Skyline Global Realty');
-  const [tenantSlug, setTenantSlug] = useState('skyline-global');
-  const [customDomain, setCustomDomain] = useState('portal.skylineglobal.example');
+  const [brandName, setBrandName] = useState('');
+  const [tenantSlug, setTenantSlug] = useState('');
+  const [customDomain, setCustomDomain] = useState('');
   const [primaryColor, setPrimaryColor] = useState('#0453fb');
   const [tenantRes, setTenantRes] = useState(null);
 

@@ -513,10 +513,19 @@ const AllListings = () => {
     location?.isLocationCleared,
   ]);
 
+  const safeSlug = resolvedSlug || slug || "";
+  const capitalizedSlug = safeSlug ? `${safeSlug.charAt(0).toUpperCase()}${safeSlug.slice(1)}` : "";
+  const breadcrumbTitle =
+    safeSlug === "agents"
+      ? t("allAgents")
+      : capitalizedSlug
+        ? t(`all${capitalizedSlug}`)
+        : t("all");
+
   return (
     <div>
       <NewBreadcrumb
-        title={slug === "agents" ? t("allAgents") : t(`all${slug?.charAt(0)?.toUpperCase() + slug?.slice(1)}`)}
+        title={breadcrumbTitle}
         items={breadCrumbItems}
       />
       <section

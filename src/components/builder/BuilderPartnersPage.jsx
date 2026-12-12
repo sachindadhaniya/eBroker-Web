@@ -16,6 +16,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { store } from "@/redux/store";
 import { getApiHost } from "@/utils/apiBase";
 
 export default function BuilderPartnersPage() {
@@ -58,10 +59,12 @@ export default function BuilderPartnersPage() {
     notes: "",
   });
 
+  const getAuthToken = () => store.getState()?.User?.jwtToken || null;
+
   const getHeaders = () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const token = getAuthToken();
     return {
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       "Content-Type": "application/json",
       Accept: "application/json",
     };
@@ -75,6 +78,11 @@ export default function BuilderPartnersPage() {
     }).format(val || 0);
 
   const fetchPartners = async () => {
+    if (!getAuthToken()) {
+      setPartners([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const apiUrl = getApiHost();

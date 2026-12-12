@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { FiLayers, FiCheck, FiPrinter } from 'react-icons/fi';
 
 export default function PropertyFloorPlanTabs({ property }) {
@@ -126,12 +127,15 @@ export default function PropertyFloorPlanTabs({ property }) {
         {/* Blueprint Visual Preview */}
         <div className="md:col-span-2 flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-4">
           <div className="relative w-full max-h-72 overflow-hidden rounded-lg flex items-center justify-center">
-            <img
+            <Image
               src={currentPlan.image}
               alt={currentPlan.title}
-              className="max-h-64 object-contain transition-transform duration-300 hover:scale-105"
+              width={600}
+              height={400}
+              unoptimized
+              className="max-h-64 w-auto object-contain transition-transform duration-300 hover:scale-105"
               onError={(e) => {
-                e.target.src = '/assets/images/default-floor-plan.svg';
+                e.currentTarget.src = '/assets/images/default-floor-plan.svg';
               }}
             />
           </div>

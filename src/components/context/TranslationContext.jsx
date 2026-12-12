@@ -1,5 +1,5 @@
-import { getTranslationByLocale } from "@/utils/translation";
-import React, { createContext, useContext } from "react";
+import { getTranslationByLocale, loadTranslationByLocale } from "@/utils/translation";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import { languageDataQueryDef } from "@/lib/siteQueries";
@@ -35,28 +35,44 @@ export const TranslationProvider = ({ children }) => {
   const activeLanguage = reduxActiveLanguage || ssrResolvedLocale;
 
   const languageDataQuery = useQuery(languageDataQueryDef(activeLanguage));
+  const [localFallback, setLocalFallback] = useState(() => getTranslationByLocale(currentLocale));
 
-  const t = (label) => {
-    // First try to use translations from Redux
-    if (translations && translations[label]) {
-      return translations[label];
-    }
+  useEffect(() => {
+    let active = true;
+    loadTranslationByLocale(currentLocale).then((data) => {
+      if (active && data) {
+        setLocalFallback(data);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentLocale]);
 
-    // Fall back to the languageData query every migrated page prefetches server-side (src/lib/siteQueries.js): covers the gap before Redux's client-only language bootstrap completes, so SSR output and the matching initial client render show real localized text instead of English or a raw key.
-    const ssrTranslations = languageDataQuery.data?.file_name;
-    if (ssrTranslations && ssrTranslations[label]) {
-      return ssrTranslations[label];
-    }
+  const ssrTranslations = languageDataQuery.data?.file_name;
 
-    // Fallback to local translations if Redux translations are missing
-    const localTranslations = getTranslationByLocale(currentLocale);
-    if (localTranslations && localTranslations[label]) {
-      return localTranslations[label];
-    }
+  const t = useCallback(
+    (label) => {
+      // First try to use translations from Redux
+      if (translations && translations[label]) {
+        return translations[label];
+      }
 
-    // Return the label itself as last resort
-    return label;
-  };
+      // Fall back to the languageData query every migrated page prefetches server-side (src/lib/siteQueries.js): covers the gap before Redux's client-only language bootstrap completes, so SSR output and the matching initial client render show real localized text instead of English or a raw key.
+      if (ssrTranslations && ssrTranslations[label]) {
+        return ssrTranslations[label];
+      }
+
+      // Fallback to lazy-loaded local translations if Redux translations are missing
+      if (localFallback && localFallback[label]) {
+        return localFallback[label];
+      }
+
+      // Return the label itself as last resort
+      return label;
+    },
+    [translations, ssrTranslations, localFallback]
+  );
 
   return (
     <TranslationContext.Provider value={t}>

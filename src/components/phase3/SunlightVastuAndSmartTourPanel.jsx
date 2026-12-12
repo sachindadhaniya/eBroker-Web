@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function SunlightVastuAndSmartTourPanel() {
-  const [floorNumber, setFloorNumber] = useState('12');
+  const [floorNumber, setFloorNumber] = useState('');
   const [facingDeg, setFacingDeg] = useState('90');
   const [month, setMonth] = useState('6');
   const [simResult, setSimResult] = useState(null);
   const [loadingSim, setLoadingSim] = useState(false);
 
-  const [buyerName, setBuyerName] = useState('Aarav Mehta');
+  const [buyerName, setBuyerName] = useState('');
   const [kycVerified, setKycVerified] = useState(true);
   const [passData, setPassData] = useState(null);
   const [pinInput, setPinInput] = useState('');

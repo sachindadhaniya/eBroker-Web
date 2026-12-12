@@ -330,8 +330,20 @@ export const createAllPaymentIntentApi = async ({
   platform_type = "",
   payment_method = "",
   checkout_mode = "",
+  buyer_state = "",
+  buyer_gstin = "",
+  coupon_code = "",
 }) => {
-  const formData = createFilteredFormData({ package_id, pay_as_you_go_id, platform_type, payment_method, checkout_mode });
+  const formData = createFilteredFormData({
+    package_id,
+    pay_as_you_go_id,
+    platform_type,
+    payment_method,
+    checkout_mode,
+    buyer_state,
+    buyer_gstin,
+    coupon_code,
+  });
   const res = await api.post(apiEndpoints.CREATE_PAYMENT_INTENT, formData);
   return res.data;
 };
@@ -784,8 +796,22 @@ export const downloadPaymentReceiptApi = async ({
 };
 
 // 49. Initiate Bank Transfer
-export const initiateBankTransferApi = async ({ package_id = "", file, pay_as_you_go_id = "" }) => {
-  const formData = createFilteredFormData({ package_id, file, pay_as_you_go_id });
+export const initiateBankTransferApi = async ({
+  package_id = "",
+  file,
+  pay_as_you_go_id = "",
+  buyer_state = "",
+  buyer_gstin = "",
+  coupon_code = "",
+}) => {
+  const formData = createFilteredFormData({
+    package_id,
+    file,
+    pay_as_you_go_id,
+    buyer_state,
+    buyer_gstin,
+    coupon_code,
+  });
   const res = await api.post(apiEndpoints.INITIATE_BANK_TRANSFER, formData);
   return res.data;
 };
@@ -3054,5 +3080,236 @@ export const applyBillingCouponApi = async ({ code, amount }) => {
 
 export const initiateBillingCheckoutApi = async (data = {}) => {
   const res = await api.post(apiEndpoints.INITIATE_BILLING_CHECKOUT, data);
+  return res.data;
+};
+
+/**
+ * Advanced Home Services Marketplace APIs
+ */
+export const getHomeServicesCatalogApi = async (params = {}) => {
+  const cleanParams = getFilteredParams(params);
+  const res = await api.get(apiEndpoints.HOME_SERVICES_CATALOG, { params: cleanParams });
+  return res.data;
+};
+
+export const getHomeServicesProvidersApi = async (params = {}) => {
+  const cleanParams = getFilteredParams(params);
+  const res = await api.get(apiEndpoints.HOME_SERVICES_PROVIDERS, { params: cleanParams });
+  return res.data;
+};
+
+export const getHomeServiceProviderDetailApi = async (id) => {
+  const res = await api.get(`${apiEndpoints.HOME_SERVICES_PROVIDERS}/${id}`);
+  return res.data;
+};
+
+export const submitHomeServiceInquiryApi = async (data = {}) => {
+  const formData = createFilteredFormData(data);
+  const res = await api.post(apiEndpoints.HOME_SERVICES_INQUIRE, formData);
+  return res.data;
+};
+
+/**
+ * Property Intelligence & Diligence Hub APIs
+ */
+export const getIntelligenceConfigApi = async () => {
+  const res = await api.get(apiEndpoints.INTELLIGENCE_CONFIG);
+  return res.data;
+};
+
+export const getIntelligenceSummaryApi = async (params = {}) => {
+  const cleanParams = getFilteredParams(params);
+  const res = await api.get(apiEndpoints.INTELLIGENCE_SUMMARY, { params: cleanParams });
+  return res.data;
+};
+
+export const verifyReraRegistrationApi = async (params = {}) => {
+  const cleanParams = getFilteredParams(params);
+  const res = await api.get(apiEndpoints.RERA_VERIFY, { params: cleanParams });
+  return res.data;
+};
+
+export const getRentAgreementFormatsApi = async (params = {}) => {
+  const cleanParams = getFilteredParams(params);
+  const res = await api.get(apiEndpoints.RENT_AGREEMENT_FORMATS, { params: cleanParams });
+  return res.data;
+};
+
+/**
+ * Group-Buy Pools, Land Legal & CGDCR FSI APIs
+ */
+export const getGroupBuyPoolsApi = async (params = {}) => {
+  const cleanParams = getFilteredParams(params);
+  const res = await api.get(apiEndpoints.GROUP_BUY_POOLS, { params: cleanParams });
+  return res.data;
+};
+
+export const joinGroupBuyPoolApi = async (poolId, data = {}) => {
+  const formData = createFilteredFormData(data);
+  const res = await api.post(`${apiEndpoints.GROUP_BUY_BASE}/${poolId}/join`, formData);
+  return res.data;
+};
+
+export const calculateCgdcrFsiApi = async (data = {}) => {
+  const formData = createFilteredFormData(data);
+  const res = await api.post(apiEndpoints.CGDCR_FSI_CALCULATE, formData);
+  return res.data;
+};
+
+export const calculatePlotPriceToggleApi = async (data = {}) => {
+  const formData = createFilteredFormData(data);
+  const res = await api.post(apiEndpoints.PLOT_PRICE_TOGGLE, formData);
+  return res.data;
+};
+
+export const getPropertyLandLegalCardApi = async (propertyId) => {
+  const res = await api.get(`${apiEndpoints.PROPERTIES_V1_BASE}/${propertyId}/land-legal-card`);
+  return res.data;
+};
+
+export const getMyHomeServiceInquiriesApi = async () => {
+  const res = await api.get(apiEndpoints.HOME_SERVICES_MY_INQUIRIES);
+  return res.data;
+};
+
+export const registerHomeServiceProviderApi = async (data = {}) => {
+  const normalized = { ...data };
+  if (Array.isArray(data.categories)) {
+    normalized.categories = data.categories.join(",");
+    if (!normalized.category && data.categories.length > 0) {
+      normalized.category = data.categories[0];
+    }
+  }
+  const formData = createFilteredFormData(normalized);
+  const res = await api.post(apiEndpoints.HOME_SERVICES_PROVIDER_REGISTER, formData);
+  return res.data;
+};
+
+export const getProviderDashboardApi = async (params = {}) => {
+  const cleanParams = getFilteredParams(params);
+  const res = await api.get(apiEndpoints.HOME_SERVICES_PROVIDER_DASHBOARD, {
+    params: cleanParams,
+  });
+  return res.data;
+};
+
+export const updateProviderLeadStatusApi = async (leadId, payload = {}) => {
+  const formData = createFilteredFormData(payload);
+  const res = await api.post(
+    `v1/home-services/provider/leads/${leadId}/status`,
+    formData
+  );
+  return res.data;
+};
+
+export const updateProviderProfileApi = async (payload = {}) => {
+  const normalized = { ...payload, _method: "PUT" };
+  if (payload.is_active !== undefined) {
+    normalized.is_active = payload.is_active ? "1" : "0";
+  }
+  if (Array.isArray(payload.packages_json)) {
+    normalized.packages_json = JSON.stringify(payload.packages_json);
+  }
+  if (Array.isArray(payload.services_offered)) {
+    normalized.services_offered = JSON.stringify(payload.services_offered);
+  }
+  if (Array.isArray(payload.categories)) {
+    normalized.categories = JSON.stringify(payload.categories);
+    normalized.categories_json = JSON.stringify(payload.categories);
+    if (!normalized.category && payload.categories.length > 0) {
+      normalized.category = payload.categories[0];
+    }
+  }
+  const formData = createFilteredFormData(normalized);
+  const res = await api.post(apiEndpoints.HOME_SERVICES_PROVIDER_PROFILE, formData);
+  return res.data;
+};
+
+export const getProviderPackagesApi = async () => {
+  const res = await api.get(apiEndpoints.HOME_SERVICES_PROVIDER_PACKAGES);
+  return res.data;
+};
+
+export const subscribeProviderPackageApi = async (packageId, payload = {}) => {
+  const formData = createFilteredFormData(payload);
+  const res = await api.post(
+    `${apiEndpoints.HOME_SERVICES_PROVIDER_PACKAGES}/${packageId}/subscribe`,
+    formData
+  );
+  return res.data;
+};
+
+/**
+ * WP-5..WP-9 Monetization, Micro-Boosts, Banner Ads, Callbacks, Disputes & AI Shorts
+ */
+export const getMicroBoostSkusApi = async () => {
+  const res = await api.get(apiEndpoints.MICRO_BOOST_SKUS);
+  return res.data;
+};
+
+export const purchaseMicroBoostApi = async (payload = {}) => {
+  const formData = createFilteredFormData(payload);
+  const res = await api.post(apiEndpoints.MICRO_BOOST_PURCHASE, formData);
+  return res.data;
+};
+
+export const getAdBannerSlotsApi = async () => {
+  const res = await api.get(apiEndpoints.AD_BANNER_SLOTS);
+  return res.data;
+};
+
+export const bookAdBannerApi = async (payload = {}) => {
+  const formData = createFilteredFormData(payload);
+  const res = await api.post(apiEndpoints.AD_BANNER_BOOK, formData);
+  return res.data;
+};
+
+export const trackAdBannerEventApi = async (bannerId, event = "impression") => {
+  const formData = createFilteredFormData({ event });
+  const res = await api.post(`${apiEndpoints.AD_BANNER_BASE}/${bannerId}/track`, formData);
+  return res.data;
+};
+
+export const getMyAdBannerAnalyticsApi = async () => {
+  const res = await api.get(apiEndpoints.AD_BANNER_MY_ANALYTICS);
+  return res.data;
+};
+
+export const requestCallbackApi = async (payload = {}) => {
+  const formData = createFilteredFormData(payload);
+  const res = await api.post(apiEndpoints.CALLBACK_REQUEST, formData);
+  return res.data;
+};
+
+export const getMyCallbackRequestsApi = async () => {
+  const res = await api.get(apiEndpoints.CALLBACK_MY_REQUESTS);
+  return res.data;
+};
+
+export const submitLeadDisputeApi = async (payload = {}) => {
+  const formData = createFilteredFormData(payload);
+  const res = await api.post(apiEndpoints.LEAD_DISPUTE, formData);
+  return res.data;
+};
+
+export const getMyLeadDisputesApi = async () => {
+  const res = await api.get(apiEndpoints.LEAD_DISPUTES_LIST);
+  return res.data;
+};
+
+export const sendMarketingBlastApi = async (payload = {}) => {
+  const formData = createFilteredFormData(payload);
+  const res = await api.post(apiEndpoints.MARKETING_BLAST, formData);
+  return res.data;
+};
+
+export const generateAiReelFromPropertyApi = async (payload = {}) => {
+  const formData = createFilteredFormData(payload);
+  const res = await api.post(apiEndpoints.REELS_GENERATE_FROM_PROPERTY, formData);
+  return res.data;
+};
+
+export const getBookingTdsLedgerApi = async (bookingId) => {
+  const res = await api.get(`v1/tax/bookings/${bookingId}/tds-ledger`);
   return res.data;
 };

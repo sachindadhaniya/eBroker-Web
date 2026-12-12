@@ -39,6 +39,8 @@ import Swal from 'sweetalert2';
 import successMark from '@/assets/SuccessTick.gif';
 import { checkPackageAvailable } from '@/utils/checkPackages/checkPackage';
 import { PackageTypes } from '@/utils/checkPackages/packageTypes';
+import { useQuery } from '@tanstack/react-query';
+import { packagesQueryDef } from '@/lib/subscriptionQueries';
 import PayAsYouGoModal from '@/components/modal/PayAsYouGoModal';
 import PaymentSelectionModalWrapper from '@/components/modal/PaymentSelectionModalWrapper';
 import { AiOutlineClose } from 'react-icons/ai';
@@ -46,6 +48,35 @@ import { FiAlertCircle, FiArrowLeft, FiArrowRight, FiCheck, FiSave } from 'react
 import { HiOutlineSquares2X2 } from 'react-icons/hi2';
 import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
 import useUnsavedGuard from "@/hooks/useUnsavedGuard";
+
+const ActiveListingDurationBanner = () => {
+    const t = useTranslation();
+    const { data: pkgRes } = useQuery({ ...packagesQueryDef(), staleTime: 60_000 });
+    const activePkg = (pkgRes?.active_packages || []).find((p) => p?.is_active) || null;
+    if (!activePkg && !pkgRes?.user_pay_as_you_go_credits) return null;
+
+    const liveLabel = activePkg?.list_duration_type === "Custom" && activePkg?.custom_duration
+        ? `${activePkg.custom_duration} ${t("days") || "Days"}`
+        : activePkg?.list_duration_type || null;
+
+    if (!liveLabel) return null;
+
+    return (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-foreground">
+            <span className="font-semibold text-primary">
+                {activePkg?.name}:
+            </span>
+            <span>
+                {t("listingLiveDuration") || "Listing Live Duration"}: <strong>{liveLabel}</strong>
+            </span>
+            {Boolean(activePkg?.allows_reusable_slots) && (
+                <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300">
+                    {t("reusableSlots") || "Reusable Slots"}
+                </span>
+            )}
+        </div>
+    );
+};
 
 const AddProperty = () => {
     const router = useRouter();
@@ -1469,6 +1500,7 @@ const AddProperty = () => {
                                 </div>
                             )}
                         </div>
+                        <ActiveListingDurationBanner />
 
                         {/* Step Body Content */}
                         <div id="listing-step-body" className="w-full flex-1 flex flex-col justify-start items-start gap-3 sm:gap-4 scroll-mt-24">

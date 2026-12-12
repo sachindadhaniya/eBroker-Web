@@ -4,21 +4,21 @@ import { useSelector } from "react-redux";
 import { IoClose } from "react-icons/io5";
 import { BiMoneyWithdraw } from "react-icons/bi";
 import { FaRegClock } from "react-icons/fa";
-import { useRouter } from "next/router";
 
 const PayAsYouGoModal = ({ isOpen, onClose, payAsYouGoData, onContinuePayment, onViewMorePlans, isProject = false, isProcessing = false }) => {
   const t = useTranslation();
-  const router = useRouter();
-  const isAgentRoute = router?.asPath?.includes("/agent");
 
   const currencySymbol = useSelector(
     (state) => state?.WebSetting?.data?.currency_symbol || "$"
   );
 
   if (!isOpen) return null;
-  if (payAsYouGoData?.length === 0 && isAgentRoute) {
-    router?.replace(isAgentRoute ? `/agent/packages?lang=${router?.query?.lang}` : `/user/packages?lang=${router?.query?.lang}`);
-  }
+
+  const durationDays =
+    Number(payAsYouGoData?.duration_days) ||
+    (Number(payAsYouGoData?.duration) > 0
+      ? Math.ceil(Number(payAsYouGoData.duration) / 24)
+      : 30);
 
   return (
     <div
@@ -65,7 +65,7 @@ const PayAsYouGoModal = ({ isOpen, onClose, payAsYouGoData, onContinuePayment, o
                 <div className="flex items-center gap-2">
                   <FaRegClock size={18} className="text-primary shrink-0" />
                   <p className="text-sm font-medium text-muted-foreground">
-                    {t("yourListingWillExpireIn")} <span className="font-semibold text-primary">30</span> {t("days")}
+                    {t("yourListingWillExpireIn")} <span className="font-semibold text-primary">{durationDays}</span> {t("days")}
                   </p>
                 </div>
                 <div>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
 import api from "@/api/axiosMiddleware";
+import { portalGet, portalPost } from "@/api/portalApi";
 import { 
   Briefcase, 
   Users, 
@@ -58,17 +59,6 @@ export default function AgencyEnterpriseDashboard() {
 
   // Load MLS posts and agency data
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("square29_agency_mls_posts");
-      if (saved) {
-        setMlsPosts(JSON.parse(saved));
-      } else {
-        setMlsPosts([]);
-      }
-    } catch (e) {
-      setMlsPosts([]);
-    }
-
     async function loadAgencyData() {
       try {
         const res = await api.get("v1/portal/agency/dashboard");
@@ -76,7 +66,15 @@ export default function AgencyEnterpriseDashboard() {
           setDashboardData(res.data.data);
         }
       } catch (err) {
-        // Fallback to logged-in user profile
+        toast.error(err?.message || "Unable to load agency dashboard data.");
+      }
+
+      try {
+        const posts = await portalGet("agency/mls-posts");
+        const list = posts?.data || posts || [];
+        setMlsPosts(Array.isArray(list) ? list : []);
+      } catch (err) {
+        setMlsPosts([]);
       }
     }
     loadAgencyData();
@@ -91,9 +89,9 @@ export default function AgencyEnterpriseDashboard() {
   };
 
   const quota = {
-    total_pooled_listings: dashboardData?.quota?.total_pooled_listings || 50,
+    total_pooled_listings: dashboardData?.quota?.total_pooled_listings || 0,
     used_pooled_listings: dashboardData?.quota?.used_pooled_listings || 0,
-    remaining_quota: dashboardData?.quota?.remaining_quota || 50
+    remaining_quota: dashboardData?.quota?.remaining_quota || 0
   };
 
   const metrics = {
@@ -107,42 +105,50 @@ export default function AgencyEnterpriseDashboard() {
     Math.round(((quota.used_pooled_listings || 0) / Math.max(1, quota.total_pooled_listings || 50)) * 100)
   );
 
-  const handleCreateMlsPost = (e) => {
+  const handleCreateMlsPost = async (e) => {
     e.preventDefault();
     if (!postTitle || !postPrice) {
       toast.error("Please enter deal title and price.");
       return;
     }
 
-    const newDeal = {
-      id: Date.now(),
-      post_code: "MLS-" + Math.floor(10000 + Math.random() * 90000),
-      post_type: postType,
-      title: postTitle,
-      city: postCity,
-      locality: "Prime Location",
-      price: postPrice.startsWith("₹") ? postPrice : `₹${postPrice}`,
-      brokerage_split: postSplit,
-      commission_rate_pct: 2.0,
-      agent_name: agency.name,
-      agency_name: agency.name,
-      connects_count: 0
-    };
-
-    const updated = [newDeal, ...mlsPosts];
-    setMlsPosts(updated);
+    const numericPrice = parseFloat(String(postPrice).replace(/[^0-9.]/g, "")) || 0;
     try {
-      localStorage.setItem("square29_agency_mls_posts", JSON.stringify(updated));
-    } catch (err) {}
+      const created = await portalPost("agency/mls-posts", {
+        post_type: postType,
+        title: postTitle,
+        city: postCity,
+        price: numericPrice,
+        brokerage_split: postSplit,
+        commission_rate_pct: 2.0,
+      });
+      if (!created) {
+        toast.error("Unable to broadcast MLS deal. Please try again.");
+        return;
+      }
 
-    setPostTitle("");
-    setPostPrice("");
-    setBroadcastModalOpen(false);
-    toast.success("MLS deal broadcasted successfully across verified agency network!");
+      setMlsPosts((prev) => [created, ...prev]);
+      setPostTitle("");
+      setPostPrice("");
+      setBroadcastModalOpen(false);
+      toast.success("MLS deal broadcasted successfully across verified agency network!");
+    } catch (err) {
+      toast.error(err?.message || "Failed to broadcast MLS deal.");
+    }
   };
 
-  const handleConnectMls = (post) => {
-    toast.success(`Connecting with ${post.agent_name} on ${post.brokerage_split} terms via WhatsApp.`);
+  const handleConnectMls = async (post) => {
+    try {
+      const res = await portalPost(`agency/mls-posts/${post.id}/pitch`);
+      if (res?.whatsapp_url) {
+        window.open(res.whatsapp_url, "_blank");
+        toast.success(`Connecting with ${post.agent_name} on ${post.brokerage_split} terms.`);
+      } else {
+        toast.error("Co-broking contact link is unavailable for this post.");
+      }
+    } catch (err) {
+      toast.error(err?.message || "Unable to connect on this MLS post.");
+    }
   };
 
   const filteredPosts = mlsTab === "ALL" ? mlsPosts : mlsPosts.filter((p) => p.post_type === mlsTab);

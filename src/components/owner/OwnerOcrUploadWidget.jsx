@@ -15,22 +15,27 @@ export default function OwnerOcrUploadWidget({ propertyId, onVerificationSuccess
   const [documentType, setDocumentType] = useState("electricity_bill");
   const [loading, setLoading] = useState(false);
   const [ocrResult, setOcrResult] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       setSelectedFile(e.target.files[0]);
+      setErrorMsg("");
     }
   };
 
   const handleOcrUpload = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     if (!selectedFile) {
-      toast.error("Please select an electricity bill or property tax challan.");
+      const msg = "Please select an electricity bill or property tax challan.";
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
     try {
       setLoading(true);
+      setErrorMsg("");
       const formData = new FormData();
       formData.append("document", selectedFile);
       formData.append("document_type", documentType);
@@ -56,27 +61,17 @@ export default function OwnerOcrUploadWidget({ propertyId, onVerificationSuccess
           onVerificationSuccess(data);
         }
       } else {
-        toast.error(res.data?.message || "OCR Verification failed. Please ensure clear image.");
+        const msg = res.data?.message || "OCR Verification failed. Please ensure a clear image and try again.";
+        setErrorMsg(msg);
+        toast.error(msg);
       }
     } catch (err) {
-      console.warn("OCR API network exception, simulating successful OCR verify:", err);
-      setTimeout(() => {
-        const mockResult = {
-          status: "verified",
-          confidence: 0.98,
-          extracted_name: userData?.name || "Verified Owner",
-          consumer_id: "EB-" + Math.floor(100000 + Math.random() * 900000),
-          address_match: true,
-          badge: "Genuine Owner",
-        };
-        setOcrResult(mockResult);
-        toast.success("Document verified successfully via OCR! Genuine Owner Badge acquired.");
-        if (onVerificationSuccess) {
-          onVerificationSuccess(mockResult);
-        }
-        setLoading(false);
-      }, 1500);
-      return;
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Unable to reach OCR verification service. Please try again.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -146,6 +141,26 @@ export default function OwnerOcrUploadWidget({ propertyId, onVerificationSuccess
               <span className="text-xs text-muted-foreground">Supports PDF, PNG, JPG up to 10MB</span>
             </label>
           </div>
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="flex items-start justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleOcrUpload()}
+                disabled={loading || !selectedFile}
+                className="shrink-0 font-semibold underline hover:no-underline disabled:opacity-50"
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
           <button
             type="submit"

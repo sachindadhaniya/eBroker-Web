@@ -69,20 +69,6 @@ const BecomeBuilderForm = () => {
         }
     }, [isBuilderFormPending, isBuilderFormApproved, lang]);
 
-    useEffect(() => {
-        if (builderVerificationFormValuesQuery.data?.values && !isDataLoaded) {
-            const initialData = {};
-            builderVerificationFormValuesQuery.data.values.forEach(item => {
-                const name = item.verify_form?.name;
-                if (name) {
-                    initialData[name] = item.value;
-                }
-            });
-            setFormData(initialData);
-            setIsDataLoaded(true);
-        }
-    }, [builderVerificationFormValuesQuery.data, isDataLoaded]);
-
     // Transform API response into steps grouped by sections
     const steps = useMemo(() => {
         if (!formQuery.data || !Array.isArray(formQuery.data)) return [];
@@ -92,11 +78,12 @@ const BecomeBuilderForm = () => {
             const fields = Array.isArray(section.builder_verification_forms)
                 ? section.builder_verification_forms.map(field => ({
                     id: field.id,
+                    formKey: `${section.id}_${field.id}`,
                     name: field.name,
                     label: field.translated_name || field.name,
                     type: field.field_type || 'text',
                     placeholder: field.placeholder || `Enter ${field.translated_name || field.name}`,
-                    required: field.required === 1 || field.required === true,
+                    required: field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
                     form_fields_values: field.form_fields_values || [],
                 }))
                 : [];
@@ -109,10 +96,30 @@ const BecomeBuilderForm = () => {
         });
     }, [formQuery.data]);
 
+    useEffect(() => {
+        if (builderVerificationFormValuesQuery.data?.values && !isDataLoaded && steps.length > 0) {
+            const valuesById = {};
+            builderVerificationFormValuesQuery.data.values.forEach(item => {
+                const id = item.verify_form?.id ?? item.builder_verification_form_id;
+                if (id != null) valuesById[id] = item.value;
+            });
+            const initialData = {};
+            steps.forEach(step => {
+                step.fields.forEach(field => {
+                    if (Object.prototype.hasOwnProperty.call(valuesById, field.id)) {
+                        initialData[field.formKey] = valuesById[field.id];
+                    }
+                });
+            });
+            setFormData(initialData);
+            setIsDataLoaded(true);
+        }
+    }, [builderVerificationFormValuesQuery.data, steps, isDataLoaded]);
+
     const isLastStep = stepIndex === steps.length - 1;
 
     const getFieldValue = (field) => {
-        const value = formData[field.name];
+        const value = formData[field.formKey];
 
         if (field.type === 'checkbox') {
             return Array.isArray(value) ? value.join(',') : '';
@@ -125,27 +132,27 @@ const BecomeBuilderForm = () => {
         return value ?? '';
     };
 
-    // Validate a list of fields and return an errors map { fieldName: errorMessage }
+    // Validate a list of fields and return an errors map { fieldKey: errorMessage }
     const buildErrors = (fields) => {
         const newErrors = {};
         for (const field of fields) {
             if (!field.required) continue;
             if (field.type === 'checkbox') {
-                const rawValue = formData[field.name];
+                const rawValue = formData[field.formKey];
                 if (!Array.isArray(rawValue) || rawValue.length === 0) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired")}`;
+                    newErrors[field.formKey] = `${field.label} ${t("isRequired")}`;
                 }
             } else if (field.type === 'file') {
                 const value = getFieldValue(field);
                 if (!value) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired")}`;
+                    newErrors[field.formKey] = `${field.label} ${t("isRequired")}`;
                 }
             } else if (field.type === 'toggle') {
                 // toggles are boolean – skip required check
             } else {
                 const value = getFieldValue(field);
                 if (value === '' || value === null || value === undefined) {
-                    newErrors[field.name] = `${field.label} ${t("isRequired")}`;
+                    newErrors[field.formKey] = `${field.label} ${t("isRequired")}`;
                 }
             }
         }

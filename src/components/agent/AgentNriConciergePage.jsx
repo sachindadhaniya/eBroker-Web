@@ -29,16 +29,8 @@ export default function AgentNriConciergePage() {
   const [loadingTours, setLoadingTours] = useState(true);
   const [submittingTour, setSubmittingTour] = useState(false);
 
-  // Real-time interbank currency rates relative to 1 INR
-  const [rates, setRates] = useState({
-    USD: 0.0118,
-    AED: 0.0433,
-    GBP: 0.0093,
-    EUR: 0.0109,
-    SGD: 0.0157,
-    CAD: 0.0163,
-    AUD: 0.0179
-  });
+  // Real-time interbank currency rates relative to 1 INR (loaded from API)
+  const [rates, setRates] = useState({});
 
   const currencySymbols = {
     USD: "$",
@@ -106,20 +98,17 @@ export default function AgentNriConciergePage() {
         setLoadingTours(true);
         const visitList = await portalGet("nri/video-visits");
         const list = Array.isArray(visitList) ? visitList : (visitList?.data || []);
-        if (mounted && list.length > 0) {
+        if (mounted) {
           setTours(list);
-          return;
         }
       } catch (e) {
-        console.warn("NRI visits fetch fallback:", e);
+        if (mounted) {
+          toast.error(e?.message || "Unable to load scheduled NRI video visits.");
+          setTours([]);
+        }
       } finally {
         if (mounted) setLoadingTours(false);
       }
-
-      try {
-        const saved = localStorage.getItem("square29_agent_nri_tours");
-        if (mounted && saved) setTours(JSON.parse(saved));
-      } catch (err) {}
     })();
     return () => { mounted = false; };
   }, []);
@@ -134,9 +123,10 @@ export default function AgentNriConciergePage() {
     notes: ""
   });
 
-  const convertedValue = ((inrAmount * (rates[selectedCurrency] || 0.0118))).toLocaleString("en-US", {
-    maximumFractionDigits: 0
-  });
+  const activeRate = rates[selectedCurrency];
+  const convertedValue = activeRate
+    ? (inrAmount * activeRate).toLocaleString("en-US", { maximumFractionDigits: 0 })
+    : "—";
 
   const handleCreateTour = async (e) => {
     e.preventDefault();
@@ -157,18 +147,12 @@ export default function AgentNriConciergePage() {
         notes: newTour.notes
       });
 
-      const savedItem = created || {
-        id: Date.now(),
-        ...newTour,
-        status: "CONFIRMED",
-        meetUrl: `https://meet.google.com/new`
-      };
+      if (!created) {
+        toast.error("Unable to schedule NRI tour. Please try again.");
+        return;
+      }
 
-      const updated = [savedItem, ...tours];
-      setTours(updated);
-      try {
-        localStorage.setItem("square29_agent_nri_tours", JSON.stringify(updated));
-      } catch (err) {}
+      setTours((prev) => [created, ...prev]);
 
       setIsScheduleModalOpen(false);
       setNewTour({
@@ -269,7 +253,7 @@ export default function AgentNriConciergePage() {
                 onChange={(e) => setSelectedCurrency(e.target.value)}
                 className="bg-black/40 border border-white/20 rounded-xl px-2.5 py-1.5 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {Object.keys(rates).map((curr) => (
+                {Object.keys(currencySymbols).map((curr) => (
                   <option key={curr} value={curr} className="bg-card text-foreground">
                     {curr} ({currencySymbols[curr]})
                   </option>

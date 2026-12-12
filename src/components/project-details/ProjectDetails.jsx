@@ -50,6 +50,9 @@ const SiteVisitGatePassModal = dynamic(() => import("../builder/SiteVisitGatePas
 const HoardingQrGeneratorCard = dynamic(() => import("../marketing/HoardingQrGeneratorCard"), { ssr: false });
 const TowerStackInventoryMatrix = dynamic(() => import("../builder/TowerStackInventoryMatrix"), { ssr: false });
 const SiteVisitSchedulerModal = dynamic(() => import("../crm/SiteVisitSchedulerModal"), { ssr: false });
+const JantriVsMarketRateCard = dynamic(() => import("../property-detail/JantriVsMarketRateCard"), { ssr: false });
+const NeighborhoodCommuteCard = dynamic(() => import("../property-detail/NeighborhoodCommuteCard"), { ssr: false });
+const ContextualIntelligenceMarketplaceSection = dynamic(() => import("../intelligence/ContextualIntelligenceMarketplaceSection"), { ssr: false });
 
 const ProjectDetails = () => {
   const router = useRouter();
@@ -480,7 +483,7 @@ const ProjectDetails = () => {
               {/* State-by-State Stamp Duty, Registration & Financial Calculator */}
               <div className="mb-6">
                 <PropertyStampDutyCalculator
-                  propertyPrice={projectDetails?.price || projectDetails?.min_price || 7500000}
+                  propertyPrice={projectDetails?.price ?? projectDetails?.min_price ?? 0}
                   state={projectDetails?.state || 'Gujarat'}
                 />
               </div>
@@ -562,6 +565,46 @@ const ProjectDetails = () => {
                   country={projectDetails?.country}
                   areaSqft={projectDetails?.total_area || 25000}
                   entityType="project"
+                />
+              )}
+
+              {/* State Circle Rate / Jantri vs Market Benchmark */}
+              {projectDetails &&
+                isModuleVisible('jantri', Boolean(userCurrentId)) &&
+                projectDetails?.city &&
+                (projectDetails?.price || projectDetails?.min_price) &&
+                (projectDetails?.total_area || projectDetails?.carpet_area) && (
+                  <JantriVsMarketRateCard
+                    state={projectDetails?.state || ''}
+                    city={projectDetails?.city}
+                    locality={projectDetails?.locality || projectDetails?.area || projectDetails?.address || ''}
+                    askingPrice={projectDetails?.price || projectDetails?.min_price}
+                    areaSqft={projectDetails?.total_area || projectDetails?.carpet_area}
+                    propertyType={projectDetails?.type || 'RESIDENTIAL_FLAT'}
+                  />
+                )}
+
+              {/* Neighborhood Commute & Infrastructure */}
+              {projectDetails && (
+                <NeighborhoodCommuteCard
+                  city={projectDetails?.city || ''}
+                  locality={projectDetails?.locality || projectDetails?.area || projectDetails?.address || ''}
+                  latitude={projectDetails?.latitude}
+                  longitude={projectDetails?.longitude}
+                />
+              )}
+
+              {/* Contextual Intelligence & Marketplace */}
+              {projectDetails && (
+                <ContextualIntelligenceMarketplaceSection
+                  entityType="project"
+                  entityId={projectDetails?.id}
+                  title={projectDetails?.title}
+                  city={projectDetails?.city}
+                  state={projectDetails?.state}
+                  locality={projectDetails?.locality || projectDetails?.area}
+                  category={projectDetails?.category?.category || projectDetails?.type}
+                  reraNumber={projectDetails?.rera_number}
                 />
               )}
 
@@ -681,8 +724,12 @@ const ProjectDetails = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      const phone = projectDetails?.customer?.mobile || "919876543210";
-                      window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hi,%20I%20would%20like%20to%20book%20a%20VIP%20site%20visit%20for%20${encodeURIComponent(projectDetails?.title || 'this project')}.`, '_blank');
+                      const phone = (projectDetails?.customer?.mobile || "").replace(/[^0-9]/g, '');
+                      if (!phone) {
+                        toast.error("Sales desk contact number is not available.");
+                        return;
+                      }
+                      window.open(`https://wa.me/${phone}?text=Hi,%20I%20would%20like%20to%20book%20a%20VIP%20site%20visit%20for%20${encodeURIComponent(projectDetails?.title || 'this project')}.`, '_blank');
                     }}
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-canvas/70 px-4 py-2.5 text-xs font-semibold text-s29-heading transition-all duration-200 hover:border-blue-500/40 hover:bg-blue-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-surface-elevated/70"
                   >
@@ -702,8 +749,12 @@ const ProjectDetails = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      const phone = projectDetails?.customer?.mobile || "919876543210";
-                      window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hello,%20I%20am%20inquiring%20about%20${encodeURIComponent(projectDetails?.title || 'the project')}.`, '_blank');
+                      const phone = (projectDetails?.customer?.mobile || "").replace(/[^0-9]/g, '');
+                      if (!phone) {
+                        toast.error("Sales desk contact number is not available.");
+                        return;
+                      }
+                      window.open(`https://wa.me/${phone}?text=Hello,%20I%20am%20inquiring%20about%20${encodeURIComponent(projectDetails?.title || 'the project')}.`, '_blank');
                     }}
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-canvas/70 px-4 py-2.5 text-xs font-semibold text-s29-heading transition-all duration-200 hover:border-emerald-500/40 hover:bg-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-surface-elevated/70"
                   >
@@ -767,12 +818,12 @@ const ProjectDetails = () => {
         isOpen={isGatePassModalOpen}
         onClose={() => setIsGatePassModalOpen(false)}
         passData={{
-          gate_pass_qr_token: `SQ29-GP-${projectDetails?.id || 101}`,
-          gate_pass_pin: "482910",
-          visitor_name: "VIP Prospect",
-          visitor_phone: projectDetails?.customer?.mobile || "+91 9876543210",
+          gate_pass_qr_token: projectDetails?.id ? `SQ29-GP-${projectDetails.id}` : "",
+          gate_pass_pin: "",
+          visitor_name: "",
+          visitor_phone: projectDetails?.customer?.mobile || "",
           visit_date: new Date().toISOString().split("T")[0],
-          time_slot: "11:00 AM - 12:00 PM",
+          time_slot: "",
           project_title: projectDetails?.title,
           project_location: projectDetails?.city,
           status: "CONFIRMED",

@@ -37,14 +37,19 @@ const resolveBaseUrl = (req) => {
 
 const FALLBACK_ROUTES = [
   '/',
-  '/about-us',
-  '/contact-us',
-  '/faqs',
-  '/properties',
-  '/projects',
-  '/subscription-plan',
-  '/privacy-policy',
-  '/terms-and-conditions',
+  '/about-us/',
+  '/contact-us/',
+  '/faqs/',
+  '/properties/',
+  '/projects/',
+  '/property-intelligence/',
+  '/marketplace/',
+  '/home-services/',
+  '/bank-auctions/',
+  '/rera-verify/',
+  '/subscription-plan/',
+  '/privacy-policy/',
+  '/terms-and-conditions/',
 ];
 
 const buildFallbackSitemap = (baseUrl) => {

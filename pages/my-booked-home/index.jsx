@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 import Layout from '@/components/layout/Layout';
 import NewBreadcrumb from '@/components/breadcrumb/NewBreadCrumb';
+import api from '@/api/axiosMiddleware';
+import withRoleGuard from '@/hooks/withRoleGuard';
 import { 
   Building, 
   CheckCircle2, 
@@ -25,10 +27,11 @@ import DpdpConsentLedgerModal from '@/components/privacy/DpdpConsentLedgerModal'
 import TaxInvoiceViewer from '@/components/billing/TaxInvoiceViewer';
 import CheckoutModal from '@/components/billing/CheckoutModal';
 
-export default function MyBookedHomePage() {
+function MyBookedHomePage() {
   const t = useTranslation();
   const translate = (key, fallback) => (typeof t === 'function' ? t(key) : fallback) || fallback;
   const webSettings = useSelector((state) => state.WebSetting?.data);
+  const userData = useSelector((state) => state.User?.data);
   const isGstEnabled = Boolean(
     webSettings?.gst_registered === true ||
     webSettings?.gst_registered === '1' ||
@@ -43,54 +46,95 @@ export default function MyBookedHomePage() {
   const [isDpdpOpen, setIsDpdpOpen] = useState(false);
   const [showTaxInvoice, setShowTaxInvoice] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [bookedHome, setBookedHome] = useState(null);
 
-  // Seed booked property data
-  const bookedHome = {
-    bookingId: 'BK-2026-9042',
-    projectName: 'Signature Elite Greens',
-    builderName: 'Sobha Limited',
-    unitNumber: 'Tower B - Flat 704',
-    bhk: '3 BHK Luxury Haven',
-    superBuiltupSqft: 1850,
-    carpetSqft: 1420,
-    allotmentDate: '12 January 2026',
-    estimatedHandover: 'December 2027',
-    totalAgreedPrice: 14500000,
-    totalPaidSoFar: 5075000,
-    currentConstructionStage: '8th Floor RCC Slab Casting Completed',
-    overallProgressPct: 58,
-    relationshipManager: {
-      name: 'Rohan Deshmukh',
-      phone: '+91 98200 12345',
-      email: 'rohan.d@sobha.com'
-    },
-    constructionMilestones: [
-      { id: 1, name: 'Foundation & Excavation', status: 'COMPLETED', completedDate: 'March 2025', progressPct: 100 },
-      { id: 2, name: 'Plinth Level & Basement Slabs', status: 'COMPLETED', completedDate: 'July 2025', progressPct: 100 },
-      { id: 3, name: 'Podium & Parking Structure', status: 'COMPLETED', completedDate: 'November 2025', progressPct: 100 },
-      { id: 4, name: 'Tower B RCC Superstructure (Floors 1-8)', status: 'COMPLETED', completedDate: 'February 2026', progressPct: 100 },
-      { id: 5, name: 'Tower B RCC Superstructure (Floors 9-16)', status: 'IN_PROGRESS', completedDate: 'Expected June 2026', progressPct: 45 },
-      { id: 6, name: 'Brickwork & Internal Plastering', status: 'PENDING', completedDate: 'Expected October 2026', progressPct: 0 },
-      { id: 7, name: 'Flooring, Electrical & Plumbing', status: 'PENDING', completedDate: 'Expected March 2027', progressPct: 0 },
-      { id: 8, name: 'Final Finishing, Painting & Possession Handover', status: 'PENDING', completedDate: 'December 2027', progressPct: 0 }
-    ],
-    clpSchedule: [
-      { milestone: '10% On Token Booking', amount: 1450000, status: 'PAID', paidDate: '12 Jan 2026', receiptNo: 'RCPT-1002' },
-      { milestone: '10% On Agreement Execution', amount: 1450000, status: 'PAID', paidDate: '02 Feb 2026', receiptNo: 'RCPT-1049' },
-      { milestone: '15% On Completion of Plinth', amount: 2175000, status: 'PAID', paidDate: '15 Jul 2025', receiptNo: 'RCPT-0842' },
-      { milestone: '10% On 5th Slab Casting', amount: 1450000, status: 'DUE_NOW', dueDate: '15 Nov 2026', demandLetter: 'DL-TOWERB-5S.pdf' },
-      { milestone: '10% On 10th Slab Casting', amount: 1450000, status: 'UPCOMING', dueDate: 'Upon Milestone', demandLetter: null },
-      { milestone: '10% On Brickwork Completion', amount: 1450000, status: 'UPCOMING', dueDate: 'Upon Milestone', demandLetter: null },
-      { milestone: '25% On Finishing & Plumbing', amount: 3625000, status: 'UPCOMING', dueDate: 'Upon Milestone', demandLetter: null },
-      { milestone: '10% On Occupancy Certificate (OC) Handover', amount: 1450000, status: 'UPCOMING', dueDate: 'At Handover', demandLetter: null }
-    ],
-    documents: [
-      { title: 'Official Unit Allotment Letter', date: '12 Jan 2026', size: '1.8 MB', type: 'PDF' },
-      { title: 'RERA Registered Agreement for Sale (e-Stamped)', date: '04 Feb 2026', size: '4.2 MB', type: 'PDF' },
-      { title: 'Consolidated Payment & Escrow Receipts', date: '08 Feb 2026', size: '920 KB', type: 'PDF' },
-      { title: 'Approved Unit Floor Plan & Architectural Layout', date: '12 Jan 2026', size: '2.5 MB', type: 'PDF' },
-    ]
-  };
+  useEffect(() => {
+    let isMounted = true;
+    async function loadBookedHome() {
+      try {
+        const res = await api.get('v1/my-booked-home');
+        const payload = res?.data?.data;
+        if (isMounted && payload?.has_active_booking && payload?.booking) {
+          const b = payload.booking;
+          setBookedHome({
+            id: b.id,
+            bookingId: b.booking_ref || b.booking_number || `BK-${b.id}`,
+            projectName: b.project_name || 'Booked Project',
+            builderName: b.builder_name || 'Developer',
+            unitNumber: b.unit_number || `Unit #${b.unit_id || b.id}`,
+            bhk: b.bhk || '',
+            superBuiltupSqft: b.super_builtup_sqft || 0,
+            carpetSqft: b.carpet_sqft || 0,
+            allotmentDate: b.allotment_date || '—',
+            estimatedHandover: b.estimated_handover || 'TBD',
+            totalAgreedPrice: Number(b.total_agreed_price || b.total_price || 0),
+            totalPaidSoFar: Number(b.total_paid || 0),
+            currentConstructionStage: payload.construction_tracker?.current_stage || '—',
+            overallProgressPct: Number(payload.construction_tracker?.overall_progress_pct || 0),
+            relationshipManager: {
+              name: b.relationship_manager_name || 'Support Team',
+              phone: b.relationship_manager_phone || '',
+              email: b.relationship_manager_email || '',
+            },
+            constructionMilestones: Array.isArray(payload.construction_tracker?.milestones)
+              ? payload.construction_tracker.milestones
+              : [],
+            clpSchedule: Array.isArray(payload.clp_milestones) ? payload.clp_milestones : [],
+            documents: Array.isArray(payload.document_vault) ? payload.document_vault : [],
+          });
+        } else if (isMounted) {
+          setBookedHome(null);
+        }
+      } catch (err) {
+        if (isMounted) setBookedHome(null);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+    loadBookedHome();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="max-w-4xl mx-auto px-4 py-20 text-center text-sm text-gray-500">
+          Loading your booked home details...
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!bookedHome) {
+    return (
+      <Layout>
+        <Head>
+          <title>My Booked Home | Construction Milestones & Payments</title>
+        </Head>
+        <NewBreadcrumb
+          items={[
+            { label: 'My Booked Home', href: '/my-booked-home' },
+          ]}
+        />
+        <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+          <Building className="w-12 h-12 text-gray-300 mx-auto" />
+          <h1 className="text-2xl font-bold text-gray-900">No Active Booked Home Found</h1>
+          <p className="text-sm text-gray-500">
+            Once you book a unit in a RERA-verified project, your construction milestones, CLP payment schedule, and legal documents will appear here.
+          </p>
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition"
+          >
+            Browse Projects <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
@@ -104,35 +148,34 @@ export default function MyBookedHomePage() {
 
       <NewBreadcrumb
         items={[
-          { label: translate('home', 'Home'), href: '/' },
           { label: 'My Booked Home', href: '/my-booked-home' },
         ]}
       />
 
-      <div className="bg-slate-900 text-white py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+      <div className="bg-white text-slate-900 py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
-              <ShieldCheck className="w-4 h-4" /> Allotted & RERA Escrow Protected
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
+              <ShieldCheck className="w-4 h-4" /> Allotted &amp; RERA Escrow Protected
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-white">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900">
               {bookedHome.unitNumber}
             </h1>
-            <p className="text-slate-400 text-sm mt-1">
-              {bookedHome.projectName} by <span className="text-amber-400 font-semibold">{bookedHome.builderName}</span> • Booking Ref: {bookedHome.bookingId}
+            <p className="text-slate-600 text-sm mt-1">
+              {bookedHome.projectName} by <span className="text-indigo-600 font-semibold">{bookedHome.builderName}</span> • Booking Ref: {bookedHome.bookingId}
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <a
               href={`tel:${bookedHome.relationshipManager.phone}`}
-              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-2 border border-white/15 transition-all"
+              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-2 border border-slate-200 transition-all"
             >
-              <PhoneCall className="w-3.5 h-3.5 text-amber-400" /> Relationship Executive
+              <PhoneCall className="w-3.5 h-3.5 text-indigo-600" /> Relationship Executive
             </a>
             <Link
               href="/site-visit"
-              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition-all shadow-md"
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm"
             >
               Request Site Inspection
             </Link>
@@ -412,7 +455,7 @@ export default function MyBookedHomePage() {
       <TdsCertificateManagerModal
         isOpen={isTdsOpen}
         onClose={() => setIsTdsOpen(false)}
-        bookingId={1}
+        bookingId={bookedHome.id}
       />
       <PayRentModal
         isOpen={isPayRentOpen}
@@ -425,7 +468,7 @@ export default function MyBookedHomePage() {
       <DpdpConsentLedgerModal
         isOpen={isDpdpOpen}
         onClose={() => setIsDpdpOpen(false)}
-        userId={1}
+        userId={userData?.id}
       />
       <CheckoutModal
         isOpen={isCheckoutOpen}
@@ -435,4 +478,6 @@ export default function MyBookedHomePage() {
     </Layout>
   );
 }
+
+export default withRoleGuard(MyBookedHomePage, [], '/');
 

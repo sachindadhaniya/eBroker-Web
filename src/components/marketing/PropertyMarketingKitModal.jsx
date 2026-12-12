@@ -98,7 +98,7 @@ export default function PropertyMarketingKitModal({
           <div className="w-full flex items-center justify-between text-xs font-bold mb-4 opacity-90 text-white">
             <span className="flex items-center gap-1.5 uppercase tracking-wider">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              {flyerData?.branding?.watermark || "Square29.in Verified"}
+              {flyerData?.branding?.watermark || ""}
             </span>
             <span className="font-mono text-[11px] opacity-75">
               {format === "STORY" ? "9:16 Story" : "1:1 Square"}
@@ -117,12 +117,14 @@ export default function PropertyMarketingKitModal({
           >
             {/* Top Property Image Preview */}
             <div className="relative h-2/5 w-full bg-slate-800 overflow-hidden flex items-center justify-center">
-              <div 
-                className="absolute inset-0 bg-cover bg-center"
-                style={{
-                  backgroundImage: `url('${flyerData?.content?.image_url || "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"}')`
-                }}
-              />
+              {flyerData?.content?.image_url && (
+                <div 
+                  className="absolute inset-0 bg-cover bg-center"
+                  style={{
+                    backgroundImage: `url('${flyerData.content.image_url}')`
+                  }}
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
               <div className="absolute top-2.5 end-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase text-white shadow-soft-xs" style={{ backgroundColor: palette.accent }}>
                 Verified Listing
@@ -158,8 +160,8 @@ export default function PropertyMarketingKitModal({
 
               {/* Bottom Partner Signature */}
               <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-300">
-                <span className="font-bold truncate">{flyerData?.branding?.brand_name || "Square29 Broker Desk"}</span>
-                <span className="font-mono">{flyerData?.branding?.brand_phone || "+91 98200 12345"}</span>
+                <span className="font-bold truncate">{flyerData?.branding?.brand_name || ""}</span>
+                <span className="font-mono">{flyerData?.branding?.brand_phone || ""}</span>
               </div>
             </div>
           </div>

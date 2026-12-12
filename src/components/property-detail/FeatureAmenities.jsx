@@ -1,4 +1,5 @@
 import { ReactSVG } from "react-svg";
+import Image from "next/image";
 import { useTranslation } from "../context/TranslationContext";
 import { getDisplayValueForOption, getParameterRawValue, isNonEmptyParameter } from "@/utils/helperFunction";
 import { resolveMediaUrl, isCrossOriginUrl } from "@/utils/apiBase";
@@ -43,9 +44,12 @@ const renderIcon = (imgSrc, altText, keyPrefix) => {
     );
   } else if (resolvedSrc) {
     return (
-      <img
+      <Image
         src={resolvedSrc}
         alt={altText}
+        width={24}
+        height={24}
+        unoptimized
         className="h-6 w-6 object-contain"
         onError={(e) => { e.currentTarget.style.display = "none"; }}
       />

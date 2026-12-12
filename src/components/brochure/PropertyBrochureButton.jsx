@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { LuDownload, LuQrCode, LuShare2, LuCheck } from 'react-icons/lu';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
@@ -115,9 +116,12 @@ export default function PropertyBrochureButton({ propertyId, propertyTitle }) {
                                 </div>
                             ) : qrData?.qr_data_uri ? (
                                 <div className="bg-white p-2 rounded-xl">
-                                    <img
+                                    <Image
                                         src={qrData.qr_data_uri}
                                         alt="Property QR Code"
+                                        width={176}
+                                        height={176}
+                                        unoptimized
                                         className="w-44 h-44 rounded-lg object-contain"
                                     />
                                 </div>

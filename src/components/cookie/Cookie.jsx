@@ -10,19 +10,7 @@ const CookieComponent = () => {
     const t = useTranslation();
     const [showPopup, setShowPopup] = useState(false);
 
-    const userData = useSelector(state => state.User);
     const websettings = useSelector(state => state.WebSetting);
-    const data = userData?.data;
-    const isLogin = userData?.jwtToken;
-
-    const saveUserCookies = () => {
-        Cookies.set('user-name', data?.name, { expires: CONSENT_EXPIRY_DAYS });
-        Cookies.set('user-email', data?.email, { expires: CONSENT_EXPIRY_DAYS });
-        Cookies.set('user-number', data?.mobile, { expires: CONSENT_EXPIRY_DAYS });
-        Cookies.set('user-token', userData?.jwtToken, { expires: CONSENT_EXPIRY_DAYS });
-        Cookies.set('user-fcmId', websettings?.fcmToken, { expires: CONSENT_EXPIRY_DAYS });
-        Cookies.set('user-loginType', data?.logintype, { expires: CONSENT_EXPIRY_DAYS });
-    };
 
     const clearUserCookies = () => {
         ['user-name', 'user-email', 'user-number', 'user-token', 'user-fcmId', 'user-loginType'].forEach(
@@ -32,13 +20,13 @@ const CookieComponent = () => {
 
     const handleAcceptAll = () => {
         setConsent(CONSENT.ALL);
-        saveUserCookies();
+        clearUserCookies();
         setShowPopup(false);
     };
 
     const handleAcceptNecessary = () => {
         setConsent(CONSENT.NECESSARY);
-        saveUserCookies();
+        clearUserCookies();
         setShowPopup(false);
     };
 
@@ -52,15 +40,9 @@ const CookieComponent = () => {
         if (!getConsentLevel()) {
             setShowPopup(true);
         }
+        // Purge any legacy non-HttpOnly user-token / PII cookies from prior sessions
+        clearUserCookies();
     }, []);
-
-    // If user logs in after already consenting, save their cookies
-    useEffect(() => {
-        const level = getConsentLevel();
-        if (isLogin && (level === CONSENT.ALL || level === CONSENT.NECESSARY)) {
-            saveUserCookies();
-        }
-    }, [isLogin, userData]);
 
     if (!showPopup) return null;
 

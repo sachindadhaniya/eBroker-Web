@@ -12,7 +12,7 @@ import { getApiBaseUrl } from '@/utils/apiBase';
  *  3: Furniture & Fixtures Annexure & Utility Meters
  *  4: Multilingual Legal Review & e-Stamp Checkout
  */
-const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreementGenerated }) => {
+const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selectedFormat = null, onAgreementGenerated }) => {
     const [step, setStep] = useState(1);
     const [language, setLanguage] = useState('en');
     const [stampState, setStampState] = useState('Gujarat');
@@ -24,36 +24,31 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
 
     // Form State
     const [formData, setFormData] = useState({
-        landlord_name: 'Rajeshbhai Patel',
-        landlord_phone: '+91 98250 12345',
-        landlord_pan: 'ABCDE1234F',
-        landlord_aadhar: '4567 8901 2345',
-        landlord_address: '401, Nilkanth Heights, Bodakdev, Ahmedabad, Gujarat',
-        tenant_name: 'Amit Sharma',
-        tenant_phone: '+91 98765 43210',
-        tenant_pan: 'WXYZP5678Q',
-        tenant_aadhar: '1234 5678 9012',
-        tenant_permanent_address: 'B-12, Green Park Colony, Jaipur, Rajasthan',
-        tenant_occupation: 'Senior Software Engineer',
-        property_address: propertyData.address || 'Flat 302, Samarpan Towers, Satellite, Ahmedabad, Gujarat - 380015',
+        landlord_name: '',
+        landlord_phone: '',
+        landlord_pan: '',
+        landlord_aadhar: '',
+        landlord_address: '',
+        tenant_name: '',
+        tenant_phone: '',
+        tenant_pan: '',
+        tenant_aadhar: '',
+        tenant_permanent_address: '',
+        tenant_occupation: '',
+        property_address: propertyData.address || '',
         property_nature: 'RESIDENTIAL_FLAT',
-        monthly_rent: propertyData.rent || 28000,
-        security_deposit: propertyData.deposit || 84000,
-        monthly_maintenance: 2500,
+        monthly_rent: propertyData.rent || '',
+        security_deposit: propertyData.deposit || '',
+        monthly_maintenance: '',
         escalation_pct: 5.0,
         lease_duration_months: 11,
         lock_in_months: 6,
         notice_period_days: 30,
         rent_due_day: 5,
         commencement_date: new Date().toISOString().split('T')[0],
-        electricity_meter_number: 'UGVCL-7890123',
-        gas_meter_number: 'AGL-PNG-45678',
-        furniture_annexure: [
-            { item: 'Split Air Conditioner (1.5 Ton)', count: 2, brand: 'Daikin' },
-            { item: 'Double Bed with Mattress', count: 2, brand: 'Wakefit' },
-            { item: '55" 4K Smart Television', count: 1, brand: 'Sony Bravia' },
-            { item: 'Double Door Refrigerator (340L)', count: 1, brand: 'Samsung' },
-        ]
+        electricity_meter_number: '',
+        gas_meter_number: '',
+        furniture_annexure: []
     });
 
     const stampDutyFees = {
@@ -108,6 +103,8 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, onAgreem
                 ...formData,
                 stamp_state: stampState,
                 language: language,
+                ...(selectedFormat?.id ? { format_id: selectedFormat.id } : {}),
+                ...(selectedFormat?.slug || selectedFormat?.category ? { agreement_format: selectedFormat.slug || selectedFormat.category } : {}),
                 payment_reference: 'PG-PAY-' + Date.now()
             };
 

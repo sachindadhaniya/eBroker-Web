@@ -83,7 +83,7 @@ const AgencyDetailsPage = ({ initialAgency = null }) => {
             {/* Inject JSON-LD */}
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
             />
 
             <div className="bg-background min-h-screen pb-16">

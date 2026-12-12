@@ -1,3 +1,16 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /user/
+Disallow: /agent/
+Disallow: /builder/
+Disallow: /builder-team/
+Disallow: /agency/
+Disallow: /developer/
+Disallow: /my-property/
+Disallow: /my-project/
+Disallow: /post-property/
+Disallow: /user-register/
+Disallow: /login/
+
 Sitemap: https://square29.in/sitemap.xml

@@ -1,24 +1,32 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import BookingConversionWizard from '../../../src/components/builder/BookingConversionWizard';
+import withRoleGuard from '@/hooks/withRoleGuard';
 import { Building, ShieldCheck, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
-export default function NewBookingPage() {
-  const [selectedUnit, setSelectedUnit] = useState({
-    id: 101,
-    unit_number: 'A-1204',
-    bhk_type: '3 BHK Luxury Sky Residence',
-    carpet_area_sqft: 1450,
-    tower_name: 'Tower A - Signature Heights',
-    floor_number: 12,
-    base_price: 8500000,
-    floor_rise_charge: 180000,
-    plc_charge: 250000,
-    parking_charge: 350000,
-    clubhouse_charge: 150000,
-    other_charges: 120000,
-  });
+function NewBookingPage() {
+  const router = useRouter();
+  const { unit_id, unit_number, bhk_type, carpet_area_sqft, tower_name, floor_number, base_price, builder_id, project_id } = router.query;
+
+  const hasUnit = Boolean(unit_id);
+  const selectedUnit = hasUnit
+    ? {
+        id: Number(unit_id),
+        unit_number: unit_number || `Unit #${unit_id}`,
+        bhk_type: bhk_type || '',
+        carpet_area_sqft: Number(carpet_area_sqft || 0),
+        tower_name: tower_name || '',
+        floor_number: Number(floor_number || 0),
+        base_price: Number(base_price || 0),
+        floor_rise_charge: 0,
+        plc_charge: 0,
+        parking_charge: 0,
+        clubhouse_charge: 0,
+        other_charges: 0,
+      }
+    : null;
 
   return (
     <>
@@ -41,14 +49,36 @@ export default function NewBookingPage() {
             </div>
           </div>
 
-          <BookingConversionWizard
-            unit={selectedUnit}
-            builderId={1}
-            projectId={1}
-            onCancel={() => window.history.back()}
-          />
+          {selectedUnit ? (
+            <BookingConversionWizard
+              unit={selectedUnit}
+              builderId={builder_id ? Number(builder_id) : undefined}
+              projectId={project_id ? Number(project_id) : undefined}
+              onCancel={() => window.history.back()}
+            />
+          ) : (
+            <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center space-y-3">
+              <Building className="w-8 h-8 text-gray-400 mx-auto" />
+              <h2 className="text-base font-bold text-gray-900">No Unit Selected for Booking</h2>
+              <p className="text-sm text-gray-500 max-w-md mx-auto">
+                Select an available unit from the Builder Inventory Matrix to start a RERA-compliant booking conversion.
+              </p>
+              <Link
+                href="/builder/matrix"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
+              >
+                Open Inventory Matrix
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </>
   );
 }
+
+export default withRoleGuard(
+  NewBookingPage,
+  ['builder', 'builder_team', 'developer', 'agency', 'agent', 'admin'],
+  '/'
+);

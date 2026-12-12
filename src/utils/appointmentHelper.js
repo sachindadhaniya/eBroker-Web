@@ -515,16 +515,15 @@ export const formatMeetingTypes = (meetingTypes) => {
  * @returns {string} - Month name
  */
 export const getCurrentMonthName = (apiResponse) => {
-    if (!apiResponse || !apiResponse.month || !apiResponse.year) {
-        return 'September';
-    }
-
     const monthNames = [
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
+    if (!apiResponse || !apiResponse.month || !apiResponse.year) {
+        return monthNames[new Date().getMonth()];
+    }
 
-    return monthNames[apiResponse.month - 1] || 'September';
+    return monthNames[apiResponse.month - 1] || monthNames[new Date().getMonth()];
 };
 
 /**
@@ -537,7 +536,7 @@ export const formatAppointmentData = (apiResponse) => {
         availableDates: formatAvailableDates(apiResponse),
         availableMeetingTypes: formatMeetingTypes(apiResponse.availability_types),
         currentMonth: getCurrentMonthName(apiResponse),
-        currentYear: apiResponse.year || 2025,
+        currentYear: apiResponse.year || new Date().getFullYear(),
         currentMonthNumber: apiResponse.month || 9,
         agentId: apiResponse.agent_id,
         timezone: apiResponse.timezone,

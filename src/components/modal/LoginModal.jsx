@@ -738,7 +738,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
       // User exists with password - show password input for login
       if (response?.data?.user_exists === true && response?.data?.password_exists === true) {
         setShowPasswordInput(true);
-        setPhonePassword("123456");
+        setPhonePassword("");
         setShowLoader(false);
         return;
       }
@@ -1167,7 +1167,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         user_type: registerFormData?.userType || "buyer",
         is_agent: registerFormData?.userType === "agent" ? 1 : 0,
         is_builder: registerFormData?.userType === "builder" ? 1 : 0,
-        role: registerFormData?.userType === "agent" ? "AGENT" : (registerFormData?.userType === "builder" ? "BUILDER" : "USER"),
+        role: registerFormData?.userType === "agent" ? "AGENT" : (registerFormData?.userType === "builder" ? "BUILDER" : (registerFormData?.userType === "agency" ? "AGENCY" : "USER")),
       });
 
       if (registerResponse.error) {
@@ -2081,7 +2081,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         user_type: registerFormData?.userType || "buyer",
         is_agent: registerFormData?.userType === "agent" ? 1 : 0,
         is_builder: registerFormData?.userType === "builder" ? 1 : 0,
-        role: registerFormData?.userType === "agent" ? "AGENT" : (registerFormData?.userType === "builder" ? "BUILDER" : "USER"),
+        role: registerFormData?.userType === "agent" ? "AGENT" : (registerFormData?.userType === "builder" ? "BUILDER" : (registerFormData?.userType === "agency" ? "AGENCY" : "USER")),
       });
 
       if (!response.error) {

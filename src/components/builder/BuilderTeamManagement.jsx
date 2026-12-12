@@ -6,6 +6,7 @@ import {
   CheckCircle, Briefcase, Building, Layers, AlertCircle
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { store } from "@/redux/store";
 import { getApiHost } from "@/utils/apiBase";
 
 const BUILDER_ROLES = [
@@ -35,10 +36,15 @@ export default function BuilderTeamManagement({ builderId }) {
   }, [builderId]);
 
   const fetchTeam = async () => {
+    const token = store.getState()?.User?.jwtToken;
+    if (!token) {
+      setTeam([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const apiUrl = getApiHost();
-      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
       const res = await fetch(`${apiUrl}/api/v1/builders/team?builder_id=${builderId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -63,10 +69,14 @@ export default function BuilderTeamManagement({ builderId }) {
       return;
     }
 
+    const token = store.getState()?.User?.jwtToken;
+    if (!token) {
+      toast.error("Please sign in to invite team members.");
+      return;
+    }
     setSubmitting(true);
     try {
       const apiUrl = getApiHost();
-      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
       const projectIds = projectIdsInput
         ? projectIdsInput.split(",").map(id => parseInt(id.trim())).filter(id => !isNaN(id))
@@ -109,9 +119,14 @@ export default function BuilderTeamManagement({ builderId }) {
       return;
     }
 
+    const token = store.getState()?.User?.jwtToken;
+    if (!token) {
+      toast.error("Please sign in to revoke team member access.");
+      return;
+    }
+
     try {
       const apiUrl = getApiHost();
-      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
       const res = await fetch(`${apiUrl}/api/v1/builders/team/${staffId}?builder_id=${builderId}`, {
         method: "DELETE",

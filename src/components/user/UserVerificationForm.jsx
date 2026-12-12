@@ -45,7 +45,7 @@ const UserVerificationForm = () => {
                 label: field.translated_name || field.name,
                 type: field.field_type || "text",
                 placeholder: field.placeholder || `Enter ${field.translated_name || field.name}`,
-                required: field.required === 1 || field.required === true,
+                required: field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
                 form_fields_values: (field.form_fields_values || []).map((option) => ({
                     ...option,
                     translated_value: option.translated_value ?? option.value,
@@ -60,7 +60,7 @@ const UserVerificationForm = () => {
                 label: field.translated_name || field.name,
                 type: field.field_type || "text",
                 placeholder: field.placeholder || `Enter ${field.translated_name || field.name}`,
-                required: field.required === 1 || field.required === true,
+                required: field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
                 form_fields_values: (field.form_fields_values || []).map((option) => ({
                     ...option,
                     translated_value: option.translated_value ?? option.value,
@@ -204,6 +204,10 @@ const UserVerificationForm = () => {
     };
 
     const handleSubmit = async () => {
+        if (!validateFields()) {
+            return;
+        }
+
         const formFields = fields.map((field) => ({
             id: field.id,
             value: getFieldValue(field),

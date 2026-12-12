@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import {
   Dialog,
   DialogContent,
@@ -1705,13 +1706,16 @@ const AddStoryModal = ({ isOpen, onClose, onSuccess }) => {
             <div className="flex-1 min-h-0 flex items-center justify-center p-4 overflow-hidden">
               <div className="relative inline-block leading-none">
                 {rawCaptureUrl && (
-                  <img
+                  <Image
                     ref={cropImageRef}
                     src={rawCaptureUrl}
                     alt=""
+                    width={800}
+                    height={800}
+                    unoptimized
                     draggable={false}
                     onLoad={handleCropImageLoad}
-                    className="block max-w-full select-none"
+                    className="block max-w-full w-auto h-auto select-none"
                     style={{ maxHeight: "70vh" }}
                   />
                 )}
