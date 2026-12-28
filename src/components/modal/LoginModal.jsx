@@ -904,6 +904,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
       // Update password using the stored firebaseAuthId from OTP verification
       const updateResponse = await updatePhoneNoPasswordApi({
         firebase_id: firebaseAuthId,
+        firebase_id_token: isFirebaseOtp ? await authentication.currentUser?.getIdToken() : undefined,
         mobile: mobile,
         country_code: country_code,
         password: phonePassword,
@@ -998,6 +999,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
       // Update password directly using the firebase_id we stored during OTP verification
       const updateResponse = await updatePhoneNoPasswordApi({
         firebase_id: firebaseAuthId,
+        firebase_id_token: isFirebaseOtp ? await authentication.currentUser?.getIdToken() : undefined,
         mobile: mobile,
         country_code: country_code,
         password: phonePassword,
@@ -1162,6 +1164,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
         re_password: registerFormData?.confirmPassword,
         type: "1", // Type 1 for phone registration
         firebase_id: firebaseId,
+        firebase_id_token: isFirebaseOtp ? await authentication.currentUser?.getIdToken() : undefined,
         fcm_id: FcmToken,
         country_code: countryCode,
         user_type: registerFormData?.userType || "buyer",
@@ -1302,6 +1305,7 @@ const LoginModal = ({ showLogin, setShowLogin }) => {
               // Update password first
               const updateResponse = await updatePhoneNoPasswordApi({
                 firebase_id: firebase_id,
+                firebase_id_token: isFirebaseOtp ? await authentication.currentUser?.getIdToken() : undefined,
                 mobile: mobile,
                 country_code: country_code,
                 password: phonePassword,

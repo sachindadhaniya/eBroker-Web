@@ -396,8 +396,42 @@ export const HEADER_STYLE_VARIANTS = {
     loginBtnClass:
       "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg",
   },
+  /**
+   * option_21: Square29 Solid Blue — matches the v3 design concepts.
+   * Full-bleed #0453fb primary blue header, white text/icons throughout,
+   * white "Post Property" CTA button with blue text, clean nav links,
+   * subtle white/opacity hover states. Used across ALL pages for consistency.
+   */
+  option_21: {
+    name: "Square29 Solid Blue",
+    topBarMode: "none",
+    isDark: true,
+    isBrandGradient: false,
+    isCenterLogo: false,
+    isUnderlineNav: false,
+    showInlineSearch: true,
+    showCommandK: false,
+    showCategoryRibbon: false,
+    showIconNav: false,
+    outerWrapClass: "",
+    shellClass: () =>
+      "bg-brand text-white shadow-[0_2px_16px_rgba(4,83,251,0.25)]",
+    navLinkClass:
+      "text-white/90 hover:text-white px-3 py-1.5 rounded-full hover:bg-white/15 transition-all duration-200 font-medium text-sm",
+    activeNavClass:
+      "text-white font-semibold px-3 py-1.5 rounded-full bg-white/20 underline underline-offset-4 decoration-white/60",
+    dropdownClass:
+      "bg-white border border-slate-200/80 rounded-2xl shadow-[0_20px_50px_rgba(4,83,251,0.18)] text-slate-800",
+    dropdownItemClass:
+      "hover:bg-blue-50 hover:text-brand rounded-xl",
+    locationPillClass:
+      "bg-white/15 hover:bg-white/25 border border-white/20 text-white rounded-full",
+    actionWrapClass: "",
+    loginBtnClass:
+      "bg-white text-brand hover:bg-blue-50 font-semibold rounded-full shadow-sm border border-white/80 hover:shadow",
+  },
 };
 
-export function getHeaderStyleConfig(styleKey = "option_1") {
-  return HEADER_STYLE_VARIANTS[styleKey] || HEADER_STYLE_VARIANTS.option_1;
+export function getHeaderStyleConfig(styleKey = "option_21") {
+  return HEADER_STYLE_VARIANTS[styleKey] || HEADER_STYLE_VARIANTS.option_21;
 }

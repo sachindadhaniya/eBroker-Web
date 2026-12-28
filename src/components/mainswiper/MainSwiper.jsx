@@ -16,6 +16,7 @@ import { useRouter } from "next/router";
 import { useTranslation } from "../context/TranslationContext";
 import { FaArrowRight } from "react-icons/fa";
 import CustomLink from "../context/CustomLink";
+import styles from "./Hero.module.css";
 import SearchBox from "./SearchBox";
 import CardSvgIcon from "../cards/CardSvgIcon";
 import { premiumIcon } from "@/assets/svg";
@@ -248,21 +249,60 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
     []
   );
 
-  if ((!showSwiper && !showSearchBox) || (!hasSlides && !showSearchBox)) {
+  const hasAdminHero = Boolean(webSettings?.home_hero_image || webSettings?.home_hero_title);
+
+  if ((!showSwiper && !showSearchBox) || (!hasSlides && !hasAdminHero && !showSearchBox)) {
     return null;
   }
 
 
   // SearchBox renders once below, as a sibling of the carousel, not nested inside the showSwiper/hasSlides branch — hasSlides can flip after mount (otherSectionsQuery refetching once auth state rehydrates), and two separate <SearchBox> instances in mutually-exclusive branches made React unmount/remount it on every flip, resetting its fetch guard and causing a visible layout flicker.
+  // Designed banners and listing cards need their full canvas and original hit targets.
+  const split = showSwiper && showSearchBox && sliderStyle !== 'compact_banner' &&
+    !images?.some?.(slide => slide?.custom_design || (slide?.property && slide?.show_property_details && sliderStyle !== 'minimal_clean'));
+  const slideHeight = split ? 'h-full' : heightClass;
   // Use a subtle negative top margin (-mt-8 md:-mt-12) instead of absolute positioning so SearchBox never covers or hides the slider image/cards on any viewport.
-  const searchBoxWrapperClassName = showSwiper && hasSlides
+  const searchBoxWrapperClassName = showSwiper && (hasSlides || hasAdminHero)
     ? "relative -mt-8 md:-mt-12 z-20 px-4 pb-4"
     : "px-4";
 
   return (
-    <div className={showSwiper && showSearchBox ? "relative w-full h-full" : showSearchBox ? "relative w-full pt-4" : "w-full h-full"}>
+    <div data-height={sliderHeight} className={split ? styles.hero : showSwiper && showSearchBox ? "relative w-full h-full" : showSearchBox ? "relative w-full pt-4" : "w-full h-full"}>
+      {split && !hasSlides && (
+        <div className={styles.media}>
+          <ImageWithPlaceholder src={webSettings?.home_hero_image || '/square29-hero.webp'}
+            alt="" width={1500} height={800} className="w-full h-full object-cover" priority />
+          {webSettings?.home_hero_image && <div className={`absolute inset-0 pointer-events-none ${overlayClass}`} />}
+        </div>
+      )}
+      {!split && showSwiper && !hasSlides && hasAdminHero && (
+        <div className={`relative w-full ${heightClass} overflow-hidden bg-slate-900`}>
+          {webSettings?.home_hero_image && (
+            <ImageWithPlaceholder
+              src={webSettings.home_hero_image}
+              alt={webSettings?.home_hero_title || "Home Hero"}
+              className="w-full h-full object-cover"
+              priority
+            />
+          )}
+          <div className={`absolute inset-0 ${overlayClass} flex flex-col justify-center px-6 sm:px-12`}>
+            <div className="container mx-auto">
+              {webSettings?.home_hero_title && (
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-white max-w-2xl drop-shadow">
+                  {webSettings.home_hero_title}
+                </h1>
+              )}
+              {webSettings?.home_hero_subtitle && (
+                <p className="mt-2 text-sm sm:text-lg text-white/90 max-w-xl drop-shadow">
+                  {webSettings.home_hero_subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       {showSwiper && hasSlides && (
-        <div className={sliderStyle === "compact_banner" ? "container mx-auto px-3 pt-3" : "w-full"}>
+        <div className={split ? styles.media : sliderStyle === "compact_banner" ? "container mx-auto px-3 pt-3" : "w-full"}>
         <Carousel
           plugins={sliderAutoplay && images.length > 1 ? [autoplayPlugin] : []}
           opts={{
@@ -275,10 +315,10 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
           onTouchEnd={sliderAutoplay && images.length > 1 ? () => setTimeout(() => autoplayPlugin.play, 3000) : undefined}
           className={`w-full h-full relative [&>div]:!py-0 ${sliderStyle === "compact_banner" ? "rounded-3xl overflow-hidden shadow-xl" : ""}`}
         >
-          <CarouselContent>
+          <CarouselContent containerClassName={split ? "h-full" : undefined} className={split ? "h-full ml-0" : undefined}>
             {images.map((image, index) => (
-              <CarouselItem key={index} className="xl:ps-2">
-                <div className={`relative w-full ${heightClass} ${image?.slider_type === "4" || image?.slider_type === "2" ? "cursor-pointer" : ""}`} onClick={() => handleImageClick(image)} >
+              <CarouselItem key={index} className={split ? "pl-0 lg:pl-0" : "xl:ps-2"}>
+                <div className={`relative w-full ${slideHeight} ${image?.slider_type === "4" || image?.slider_type === "2" ? "cursor-pointer" : ""}`} onClick={() => handleImageClick(image)} >
                   <ImageWithPlaceholder
                     width={1920}
                     height={700}
@@ -541,7 +581,7 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
                                 onClick={() => handleImageClick(image)}
                                 className="bg-primary text-primary-foreground hover:bg-primary/90 px-3 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold h-auto pointer-events-auto flex items-center gap-1.5 shadow-soft-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
-                                <span className="hidden md:block">{t("viewDetails")}</span>
+                                <span className="sr-only md:not-sr-only">{t("viewDetails")}</span>
                                 <FaArrowRight size={13} className="flex-shrink-0 rtl:rotate-180" />
                               </CustomLink>
                             </div>
@@ -566,8 +606,39 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
       )}
 
       {showSearchBox && (
-        <div className={searchBoxWrapperClassName}>
-          <div className="container mx-auto shadow-soft-lg rounded-2xl">
+        <div className={split ? styles.copy : searchBoxWrapperClassName}>
+          {split && (
+            <header className={styles.heading}>
+              <h1>
+                {(() => {
+                  const raw = String(webSettings?.home_hero_title || "").trim();
+                  if (!raw || raw.toLowerCase() === "home hero title") {
+                    return (
+                      <>
+                        Find Your <span>Next Home</span> or Investment
+                      </>
+                    );
+                  }
+                  return raw;
+                })()}
+              </h1>
+              <p>
+                {(() => {
+                  const rawSub = String(webSettings?.home_hero_subtitle || "").trim();
+                  if (!rawSub || rawSub.toLowerCase() === "home hero sub") {
+                    return "Verified homes, new launch projects, commercial spaces & PG stays across global markets.";
+                  }
+                  return rawSub;
+                })()}
+              </p>
+              <div className={styles.trustBadges} aria-label="Platform highlights">
+                <span>✓ Verified Listings</span>
+                <span>⚡ Zero-Brokerage Options</span>
+                <span>🌍 Global Markets</span>
+              </div>
+            </header>
+          )}
+          <div className={split ? styles.panel : "container mx-auto shadow-soft-lg rounded-2xl"}>
             <SearchBox
               propertyType={propertyType}
               selectedCategory={selectedCategory}

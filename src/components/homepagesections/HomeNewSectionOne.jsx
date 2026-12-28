@@ -56,9 +56,12 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
     const userPreferedLocation = locationData?.city;
     const activeLocale = useActiveLocale();
 
-    const sectionTitle = name === "nearby_properties_section" && userPreferedLocation
-        ? `${translated_title || title} ${userPreferedLocation}` // {title} in {userPreferedLocation}; in will be included in dynamic translated title
-        : translated_title || title;
+    const rawTitle = String(translated_title || title || "").trim();
+    const sectionTitle = name === "nearby_properties_section"
+        ? (userPreferedLocation
+            ? `${rawTitle} ${userPreferedLocation}` // {title} in {userPreferedLocation}; in will be included in dynamic translated title
+            : rawTitle.replace(/\s+in\s*$/i, ""))
+        : rawTitle;
 
     // The explore button below is a plain next/link, not CustomLink, so nothing appends the locale — those hrefs rendered with no lang at all (/properties/, /all/articles/). Built explicitly here, only when the base doesn't already carry one: the featured/premium project links arrive from Home.jsx with lang already baked in.
     const exploreHref = (() => {

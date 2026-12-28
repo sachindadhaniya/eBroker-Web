@@ -16,7 +16,7 @@ export default function AntiScrapeImageWrapper({
   alt = 'Property Photo',
   className = '',
   imageClassName = '',
-  brandingText = 'eBroker Verified Listing',
+  brandingText = 'Square29 Verified Listing',
   reraNumber = null,
   showDiagonalWatermark = true,
   aspectRatio = 'aspect-[16/10]',

@@ -2,8 +2,10 @@
 
 import React, { useState } from 'react';
 import { getApiBaseUrl } from '@/utils/apiBase';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 export default function AiLegalAuditorModal({ isOpen = true, onClose, embedded = false }) {
+  const dialogRef = useAccessibleDialog(isOpen && !embedded, onClose);
   const [title, setTitle] = useState('Builder Buyer Agreement / Lease Draft');
   const [docType, setDocType] = useState('BUILDER_BBA');
   const [rawText, setRawText] = useState(
@@ -160,8 +162,21 @@ export default function AiLegalAuditorModal({ isOpen = true, onClose, embedded =
   if (embedded) return panel;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div className="max-w-3xl w-full my-8">{panel}</div>
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="AI Legal Red-Flag Auditor"
+        className="max-w-3xl w-full my-8"
+      >
+        {panel}
+      </div>
     </div>
   );
 }

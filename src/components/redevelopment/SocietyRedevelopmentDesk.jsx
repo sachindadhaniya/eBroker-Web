@@ -11,7 +11,7 @@ export default function SocietyRedevelopmentDesk({ userId = 1, isBuilder = false
   const [postFormData, setPostFormData] = useState({
     tender_type: 'SOCIETY_REDEVELOPMENT',
     society_or_land_name: '',
-    city: 'Ahmedabad',
+    city: '',
     locality: '',
     plot_area_sqyd: 1200,
     existing_members_count: 24,

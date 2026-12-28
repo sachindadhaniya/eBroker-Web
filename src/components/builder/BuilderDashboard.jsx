@@ -5,7 +5,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
-import { getApiHost } from "@/utils/apiBase";
+import api from "@/api/axiosMiddleware";
 import { 
   Building2, 
   Layers, 
@@ -55,13 +55,15 @@ export default function BuilderDashboard() {
   const [showBulkImport, setShowBulkImport] = useState(false);
   const [showPriceRevision, setShowPriceRevision] = useState(false);
   const [showKycModal, setShowKycModal] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState(1);
+  const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [selectedProjectTitle, setSelectedProjectTitle] = useState("Project Portfolio");
 
   // Real Data states (initialized cleanly to empty array)
   const [projects, setProjects] = useState([]);
   const [recentLeads, setRecentLeads] = useState([]);
   const [recentBookings, setRecentBookings] = useState([]);
+
+  const [metrics, setMetrics] = useState({});
 
   // Sync tab with URL
   useEffect(() => {
@@ -71,7 +73,19 @@ export default function BuilderDashboard() {
   }, [tab]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
     async function loadBuilderProfile() {
+      setLoading(true);
+      setBuilderData(null);
+      setProjects([]);
+      setRecentBookings([]);
+      setRecentLeads([]);
+      setMetrics({});
+      setSelectedProjectId(null);
+      setShowKycModal(false);
+      setShowBulkImport(false);
+      setShowPriceRevision(false);
       if (!authToken) {
         setLoadError("Please sign in to view your developer portal.");
         setLoading(false);
@@ -79,41 +93,56 @@ export default function BuilderDashboard() {
       }
       setLoadError(null);
       try {
-        const apiUrl = getApiHost();
-        const res = await fetch(`${apiUrl}/api/v1/builders?user_id=${userData?.id || ''}`, {
-          headers: {
-            Authorization: `Bearer ${authToken}`,
-            Accept: "application/json",
-          }
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.data) {
-            setBuilderData(json.data);
-            if (Array.isArray(json.data.projects) && json.data.projects.length > 0) {
-              setProjects(json.data.projects);
-            }
-          }
-        } else {
-          setLoadError(`Unable to load developer profile (HTTP ${res.status}).`);
-        }
+        const { data: response } = await api.get('v1/portal/builder/dashboard', options);
+        if (controller.signal.aborted) return;
+        const dashboard = response.data;
+        if (response.error || !dashboard?.builder?.id) throw new Error(response.message || 'Developer profile unavailable.');
+        const portfolio = dashboard.recent_projects || [];
+        setBuilderData(dashboard.builder);
+        setMetrics(dashboard.metrics || {});
+        setProjects(portfolio);
+        const [leads, requests] = await Promise.allSettled([
+          api.get('v1/portal/workspace/builder/leads', options),
+          api.get('v1/portal/workspace/builder/booking-requests', options),
+        ]);
+        if (controller.signal.aborted) return;
+        const rawLeads = leads.status === 'fulfilled' ? leads.value?.data?.data?.leads : null;
+        const rawBookings = requests.status === 'fulfilled' ? requests.value?.data?.data?.requests : null;
+        const leadRows = Array.isArray(rawLeads) ? rawLeads : Array.isArray(rawLeads?.data) ? rawLeads.data : null;
+        const bookingRows = Array.isArray(rawBookings) ? rawBookings : Array.isArray(rawBookings?.data) ? rawBookings.data : null;
+        if (!leadRows || !bookingRows) setLoadError('Some workspace records could not be loaded.');
+        setRecentLeads((leadRows || []).map(lead => ({
+          id: lead.id, name: lead.buyer_name || 'Customer', phone: lead.buyer_phone || '',
+          project: portfolio.find(p => p.id === lead.project_id)?.title || 'Project inquiry',
+          stage: lead.stage, time: lead.updated_at?.slice(0, 10),
+        })));
+        setRecentBookings((bookingRows || []).filter(row => row.booking).map(row => ({
+          id: row.booking.id, unit_number: row.unit?.unit_number, tower: row.project?.title,
+          buyer: row.buyer_name || row.booking.booking_reference,
+          agreement_value: row.booking.total_sale_consideration, token_paid: row.booking.total_amount_paid,
+          milestone: row.booking.payment_status, status: row.booking.status,
+        })));
       } catch (err) {
-        setLoadError(err?.message || "Failed to load developer profile.");
+        if (!controller.signal.aborted) setLoadError(err?.message || "Failed to load developer profile.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
     loadBuilderProfile();
-  }, [userData, authToken]);
+    return () => controller.abort();
+  }, [userData?.id, authToken]);
+
+  if (loading) return <p role="status">Loading developer workspace…</p>;
+  if (!builderData?.id) return <p role="alert">{loadError || 'Developer profile unavailable.'}</p>;
 
   const developerName = builderData?.company_name || userData?.name || "Registered Developer";
   const reraNo = builderData?.rera_number || (userData?.rera_number || "RERA Verification Pending");
   const trustScore = builderData?.trust_score || (userData?.is_builder_verified ? 95 : 70);
 
   // Dynamic metric calculations
-  const totalUnits = projects.reduce((sum, p) => sum + (Number(p.total_units) || 0), 0);
-  const availableUnits = projects.reduce((sum, p) => sum + (Number(p.available_units) || 0), 0);
-  const bookedUnits = projects.reduce((sum, p) => sum + (Number(p.booked_units) || 0), 0);
+  const totalUnits = metrics.total_units ?? projects.reduce((sum, p) => sum + (Number(p.total_units) || 0), 0);
+  const availableUnits = metrics.available_units ?? projects.reduce((sum, p) => sum + (Number(p.available_units) || 0), 0);
+  const bookedUnits = metrics.booked_units ?? projects.reduce((sum, p) => sum + (Number(p.booked_units) || 0), 0);
   const blockedUnits = projects.reduce((sum, p) => sum + (Number(p.blocked_units) || 0), 0);
 
   const handleWhatsAppLead = (lead) => {
@@ -155,7 +184,7 @@ export default function BuilderDashboard() {
               <span>•</span>
               <span>Tier: <strong className="text-amber-300">Builder Enterprise</strong></span>
               <span>•</span>
-              <span>Active Projects: <strong className="text-white">{projects.length}</strong></span>
+              <span>Active Projects: <strong className="text-white">{metrics.total_projects ?? projects.length}</strong></span>
             </p>
           </div>
 
@@ -169,7 +198,8 @@ export default function BuilderDashboard() {
             </button>
             <button 
               onClick={() => {
-                setSelectedProjectId(projects[0]?.id || 1);
+                if (!projects[0]?.id) return toast.error("Create a project first.");
+                setSelectedProjectId(projects[0].id);
                 setSelectedProjectTitle(projects[0]?.title || "Project Inventory");
                 setShowBulkImport(true);
               }}
@@ -245,7 +275,7 @@ export default function BuilderDashboard() {
                   <span className="text-xs font-bold uppercase tracking-wider">Inbound Buyer Leads</span>
                   <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 </div>
-                <div className="text-2xl font-bold text-foreground">{recentLeads.length} Inquiries</div>
+                <div className="text-2xl font-bold text-foreground">{metrics.total_crm_leads ?? recentLeads.length} Inquiries</div>
                 <div className="text-xs text-muted-foreground mt-1">Direct inquiries on your projects</div>
               </div>
 
@@ -254,7 +284,7 @@ export default function BuilderDashboard() {
                   <span className="text-xs font-bold uppercase tracking-wider">Unit Bookings</span>
                   <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 </div>
-                <div className="text-2xl font-bold text-foreground">{recentBookings.length} Booked</div>
+                <div className="text-2xl font-bold text-foreground">{bookedUnits} Booked</div>
                 <div className="text-xs text-amber-600 dark:text-amber-400 font-medium mt-1">Active customer installment plans</div>
               </div>
 
@@ -263,7 +293,7 @@ export default function BuilderDashboard() {
                   <span className="text-xs font-bold uppercase tracking-wider">Developer Projects</span>
                   <Building2 className="w-4 h-4 text-primary" />
                 </div>
-                <div className="text-2xl font-bold text-foreground">{projects.length} Active</div>
+                <div className="text-2xl font-bold text-foreground">{metrics.total_projects ?? projects.length} Active</div>
                 <div className="text-xs text-primary font-medium mt-1">Registered under corporate profile</div>
               </div>
             </div>
@@ -309,7 +339,7 @@ export default function BuilderDashboard() {
                           {lead.stage?.replace(/_/g, " ")}
                         </span>
                         <button
-                          onClick={() => handleWhatsAppLead(lead)}
+                          disabled={!lead.phone} onClick={() => handleWhatsAppLead(lead)}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <PhoneCall className="w-3.5 h-3.5" />
@@ -427,7 +457,7 @@ export default function BuilderDashboard() {
         {/* Tab: Tower Stack Matrix */}
         {(activeTab === "matrix" || activeTab === "towers") && (
           <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
-            <TowerStackInventoryMatrix projectId={projects[0]?.id || 1} />
+            {projects[0]?.id ? <TowerStackInventoryMatrix projectId={projects[0].id} /> : <p>No project available.</p>}
           </div>
         )}
 
@@ -509,7 +539,7 @@ export default function BuilderDashboard() {
         {/* Tab 4: Sales Team & Staff */}
         {(activeTab === "team" || activeTab === "partners") && (
           <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
-            <BuilderTeamManagement builderId={builderData?.id || 1} />
+            <BuilderTeamManagement builderId={builderData.id} />
           </div>
         )}
 
@@ -620,7 +650,7 @@ export default function BuilderDashboard() {
         <BuilderKycUploadModal 
           isOpen={showKycModal}
           onClose={() => setShowKycModal(false)}
-          builderId={builderData?.id || 1}
+          builderId={builderData.id}
         />
       )}
 

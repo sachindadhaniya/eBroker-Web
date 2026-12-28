@@ -12,6 +12,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, generateListingWithAiApi, getCurrencies, getCategoriesApi, getFacilitiesApi, postPropertyApi, getPackagesApi, getPaymentSettingsApi } from '@/api/apiRoutes';
+import api from '@/api/axiosMiddleware';
+import { createDefaultPgData, buildPgPayload } from '@/components/forms/PgInventoryFields';
 import ImageWithPlaceholder from '@/components/image-with-placeholder/ImageWithPlaceholder';
 import toast from 'react-hot-toast';
 import { generateSlug, isGeminiAiEnabled } from '@/utils/helperFunction';
@@ -212,6 +214,7 @@ const AddProperty = () => {
         isPremiumProperty: false,
         rentDuration: ""
     });
+    const [pgData, setPgData] = useState(() => createDefaultPgData());
 
     // SEO Settings Form State
     const [seoFormData, setSeoFormData] = useState({
@@ -871,6 +874,8 @@ const AddProperty = () => {
                 ...(listingCountry && listingCountry !== "all" ? { country_id: listingCountry.id } : {}),
                 category_id: selectedCategory?.id,
                 property_type: propertyFormData.propertyType?.toLowerCase() === "sell" ? "0" : "1", // 0 for Sell, 1 for Rent
+                ...(propertyFormData.listing_type_id ? { listing_type_id: propertyFormData.listing_type_id } : {}),
+                ...(propertyFormData.listing_type ? { listing_type: propertyFormData.listing_type } : {}),
                 video_link: mediaFormData.videoLink || "",
                 custom_video: mediaFormData.customVideo || "",
                 ...(mediaFormData.videoLink || mediaFormData.customVideo
@@ -897,6 +902,25 @@ const AddProperty = () => {
             const response = await postPropertyApi(data);
 
             if (response && !response.error) {
+                const isPgSelected =
+                    Boolean(propertyFormData.enable_pg_inventory) ||
+                    String(propertyFormData.listing_type || '').toLowerCase() === 'pg';
+                const createdId =
+                    response?.data?.id ??
+                    (Array.isArray(response?.data) ? response.data[0]?.id : undefined);
+                if (isPgSelected && createdId) {
+                    const pgPayload = buildPgPayload(pgData);
+                    if (pgPayload) {
+                        try {
+                            await api.post(`v1/properties/${createdId}/pg-inventory`, pgPayload);
+                        } catch (pgErr) {
+                            toast.error(
+                                pgErr?.response?.data?.message ||
+                                'Property saved, but PG bed inventory could not be saved. You can update it from the property details page.'
+                            );
+                        }
+                    }
+                }
                 setIsAiDraft(false);
                 bypassGuard();
                 if (isDraft) {
@@ -1642,6 +1666,8 @@ const AddProperty = () => {
                                     isDescriptionGenerating={isDescriptionGenerating}
                                     listingCountry={listingCountry}
                                     setListingCountry={handleListingCountryChange}
+                                    pgData={pgData}
+                                    onPgDataChange={setPgData}
                                     hideFooter={true}
                                 />
                             )}

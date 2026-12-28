@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslation } from "../context/TranslationContext";
 import { FiMapPin } from "react-icons/fi";
 import { FaRegUserCircle } from "react-icons/fa";
@@ -31,9 +31,6 @@ const ContactUs = () => {
 
   // Error state for validation
   const [errors, setErrors] = useState({});
-
-  // Track error timeout IDs for cleanup
-  const [errorTimeouts, setErrorTimeouts] = useState({});
 
   // Loading state for submit button
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,115 +75,36 @@ const ContactUs = () => {
     },
   ];
 
-  // Clean up timeouts when component unmounts
-  useEffect(() => {
-    return () => {
-      // Clear all active timeouts on unmount
-      Object.values(errorTimeouts).forEach((timeoutId) => {
-        clearTimeout(timeoutId);
-      });
-    };
-  }, [errorTimeouts]);
-
-  // Function to set error with auto-clearing timeout
-  const setErrorWithTimeout = (field, message) => {
-    // Clear existing timeout for this field if any
-    if (errorTimeouts[field]) {
-      clearTimeout(errorTimeouts[field]);
-    }
-
-    // Set the error
-    setErrors((prev) => ({
-      ...prev,
-      [field]: message,
-    }));
-
-    // Set a timeout to clear this specific error after 5 seconds
-    const timeoutId = setTimeout(() => {
-      setErrors((prev) => ({
-        ...prev,
-        [field]: "",
-      }));
-
-      // Remove the timeout ID from tracking
-      setErrorTimeouts((prev) => {
-        const newTimeouts = { ...prev };
-        delete newTimeouts[field];
-        return newTimeouts;
-      });
-    }, 5000); // 5 seconds
-
-    // Track the timeout ID
-    setErrorTimeouts((prev) => ({
-      ...prev,
-      [field]: timeoutId,
-    }));
+  const fields = [...inputFields, { name: "message", label: "message", required: true }];
+  const validate = (field, value) => {
+    if (field.required && !value.trim()) return t(field.label) + " " + t("isRequired");
+    if (field.name === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return t("invalidEmail");
+    return "";
   };
 
-  // Handle input changes
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
-
-    // Clear error for this field when user types
+  const handleChange = ({ target: { name, value } }) => {
+    setFormData(previous => ({ ...previous, [name]: value }));
     if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: "",
-      }));
-
-      // Clear any existing timeout
-      if (errorTimeouts[name]) {
-        clearTimeout(errorTimeouts[name]);
-        setErrorTimeouts((prev) => {
-          const newTimeouts = { ...prev };
-          delete newTimeouts[name];
-          return newTimeouts;
-        });
-      }
+      const error = validate(fields.find(field => field.name === name), value);
+      setErrors(previous => ({ ...previous, [name]: error }));
     }
   };
 
-  // Validate form
-  const validateForm = () => {
-    const newErrors = {};
-    let isValid = true;
-
-    // Check each required field
-    inputFields.forEach((field) => {
-      if (field.required && !formData[field.name].trim()) {
-        setErrorWithTimeout(field.name, `${t(field.label)} ${t("isRequired")}`);
-        isValid = false;
-      }
-    });
-
-    // Check message field
-    if (!formData.message.trim()) {
-      setErrorWithTimeout("message", `${t("message")} ${t("isRequired")}`);
-      isValid = false;
-    }
-
-    // Validate email format
-    if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
-      setErrorWithTimeout("email", t("invalidEmail"));
-      isValid = false;
-    }
-
-    return isValid;
-  };
-
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Validate form
-    if (!validateForm()) {
+    if (isSubmitting) return;
+    const invalid = {};
+    for (const field of fields) {
+      const error = validate(field, formData[field.name]);
+      if (error) invalid[field.name] = error;
+    }
+    setErrors(invalid);
+    const first = Object.keys(invalid)[0];
+    if (first) {
+      const input = e.currentTarget.elements.namedItem(first);
+      requestAnimationFrame(() => input?.focus());
       return;
     }
-
     setIsSubmitting(true);
 
     try {
@@ -416,7 +334,7 @@ const ContactUs = () => {
                     initial="hidden"
                     animate="visible"
                   >
-                    <label className="mb-1.5 block text-sm font-medium text-foreground">
+                    <label htmlFor={field.name} className="mb-1.5 block text-sm font-medium text-foreground">
                       {t(field.label)}{" "}
                       {field.required && (
                         <span className="text-destructive">*</span>
@@ -426,6 +344,9 @@ const ContactUs = () => {
                       <input
                         type={field.type}
                         name={field.name}
+                        id={field.name}
+                        aria-invalid={!!errors[field.name]}
+                        aria-describedby={errors[field.name] ? `error-${field.name}` : undefined}
                         value={formData[field.name]}
                         onChange={handleChange}
                         placeholder={t(field.placeholder)}
@@ -438,11 +359,11 @@ const ContactUs = () => {
                         </div>
                       )}
                     </div>
-                    {/* Error message with auto-hiding animation */}
+                    {/* Error message */}
                     <AnimatePresence mode="wait">
                       {errors[field.name] && (
                         <motion.div
-                          key={`error-${field.name}`}
+                          id={`error-${field.name}`} role="alert"
                           variants={errorVariants}
                           initial="initial"
                           animate="animate"
@@ -464,12 +385,15 @@ const ContactUs = () => {
               </motion.div>
               {/* Message textarea */}
               <motion.div variants={itemVariants}>
-                <label className="mb-1.5 block text-sm font-medium text-foreground">
+                <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-foreground">
                   {t("message")} <span className="text-destructive">*</span>
                 </label>
                 <div className="relative">
                   <textarea
                     name="message"
+                    id="message"
+                    aria-invalid={!!errors.message}
+                    aria-describedby={errors.message ? "error-message" : undefined}
                     rows="5"
                     value={formData.message}
                     onChange={handleChange}
@@ -479,11 +403,11 @@ const ContactUs = () => {
                   ></textarea>
                   <BiMessageEdit className="pointer-events-none absolute start-3 top-3.5 text-xl text-muted-foreground" />
                 </div>
-                {/* Message error with auto-hiding animation */}
+                {/* Message error */}
                 <AnimatePresence mode="wait">
                   {errors.message && (
                     <motion.div
-                      key="error-message"
+                      id="error-message" role="alert"
                       variants={errorVariants}
                       initial="initial"
                       animate="animate"

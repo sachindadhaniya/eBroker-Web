@@ -47,6 +47,34 @@ function MyBookedHomePage() {
   const [showTaxInvoice, setShowTaxInvoice] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [payment, setPayment] = useState(null);
+  const checkPayment = async id => {
+    const pending = payment?.id === id && Boolean(payment?.url);
+    setPayment({ id, loading: true });
+    try {
+      if (pending) {
+        const { data } = await api.get('v1/my-booked-home');
+        const item = data?.data?.clp_milestones?.find(row => row.id === id);
+        if (item?.payment_status === 'PAID') {
+          window.location.reload();
+          return;
+        }
+        setPayment({ ...payment, message: item ? 'Still awaiting settlement' : 'Status unavailable' });
+        return;
+      }
+      const { data } = await api.post(`v1/my-booked-home/milestones/${id}/pay`);
+      if (data.error) throw new Error(data.message);
+      if (data.payment_status === 'PAID' || data.data?.payment_status === 'PAID') {
+        window.location.reload();
+        return;
+      }
+      const url = /^https:\/\//i.test(data.checkout_url) ? data.checkout_url : null;
+      setPayment({ id, url, message: 'Payment pending' });
+    } catch (error) {
+      setPayment({ id, url: pending ? payment.url : null, message: error?.message || 'Could not confirm payment.' });
+    }
+  };
+  const [loadFailed, setLoadFailed] = useState(false);
   const [bookedHome, setBookedHome] = useState(null);
 
   useEffect(() => {
@@ -54,40 +82,51 @@ function MyBookedHomePage() {
     async function loadBookedHome() {
       try {
         const res = await api.get('v1/my-booked-home');
-        const payload = res?.data?.data;
+        if (res?.data?.error || !res?.data?.data) throw new Error('Booking unavailable');
+        const payload = res.data.data;
         if (isMounted && payload?.has_active_booking && payload?.booking) {
           const b = payload.booking;
           setBookedHome({
             id: b.id,
-            bookingId: b.booking_ref || b.booking_number || `BK-${b.id}`,
+            bookingId: b.booking_reference || b.booking_ref || b.booking_number || `BK-${b.id}`,
             projectName: b.project_name || 'Booked Project',
             builderName: b.builder_name || 'Developer',
             unitNumber: b.unit_number || `Unit #${b.unit_id || b.id}`,
             bhk: b.bhk || '',
             superBuiltupSqft: b.super_builtup_sqft || 0,
             carpetSqft: b.carpet_sqft || 0,
-            allotmentDate: b.allotment_date || '—',
-            estimatedHandover: b.estimated_handover || 'TBD',
-            totalAgreedPrice: Number(b.total_agreed_price || b.total_price || 0),
-            totalPaidSoFar: Number(b.total_paid || 0),
+            allotmentDate: b.booking_date || b.allotment_date || '—',
+            estimatedHandover: b.possession_date || b.estimated_handover || 'TBD',
+            totalAgreedPrice: Number(b.total_consideration ?? b.total_agreed_price ?? payload.financial_summary?.total_package_value ?? 0),
+            totalPaidSoFar: Number(payload.financial_summary?.total_paid ?? payload.total_paid ?? b.total_paid ?? 0),
             currentConstructionStage: payload.construction_tracker?.current_stage || '—',
-            overallProgressPct: Number(payload.construction_tracker?.overall_progress_pct || 0),
+            overallProgressPct: Number(payload.construction_tracker?.completion_percent ?? payload.construction_tracker?.overall_progress_pct ?? 0),
             relationshipManager: {
               name: b.relationship_manager_name || 'Support Team',
               phone: b.relationship_manager_phone || '',
               email: b.relationship_manager_email || '',
             },
-            constructionMilestones: Array.isArray(payload.construction_tracker?.milestones)
-              ? payload.construction_tracker.milestones
-              : [],
-            clpSchedule: Array.isArray(payload.clp_milestones) ? payload.clp_milestones : [],
+            constructionMilestones: (payload.construction_tracker?.live_updates ?? payload.construction_tracker?.milestones ?? []).map(update => ({
+              id: update.id,
+              name: update.stage,
+              completedDate: update.update_date,
+              progressPct: Number(update.completion_pct ?? 0),
+              status: Number(update.completion_pct) >= 100 ? 'COMPLETED' : 'IN_PROGRESS',
+            })),
+            clpSchedule: (payload.clp_milestones || []).map(item => ({
+              ...item,
+              milestone: item.milestone_name || item.milestone_stage,
+              dueDate: item.due_date,
+              paidDate: item.paid_at,
+              status: item.payment_status,
+            })),
             documents: Array.isArray(payload.document_vault) ? payload.document_vault : [],
           });
         } else if (isMounted) {
           setBookedHome(null);
         }
       } catch (err) {
-        if (isMounted) setBookedHome(null);
+        if (isMounted) { setBookedHome(null); setLoadFailed(true); }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -97,6 +136,8 @@ function MyBookedHomePage() {
       isMounted = false;
     };
   }, []);
+
+  if (loadFailed) return <Layout><p className="p-6" role="alert">Unable to load your booking. Please try again later.</p></Layout>;
 
   if (loading) {
     return (
@@ -393,28 +434,25 @@ function MyBookedHomePage() {
                           PAID
                         </span>
                       )}
-                      {row.status === 'DUE_NOW' && (
-                        <span className="px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold animate-pulse">
-                          DUE NOW
-                        </span>
-                      )}
-                      {row.status === 'UPCOMING' && (
-                        <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
-                          UPCOMING
-                        </span>
+                      {row.status !== 'PAID' && (
+                        <span className="text-xs font-semibold">{row.status?.replaceAll('_', ' ')}</span>
                       )}
                     </td>
                     <td className="py-4 text-xs text-gray-500">{row.paidDate || row.dueDate}</td>
                     <td className="py-4 text-right">
-                      {row.status === 'PAID' && (
-                        <button className="text-xs text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1 justify-end ml-auto">
-                          <Download className="w-3.5 h-3.5" /> Receipt
-                        </button>
-                      )}
-                      {row.status === 'DUE_NOW' && (
-                        <button className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition-all">
-                          Pay Now (Escrow)
-                        </button>
+                      {row.status === 'PAID' ? row.receipt_number : row.status !== 'UPCOMING' && (
+                        <div className="grid justify-items-end gap-1">
+                          {payment?.id === row.id && (
+                            <>
+                              <span role="status">{payment.message}</span>
+                              {payment.url && <a className="underline" href={payment.url} target="_blank" rel="noopener noreferrer">Open secure checkout</a>}
+                            </>
+                          )}
+                          <button disabled={payment?.loading} onClick={() => checkPayment(row.id)}
+                            className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs">
+                            {payment?.id === row.id ? 'Check payment' : 'Pay now'}
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>

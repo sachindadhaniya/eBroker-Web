@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { formatCurrency as formatLocaleCurrency } from "@/utils/formatCurrency";
 import {
   Users,
   UserPlus,
@@ -70,12 +71,7 @@ export default function BuilderPartnersPage() {
     };
   };
 
-  const formatCurrency = (val) =>
-    new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
+  const formatCurrency = (val) => formatLocaleCurrency(val || 0);
 
   const fetchPartners = async () => {
     if (!getAuthToken()) {

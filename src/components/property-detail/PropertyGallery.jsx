@@ -118,9 +118,9 @@ const PropertyGallery = ({
   }, [api, allImages, hasVideo, videoOffset]);
 
   return (
-    <div className="w-full">
+    <div className={`relative grid gap-2 ${totalImages > 1 ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
       {/* Main image container with Carousel */}
-      <div className="relative mb-4 w-full rounded-2xl overflow-hidden">
+      <div className="relative min-w-0 overflow-hidden rounded-xl">
         <Carousel
           className=""
           setApi={setApi}
@@ -131,10 +131,10 @@ const PropertyGallery = ({
             slidesToScroll: "auto",
           }}
         >
-          <CarouselContent className={`w-full -ml-2`}>
+          <CarouselContent containerClassName="md:py-0" className="w-full ml-0">
             {/* Video slide (first) */}
             {hasVideo && (
-              <CarouselItem className={`basis-full ${isMobile ? "flex items-center" : ""}`}>
+              <CarouselItem className={`basis-full pl-0 lg:pl-0 ${isMobile ? "flex items-center" : ""}`}>
                 <div className="h-full w-full rounded-2xl overflow-hidden">
                   <ReactPlayer
                     url={videoLink}
@@ -144,26 +144,26 @@ const PropertyGallery = ({
                     controls={true}
                     width="100%"
                     height="100%"
-                    className="!w-full !h-[176px] sm:!h-[400px] lg:!h-[800px] rounded-2xl"
+                    className="!w-full !h-[230px] sm:!h-[400px] lg:!h-[clamp(320px,25vw,440px)] rounded-2xl"
                   />
                 </div>
               </CarouselItem>
             )}
             {/* Image slides */}
             {allImages.map((image, index) => (
-              <CarouselItem key={index} className={`basis-full ${isMobile ? "flex items-center" : ""}`}>
-                <div
-                  className="h-full w-full cursor-pointer rounded-2xl"
+              <CarouselItem key={index} className={`basis-full pl-0 lg:pl-0 ${isMobile ? "flex items-center" : ""}`}>
+                <button type="button" aria-label={`${t("photos")} ${index + 1} / ${totalImages}`}
+                  className="block h-full w-full cursor-pointer rounded-2xl bg-muted focus-visible:outline-offset-[-4px]"
                   onClick={() => handleLightboxClick(index)}
                 >
                   <ImageWithPlaceholder
                     src={image}
                     blurDataURL={blurDataURL}
-                    className="w-full h-[176px] sm:h-[400px] lg:h-[800px] rounded-2xl object-cover"
+                    className="w-full h-[230px] sm:h-[400px] lg:h-[clamp(320px,25vw,440px)] rounded-2xl object-cover"
                     alt={`Property view ${index}`}
-                    loading="lazy"
+                    priority={!hasVideo && index === 0}
                   />
-                </div>
+                </button>
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -176,12 +176,25 @@ const PropertyGallery = ({
         </Carousel>
       </div>
 
-      {/* Thumbnails row - Desktop only */}
-      {!isMobile && thumbnailCount > 0 && (
-        <div className="no-scrollbar relative bottom-14 md:bottom-[60px] left-0 right-0 z-10 mx-auto justify-center gap-4 flex">
+      {totalImages > 1 && (
+        <div className="relative hidden min-h-0 gap-2 lg:grid lg:auto-rows-fr">
+          {allImages.slice(1, 3).map((image, i) => (
+            <button type="button" key={i} onClick={() => handleLightboxClick(i + 1)} className="relative overflow-hidden rounded-xl">
+              <ImageWithPlaceholder src={image} alt={`Photo ${i + 2}`} className="absolute inset-0 size-full object-cover" />
+            </button>
+          ))}
+          <button type="button" onClick={() => handleLightboxClick(0)} className="absolute bottom-3 end-3 z-10 rounded-lg bg-card px-4 py-2 text-sm font-semibold text-foreground shadow">
+            {t("seeAll")} ({totalImages})
+          </button>
+        </div>
+      )}
+      {thumbnailCount > 0 && (
+        <div className="no-scrollbar hidden md:flex lg:hidden relative bottom-14 md:bottom-[60px] left-0 right-0 z-10 mx-auto justify-center gap-4">
           {/* Title image thumbnail */}
-          <div
-            className={`h-[60px] md:h-[100px] md:min-w-[110px] lg:min-w-[150px] cursor-pointer rounded-xl ring-2 ring-offset-2 ring-offset-background transition-all ${activeImage === titleImage && !isVideoActive ? "ring-primary shadow-soft-md" : "ring-card/90"}`}
+          <button
+            type="button"
+            aria-label={`${t("photos")} 1 / ${totalImages}`}
+            className={`focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary h-[60px] md:h-[100px] md:min-w-[110px] lg:min-w-[150px] cursor-pointer rounded-xl ring-2 ring-offset-2 ring-offset-background transition-all ${activeImage === titleImage && !isVideoActive ? "ring-primary shadow-soft-md" : "ring-card/90"}`}
             onClick={() => {
               handleLightboxClick(0);
             }}
@@ -192,7 +205,7 @@ const PropertyGallery = ({
               alt="Property view"
               loading="lazy"
             />
-          </div>
+          </button>
 
           {/* Gallery images thumbnails */}
           {allImages.slice(1, thumbnailCount + 1).map((image, index) => {
@@ -200,9 +213,11 @@ const PropertyGallery = ({
             const isLastThumbnail = thumbnailCount === 4 && index === 3 && totalImages > 5;
 
             return (
-              <div
+              <button
+                type="button"
+                aria-label={isLastThumbnail ? `${t("seeAll")} (${totalImages})` : `${t("photos")} ${actualIndex + 1} / ${totalImages}`}
                 key={actualIndex}
-                className={`h-[60px] w-[150px] md:h-[100px] md:w-[110px] lg:w-[150px] cursor-pointer rounded-xl ring-2 ring-offset-2 ring-offset-background transition-all relative ${activeImage === image ? "ring-primary shadow-soft-md" : "ring-card/90"}`}
+                className={`focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary h-[60px] w-[150px] md:h-[100px] md:w-[110px] lg:w-[150px] cursor-pointer rounded-xl ring-2 ring-offset-2 ring-offset-background transition-all relative ${activeImage === image ? "ring-primary shadow-soft-md" : "ring-card/90"}`}
                 onClick={() => {
                   if (isLastThumbnail) {
                     handleLightboxClick(totalImages - 1); // Open lightbox to last image
@@ -219,14 +234,14 @@ const PropertyGallery = ({
                 />
 
                 {isLastThumbnail && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-[1px] rounded-xl">
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-[1px] rounded-xl">
                     <span className="text-foreground rounded-xl py-2 px-4 bg-card/95 border border-border font-semibold text-sm flex items-center gap-2 shadow-soft-sm">
                       <span className="hidden md:block">{t("seeAll")}</span>
                       <FaArrowRight className="rtl:rotate-180" />
                     </span>
-                  </div>
+                  </span>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>

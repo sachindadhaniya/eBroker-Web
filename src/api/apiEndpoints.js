@@ -67,6 +67,16 @@ export const GET_BUILDER_VERIFICATION_FORM_VALUES =
 export const GET_AGENCY_VERIFICATION_FORM = "get-agency-verification-form";
 export const GET_AGENCY_VERIFICATION_FORM_FIELDS =
   "get-agency-verification-form-fields";
+export const GET_BUILDER_STAFF_FORM = "get-builder-staff-form";
+export const APPLY_BUILDER_STAFF = "apply-builder-staff";
+export const GET_BUILDER_STAFF_FORM_VALUES = "get-builder-staff-form-values";
+export const GET_ROLE_ONBOARDING_FORM = "get-role-onboarding-form";
+export const SUBMIT_ROLE_ONBOARDING = "submit-role-onboarding";
+export const GET_ROLE_ONBOARDING_VALUES = "get-role-onboarding-values";
+export const SAVE_VERIFICATION_DRAFT = "verification-draft/save";
+export const GET_VERIFICATION_DRAFT = "verification-draft";
+export const RESUBMIT_VERIFICATION_FIELD = "verification/resubmit-field";
+export const VERIFY_KYC_FORMAT = "verify-kyc-format";
 export const APPLY_AGENCY_VERIFICATION = "apply-agency-verification";
 export const GET_AGENCY_VERIFICATION_FORM_VALUES =
   "get-agency-verification-form-values";
@@ -278,3 +288,4 @@ export const LEAD_DISPUTE = "v1/leads/dispute";
 export const LEAD_DISPUTES_LIST = "v1/leads/disputes";
 export const MARKETING_BLAST = "v1/marketing/blast";
 export const REELS_GENERATE_FROM_PROPERTY = "v1/reels/generate-from-property";
+export const LISTING_TYPES = "v1/listing-types";

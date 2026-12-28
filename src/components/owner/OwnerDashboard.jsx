@@ -16,7 +16,6 @@ import {
 import {
   FaHome,
   FaCheckCircle,
-  FaClock,
   FaRedoAlt,
   FaWhatsapp,
   FaShieldAlt,
@@ -25,6 +24,11 @@ import {
   FaPlus,
   FaLock,
 } from "react-icons/fa";
+
+function quotaCount(value) {
+  if (typeof value === "string" && /^\d+$/.test(value)) value = Number(value);
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
 
 export default function OwnerDashboard() {
   const router = useRouter();
@@ -46,14 +50,13 @@ export default function OwnerDashboard() {
       : "/";
 
   const [loading, setLoading] = useState(true);
-  const [quotaData, setQuotaData] = useState({
-    active_listings_count: 1,
-    max_free_listings: 2,
-    remaining_free_slots: 1,
-    can_publish_free: true,
-    validity_days: 60,
-    upsell_options: [],
-  });
+  const [quotaData, setQuotaData] = useState(null);
+  const active = quotaCount(quotaData?.active_listings_count);
+  const limit = quotaCount(quotaData?.max_free_listings);
+  const remaining = quotaCount(quotaData?.remaining_free_slots);
+  const validity = quotaCount(quotaData?.validity_days);
+  const currentRequest = React.useRef(null);
+  const [propertiesUnavailable, setPropertiesUnavailable] = useState(true);
 
   const [ownerProperties, setOwnerProperties] = useState([]);
   const [renewingId, setRenewingId] = useState(null);
@@ -61,47 +64,45 @@ export default function OwnerDashboard() {
 
   // Fetch Quota Status
   const fetchQuotaAndProperties = useCallback(async () => {
+    currentRequest.current?.abort();
+    setQuotaData(null);
+    setOwnerProperties([]);
+    setPropertiesUnavailable(true);
     if (!isOwnerAllowed || (!userData?.id && !token)) {
       setLoading(false);
       return;
     }
 
-    try {
-      setLoading(true);
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const params = userData?.id ? { user_id: userData.id } : {};
-
-      // 1. Quota endpoint
-      const quotaRes = await axios.get(`${baseUrl}/v1/owner/properties/quota`, {
-        headers,
-        params,
-      });
-
-      if (quotaRes.data && quotaRes.data.data) {
-        setQuotaData(quotaRes.data.data);
-      }
-
-      // 2. Fetch Owner properties
-      const propRes = await axios.get(`${baseUrl}/get-property-list`, {
-        headers,
-        params,
-      });
-
-      if (propRes.data && propRes.data.data) {
-        setOwnerProperties(propRes.data.data.slice(0, 5));
-      }
-    } catch (err) {
-      // quiet fallback
-    } finally {
-      setLoading(false);
+    setLoading(true);
+    const controller = new AbortController();
+    currentRequest.current = controller;
+    const options = {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      params: userData?.id ? { user_id: userData.id } : {},
+      signal: controller.signal,
+      timeout: 15000,
+    };
+    const [quota, properties] = await Promise.allSettled([
+      axios.get(`${baseUrl}/v1/owner/properties/quota`, options),
+      axios.get(`${baseUrl}/get-property-list`, options),
+    ]);
+    if (controller.signal.aborted) return;
+    if (quota.status === "fulfilled" && !quota.value.data?.error) {
+      setQuotaData(quota.value.data?.data ?? null);
     }
+    if (properties.status === "fulfilled" && !properties.value.data?.error && Array.isArray(properties.value.data?.data)) {
+      setOwnerProperties(properties.value.data.data.slice(0, 5));
+      setPropertiesUnavailable(false);
+    }
+    setLoading(false);
   }, [baseUrl, isOwnerAllowed, token, userData?.id]);
 
   useEffect(() => {
     fetchQuotaAndProperties();
+    return () => currentRequest.current?.abort();
   }, [fetchQuotaAndProperties]);
 
-  // Handle 1-Click 60-Day Renewal
+  // Handle listing renewal
   const handleRenewListing = async (propertyId) => {
     try {
       setRenewingId(propertyId);
@@ -114,7 +115,7 @@ export default function OwnerDashboard() {
       );
 
       if (res.data && !res.data.error) {
-        toast.success("Listing renewed successfully for 60 free days!");
+        toast.success(res.data.message || "Listing renewed successfully!");
         fetchQuotaAndProperties();
       } else {
         toast.error(res.data?.message || "Renewal failed");
@@ -208,7 +209,7 @@ export default function OwnerDashboard() {
               Individual Owner Dashboard
             </h1>
             <p className="text-teal-100 text-sm mt-1 max-w-xl">
-              Post up to 2 properties 100% free with zero brokerage, 60-day listing validity, and complete direct buyer lead protection.
+              Manage your property listings, available slots and buyer leads.
             </p>
           </div>
 
@@ -227,7 +228,7 @@ export default function OwnerDashboard() {
               onClick={() => router.push("/post-property")}
               className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-900/30 flex items-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <FaPlus /> Post Free Property
+              <FaPlus /> Post Property
             </button>
           </div>
         </div>
@@ -237,7 +238,7 @@ export default function OwnerDashboard() {
         {/* Left Column: Quota Meter & Property Management (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Houzez-Parity Listing Performance & Impressions */}
-          <ListingPerformanceCard property={ownerProperties[0]} />
+          {ownerProperties[0] && <ListingPerformanceCard property={ownerProperties[0]} />}
 
           {/* Free Quota Meter Card */}
           <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">
@@ -246,30 +247,29 @@ export default function OwnerDashboard() {
                 <FaHome className="text-teal-600 dark:text-teal-400" /> Free Listing Quota Meter
               </h2>
               <span className="text-xs px-2.5 py-1 rounded-full font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25">
-                {quotaData.active_listings_count} of {quotaData.max_free_listings} Free Slots Used
+                {loading ? "Loading quota…" : active === null || limit === null
+                  ? "Quota unavailable"
+                  : `${active} of ${limit} Free Slots Used`}
               </span>
             </div>
 
             {/* Progress Bar */}
-            <div className="w-full bg-muted h-3.5 rounded-full overflow-hidden mb-3">
-              <div
-                className={`h-full transition-all duration-500 ${
-                  quotaData.remaining_free_slots > 0 ? "bg-teal-500" : "bg-warning"
-                }`}
-                style={{
-                  width: `${(quotaData.active_listings_count / quotaData.max_free_listings) * 100}%`,
-                }}
-              ></div>
-            </div>
-
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>
-                {quotaData.remaining_free_slots > 0
-                  ? `✨ You have ${quotaData.remaining_free_slots} free listing slot remaining.`
-                  : "⚠️ Free listing quota limit reached (2/2). Upgrade to post more."}
-              </span>
-              <span>Listing Validity: {quotaData.validity_days || 60} Days per property</span>
-            </div>
+            {active !== null && limit > 0 && (
+              <div className="w-full bg-muted h-3.5 rounded-full overflow-hidden mb-3">
+                <div
+                  className={`h-full transition-all duration-500 ${
+                    remaining === null ? "bg-muted-foreground" : remaining > 0 ? "bg-teal-500" : "bg-warning"
+                  }`}
+                  style={{ width: `${Math.min(100, (active / limit) * 100)}%` }}
+                />
+              </div>
+            )}
+            {!loading && quotaData && (
+              <div className="flex flex-wrap gap-2 justify-between text-xs text-muted-foreground">
+                <span>Free slots remaining: {remaining ?? "Unavailable"}</span>
+                <span>Listing validity: {validity === null ? "Unavailable" : `${validity} days`}</span>
+              </div>
+            )}
           </div>
 
           {/* Active Listings List */}
@@ -278,21 +278,23 @@ export default function OwnerDashboard() {
               My Active Resale / Rental Properties
             </h2>
 
-            {ownerProperties.length === 0 ? (
+            {loading || propertiesUnavailable ? (
+              <p role="status">{loading ? "Loading properties…" : "Properties unavailable."}</p>
+            ) : ownerProperties.length === 0 ? (
               <div className="text-center py-10 border-2 border-dashed border-border rounded-2xl">
                 <FaHome className="w-12 h-12 text-muted-foreground/40 mx-auto mb-3" />
                 <p className="text-sm font-semibold text-foreground">
                   No active properties listed yet.
                 </p>
                 <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-                  Use your free quota to list your flat, villa, or plot directly to verified buyers.
+                  List your flat, villa or plot directly for buyers.
                 </p>
                 <button
                   type="button"
                   onClick={() => router.push("/post-property")}
                   className="mt-4 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  Post Your 1st Property Free
+                  Post Property
                 </button>
               </div>
             ) : (
@@ -314,12 +316,8 @@ export default function OwnerDashboard() {
                       </h3>
                       <div className="flex items-center gap-4 text-xs text-muted-foreground mt-1">
                         <span>₹{Number(prop.price).toLocaleString()}</span>
-                        <span className="flex items-center gap-1">
-                          <FaClock className="text-muted-foreground" />
-                          Expires in ~58 days
-                        </span>
                         <span className="flex items-center gap-1 text-teal-600 dark:text-teal-400 font-medium">
-                          <FaWhatsapp /> {prop.whatsapp_leads_count || 3} Leads
+                          <FaWhatsapp /> Leads: {quotaCount(prop.whatsapp_leads_count) ?? "Unavailable"}
                         </span>
                       </div>
                     </div>
@@ -342,7 +340,7 @@ export default function OwnerDashboard() {
                         <span>{prop.mask_phone_number ? "Masked" : "Direct Phone"}</span>
                       </button>
 
-                      {/* 1-Click 60-day renewal */}
+                      {/* Listing renewal */}
                       <button
                         type="button"
                         onClick={() => handleRenewListing(prop.id)}
@@ -350,7 +348,7 @@ export default function OwnerDashboard() {
                         className="px-3.5 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 text-xs font-bold flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <FaRedoAlt className={renewingId === prop.id ? "animate-spin" : ""} />
-                        <span>Renew 60 Days</span>
+                        <span>Renew listing</span>
                       </button>
                     </div>
                   </div>

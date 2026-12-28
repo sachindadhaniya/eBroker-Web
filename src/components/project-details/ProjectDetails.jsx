@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import OwnerDetailsCard from "../owner-details-card/OwnerDetailsCard";
 import PropertyAddress from "../property-detail/PropertyAddress";
 import FeaturesAmenities from "../property-detail/FeatureAmenities";
+import DetailNavigation from "../property-detail/DetailNavigation";
 import AboutProperty from "../property-detail/AboutProperty";
 import { useSelector } from "react-redux";
 import { getApiHost } from "@/utils/apiBase";
@@ -16,7 +17,7 @@ import FileAttachments from "./FileAttachments";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import ShareDialog from "../reusable-components/ShareDialog";
 import ProjectInfoBanner from "./ProjectInfoBanner";
-import ProjectGallery from "./ProjectGallery";
+import ProjectGallery from "../property-detail/PropertyGallery";
 import HomeNewSectionTwo from "../homepagesections/HomeNewSectionTwo";
 import { capitalizeFirstLetter } from "@/utils/helperFunction";
 import LightBox from "../property-detail/LightBox";
@@ -419,8 +420,8 @@ const ProjectDetails = () => {
   // Render project details once loaded
   return (
     <section className={`${isPremiumProject && !isPremiumProjectUser ? "blur-md" : ""}`}>
-      <div className="primaryBackgroundBg">
-        <div className="container mx-auto px-3 pb-8">
+      <div className="bg-background">
+        <div className="container mx-auto px-3">
           {/* Main Content */}
           <NewBreadcrumb
             items={[
@@ -437,40 +438,62 @@ const ProjectDetails = () => {
             setIsShareModalOpen={setIsShareModalOpen}
             layout="reverse"
           />
-          {/* Project Info Banner */}
-          {projectDetails && (
-            <ProjectInfoBanner projectDetails={projectDetails} />
-          )}
-
-          <div className="grid grid-cols-12 items-center justify-center gap-3">
-            <div className="col-span-12">
-              {/* Property Gallery */}
-              {galleryPhotos && (
-                <ProjectGallery
-                  galleryPhotos={galleryPhotos}
-                  titleImage={projectDetails?.image}
-                  PlaceholderImage={PlaceHolderImg}
-                  blurDataURL={projectDetails?.low_quality_title_image}
-                  isProject={true}
-                  onImageClick={openLightbox}
-                  videoLink={projectDetails?.video_link}
-                  videoType={projectDetails?.video_type}
-                />
-              )}
-            </div>
-          </div>
         </div>
       </div>
-      <div className="bg-background border-t border-surface-border">
-        <div className="container mx-auto px-3 pt-8 pb-6">
-          <div className="grid grid-cols-12 gap-5 lg:gap-6">
-            {/* Project Details */}
-            <div className="col-span-12 h-full w-full rounded-2xl lg:col-span-9">
+      <div className="bg-background">
+        <div className="container mx-auto px-3 pb-8">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,25%)] lg:gap-8">
+            <div className="min-w-0">
+              {/* Project Info Banner */}
+              {projectDetails && (
+                <ProjectInfoBanner projectDetails={projectDetails} />
+              )}
+
+              <div className="grid grid-cols-12 items-center justify-center gap-3">
+                <div className="col-span-12">
+                  {/* Property Gallery */}
+                  {galleryPhotos && (
+                    <ProjectGallery
+                      galleryPhotos={galleryPhotos}
+                      titleImage={projectDetails?.image}
+                      PlaceholderImage={PlaceHolderImg}
+                      blurDataURL={projectDetails?.low_quality_title_image}
+                      isProject={true}
+                      onImageClick={openLightbox}
+                      videoLink={projectDetails?.video_link}
+                      videoType={projectDetails?.video_type}
+                    />
+                  )}
+                </div>
+              </div>
+              <DetailNavigation data={projectDetails} isProject />
+              <div id="detail-overview" className="scroll-mt-28">
               {/* About Property */}
               {projectDetails && (projectDetails?.translated_description || projectDetails?.description) && (
                 <AboutProperty description={projectDetails?.translated_description || projectDetails?.description} isProject={true} />
               )}
 
+              </div>
+              <div id="detail-amenities" className="scroll-mt-28">
+              {/* Features & Amenities */}
+              <FeaturesAmenities
+                data={projectDetails}
+                DistanceSymbol={DistanceSymbol}
+              />
+              </div>
+              <div id="detail-plans" className="scroll-mt-28">
+              {/* Floor Plans */}
+              {projectDetails && projectDetails?.plans && (
+                <FloorAccordion plans={projectDetails?.plans} />
+              )}
+
+              {/* Architectural Multi-Level Floor Plans */}
+              {projectDetails?.floor_plans && Array.isArray(projectDetails.floor_plans) && projectDetails.floor_plans.length > 0 && (
+                <div className="mb-6">
+                  <PropertyFloorPlanTabs property={projectDetails} />
+                </div>
+              )}
+              </div>
               {/* Bank Pre-Approvals & Home Loan Desk */}
               {isModuleVisible('apf_banks', Boolean(userCurrentId)) && (
                 <div className="mb-6">
@@ -490,7 +513,7 @@ const ProjectDetails = () => {
 
               {/* Construction Status & Milestone Tracker (8 Indian Stages) */}
               <div className="mb-6">
-                <ConstructionTimeline />
+                <ConstructionTimeline projectId={projectDetails?.id} />
               </div>
 
               {/* 4-Tier Structural Inventory Matrix (Towers, Floors, Units) */}
@@ -533,12 +556,7 @@ const ProjectDetails = () => {
                 />
               </div>
 
-              {/* Features & Amenities */}
-              <FeaturesAmenities
-                data={projectDetails}
-                DistanceSymbol={DistanceSymbol}
-              />
-
+              <div id="detail-location" className="scroll-mt-28" />
               {/* Property Address */}
               {projectDetails &&
                 projectDetails?.latitude &&
@@ -620,18 +638,6 @@ const ProjectDetails = () => {
                 </div>
               ) : null}
 
-              {/* Floor Plans */}
-              {projectDetails && projectDetails?.plans && (
-                <FloorAccordion plans={projectDetails?.plans} />
-              )}
-
-              {/* Architectural Multi-Level Floor Plans */}
-              {projectDetails?.floor_plans && Array.isArray(projectDetails.floor_plans) && projectDetails.floor_plans.length > 0 && (
-                <div className="mb-6">
-                  <PropertyFloorPlanTabs property={projectDetails} />
-                </div>
-              )}
-
               {/* 360 Virtual Tour Embed */}
               {projectDetails?.virtual_tour_url && (
                 <div className="cardBg newBorder mb-6 flex flex-col overflow-hidden rounded-2xl border shadow-card">
@@ -663,7 +669,7 @@ const ProjectDetails = () => {
             </div>
 
             {/* Sidebar */}
-            <div className="col-span-12 h-full w-full lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
+            <div className="min-w-0 self-start lg:sticky lg:top-24">
               {/* Property Owner */}
               {projectDetails && (
                 <OwnerDetailsCard

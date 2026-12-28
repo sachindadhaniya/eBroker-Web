@@ -38,7 +38,7 @@ const Search = () => {
   const queryCountryId = useActiveCountryId();
   const language = useActiveLocale();
 
-  const [viewType, setViewType] = useState("grid");
+  const [viewType, setViewType] = useState("list");
   const [sortBy, setSortBy] = useState("newest");
   const [loadingMore, setLoadingMore] = useState(false);
   const limit = 12;
@@ -71,6 +71,9 @@ const Search = () => {
   // showed the empty/initial state regardless of what the SSR prefetch put in
   // the query cache (same fix already applied to PropertyList.jsx).
   const [properties, setProperties] = useState(() => propertyListQuery.data?.data || []);
+  const handlePropertyLike = (id, liked) => {
+    setProperties(previous => previous.map(item => item.id === id ? { ...item, is_favourite: liked } : item));
+  };
   const [totalItems, setTotalItems] = useState(() => propertyListQuery.data?.total || 0);
   const [offset, setOffset] = useState(() => propertyListQuery.data?.data?.length || 0);
   const [hasMore, setHasMore] = useState(
@@ -226,8 +229,30 @@ const Search = () => {
             initialFilters={{ q: filterParams?.keywords || "", city: filterParams?.city || "" }}
             totalCount={totalItems}
             onSearchChange={(filters) => {
-              if (filters?.q !== undefined && filters.q !== filterParams?.keywords) {
-                router.push({ pathname: router.pathname, query: { ...router.query, keywords: filters.q } }, undefined, { shallow: true });
+              const nextQuery = { ...router.query };
+              let changed = false;
+              const applyParam = (key, value) => {
+                if (value === undefined) return;
+                const str = value === null || value === "" ? "" : String(value);
+                if (str) {
+                  if (nextQuery[key] !== str) {
+                    nextQuery[key] = str;
+                    changed = true;
+                  }
+                } else if (nextQuery[key] !== undefined) {
+                  delete nextQuery[key];
+                  changed = true;
+                }
+              };
+              applyParam("keywords", filters?.q);
+              applyParam("city", filters?.city);
+              applyParam("bhk", filters?.bhk);
+              applyParam("min_price", filters?.price_min);
+              applyParam("max_price", filters?.price_max);
+              applyParam("sort", filters?.sort_by);
+              applyParam("rera_verified", filters?.rera_verified_only ? "1" : "");
+              if (changed) {
+                router.push({ pathname: router.pathname, query: nextQuery }, undefined, { shallow: true });
               }
             }}
           />
@@ -241,7 +266,7 @@ const Search = () => {
           setViewType={setViewType}
           setSortBy={setSortBy}
           onOpenFilters={() => setIsFilterSheetOpen(true)}
-          showSortBy={false}
+          showSortBy={true}
           showFilterButton={true}
         />
         <div className="mt-4 grid grid-cols-12 gap-4">
@@ -268,7 +293,7 @@ const Search = () => {
           </Sheet>
 
           {/* Side Filter - Hidden on mobile */}
-          <div className="hidden xl:block sticky col-span-12 xl:top-[15vh] xl:col-span-3 xl:self-start">
+          <div className="hidden xl:block sticky col-span-12 xl:top-[15vh] xl:col-span-3 xl:self-start xl:max-h-[82vh] xl:overflow-y-auto rounded-xl">
             <PropertySideFilter
               onFilterApply={handleFilterApply}
               handleClearFilter={handleClearFilter}
@@ -296,7 +321,7 @@ const Search = () => {
               </div>
             )}
           </div>
-          <div className="col-span-12 xl:col-span-9">
+          <div className="min-w-0 col-span-12 xl:col-span-9">
             {/* Initial loading skeletons */}
             {propertyListQuery.isLoading && viewType === "grid" && (
               <div className="grid grid-cols-1 gap-4 place-items-center md:grid-cols-2 lg:grid-cols-3">
@@ -318,13 +343,13 @@ const Search = () => {
               viewType === "grid" ? (
                 <div className="grid grid-cols-1 w-full sm:grid-cols-2 place-items-center gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {properties.map((property) => (
-                    <PropertyVerticalCard key={property.id} property={property} />
+                    <PropertyVerticalCard key={property.id} property={property} handlePropertyLike={handlePropertyLike} />
                   ))}
                 </div>
               ) : (
                 <div className="flex flex-col gap-4">
                   {properties.map((property) => (
-                    <PropertyHorizontalCard key={property.id} property={property} />
+                    <PropertyHorizontalCard key={property.id} property={property} handlePropertyLike={handlePropertyLike} />
                   ))}
                 </div>
               )

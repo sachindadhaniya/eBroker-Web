@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '@/api/axiosMiddleware';
+import { formatCurrency as formatLocaleCurrency } from '@/utils/formatCurrency';
 
 /**
  * HomeLoanMarketplaceWidget — Multi-Bank Comparison, 60-Second Eligibility & 1-Click Multi-Bank DSA Application
@@ -31,8 +32,8 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
         employment_type: 'SALARIED',
         monthly_net_income: 85000,
         current_total_emi: 12000,
-        city: 'Rajkot',
-        pincode: '360005',
+        city: '',
+        pincode: '',
     });
     const [applySubmitting, setApplySubmitting] = useState(false);
     const [applySuccess, setApplySuccess] = useState(null);
@@ -130,9 +131,7 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
         }
     };
 
-    const formatINR = (val) => {
-        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val || 0);
-    };
+    const formatINR = (val) => formatLocaleCurrency(val || 0);
 
     return (
         <div className="bg-card text-card-foreground rounded-2xl border border-border p-6 shadow-card">

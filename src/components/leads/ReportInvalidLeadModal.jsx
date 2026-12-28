@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { submitLeadDisputeApi } from "@/api/apiRoutes";
+import { useAccessibleDialog } from "@/hooks/useAccessibleDialog";
 import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 
 const DISPUTE_REASONS = [
@@ -19,6 +20,7 @@ export default function ReportInvalidLeadModal({
   leadLabel = "",
   onSuccess,
 }) {
+  const dialogRef = useAccessibleDialog(isOpen && Boolean(leadId), onClose);
   const rawT = useTranslation();
   const t = (label) => (typeof rawT === "function" ? rawT(label) : label);
 
@@ -55,22 +57,34 @@ export default function ReportInvalidLeadModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white border border-slate-200 w-full max-w-md rounded-2xl shadow-2xl p-6 text-slate-900 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-invalid-lead-modal-title"
+        className="bg-card border border-border w-full max-w-md rounded-2xl shadow-2xl p-6 text-card-foreground space-y-4"
+      >
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-amber-600" />
             <div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 id="report-invalid-lead-modal-title" className="text-base font-bold text-foreground">
                 {t("Report Invalid Lead")}
               </h3>
-              {leadLabel && <p className="text-[11px] text-slate-500">{leadLabel}</p>}
+              {leadLabel && <p className="text-[11px] text-muted-foreground">{leadLabel}</p>}
             </div>
           </div>
           <button
             type="button"
+            aria-label={t("Close")}
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-700"
+            className="text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>

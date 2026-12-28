@@ -2,10 +2,8 @@ import { fetchSeoSettings } from '@/api/fetchSeoSettings';
 import { useLocalizedSeoMeta } from '@/hooks/useLocalizedSeoMeta';
 import MetaData from "@/components/meta/MetaData";
 import ContactUsPage from "@/components/pagescomponents/ContactUsPage";
-import { ssrPrefetch } from '@/lib/ssrPrefetch';
-import { createServerApiClient } from '@/api/serverApiClient';
+import { contextSignal, loadContactProjectsSsr } from '@/lib/contactProjectsSsr';
 import { resolveLocaleAndCountryFromParams } from '@/utils/resolveLocaleAndCountryFromParams';
-import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
 
 const ContactUsRoute = ({ seoData, pageName = "/contact-us/", lang }) => {
@@ -30,16 +28,10 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
   serverSidePropsFunction = async (context) => {
     const { params, req } = context;
 
-    const { lang } = await resolveLocaleAndCountryFromParams({ params, req });
+    const { lang } = await resolveLocaleAndCountryFromParams({ params, req, signal: contextSignal() });
     const pageName = `/${params.lang}/${params.country}/contact-us`;
 
-    const seoData = await fetchSeoSettings("contact-us", lang);
-
-    const dehydratedState = await ssrPrefetch([
-      resolvedLocaleQueryDef(lang),
-      webSettingsQueryDef(),
-      languageDataQueryDef(lang),
-    ]);
+    const { seoData, dehydratedState } = await loadContactProjectsSsr({ page: 'contact-us', lang, localized: true });
 
     return {
       props: {

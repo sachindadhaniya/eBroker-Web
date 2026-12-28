@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import api from '@/api/axiosMiddleware';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
-export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
+export default function PayRentModal({ isOpen, onClose }) {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [formData, setFormData] = useState({
     landlord_name: '',
     landlord_pan: '',
@@ -16,6 +18,7 @@ export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
 
   const [loading, setLoading] = useState(false);
   const [receipt, setReceipt] = useState(null);
+  const [paymentStatus, setPaymentStatus] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
   if (!isOpen) return null;
@@ -32,12 +35,13 @@ export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
     try {
       const res = await api.post('v1/rent-pay/checkout', {
         ...formData,
-        tenant_id: tenantId,
       });
 
       const json = res.data || {};
-      if (!json.error) {
-        setReceipt(json.receipt);
+      const status = json.transaction?.payment_status ?? json.payment_status ?? null;
+      if (!json.error && (json.receipt || status)) {
+        setPaymentStatus(status);
+        setReceipt(json.receipt || null);
       } else {
         setErrorMsg(json.message || 'Payment failed.');
       }
@@ -49,8 +53,19 @@ export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-card border border-border w-full max-w-2xl rounded-2xl shadow-card overflow-hidden text-card-foreground animate-in fade-in zoom-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pay-rent-modal-title"
+        className="bg-card border border-border w-full max-w-2xl rounded-2xl shadow-card overflow-hidden text-card-foreground animate-in fade-in zoom-in duration-200"
+      >
         
         {/* Header */}
         <div className="px-6 py-5 border-b border-border flex justify-between items-center bg-card">
@@ -59,8 +74,8 @@ export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
               💳
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-foreground">Pay Monthly Rent & Get HRA Receipt</h2>
-              <p className="text-xs text-muted-foreground">Earn credit card reward points + Instant Section 10(13A) Tax Receipt</p>
+              <h2 id="pay-rent-modal-title" className="text-xl font-semibold text-foreground">Pay Monthly Rent & Get HRA Receipt</h2>
+              <p className="text-xs text-muted-foreground">Receipts become available after settlement</p>
             </div>
           </div>
           <button
@@ -73,7 +88,40 @@ export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
           </button>
         </div>
 
-        {receipt ? (
+        {(() => {
+          const normalizedStatus = paymentStatus ? String(paymentStatus).toUpperCase() : null;
+          const isSettledStatus = !normalizedStatus || ['PAID', 'SUCCESS', 'COMPLETED', 'SETTLED'].includes(normalizedStatus);
+          const isConfirmedReceipt = Boolean(receipt && receipt.is_valid_hra_proof === true && isSettledStatus);
+          if ((receipt || paymentStatus) && !isConfirmedReceipt) {
+            return (
+              <div className="p-6 space-y-3" role="status">
+                <strong>Pending Settlement</strong>
+                <p>{receipt?.message || 'Check the payment status before retrying. A valid paid HRA receipt is unavailable until settlement.'}</p>
+                {paymentStatus && <p className="text-xs text-muted-foreground">Status: {paymentStatus}</p>}
+                {(receipt?.receipt_number || receipt?.gateway_reference) && (
+                  <p className="text-xs text-muted-foreground">Reference: {receipt.receipt_number || receipt.gateway_reference}</p>
+                )}
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => { setReceipt(null); setPaymentStatus(null); }}
+                    className="px-5 py-2.5 bg-secondary hover:bg-secondary/80 text-secondary-foreground font-semibold text-xs rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            );
+          }
+          if (isConfirmedReceipt) {
+            return (
           /* Receipt Screen */
           <div className="p-6 space-y-5">
             <div className="p-4 bg-success-soft border border-success/30 rounded-xl text-success text-sm flex items-center gap-2">
@@ -124,14 +172,16 @@ export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
               </button>
               <button
                 type="button"
-                onClick={() => setReceipt(null)}
+                onClick={() => { setReceipt(null); setPaymentStatus(null); }}
                 className="px-5 py-2.5 bg-secondary hover:bg-secondary/80 text-secondary-foreground font-semibold text-xs rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Pay Another
               </button>
             </div>
           </div>
-        ) : (
+            );
+          }
+          return (
           /* Payment Form */
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {errorMsg && (
@@ -265,7 +315,8 @@ export default function PayRentModal({ isOpen, onClose, tenantId = 1 }) {
               {loading ? 'Processing Payment...' : `Pay ₹${totalAmount.toLocaleString('en-IN')} & Issue Receipt`}
             </button>
           </form>
-        )}
+          );
+        })()}
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { Public_Sans } from "next/font/google";
 import '../src/styles/print.css';
 import { TranslationProvider } from "@/components/context/TranslationContext";
 import ErrorBoundary from "@/components/error/ErrorBoundary";
@@ -22,6 +23,13 @@ import AuthCookieSync from "@/components/auth/AuthCookieSync";
 import LocationCookieSync from "@/components/location/LocationCookieSync";
 import WhiteLabelTenantSync from "@/components/whitelabel/WhiteLabelTenantSync";
 import { trackPageview, clearGACookies, clearClarityCookies } from "@/utils/analytics";
+
+const publicSans = Public_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-public-sans",
+});
 
 // Tracks the current pathname, updated via routeChangeComplete — window.location.pathname can't be used in routeChangeStart for popstate (back/forward) since the browser updates the URL before any JS fires, so it would already point to the destination page.
 let _trackedPathname = typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -159,15 +167,17 @@ export default function App({ Component, pageProps }) {
   }, [router.asPath]);
 
   return (
-    <>
+    <div className={`${publicSans.className} ${publicSans.variable}`}>
       {needsPannellum && (
         <>
           <link
             rel="stylesheet"
             href="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.css"
+            crossOrigin="anonymous"
           />
           <Script
             src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"
+            crossOrigin="anonymous"
             strategy="afterInteractive"
           />
         </>
@@ -207,6 +217,6 @@ export default function App({ Component, pageProps }) {
           </HydrationBoundary>
         </QueryClientProvider>
       </ErrorBoundary>
-    </>
+    </div>
   );
 }

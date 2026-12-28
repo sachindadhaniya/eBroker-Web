@@ -29,15 +29,12 @@ import {
   verifyReraRegistrationApi,
 } from "@/api/apiRoutes";
 import { useTranslation } from "@/components/context/TranslationContext";
+import { formatCurrency as formatLocaleCurrency } from "@/utils/formatCurrency";
 
 const formatINR = (amount) => {
   const num = Number(amount || 0);
-  if (!Number.isFinite(num)) return "₹0";
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(num);
+  if (!Number.isFinite(num)) return formatLocaleCurrency(0);
+  return formatLocaleCurrency(num);
 };
 
 const calculateMonthlyEmi = (principal, annualRatePct, tenureYears) => {

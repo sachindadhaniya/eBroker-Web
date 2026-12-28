@@ -60,9 +60,7 @@ const buildInvoiceData = (transaction, systemSettings = {}, user = {}) => {
   const invoiceNumber =
     taxInv.invoice_number ||
     transaction.invoice_number ||
-    (isPostGst
-      ? `INV-${String(transaction.id || 1).padStart(6, '0')}`
-      : `BOS-${String(transaction.id || 1).padStart(6, '0')}`);
+    'Invoice pending';
 
   const totalAmount = Number(taxInv.total_amount_payable ?? transaction.amount ?? 0);
   const taxAmount = Number(taxInv.total_tax_amount ?? (isPostGst ? (totalAmount * 0.18 / 1.18) : 0));
@@ -224,7 +222,15 @@ const AgentTransactionHistory = () => {
       });
 
       // Remove all <script> tags from the response
-      const sanitizedHTML = response.replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, "");
+      const safeResponse = typeof response === "string" ? response : "";
+      const sanitizedHTML = safeResponse.replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, "");
+      const safeTransactionId = String(transaction?.id ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+      const safeFilenameId = String(transaction?.id ?? "").replace(/[^a-zA-Z0-9_-]/g, "");
 
       // Popup window dimensions and position
       const width = 800;
@@ -248,7 +254,7 @@ const AgentTransactionHistory = () => {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Invoice - ${transaction.id}</title>
+          <title>Invoice - ${safeTransactionId}</title>
           <meta charset="UTF-8" />
           <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
         </head>
@@ -261,7 +267,7 @@ const AgentTransactionHistory = () => {
               const invoice = document.getElementById("invoice-content");
 
               const opt = {
-                filename: "invoice-${transaction.id}.pdf",
+                filename: "invoice-${safeFilenameId}.pdf",
                 image: { type: "jpeg", quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true },
                 jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
@@ -510,7 +516,7 @@ const AgentTransactionHistory = () => {
         <div
           className={`transition-opacity duration-200 ${isPageLoading ? "opacity-50" : "opacity-100"}`}
         >
-          {!isLoading && transactions?.length > pagination.limit && (
+          {!isLoading && pagination.totalRecords > pagination.limit && (
             <CustomPagination
               currentPage={pagination.currentPage}
               totalItems={pagination.totalRecords}

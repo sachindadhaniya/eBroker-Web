@@ -1,6 +1,6 @@
 import { getCountries } from "@/api/apiRoutes";
 
-export const resolveLocaleAndCountryFromParams = async ({ params, req }) => {
+export const resolveLocaleAndCountryFromParams = async ({ params, req, signal }) => {
   const lang = params?.lang || req?.cookies?.lang || "en";
   const countrySlugParam = params?.country || null;
 
@@ -26,7 +26,10 @@ export const resolveLocaleAndCountryFromParams = async ({ params, req }) => {
     };
   }
 
-  const countriesRes = await getCountries({});
+  const countriesRes = await getCountries({ signal }).catch((error) => {
+    if (signal?.aborted) return null;
+    throw error;
+  });
   const match = (countriesRes?.data || []).find(
     (c) => c.slug === countrySlugParam
   );

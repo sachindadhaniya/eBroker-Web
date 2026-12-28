@@ -53,10 +53,27 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
 }) => {
   const [activeTab, setActiveTab] = useState<string>('ALL');
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 flex items-center justify-center p-3 sm:p-6 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/70 flex items-center justify-center p-3 sm:p-6 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="comparison-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="bg-card text-card-foreground rounded-2xl shadow-soft-lg w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden border border-border">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/50">
@@ -65,14 +82,16 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
                 4-Way Side-by-Side
               </span>
-              <h2 className="text-xl font-bold text-foreground">Multi-Property Comparison Matrix</h2>
+              <h2 id="comparison-modal-title" className="text-xl font-bold text-foreground">Multi-Property Comparison Matrix</h2>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               Comparing {items.length} of 4 selected listings across specifications, legal checks & valuation.
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close comparison modal"
             className="w-9 h-9 rounded-full bg-card border border-border hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             ✕
@@ -91,7 +110,9 @@ export const MultiPropertyComparisonModal: React.FC<MultiPropertyComparisonModal
                 <div key={item.id} className="col-span-1 bg-muted/40 rounded-xl p-3 border border-border relative group flex flex-col justify-between">
                   {onRemoveItem && (
                     <button
+                      type="button"
                       onClick={() => onRemoveItem(item.id)}
+                      aria-label={`Remove ${item.title || 'property'} from comparison`}
                       className="absolute top-2 end-2 bg-card/90 hover:bg-danger-soft text-muted-foreground hover:text-destructive w-6 h-6 rounded-full text-xs flex items-center justify-center shadow-soft-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       title="Remove from comparison"
                     >

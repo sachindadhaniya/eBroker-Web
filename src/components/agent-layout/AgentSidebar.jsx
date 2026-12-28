@@ -474,11 +474,11 @@ const AgentSidebar = ({ isMobile = false }) => {
           icon: BiDollarCircle,
           url: "/agent/transaction-history",
         },
-        // {
-        //   title: t("deleteAccount"),
-        //   icon: BiTrashAlt,
-        //   onClick: handleDeleteAcc,
-        // },
+        {
+          title: t("deleteAccount"),
+          icon: BiTrashAlt,
+          onClick: handleDeleteAcc,
+        },
       ].filter(Boolean)
     }
   ].filter(Boolean);
@@ -499,7 +499,7 @@ const AgentSidebar = ({ isMobile = false }) => {
               <CustomLink href="/" className="w-44 flex-shrink-0" onClick={handleBackToHome}>
                 <ImageWithPlaceholder
                   src={settingData?.web_logo || logo}
-                  alt="eBroker Logo"
+                  alt="Square29 Logo"
                   className="h-14 w-full object-cover"
                   loading="lazy"
                 />

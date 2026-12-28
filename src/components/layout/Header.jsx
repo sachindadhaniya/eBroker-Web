@@ -48,6 +48,7 @@ import {
   normalizeTopBarItems,
   resolveCustomPageRoute,
 } from "@/utils/headerMenuUtils";
+import { normalizeListingTypes } from "@/utils/listingTypes";
 
 const LoginModal = dynamic(() => import("../modal/LoginModal"), { ssr: false });
 const AreaConverter = dynamic(() => import("../area-converter/AreaConverter"), { ssr: false });
@@ -103,8 +104,21 @@ const activeLang = useActiveLocale();
   const defaultLang = webSettings?.default_language;
   const currentLang = activeLang || defaultLang;
   const isStickyNavbar = webSettings?.sticky_navbar_enabled !== "0" && webSettings?.sticky_navbar_enabled !== false;
-  const headerStyleKey = webSettings?.web_header_style || "option_1";
-  const headerCfg = useMemo(() => getHeaderStyleConfig(headerStyleKey), [headerStyleKey]);
+  const headerStyleKey = webSettings?.web_header_style || "option_21";
+  const headerCfg = useMemo(() => {
+    const configured = getHeaderStyleConfig(headerStyleKey);
+    const customBg = webSettings?.main_header_bg_color || webSettings?.header_background_color;
+    if (customBg && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(customBg.trim())) {
+      const hex = customBg.trim().replace(/^#/, "");
+      const full = hex.length === 3 ? hex.split("").map((c) => c + c).join("") : hex;
+      const r = parseInt(full.slice(0, 2), 16);
+      const g = parseInt(full.slice(2, 4), 16);
+      const b = parseInt(full.slice(4, 6), 16);
+      const isDark = (0.299 * r + 0.587 * g + 0.114 * b) < 160;
+      return { ...configured, isDark };
+    }
+    return configured;
+  }, [headerStyleKey, webSettings?.main_header_bg_color, webSettings?.header_background_color]);
 
   const handleHeaderSearchSubmit = (e) => {
     e.preventDefault();
@@ -354,9 +368,60 @@ const activeLang = useActiveLocale();
   }, [webSettings?.header_navigation_menu, isUserLoggedIn, customPages?.data]);
 
   const resolvedNavItems = useMemo(() => {
+    const getDynamicMenuLinks = (existingLinks = []) => {
+      if (!Array.isArray(webSettings?.listing_types) || webSettings.listing_types.length === 0) {
+        return [];
+      }
+      const seenRoutes = new Set(
+        existingLinks.map((link) => String(link?.route || '').toLowerCase()).filter(Boolean)
+      );
+      const activeTypes = normalizeListingTypes(webSettings.listing_types);
+      const links = [];
+      for (const lt of activeTypes) {
+        if (!lt.show_in_menu) continue;
+        const route = lt.slug === 'pg' ? '/pg-coliving' : `/properties?listing_type=${encodeURIComponent(lt.slug)}`;
+        if (seenRoutes.has(route.toLowerCase())) continue;
+        seenRoutes.add(route.toLowerCase());
+        links.push({
+          name: `listingType_${lt.slug}`,
+          title: lt.name,
+          route,
+        });
+      }
+      return links;
+    };
+
     if (Array.isArray(adminMenus) && adminMenus.length > 0) {
-      return adminMenus;
+      const propertiesIdx = adminMenus.findIndex(
+        (item) =>
+          item?.type === 'dropdown' &&
+          (String(item?.name || '').toLowerCase() === 'properties' ||
+            String(item?.id || '').toLowerCase() === 'properties')
+      );
+      if (propertiesIdx === -1) return adminMenus;
+      const existingAllLinks = adminMenus.flatMap((item) =>
+        Array.isArray(item?.links) ? item.links : [item]
+      );
+      const dynamicMenuLinks = getDynamicMenuLinks(existingAllLinks);
+      if (dynamicMenuLinks.length === 0) return adminMenus;
+      return adminMenus.map((item, idx) =>
+        idx === propertiesIdx
+          ? { ...item, links: [...(item.links || []), ...dynamicMenuLinks] }
+          : item
+      );
     }
+
+    const basePropertyLinks = [
+      { name: 'allProperties', title: 'All Properties', route: '/properties' },
+      { name: 'featuredProperties', title: 'Featured Properties', route: '/properties', filters: { flags: { promoted: 1 } } },
+      { name: 'pgColiving', title: 'PG & Co-Living', route: '/pg-coliving' },
+      { name: 'bankAuctions', title: 'Bank Auctions Hub', route: '/bank-auctions' },
+      { name: 'rentAgreement', title: 'Digital Rent Agreement', route: '/rent-agreement' },
+      { name: 'mostViewedProperties', title: 'Most Viewed Properties', route: '/properties', filters: { flags: { most_views: 1 } } },
+      { name: 'propertiesByCities', title: 'Properties By Cities', route: '/properties', filters: { flags: { nearby: 1 } } },
+    ];
+
+    const dynamicMenuLinks = getDynamicMenuLinks(basePropertyLinks);
 
     // Default streamlined, spacious navigation fallback
     return [
@@ -368,12 +433,9 @@ const activeLang = useActiveLocale();
         type: 'dropdown',
         is_active: true,
         links: [
-          { name: 'allProperties', title: 'All Properties', route: '/properties' },
-          { name: 'featuredProperties', title: 'Featured Properties', route: '/properties', filters: { flags: { promoted: 1 } } },
-          { name: 'bankAuctions', title: 'Bank Auctions Hub', route: '/bank-auctions' },
-          { name: 'rentAgreement', title: 'Digital Rent Agreement', route: '/rent-agreement' },
-          { name: 'mostViewedProperties', title: 'Most Viewed Properties', route: '/properties', filters: { flags: { most_views: 1 } } },
-          { name: 'propertiesByCities', title: 'Properties By Cities', route: '/properties', filters: { flags: { nearby: 1 } } },
+          ...basePropertyLinks.slice(0, 3),
+          ...dynamicMenuLinks,
+          ...basePropertyLinks.slice(3),
         ]
       },
       {
@@ -460,7 +522,7 @@ const activeLang = useActiveLocale();
         ]
       }
     ];
-  }, [adminMenus, customPages?.data, router?.asPath]);
+  }, [adminMenus, customPages?.data, router?.asPath, webSettings?.listing_types]);
 
   // Backward compatibility: dropdown menus array for MobileMenu legacy prop
   const dropdownMenus = useMemo(() => {
@@ -604,6 +666,10 @@ const activeLang = useActiveLocale();
   };
 
 
+  const countryTrigger = useRef(null);
+  const languageTrigger = useRef(null);
+  const optionClass = "block w-full text-start rounded-lg px-3 py-2 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 hover:primaryColor transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary";
+
   const handleShowLanguageDropdown = () => {
     if (languages?.length <= 1) {
       return;
@@ -659,8 +725,8 @@ const activeLang = useActiveLocale();
           <div
             className={`${headerCfg.topBarMode === "dark" ? "bg-slate-900 text-slate-200" : "primaryBg text-white/95"} text-xs py-1.5 px-4 border-b border-white/10 transition-all ${isStickyNavbar && isScrolled ? "hidden" : "hidden md:block"}`}
             style={{
-              backgroundColor: headerCfg.topBarMode === "dark" ? undefined : (webSettings?.top_bar_background_color || undefined),
-              color: headerCfg.topBarMode === "dark" ? undefined : (webSettings?.top_bar_text_color || undefined),
+              backgroundColor: webSettings?.top_header_bg_color || webSettings?.top_bar_background_color || undefined,
+              color: webSettings?.top_header_text_color || webSettings?.top_bar_text_color || undefined,
             }}
           >
             <div className="container px-3 md:px-2 lg:px-0">
@@ -726,10 +792,20 @@ const activeLang = useActiveLocale();
 
                 <div
                   className="relative country-dropdown hidden lg:block"
-                  onClick={handleShowCountryDropdown}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && showCountryDropdown) {
+                      setShowCountryDropdown(false);
+                      countryTrigger.current?.focus();
+                    }
+                  }}
+                  onBlur={(event) => {
+                    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setShowCountryDropdown(false);
+                  }}
                 >
                   <button
+                    ref={countryTrigger}
                     type="button"
+                    onClick={handleShowCountryDropdown}
                     aria-expanded={showCountryDropdown}
                     className="flex items-center gap-1.5 text-xs font-medium rounded-full bg-white/15 hover:bg-white/25 border border-white/15 px-2.5 py-1 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                   >
@@ -739,24 +815,28 @@ const activeLang = useActiveLocale();
 
                   {showCountryDropdown && (
                     <div
-                      className="absolute end-0 top-full z-[9999] mt-2 w-[160px] rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 shadow-xl text-slate-800 dark:text-slate-100"
+                      className="absolute end-0 top-full z-[9999] mt-2 w-[160px] max-h-[60vh] overflow-y-auto px-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 shadow-xl text-slate-800 dark:text-slate-100"
                     >
-                      <div
+                      <button
+                        type="button"
                         key="all"
-                        className="mx-1.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 hover:primaryColor transition-colors"
+                        className={optionClass}
                         onClick={() => {
+                          countryTrigger.current?.focus();
                           handleCountryChange({ id: null, name: t("all") });
                           setShowCountryDropdown(false);
                           setOpenMenu(null);
                         }}
                       >
                         {t("all")}
-                      </div>
+                      </button>
                       {countries?.map((country) => (
-                        <div
+                        <button
+                          type="button"
                           key={country.id}
-                          className="mx-1.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 hover:primaryColor transition-colors"
+                          className={optionClass}
                           onClick={() => {
+                            countryTrigger.current?.focus();
                             handleCountryChange(country);
 
                             setShowCountryDropdown(false);
@@ -764,7 +844,7 @@ const activeLang = useActiveLocale();
                           }}
                         >
                           {country.name}
-                        </div>
+                        </button>
                       ))}
                     </div>
                   )}
@@ -774,10 +854,20 @@ const activeLang = useActiveLocale();
 
                 <div
                   className="relative language-dropdown hidden lg:block"
-                  onClick={handleShowLanguageDropdown}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && showLangDropdown) {
+                      setShowLangDropdown(false);
+                      languageTrigger.current?.focus();
+                    }
+                  }}
+                  onBlur={(event) => {
+                    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setShowLangDropdown(false);
+                  }}
                 >
                   <button
+                    ref={languageTrigger}
                     type="button"
+                    onClick={handleShowLanguageDropdown}
                     aria-expanded={showLangDropdown}
                     className="flex items-center gap-1.5 text-xs font-medium rounded-full bg-white/15 hover:bg-white/25 border border-white/15 px-2.5 py-1 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                   >
@@ -788,20 +878,22 @@ const activeLang = useActiveLocale();
 
                   {showLangDropdown && (
                     <div
-                      className="absolute end-0 top-full z-[9999] mt-2 w-[130px] rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 shadow-xl text-slate-800 dark:text-slate-100"
+                      className="absolute end-0 top-full z-[9999] mt-2 w-[130px] max-h-[60vh] overflow-y-auto px-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 shadow-xl text-slate-800 dark:text-slate-100"
                     >
                       {languages.map((lang) => (
-                        <div
+                        <button
+                          type="button"
                           key={lang.code}
-                          className="mx-1.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 hover:primaryColor transition-colors"
+                          className={optionClass}
                           onClick={() => {
+                            languageTrigger.current?.focus();
                             handleLanguageChange(lang.code);
                             setShowLangDropdown(false);
                             setOpenMenu(null); // Close any open navigation menus
                           }}
                         >
                           {lang.name}
-                        </div>
+                        </button>
                       ))}
                     </div>
                   )}
@@ -815,7 +907,7 @@ const activeLang = useActiveLocale();
                         {webSettings?.facebook_id && (
                           <Link
                             href={webSettings.facebook_id}
-                            target="_blank"
+                            target="_blank" rel="noopener noreferrer"
                             className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition-colors"
                             aria-label="FacebookSocialIcon"
                           >
@@ -825,7 +917,7 @@ const activeLang = useActiveLocale();
                         {webSettings?.twitter_id && (
                           <Link
                             href={webSettings.twitter_id}
-                            target="_blank"
+                            target="_blank" rel="noopener noreferrer"
                             className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition-colors"
                             aria-label="TwitterSocialIcon"
                           >
@@ -835,7 +927,7 @@ const activeLang = useActiveLocale();
                         {webSettings?.instagram_id && (
                           <Link
                             href={webSettings.instagram_id}
-                            target="_blank"
+                            target="_blank" rel="noopener noreferrer"
                             className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition-colors"
                             aria-label="InstagramSocialIcon"
                           >
@@ -845,7 +937,7 @@ const activeLang = useActiveLocale();
                         {webSettings?.youtube_id && (
                           <Link
                             href={webSettings.youtube_id}
-                            target="_blank"
+                            target="_blank" rel="noopener noreferrer"
                             className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition-colors"
                             aria-label="YouTubeSocialIcon"
                           >
@@ -863,10 +955,11 @@ const activeLang = useActiveLocale();
         )}
 
         <header
-          className={`relative z-50 w-full min-h-[76px] flex items-center transition-all duration-200 ${headerCfg.shellClass(isStickyNavbar && isScrolled)}`}
+          className={`relative z-50 w-full min-h-[64px] ${headerCfg.isDark ? "[&_button[aria-label=MobileMenuToggler]]:text-white [&_button[aria-label=MobileMenuToggler]:hover]:bg-white/15" : "[&_button[aria-label=MobileMenuToggler]]:text-slate-900 [&_button[aria-label=MobileMenuToggler]:hover]:bg-slate-900/10"} flex items-center transition-all duration-200 ${headerCfg.shellClass(isStickyNavbar && isScrolled)}`}
           style={{
-            backgroundColor: (!headerCfg.isDark && !headerCfg.isBrandGradient && webSettings?.header_background_color) ? webSettings.header_background_color : undefined,
-            color: (!headerCfg.isDark && !headerCfg.isBrandGradient && webSettings?.header_text_color) ? webSettings.header_text_color : undefined,
+            backgroundColor: webSettings?.main_header_bg_color || webSettings?.header_background_color || undefined,
+            color: webSettings?.main_header_text_color || webSettings?.header_text_color || undefined,
+            borderColor: webSettings?.main_header_border_color || undefined,
           }}
         >
           <div className="w-full max-w-[1640px] mx-auto px-3 xl:px-5 py-2">
@@ -895,7 +988,7 @@ const activeLang = useActiveLocale();
                     alt="logo"
                     width={176}
                     height={56}
-                    className="w-28 h-9 md:w-32 md:h-10 aspect-[176/56] object-contain"
+                    className={`w-28 h-9 md:w-32 md:h-10 aspect-[176/56] object-contain ${headerCfg.isDark ? "brightness-0 invert" : ""}`}
                     priority={true}
                   />
                 </Link>
@@ -946,27 +1039,33 @@ const activeLang = useActiveLocale();
                 <div className="xl:hidden">
                   {userData ?
                     (
-                      <div
-                        className="flex items-center gap-2 relative cursor-pointer xl:hidden dropdown-trigger dropdown-menu"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleMenuToggle("user");
-                        }}
-                      > {userData?.profile ? (
-                        <ImageWithPlaceholder
-                          src={userData?.profile}
-                          alt={userData?.name}
-                          width={44}
-                          height={44}
-                          className="rounded-full aspect-[44/44] h-11 w-11 border newBorderColor p-0.5"
-                        />
-                      ) : (
-                        <div className="rounded-full aspect-[44/44] h-11 w-11 flex items-center justify-center primaryBg text-white text-xl font-bold uppercase border newBorderColor">
-                          {(userData?.name)?.charAt(0) || t("user")}
-                        </div>
-                      )}
-                        <IoCaretDownSharp className={`size-4 transition-transform duration-200 ${openMenu === "user" ? "rotate-180" : ""}`} />
+                      <div className="relative xl:hidden dropdown-menu">
+                        <button
+                          type="button"
+                          aria-expanded={openMenu === "user"}
+                          aria-label={userData?.name || t("user")}
+                          className="flex items-center gap-2 cursor-pointer dropdown-trigger rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleMenuToggle("user");
+                          }}
+                        >
+                          {userData?.profile ? (
+                            <ImageWithPlaceholder
+                              src={userData?.profile}
+                              alt={userData?.name}
+                              width={44}
+                              height={44}
+                              className="rounded-full aspect-[44/44] h-11 w-11 border newBorderColor p-0.5"
+                            />
+                          ) : (
+                            <div className="rounded-full aspect-[44/44] h-11 w-11 flex items-center justify-center bg-white text-primary text-xl font-bold uppercase border newBorderColor">
+                              {(userData?.name)?.charAt(0) || t("user")}
+                            </div>
+                          )}
+                          <IoCaretDownSharp className={`size-4 transition-transform duration-200 ${openMenu === "user" ? "rotate-180" : ""}`} />
+                        </button>
                         {openMenu === "user" && (
                           <div className="absolute end-0 top-full z-20 mt-2">
                             <UserDropDown user={userData} handleLogout={handleLogout} handleLanguageChange={handleLanguageChange} onClose={() => handleMenuToggle(null)} />
@@ -976,8 +1075,9 @@ const activeLang = useActiveLocale();
                     ) : (
                       <div className="flex items-center gap-2" >
                         <button
+                          type="button"
                           onClick={handleShowLogin}
-                          className="rounded-full h-10 w-10 flex items-center justify-center primaryBg text-white border shrink-0 hover:brandBg"
+                          className={`rounded-full h-10 w-10 flex items-center justify-center border shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${headerCfg.isDark ? "bg-white/15 text-white border-white/30 hover:bg-white/25" : "primaryBg text-white border-transparent hover:opacity-90"}`}
                           aria-label="userLoginIcon"
                         >
                           <FaRegUserCircle size={24} />
@@ -1195,11 +1295,11 @@ const activeLang = useActiveLocale();
                   <Link
                     href="/post-property"
                     title={t("postProperty")}
-                    className="hidden md:inline-flex items-center gap-1 whitespace-nowrap px-2.5 3xl:px-3 py-1.5 rounded-full border border-emerald-600/80 dark:border-emerald-500/60 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-800 dark:text-slate-100 text-xs font-semibold shadow-sm hover:shadow transition-all shrink-0"
+                    className="hidden md:inline-flex items-center gap-1 whitespace-nowrap px-2.5 3xl:px-3 py-1.5 rounded-lg border border-white bg-white hover:bg-blue-50 text-brand-dark text-xs font-semibold shadow-sm hover:shadow transition-all shrink-0"
                   >
-                    <span className="hidden 3xl:inline">{t("postProperty")}</span>
-                    <span className="3xl:hidden">Post</span>
-                    <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                    <span aria-hidden="true">+</span>
+                    <span>{t("postProperty")}</span>
+                    <span className="hidden 3xl:inline bg-blue-50 text-blue-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                       {t("free")}
                     </span>
                   </Link>

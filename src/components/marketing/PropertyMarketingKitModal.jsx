@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { getApiBaseUrl } from "@/utils/apiBase";
+import { useAccessibleDialog } from "@/hooks/useAccessibleDialog";
 import axios from "axios";
 
 export default function PropertyMarketingKitModal({
@@ -27,8 +28,9 @@ export default function PropertyMarketingKitModal({
   projectId,
   propertyTitle = "Luxury Residence",
   price = "₹1.85 Cr",
-  location = "Ahmedabad"
+  location = ""
 }) {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [format, setFormat] = useState("SQUARE");
   const [theme, setTheme] = useState("GOLDEN_LUXURY");
   const [flyerData, setFlyerData] = useState(null);
@@ -87,8 +89,19 @@ export default function PropertyMarketingKitModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl bg-card text-card-foreground border border-border rounded-2xl shadow-card overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Property Marketing Kit"
+        className="w-full max-w-4xl bg-card text-card-foreground border border-border rounded-2xl shadow-card overflow-hidden flex flex-col md:flex-row max-h-[90vh]"
+      >
         {/* Left Side: Live Dynamic Canvas Preview */}
         <div 
           className="flex-1 p-6 md:p-8 flex flex-col items-center justify-center relative overflow-hidden transition-colors"

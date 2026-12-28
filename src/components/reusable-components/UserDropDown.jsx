@@ -254,7 +254,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                 )}
                 {(userData?.is_super_admin || userData?.is_builder || userData?.become_builder_status === "approved") && (
                     <button
-                        className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-warning/15 text-warning-foreground hover:bg-warning/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-warning/15 text-warning hover:bg-warning/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/builder/dashboard")); }}
                     >
                         Builder Studio
@@ -310,7 +310,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
             {!showAgentOwnListingMenu ? (
                 <div className="p-4 pt-2 border-t newBorderColor flex-shrink-0">
-                    <button className="w-full flex items-center text-destructive-foreground gap-2 rounded-xl p-2 md:p-3 bgRed font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => {
+                    <button className="w-full flex items-center text-destructive-foreground gap-2 rounded-xl p-2 md:p-3 bg-destructive hover:bg-destructive/90 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => {
                         onClose?.();
                         handleLogout();
                     }}>

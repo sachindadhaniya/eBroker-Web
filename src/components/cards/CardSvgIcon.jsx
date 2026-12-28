@@ -4,25 +4,40 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { ReactSVG } from "react-svg";
 import { resolveMediaUrl } from "@/utils/apiBase";
+import {
+  BedDouble, Bath, ChefHat, Maximize2, Car, Sofa, Building2,
+  Layers, Home, TreePine, Zap, Droplets, Wind, Wifi,
+  Shield, Star, CheckCircle2
+} from "lucide-react";
+
+const PARAMETER_ICON_MAP = {
+  bedroom: BedDouble, bed: BedDouble, bhk: BedDouble,
+  bathroom: Bath, bath: Bath, washroom: Bath, toilet: Bath,
+  kitchen: ChefHat,
+  area: Maximize2, sqft: Maximize2, "sq ft": Maximize2, carpet: Maximize2, builtup: Maximize2,
+  parking: Car, garage: Car,
+  balcony: Sofa, hall: Sofa, living: Sofa,
+  floor: Layers, floors: Layers, storey: Layers,
+  flat: Home, apartment: Home, house: Home, villa: Home,
+  garden: TreePine,
+  electricity: Zap, power: Zap,
+  water: Droplets,
+  air: Wind, ac: Wind,
+  wifi: Wifi, internet: Wifi,
+  security: Shield, cctv: Shield,
+  amenity: Star,
+  building: Building2,
+};
 
 const isSvgUrl = (url) =>
   typeof url === "string" && url.split("?")[0].split("#")[0].toLowerCase().endsWith(".svg");
 
-const FallbackIcon = ({ className = "w-4 h-4", color = "var(--facilities-icon-color)" }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke={color}
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="12" r="9" />
-    <path d="M9 12l2 2 4-4" />
-  </svg>
-);
+const FallbackIcon = ({ alt = "", className = "w-4 h-4", color = "var(--facilities-icon-color)" }) => {
+  const key = (alt || "").toLowerCase();
+  const matched = Object.entries(PARAMETER_ICON_MAP).find(([k]) => key.includes(k));
+  const Icon = matched ? matched[1] : CheckCircle2;
+  return <Icon className={className} style={{ color, flexShrink: 0 }} aria-hidden="true" />;
+};
 
 export default function CardSvgIcon({
   src,
@@ -43,7 +58,7 @@ export default function CardSvgIcon({
   if (!resolvedSrc || imgFailed) {
     return (
       <span className={className} aria-label={alt}>
-        <FallbackIcon className="w-full h-full" color={color} />
+        <FallbackIcon alt={alt} className="w-full h-full" color={color} />
       </span>
     );
   }

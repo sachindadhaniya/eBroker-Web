@@ -17,6 +17,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import NewBreadcrumb from "../breadcrumb/NewBreadCrumb";
 import { useRouter } from "next/router";
 import { VerticlePropertyCardSkeleton } from "../skeletons";
+import PropertyHorizontalCardSkeleton from '../skeletons/PropertyHorizontalCardSkeleton';
 import FilterTopBarSkeleton from "../skeletons/FilterTopBarSkeleton";
 import FilterTopBar from "../reusable-components/FilterTopBar";
 
@@ -68,7 +69,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
   // --- Local State for Data & UI ---
   const [loadingMore, setLoadingMore] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [viewType, setViewType] = useState("grid");
+  const [viewType, setViewType] = useState("list");
   const [sortBy, setSortBy] = useState("newest");
   const limit = 9;
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
@@ -147,6 +148,8 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
     // Full reset on country change — city stays (route-derived), everything else clears.
     const clearedFilters = {
       property_type: "",
+      listing_type: "",
+      listing_type_id: "",
       category_id: "",
       category_slug_id: isCategoryPage ? (categorySlug || "") : "",
       city: isCityPage ? (citySlug || "") : "",
@@ -250,6 +253,8 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
     return (
       filters.keywords !== "" ||
       filters.property_type !== "" ||
+      (filters.listing_type || "") !== "" ||
+      (filters.listing_type_id || "") !== "" ||
       filters.category_id !== "" ||
       filters.min_price !== "" ||
       filters.max_price !== "" ||
@@ -273,7 +278,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
     if (!filters1 || !filters2) return false;
 
     const basicProps = [
-      'property_type', 'category_id', 'category_slug_id', 'city',
+      'property_type', 'listing_type', 'listing_type_id', 'category_id', 'category_slug_id', 'city',
       'state', 'country', 'min_price', 'max_price', 'posted_since',
       'promoted', 'keywords', 'is_premium', 'latitude', 'longitude', 'radius',
       'most_viewed', 'most_liked'
@@ -339,6 +344,8 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
     return (
       filters.keywords !== "" ||
       filters.property_type !== "" ||
+      (filters.listing_type || "") !== "" ||
+      (filters.listing_type_id || "") !== "" ||
       filters.category_id !== "" ||
       filters.min_price !== "" ||
       filters.max_price !== "" ||
@@ -407,6 +414,8 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
     // Reset filters to empty state but keep context filters and locked filters
     const clearedFilters = {
       property_type: "",
+      listing_type: "",
+      listing_type_id: "",
       category_id: "",
       category_slug_id: categorySlug || "",
       city: isCityPage ? (citySlug || "") : (locked === "location" ? (filters.city || citySlug || "") : (citySlug || "")),
@@ -534,7 +543,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
+        <div className="grid grid-cols-12 gap-5 mt-5">
           {/* Mobile Filter Button - Only visible on mobile */}
           <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
             <SheetContent
@@ -560,7 +569,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
 
           {/* Side Filter - Hidden on mobile */}
           <div className="hidden xl:block xl:col-span-3">
-            <div className="sticky top-32">
+            <div className="sticky top-32 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-xl">
               <PropertySideFilter
                 onFilterApply={handleFilterApply}
                 handleClearFilter={handleClearFilter}
@@ -591,7 +600,7 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
           </div>
 
           {/* Main Content Area */}
-          <div className="col-span-12 xl:col-span-9">
+          <div className="min-w-0 col-span-12 xl:col-span-9">
             {/* Filter Top Bar */}
             {propertyListQuery.isLoading ? (
               <FilterTopBarSkeleton />
@@ -605,15 +614,15 @@ const PropertyList = ({ isCategoryPage, isCityPage, initialCategoryId }) => {
                 setSortBy={setSortBy}
                 onOpenFilters={() => setIsFilterSheetOpen(true)}
                 showFilterButton={true}
-                showSortBy={false}
+                showSortBy={true}
               />
             )}
 
             {/* Property Listings */}
             {propertyListQuery.isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-                {[...Array(9)].map((_, index) => (
-                  <VerticlePropertyCardSkeleton key={index} />
+              <div className={`grid gap-4 mt-4 ${viewType === 'list' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'}`}>
+                {[...Array(viewType === 'list' ? 3 : 9)].map((_, index) => (
+                  viewType === 'list' ? <PropertyHorizontalCardSkeleton key={index} /> : <VerticlePropertyCardSkeleton key={index} />
                 ))}
               </div>
             ) : (

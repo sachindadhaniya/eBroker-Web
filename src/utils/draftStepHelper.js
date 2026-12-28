@@ -1,4 +1,4 @@
-import { getListingRequiredLanguage } from "./listingCountryHelpers";
+import { getListingRequiredLanguage } from "./listingCountryHelpers.js";
 
 /**
  * Helper to extract title and description translation for a specific language

@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { getApiBaseUrl } from '@/utils/apiBase';
+import api from '@/api/axiosMiddleware';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 /**
  * RentAgreementWizardModal - 4-Step Multilingual Leave & License Generator
@@ -13,6 +14,9 @@ import { getApiBaseUrl } from '@/utils/apiBase';
  *  4: Multilingual Legal Review & e-Stamp Checkout
  */
 const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selectedFormat = null, onAgreementGenerated }) => {
+    const dialogRef = useAccessibleDialog(isOpen, onClose);
+    const [draft, setDraft] = useState(null);
+    const [checkoutUrl, setCheckoutUrl] = useState(null);
     const [step, setStep] = useState(1);
     const [language, setLanguage] = useState('en');
     const [stampState, setStampState] = useState('Gujarat');
@@ -98,44 +102,54 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
         setError(null);
         setVerificationResult(null);
         try {
-            const apiBase = getApiBaseUrl();
             const payload = {
                 ...formData,
                 stamp_state: stampState,
                 language: language,
                 ...(selectedFormat?.id ? { format_id: selectedFormat.id } : {}),
                 ...(selectedFormat?.slug || selectedFormat?.category ? { agreement_format: selectedFormat.slug || selectedFormat.category } : {}),
-                payment_reference: 'PG-PAY-' + Date.now()
             };
 
-            const response = await fetch(`${apiBase}/v1/rent-agreements/initiate`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const result = await response.json();
-
-            if (!result.error && result.agreement) {
-                const checkoutRes = await fetch(`${apiBase}/v1/rent-agreements/${result.agreement.id}/checkout-stamp`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ language: language, payment_reference: 'STAMP-OK-' + Date.now() })
-                });
-                const checkoutJson = await checkoutRes.json();
-                const finalAgreement = checkoutJson?.agreement || result.agreement;
-
-                setExecutedAgreement(finalAgreement);
-                setStep(5);
-                if (onAgreementGenerated) {
-                    onAgreementGenerated(finalAgreement);
-                }
-            } else {
-                setError(result.message || 'Failed to generate agreement.');
+            let agreement = draft;
+            if (!agreement) {
+                const { data } = await api.post('v1/rent-agreements/initiate', payload);
+                if (data.error || !data.agreement?.id) throw new Error(data.message || 'Unable to create draft.');
+                agreement = data.agreement;
+                setDraft(agreement);
             }
+
+            const { data } = await api.post(`v1/rent-agreements/${agreement.id}/checkout-stamp`, { language });
+            if (data.error) throw new Error(data.message || 'Checkout failed.');
+            if (data.payment_status === 'PENDING') {
+                setCheckoutUrl(/^https:\/\//i.test(data.checkout_url) ? data.checkout_url : null);
+                setError('Payment pending. Complete checkout and then check the payment status.');
+                return;
+            }
+            if (data.agreement?.payment_status !== 'PAID' || data.agreement.id !== agreement.id) {
+                throw new Error('Stamp payment has not been confirmed.');
+            }
+            setCheckoutUrl(null);
+            setExecutedAgreement(data.agreement);
+            setStep(5);
+            onAgreementGenerated?.(data.agreement);
         } catch (err) {
-            setError(err.message || 'Network error occurred.');
+            setError(err?.message || 'Unable to confirm stamp payment.');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const downloadPdf = async () => {
+        try {
+            const { data } = await api.get(`v1/rent-agreements/${executedAgreement.id}/download-pdf`, { responseType: 'blob' });
+            if (data.type !== 'application/pdf') throw new Error('PDF is unavailable.');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(data);
+            link.download = `agreement-${executedAgreement.id}.pdf`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        } catch (err) {
+            setError(err?.message || 'Unable to download the agreement.');
         }
     };
 
@@ -144,28 +158,36 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
         setVerifying(true);
         setError(null);
         try {
-            const hashParam = executedAgreement.document_hash
-                ? `?hash=${encodeURIComponent(executedAgreement.document_hash)}`
-                : '';
-            const res = await fetch(
-                `${getApiBaseUrl()}/v1/rent-agreements/verify/${encodeURIComponent(executedAgreement.agreement_code)}${hashParam}`
+            const { data: json } = await api.get(
+                `v1/rent-agreements/verify/${encodeURIComponent(executedAgreement.agreement_code)}`,
+                { params: { hash: executedAgreement.document_hash } }
             );
-            const json = await res.json();
             if (!json.error && json.verification) {
                 setVerificationResult(json.verification);
             } else {
                 setError(json.message || 'Verification check failed.');
             }
         } catch (err) {
-            setError(err.message || 'Verification network error.');
+            setError(err?.message || 'Verification network error.');
         } finally {
             setVerifying(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-            <div className="bg-card text-card-foreground rounded-2xl shadow-card max-w-3xl w-full overflow-hidden border border-border my-8">
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onClose?.();
+            }}
+        >
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="rent-agreement-modal-title"
+                className="bg-card text-card-foreground rounded-2xl shadow-card max-w-3xl w-full overflow-hidden border border-border my-8"
+            >
                 {/* Header */}
                 <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-sky-900 text-white px-6 py-5">
                     <div className="flex justify-between items-center gap-3">
@@ -173,7 +195,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
                             <span className="text-xs font-semibold uppercase tracking-wider text-amber-300 bg-amber-400/20 px-2.5 py-0.5 rounded-full">
                                 Legal PropTech Suite
                             </span>
-                            <h2 className="text-xl font-bold mt-1">
+                            <h2 id="rent-agreement-modal-title" className="text-xl font-bold mt-1">
                                 {language === 'gu' ? 'ડિજિટલ ભાડા કરાર જનરેટર' : language === 'hi' ? 'डिजिटल किरायानामा जनरेटर' : 'Digital Leave & License Agreement'}
                             </h2>
                             <p className="text-xs text-blue-200 mt-0.5">
@@ -229,7 +251,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
                         <div className="space-y-4">
                             <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-300">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <h3 className="font-bold text-base">Official Agreement Executed &amp; Stamped</h3>
+                                    <h3 className="font-bold text-base">Stamp payment confirmed</h3>
                                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
                                         {executedAgreement.esign_status || executedAgreement.status || 'STAMP_PAID'}
                                     </span>
@@ -258,16 +280,10 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
                             <div className="flex flex-wrap gap-3">
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        window.open(
-                                            `${getApiBaseUrl()}/v1/rent-agreements/${executedAgreement.id}/download-pdf`,
-                                            '_blank',
-                                            'noopener,noreferrer'
-                                        )
-                                    }
+                                    onClick={downloadPdf}
                                     className="px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    Download Verified PDF
+                                    Download PDF
                                 </button>
                                 <button
                                     type="button"
@@ -584,7 +600,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
 
                             <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
                                 <span>🔒</span>
-                                <span>Includes Instant Official Digital Stamp Paper generation and SHA-256 tamper-evident verification.</span>
+                                <span>Stamp processing begins after payment is confirmed.</span>
                             </div>
                         </div>
                     )}
@@ -595,7 +611,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
                     {executedAgreement ? (
                         <>
                             <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-                                Executed Agreement Receipt Ready
+                                Stamp payment received
                             </span>
                             <button
                                 type="button"
@@ -609,13 +625,14 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
                         <>
                             <button
                                 type="button"
-                                onClick={step === 1 ? onClose : handleBack}
+                                disabled={loading} onClick={step === 1 || draft ? onClose : handleBack}
                                 className="px-4 py-2 border border-border rounded-xl text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                {step === 1 ? 'Cancel' : '← Back'}
+                                {step === 1 || draft ? 'Close' : '← Back'}
                             </button>
 
                             <div className="flex gap-2">
+                                {checkoutUrl && <a className="p-2 underline" href={checkoutUrl} target="_blank" rel="noopener noreferrer">Open secure checkout</a>}
                                 {step < 4 ? (
                                     <button
                                         type="button"
@@ -631,7 +648,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
                                         onClick={handleFinalCheckout}
                                         className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold shadow hover:bg-emerald-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
-                                        {loading ? 'Processing...' : `Pay ₹${totalStampPayable} & Generate PDF`}
+                                        {loading ? 'Processing...' : draft ? 'Check payment' : `Pay ₹${totalStampPayable} & Generate PDF`}
                                     </button>
                                 )}
                             </div>

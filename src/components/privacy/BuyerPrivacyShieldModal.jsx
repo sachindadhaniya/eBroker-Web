@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { getApiBaseUrl } from '@/utils/apiBase';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 export default function BuyerPrivacyShieldModal({ isOpen, onClose, userId = 1 }) {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({ grants: [], total_shared: 0, active_shared: 0, revoked_count: 0 });
   const [vipPass, setVipPass] = useState(null);
@@ -90,8 +92,19 @@ export default function BuyerPrivacyShieldModal({ isOpen, onClose, userId = 1 })
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-card border border-border w-full max-w-3xl rounded-2xl shadow-card overflow-hidden text-card-foreground animate-in fade-in zoom-in duration-200 text-start">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Buyer Privacy Shield"
+        className="bg-card border border-border w-full max-w-3xl rounded-2xl shadow-card overflow-hidden text-card-foreground animate-in fade-in zoom-in duration-200 text-start"
+      >
         
         {/* Header */}
         <div className="px-6 py-5 border-b border-border flex justify-between items-center bg-card">

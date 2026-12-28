@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from '@/components/context/TranslationContext';
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategoriesApi, getFacilitiesApi, getAddedPropertiesApi, updatePostPropertyApi, generateAIPropertyDescriptionApi, generateAIPropertyMetaDataApi, getPackagesApi, getPaymentSettingsApi } from '@/api/apiRoutes';
+import api from '@/api/axiosMiddleware';
+import { createDefaultPgData, buildPgPayload } from '@/components/forms/PgInventoryFields';
 import toast from 'react-hot-toast';
 import { generateSlug, isGeminiAiEnabled } from '@/utils/helperFunction';
 import { getRequiredListingLanguage, getListingTextError, getListingTitleForLanguage } from '@/utils/listingCountryHelpers';
@@ -116,6 +118,7 @@ const EditProperty = ({ params = [] }) => {
         isPremiumProperty: false,
         rentDuration: ""
     });
+    const [pgData, setPgData] = useState(() => createDefaultPgData());
 
     // Form data for Location
     const [selectedLocationAddress, setSelectedLocationAddress] = useState({
@@ -562,6 +565,8 @@ const EditProperty = ({ params = [] }) => {
 
                 const parsedPropertyFormData = {
                     propertyType: (String(propertyData.property_type).toLowerCase() === "rent" || propertyData.property_type === 1 || propertyData.property_type === "1") ? "Rent" : "Sell",
+                    listing_type_id: propertyData.listing_type_id ?? propertyData.listing_type?.id ?? "",
+                    listing_type: typeof propertyData.listing_type === "object" ? (propertyData.listing_type?.slug || "") : (propertyData.listing_type || ""),
                     propertyTitle: propertyData.title || "",
                     propertySlug: propertyData.slug_id || "",
                     propertyPrice: propertyData.price || "",
@@ -571,6 +576,22 @@ const EditProperty = ({ params = [] }) => {
                     rentDuration: propertyData.rentduration || ""
                 };
                 setPropertyFormData(parsedPropertyFormData);
+
+                const isLoadedPg =
+                    Boolean(propertyData.listing_type?.enable_pg_inventory) ||
+                    Boolean(propertyData.pg_summary?.is_pg) ||
+                    String(parsedPropertyFormData.listing_type || '').toLowerCase() === 'pg';
+                if (isLoadedPg && propertyData.id) {
+                    api.get(`v1/properties/${propertyData.id}/pg-inventory`)
+                        .then((pgRes) => {
+                            if (pgRes?.data && !pgRes.data.error && pgRes.data.data) {
+                                setPgData(createDefaultPgData(pgRes.data.data));
+                            }
+                        })
+                        .catch(() => {
+                            // Keep default PG state if inventory endpoint has no record yet
+                        });
+                }
 
                 const matchedListingCountry = propertyData.country_id
                     ? countries.find(country => country.id === propertyData.country_id)
@@ -1157,6 +1178,8 @@ const EditProperty = ({ params = [] }) => {
                 ...(listingCountry && listingCountry !== "all" ? { country_id: listingCountry.id } : {}),
                 category_id: selectedCategory?.id,
                 property_type: propertyFormData.propertyType?.toLowerCase() === "sell" ? "0" : "1",
+                ...(propertyFormData.listing_type_id ? { listing_type_id: propertyFormData.listing_type_id } : {}),
+                ...(propertyFormData.listing_type ? { listing_type: propertyFormData.listing_type } : {}),
                 rentduration: propertyFormData.rentDuration ? propertyFormData.rentDuration : "",
                 is_premium: propertyFormData.isPremiumProperty,
                 city: hasUserLocation ? selectedLocationAddress.city : "",
@@ -1201,6 +1224,23 @@ const EditProperty = ({ params = [] }) => {
             const response = await updatePostPropertyApi(data);
 
             if (response && !response.error) {
+                const isPgSelected =
+                    Boolean(propertyFormData.enable_pg_inventory) ||
+                    String(propertyFormData.listing_type || '').toLowerCase() === 'pg';
+                const targetId = propertyData?.id || response?.data?.id;
+                if (isPgSelected && targetId) {
+                    const pgPayload = buildPgPayload(pgData);
+                    if (pgPayload) {
+                        try {
+                            await api.post(`v1/properties/${targetId}/pg-inventory`, pgPayload);
+                        } catch (pgErr) {
+                            toast.error(
+                                pgErr?.response?.data?.message ||
+                                'Property updated, but PG bed inventory could not be saved. You can update it from the property details page.'
+                            );
+                        }
+                    }
+                }
                 toast.success(t(response?.message) || (isDraft ? t("propertySavedAsDraft") : t("propertyUpdatedSuccessfully")));
                 push(isUserRoute ? `/user/listings?tab=properties` : `/agent/properties`);
             } else {
@@ -1546,6 +1586,8 @@ const EditProperty = ({ params = [] }) => {
                                             isEditing={true}
                                             listingCountry={listingCountry}
                                             setListingCountry={handleListingCountryChange}
+                                            pgData={pgData}
+                                            onPgDataChange={setPgData}
                                             hideFooter={true}
                                         />
                                     )}

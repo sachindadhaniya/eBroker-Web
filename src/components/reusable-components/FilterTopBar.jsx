@@ -29,11 +29,11 @@ const FilterTopBar = ({
     }
 
     return (
-        <div className="w-full flex flex-row justify-between items-center gap-4 p-4 bg-card text-card-foreground rounded-2xl border cardBorder shadow-card mb-4">
+        <div className="w-full flex flex-wrap justify-between items-center gap-3 py-2 text-card-foreground mb-3">
             {/* Left side: Property Count */}
             {showItemCount && (
                 <div className="text-foreground font-medium">
-                    <span className="text-sm md:text-base brancColor font-bold">
+                    <span className="text-base md:text-xl tracking-tight font-bold">
                         {itemCount > 0
                             ? `${t("showing")} 1-${itemCount} ${t("of")} ${totalItems} ${t("results")}`
                             : t("noResultsFound") || "No results found"
@@ -43,7 +43,7 @@ const FilterTopBar = ({
             )}
 
             {/* Right side: Filter Button, Sort and View Type */}
-            <div className="flex flex-row justify-between sm:justify-end items-center gap-4">
+            <div className="flex flex-wrap sm:justify-end items-center gap-2">
                 {/* Filter Button - Visible based on prop */}
                 {showFilterButton && onOpenFilters && (
                     <Button
@@ -60,11 +60,11 @@ const FilterTopBar = ({
                 {/* Sort By Dropdown */}
                 {showSortBy && (
                     <div className="flex justify-evenly items-center gap-3 min-w-[120px]">
-                        <span className="text-sm text-nowrap md:text-base brandColor font-medium w-full">
+                        <span className="hidden md:inline text-sm text-nowrap brandColor font-medium">
                             {t("sortBy")} :
                         </span>
                         <Select value={sortBy} onValueChange={handleSortChange}>
-                            <SelectTrigger className="w-full min-w-[165px] flex gap-2 bg-background rounded-xl focus:ring-0 max-w-min">
+                            <SelectTrigger aria-label={t('sortBy')} className="w-fit max-w-[190px] flex gap-2 bg-background rounded-lg">
                                 <SelectValue placeholder={t("sortBy")} />
                             </SelectTrigger>
                             <SelectContent className='max-w-max'>
@@ -79,20 +79,30 @@ const FilterTopBar = ({
 
                 {/* View Type Switcher */}
                 {showViewToggle && (
-                    <div className="hidden sm:flex items-center gap-2 overflow-hidden">
+                    <div className="flex items-center gap-1 p-1 rounded-xl border border-brand/20 bg-blue-50/60 dark:bg-slate-900">
                         <button
-                            className={`p-2 rounded-xl group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewType === 'grid' ? 'primaryBg text-primary-foreground' : 'bg-background text-muted-foreground'} hover:primaryBg border cardBorder`}
+                            className={`p-2 rounded-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all ${
+                              viewType === 'grid'
+                                ? 'bg-brand text-white shadow-sm'
+                                : 'bg-transparent text-slate-500 hover:bg-brand/10 hover:text-brand'
+                            }`}
+                            aria-pressed={viewType === 'grid'}
                             onClick={() => setViewType('grid')}
                             aria-label={t("gridView") || "Grid View"}
                         >
-                            <FiGrid className='w-5 h-5 group-hover:text-primary-foreground' />
+                            <FiGrid className='w-5 h-5' />
                         </button>
                         <button
-                            className={`p-2 rounded-xl group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewType === 'list' ? 'primaryBg text-primary-foreground' : 'bg-background text-muted-foreground'} hover:primaryBg border cardBorder`}
+                            className={`p-2 rounded-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all ${
+                              viewType === 'list'
+                                ? 'bg-brand text-white shadow-sm'
+                                : 'bg-transparent text-slate-500 hover:bg-brand/10 hover:text-brand'
+                            }`}
+                            aria-pressed={viewType === 'list'}
                             onClick={() => setViewType('list')}
                             aria-label={t("listView") || "List View"}
                         >
-                            <FiList className='w-5 h-5 group-hover:text-primary-foreground' />
+                            <FiList className='w-5 h-5' />
                         </button>
                     </div>
                 )}

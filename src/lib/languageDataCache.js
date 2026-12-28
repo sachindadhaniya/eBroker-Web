@@ -19,8 +19,9 @@ const languageApi = axios.create({
   baseURL: `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}`,
 });
 
-const fetchLanguageDataFromServer = async (localeCode) => {
+const fetchLanguageDataFromServer = async (localeCode, signal) => {
   const { data } = await languageApi.get(apiEndpoints.GET_LANGUAGES, {
+    signal,
     params: { language_code: localeCode, web_language_file: 1 },
   });
   return data?.data ?? null;
@@ -40,7 +41,7 @@ const log = (...args) => {
   if (DEBUG) console.log("[languageDataCache]", new Date().toISOString(), ...args);
 };
 
-export const getLanguageDataCached = async (localeCode) => {
+export const getLanguageDataCached = async (localeCode, signal) => {
   if (typeof window !== "undefined") {
     log("client-side call, bypassing cache", { localeCode });
     return fetchLanguageDataFromClient(localeCode);
@@ -55,14 +56,15 @@ export const getLanguageDataCached = async (localeCode) => {
     log("EXPIRED", { localeCode, expiredMsAgo: Date.now() - cached.expiresAt });
   }
 
-  if (inFlight.has(localeCode)) {
+  // A request-local deadline must neither inherit nor cancel another page's fetch.
+  if (!signal && inFlight.has(localeCode)) {
     log("DEDUPE (joining in-flight request)", { localeCode });
     return inFlight.get(localeCode);
   }
 
   log("MISS (fetching from server)", { localeCode });
   const startedAt = Date.now();
-  const promise = fetchLanguageDataFromServer(localeCode)
+  const promise = fetchLanguageDataFromServer(localeCode, signal)
     .then((data) => {
       const safeData = data ?? null;
       cache.set(localeCode, { data: safeData, expiresAt: Date.now() + TTL_MS });
@@ -73,9 +75,11 @@ export const getLanguageDataCached = async (localeCode) => {
       log("FETCH ERROR", { localeCode, message: error?.message });
       throw error;
     })
-    .finally(() => inFlight.delete(localeCode));
+    .finally(() => {
+      if (!signal) inFlight.delete(localeCode);
+    });
 
-  inFlight.set(localeCode, promise);
+  if (!signal) inFlight.set(localeCode, promise);
   return promise;
 };
 

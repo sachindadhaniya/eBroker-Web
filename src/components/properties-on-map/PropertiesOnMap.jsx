@@ -577,7 +577,7 @@ const PropertiesOnMap = () => {
         </div>
         {showSplitClusterMap && (
           <div className="container mx-auto px-4 mb-6">
-            <SplitScreenMapSearch initialCity={city || "Ahmedabad"} />
+            <SplitScreenMapSearch initialCity={city || ""} />
           </div>
         )}
         <div className="flex flex-col gap-6 xl:flex-row">

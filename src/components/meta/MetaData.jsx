@@ -51,7 +51,7 @@ const MetaData = ({
   twitterCard = 'summary_large_image',
   twitterTitle = null, // Will default to translated title if not provided
   twitterDescription = null, // Will default to translated description if not provided
-  twitterImage = '/favicon.ico',
+  twitterImage = null,
   twitterSite = `@${process.env.NEXT_PUBLIC_META_TITLE}`,
   twitterCreator = `@${process.env.NEXT_PUBLIC_META_TITLE}`,
 
@@ -84,10 +84,11 @@ const MetaData = ({
   const webFavicon = serverFavicon || '/favicon.ico';
 
   // Ensure all string values are properly set (no undefined/null)
-  const safeTitle = title || process.env.NEXT_PUBLIC_META_TITLE || 'eBroker';
+  const brand = process.env.NEXT_PUBLIC_APPLICATION_NAME || process.env.NEXT_PUBLIC_APP_NAME || 'Square29';
+  const safeTitle = title || process.env.NEXT_PUBLIC_META_TITLE || brand;
   const safeDescription = description || process.env.NEXT_PUBLIC_META_DESCRIPTION || '';
   const safeKeywords = keywords || process.env.NEXT_PUBLIC_META_KEYWORD || '';
-  const safeAuthor = author || process.env.NEXT_PUBLIC_APP_NAME || 'eBroker';
+  const safeAuthor = author || brand;
 
   // For Open Graph/Twitter: use translated title/description if ogTitle/ogDescription aren't explicitly provided, so previews show translated content; explicit values (when they differ from title/description) still win.
   const safeOgTitle = ogTitle !== null ? (ogTitle || safeTitle) : safeTitle;
@@ -108,7 +109,7 @@ const MetaData = ({
   }
   const safeOgUrl = urlWithLang;
 
-  const safeSiteName = siteName || process.env.NEXT_PUBLIC_META_TITLE || 'eBroker';
+  const safeSiteName = siteName || process.env.NEXT_PUBLIC_META_TITLE || brand;
 
   // Twitter tags mirror Open Graph tags (translated values) so previews stay consistent and in the correct language
   const safeTwitterTitle = twitterTitle !== null ? (twitterTitle || safeOgTitle) : safeOgTitle;

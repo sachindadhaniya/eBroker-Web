@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiCalendar, FiClock, FiVideo, FiMapPin, FiUser, FiCheckCircle, FiX } from 'react-icons/fi';
 import api from '@/api/axiosMiddleware';
 
 export default function ScheduleTourModal({ isOpen, onClose, property }) {
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
   const [tourType, setTourType] = useState('in_person'); // 'in_person' | 'video'
   const [selectedDate, setSelectedDate] = useState(() => {
     const tomorrow = new Date();
@@ -18,6 +20,31 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
   const [loading, setLoading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [bookingDetails, setBookingDetails] = useState(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose?.();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    const frame = requestAnimationFrame(() => {
+      const focusable = dialogRef.current?.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (focusable && typeof focusable.focus === 'function') {
+        focusable.focus();
+      }
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -80,8 +107,19 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
-      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-card text-card-foreground border border-border shadow-card transition-all">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="schedule-tour-modal-title"
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-card text-card-foreground border border-border shadow-card transition-all"
+      >
         {/* Header */}
         <div className="relative bg-primary px-6 py-5 text-primary-foreground">
           <button
@@ -93,9 +131,9 @@ export default function ScheduleTourModal({ isOpen, onClose, property }) {
             <FiX className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2 text-primary-foreground/80 text-xs font-semibold uppercase tracking-wider">
-            <span>Houzez-Style Fast Booking</span>
+            <span>Fast Booking</span>
           </div>
-          <h3 className="mt-1 text-xl font-bold">Schedule a Property Showing</h3>
+          <h3 id="schedule-tour-modal-title" className="mt-1 text-xl font-bold">Schedule a Property Showing</h3>
           <p className="text-xs text-primary-foreground/85 truncate mt-0.5">
             {property?.title || 'Selected Residence'}
           </p>

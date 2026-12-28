@@ -21,9 +21,9 @@ export const getCitiesData = async ({ offset, limit }) => {
 };
 
 // Get Countries (optional single-country lookup via id)
-export const getCountries = async ({ id } = {}) => {
+export const getCountries = async ({ id, signal } = {}) => {
   const params = getFilteredParams({ id });
-  const res = await api.get(apiEndpoints.GET_COUNTRIES, { params });
+  const res = await api.get(apiEndpoints.GET_COUNTRIES, { params, signal });
   return res.data;
 };
 
@@ -59,6 +59,7 @@ export const userSignup = async ({
   type = "",
   address = "",
   auth_id = "",
+  firebase_id_token = "",
   logintype = "",
   profile = "",
   fcm_id = "",
@@ -73,6 +74,7 @@ export const userSignup = async ({
     type,
     address,
     auth_id,
+    firebase_id_token,
     logintype,
     profile,
     fcm_id,
@@ -120,6 +122,7 @@ export const userRegisterApi = async ({
   country_code = "",
   type = "0",
   firebase_id = "",
+  firebase_id_token = "",
   user_type = "buyer",
   is_agent = 0,
   is_builder = 0,
@@ -134,6 +137,7 @@ export const userRegisterApi = async ({
     country_code,
     type,
     firebase_id,
+    firebase_id_token,
     user_type,
     is_agent,
     is_builder,
@@ -166,6 +170,8 @@ export const beforeLogoutApi = async ({ fcm_id = "" }) => {
 export const getPropertyListApi = async (params = {}, client = api) => {
   const {
     property_type,
+    listing_type,
+    listing_type_id,
     category_id,
     category_slug_id,
     parameters,
@@ -184,6 +190,12 @@ export const getPropertyListApi = async (params = {}, client = api) => {
 
   if (property_type !== undefined && property_type !== "") {
     filtersObject.property_type = property_type;
+  }
+  if (listing_type !== undefined && listing_type !== null && String(listing_type).trim() !== "") {
+    filtersObject.listing_type = String(listing_type).trim();
+  }
+  if (listing_type_id !== undefined && listing_type_id !== null && listing_type_id !== "") {
+    filtersObject.listing_type_id = listing_type_id;
   }
   if (category_id) filtersObject.category_id = category_id;
   if (category_slug_id) filtersObject.category_slug_id = category_slug_id;
@@ -2238,11 +2250,11 @@ export const getHomepagePropertyByCitiesSectionApi = async (client = api) => {
  * @param {"web"} params.platform - Platform type. Expected values: "web" | "mobile"
  * @returns {Promise<Object>} - Ad Banners data
  */
-export const getAdBannerApi = async ({
-  page = "",
-  platform = "web"
-}) => {
-  const res = await api.get(apiEndpoints.GET_AD_BANNERS, { params: { page, platform } });
+export const getAdBannerApi = async (
+  { page = "", platform = "web" } = {},
+  client = api
+) => {
+  const res = await client.get(apiEndpoints.GET_AD_BANNERS, { params: { page, platform } });
   return res.data;
 }
 
@@ -2268,6 +2280,7 @@ export const checkPhoneNoPasswordExistsApi = async ({
 // 102. Update Phone no. password
 
 export const updatePhoneNoPasswordApi = async ({
+  firebase_id_token = "",
   firebase_id = "",
   mobile = "",
   country_code = "",
@@ -2276,6 +2289,7 @@ export const updatePhoneNoPasswordApi = async ({
 }) => {
   const formData = createFilteredFormData({
     firebase_id,
+    firebase_id_token,
     mobile,
     country_code,
     password,
@@ -2320,8 +2334,8 @@ export const getPrivacyPolicyApi = async (client = api) => {
 
 
 // 106. GET Homepage Sections List API
-export const getHomepageSectionsApi = async ({ } = {}, client = api) => {
-  const res = await client.get(apiEndpoints.GET_HOMEPAGE_SECTIONS);
+export const getHomepageSectionsApi = async ({ platform = "web" } = {}, client = api) => {
+  const res = await client.get(apiEndpoints.GET_HOMEPAGE_SECTIONS, { params: { platform } });
   return res.data;
 }
 
@@ -2329,12 +2343,14 @@ export const getHomepageSectionsApi = async ({ } = {}, client = api) => {
 export const getHomepagePropertiesSectionApi = async ({
   latitude = "",
   longitude = "",
-  radius = ""
+  radius = "",
+  platform = "web"
 }, client = api) => {
   const params = getFilteredParams({
     latitude,
     longitude,
     radius,
+    platform,
   })
   const res = await client.get(apiEndpoints.GET_HOMEPAGE_PROPERTY_SECTIONS, { params });
   return res.data;
@@ -2344,12 +2360,14 @@ export const getHomepagePropertiesSectionApi = async ({
 export const getHomepageProjectsSectionApi = async ({
   latitude = "",
   longitude = "",
-  radius = ""
+  radius = "",
+  platform = "web"
 }, client = api) => {
   const params = getFilteredParams({
     latitude,
     longitude,
     radius,
+    platform,
   })
   const res = await client.get(apiEndpoints.GET_HOMEPAGE_PROJECT_SECTIONS, { params });
   return res.data
@@ -2359,12 +2377,14 @@ export const getHomepageProjectsSectionApi = async ({
 export const getHomepageOtherSectionsApi = async ({
   latitude = "",
   longitude = "",
-  radius = ""
+  radius = "",
+  platform = "web"
 }, client = api) => {
   const params = getFilteredParams({
     latitude,
     longitude,
     radius,
+    platform,
   })
   const res = await client.get(apiEndpoints.GET_HOMEPAGE_OTHER_SECTIONS, { params });
   return res.data
@@ -3311,5 +3331,10 @@ export const generateAiReelFromPropertyApi = async (payload = {}) => {
 
 export const getBookingTdsLedgerApi = async (bookingId) => {
   const res = await api.get(`v1/tax/bookings/${bookingId}/tds-ledger`);
+  return res.data;
+};
+
+export const getListingTypesApi = async () => {
+  const res = await api.get(apiEndpoints.LISTING_TYPES);
   return res.data;
 };

@@ -109,11 +109,14 @@ const AgentFollowers = () => {
             accessor: "email",
             align: "center",
 
-            renderCell: (follower) => (
-                <Link href={`mailto:${follower?.email}`} className="text-center">
-                    {follower?.email}
-                </Link>
-            )
+            renderCell: (follower) => {
+                const email = follower?.email?.trim();
+                if (!email) return "—";
+                if (email.includes("*")) {
+                    return <span className="rounded bg-muted px-2 py-1 font-mono text-xs">{email}</span>;
+                }
+                return <Link href={`mailto:${email}`} className="text-center">{email}</Link>;
+            },
 
         },
     ];

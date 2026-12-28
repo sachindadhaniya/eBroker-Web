@@ -92,7 +92,7 @@ const Footer = () => {
       href: `/properties${getProjectFilters("", { flags: { nearby: 1 } }, locationData)}`,
       label: t("propertiesNearbyCity"),
     },
-    { href: "/projects", label: t("upcomingProjects") },
+    { href: "/projects", label: t("allProjects") },
   ];
 
   const defaultQuickLinks = [
@@ -154,7 +154,7 @@ const Footer = () => {
     <footer
       className="brandBg border-t border-white/10"
       style={{
-        backgroundColor: webSettings?.footer_background_color || undefined,
+        backgroundColor: webSettings?.footer_bg_color || webSettings?.footer_background_color || undefined,
         color: webSettings?.footer_text_color || undefined,
         backgroundImage: webSettings?.footer_background_image ? `url(${webSettings.footer_background_image})` : undefined,
         backgroundSize: "cover",
@@ -208,7 +208,7 @@ const Footer = () => {
                   </span>
                   <Link
                     href={`mailto:${displayEmail}`}
-                    target="_blank"
+                    target="_blank" rel="noopener noreferrer"
                     className="h-fit w-fit text-sm font-medium text-slate-100 hover:text-white transition-colors"
                     tabIndex={0}
                     aria-label={`${t("emailUs")}: ${displayEmail}`}
@@ -282,7 +282,7 @@ const Footer = () => {
               {/* Default Property Listing */}
               <div
                 className={`col-span-12 sm:col-span-6 ${
-                  isAppWidgetEnabled && appLinks?.every((link) => link.href !== null)
+                  isAppWidgetEnabled && appLinks?.some((l) => Boolean(l.href))
                     ? "lg:col-span-6 xl:col-span-4"
                     : "lg:col-span-6"
                 }`}
@@ -308,7 +308,7 @@ const Footer = () => {
               {/* Default Quick Links */}
               <div
                 className={`col-span-12 sm:col-span-6 ${
-                  isAppWidgetEnabled && appLinks?.every((link) => link.href !== null)
+                  isAppWidgetEnabled && appLinks?.some((l) => Boolean(l.href))
                     ? "lg:col-span-6 xl:col-span-4"
                     : "lg:col-span-6"
                 }`}
@@ -349,7 +349,7 @@ const Footer = () => {
                     <Link
                       key={app.href || app.label}
                       href={app.href || "#"}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="flex items-center gap-2.5 rounded-xl bg-white hover:bg-slate-100 px-4 py-2.5 shadow-sm hover:shadow-md transition-all"
                       tabIndex={0}
                       aria-label={`${t("downloadOn")} ${app.label}`}
@@ -405,7 +405,7 @@ const Footer = () => {
                   <li>
                     <Link
                       href={socialLinks.facebook}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="Facebook"
                     >
@@ -417,7 +417,7 @@ const Footer = () => {
                   <li>
                     <Link
                       href={socialLinks.instagram}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="Instagram"
                     >
@@ -429,7 +429,7 @@ const Footer = () => {
                   <li>
                     <Link
                       href={socialLinks.twitter}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="Twitter"
                     >
@@ -441,7 +441,7 @@ const Footer = () => {
                   <li>
                     <Link
                       href={socialLinks.youtube}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="Youtube"
                     >
@@ -453,7 +453,7 @@ const Footer = () => {
                   <li>
                     <Link
                       href={socialLinks.linkedin}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white hover:-translate-y-0.5"
                       aria-label="LinkedIn"
                     >

@@ -25,7 +25,9 @@ class ErrorBoundary extends Component {
               </h1>
               <div className="bg-muted p-4 rounded-xl border border-border">
                 <p className="text-muted-foreground font-mono text-sm break-words">
-                  {this.state.error?.message}
+                  {process.env.NODE_ENV === "development"
+                    ? this.state.error?.message
+                    : "An unexpected error occurred. Please try again or return to the homepage."}
                 </p>
               </div>
             </div>

@@ -42,9 +42,7 @@ const buildInvoiceData = (transaction, systemSettings = {}, user = {}) => {
     const invoiceNumber =
         taxInv.invoice_number ||
         transaction.invoice_number ||
-        (isPostGst
-            ? `INV-${String(transaction.id || 1).padStart(6, '0')}`
-            : `BOS-${String(transaction.id || 1).padStart(6, '0')}`);
+        'Invoice pending';
 
     const totalAmount = Number(taxInv.total_amount_payable ?? transaction.amount ?? 0);
     const taxAmount = Number(taxInv.total_tax_amount ?? (isPostGst ? (totalAmount * 0.18 / 1.18) : 0));
@@ -156,7 +154,15 @@ const UserTransactionHistory = () => {
                 payment_transaction_id: transaction.id,
             });
 
-            const sanitizedHTML = (response || "").replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, "");
+            const safeResponse = typeof response === "string" ? response : "";
+            const sanitizedHTML = safeResponse.replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, "");
+            const safeTransactionId = String(transaction?.id ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+            const safeFilenameId = String(transaction?.id ?? "").replace(/[^a-zA-Z0-9_-]/g, "");
 
             const width = 800;
             const height = 600;
@@ -179,7 +185,7 @@ const UserTransactionHistory = () => {
                 <!DOCTYPE html>
                 <html>
                     <head>
-                        <title>Invoice - ${transaction.id}</title>
+                        <title>Invoice - ${safeTransactionId}</title>
                         <meta charset="UTF-8" />
                         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
                     </head>
@@ -193,7 +199,7 @@ const UserTransactionHistory = () => {
 
                                 html2pdf()
                                     .set({
-                                        filename: "invoice-${transaction.id}.pdf",
+                                        filename: "invoice-${safeFilenameId}.pdf",
                                         image: { type: "jpeg", quality: 0.98 },
                                         html2canvas: { scale: 2, useCORS: true },
                                         jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
@@ -286,7 +292,7 @@ const UserTransactionHistory = () => {
                                 const isTaxDoc = transaction?.document_type === 'TAX_INVOICE' ||
                                                  transaction?.tax_invoice?.document_type === 'TAX_INVOICE' ||
                                                  Number(transaction?.tax_amount || transaction?.tax_invoice?.total_tax_amount || 0) > 0;
-                                const invoiceNo = transaction?.tax_invoice?.invoice_number || transaction?.invoice_number || (isTaxDoc ? `INV-${String(transaction?.id || index + 1).padStart(6, '0')}` : `BOS-${String(transaction?.id || index + 1).padStart(6, '0')}`);
+                                const invoiceNo = transaction?.tax_invoice?.invoice_number || transaction?.invoice_number || 'Invoice pending';
 
                                 return (
                                     <TableRow key={transaction?.id || index} className="border-b border-border hover:bg-muted/30 transition-colors">

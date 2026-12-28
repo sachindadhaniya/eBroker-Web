@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatCurrency as formatLocaleCurrency } from '@/utils/formatCurrency';
 
 export default function MyBookedHomeTab({ customerId = 1 }) {
     const [activeTab, setActiveTab] = useState('construction');
@@ -116,7 +117,7 @@ export default function MyBookedHomeTab({ customerId = 1 }) {
         ]
     });
 
-    const formatINR = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
+    const formatINR = (val) => formatLocaleCurrency(val);
 
     return (
         <div className="my-6 overflow-hidden rounded-2xl border border-border bg-card shadow-card">

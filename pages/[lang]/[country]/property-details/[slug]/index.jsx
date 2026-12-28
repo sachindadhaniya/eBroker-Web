@@ -3,25 +3,22 @@ import MetaData from '@/components/meta/MetaData';
 import PropertyDetailPage from '@/components/pagescomponents/PropertyDetailPage.jsx';
 import axios from 'axios';
 import { useLocalizedSeoMeta } from '@/hooks/useLocalizedSeoMeta';
-import { ssrPrefetch } from '@/lib/ssrPrefetch';
-import { createServerApiClient } from '@/api/serverApiClient';
+import { loadPropertyDetailSsr, propertyContextSignal } from '@/lib/propertyDetailSsr';
 import { resolveLocaleAndCountryFromParams } from '@/utils/resolveLocaleAndCountryFromParams';
-import { propertyDetailQueryDef, propertyDetailAdBannersQueryDef } from '@/lib/propertyDetailQueries';
-import { resolvedLocaleQueryDef, resolvedCountryIdQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 
-const fetchDataFromSeo = async (slug, lang) => {
+const fetchDataFromSeo = async (slug, lang, signal) => {
     try {
         const response = await axios.get(
             `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}${GET_PROPETRES}?slug_id=${slug}&with_seo=1`,
             // Content-Language makes the API resolve translated_meta_* for the active language
-            { headers: { "Content-Language": lang } }
+            { headers: { "Content-Language": lang }, signal }
         );
 
         const SEOData = response.data;
 
         return SEOData;
     } catch (error) {
-        console.error("Error fetching data:", error);
+        if (!signal?.aborted) console.error("Error fetching data:", error);
         return null;
     }
 };
@@ -50,20 +47,14 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         const { params, req } = context;
 
         const slugValue = params?.slug;
-        const { lang, activeCountryId } = await resolveLocaleAndCountryFromParams({ params, req });
-        const serverApi = createServerApiClient({ locale: lang });
+        const { lang, activeCountryId } = await resolveLocaleAndCountryFromParams({ params, req, signal: propertyContextSignal() });
         const pageName = `/${params.lang}/${params.country}/property-details/${slugValue}/`;
 
-        const seoData = await fetchDataFromSeo(slugValue, lang);
-
-        const dehydratedState = await ssrPrefetch([
-            propertyDetailQueryDef(slugValue, lang, serverApi),
-            propertyDetailAdBannersQueryDef({ activeCountryId }, serverApi),
-            resolvedLocaleQueryDef(lang),
-            resolvedCountryIdQueryDef(activeCountryId),
-            webSettingsQueryDef(),
-            languageDataQueryDef(lang),
-        ]);
+        const { seoData, dehydratedState } = await loadPropertyDetailSsr({
+            slug: slugValue, lang, activeCountryId,
+            unresolvedCountry: Boolean(params.country && params.country !== 'all' && activeCountryId == null),
+            fetchSeo: (signal) => fetchDataFromSeo(slugValue, lang, signal),
+        });
 
         return {
             props: {

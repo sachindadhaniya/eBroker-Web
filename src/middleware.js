@@ -14,12 +14,37 @@ export async function middleware(request) {
   }
 
   // 0. Legacy WordPress / Houzez 301 Permanent Redirects (Zero SEO Loss)
+  // Exclude actual Next.js collection routes under /properties/*
+  const RESERVED_PROPERTY_COLLECTIONS = new Set([
+    "most-viewed-properties",
+    "most-viewed",
+    "most-favourite-properties",
+    "most-favorite-properties",
+    "most-fav-properties",
+    "most-favourited",
+    "most-favorite",
+    "properties-nearby-city",
+    "nearby",
+    "nearby-city",
+    "featured-properties",
+    "featured",
+    "properties-on-map",
+    "map",
+    "city",
+    "categories",
+    "category",
+    "premium",
+    "promoted",
+    "all",
+  ]);
   const houzezPropertyMatch = pathname.match(/^\/propert(?:y|ies)\/([^\/]+)\/?$/i);
   if (houzezPropertyMatch && houzezPropertyMatch[1]) {
     const slug = houzezPropertyMatch[1];
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = `/property-details/${slug}/`;
-    return NextResponse.redirect(redirectUrl, 301);
+    if (!RESERVED_PROPERTY_COLLECTIONS.has(slug.toLowerCase())) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = `/property-details/${slug}/`;
+      return NextResponse.redirect(redirectUrl, 301);
+    }
   }
 
   const houzezProjectMatch = pathname.match(/^\/project\/([^\/]+)\/?$/i);

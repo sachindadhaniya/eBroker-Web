@@ -33,6 +33,7 @@ import toast from "react-hot-toast";
 import SomethingWentWrong from "../error/SomethingWentWrong";
 import { Sparkles } from "lucide-react";
 import { updateUserProfile } from "@/redux/slices/authSlice";
+import { applyAdminTheme } from "@/utils/applyAdminTheme";
 import { useResolvedLocale } from "@/hooks/useResolvedLocale";
 
 const CookieComponent = dynamic(() => import("../cookie/Cookie"), { ssr: false });
@@ -84,61 +85,7 @@ const Layout = ({ children }) => {
     const data = webSettingsQuery.data;
     if (!data || typeof document === "undefined") return;
 
-    const primaryColor = data?.theme_primary_color || data?.system_color || "#0453fb";
-    const hoverColor = data?.theme_hover_color || "#0346d8";
-    const headerBg = data?.header_background_color || "#ffffff";
-    const headerText = data?.header_text_color || "#1f2937";
-    const topBarBg = data?.top_bar_background_color || primaryColor;
-    const topBarText = data?.top_bar_text_color || "#ffffff";
-    const footerBg = data?.footer_background_color || "#181818";
-    const footerText = data?.footer_text_color || "#9ca3af";
-    const footerHeading = data?.footer_heading_color || "#ffffff";
-    const featuredBadgeBg = data?.badge_featured_bg_color || "#f59e0b";
-    const verifiedBadgeBg = data?.badge_verified_bg_color || "#10b981";
-
-    document.documentElement.style.setProperty("--primary-color", primaryColor);
-    document.documentElement.style.setProperty("--primary-color-dark", hoverColor);
-    document.documentElement.style.setProperty("--primary-hover", hoverColor);
-    document.documentElement.style.setProperty("--primary-color-light", "#6b9dff");
-    document.documentElement.style.setProperty("--brand-color", footerBg);
-    document.documentElement.style.setProperty("--header-bg", headerBg);
-    document.documentElement.style.setProperty("--header-text", headerText);
-    document.documentElement.style.setProperty("--top-bar-bg", topBarBg);
-    document.documentElement.style.setProperty("--top-bar-text", topBarText);
-    document.documentElement.style.setProperty("--footer-bg", footerBg);
-    document.documentElement.style.setProperty("--footer-text", footerText);
-    document.documentElement.style.setProperty("--footer-heading", footerHeading);
-    document.documentElement.style.setProperty("--badge-featured-bg", featuredBadgeBg);
-    document.documentElement.style.setProperty("--badge-verified-bg", verifiedBadgeBg);
-    if (data?.primary_font_family) {
-      document.documentElement.style.setProperty("--font-primary", `'${data.primary_font_family}', sans-serif`);
-    }
-    const radiusMap = { sharp: "4px", rounded: "12px", pill: "20px" };
-    const shadowMap = {
-      flat: "none",
-      soft: "0 4px 20px -2px rgba(15, 23, 42, 0.08)",
-      elevated: "0 16px 36px -6px rgba(15, 23, 42, 0.16)",
-    };
-    const root = document.documentElement;
-    root.style.setProperty("--ui-radius", radiusMap[data?.ui_border_radius] || "12px");
-    root.style.setProperty("--card-shadow", shadowMap[data?.card_shadow_style] || shadowMap.soft);
-    if (data?.container_max_width) {
-      root.style.setProperty("--container-max-width", data.container_max_width);
-    }
-    if (data?.ui_border_radius) root.setAttribute("data-ui-radius", data.ui_border_radius);
-    if (data?.card_shadow_style) root.setAttribute("data-card-shadow", data.card_shadow_style);
-    if (data?.button_style) root.setAttribute("data-button-style", data.button_style);
-    if (data?.theme_mode) {
-      const isDarkMode = data.theme_mode === "dark";
-      root.setAttribute("data-theme", isDarkMode ? "dark" : "light");
-      root.classList.toggle("dark", isDarkMode);
-    }
-
-    document.documentElement.style.setProperty("--primary-category-background", data?.category_background);
-    document.documentElement.style.setProperty("--primary-sell", data?.sell_web_color);
-    document.documentElement.style.setProperty("--primary-rent", data?.rent_web_color);
-    document.documentElement.style.setProperty("--primary-sell-bg", data?.sell_web_background_color);
-    document.documentElement.style.setProperty("--primary-rent-bg", data?.rent_web_background_color);
+    applyAdminTheme(data);
     document.querySelectorAll("link[rel='icon']").forEach((link) => {
       link.href = data?.web_favicon;
     });
@@ -408,7 +355,8 @@ const Layout = ({ children }) => {
   return (
     <>
       <Head>
-        {webSettings?.primary_font_family && (
+        {webSettings?.primary_font_family &&
+          String(webSettings.primary_font_family).trim().toLowerCase() !== "public sans" && (
           <link
             rel="stylesheet"
             href={`https://fonts.googleapis.com/css2?family=${encodeURIComponent(webSettings.primary_font_family)}:wght@300;400;500;600;700;800&display=swap`}
@@ -431,8 +379,14 @@ const Layout = ({ children }) => {
           />
         )}
       </Head>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <Header />
-      <main className={`h-full ${isUserListingPages ? "" : "min-h-screen"} w-full`}>{children}</main>
+      <main id="main-content" className={`h-full ${isUserListingPages ? "" : "min-h-screen"} w-full`}>{children}</main>
       <Footer />
       {allowCookies && <CookieComponent />}
       {process.env.NEXT_PUBLIC_PWA_ENABLED === "true" && <PWAInstallButton />}

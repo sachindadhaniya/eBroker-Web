@@ -1,9 +1,32 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Cookies from 'js-cookie';
+import { store } from '@/redux/store';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
-export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preapprovalCode = '', embedded = true }) {
+function getAuthHeaders(extra = {}) {
+  const headers = { ...extra };
+  try {
+    let token = store?.getState?.()?.User?.jwtToken || '';
+    if (!token && typeof window !== 'undefined') {
+      token =
+        window.localStorage?.getItem('token') ||
+        window.localStorage?.getItem('jwtToken') ||
+        Cookies.get('token') ||
+        Cookies.get('jwtToken') ||
+        '';
+    }
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return headers;
+}
+
+export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preapprovalCode = '', propertyId = null, sellerId = null, embedded = true }) {
   const [room, setRoom] = useState(null);
   const [preapprovedVerified, setPreapprovedVerified] = useState(false);
   const [formAsk, setFormAsk] = useState(String(askingPrice));
@@ -19,11 +42,17 @@ export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preap
     if (!room?.id || room.status === 'ACCEPTED') return;
     const poll = async () => {
       try {
-        const res = await fetch(`${getApiBaseUrl()}/v1/negotiations/rooms/${room.id}/delta?since_id=${lastEventIdRef.current}`);
+        const res = await fetch(`${getApiBaseUrl()}/v1/negotiations/rooms/${room.id}/delta?since_id=${lastEventIdRef.current}`, {
+          headers: getAuthHeaders(),
+          credentials: 'include',
+        });
         const json = await res.json();
         if (!json.error && Array.isArray(json.events) && json.events.length > 0) {
           lastEventIdRef.current = Number(json.latest_event_id || lastEventIdRef.current);
-          const roomRes = await fetch(`${getApiBaseUrl()}/v1/negotiations/rooms/${room.id}`);
+          const roomRes = await fetch(`${getApiBaseUrl()}/v1/negotiations/rooms/${room.id}`, {
+            headers: getAuthHeaders(),
+            credentials: 'include',
+          });
           const roomJson = await roomRes.json();
           if (!roomJson.error && roomJson.room) {
             setRoom(roomJson.room);
@@ -42,15 +71,22 @@ export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preap
     e.preventDefault();
     setLoading(true);
     setError('');
+    if (!sellerId) {
+      setError('Seller information is missing for this listing.');
+      setLoading(false);
+      return;
+    }
     try {
       const res = await fetch(`${getApiBaseUrl()}/v1/negotiations/rooms`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'include',
         body: JSON.stringify({
+          property_id: propertyId,
           asking_price: Number(formAsk),
           initial_offer: Number(initialOffer),
           preapproval_code: preappInput || null,
-          seller_id: 2,
+          seller_id: Number(sellerId),
         }),
       });
       const json = await res.json();
@@ -73,7 +109,8 @@ export default function NegotiationOfferRoomModal({ askingPrice = 8000000, preap
     try {
       const res = await fetch(`${getApiBaseUrl()}/v1/negotiations/offers/${offerId}/respond`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'include',
         body: JSON.stringify({
           action,
           amount: action === 'COUNTER' ? Number(counterAmount) : undefined,

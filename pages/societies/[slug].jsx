@@ -251,7 +251,7 @@ export default function SocietyProfilePage() {
                     {filteredListings.map((item) => (
                       <Link
                         key={item.id}
-                        href={`/properties-details/${item.slug_id}?lang=${currentLang}`}
+                        href={`/property-details/${item.slug_id}?lang=${currentLang}`}
                         className="p-3.5 rounded-2xl border border-gray-100 hover:border-emerald-300 hover:shadow-md transition-all flex gap-3.5 group bg-white"
                       >
                         <div className="w-24 h-24 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">

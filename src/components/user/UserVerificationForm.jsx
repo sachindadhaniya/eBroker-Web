@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import toast from "react-hot-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "../context/TranslationContext";
+import { isVerificationFieldVisible } from "@/utils/verificationFormUtils";
 import {
     getUserProfileApi,
     getUserVerificationFieldsApi,
@@ -45,6 +46,11 @@ const UserVerificationForm = () => {
                 label: field.translated_name || field.name,
                 type: field.field_type || "text",
                 placeholder: field.placeholder || `Enter ${field.translated_name || field.name}`,
+                help_text: field.help_text || null,
+                default_value: field.default_value ?? "",
+                field_width: field.field_width || "full",
+                validation_rules: field.validation_rules || null,
+                conditional_logic: field.conditional_logic || null,
                 required: field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
                 form_fields_values: (field.form_fields_values || []).map((option) => ({
                     ...option,
@@ -60,6 +66,11 @@ const UserVerificationForm = () => {
                 label: field.translated_name || field.name,
                 type: field.field_type || "text",
                 placeholder: field.placeholder || `Enter ${field.translated_name || field.name}`,
+                help_text: field.help_text || null,
+                default_value: field.default_value ?? "",
+                field_width: field.field_width || "full",
+                validation_rules: field.validation_rules || null,
+                conditional_logic: field.conditional_logic || null,
                 required: field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
                 form_fields_values: (field.form_fields_values || []).map((option) => ({
                     ...option,
@@ -162,7 +173,12 @@ const UserVerificationForm = () => {
     };
 
     const validateFields = () => {
+        const valuesById = {};
+        for (const f of fields) {
+            valuesById[f.id] = formData[f.name];
+        }
         for (const field of fields) {
+            if (!isVerificationFieldVisible(field, valuesById)) continue;
             if (!field.required) continue;
 
             if (field.type === "checkbox") {
@@ -545,11 +561,33 @@ const UserVerificationForm = () => {
             <div className="container px-4 py-8">
 
                 <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-2">
-                    {fields.map((field) => (
-                        <div key={field.name} className={field.type === "radio" || field.type === "checkbox" ? "lg:col-span-2" : ""}>
-                            {renderField(field)}
-                        </div>
-                    ))}
+                    {fields
+                        .filter((field) => {
+                            const valuesById = {};
+                            fields.forEach((f) => {
+                                valuesById[f.id] = formData[f.name];
+                            });
+                            return isVerificationFieldVisible(field, valuesById);
+                        })
+                        .map((field) => (
+                            <div
+                                key={field.name}
+                                className={
+                                    field.type === "radio" ||
+                                    field.type === "checkbox" ||
+                                    field.field_width === "full"
+                                        ? "lg:col-span-2"
+                                        : ""
+                                }
+                            >
+                                {renderField(field)}
+                                {field.help_text && (
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        {field.help_text}
+                                    </p>
+                                )}
+                            </div>
+                        ))}
                 </div>
 
                 <div className="mt-8 flex flex-row justify-center gap-4 md:me-4 md:justify-end">

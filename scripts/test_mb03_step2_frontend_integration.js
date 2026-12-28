@@ -43,12 +43,13 @@ console.log('\n--- TESTING getTranslationByLocale RESOLVER ---');
 const translationJsPath = path.resolve(__dirname, '../src/utils/translation.js');
 assert(fs.existsSync(translationJsPath), 'translation.js exists');
 
+assert(fs.readFileSync(path.resolve(__dirname, '../src/components/context/TranslationContext.jsx'), 'utf8').includes('loadTranslationByLocale(currentLocale)'), 'Loads the selected locale asynchronously');
 const translationJsCode = fs.readFileSync(translationJsPath, 'utf8');
 
 // Ensure exports and imports are present
-assert(translationJsCode.includes('import enTranslation from "./en.json"'), 'Imports enTranslation');
-assert(translationJsCode.includes('import hiTranslation from "./hi.json"'), 'Imports hiTranslation');
-assert(translationJsCode.includes('import guTranslation from "./gu.json"'), 'Imports guTranslation');
+assert(translationJsCode.includes('import("./en.json")'), 'Imports enTranslation');
+assert(translationJsCode.includes('import("./hi.json")'), 'Imports hiTranslation');
+assert(translationJsCode.includes('import("./gu.json")'), 'Imports guTranslation');
 assert(translationJsCode.includes('export const getTranslationByLocale'), 'Exports getTranslationByLocale');
 
 // Evaluate getTranslationByLocale in isolated mock context
@@ -140,8 +141,8 @@ if (fnMatch) {
 console.log('\n--- VERIFYING TranslationContext CALLER COMPATIBILITY ---');
 const contextPath = path.resolve(__dirname, '../src/components/context/TranslationContext.jsx');
 const contextCode = fs.readFileSync(contextPath, 'utf8');
-assert(contextCode.includes('import { getTranslationByLocale } from "@/utils/translation"'), 'TranslationContext imports getTranslationByLocale');
-assert(contextCode.includes('const localTranslations = getTranslationByLocale(currentLocale)'), 'TranslationContext calls getTranslationByLocale(currentLocale)');
+assert(contextCode.includes('import { getTranslationByLocale, loadTranslationByLocale } from "@/utils/translation"'), 'TranslationContext imports getTranslationByLocale');
+assert(contextCode.includes('useState(() => getTranslationByLocale(currentLocale))'), 'TranslationContext calls getTranslationByLocale(currentLocale)');
 
 console.log('================================================================');
 console.log(`TEST SUMMARY: ${passedTests} PASSED, ${failedTests} FAILED (TOTAL: ${totalTests})`);

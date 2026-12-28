@@ -40,8 +40,8 @@ const CategoryPropertiesPage = ({ seoData, pageName, slug, categoryId, lang }) =
     const formattedCategoryName = categorySlugName.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()); // Basic formatting
 
     const fallbackTitle = categorySlugName
-        ? `${formattedCategoryName} Properties - ${process.env.NEXT_PUBLIC_META_TITLE || 'eBroker'}`
-        : `Category Properties - ${process.env.NEXT_PUBLIC_META_TITLE || 'eBroker'}`;
+        ? `${formattedCategoryName} Properties - ${process.env.NEXT_PUBLIC_META_TITLE || 'Square29'}`
+        : `Category Properties - ${process.env.NEXT_PUBLIC_META_TITLE || 'Square29'}`;
     const metaTitle = seo?.meta_title || fallbackTitle;
 
     return (

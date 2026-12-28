@@ -74,7 +74,7 @@ export default function BuilderHeader({ isMobile = false }) {
             </Avatar>
             <div className="hidden md:block text-start">
               <div className="text-xs font-bold text-foreground leading-tight">
-                {userData?.name || "Apex Developers"}
+                {userData?.name || "Developer Account"}
               </div>
               <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
                 <BiCheckCircle className="w-3 h-3 text-emerald-500" />
@@ -88,7 +88,9 @@ export default function BuilderHeader({ isMobile = false }) {
             <div className="absolute end-0 mt-2 w-52 bg-card rounded-2xl shadow-soft-lg border border-border py-2 z-[9999] text-xs">
               <div className="px-4 py-2 border-b border-border">
                 <p className="font-semibold text-foreground truncate">{userData?.name || "Developer Admin"}</p>
-                <p className="text-[11px] text-muted-foreground truncate">{userData?.email || "developer@apex.com"}</p>
+                {userData?.email && (
+                  <p className="text-[11px] text-muted-foreground truncate">{userData.email}</p>
+                )}
               </div>
               <CustomLink href="/builder/profile" className="block px-4 py-2 hover:bg-primary/10 hover:text-primary text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 Developer Profile

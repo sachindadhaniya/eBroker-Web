@@ -12,7 +12,11 @@
 
 # misc & environment
 .DS_Store
+**/.DS_Store
 __MACOSX/
+Artifacts/
+*.bak
+*.prebuild-*-bak
 *.pem
 .env
 .env*.local

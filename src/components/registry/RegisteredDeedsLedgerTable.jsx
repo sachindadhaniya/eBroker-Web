@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { formatCurrency as formatLocaleCurrency } from '@/utils/formatCurrency';
 
-export default function RegisteredDeedsLedgerTable({ city = 'Ahmedabad', locality = '', society = '', projectId = null }) {
+export default function RegisteredDeedsLedgerTable({ city = '', locality = '', society = '', projectId = null }) {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({
     total_recorded_deeds: 0,
@@ -34,9 +35,7 @@ export default function RegisteredDeedsLedgerTable({ city = 'Ahmedabad', localit
     }
   };
 
-  const formatCurrency = (val) => {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
-  };
+  const formatCurrency = (val) => formatLocaleCurrency(val);
 
   return (
     <div className="bg-card border border-border rounded-2xl p-6 shadow-card text-card-foreground my-6">

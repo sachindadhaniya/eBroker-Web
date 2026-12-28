@@ -1,25 +1,7 @@
-import { GET_SEO_SETTINGS } from "@/api/apiEndpoints";
+import { contextSignal, loadContactProjectsSsr } from '@/lib/contactProjectsSsr';
 import MetaData from "@/components/meta/MetaData";
-import axios from "axios";
 import ContactUsPage from "@/components/pagescomponents/ContactUsPage";
-import { ssrPrefetch } from '@/lib/ssrPrefetch';
-import { createServerApiClient } from '@/api/serverApiClient';
 import { fetchDefaultLocale } from '@/api/fetchDefaultLocale';
-import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
-
-const fetchDataFromSeo = async () => {
-  try {
-    const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}${GET_SEO_SETTINGS}?page=contact-us`
-    );
-
-    const SEOData = response.data;
-    return SEOData;
-  } catch (error) {
-    console.error("Error fetching data:", error);
-    throw error; // Re-throw the error to be caught by getServerSideProps
-  }
-};
 
 const index = ({ seoData, pageName = "/contact-us/" }) => {
   return (
@@ -44,17 +26,11 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
 
     let lang = query?.lang || req.cookies?.lang;
     if (!lang) {
-      lang = (await fetchDefaultLocale()) || "en";
+      lang = (await fetchDefaultLocale(contextSignal())) || "en";
     }
     const pageName = `/contact-us/?lang=${lang}`;
 
-    const seoData = await fetchDataFromSeo();
-
-    const dehydratedState = await ssrPrefetch([
-      resolvedLocaleQueryDef(lang),
-      webSettingsQueryDef(),
-      languageDataQueryDef(lang),
-    ]);
+    const { seoData, dehydratedState } = await loadContactProjectsSsr({ page: 'contact-us', lang });
 
     return {
       props: {

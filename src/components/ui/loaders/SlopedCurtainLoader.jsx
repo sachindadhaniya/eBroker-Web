@@ -5,7 +5,7 @@ import BlueprintLoader from "./Loader";
 // Static variable outside the component to track if animation is in progress, persists across re-renders and component instances
 let isAnimationInProgress = false;
 
-const SlopedCurtainLoader = ({ brandName = "eBroker", onAnimationComplete }) => {
+const SlopedCurtainLoader = ({ brandName = "Square29", onAnimationComplete }) => {
     const [showLoading, setShowLoading] = useState(true);
     const [curtainUp, setCurtainUp] = useState(false);
     const [shouldRender, setShouldRender] = useState(true);

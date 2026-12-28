@@ -1748,6 +1748,11 @@ export const generateBase64FilterUrl = (filters, options = {}) => {
   const params = {};
 
   if (propertyType !== undefined) params.property_type = propertyType;
+  if (filters.listing_type && String(filters.listing_type).trim() !== '') {
+    params.listing_type = String(filters.listing_type).trim();
+  }
+  const listingTypeId = filters.listing_type_id ? parseInt(filters.listing_type_id, 10) : undefined;
+  if (listingTypeId && !isNaN(listingTypeId)) params.listing_type_id = listingTypeId;
 
   const catId = filters.category_id ? parseInt(filters.category_id) : undefined;
   if (catId) params.category_id = catId;
@@ -1885,6 +1890,12 @@ export const buildPropertyApiParams = (filters, options = {}) => {
     : filters?.property_type === 'Rent' ? 1
       : undefined;
   if (propType !== undefined) apiParams.property_type = propType;
+
+  if (filters?.listing_type && String(filters.listing_type).trim() !== '') {
+    apiParams.listing_type = String(filters.listing_type).trim();
+  }
+  const listingTypeId = filters?.listing_type_id ? parseInt(filters.listing_type_id, 10) : undefined;
+  if (listingTypeId && !isNaN(listingTypeId)) apiParams.listing_type_id = listingTypeId;
 
   const catId = filters?.category_id ? parseInt(filters.category_id) : undefined;
   if (catId) apiParams.category_id = catId;

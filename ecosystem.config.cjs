@@ -7,7 +7,7 @@ module.exports = {
   apps: [
     {
       name: appName,
-      script: "server.js",
+      script: process.env.NEXT_OUTPUT_STANDALONE === "true" ? ".next/standalone/server.js" : "server.js",
       instances: 1,
       exec_mode: "fork",
       autorestart: true,

@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
+import dynamic from 'next/dynamic';
+import api from '@/api/axiosMiddleware';
 import Image from 'next/image';
 import MultiPropertyComparisonModal, { ComparisonItem, DimensionCategory } from './MultiPropertyComparisonModal';
 import { resolveMediaUrl } from '@/utils/apiBase';
+
+const SearchMap = dynamic(() => import('./SearchMap'), { ssr: false });
 
 export interface MapCluster {
   cluster_id: string;
@@ -43,6 +48,7 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
   const [selectedPin, setSelectedPin] = useState<MapPin | null>(null);
   const [isDrawingPolygon, setIsDrawingPolygon] = useState<boolean>(false);
   const [polygonCoords, setPolygonCoords] = useState<{ lat: number; lng: number }[]>([]);
+  const [heatmap, setHeatmap] = useState<{lat:number; lng:number; weight:number}[]>([]);
   const [showHeatmap, setShowHeatmap] = useState<boolean>(false);
   const [compareItems, setCompareItems] = useState<number[]>([]);
   const [isCompareOpen, setIsCompareOpen] = useState<boolean>(false);
@@ -53,7 +59,7 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
   } | null>(null);
 
   // Fetch Clusters & Pins from API
-  const fetchMapData = async () => {
+  const fetchMapData = async (signal: AbortSignal) => {
     try {
       const params = new URLSearchParams({
         city: initialCity,
@@ -65,20 +71,27 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
         params.append('polygon', JSON.stringify(polygonCoords));
       }
 
-      const res = await fetch(`/api/v1/search/map-clusters?${params.toString()}`);
-      const json = await res.json();
+      const { data: json } = await api.get('v1/search/map-clusters', { params, signal });
+      if (signal.aborted) return;
       if (!json.error && json.data) {
+        setHeatmap(json.data.heatmap || []);
         setClusters(json.data.clusters || []);
         setPins(json.data.pins || []);
       }
     } catch (err) {
+      if (signal.aborted) return;
+      setHeatmap([]);
+      setClusters([]);
+      setPins([]);
       console.error('Failed to fetch map clusters', err);
     }
   };
 
   useEffect(() => {
-    fetchMapData();
-  }, [zoom, showHeatmap, polygonCoords]);
+    const controller = new AbortController();
+    fetchMapData(controller.signal);
+    return () => controller.abort();
+  }, [zoom, showHeatmap, polygonCoords, initialCity]);
 
   // Toggle compare item
   const handleToggleCompare = (id: number) => {
@@ -86,7 +99,7 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
       setCompareItems(compareItems.filter((i) => i !== id));
     } else {
       if (compareItems.length >= 4) {
-        alert('You can compare a maximum of 4 properties at once.');
+        toast.error('You can compare a maximum of 4 properties at once.');
         return;
       }
       setCompareItems([...compareItems, id]);
@@ -96,13 +109,12 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
   // Launch Compare Modal
   const handleOpenComparison = async () => {
     if (compareItems.length < 2) {
-      alert('Please select at least 2 properties to compare.');
+      toast.error('Please select at least 2 properties to compare.');
       return;
     }
 
     try {
-      const res = await fetch(`/api/v1/search/compare?ids=${compareItems.join(',')}`);
-      const json = await res.json();
+      const { data: json } = await api.get('v1/search/compare', { params: { ids: compareItems.join(',') } });
       if (!json.error && json.data) {
         setComparisonData(json.data);
         setIsCompareOpen(true);
@@ -170,78 +182,11 @@ export const SplitScreenMapSearch: React.FC<SplitScreenMapSearchProps> = ({
       <div className="flex flex-1 overflow-hidden relative">
         {/* Left Side: Interactive Map & Price-Pill Overlay */}
         <div className="w-7/12 h-full bg-muted relative overflow-hidden flex items-center justify-center border-e border-border">
-          {/* Simulated Map Canvas */}
-          <div className="absolute inset-0 bg-[#e5e3df] dark:bg-slate-900 flex items-center justify-center">
-            {/* Map Grid Pattern background */}
-            <div
-              className="w-full h-full opacity-40"
-              style={{
-                backgroundImage: 'radial-gradient(#94a3b8 1px, transparent 1px)',
-                backgroundSize: '24px 24px',
-              }}
-            ></div>
-
-            {/* Simulated Street Clusters & Price-Pills */}
-            {zoom < 14 ? (
-              // Display Server-Side Clusters
-              <div className="absolute inset-0 flex flex-wrap items-center justify-around p-12 pointer-events-none">
-                {clusters.map((cluster, idx) => (
-                  <div
-                    key={cluster.cluster_id}
-                    onClick={() => setZoom(14)}
-                    className="pointer-events-auto cursor-pointer transform hover:scale-110 transition bg-primary/95 hover:bg-primary text-primary-foreground rounded-full w-14 h-14 flex flex-col items-center justify-center shadow-soft-lg border-2 border-white"
-                  >
-                    <span className="text-xs font-extrabold">{cluster.count}</span>
-                    <span className="text-[9px] opacity-90">{cluster.price_label}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              // Display Individual Price-Pill Pins
-              <div className="absolute inset-0 flex flex-wrap items-center justify-around p-8 pointer-events-none">
-                {pins.map((pin) => (
-                  <div
-                    key={pin.id}
-                    onClick={() => setSelectedPin(pin)}
-                    className={`pointer-events-auto cursor-pointer px-2.5 py-1 rounded-full text-xs font-black shadow-soft-md border transition transform hover:scale-110 flex items-center gap-1 ${
-                      selectedPin?.id === pin.id
-                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white scale-105'
-                        : pin.is_promoted
-                        ? 'bg-amber-500 text-white border-amber-600'
-                        : 'bg-card text-foreground border-border hover:bg-primary hover:text-primary-foreground'
-                    }`}
-                  >
-                    <span>{pin.price_label}</span>
-                    {pin.is_rera && <span className="text-[9px]">✓</span>}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Polygon Status Toast */}
-            {isDrawingPolygon && (
-              <div className="absolute top-4 start-4 bg-purple-900/90 text-white text-xs px-3 py-2 rounded-xl shadow-soft-lg backdrop-blur-sm pointer-events-auto">
-                <p className="font-bold">Drawing Polygon Boundary</p>
-                <p className="text-[11px] text-purple-200">Click corners on map to enclose target search locality.</p>
-              </div>
-            )}
-
-            {/* Zoom Controls */}
-            <div className="absolute bottom-6 end-6 flex flex-col gap-0.5 shadow-soft-md rounded-xl overflow-hidden border border-border">
-              <button
-                onClick={() => setZoom((z) => Math.min(18, z + 1))}
-                className="w-8 h-8 bg-card hover:bg-muted font-bold text-foreground text-sm flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                +
-              </button>
-              <button
-                onClick={() => setZoom((z) => Math.max(8, z - 1))}
-                className="w-8 h-8 bg-card hover:bg-muted border-t border-border font-bold text-foreground text-sm flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                -
-              </button>
-            </div>
-          </div>
+          <SearchMap key={initialCity} clusters={clusters} pins={pins} onSelect={setSelectedPin}
+            selectedPin={selectedPin} zoom={zoom} onZoom={setZoom}
+            drawing={isDrawingPolygon} polygon={polygonCoords}
+            addVertex={(point: {lat: number; lng: number}) => setPolygonCoords(previous => [...previous, point])}
+            heatmap={showHeatmap ? heatmap : []} />
         </div>
 
         {/* Right Side: Synchronized Listing Feed & Quick Inspection Card */}

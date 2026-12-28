@@ -36,6 +36,12 @@ import { useSelector } from "react-redux";
  */
 const buildNotificationUrl = (payload) => {
   try {
+    if (payload?.data?.type === "daily_digest" && payload?.data?.url) {
+      const url = new URL(payload.data.url, window.location.origin);
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        return url.toString();
+      }
+    }
     if (payload?.data?.chat_message_type) {
       const url = new URL("/user/chat", window.location.origin);
       url.searchParams.set("propertyId", payload.data.property_id || "");
@@ -64,9 +70,9 @@ const showForegroundNotification = async (payload) => {
       return;
     }
 
-    const title = payload?.notification?.title || "Notification";
+    const title = payload?.notification?.title || payload?.data?.title || "Notification";
     const notificationOptions = {
-      body: payload?.notification?.body,
+      body: payload?.notification?.body || payload?.data?.body,
       icon: payload?.data?.icon || "/favicon.ico",
       image: payload?.notification?.image || payload?.data?.image,
       requireInteraction: true,

@@ -10,9 +10,9 @@ const POPULAR_STATES = [
 ];
 
 export default function HyperlocalLandJantriCalculator({
-    initialState = 'Gujarat',
-    initialCity = 'Ahmedabad',
-    initialLocality = 'Sanand',
+    initialState = '',
+    initialCity = '',
+    initialLocality = '',
     initialArea = 500,
     initialUnit = 'SQYD_VAAR',
     initialPrice = 4500000,

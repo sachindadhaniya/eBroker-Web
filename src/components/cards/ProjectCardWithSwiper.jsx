@@ -145,7 +145,8 @@ const ProjectCardWithSwiper = ({ data }) => {
   // Handler for keydown events on the card for accessibility
   const handleCardKeyDown = (event) => {
     if (event.key === "Enter" || event.key === " ") {
-      handleCardClick();
+      event.preventDefault();
+      handleCardClick(event);
     }
   };
 

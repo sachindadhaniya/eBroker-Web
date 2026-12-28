@@ -19,7 +19,7 @@ const PropertyListing = ({
     const [sortBy, setSortBy] = useState('newest');
 
     const handlePropertyLike = (propertyId, isLiked = false) => {
-        const updatedProperties = properties.map((property) => {
+        setFilteredProperties(previous => previous.map((property) => {
             if (property.id === propertyId) {
                 return {
                     ...property,
@@ -27,8 +27,7 @@ const PropertyListing = ({
                 };
             }
             return property;
-        });
-        setFilteredProperties(updatedProperties);
+        }));
     };
 
     const gridClassName = viewType === 'grid'

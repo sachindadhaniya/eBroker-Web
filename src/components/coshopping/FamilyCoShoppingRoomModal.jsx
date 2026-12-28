@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 /**
  * FamilyCoShoppingRoomModal - Family Co-Shopping Shared Workspace
@@ -8,6 +9,7 @@ import React, { useState, useEffect } from 'react';
  * and pros/cons notes across spouses, parents, and co-buyers.
  */
 const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
+    const dialogRef = useAccessibleDialog(isOpen, onClose);
     const [roomData, setRoomData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [currentMemberId, setCurrentMemberId] = useState(1);
@@ -68,15 +70,26 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-            <div className="bg-card text-card-foreground rounded-2xl shadow-card max-w-3xl w-full overflow-hidden border border-border my-8">
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onClose?.();
+            }}
+        >
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="family-coshopping-modal-title"
+                className="bg-card text-card-foreground rounded-2xl shadow-card max-w-3xl w-full overflow-hidden border border-border my-8"
+            >
                 {/* Header */}
                 <div className="bg-primary text-primary-foreground p-6 flex flex-wrap justify-between items-center gap-4 border-b border-border">
                     <div className="text-start">
                         <span className="text-[11px] font-extrabold uppercase tracking-wider text-primary-foreground bg-primary-foreground/15 px-2.5 py-0.5 rounded-full border border-primary-foreground/25">
                             Family Co-Shopping Workspace
                         </span>
-                        <h2 className="text-xl font-bold mt-1.5">
+                        <h2 id="family-coshopping-modal-title" className="text-xl font-bold mt-1.5">
                             {roomData?.room?.room_name || 'Family Home Hunt Room'}
                         </h2>
                         <p className="text-xs text-primary-foreground/80 mt-0.5">
@@ -137,7 +150,7 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
                                             {item.property?.title || item.project?.title || 'Shortlisted Luxury Flat'}
                                         </h4>
                                         <p className="text-xs text-muted-foreground">
-                                            📍 {item.property?.locality || 'Satellite'}, {item.property?.city || 'Ahmedabad'} • ₹ {Number(item.property?.price || 8500000).toLocaleString('en-IN')}
+                                            📍 {[item.property?.locality, item.property?.city].filter(Boolean).join(', ') || 'Location unavailable'} • ₹ {Number(item.property?.price || 8500000).toLocaleString('en-IN')}
                                         </p>
                                     </div>
 

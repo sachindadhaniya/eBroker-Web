@@ -74,7 +74,7 @@ export default function AgencyHeader({ isMobile = false }) {
             </Avatar>
             <div className="hidden md:block text-start">
               <div className="text-xs font-bold text-foreground leading-tight">
-                {userData?.name || "Prime Gujarat Brokers"}
+                {userData?.name || "Agency Account"}
               </div>
               <div className="text-[10px] text-primary font-semibold flex items-center gap-1">
                 <BiCheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
@@ -88,13 +88,15 @@ export default function AgencyHeader({ isMobile = false }) {
             <div className="absolute end-0 mt-2 w-52 bg-card rounded-2xl shadow-card border border-border py-2 z-[9999] text-xs">
               <div className="px-4 py-2 border-b border-border">
                 <p className="font-semibold text-foreground truncate">{userData?.name || "Agency Admin"}</p>
-                <p className="text-[11px] text-muted-foreground truncate">{userData?.email || "agency@brokerage.com"}</p>
+                {userData?.email && (
+                  <p className="text-[11px] text-muted-foreground truncate">{userData.email}</p>
+                )}
               </div>
               <CustomLink href="/agency/profile" className="block px-4 py-2 hover:bg-primary/10 hover:text-primary text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 Brokerage Profile
               </CustomLink>
               <CustomLink href="/agency/agents" className="block px-4 py-2 hover:bg-primary/10 hover:text-primary text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                Fleet Roster (8 Agents)
+                Fleet Roster
               </CustomLink>
               <div className="border-t border-border my-1"></div>
               <CustomLink href="/" className="block px-4 py-2 hover:bg-destructive/10 text-destructive font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

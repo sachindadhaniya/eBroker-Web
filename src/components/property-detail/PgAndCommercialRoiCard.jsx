@@ -1,37 +1,72 @@
 import React, { useState, useEffect } from 'react';
 import { getApiBaseUrl } from '@/utils/apiBase';
+import { formatCurrency as formatLocaleCurrency } from '@/utils/formatCurrency';
+import PgInventoryManager from '@/components/forms/PgInventoryManager';
+import { usePgOptions, getPgOptionLabel } from '@/hooks/usePgOptions';
 
 /**
  * PgAndCommercialRoiCard — Domain D04 Specialized Listing Intelligence
  * - Pre-Leased Commercial ROI & 10-Year Cashflow Escalations
  * - PG / Co-Living Bed Inventory, Food Preferences & House Rules
  */
-export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COMMERCIAL' }) {
+export default function PgAndCommercialRoiCard({
+    propertyId,
+    propertyType = 'COMMERCIAL',
+    pgSummary = undefined,
+    preLeasedBadge = undefined,
+    isPgListingType = false,
+    canEdit = false,
+}) {
     const [commercialData, setCommercialData] = useState(null);
     const [pgData, setPgData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [activeCashflowTab, setActiveCashflowTab] = useState(false);
+    const [editingPg, setEditingPg] = useState(false);
+    const { pgOptions } = usePgOptions();
 
     useEffect(() => {
         if (!propertyId) return;
+
+        const shouldFetchCommercial = preLeasedBadge === undefined || Boolean(preLeasedBadge?.is_pre_leased);
+        const shouldFetchPg =
+            pgSummary === undefined ||
+            Boolean(pgSummary?.is_pg) ||
+            Boolean(isPgListingType);
+
+        if (!shouldFetchCommercial && !shouldFetchPg) {
+            setCommercialData(null);
+            setPgData(null);
+            setLoading(false);
+            return;
+        }
 
         const fetchData = async () => {
             setLoading(true);
             try {
                 const apiBase = getApiBaseUrl();
-                // Fetch Commercial ROI if applicable
-                const commRes = await fetch(`${apiBase}/v1/properties/${propertyId}/commercial-roi`);
-                if (commRes.ok) {
-                    const json = await commRes.json();
-                    if (!json.error) setCommercialData(json.data);
+                const requests = [];
+
+                if (shouldFetchCommercial) {
+                    requests.push(
+                        fetch(`${apiBase}/v1/properties/${propertyId}/commercial-roi`)
+                            .then((res) => (res.ok ? res.json() : null))
+                            .then((json) => {
+                                if (json && !json.error) setCommercialData(json.data);
+                            })
+                    );
                 }
 
-                // Fetch PG Inventory if applicable
-                const pgRes = await fetch(`${apiBase}/v1/properties/${propertyId}/pg-inventory`);
-                if (pgRes.ok) {
-                    const json = await pgRes.json();
-                    if (!json.error) setPgData(json.data);
+                if (shouldFetchPg) {
+                    requests.push(
+                        fetch(`${apiBase}/v1/properties/${propertyId}/pg-inventory`)
+                            .then((res) => (res.ok ? res.json() : null))
+                            .then((json) => {
+                                if (json && !json.error) setPgData(json.data);
+                            })
+                    );
                 }
+
+                await Promise.all(requests);
             } catch (e) {
                 console.error('Failed to load specialized property data:', e);
             } finally {
@@ -40,11 +75,9 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
         };
 
         fetchData();
-    }, [propertyId]);
+    }, [propertyId, pgSummary, preLeasedBadge, isPgListingType]);
 
-    const formatINR = (val) => {
-        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val || 0);
-    };
+    const formatINR = (val) => formatLocaleCurrency(val || 0);
 
     if (loading) {
         return (
@@ -55,6 +88,31 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
     }
 
     if (!commercialData && !pgData) {
+        if (canEdit) {
+            return (
+                <div className="mt-6">
+                    {!editingPg ? (
+                        <button
+                            type="button"
+                            onClick={() => setEditingPg(true)}
+                            className="inline-flex items-center gap-2 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/10 px-4 py-2.5 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-500/15"
+                        >
+                            + Add PG / Co-Living Bed Inventory & House Rules
+                        </button>
+                    ) : (
+                        <PgInventoryManager
+                            propertyId={propertyId}
+                            initialData={null}
+                            onSaved={(saved) => {
+                                setPgData(saved);
+                                setEditingPg(false);
+                            }}
+                            onCancel={() => setEditingPg(false)}
+                        />
+                    )}
+                </div>
+            );
+        }
         return null; // Not a pre-leased commercial or PG listing
     }
 
@@ -165,15 +223,40 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
                                 Gender: <strong className="text-foreground">{pgData.gender_preference?.replace('_', ' ')}</strong> • Total Available: <strong className="text-foreground">{pgData.available_beds} Beds</strong>
                             </p>
                         </div>
-                        {pgData.starting_bed_price && (
-                            <div className="sm:text-end">
-                                <div className="text-[11px] text-muted-foreground uppercase font-semibold">Beds Starting From</div>
-                                <div className="text-2xl font-black text-primary">
-                                    {formatINR(pgData.starting_bed_price)}<span className="text-xs font-semibold text-muted-foreground">/mo</span>
+                        <div className="flex flex-col items-end gap-1.5">
+                            {pgData.starting_bed_price && (
+                                <div className="sm:text-end">
+                                    <div className="text-[11px] text-muted-foreground uppercase font-semibold">Beds Starting From</div>
+                                    <div className="text-2xl font-black text-primary">
+                                        {formatINR(pgData.starting_bed_price)}<span className="text-xs font-semibold text-muted-foreground">/mo</span>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                            {canEdit && (
+                                <button
+                                    type="button"
+                                    onClick={() => setEditingPg((v) => !v)}
+                                    className="text-xs font-bold text-primary hover:underline"
+                                >
+                                    {editingPg ? 'Close Editor' : 'Edit PG Details'}
+                                </button>
+                            )}
+                        </div>
                     </div>
+
+                    {editingPg && canEdit && (
+                        <div className="mb-4">
+                            <PgInventoryManager
+                                propertyId={propertyId}
+                                initialData={pgData}
+                                onSaved={(saved) => {
+                                    setPgData(saved);
+                                    setEditingPg(false);
+                                }}
+                                onCancel={() => setEditingPg(false)}
+                            />
+                        </div>
+                    )}
 
                     {/* Room Inventory Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
@@ -187,9 +270,14 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
                                         {room.available_beds > 0 ? `${room.available_beds} Left` : 'Full'}
                                     </span>
                                 </div>
-                                <div className="text-lg font-extrabold text-foreground mb-1.5">
+                                <div className="text-lg font-extrabold text-foreground mb-1">
                                     {formatINR(room.monthly_rent_per_bed)}<span className="text-[11px] font-normal text-muted-foreground">/bed</span>
                                 </div>
+                                {room.security_deposit ? (
+                                    <div className="text-[11px] text-muted-foreground mb-1.5">
+                                        Deposit: {formatINR(room.security_deposit)}
+                                    </div>
+                                ) : null}
                                 <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
                                     {room.has_air_conditioning && <span className="bg-blue-500/15 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded">AC</span>}
                                     {room.has_attached_washroom && <span className="bg-muted px-1.5 py-0.5 rounded">Attached Bath</span>}
@@ -204,23 +292,83 @@ export default function PgAndCommercialRoiCard({ propertyId, propertyType = 'COM
                         <div>
                             <div className="font-bold text-amber-800 dark:text-amber-300 mb-1">🍲 Food & Meals</div>
                             <div className="text-foreground">
-                                Preference: <strong>{pgData.food_preference?.replace('_', ' ')}</strong>
+                                Preference: <strong>{pgData.food_preference?.replace(/_/g, ' ')}</strong>
                             </div>
                             <div className="text-muted-foreground text-xs mt-0.5">
-                                Meals Included: {(pgData.meal_offerings || ['None']).join(', ')}
+                                Meals Included: {(pgData.meal_offerings || ['None']).map((m) => m.replace(/_/g, ' ')).join(', ')}
                             </div>
                         </div>
 
                         <div>
                             <div className="font-bold text-amber-800 dark:text-amber-300 mb-1">⏱️ House Rules</div>
                             <div className="text-foreground">
-                                Curfew Time: <strong>{pgData.curfew_time || '10:30 PM'}</strong>
+                                Curfew: <strong>{pgData.curfew_time || '10:30 PM'}</strong>
+                                {pgData.gate_closing_time ? <span className="text-muted-foreground"> • Gate: {pgData.gate_closing_time}</span> : null}
                             </div>
                             <div className="text-muted-foreground text-xs mt-0.5">
-                                Notice: <strong className="text-foreground">{pgData.notice_period_days} Days</strong> • Visitors: <strong className="text-foreground">{pgData.visitor_policy?.replace('_', ' ')}</strong>
+                                Notice: <strong className="text-foreground">{pgData.notice_period_days} Days</strong> • Visitors: <strong className="text-foreground">{pgData.visitor_policy?.replace(/_/g, ' ')}</strong>
                             </div>
+                            {(pgData.lock_in_period_months !== null && pgData.lock_in_period_months !== undefined && Number(pgData.lock_in_period_months) > 0) || pgData.electricity_policy ? (
+                                <div className="text-muted-foreground text-xs mt-0.5">
+                                    {Number(pgData.lock_in_period_months) > 0 && (
+                                        <span>Lock-in: <strong className="text-foreground">{pgData.lock_in_period_months} {Number(pgData.lock_in_period_months) === 1 ? 'Month' : 'Months'}</strong></span>
+                                    )}
+                                    {Number(pgData.lock_in_period_months) > 0 && pgData.electricity_policy ? ' • ' : ''}
+                                    {pgData.electricity_policy && (
+                                        <span>Electricity: <strong className="text-foreground">{getPgOptionLabel(pgOptions, 'electricity_policy', pgData.electricity_policy)}</strong></span>
+                                    )}
+                                </div>
+                            ) : null}
                         </div>
                     </div>
+
+                    {(Array.isArray(pgData.suitable_for) && pgData.suitable_for.length > 0) && (
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] font-bold text-muted-foreground me-1">Suitable for:</span>
+                            {pgData.suitable_for.map((item) => (
+                                <span
+                                    key={item}
+                                    className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold"
+                                >
+                                    {getPgOptionLabel(pgOptions, 'suitable_for', item)}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+
+                    {(Array.isArray(pgData.rule_flags) && pgData.rule_flags.length > 0) && (
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] font-bold text-muted-foreground me-1">Rules:</span>
+                            {pgData.rule_flags.map((flag) => (
+                                <span
+                                    key={flag}
+                                    className="rounded-full bg-slate-500/15 text-foreground border border-border px-2.5 py-0.5 text-[11px] font-semibold"
+                                >
+                                    {getPgOptionLabel(pgOptions, 'rule', flag)}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+
+                    {(Array.isArray(pgData.amenities) && pgData.amenities.length > 0) && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                            {pgData.amenities.map((amenity) => (
+                                <span
+                                    key={amenity}
+                                    className="rounded-full bg-muted border border-border px-2.5 py-0.5 text-[11px] font-semibold text-foreground"
+                                >
+                                    {getPgOptionLabel(pgOptions, 'amenity', amenity)}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+
+                    {pgData.house_rules && (
+                        <div className="mt-3 text-xs text-muted-foreground bg-muted/40 border border-border rounded-xl p-3">
+                            <span className="font-bold text-foreground">Additional Rules: </span>
+                            {pgData.house_rules}
+                        </div>
+                    )}
                 </div>
             )}
         </div>

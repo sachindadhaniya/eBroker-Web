@@ -34,6 +34,35 @@ import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { MenuBadge, MenuIcon } from "./MenuBadgeAndIcon";
 import { getHighlightStyleClasses, isMenuItemVisible } from "@/utils/headerMenuUtils";
 
+import CustomLink from "../context/CustomLink";
+
+function MenuAction({ href, newTab, className, children, onClick, ...props }) {
+  const classes = `w-full text-start focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${className}`;
+  return (
+    <li>
+      {href ? (
+        <CustomLink
+          href={href}
+          target={newTab ? "_blank" : undefined}
+          rel={newTab ? "noopener noreferrer" : undefined}
+          className={classes}
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            onClick();
+          }}
+        >
+          {children}
+        </CustomLink>
+      ) : (
+        <button type="button" className={classes} onClick={onClick} {...props}>
+          {children}
+        </button>
+      )}
+    </li>
+  );
+}
+
 const MobileMenu = ({
   isMenuOpen,
   toggleMenu,
@@ -170,7 +199,7 @@ const MobileMenu = ({
         <SheetTrigger asChild>
           <button
             type="button"
-            className="xl:hidden p-2 rounded-xl text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="min-[1536px]:hidden p-2 rounded-xl text-white hover:bg-white/15 transition-colors"
             aria-label="MobileMenuToggler"
           >
             <GiHamburgerMenu size={24} />
@@ -185,7 +214,8 @@ const MobileMenu = ({
           <SheetDescription className="sr-only"></SheetDescription>
           <div className="pb-6">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md px-4 py-3.5">
-              <div
+              <button
+                type="button"
                 className="h-full max-w-[150px] w-full flex items-center cursor-pointer"
                 onClick={handleLogoClick}
               >
@@ -195,7 +225,7 @@ const MobileMenu = ({
                   loading="lazy"
                   className="w-full h-full object-contain"
                 />
-              </div>
+              </button>
               <button
                 type="button"
                 aria-label="Close Menu"
@@ -208,7 +238,7 @@ const MobileMenu = ({
             <ul className="flex flex-col px-3 pt-3 space-y-1.5">
 
               {/* Location Selection */}
-              <li
+              <MenuAction
                 className="cursor-pointer rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 p-3.5 font-medium hover:border-primary/40 transition-colors"
                 onClick={handleLocationClick}
               >
@@ -230,10 +260,11 @@ const MobileMenu = ({
                     <MdKeyboardArrowRight size={18} className="text-slate-400 rtl:rotate-180" />
                   </div>
                 </div>
-              </li>
+              </MenuAction>
 
-              <li
-                className={`cursor-pointer rounded-xl border border-emerald-500/30 p-3.5 font-medium transition-colors ${activeMenu === "postProperty" ? `primaryBgLight primaryColor` : "bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60"
+              <MenuAction
+                href="/post-property"
+                className={`block cursor-pointer rounded-xl border border-emerald-500/30 p-3.5 font-medium transition-colors ${activeMenu === "postProperty" ? `primaryBgLight primaryColor` : "bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60"
                   }`}
                 onClick={() => handleMenuClick("postProperty", `/post-property`)}
               >
@@ -244,7 +275,7 @@ const MobileMenu = ({
                   </span>
                   <MdKeyboardArrowRight size={18} className="text-emerald-600 dark:text-emerald-400 rtl:rotate-180" />
                 </div>
-              </li>
+              </MenuAction>
 
               {navItems && navItems.length > 0 ? (
                 navItems
@@ -260,9 +291,9 @@ const MobileMenu = ({
                       .filter((link) => isMenuItemVisible(link, { isUserLoggedIn, platform: "web" }))
                       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
                     return (
-                      <React.Fragment key={menuKey}>
-                        <li
-                          className={`cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${
+                      <li key={menuKey}>
+                        <button type="button" aria-expanded={openSubMenu === menuKey}
+                          className={`w-full text-start cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${
                             topHighlightClass ||
                             (activeMenu === menuKey ? "primaryBgLight primaryColor font-bold" : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70")
                           }`}
@@ -278,9 +309,10 @@ const MobileMenu = ({
                               className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menuKey ? "!rotate-90 primaryColor" : "text-slate-400"}`}
                             />
                           </div>
-                        </li>
+                        </button>
                         <ul
-                          className={`overflow-hidden transition-all duration-300 border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 ${openSubMenu === menuKey ? "max-h-[1200px] opacity-100 py-1" : "max-h-0 opacity-0"}`}
+                          hidden={openSubMenu !== menuKey}
+                          className="border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 py-1"
                         >
                           {visibleLinks.map((link) => {
                             const subtitleText = link.description ? String(link.description).trim() : "";
@@ -289,8 +321,10 @@ const MobileMenu = ({
                               variant: "mobile_item",
                             });
                             return (
-                              <li
+                              <MenuAction
                                 key={link.id || link.name || link.title}
+                                href={link.name === "areaConverter" ? undefined : link.route}
+                                newTab={link.open_new_tab || link.route?.startsWith('http')}
                                 className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                                   linkHighlightClass ||
                                   (activeMenu === (link.name || link.title) ? "primaryBgLight primaryColor" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:primaryColor")
@@ -325,11 +359,11 @@ const MobileMenu = ({
                                   </span>
                                 </span>
                                 <MdKeyboardArrowRight size={16} className="text-slate-400 shrink-0 rtl:rotate-180" />
-                              </li>
+                              </MenuAction>
                             );
                           })}
                         </ul>
-                      </React.Fragment>
+                      </li>
                     );
                   }
 
@@ -339,9 +373,11 @@ const MobileMenu = ({
                   const itemTitle = (translatedDirect && translatedDirect !== itemKey) ? translatedDirect : (item.title || itemKey);
 
                   return (
-                    <li
+                    <MenuAction
                       key={item.id || itemKey}
-                      className={`cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${
+                      href={item.route}
+                      newTab={item.open_new_tab || item.route?.startsWith('http')}
+                      className={`block cursor-pointer rounded-xl px-3.5 py-2.5 font-semibold text-sm transition-colors ${
                         topHighlightClass ||
                         (activeMenu === itemKey ? "primaryBg text-white font-bold shadow-sm" : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70")
                       }`}
@@ -369,14 +405,14 @@ const MobileMenu = ({
                         </span>
                         <MdKeyboardArrowRight size={18} className={`shrink-0 ${activeMenu === itemKey ? "text-white rtl:rotate-180" : "text-slate-400 rtl:rotate-180"}`} />
                       </div>
-                    </li>
+                    </MenuAction>
                   );
                 })
               ) : (
                 menus.map((menu) => (
-                  <React.Fragment key={menu.name}>
-                    <li
-                      className={`cursor-pointer rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${activeMenu === menu.name ? `primaryBgLight primaryColor` : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"}`}
+                  <li key={menu.name}>
+                    <button type="button" aria-expanded={openSubMenu === menu.name}
+                      className={`w-full text-start cursor-pointer rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${activeMenu === menu.name ? `primaryBgLight primaryColor` : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"}`}
                       onClick={() => toggleSubMenu(menu.name)}
                     >
                       <div className="flex items-center justify-between">
@@ -385,13 +421,15 @@ const MobileMenu = ({
                           className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === menu.name ? "!rotate-90 primaryColor" : "text-slate-400"}`}
                         />
                       </div>
-                    </li>
+                    </button>
                     <ul
-                      className={`overflow-hidden transition-all duration-300 border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 ${openSubMenu === menu.name ? "max-h-96 opacity-100 py-1" : "max-h-0 opacity-0"}`}
+                      hidden={openSubMenu !== menu.name}
+                      className="border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 py-1"
                     >
                       {menu.links.map((link) => (
-                        <li
+                        <MenuAction
                           key={link.name}
+                          href={link.name === "areaConverter" ? undefined : link.route}
                           className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeMenu === link.name ? `primaryBgLight primaryColor` : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"}`}
                           onClick={() => {
                             if (link.name === "areaConverter") {
@@ -403,17 +441,17 @@ const MobileMenu = ({
                         >
                           {t(link.name)}
                           <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
-                        </li>
+                        </MenuAction>
                       ))}
                     </ul>
-                  </React.Fragment>
+                  </li>
                 ))
               )}
 
               {/* Language Switcher */}
               <li className="pt-2 mt-2 border-t border-slate-200/80 dark:border-slate-800 font-medium">
-                <div
-                  className="flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+                <button type="button" aria-expanded={openSubMenu === "language"}
+                  className="flex w-full text-start cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
                   onClick={() => toggleSubMenu("language")}
                 >
                   <span>
@@ -425,16 +463,14 @@ const MobileMenu = ({
                   <MdKeyboardArrowRight size={18}
                     className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "language" ? "!rotate-90 primaryColor" : "text-slate-400"}`}
                   />
-                </div>
+                </button>
                 <ul
-                  className={`overflow-hidden transition-all duration-300 border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 ${openSubMenu === "language"
-                    ? "max-h-96 opacity-100 py-1"
-                    : "max-h-0 opacity-0"
-                    }`}
+                  hidden={openSubMenu !== "language"}
+                  className="border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 py-1"
                 >
                   {languages &&
                     languages.map((lang) => (
-                      <li
+                      <MenuAction
                         key={lang.code}
                         className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${currentLang === lang.code
                           ? "primaryBgLight primaryColor"
@@ -447,7 +483,7 @@ const MobileMenu = ({
                       >
                         {lang.name}
                         <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
-                      </li>
+                      </MenuAction>
                     ))}
                 </ul>
               </li>
@@ -455,8 +491,8 @@ const MobileMenu = ({
               {/* Country Switcher */}
               {!hideCountrySwitch && (
                 <li className="font-medium">
-                  <div
-                    className="flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+                  <button type="button" aria-expanded={openSubMenu === "country"}
+                    className="flex w-full text-start cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
                     onClick={() => toggleSubMenu("country")}
                   >
                     <span>
@@ -468,14 +504,12 @@ const MobileMenu = ({
                     <MdKeyboardArrowRight size={18}
                       className={`transition-transform duration-300 ltr:rotate-0 rtl:-rotate-180 ${openSubMenu === "country" ? "!rotate-90 primaryColor" : "text-slate-400"}`}
                     />
-                  </div>
+                  </button>
                   <ul
-                    className={`overflow-hidden transition-all duration-300 border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 ${openSubMenu === "country"
-                      ? "max-h-96 opacity-100 py-1"
-                      : "max-h-0 opacity-0"
-                      }`}
+                    hidden={openSubMenu !== "country"}
+                    className="border-s-2 primaryBorderColor ms-4 ps-2.5 space-y-0.5 py-1"
                   >
-                    <li
+                    <MenuAction
                       key="all"
                       className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeCountry?.id === null
                         ? "primaryBgLight primaryColor"
@@ -488,10 +522,10 @@ const MobileMenu = ({
                     >
                       {t("all")}
                       <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
-                    </li>
+                    </MenuAction>
                     {countries &&
                       countries.map((country) => (
-                        <li
+                        <MenuAction
                           key={country.id}
                           className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${activeCountry?.id === country.id
                             ? "primaryBgLight primaryColor"
@@ -504,7 +538,7 @@ const MobileMenu = ({
                         >
                           {country.name}
                           <MdKeyboardArrowRight size={16} className="text-slate-400 rtl:rotate-180" />
-                        </li>
+                        </MenuAction>
                       ))}
                   </ul>
                 </li>

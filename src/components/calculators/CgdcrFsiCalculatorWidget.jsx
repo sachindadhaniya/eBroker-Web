@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '@/api/axiosMiddleware';
+import { formatCurrency as formatLocaleCurrency } from '@/utils/formatCurrency';
 
 export default function CgdcrFsiCalculatorWidget({ defaultPlotSqyd = 500, defaultRoadWidthMeters = 12 }) {
   const [params, setParams] = useState({
@@ -31,9 +32,7 @@ export default function CgdcrFsiCalculatorWidget({ defaultPlotSqyd = 500, defaul
     }
   };
 
-  const formatCurrency = (val) => {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
-  };
+  const formatCurrency = (val) => formatLocaleCurrency(val);
 
   return (
     <div className="bg-card border border-border rounded-2xl p-6 shadow-card text-card-foreground my-6">

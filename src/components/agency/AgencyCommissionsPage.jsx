@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { formatCurrency as formatLocaleCurrency } from "@/utils/formatCurrency";
 import {
   DollarSign,
   Download,
@@ -221,13 +222,7 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
     }
   };
 
-  const formatCurrency = (val) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
-  };
+  const formatCurrency = (val) => formatLocaleCurrency(val || 0);
 
   const handleExportCsv = () => {
     if (!commissions.length) {

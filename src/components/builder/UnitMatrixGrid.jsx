@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { formatCurrency as formatLocaleCurrency } from "@/utils/formatCurrency";
 import { motion } from "framer-motion";
 import { FaBuilding, FaCheckCircle, FaLock, FaClock, FaBookmark, FaTimesCircle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
@@ -86,13 +87,7 @@ const UnitMatrixGrid = ({ towers = [], onUnitSelect, onStatusChange }) => {
         };
     }, [activeTower]);
 
-    const formatCurrency = (amt) => {
-        return new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 0,
-        }).format(amt);
-    };
+    const formatCurrency = (amt) => formatLocaleCurrency(amt);
 
     if (!activeTower) {
         return (

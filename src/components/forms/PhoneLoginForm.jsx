@@ -145,7 +145,7 @@ const PhoneLoginForm = ({
                 )}
                 <button
                     type="submit"
-                    className="brandBg primaryTextColor w-full rounded-xl p-2.5 text-sm font-semibold transition-all hover:primaryBg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3 sm:text-base"
+                    className="primaryBg text-primary-foreground w-full rounded-xl p-2.5 text-sm font-semibold transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3 sm:text-base disabled:opacity-60 disabled:cursor-not-allowed"
                     disabled={showLoader}
                 >
                     {showLoader ? (

@@ -5,11 +5,13 @@ import {
   applyBillingCouponApi,
   initiateBillingCheckoutApi,
 } from '@/api/apiRoutes';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 const DEFAULT_GST_RATE = 18; // 18% standard Indian GST for real estate SaaS services
 const DEFAULT_SAC_CODE = '997222'; // Real Estate & Portal Software Services
 
 export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess }) {
+  const dialogRef = useAccessibleDialog(isOpen && Boolean(packageData), onClose);
   const webSettings = useSelector((state) => state.WebSetting?.data);
   const [billingConfig, setBillingConfig] = useState(null);
 
@@ -143,12 +145,23 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-soft-lg transition-all">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="checkout-modal-title"
+        className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-soft-lg transition-all"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div>
-            <h3 className="text-xl font-bold text-foreground">
+            <h3 id="checkout-modal-title" className="text-xl font-bold text-foreground">
               {isGstRegistered ? 'Checkout & GST Tax Invoice' : 'Checkout & Bill of Supply'}
             </h3>
             <p className="text-xs text-muted-foreground">

@@ -3,6 +3,7 @@ import {
   Calendar, Clock, Car, Users, CheckCircle2, 
   MapPin, X, AlertCircle, Sparkles, MessageSquare 
 } from 'lucide-react';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 const TIME_SLOTS = [
   { id: 'slot-1', label: '10:00 AM - 11:30 AM', period: 'Morning (Best for natural daylight)' },
@@ -18,6 +19,7 @@ export default function SiteVisitSchedulerModal({
   property = null,
   onConfirmBooking
 }) {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [selectedDate, setSelectedDate] = useState(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -33,7 +35,7 @@ export default function SiteVisitSchedulerModal({
   if (!isOpen) return null;
 
   const propertyTitle = property?.title || lead?.propertyTitle || 'Prime Residential Property';
-  const propertyLocation = property?.city || lead?.location || 'Ahmedabad, Gujarat';
+  const propertyLocation = property?.city || lead?.location || '';
 
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
@@ -60,8 +62,19 @@ export default function SiteVisitSchedulerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-card text-card-foreground rounded-2xl max-w-lg w-full p-6 shadow-soft-lg border border-border overflow-hidden relative">
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Schedule Site Visit"
+        className="bg-card text-card-foreground rounded-2xl max-w-lg w-full p-6 shadow-soft-lg border border-border overflow-hidden relative"
+      >
         {/* Close Button */}
         <button
           onClick={onClose}

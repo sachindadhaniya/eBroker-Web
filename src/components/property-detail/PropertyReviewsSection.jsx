@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { FiStar, FiCheckCircle, FiUser, FiMessageSquare } from 'react-icons/fi';
+import React, { useState, useEffect, useRef } from 'react';
+import { FiStar, FiCheckCircle, FiMessageSquare } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from '@/components/context/TranslationContext';
 import api from '@/api/axiosMiddleware';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
+  const t = useTranslation();
+  const modalRef = useRef(null);
   const [reviews, setReviews] = useState([]);
 
   const [showModal, setShowModal] = useState(false);
@@ -48,6 +51,24 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
       isMounted = false;
     };
   }, [propertyId]);
+
+  useEffect(() => {
+    if (!showModal) return;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setShowModal(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    const frame = requestAnimationFrame(() => {
+      modalRef.current?.querySelector('button, input, textarea')?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showModal]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -103,13 +124,13 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
       {/* Header & Overall Score */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
-          <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-primary">
             <FiMessageSquare className="h-4 w-4" />
-            <span>Community Feedback & Ratings</span>
+            <span>{t("communityFeedbackAndRatings") || "Community Feedback & Ratings"}</span>
           </div>
-          <h3 className="mt-1 text-lg font-bold text-foreground">Buyer & Resident Reviews</h3>
+          <h3 className="mt-1 text-lg font-bold text-foreground">{t("buyerAndResidentReviews") || "Buyer & Resident Reviews"}</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Reviews for {propertyTitle || 'this listing'}
+            {t("reviewsFor") || "Reviews for"} {propertyTitle || t("thisListing") || "this listing"}
           </p>
         </div>
 
@@ -117,15 +138,15 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
           <div className="flex items-center space-x-2 rounded-xl bg-amber-500/15 px-3.5 py-2 border border-amber-500/30">
             <FiStar className="h-5 w-5 fill-amber-400 text-amber-400" />
             <span className="text-lg font-bold text-foreground">{reviews.length ? averageRating : '—'}</span>
-            <span className="text-xs text-muted-foreground">({reviews.length} reviews)</span>
+            <span className="text-xs text-muted-foreground">({reviews.length} {t("reviews") || "reviews"})</span>
           </div>
 
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-sm hover:bg-emerald-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-soft-sm hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            ⭐ Write a Review
+            {t("writeAReview") || "Write a Review"}
           </button>
         </div>
       </div>
@@ -136,16 +157,16 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
           <div key={rev.id} className="rounded-xl border border-border bg-background p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center space-x-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold text-xs shrink-0">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs shrink-0">
                   {rev.reviewer_name.charAt(0)}
                 </div>
                 <div>
                   <div className="flex items-center space-x-1.5">
                     <span className="text-xs font-bold text-foreground">{rev.reviewer_name}</span>
                     {rev.is_verified_buyer && (
-                      <span className="flex items-center space-x-0.5 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      <span className="flex items-center space-x-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-semibold text-primary">
                         <FiCheckCircle className="h-2.5 w-2.5" />
-                        <span>Verified Buyer</span>
+                        <span>{t("verifiedBuyer") || "Verified Buyer"}</span>
                       </span>
                     )}
                   </div>
@@ -178,9 +199,20 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
 
       {/* Review Submission Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-soft-lg">
-            <h4 className="text-base font-bold text-foreground">Write a Resident Review</h4>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowModal(false);
+          }}
+        >
+          <div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="write-review-modal-title"
+            className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-soft-lg"
+          >
+            <h4 id="write-review-modal-title" className="text-base font-bold text-foreground">{t("writeAResidentReview") || "Write a Resident Review"}</h4>
             <p className="text-xs text-muted-foreground mt-1">
               Share your insights regarding location, pricing, and infrastructure quality.
             </p>
@@ -260,14 +292,14 @@ export default function PropertyReviewsSection({ propertyId, propertyTitle }) {
                   onClick={() => setShowModal(false)}
                   className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  Cancel
+                  {t("cancel") || "Cancel"}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-soft-sm hover:bg-emerald-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-soft-sm hover:bg-primary/90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {submitting ? 'Posting...' : 'Post Review'}
+                  {submitting ? (t("posting") || "Posting...") : (t("postReview") || "Post Review")}
                 </button>
               </div>
             </form>

@@ -24,9 +24,9 @@ const MobileBottomSheet = ({ isOpen = true }) => {
     // Get app links from settings data
     const androidAppLink = settings?.playstore_id;
     const iosAppLink = settings?.appstore_id;
-    const appName = settings?.company_name || 'eBroker';
+    const appName = settings?.company_name || 'Square29';
 
-    const appScheme = settings?.schema_for_deeplink || 'ebroker';
+    const appScheme = settings?.schema_for_deeplink || 'square29';
 
     // Detect device type
     const userAgent = navigator.userAgent || navigator.vendor || window.opera;

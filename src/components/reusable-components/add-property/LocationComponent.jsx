@@ -391,7 +391,7 @@ const LocationComponent = ({
                                 id="latitude"
                                 value={selectedLocationAddress.latitude || ''}
                                 onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, latitude: e.target.value }))}
-                                placeholder="e.g. 22.3039"
+                                placeholder={t("enterLatitude") || "Enter latitude"}
                                 autoComplete="off"
                                 className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors font-mono"
                             />
@@ -410,7 +410,7 @@ const LocationComponent = ({
                                 id="longitude"
                                 value={selectedLocationAddress.longitude || ''}
                                 onChange={(e) => setSelectedLocationAddress(prev => ({ ...prev, longitude: e.target.value }))}
-                                placeholder="e.g. 70.8022"
+                                placeholder={t("enterLongitude") || "Enter longitude"}
                                 autoComplete="off"
                                 className="w-full h-12 px-4 py-3 primaryBackgroundBg border newBorderColor rounded-lg text-sm sm:text-base brandColor placeholder:leadColor focus:outline-none focus:primaryBorderColor transition-colors font-mono"
                             />

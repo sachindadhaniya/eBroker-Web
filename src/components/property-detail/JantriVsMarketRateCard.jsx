@@ -10,12 +10,12 @@ import { getApiBaseUrl } from '@/utils/apiBase';
  * Karnataka Guidance Value, Delhi/UP Circle Rate, Tamil Nadu Guideline Value, etc.)
  */
 const JantriVsMarketRateCard = ({
-    city = 'Ahmedabad',
-    locality = 'Bodakdev',
+    city = '',
+    locality = '',
     askingPrice = 7500000,
     areaSqft = 1000,
     propertyType = 'RESIDENTIAL_FLAT',
-    state = 'Gujarat',
+    state = '',
     propertyId = null
 }) => {
     const [data, setData] = useState(null);

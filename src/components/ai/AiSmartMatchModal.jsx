@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { LuSparkles, LuSearch, LuX, LuArrowRight, LuMic } from 'react-icons/lu';
 import { useRouter } from 'next/router';
 import { getApiBaseUrl } from '@/utils/apiBase';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 /**
  * Next-Gen Conversational Real Estate Assistant ("Square29 AI Semantic Copilot")
@@ -27,6 +28,8 @@ export default function AiSmartMatchModal({
     const handleOpen = () => {
         setInternalIsOpen(true);
     };
+
+    const dialogRef = useAccessibleDialog(isModalOpen, handleClose);
 
     const [query, setQuery] = useState('');
     const [loading, setLoading] = useState(false);
@@ -112,14 +115,25 @@ export default function AiSmartMatchModal({
 
             {/* AI Assistant Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-                    <div className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-card relative border border-border max-h-[90vh] flex flex-col">
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) handleClose();
+                    }}
+                >
+                    <div
+                        ref={dialogRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="ai-smart-match-modal-title"
+                        className="bg-card text-card-foreground rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-card relative border border-border max-h-[90vh] flex flex-col"
+                    >
                         <div className="flex items-start justify-between gap-3 mb-2">
                             <div className="flex items-center gap-2.5 min-w-0">
                                 <span className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-lg shrink-0">
                                     <LuSparkles />
                                 </span>
-                                <h3 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate">
+                                <h3 id="ai-smart-match-modal-title" className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate">
                                     Square29 AI Smart Match
                                 </h3>
                             </div>

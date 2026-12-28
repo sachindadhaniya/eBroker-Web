@@ -153,6 +153,10 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
   const [isPaused, setIsPaused] = useState(false);
   const [muted, setMuted] = useState(false);
   const [videoDuration, setVideoDuration] = useState(null);
+  const [hasVideoError, setHasVideoError] = useState(false);
+  const handleVideoError = useCallback(() => {
+    setHasVideoError(true);
+  }, []);
 
 
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -230,6 +234,10 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
   useEffect(() => {
     setIsEntityLiked(Boolean(linkedEntity?.is_favourite));
   }, [linkedEntity]);
+
+  useEffect(() => {
+    setHasVideoError(false);
+  }, [currentStory?.story_id]);
 
 
   const handleFavoriteToggle = async (e) => {
@@ -658,6 +666,15 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
                 />
 
 
+              ) : hasVideoError ? (
+                <div className="w-full h-full flex flex-col items-center justify-center bg-black/90 text-white px-6 text-center">
+                  <p className="text-base font-semibold mb-2">
+                    {t("videoPlaybackError")}
+                  </p>
+                  <p className="text-xs text-white/70 max-w-xs">
+                    {t("videoPlaybackErrorDesc")}
+                  </p>
+                </div>
               ) : (
                 <video
                   ref={videoRef}
@@ -666,6 +683,7 @@ const StoryViewer = ({ onRequireLogin = () => { } }) => {
                   playsInline
                   muted={muted}
                   onLoadedMetadata={handleVideoMetadata}
+                  onError={handleVideoError}
 
 
                   className={`w-full h-full object-contain ${isPremiumLocked ? "blur-xl scale-110" : ""}`}

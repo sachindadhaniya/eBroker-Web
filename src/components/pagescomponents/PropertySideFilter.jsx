@@ -32,6 +32,7 @@ import { useSSRSafeIsRTL } from "@/hooks/useSSRSafeIsRTL";
 import { useQuery } from "@tanstack/react-query";
 import { categoriesFilterQueryDef, advancedFilterDataQueryDef } from "@/lib/siteQueries";
 import { useActiveLocale } from "@/hooks/useActiveLocale";
+import { useListingTypes } from "@/hooks/useListingTypes";
 /**
  * PropertySideFilter component for filtering properties by various criteria
  * Includes filters for property type, location, price range, and posting time
@@ -77,6 +78,10 @@ const PropertySideFilter = ({
 
   // Matches the locale key each page's GSSP prefetches this query under (see pages/properties/index.jsx), hitting that cache on mount instead of firing a new request; mounts twice per page (mobile sheet + desktop sidebar), and react-query dedup collapses both into one fetch.
   const activeLocale = useActiveLocale();
+  const { listingTypes } = useListingTypes();
+  const searchListingTypes = listingTypes.filter(
+    (lt) => lt.show_in_search && lt.slug !== "sell" && lt.slug !== "rent"
+  );
   const categoriesQuery = useQuery(categoriesFilterQueryDef(limit, activeLocale));
   const [categories, setCategories] = useState(() => categoriesQuery.data?.data || []);
   const [totalCategories, setTotalCategories] = useState(() => categoriesQuery.data?.total || 0);
@@ -250,10 +255,15 @@ const PropertySideFilter = ({
 
   // Handle apply filter button click
   const handleApplyFilter = () => {
+    const customListingType = searchListingTypes.find((lt) => lt.slug === propertyType);
     const filters = {
       keywords: keywords,
-      // Only include property_type if it's not "All"
-      ...(propertyType !== "All" && { property_type: propertyType }),
+      // Preserve legacy Sell/Rent property_type; send listing_type + listing_type_id for custom types
+      ...(propertyType === "Sell" || propertyType === "Rent" ? { property_type: propertyType } : {}),
+      ...(customListingType ? {
+        listing_type: customListingType.slug,
+        listing_type_id: customListingType.id,
+      } : {}),
       category_id: selectedCategory === "all" ? "" : selectedCategory,
       city: locationInput.city,
       state: citySlug ? "" : locationInput.state,
@@ -401,13 +411,15 @@ const PropertySideFilter = ({
       setKeywords(currentFilters.keywords || "");
 
 
-      // Handle property_type mapping: default to "All" for UI if empty or not specified
+      // Handle property_type & dynamic listing_type mapping: default to "All" for UI if empty or not specified
       const mappedPropertyType =
-        currentFilters.property_type === "Sell"
-          ? "Sell"
-          : currentFilters.property_type === "Rent"
-            ? "Rent"
-            : "All"; // Default to "All" for UI when empty or not specified
+        currentFilters.listing_type
+          ? currentFilters.listing_type
+          : currentFilters.property_type === "Sell"
+            ? "Sell"
+            : currentFilters.property_type === "Rent"
+              ? "Rent"
+              : "All"; // Default to "All" for UI when empty or not specified
       setPropertyType(mappedPropertyType);
 
       // Only update location input if there's actual location data
@@ -748,6 +760,11 @@ const PropertySideFilter = ({
                 <SelectItem value="All">{t("all")}</SelectItem>
                 <SelectItem value="Sell">{t("sell")}</SelectItem>
                 <SelectItem value="Rent">{t("rent")}</SelectItem>
+                {searchListingTypes.map((lt) => (
+                  <SelectItem key={lt.slug} value={lt.slug}>
+                    {lt.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

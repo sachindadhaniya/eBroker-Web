@@ -18,7 +18,7 @@ const PostPropertyPage = () => {
   const userData = useSelector((state) => state.User?.data);
   const token = useSelector((state) => state.User?.jwtToken);
   const webSettings = useSelector((state) => state.WebSetting?.data);
-  const companyName = webSettings?.company_name || "eBroker";
+  const companyName = webSettings?.company_name || "Square29";
 
   const isUserLoggedIn = Boolean(token);
 

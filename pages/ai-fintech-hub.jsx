@@ -21,7 +21,7 @@ export default function AiFintechHubPage() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
       <Head>
-        <title>AI &amp; Fintech Moats Hub | eBroker</title>
+        <title>AI &amp; Fintech Moats Hub | Square29</title>
       </Head>
 
       <main className="max-w-6xl mx-auto px-4 py-8 space-y-6">

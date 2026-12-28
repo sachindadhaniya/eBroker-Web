@@ -133,7 +133,7 @@ const HomeNewSectionTwo = ({
               onMouseEnter={isMobile && data.length > 1 ? autoplayPlugin.current.stop : undefined}
               onMouseLeave={isMobile && data.length > 1 ? autoplayPlugin.current.play : undefined}
               onTouchStart={isMobile && data.length > 1 ? autoplayPlugin.current.stop : undefined}
-              onTouchEnd={isMobile && data.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play, 3000) : undefined}
+              onTouchEnd={isMobile && data.length > 1 ? () => setTimeout(() => autoplayPlugin.current?.play?.(), 3000) : undefined}
             >
               <CarouselContent containerClassName={isMobile ? "py-4" : "md:!py-0"}>
                 {data.map((property) => {

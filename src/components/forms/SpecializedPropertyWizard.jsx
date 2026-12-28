@@ -61,11 +61,11 @@ export default function SpecializedPropertyWizard({
     photos_count: 0,
     has_floor_plan: false,
     has_video: false,
-    latitude: 23.0225,
-    longitude: 72.5714,
-    location_state_id: 12, // Gujarat
-    location_city_id: 1, // Ahmedabad
-    location_locality_id: 1,
+    latitude: null,
+    longitude: null,
+    location_state_id: null,
+    location_city_id: null,
+    location_locality_id: null,
     location_society_id: null,
   });
 

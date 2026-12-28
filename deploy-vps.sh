@@ -14,7 +14,7 @@ else
   APP_ENV_NAME=""
 fi
 
-APP_NAME="${APP_ENV_NAME:-eBroker}-Website"
+APP_NAME="${APP_ENV_NAME:-Square29}-Website"
 
 RESET="\033[0m"
 BOLD="\033[1m"
@@ -70,7 +70,7 @@ command -v pm2 >/dev/null 2>&1 || fail "pm2 is required."
 success "Required commands are available"
 
 step "Installing dependencies"
-run "Running npm install" npm install
+run "Installing locked dependencies" npm ci --include=dev
 
 step "Building standalone Next.js app"
 export NODE_ENV="production"
@@ -81,7 +81,7 @@ run "Running Next.js build with standalone output" npm run build
 run "Copying standalone assets" node scripts/setup-standalone.js
 
 [[ -f ".next/standalone/server.js" ]] || fail ".next/standalone/server.js was not generated."
-[[ -d ".next/standalone/.next/static" ]] || warn ".next/standalone/.next/static was not found."
+[[ -d ".next/standalone/.next/static" ]] || fail ".next/standalone/.next/static was not found."
 
 step "Generating Apache .htaccess"
 run "Writing standalone .htaccess for port $PORT" node scripts/generate-standalone-htaccess.js "$PORT"

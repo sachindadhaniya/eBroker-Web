@@ -4,8 +4,11 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import PropertyTypeRadio from '@/components/reusable-components/add-property/PropertyTypeRadio'
+import ListingTypeSelect from '@/components/forms/ListingTypeSelect'
+import PgInventoryFields from '@/components/forms/PgInventoryFields'
 import PropertyRentDuration from '@/components/reusable-components/add-property/PropertyRentDuration'
+import { useListingTypes } from '@/hooks/useListingTypes'
+import { resolvePropertyListingType } from '@/utils/listingTypes'
 import PropertyListingTextFields from '@/components/reusable-components/add-property/PropertyListingTextFields'
 import SelectedCategoryCard from '@/components/reusable-components/add-property/SelectedCategoryCard'
 import { useTranslation } from '@/components/context/TranslationContext'
@@ -37,10 +40,28 @@ const PropertyDetailsTab = ({
     setListingCountry,
     hideFooter = false,
     hideCategory = false,
-    hideListingCountry = false
+    hideListingCountry = false,
+    pgData = null,
+    onPgDataChange = null
 }) => {
     const t = useTranslation()
     const isRtl = useSSRSafeIsRTL()
+    const { listingTypes } = useListingTypes()
+    const selectedListingType = resolvePropertyListingType(
+        {
+            listing_type_id: propertyFormData.listing_type_id,
+            listing_type: propertyFormData.listing_type,
+            property_type: propertyFormData.propertyType,
+        },
+        listingTypes
+    )
+    const showRentDuration =
+        Boolean(propertyFormData.enable_rent_duration) ||
+        Boolean(selectedListingType?.enable_rent_duration) ||
+        propertyFormData.propertyType?.toLowerCase() === "rent"
+    const showPgInventoryHint =
+        Boolean(propertyFormData.enable_pg_inventory) ||
+        Boolean(selectedListingType?.enable_pg_inventory)
     const webSettings = useSelector(state => state.WebSetting?.data) || {}
     const countries = useSelector(state => state.CountrySettings?.countries) || []
 
@@ -187,12 +208,32 @@ const PropertyDetailsTab = ({
                         </div>
                     )}
 
-                    <div className="flex flex-col sm:flex-row gap-4 w-full">
-                        <PropertyTypeRadio value="Sell" name="propertyType" checked={propertyFormData.propertyType?.toLowerCase() === "sell"} onChange={(e, name, val) => handleUpdatePropertyForm(e, name, val)} label={t("sell")} />
-                        <PropertyTypeRadio value="Rent" name="propertyType" checked={propertyFormData.propertyType?.toLowerCase() === "rent"} onChange={(e, name, val) => handleUpdatePropertyForm(e, name, val)} label={t("rent")} />
+                    <div className="flex flex-col gap-2 w-full">
+                        <ListingTypeSelect
+                            listingTypes={listingTypes}
+                            value={propertyFormData.listing_type_id || selectedListingType?.id || propertyFormData.listing_type || selectedListingType?.slug}
+                            label={t("listingType") || t("propertyType") || "Listing Type"}
+                            onChange={(selection) => {
+                                handleUpdatePropertyForm(null, "listing_type_id", selection.listing_type_id)
+                                handleUpdatePropertyForm(null, "listing_type", selection.slug)
+                                handleUpdatePropertyForm(null, "enable_pg_inventory", selection.enable_pg_inventory)
+                                handleUpdatePropertyForm(null, "enable_rent_duration", selection.enable_rent_duration)
+                                handleUpdatePropertyForm(null, "propertyType", selection.base_type === 1 ? "Rent" : "Sell")
+                            }}
+                        />
+                        {showPgInventoryHint && onPgDataChange && (
+                            <div className="mt-2">
+                                <PgInventoryFields value={pgData} onChange={onPgDataChange} />
+                            </div>
+                        )}
+                        {showPgInventoryHint && !onPgDataChange && (
+                            <p className="text-xs text-muted-foreground">
+                                {t("pgListingTypeHint") || "PG / Co-Living inventory options are enabled for this listing type."}
+                            </p>
+                        )}
                     </div>
 
-                    {propertyFormData.propertyType?.toLowerCase() === "rent" && (
+                    {showRentDuration && (
                         <div className="flex flex-col gap-2 w-full">
                             <div className="flex items-center gap-1">
                                 <span className="brandColor text-sm sm:text-base font-medium">{t("selectRentDuration")}</span>

@@ -175,9 +175,9 @@ export default function PWAInstallButton() {
                 <button
                     onClick={handleInstallClick}
                     className="flex items-center space-x-2  primary_bg_color px-4 py-2 brandBg text-white shadow-lg rounded-l-md"
-                    aria-label={`Install ${process.env.NEXT_PUBLIC_APPLICATION_NAME || 'eBroker'}`}
+                    aria-label={`Install ${process.env.NEXT_PUBLIC_APPLICATION_NAME || 'Square29'}`}
                 >
-                    <span>{isIOS ? 'Add to Home Screen' : `Install ${process.env.NEXT_PUBLIC_APPLICATION_NAME || 'eBroker'}`}</span>
+                    <span>{isIOS ? 'Add to Home Screen' : `Install ${process.env.NEXT_PUBLIC_APPLICATION_NAME || 'Square29'}`}</span>
                 </button>
 
                 <button

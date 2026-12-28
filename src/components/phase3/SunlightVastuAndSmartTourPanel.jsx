@@ -3,7 +3,11 @@
 import React, { useState } from 'react';
 import { getApiBaseUrl } from '@/utils/apiBase';
 
-export default function SunlightVastuAndSmartTourPanel() {
+export default function SunlightVastuAndSmartTourPanel({
+  propertyId = null,
+  propertyLat = null,
+  propertyLng = null,
+} = {}) {
   const [floorNumber, setFloorNumber] = useState('');
   const [facingDeg, setFacingDeg] = useState('90');
   const [month, setMonth] = useState('6');
@@ -28,8 +32,9 @@ export default function SunlightVastuAndSmartTourPanel() {
           floor_number: Number(floorNumber),
           facing_azimuth_deg: Number(facingDeg),
           month: Number(month),
-          latitude: 23.0225,
-          longitude: 72.5714,
+          ...(propertyLat != null && propertyLng != null
+            ? { latitude: Number(propertyLat), longitude: Number(propertyLng) }
+            : {}),
           obstacle_height_m: 15,
         }),
       });
@@ -51,11 +56,12 @@ export default function SunlightVastuAndSmartTourPanel() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          property_id: 1,
+          ...(propertyId ? { property_id: propertyId } : {}),
           buyer_name: buyerName,
           kyc_verified: kycVerified,
-          property_lat: 23.0225,
-          property_lng: 72.5714,
+          ...(propertyLat != null && propertyLng != null
+            ? { property_lat: Number(propertyLat), property_lng: Number(propertyLng) }
+            : {}),
         }),
       });
       const json = await res.json();
@@ -75,7 +81,12 @@ export default function SunlightVastuAndSmartTourPanel() {
       const res = await fetch(`${getApiBaseUrl()}/v1/smart-tours/${passData.pass_code}/unlock`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: pinInput, lat: 23.0225, lng: 72.5714 }),
+        body: JSON.stringify({
+          pin: pinInput,
+          ...(propertyLat != null && propertyLng != null
+            ? { lat: Number(propertyLat), lng: Number(propertyLng) }
+            : {}),
+        }),
       });
       const json = await res.json();
       setUnlockRes(json.unlock || json);

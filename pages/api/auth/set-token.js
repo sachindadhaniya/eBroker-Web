@@ -10,6 +10,14 @@ export default function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  if (isProduction) {
+    const allowedOrigin = process.env.NEXT_PUBLIC_WEB_URL?.replace(/\/$/, "");
+    const origin = req.headers.origin;
+    if (allowedOrigin && origin && origin.replace(/\/$/, "") !== allowedOrigin) {
+      return res.status(403).json({ error: "Invalid origin" });
+    }
+  }
+
   const { token } = req.body || {};
   if (typeof token !== "string" || !token) {
     return res.status(400).json({ error: "Missing token" });

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { CheckCircle2, Clock, Calendar, ShieldCheck, ChevronRight, Eye, HardHat, Camera, RefreshCw } from 'lucide-react';
 import { resolveMediaUrl } from '@/utils/apiBase';
+import api from '@/api/axiosMiddleware';
 
 export default function ConstructionTimeline({
   projectId,
@@ -9,54 +10,55 @@ export default function ConstructionTimeline({
   updates = [],
   reraDate = '',
   projectedDate = '',
-  overallProgress = 0
+  overallProgress: suppliedProgress
 }) {
   const [activePhoto, setActivePhoto] = useState(null);
-  const [timelineStages, setTimelineStages] = useState(stages);
-  const [siteUpdates, setSiteUpdates] = useState(updates);
+  const [timeline, setTimeline] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
-    if (projectId) {
-      setLoading(true);
-      fetch(`/api/v1/builder/projects/${projectId}/construction-updates`)
-        .then((r) => r.json())
-        .then((res) => {
-          if (res?.data && Array.isArray(res.data)) {
-            setTimelineStages(res.data);
-          } else {
-            setTimelineStages([]);
-          }
-          if (res?.updates && Array.isArray(res.updates)) {
-            setSiteUpdates(res.updates);
-          } else {
-            setSiteUpdates([]);
-          }
-        })
-        .catch(() => {
-          setTimelineStages([]);
-          setSiteUpdates([]);
-        })
-        .finally(() => setLoading(false));
-    } else {
-      setTimelineStages([]);
-      setSiteUpdates([]);
-    }
+    setTimeline(null);
+    setLoadFailed(false);
+    setLoading(Boolean(projectId));
+    if (!projectId) return;
+    const controller = new AbortController();
+    api.get(`v1/projects/${encodeURIComponent(projectId)}/construction-timeline`, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!Array.isArray(data?.data?.timeline)) throw new Error('Timeline unavailable');
+        if (!controller.signal.aborted) setTimeline(data.data.timeline);
+      })
+      .catch(() => { if (!controller.signal.aborted) setLoadFailed(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, [projectId]);
+
+  const rows = timeline?.length ? timeline : Array.isArray(stages) ? stages : [];
+  const timelineStages = rows.map(row => {
+    const progress = Number(row.progress_percentage ?? row.progress ?? 0);
+    return {
+      ...row,
+      progress,
+      title: row.title || row.milestone_stage || row.name,
+      remarks: row.description || row.remarks,
+      status: row.status || (progress >= 100 ? 'COMPLETED' : 'IN_PROGRESS'),
+      completedDate: row.date_stamped || row.completedDate,
+    };
+  });
+  const overallProgress = suppliedProgress ?? timelineStages[0]?.progress ?? 0;
+  const siteUpdates = rows.flatMap(row =>
+    (row.formatted_photo_urls || row.photo_urls || []).map(image => ({
+      image: resolveMediaUrl(image), title: row.title, description: row.description, date: row.date_stamped,
+    }))
+  ).concat(updates);
 
   return (
     <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-card p-6">
       {/* Header & Overall Status Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-              <ShieldCheck className="w-3.5 h-3.5" /> Bureau Veritas Quality Inspected
-            </span>
-            <span className="text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-500/15 px-2 py-0.5 rounded-full">
-              On Schedule
-            </span>
-          </div>
+          {loading && <p role="status">Loading construction updates…</p>}
+          {loadFailed && <p role="alert">Live updates unavailable.</p>}
           <h3 className="text-xl font-bold text-foreground">Live Construction Updates & Milestones</h3>
         </div>
 

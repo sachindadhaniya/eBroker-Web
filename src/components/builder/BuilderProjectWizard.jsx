@@ -48,7 +48,7 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
     project_stage: initialData?.project_stage || 'NEW_LAUNCH',
     category_id: initialData?.category_id || 1,
     description: initialData?.description || '',
-    city: initialData?.city || 'Rajkot',
+    city: initialData?.city || '',
     state: initialData?.state || 'Gujarat',
     country: initialData?.country || 'India',
     location: initialData?.location || '',

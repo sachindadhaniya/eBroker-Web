@@ -15,7 +15,8 @@ export const completeGoogleSignup = async ({ firebaseUser, fcmToken, dispatch, t
     name: firebaseUser?.displayName,
     email: firebaseUser?.email,
     type: "0",
-    auth_id: firebaseUser?.uid,
+    auth_id: firebaseUser.uid,
+    firebase_id_token: await firebaseUser.getIdToken(),
     profile: firebaseUser?.photoURL,
     fcm_id: fcmToken,
   });

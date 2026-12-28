@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { store } from '@/redux/store';
 import api from '@/api/axiosMiddleware';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 /**
  * DpdpConsentLedgerModal
@@ -10,6 +11,7 @@ import api from '@/api/axiosMiddleware';
  * statutory 1-click consent revocation with instant marketing halt.
  */
 const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [consents, setConsents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [revokingId, setRevokingId] = useState(null);
@@ -73,8 +75,19 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-card text-card-foreground rounded-2xl shadow-card border border-border max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col text-start">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dpdp-consent-modal-title"
+        className="bg-card text-card-foreground rounded-2xl shadow-card border border-border max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col text-start"
+      >
         {/* Header */}
         <div className="p-6 bg-primary text-primary-foreground flex items-center justify-between border-b border-border">
           <div className="flex items-center gap-3">
@@ -82,7 +95,7 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
               🛡️
             </div>
             <div>
-              <h3 className="text-xl font-bold tracking-tight">DPDP Privacy &amp; Consent Ledger</h3>
+              <h3 id="dpdp-consent-modal-title" className="text-xl font-bold tracking-tight">DPDP Privacy &amp; Consent Ledger</h3>
               <p className="text-xs text-primary-foreground/80 font-medium">
                 Digital Personal Data Protection Act, 2023 — Statutory Consent Governance
               </p>
@@ -106,7 +119,7 @@ const DpdpConsentLedgerModal = ({ isOpen, onClose, userId, userPhone }) => {
             <div className="text-xs text-foreground leading-relaxed">
               <strong className="font-semibold block text-info mb-0.5">Your Statutory Rights under DPDP Act 2023:</strong>
               You hold complete sovereignty over your personal telephone, contact information, and property viewing logs. 
-              Withdrawing consent immediately revokes authorization for eBroker, associated builders, and verified brokers to contact you.
+              Withdrawing consent immediately revokes authorization for Square29, associated builders, and verified brokers to contact you.
             </div>
           </div>
 

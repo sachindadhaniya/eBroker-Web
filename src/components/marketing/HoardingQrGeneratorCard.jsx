@@ -14,7 +14,7 @@ const HoardingQrGeneratorCard = ({ propertyId, projectId, defaultTitle = 'Outdoo
     mediaType: 'BILLBOARD_HOARDING',
     locationDescription: 'SG Highway / Ring Road Flyover Junction',
     newspaperName: '',
-    editionCity: 'Ahmedabad',
+    editionCity: '',
     phoneOverride: '',
   });
 

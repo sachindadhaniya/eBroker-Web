@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import axios from "axios";
 import { getApiBaseUrl } from "@/utils/apiBase";
+import { useAccessibleDialog } from "@/hooks/useAccessibleDialog";
 
 export default function PhoneUnlockModal({
   isOpen,
@@ -14,6 +15,7 @@ export default function PhoneUnlockModal({
   sellerName = "Verified Seller",
   onContactUnlocked,
 }) {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [step, setStep] = useState(1); // 1: Input Mobile, 2: Input OTP, 3: Unlocked
   const [mobile, setMobile] = useState("");
   const [buyerName, setBuyerName] = useState("");
@@ -92,18 +94,29 @@ export default function PhoneUnlockModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-card rounded-2xl shadow-soft-lg max-w-md w-full overflow-hidden border border-border transition-all">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="phone-unlock-modal-title"
+        className="bg-card rounded-2xl shadow-soft-lg max-w-md w-full overflow-hidden border border-border transition-all"
+      >
         {/* Header */}
-        <div className="p-5 border-b border-border flex items-center justify-between bg-emerald-500/10">
+        <div className="p-5 border-b border-border flex items-center justify-between bg-primary/10">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
               </svg>
             </div>
             <div>
-              <h3 className="font-bold text-foreground text-base">Verified Seller Contact</h3>
+              <h3 id="phone-unlock-modal-title" className="font-bold text-foreground text-base">Verified Seller Contact</h3>
               <p className="text-[11px] text-muted-foreground">Anti-Scraper Protected (15 Free Unlocks/Day)</p>
             </div>
           </div>
@@ -183,7 +196,7 @@ export default function PhoneUnlockModal({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-soft-sm transition disabled:opacity-50 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-soft-sm transition disabled:opacity-50 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {loading ? "Sending Code..." : "Send Verification Code"}
                 <span className="rtl:rotate-180">→</span>
@@ -216,7 +229,7 @@ export default function PhoneUnlockModal({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-soft-sm transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-soft-sm transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {loading ? "Verifying..." : "Verify & Unlock Contact"}
               </button>
@@ -233,7 +246,7 @@ export default function PhoneUnlockModal({
 
           {step === 3 && unlockedData && (
             <div className="text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto text-xl">
+              <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto text-xl">
                 ✓
               </div>
 
@@ -258,7 +271,7 @@ export default function PhoneUnlockModal({
                     href={unlockedData.whatsapp_deep_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-2.5 px-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 shadow-soft-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="py-2.5 px-3 rounded-xl font-bold text-xs bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-1.5 shadow-soft-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>💬</span> WhatsApp
                   </a>

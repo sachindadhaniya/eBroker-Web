@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import api from '@/api/axiosMiddleware';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 export default function ReportListingSoldModal({ isOpen, onClose, propertyId, propertyTitle, buyerId = 1 }) {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [flagType, setFlagType] = useState('CROWD_REPORT_SOLD');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -32,12 +34,23 @@ export default function ReportListingSoldModal({ isOpen, onClose, propertyId, pr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-card text-card-foreground border border-border w-full max-w-md rounded-2xl shadow-card p-6 animate-in fade-in zoom-in duration-200 text-start">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-listing-sold-modal-title"
+        className="bg-card text-card-foreground border border-border w-full max-w-md rounded-2xl shadow-card p-6 animate-in fade-in zoom-in duration-200 text-start"
+      >
         <div className="flex justify-between items-center pb-3 border-b border-border mb-4">
           <div className="flex items-center gap-2">
             <span className="text-xl">⚠️</span>
-            <h4 className="text-base font-bold text-foreground">Report Listing Status</h4>
+            <h4 id="report-listing-sold-modal-title" className="text-base font-bold text-foreground">Report Listing Status</h4>
           </div>
           <button
             type="button"

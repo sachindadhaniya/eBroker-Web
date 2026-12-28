@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { formatCurrency as formatLocaleCurrency } from "@/utils/formatCurrency";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -187,13 +188,7 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
         };
     }, [areaInput, fromAreaUnit]);
 
-    const formatCurrency = (amount) => {
-        return new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 0,
-        }).format(amount);
-    };
+    const formatCurrency = (amount) => formatLocaleCurrency(amount);
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>

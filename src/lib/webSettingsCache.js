@@ -21,8 +21,8 @@ const webSettingsApi = axios.create({
   baseURL: `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}`,
 });
 
-const fetchWebSettingsFromServer = async () => {
-  const { data } = await webSettingsApi.get(apiEndpoints.WEB_SETTINGS);
+const fetchWebSettingsFromServer = async (signal) => {
+  const { data } = await webSettingsApi.get(apiEndpoints.WEB_SETTINGS, { signal });
   return data?.data ?? null;
 };
 
@@ -37,7 +37,7 @@ const log = (...args) => {
   if (DEBUG) console.log("[webSettingsCache]", new Date().toISOString(), ...args);
 };
 
-export const getWebSettingsCached = async () => {
+export const getWebSettingsCached = async (signal) => {
   if (typeof window !== "undefined") {
     log("client-side call, bypassing cache");
     return fetchWebSettingsFromClient();
@@ -51,14 +51,15 @@ export const getWebSettingsCached = async () => {
     log("EXPIRED", { expiredMsAgo: Date.now() - store.entry.expiresAt });
   }
 
-  if (store.inFlight) {
+  // A request-local deadline must neither inherit nor cancel another page's fetch.
+  if (!signal && store.inFlight) {
     log("DEDUPE (joining in-flight request)");
     return store.inFlight;
   }
 
   log("MISS (fetching from server)");
   const startedAt = Date.now();
-  const promise = fetchWebSettingsFromServer()
+  const promise = fetchWebSettingsFromServer(signal)
     .then((data) => {
       store.entry = { data, expiresAt: Date.now() + TTL_MS };
       log("POPULATED", { durationMs: Date.now() - startedAt, ttlMs: TTL_MS });
@@ -69,10 +70,10 @@ export const getWebSettingsCached = async () => {
       throw error;
     })
     .finally(() => {
-      store.inFlight = null;
+      if (!signal) store.inFlight = null;
     });
 
-  store.inFlight = promise;
+  if (!signal) store.inFlight = promise;
   return promise;
 };
 

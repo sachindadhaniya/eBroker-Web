@@ -106,10 +106,16 @@ const EmailLoginForm = ({
                             </button>
                         ) : (
                             <button
-                                className="brandBg primaryTextColor w-full rounded-xl p-2.5 text-sm font-semibold transition-all hover:opacity-90 sm:p-3 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                type="submit"
+                                className="primaryBg text-primary-foreground w-full rounded-xl p-2.5 text-sm font-semibold transition-all hover:opacity-90 sm:p-3 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 disabled:cursor-not-allowed"
+                                disabled={showLoader}
                                 onClick={(e) => SignInWithEmail(e)}
                             >
-                                {t("signIn")}
+                                {showLoader ? (
+                                    <ButtonLoader />
+                                ) : (
+                                    t("signIn")
+                                )}
                             </button>
                         )}
                     </>

@@ -67,6 +67,7 @@ const AllPropertiesSection = dynamic(() => import('../homepagesections/AllProper
 const CuratedPropertiesSection = dynamic(() => import('../homepagesections/CuratedSection'), { loading: () => <PropertySectionSkeleton /> });
 const CuratedProjectsSection = dynamic(() => import('../homepagesections/CuratedSection'), { loading: () => <ProjectsSkeleton /> });
 const HomepageServiceBannerSection = dynamic(() => import('../homepagesections/HomepageServiceBannerSection'), { ssr: false });
+const BuildersAgenciesSection = dynamic(() => import('../homepagesections/BuildersAgenciesSection'), { loading: () => <AgentSectionSkeleton /> });
 
 // Mapping section types to API response keys
 const SECTION_TYPE_TO_KEY_MAP = {
@@ -90,7 +91,9 @@ const SECTION_TYPE_TO_KEY_MAP = {
     'curated_properties_section': 'curated_properties',
     'curated_projects_section': 'curated_projects',
     'home_services_section': 'home_services',
-    'redevelopment_jv_section': 'redevelopment_jv'
+    'redevelopment_jv_section': 'redevelopment_jv',
+    'builders_list_section': 'builders',
+    'agencies_list_section': 'agencies'
 };
 
 // Property section types for mapping
@@ -118,7 +121,9 @@ const OTHER_SECTION_TYPES = [
     'articles_section',
     'user_recommendations_section',
     'faqs_section',
-    'slider_section'
+    'slider_section',
+    'builders_list_section',
+    'agencies_list_section'
 ];
 
 // Only for eBroker demo purposes
@@ -380,6 +385,10 @@ const Home = () => {
                 return { Component: HomepageServiceBannerSection, style: null, buttonLink: "/home-services" };
             case "redevelopment_jv_section":
                 return { Component: HomepageServiceBannerSection, style: null, buttonLink: "/redevelopment-jv" };
+            case "builders_list_section":
+                return { Component: BuildersAgenciesSection, style: null, buttonLink: "/developers" };
+            case "agencies_list_section":
+                return { Component: BuildersAgenciesSection, style: null, buttonLink: "/agencies" };
             default:
                 console.warn("Unknown section type:", type);
                 return { Component: null, style: null };
@@ -531,7 +540,8 @@ const Home = () => {
         : DEFAULT_HOMEPAGE_SECTIONS;
     const showMainSwiper = homepageSectionsResponse?.slider_section ?? true;
     const showSearchBox = homepageSectionsResponse?.search_section ?? true;
-    const showAllPropertiesSection = homepageSectionsResponse?.all_properties_section === true || !hasLiveSections;
+    const hasAllPropsInSections = homepageSections.some((s) => s.type === "all_properties_section");
+    const showAllPropertiesSection = !hasAllPropsInSections && (homepageSectionsResponse?.all_properties_section === true || !hasLiveSections);
 
     return (
         <section className="">
@@ -590,6 +600,22 @@ const Home = () => {
             {/* ===================== */}
             <div className="flex flex-col">
                 {homepageSections.map((section, index) => {
+                    if (section.type === "slider_section") {
+                        const sectionSlides = Array.isArray(section.sliders) && section.sliders.length > 0
+                            ? section.sliders
+                            : sliderData;
+                        return (
+                            <MainSwiper
+                                key={index}
+                                slides={sectionSlides}
+                                showSwiper={true}
+                                showSearchBox={false}
+                            />
+                        );
+                    }
+                    if (section.type === "all_properties_section") {
+                        return <AllPropertiesSection key={index} />;
+                    }
                     const { Component, label, buttonLink, buttonText, itemType } =
                         getSectionInfo(section.type);
 

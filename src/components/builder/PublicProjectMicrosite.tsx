@@ -24,8 +24,8 @@ export default function PublicProjectMicrosite({
   initialData,
   projectId,
   slug,
-  city = 'Rajkot',
-  locality = 'Kalawad Road',
+  city = '',
+  locality = '',
 }: PublicProjectMicrositeProps) {
   const [data, setData] = useState<any>(initialData || null);
   const [loading, setLoading] = useState<boolean>(!initialData);

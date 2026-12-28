@@ -22,29 +22,26 @@ function assert(condition, message) {
 
 // 1. Files existence and valid JSON
 const files = [
-  { path: 'eBroker-Web/src/utils/en.json', expectedMinKeys: 1777, exactKeys: 1777, name: 'Web English (Authoritative)' },
-  { path: 'eBroker-Web/src/utils/hi.json', expectedMinKeys: 1777, exactKeys: 1777, name: 'Web Hindi' },
-  { path: 'eBroker-Web/src/utils/gu.json', expectedMinKeys: 1777, exactKeys: 1777, name: 'Web Gujarati' },
-  { path: 'Ebroker-Admin/public/web_languages/en.json', expectedMinKeys: 1500, exactKeys: null, name: 'Admin Web English' },
-  { path: 'Ebroker-Admin/public/web_languages/hi.json', expectedMinKeys: 1777, exactKeys: 1786, name: 'Admin Web Hindi' },
-  { path: 'Ebroker-Admin/public/web_languages/gu.json', expectedMinKeys: 1777, exactKeys: 1786, name: 'Admin Web Gujarati' },
+  { path: 'eBroker-Web/src/utils/en.json', expectedMinKeys: 2391, name: 'Web English (Authoritative)' },
+  { path: 'eBroker-Web/src/utils/hi.json', expectedMinKeys: 2391, name: 'Web Hindi' },
+  { path: 'eBroker-Web/src/utils/gu.json', expectedMinKeys: 2391, name: 'Web Gujarati' },
+  { path: 'Ebroker-Admin/public/web_languages/en.json', expectedMinKeys: 2391, name: 'Admin Web English' },
+  { path: 'Ebroker-Admin/public/web_languages/hi.json', expectedMinKeys: 2391, name: 'Admin Web Hindi' },
+  { path: 'Ebroker-Admin/public/web_languages/gu.json', expectedMinKeys: 2391, name: 'Admin Web Gujarati' },
 ];
 
 const loaded = {};
 
 for (const f of files) {
-  assert(fs.existsSync(f.path), `File exists: ${f.name} (${f.path})`);
+  const fullPath = path.resolve(__dirname, '..', '..', f.path);
+  assert(fs.existsSync(fullPath), `File exists: ${f.name} (${f.path})`);
   try {
-    const raw = fs.readFileSync(f.path, 'utf8');
+    const raw = fs.readFileSync(fullPath, 'utf8');
     const parsed = JSON.parse(raw);
     loaded[f.path] = parsed;
     assert(typeof parsed === 'object' && parsed !== null, `Valid JSON: ${f.name}`);
     const keyCount = Object.keys(parsed).length;
-    if (f.exactKeys) {
-      assert(keyCount === f.exactKeys, `Key count matches exact expectation for ${f.name} (${keyCount} === ${f.exactKeys})`);
-    } else {
-      assert(keyCount >= f.expectedMinKeys, `Key count meets minimum expectation for ${f.name} (${keyCount} >= ${f.expectedMinKeys})`);
-    }
+    assert(keyCount >= f.expectedMinKeys, `Key count meets minimum expectation for ${f.name} (${keyCount} >= ${f.expectedMinKeys})`);
   } catch (err) {
     assert(false, `Failed to parse ${f.name}: ${err.message}`);
   }
@@ -59,6 +56,13 @@ const adminGu = loaded['Ebroker-Admin/public/web_languages/gu.json'];
 // 2. Parity check against authoritative English
 console.log('\n--- KEY PARITY CHECKS ---');
 const enKeys = Object.keys(en);
+for (const [name, dictionary] of Object.entries(loaded)) {
+  const missing = enKeys.filter(key => !Object.hasOwn(dictionary, key));
+  assert(missing.length === 0, `${name} has all English keys (${missing.length} missing)`);
+}
+for (const dictionary of [webHi, webGu]) {
+  assert(Object.keys(dictionary).length === enKeys.length, 'Local dictionaries match the English key count');
+}
 
 let webHiMissing = 0, webGuMissing = 0, adminHiMissing = 0, adminGuMissing = 0;
 let webHiEmpty = 0, webGuEmpty = 0, adminHiEmpty = 0, adminGuEmpty = 0;

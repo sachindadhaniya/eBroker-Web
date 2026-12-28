@@ -32,6 +32,8 @@ import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import { categoriesFilterQueryDef } from '@/lib/siteQueries';
 import { useActiveLocale } from '@/hooks/useActiveLocale';
+import { useListingTypes } from '@/hooks/useListingTypes';
+import { isPgListingType } from '@/utils/listingTypes';
 
 const SearchBox = ({
     // Props for external state management - using flat structure (new)
@@ -82,6 +84,10 @@ const SearchBox = ({
     // Same queryKey Layout.jsx's fetchCategories uses on mount/language change (categoriesFilterQueryDef, limit 10) — this component renders alongside Layout on the homepage and previously fired its own independent get_categories request every load; sharing the key lets react-query dedupe them into one network call.
     const activeLocale = useActiveLocale();
     const categoriesQuery = useQuery(categoriesFilterQueryDef(limit, activeLocale));
+    const { listingTypes } = useListingTypes();
+    const extraSearchListingTypes = listingTypes.filter(
+        (lt) => lt.show_in_search && lt.slug !== 'sell' && lt.slug !== 'rent'
+    );
 
     // --- State for categories and facilities ---
     const [categories, setCategories] = useState(() => categoriesQuery.data?.data || []);
@@ -295,7 +301,7 @@ const SearchBox = ({
                 className={`bg-card text-card-foreground border border-border rounded-2xl shadow-card ${className} p-4 md:p-6 w-full relative z-10 transition-all duration-300 ease-in-out`}
             >
                 {/* 99acres-Style Intent Tabs Row */}
-                <div className="flex items-center overflow-x-auto no-scrollbar border-b border-border pb-2.5 mb-4 gap-1.5 sm:gap-2">
+                <div data-hero-tabs className="flex items-center overflow-x-auto no-scrollbar border-b border-border pb-2.5 mb-4 gap-1.5 sm:gap-2">
                     <button
                         type="button"
                         onClick={() => {
@@ -316,6 +322,23 @@ const SearchBox = ({
                     >
                         {t('rent') || 'Rent'}
                     </button>
+                    {extraSearchListingTypes.map((lt) => (
+                        <button
+                            key={lt.slug}
+                            type="button"
+                            onClick={() => {
+                                setActiveIntentTab(lt.slug);
+                                if (isPgListingType(lt)) {
+                                    router.push('/pg-coliving');
+                                } else {
+                                    onPropertyTypeChange?.(lt.base_type === 1 ? 'Rent' : 'Sell');
+                                }
+                            }}
+                            className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-all relative whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeIntentTab === lt.slug ? 'text-primary border-b-2 border-primary font-bold bg-primary/5 dark:bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
+                        >
+                            {lt.name}
+                        </button>
+                    ))}
                     <button
                         type="button"
                         onClick={() => {
@@ -361,16 +384,6 @@ const SearchBox = ({
                     >
                         {t('projects') || 'Projects'}
                     </button>
-                    <button
-                        type="button"
-                        onClick={() => router.push('/post-property')}
-                        className="ms-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-success bg-success-soft hover:bg-success/15 rounded-full border border-success/30 shadow-soft-xs transition-all whitespace-nowrap transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        <span>{t('postProperty') || 'Post Property'}</span>
-                        <span className="bg-success text-success-foreground text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider">
-                            {t('free') || 'FREE'}
-                        </span>
-                    </button>
                 </div>
 
                 {/* Mobile compact search row */}
@@ -409,7 +422,7 @@ const SearchBox = ({
                 {/* Grid for top row inputs/buttons */}
                 {/* Column count tracks the field count so the row fills the width: sell/rent,
                     category, location, keywords and search, plus Smart Filters when present. */}
-                <div className={`hidden md:grid md:grid-cols-3 gap-4 items-end ${externalSmartFilters ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}>
+                <div data-hero-fields className={`hidden md:grid md:grid-cols-3 gap-4 items-end ${externalSmartFilters ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}>
                     {renderBasicFilterFields()}
                     {/* Keywords Input */}
                     <div className="lg:col-span-1">
@@ -455,36 +468,38 @@ const SearchBox = ({
                 </div>
 
                 {/* 99acres-Style Recent Searches & Continue Browsing Section */}
-                <div className="mt-4 pt-3 border-t border-border hidden md:flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div data-hero-shortcuts className="mt-4 pt-3 border-t border-border hidden md:flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-muted-foreground font-medium">{t('recentSearches') || 'Recent searches:'}</span>
                         <button
                             type="button"
                             onClick={() => {
-                                resolvedOnCityChange('Ahmedabad');
+                                if (resolvedCity) {
+                                    resolvedOnCityChange(resolvedCity);
+                                }
                                 onKeywordsChange?.('3 BHK');
                                 onPropertyTypeChange?.('Sell');
                             }}
                             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted hover:bg-muted/80 text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <FaRegClock className="text-muted-foreground" size={11} />
-                            <span>Buy in Ahmedabad, 3 BHK</span>
+                            <span>{resolvedCity ? `Buy in ${resolvedCity}, 3 BHK` : '3 BHK for Sale'}</span>
                         </button>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-muted-foreground font-medium">{t('continueBrowsing') || 'Continue browsing...'}</span>
-                        {['Rajkot', 'Ahmedabad', 'Mumbai', 'Surat'].map((c) => (
+                        {['3 BHK', '2 BHK', 'Villa', 'Plot'].map((tag) => (
                             <button
-                                key={c}
+                                key={tag}
                                 type="button"
                                 onClick={() => {
-                                    resolvedOnCityChange(c);
+                                    onKeywordsChange?.(tag);
                                     onPropertyTypeChange?.('Sell');
                                 }}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <BiMapPin size={11} />
-                                <span>Buy in {c}</span>
+                                <span>{resolvedCity ? `${tag} in ${resolvedCity}` : `Buy ${tag}`}</span>
                             </button>
                         ))}
                     </div>

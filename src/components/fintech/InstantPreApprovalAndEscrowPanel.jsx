@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { getApiBaseUrl } from '@/utils/apiBase';
+import api from '@/api/axiosMiddleware';
+import toast from 'react-hot-toast';
 
 export default function InstantPreApprovalAndEscrowPanel() {
   // AA Mortgage Pre-Approval State
@@ -25,30 +26,23 @@ export default function InstantPreApprovalAndEscrowPanel() {
     e.preventDefault();
     setLoadingLoan(true);
     try {
-      const api = getApiBaseUrl();
-      const consentRes = await fetch(`${api}/v1/mortgage/aa-consent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ applicant_phone: applicantPhone }),
-      });
-      const consentJson = await consentRes.json();
-
-      const res = await fetch(`${api}/v1/mortgage/pre-approve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      setCert(null);
+      const { data: consentJson } = await api.post('v1/mortgage/aa-consent', { applicant_phone: applicantPhone }, { withCredentials: true });
+      if (consentJson.error || !consentJson.consent?.aa_consent_handle) {
+        throw new Error(consentJson.message || 'Consent request failed.');
+      }
+      const { data: json } = await api.post('v1/mortgage/pre-approve', {
           applicant_name: applicantName,
           monthly_income: Number(monthlyIncome),
           existing_emi: Number(existingEmi),
           credit_score: Number(creditScore),
           property_value: Number(propertyValue),
           aa_consent_handle: consentJson?.consent?.aa_consent_handle,
-        }),
-      });
-      const json = await res.json();
-      if (!json.error && json.certificate) {
-        setCert(json.certificate);
-      }
+      }, { withCredentials: true });
+      if (json.error || !json.certificate) throw new Error(json.message || 'No certificate available.');
+      setCert(json.certificate);
+    } catch (error) {
+      toast.error(error?.message || 'Request failed. Please check your sign-in and try again.');
     } finally {
       setLoadingLoan(false);
     }
@@ -57,18 +51,14 @@ export default function InstantPreApprovalAndEscrowPanel() {
   const handlePreviewSplit = async () => {
     setLoadingSplit(true);
     try {
-      const res = await fetch(`${getApiBaseUrl()}/v1/escrow/splits/preview`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { data: json } = await api.post('v1/escrow/splits/preview', {
           gross_amount: Number(grossAmount),
           property_total_value: Number(splitPropValue),
-        }),
-      });
-      const json = await res.json();
-      if (!json.error && json.preview) {
-        setSplitPreview(json.preview);
-      }
+      }, { withCredentials: true });
+      if (json.error || !json.preview) throw new Error(json.message || 'No preview available.');
+      setSplitPreview(json.preview);
+    } catch (error) {
+      toast.error(error?.message || 'Request failed. Please check your sign-in and try again.');
     } finally {
       setLoadingSplit(false);
     }
@@ -77,19 +67,15 @@ export default function InstantPreApprovalAndEscrowPanel() {
   const handleExecuteSplit = async () => {
     setLoadingSplit(true);
     try {
-      const res = await fetch(`${getApiBaseUrl()}/v1/escrow/splits/execute`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { data: json } = await api.post('v1/escrow/splits/execute', {
           gross_amount: Number(grossAmount),
           property_total_value: Number(splitPropValue),
           booking_reference: `ESC-${Date.now()}`,
-        }),
-      });
-      const json = await res.json();
-      if (!json.error && json.settlement) {
-        setSettlement(json.settlement);
-      }
+      }, { withCredentials: true });
+      if (json.error || !json.settlement) throw new Error(json.message || 'No settlement available.');
+      setSettlement(json.settlement);
+    } catch (error) {
+      toast.error(error?.message || 'Request failed. Please check your sign-in and try again.');
     } finally {
       setLoadingSplit(false);
     }

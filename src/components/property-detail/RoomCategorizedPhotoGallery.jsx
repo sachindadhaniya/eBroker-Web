@@ -199,7 +199,7 @@ const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => 
                                             <button
                                                 type="button"
                                                 onClick={() => setInteriorModalPhoto(photo)}
-                                                className="flex-1 py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                className="flex-1 py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold shadow transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             >
                                                 📐 Get Turnkey Interior Quote
                                             </button>

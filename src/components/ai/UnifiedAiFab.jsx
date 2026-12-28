@@ -107,8 +107,8 @@ export default function UnifiedAiFab({ onOpenSmartMatch, onOpenCopilot }) {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
-        aria-label="Square29 AI Assistant"
-        className={`group relative flex items-center gap-2 px-4 py-3 rounded-full text-white shadow-card hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        aria-label={isOpen ? "Close Square29 AI Assistant" : "Square29 AI Assistant"}
+        className={`group relative flex items-center gap-2 px-4 py-3 [html[data-detail-ai-compact]_&]:px-3 [html[data-detail-ai-compact]_&>span]:hidden rounded-full text-white shadow-card hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           isOpen
             ? "bg-slate-900 hover:bg-slate-800"
             : "bg-gradient-to-r from-[var(--primary-color)] to-[var(--primary-color-dark)] hover:opacity-95 ring-2 ring-white/20"

@@ -1,0 +1,112 @@
+.hero {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  background: linear-gradient(110deg, hsl(var(--background)), color-mix(in srgb, hsl(var(--primary)) 10%, hsl(var(--background))));
+  color: hsl(var(--foreground));
+}
+.media {
+  position: relative;
+  min-width: 0;
+  height: clamp(200px, 36vw, 320px);
+  overflow: hidden;
+}
+/* Force consistent aspect for all slide images in split mode */
+.media img,
+.media [aria-roledescription='carousel'] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.copy {
+  position: relative;
+  z-index: 20;
+  min-width: 0;
+  padding: 1.25rem 4vw;
+  align-self: center;
+}
+.heading { margin: 0 .5rem 1rem; overflow-wrap: anywhere; }
+.heading h1 {
+  font-size: clamp(2rem, 3vw, 3.25rem);
+  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.heading span { position: relative; color: hsl(var(--primary)); }
+.heading span::after {
+  content: '';
+  position: absolute;
+  inset: 98% 0 auto;
+  height: .35em;
+  border-top: .1em solid hsl(var(--primary));
+  border-radius: 50%;
+  transform: rotate(-3deg);
+}
+.heading p { margin-top: .75rem; max-width: 52ch; font-size: clamp(.92rem, 1.15vw, 1.12rem); line-height: 1.45; color: hsl(var(--muted-foreground)); }
+.trustBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .85rem;
+}
+.trustBadges span {
+  display: inline-flex;
+  align-items: center;
+  padding: .25rem .7rem;
+  border-radius: 9999px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .05);
+}
+.trustBadges span::after { content: none; }
+.panel { border-radius: 1rem; box-shadow: 0 18px 40px -12px rgba(15, 23, 42, .16); border: 1px solid hsl(var(--border)); }
+.panel > div { max-width: none; padding: 0; }
+.panel > div > div:first-child { padding: .825rem; }
+.panel [data-hero-tabs] {
+  width: fit-content;
+  max-width: 100%;
+  background: hsl(var(--muted));
+  padding: 0;
+  border: 0;
+  border-radius: .75rem;
+  gap: .15rem;
+  margin-bottom: .8rem;
+}
+.panel [data-hero-tabs] button { border-radius: .7rem; padding-inline: .8rem; }
+.panel [data-hero-tabs] button:global(.border-b-2) {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-color: transparent;
+}
+.panel [data-hero-fields] { gap: .6rem; grid-template-columns: .85fr 1.2fr 1.45fr 1.1fr auto; }
+.panel [data-hero-fields] > div { min-width: 0; }
+.panel [data-hero-fields] label { font-size: .75rem; margin-bottom: .2rem; }
+.panel [data-hero-fields] :is(input,button) { font-size: .85rem; padding-inline: .6rem; }
+.panel [data-hero-fields] button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.panel [data-hero-shortcuts] { margin-top: .65rem; padding-top: .55rem; }
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: minmax(0, 57%) 1fr; min-height: 390px; }
+  .hero[data-height='tall'] { min-height: 660px; }
+  .hero[data-height='compact'] { min-height: 340px; }
+  .media { position: absolute; inset-block: 0; inset-inline-end: 0; width: 50%; height: 100%; }
+  .media { clip-path: polygon(0 0,100% 0,100% 100%,14% 100%); }
+  .media:dir(rtl) { clip-path: polygon(0 0,100% 0,86% 100%,0 100%); }
+  .media [aria-roledescription='carousel'] > button:first-of-type { inset-inline-start: 16%; }
+  .copy { padding: 1.75rem 0; padding-inline: 3vw 3.5vw; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .panel [data-hero-fields] { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .panel [data-hero-fields] > div:nth-child(4) { grid-column: span 2; }
+}
+
+.heading { overflow-wrap: anywhere; }
+.panel [data-hero-tabs] > * { flex-shrink: 0; white-space: nowrap; }
+.panel [data-hero-fields]:has(> :nth-child(6)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.panel [data-hero-fields]:has(> :nth-child(6)) > div:nth-child(4) { grid-column: auto; }
+@media (max-width: 767px) {
+  .panel [data-hero-fields], .panel [data-hero-fields]:has(> :nth-child(6)) { grid-template-columns: minmax(0,1fr); }
+}

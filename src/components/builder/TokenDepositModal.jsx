@@ -3,6 +3,7 @@ import {
   ShieldCheck, Lock, CheckCircle2, CreditCard, 
   Smartphone, Building, ArrowRight, X, AlertCircle, FileCheck 
 } from 'lucide-react';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 const DEPOSIT_TIERS = [
   { amount: 21000, label: '₹21,000', title: 'Token Hold', desc: 'Locks unit for 7 days against any other buyer.' },
@@ -17,6 +18,7 @@ export default function TokenDepositModal({
   property = null,
   onDepositConfirmed
 }) {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [selectedTier, setSelectedTier] = useState(DEPOSIT_TIERS[0].amount);
   const [paymentMethod, setPaymentMethod] = useState('UPI'); // 'UPI', 'CARD', 'NETBANKING'
   const [isProcessing, setIsProcessing] = useState(false);
@@ -62,11 +64,24 @@ export default function TokenDepositModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 relative">
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Token Deposit"
+        className="bg-card text-card-foreground rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-border relative"
+      >
         <button
+          type="button"
+          aria-label="Close"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
+          className="absolute top-4 end-4 p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="w-5 h-5" />
         </button>
@@ -88,7 +103,7 @@ export default function TokenDepositModal({
               Token Deposit Locked in Escrow!
             </h4>
             <p className="text-xs text-gray-500 mb-4">
-              Your unit reservation is legally protected under eBroker Escrow Guarantee.
+              Your unit reservation is legally protected under Square29 Escrow Guarantee.
             </p>
 
             <div className="bg-gray-50 rounded-2xl p-4 text-left border border-gray-100 mb-6 space-y-2 text-xs">
@@ -122,7 +137,7 @@ export default function TokenDepositModal({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> eBroker Escrow Protection
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Square29 Escrow Protection
               </span>
               <span className="text-[10px] text-gray-400">• 100% Refund Guarantee</span>
             </div>

@@ -92,7 +92,7 @@ runTest("TC-W05A-05: storiesQueryDef constructs expected query definition", () =
   assert.ok(fs.existsSync(filePath), "storiesQueries.js must exist");
   const content = fs.readFileSync(filePath, "utf-8");
   assert.ok(content.includes("export const storiesQueryDef"));
-  assert.ok(content.includes('queryKey: ["stories", category_id || "", limit || 20, !!isUserLoggedIn]'));
+  assert.ok(content.includes('queryKey: ["stories", category_id || "", limit || 20, !!isUserLoggedIn, activeCountryId || ""]'));
   assert.ok(content.includes("getStoriesApi({ limit: limit || 20, category_id: category_id || \"\" }"));
 });
 
@@ -160,7 +160,7 @@ runTest("TC-W05A-09: StoriesRail is integrated into PropertyList and ProjectList
   const propListPath = path.join(rootDir, "src", "components", "pagescomponents", "PropertyList.jsx");
   const propListContent = fs.readFileSync(propListPath, "utf-8");
   assert.ok(propListContent.includes('import StoriesRail from "../stories/StoriesRail";'));
-  assert.ok(propListContent.includes("<StoriesRail />"));
+  assert.ok(propListContent.includes('<StoriesRail category_id={isCategoryPage ? categoryId : ""} />'));
 
   const projListPath = path.join(rootDir, "src", "components", "project-listing", "ProjectListing.jsx");
   const projListContent = fs.readFileSync(projListPath, "utf-8");

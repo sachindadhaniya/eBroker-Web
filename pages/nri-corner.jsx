@@ -73,7 +73,7 @@ export default function NriCornerPage() {
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-gray-800">
             <Head>
-                <title>NRI Investment Desk | eBroker Global Real Estate</title>
+                <title>NRI Investment Desk | Square29 Global Real Estate</title>
                 <meta name="description" content="Dedicated NRI Investment Desk with Timezone-Aware Live Video Site Visits, FEMA & POA advisory, and Multi-Currency valuation." />
             </Head>
 
@@ -81,7 +81,7 @@ export default function NriCornerPage() {
             <header className="bg-slate-900 border-b border-slate-800 text-white px-6 py-4 sticky top-0 z-40">
                 <div className="max-w-7xl mx-auto flex justify-between items-center">
                     <div className="flex items-center gap-3">
-                        <span className="text-xl font-black tracking-tight text-white">eBroker <span className="text-amber-400">NRI Desk</span></span>
+                        <span className="text-xl font-black tracking-tight text-white">Square29 <span className="text-amber-400">NRI Desk</span></span>
                         <span className="hidden md:inline-block text-xs bg-amber-400/20 text-amber-300 font-bold px-2.5 py-0.5 rounded-full border border-amber-400/30">
                             Global Investors Concierge
                         </span>
@@ -90,7 +90,7 @@ export default function NriCornerPage() {
                     <div className="flex items-center gap-3">
                         <GlobalCurrencySwitcher onCurrencyChange={(c) => setSelectedCurrency(c)} />
                         <a
-                            href="https://wa.me/?text=Hello%20eBroker%20NRI%20Desk,%20I%20am%20interested%20in%20property%20investment."
+                            href="https://wa.me/?text=Hello%20Square29%20NRI%20Desk,%20I%20am%20interested%20in%20property%20investment."
                             target="_blank"
                             rel="noopener noreferrer"
                             className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow"

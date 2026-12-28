@@ -10,7 +10,7 @@ export default function AgencyMlsPage() {
   const [broadcastModalOpen, setBroadcastModalOpen] = useState(false);
   const [postTitle, setPostTitle] = useState("");
   const [postPrice, setPostPrice] = useState("");
-  const [postCity, setPostCity] = useState("Ahmedabad");
+  const [postCity, setPostCity] = useState("");
   const [postSplit, setPostSplit] = useState("50/50 Split");
   const [postType, setPostType] = useState("DIRECT_INVENTORY");
   const [mlsPosts, setMlsPosts] = useState([]);

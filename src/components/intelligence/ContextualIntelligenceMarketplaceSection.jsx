@@ -24,15 +24,12 @@ import {
   getIntelligenceSummaryApi,
 } from "@/api/apiRoutes";
 import { useTranslation } from "@/components/context/TranslationContext";
+import { formatCurrency as formatLocaleCurrency } from "@/utils/formatCurrency";
 
 const formatINR = (value) => {
   const num = Number(value);
   if (!Number.isFinite(num) || num <= 0) return null;
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(num);
+  return formatLocaleCurrency(num);
 };
 
 const buildQueryString = (params) => {

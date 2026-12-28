@@ -9,6 +9,7 @@ import { checkPackageAvailable } from "@/utils/checkPackages/checkPackage";
 import { PackageTypes } from "@/utils/checkPackages/packageTypes";
 import OwnerDetailsCard from "../owner-details-card/OwnerDetailsCard";
 import PropertyGallery from "./PropertyGallery";
+import DetailNavigation from "../property-detail/DetailNavigation";
 import AboutProperty from "./AboutProperty";
 import MortgageLoanCalculator from "./MortgageLoanCalculator";
 import PropertyAddress from "./PropertyAddress";
@@ -669,8 +670,8 @@ const PropertyDetails = () => {
 
   return (
     <section className={`${isPremiumProperty && !isPremiumUser ? "blur-md" : ""}`}>
-      <div className="primaryBackgroundBg">
-        <div className="container mx-auto px-3 pb-8">
+      <div className="bg-background">
+        <div className="container mx-auto px-3">
           {aboveBreadcrumbAdBanner && (
             <div className="pt-12"
               onClick={() => {
@@ -710,44 +711,47 @@ const PropertyDetails = () => {
             handleNotInterested={handleRemoveFavourite}
             interested={isFavourite}
           />
-          <div className="grid grid-cols-12 items-center justify-center gap-3">
-            <div className="col-span-12">
-              {/* Property Gallery */}
-              {galleryPhotos && (
-                <PropertyGallery
-                  galleryPhotos={galleryPhotos}
-                  titleImage={propertyDetails?.title_image}
-                  blurDataURL={propertyDetails?.low_quality_title_image}
-                  PlaceholderImage={PlaceHolderImg}
-                  onImageClick={openLightbox}
-                  videoLink={propertyDetails?.video_link}
-                  videoType={propertyDetails?.video_type}
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Property Info Banner */}
-          {propertyDetails && <PropertyInfoBanner property={propertyDetails} />}
         </div>
       </div>
       <div className="bg-background">
-        <div className="container mx-auto px-4 py-10">
-          <div className="grid grid-cols-12 gap-5 lg:gap-6">
-            {/* Property Gallery */}
-            <div className="col-span-12 h-full w-full rounded-2xl xl:col-span-9">
+        <div className="container mx-auto px-3 pb-8">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,25%)] lg:gap-8">
+            <div className="min-w-0">
+              {/* Property Info Banner */}
+              {propertyDetails && <PropertyInfoBanner property={propertyDetails} />}
+              <div className="grid grid-cols-12 items-center justify-center gap-3">
+                <div className="col-span-12">
+                  {/* Property Gallery */}
+                  {galleryPhotos && (
+                    <PropertyGallery
+                      galleryPhotos={galleryPhotos}
+                      titleImage={propertyDetails?.title_image}
+                      blurDataURL={propertyDetails?.low_quality_title_image}
+                      PlaceholderImage={PlaceHolderImg}
+                      onImageClick={openLightbox}
+                      videoLink={propertyDetails?.video_link}
+                      videoType={propertyDetails?.video_type}
+                    />
+                  )}
+                </div>
+              </div>
+              <DetailNavigation data={propertyDetails} />
+              <div id="detail-overview" className="scroll-mt-28">
               {/* About Property */}
               {propertyDetails && propertyDetails?.description && (
                 <AboutProperty description={propertyDetails?.translated_description || propertyDetails?.description} />
               )}
 
+              </div>
+              <div id="detail-amenities" className="scroll-mt-28">
               {/* Features & Amenities */}
               <FeaturesAmenities
                 data={propertyDetails}
                 DistanceSymbol={DistanceSymbol}
                 themeEnabled={webSettings?.svg_clr === "1"}
               />
-
+              </div>
+              <div id="detail-location" className="scroll-mt-28" />
               {/* Property Address */}
               {propertyDetails &&
                 propertyDetails?.latitude &&
@@ -811,6 +815,85 @@ const PropertyDetails = () => {
                 </div>
               )}
 
+              {/* 1. Core Listing-Type Specs (PG / Co-Living, Commercial ROI, Dukan Specs) */}
+              {propertyDetails && (
+                <div className="mb-6 space-y-6">
+                  <PgAndCommercialRoiCard
+                    propertyId={propertyDetails?.id}
+                    propertyType={propertyDetails?.category?.category || 'RESIDENTIAL'}
+                    pgSummary={propertyDetails?.pg_summary}
+                    preLeasedBadge={propertyDetails?.pre_leased_roi_badge}
+                    isPgListingType={Boolean(
+                      propertyDetails?.listing_type?.enable_pg_inventory ||
+                      String(propertyDetails?.listing_type?.slug || '').toLowerCase() === 'pg'
+                    )}
+                    canEdit={Boolean(userCurrentId && Number(userCurrentId) === Number(propertyDetails?.added_by))}
+                  />
+                  {(propertyDetails?.shutter_width_ft || propertyDetails?.commercial_dukan_specs) && (
+                    <CommercialDukanSpecsCard specs={propertyDetails?.commercial_dukan_specs || propertyDetails} />
+                  )}
+                </div>
+              )}
+
+              {/* 2. Room Gallery & Floor Plans */}
+              {propertyDetails && (
+                <div className="mb-6 space-y-6">
+                  <RoomCategorizedPhotoGallery
+                    propertyId={propertyDetails?.id}
+                    initialPhotos={propertyDetails?.gallery || []}
+                  />
+                  <PropertyFloorPlanTabs property={propertyDetails} />
+                </div>
+              )}
+
+              {/* 3. Primary Conversion & Actions (Schedule Tour, Quick Actions, Brochure, Documents) */}
+              {propertyDetails && (
+                <div className="mb-6 space-y-6">
+                  {/* Houzez-Parity Schedule a Tour Widget */}
+                  <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 sm:p-5 text-foreground shadow-soft-xs">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <div>
+                        <span className="inline-block rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                          Tour This Property
+                        </span>
+                        <h4 className="text-sm font-bold text-foreground mt-1">Schedule an In-Person or Live Video Walkthrough</h4>
+                        <p className="text-xs text-muted-foreground">Request an appointment for this property.</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!userData) {
+                            showLoginSwal("oops", "plzLoginFirstToBook", () => setShowLoginModal(true), t);
+                            return;
+                          }
+                          setCurrentStep(2);
+                          setShowAppointmentModal(true);
+                        }}
+                        className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-xs hover:bg-emerald-700 transition inline-flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <Calendar className="w-4 h-4" />
+                        <span>Schedule Showing</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <PropertyProptechActionBar
+                    propertyId={propertyDetails?.id}
+                    askingPrice={propertyDetails?.price}
+                    latitude={propertyDetails?.latitude}
+                    longitude={propertyDetails?.longitude}
+                    propertyTitle={propertyDetails?.title}
+                  />
+
+                  {isModuleVisible('brochure', Boolean(userCurrentId)) && (
+                    <PropertyBrochureDownloadCard
+                      propertyId={propertyDetails?.id}
+                      propertyTitle={propertyDetails?.title}
+                    />
+                  )}
+                </div>
+              )}
+
               {propertyDetails &&
                 propertyDetails?.documents &&
                 propertyDetails.documents.length > 0 && (
@@ -821,146 +904,91 @@ const PropertyDetails = () => {
                   />
                 )}
 
-              {/* Approved Project Home Loan Partners */}
-              {isModuleVisible('apf_banks', Boolean(userCurrentId)) && (
-                <div className="mt-6 mb-6">
-                  <BankApprovalBadges
-                    propertyValue={propertyDetails?.price}
-                  />
-                </div>
-              )}
-
-              {/* Construction Milestones / RERA Project Timeline */}
-              {propertyDetails?.construction_milestones && (
-                <div className="mb-6">
-                  <ConstructionTimeline milestones={propertyDetails.construction_milestones} />
-                </div>
-              )}
-
-              {/* Next-Gen Property Valuation Model (AVM) */}
+              {/* 4. Price, Valuation & Financing */}
               {propertyDetails && (
-                <div className="mb-6">
-                  
-                                        {/* Houzez-Parity Schedule a Tour Widget */}
-                                        <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 sm:p-5 text-foreground shadow-soft-xs">
-                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                                                <div>
-                                                    <span className="inline-block rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                                                        Tour This Property
-                                                    </span>
-                                                    <h4 className="text-sm font-bold text-foreground mt-1">Schedule an In-Person or Live Video Walkthrough</h4>
-                                                    <p className="text-xs text-muted-foreground">Request an appointment for this property.</p>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        if (!userData) {
-                                                            showLoginSwal("oops", "plzLoginFirstToBook", () => setShowLoginModal(true), t);
-                                                            return;
-                                                        }
-                                                        setCurrentStep(2);
-                                                        setShowAppointmentModal(true);
-                                                    }}
-                                                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-xs hover:bg-emerald-700 transition inline-flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                                >
-                                                    <Calendar className="w-4 h-4" />
-                                                    <span>Schedule Showing</span>
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        <PropertyFloorPlanTabs property={propertyDetails} />
-                                        {isModuleVisible('reviews', Boolean(userCurrentId)) && (
-                                          <PropertyReviewsSection propertyId={propertyDetails?.id} propertyTitle={propertyDetails?.title} />
-                                        )}
-                                        {isModuleVisible('avm', Boolean(userCurrentId)) && (
-                                          <PropertyValuationCard
-                                            propertyId={propertyDetails?.id}
-                                            askingPrice={propertyDetails?.price}
-                                            city={propertyDetails?.city}
-                                          />
-                                        )}
-                                        <PropertyProptechActionBar
-                                            propertyId={propertyDetails?.id}
-                                            askingPrice={propertyDetails?.price}
-                                            latitude={propertyDetails?.latitude}
-                                            longitude={propertyDetails?.longitude}
-                                            propertyTitle={propertyDetails?.title}
-                                        />
-                </div>
-              )}
-
-              {/* Next-Gen Livability & WalkScore Index */}
-              {propertyDetails && isModuleVisible('livability', Boolean(userCurrentId)) && (
-                <div className="mb-6">
-                  <PropertyLivabilityCard propertyId={propertyDetails?.id} />
-                </div>
-              )}
-
-              {/* Location-Based Energy, Solar & Climate Insights */}
-              {propertyDetails && isModuleVisible('energy_solar', Boolean(userCurrentId)) && (
-                <LocationEnergyDetailsCard
-                  latitude={propertyDetails?.latitude}
-                  longitude={propertyDetails?.longitude}
-                  city={propertyDetails?.city}
-                  state={propertyDetails?.state}
-                  country={propertyDetails?.country}
-                  areaSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
-                  entityType="property"
-                />
-              )}
-
-              {/* State-by-State Stamp Duty, Registration Taxes & Mortgage Calculator */}
-              {propertyDetails && (
-                <div className="mb-6 space-y-6">
+                <div className="mt-6 mb-6 space-y-6">
                   <div className="flex flex-wrap items-center gap-3">
                     <BuyAbilityBadge propertyPrice={propertyDetails?.price} />
                   </div>
-                  <RoomCategorizedPhotoGallery
-                    propertyId={propertyDetails?.id}
-                    initialPhotos={propertyDetails?.gallery || []}
-                  />
+                  {isModuleVisible('avm', Boolean(userCurrentId)) && (
+                    <PropertyValuationCard
+                      propertyId={propertyDetails?.id}
+                      askingPrice={propertyDetails?.price}
+                      city={propertyDetails?.city}
+                    />
+                  )}
                   {isModuleVisible('jantri', Boolean(userCurrentId)) && (
                     <JantriVsMarketRateCard
                       propertyId={propertyDetails?.id}
                       state={propertyDetails?.state || ''}
-                      city={propertyDetails?.city || 'Ahmedabad'}
+                      city={propertyDetails?.city || ''}
                       locality={propertyDetails?.area || propertyDetails?.society || 'City Center'}
                       askingPrice={propertyDetails?.price ?? 0}
                       areaSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
-                    />
-                  )}
-                  <NeighborhoodCommuteCard
-                    propertyId={propertyDetails?.id}
-                    city={propertyDetails?.city || 'Ahmedabad'}
-                    locality={propertyDetails?.area || propertyDetails?.society || 'City Center'}
-                    latitude={propertyDetails?.latitude}
-                    longitude={propertyDetails?.longitude}
-                  />
-                  {isModuleVisible('land_legal', Boolean(userCurrentId)) && (
-                    <LandLegalSpecificationCard
-                      legalData={propertyDetails?.land_legal_data}
-                      totalPrice={propertyDetails?.price || 0}
-                      baseSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
-                    />
-                  )}
-                  <PgAndCommercialRoiCard
-                    propertyId={propertyDetails?.id}
-                    propertyType={propertyDetails?.category?.category || 'RESIDENTIAL'}
-                  />
-                  {(propertyDetails?.shutter_width_ft || propertyDetails?.commercial_dukan_specs) && (
-                    <CommercialDukanSpecsCard specs={propertyDetails?.commercial_dukan_specs || propertyDetails} />
-                  )}
-                  {isModuleVisible('brochure', Boolean(userCurrentId)) && (
-                    <PropertyBrochureDownloadCard
-                      propertyId={propertyDetails?.id}
-                      propertyTitle={propertyDetails?.title}
                     />
                   )}
                   <PropertyStampDutyCalculator
                     propertyPrice={propertyDetails?.price}
                     state={propertyDetails?.state || 'Gujarat'}
                   />
+                  {isModuleVisible('apf_banks', Boolean(userCurrentId)) && (
+                    <BankApprovalBadges
+                      propertyValue={propertyDetails?.price}
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* 5. Neighborhood, Commute, Livability & Energy Insights */}
+              {propertyDetails && (
+                <div className="mb-6 space-y-6">
+                  <NeighborhoodCommuteCard
+                    propertyId={propertyDetails?.id}
+                    city={propertyDetails?.city || ''}
+                    locality={propertyDetails?.area || propertyDetails?.society || 'City Center'}
+                    latitude={propertyDetails?.latitude}
+                    longitude={propertyDetails?.longitude}
+                  />
+                  {isModuleVisible('livability', Boolean(userCurrentId)) && (
+                    <PropertyLivabilityCard propertyId={propertyDetails?.id} />
+                  )}
+                  {isModuleVisible('energy_solar', Boolean(userCurrentId)) && (
+                    <LocationEnergyDetailsCard
+                      latitude={propertyDetails?.latitude}
+                      longitude={propertyDetails?.longitude}
+                      city={propertyDetails?.city}
+                      state={propertyDetails?.state}
+                      country={propertyDetails?.country}
+                      areaSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
+                      entityType="property"
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* 6. Project Timeline & Land / Legal Verification */}
+              {(propertyDetails?.project_id || propertyDetails?.construction_milestones) && (
+                <div className="mb-6">
+                  <ConstructionTimeline projectId={propertyDetails.project_id} stages={propertyDetails.construction_milestones} />
+                </div>
+              )}
+
+              {propertyDetails && isModuleVisible('land_legal', Boolean(userCurrentId)) && (
+                <div className="mb-6">
+                  <LandLegalSpecificationCard
+                    legalData={propertyDetails?.land_legal_data}
+                    totalPrice={propertyDetails?.price || 0}
+                    baseSqft={propertyDetails?.carpet_area || propertyDetails?.super_builtup_area || 1200}
+                  />
+                </div>
+              )}
+
+              {/* 7. Social Proof & Contextual Marketplace */}
+              {propertyDetails && (
+                <div className="mb-6 space-y-6">
+                  {isModuleVisible('reviews', Boolean(userCurrentId)) && (
+                    <PropertyReviewsSection propertyId={propertyDetails?.id} propertyTitle={propertyDetails?.title} />
+                  )}
                   <ContextualIntelligenceMarketplaceSection
                     entityType="property"
                     entityId={propertyDetails?.id}
@@ -976,7 +1004,7 @@ const PropertyDetails = () => {
             </div>
 
             {/* Sidebar */}
-            <div className="col-span-12 h-fit w-full xl:col-span-3 xl:sticky xl:top-24 xl:self-start">
+            <div className="min-w-0 self-start lg:sticky lg:top-24">
               {/* Property Owner */}
               {propertyDetails && (
                 <OwnerDetailsCard

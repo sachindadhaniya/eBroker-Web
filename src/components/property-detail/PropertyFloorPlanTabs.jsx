@@ -73,7 +73,7 @@ export default function PropertyFloorPlanTabs({ property }) {
             onClick={() => setActiveTab(idx)}
             className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               activeTab === idx
-                ? 'bg-emerald-600 text-white shadow-soft-sm'
+                ? 'bg-primary text-primary-foreground shadow-soft-sm'
                 : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-accent'
             }`}
           >

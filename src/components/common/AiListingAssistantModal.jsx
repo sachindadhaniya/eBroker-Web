@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import api from '@/api/axiosMiddleware';
+import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft, initialData = {} }) {
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [bhk, setBhk] = useState(initialData.bhk || '3');
   const [propertyType, setPropertyType] = useState(initialData.property_type || 'Apartment');
   const [locality, setLocality] = useState(initialData.locality || '');
@@ -46,8 +48,19 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-card border border-border">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ai-listing-assistant-modal-title"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-card border border-border"
+      >
         
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-4">
@@ -56,7 +69,7 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
               ✨
             </span>
             <div>
-              <h2 className="text-lg font-black text-foreground tracking-tight">AI Listing Assistant (Trilingual)</h2>
+              <h2 id="ai-listing-assistant-modal-title" className="text-lg font-black text-foreground tracking-tight">AI Listing Assistant (Trilingual)</h2>
               <p className="text-xs text-muted-foreground">Draft grounded, high-converting property descriptions in EN, HI, or GU.</p>
             </div>
           </div>

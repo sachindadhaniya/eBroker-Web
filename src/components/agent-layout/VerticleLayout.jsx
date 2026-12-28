@@ -9,6 +9,7 @@ import AgentSidebar from "./AgentSidebar";
 import { getLanguageData, updateNotificationLanguageApi, getUserProfileApi } from "@/api/apiRoutes";
 import { useQueryClient } from "@tanstack/react-query";
 import { webSettingsQueryDef } from "@/lib/siteQueries";
+import { applyAdminTheme } from "@/utils/applyAdminTheme";
 import { setWebSettings } from "@/redux/slices/webSettingSlice";
 import { logout, setRole, updateUserProfile } from "@/redux/slices/authSlice";
 import {
@@ -135,12 +136,8 @@ const VerticleLayout = ({ children }) => {
 
             dispatch(setWebSettings({ data }));
 
-            // Apply CSS custom properties
-            const root = document.documentElement;
-            root.style.setProperty("--primary-color", data?.system_color || "#0453fb");
-            root.style.setProperty("--primary-color-dark", "#0346d8");
-            root.style.setProperty("--primary-color-light", "#6b9dff");
-            root.style.setProperty("--primary-category-background", data?.category_background);
+            // Apply Admin-configured CSS variables and Tailwind HSL tokens
+            applyAdminTheme(data);
         } catch (error) {
             console.error("Failed to fetch web settings:", error);
         }

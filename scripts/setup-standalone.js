@@ -7,6 +7,11 @@ const standaloneNextDir = path.join(standaloneDir, ".next");
 
 const copies = [
   {
+    label: ".well-known",
+    source: path.join(rootDir, ".well-known"),
+    destination: path.join(standaloneDir, "public", ".well-known"),
+  },
+  {
     label: "public",
     source: path.join(rootDir, "public"),
     destination: path.join(standaloneDir, "public"),

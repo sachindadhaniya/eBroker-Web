@@ -4,13 +4,13 @@ import { getWebSettingsCached } from "@/lib/webSettingsCache";
 // Every caller falls back to "en" when this returns null, so under SSR_META_ONLY this skips
 // the cache lookup entirely (the last remaining webSettings-cache touch point once ssrPrefetch
 // itself is skipped) and just lets that same "en" fallback kick in — zero backend/cache calls.
-export const fetchDefaultLocale = async () => {
+export const fetchDefaultLocale = async (signal) => {
   if (process.env.SSR_META_ONLY === "true") return null;
   try {
-    const webSettingsData = await getWebSettingsCached();
+    const webSettingsData = await getWebSettingsCached(signal);
     return webSettingsData?.default_language || null;
   } catch (error) {
-    console.error("Error fetching default locale:", error);
+    if (!signal?.aborted) console.error("Error fetching default locale:", error);
     return null;
   }
 };

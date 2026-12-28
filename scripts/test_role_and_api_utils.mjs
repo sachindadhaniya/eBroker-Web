@@ -128,11 +128,11 @@ test('no hardcoded 127.0.0.1:8000 or localhost:8000 API host fallbacks remain in
   assert.deepEqual(offendingFiles, []);
 });
 
-test('Phase 1 live engines components wire getApiBaseUrl and expected v1 endpoints', () => {
+test('Phase 1 live engines components use configured API clients and expected v1 endpoints', () => {
   const checks = [
     {
       rel: path.join('src', 'components', 'agreements', 'RentAgreementWizardModal.jsx'),
-      tokens: ['getApiBaseUrl', 'download-pdf', '/v1/rent-agreements/verify/'],
+      tokens: ['@/api/axiosMiddleware', 'download-pdf', "responseType: 'blob'", "payment_status !== 'PAID'", 'v1/rent-agreements/verify/'],
     },
     {
       rel: path.join('src', 'components', 'privacy', 'BuyerPrivacyShieldModal.jsx'),
@@ -162,7 +162,7 @@ test('Phase 1 live engines components wire getApiBaseUrl and expected v1 endpoin
   }
 });
 
-test('Phase 2 AI & Fintech components wire getApiBaseUrl and expected v1 endpoints', () => {
+test('Phase 2 AI & Fintech components use configured API clients and expected v1 endpoints', () => {
   const checks = [
     {
       rel: path.join('src', 'components', 'valuation', 'PropertyValuationCard.jsx'),
@@ -182,7 +182,7 @@ test('Phase 2 AI & Fintech components wire getApiBaseUrl and expected v1 endpoin
     },
     {
       rel: path.join('src', 'components', 'fintech', 'InstantPreApprovalAndEscrowPanel.jsx'),
-      tokens: ['getApiBaseUrl', '/v1/mortgage/pre-approve', '/v1/escrow/splits/execute'],
+      tokens: ['@/api/axiosMiddleware', 'v1/mortgage/pre-approve', 'v1/mortgage/aa-consent', 'v1/escrow/splits/preview', 'v1/escrow/splits/execute'],
     },
     {
       rel: path.join('pages', 'ai-fintech-hub.jsx'),
@@ -200,7 +200,7 @@ test('Phase 2 AI & Fintech components wire getApiBaseUrl and expected v1 endpoin
   }
 });
 
-test('Phase 3 Global Scale components wire getApiBaseUrl and expected v1 endpoints', () => {
+test('Phase 3 Global Scale components use configured API clients and expected v1 endpoints', () => {
   const checks = [
     {
       rel: path.join('src', 'components', 'phase3', 'GeoMediaAndArScannerPanel.jsx'),
@@ -267,7 +267,8 @@ test('Phase 4 deep integration wires Header nav, WhiteLabelTenantSync in _app, a
 test('sanitizeHtml strips slash-prefixed event handlers, svg/style payloads, and server.js confines .well-known', () => {
   const dirty = '<p>Safe</p><img/src=x/onerror=alert(1)><svg onload=alert(2)></svg><style>body{display:none}</style><a href="javascript:alert(3)">x</a>';
   const clean = sanitizeHtml(dirty);
-  assert.equal(clean.includes('onerror'), false);
+  // DOMPurify parses HTML5 properly: slash-joined `x/onerror=alert(1)` becomes a harmless src value, never an executable onerror attribute.
+  assert.equal(/\s+onerror\s*=/i.test(clean), false);
   assert.equal(clean.includes('<svg'), false);
   assert.equal(clean.includes('<style'), false);
   assert.equal(clean.includes('javascript:'), false);

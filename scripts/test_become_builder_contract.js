@@ -68,7 +68,7 @@ runTest('BecomeBuilderForm.jsx consumes sectioned builder form structure and sub
 
   // Verify section and fields transformation
   assert.ok(content.includes('section.builder_verification_forms'), 'Must map builder_verification_forms array from sections');
-  assert.ok(content.includes('initialData[name] = item.value'), 'Must pre-fill form data from initial values');
+  assert.ok(content.includes('initialData[field.formKey] = valuesById[field.id]'), 'Must pre-fill form data from initial values');
 
   // Verify validation and submission
   assert.ok(content.includes('applyBuilderVerificationApi({'), 'Must call applyBuilderVerificationApi');
@@ -145,7 +145,11 @@ runTest('Backend feature test suite BuilderVerificationContractTest.php is avail
   assert.ok(fs.existsSync(testPath), 'BuilderVerificationContractTest.php must exist');
   const content = fs.readFileSync(testPath, 'utf8');
 
-  assert.ok(content.includes('test_unauthenticated_request_is_rejected'), 'Must test authentication enforcement');
+  assert.ok(content.includes('test_public_builder_form_schema_is_accessible_without_authentication'), 'Form schema is public');
+  const routes = fs.readFileSync(path.join(ADMIN_DIR, 'routes/api.php'), 'utf8');
+  const authGroup = routes.match(/Route::group\(\['middleware' => \['auth:sanctum'\]\], function \(\) \{([\s\S]*?)^\}\);/m)?.[1] || '';
+  assert.ok(authGroup.includes("Route::post('apply-builder-verification'") &&
+    authGroup.includes("Route::get('get-builder-verification-form-values'"), 'Submission and private form values require authentication');
   assert.ok(content.includes('test_get_builder_verification_form_success'), 'Must test dynamic form fetching');
   assert.ok(content.includes('test_apply_builder_verification_workflow'), 'Must test submission workflow and persistence');
   assert.ok(content.includes('test_already_approved_builder_cannot_reapply'), 'Must test duplicate prevention for approved builders');

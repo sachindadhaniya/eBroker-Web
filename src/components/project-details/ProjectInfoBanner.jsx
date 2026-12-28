@@ -5,6 +5,7 @@ import { featuredIcon } from "@/assets/svg";
 import { capitalizeFirstLetter } from "@/utils/helperFunction";
 import CardSvgIcon from "../cards/CardSvgIcon";
 import { LuMapPin } from "react-icons/lu";
+import ListingFacts from "../common/ListingFacts";
 
 const ProjectInfoBanner = ({ projectDetails }) => {
   const t = useTranslation();
@@ -33,10 +34,10 @@ const ProjectInfoBanner = ({ projectDetails }) => {
       .join(", ");
 
   return (
-    <div className="relative mb-5 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#2b2f47] via-[#2f3349] to-[#23273a] text-white shadow-card dark:border-surface-border dark:from-[#262a3d] dark:via-[#2f3349] dark:to-[#1e2233] md:mb-7">
-      <div className="relative flex min-h-[180px] flex-col justify-between gap-4 p-5 md:p-7">
+    <div className="relative mb-4 text-foreground">
+      <div className="relative flex flex-col-reverse gap-3">
         {/* Top Section */}
-        <span className="block text-xs font-medium text-white/80 md:hidden">
+        <span className="block text-xs font-medium text-foreground md:hidden">
           {t("projectId")} : {projectDetails?.id}
         </span>
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -60,14 +61,7 @@ const ProjectInfoBanner = ({ projectDetails }) => {
           )}
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Project Type Badge */}
-            {projectDetails.type && (
-              <div
-                className="primaryBg primaryTextColor flex-shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold shadow-soft-xs md:text-sm"
-              >
-                {getProjectTypeLabel(projectDetails.type)}
-              </div>
-            )}
+
 
             {/* RERA Compliance Badge (§ 6 & § 10) */}
             {(projectDetails.rera_number || projectDetails.rera_verified) && (
@@ -92,15 +86,15 @@ const ProjectInfoBanner = ({ projectDetails }) => {
           {/* Left - Project Info */}
           <div className="flex min-w-0 max-w-full flex-1 flex-col gap-2">
             {/* Project Title */}
-            <h1 className="w-full truncate text-xl font-bold tracking-tight text-white md:text-2xl" title={projectTitle}>
+            <h1 className="w-full break-words text-2xl font-bold tracking-tight md:text-4xl" title={projectTitle}>
               {projectTitle}
             </h1>
 
             {/* Location */}
             {locationText && (
-              <div className="flex w-full min-w-0 items-center gap-1.5 text-white/80">
-                <LuMapPin className="h-4 w-4 shrink-0 text-white/75" />
-                <span className="block w-full min-w-0 truncate text-sm" title={locationText}>
+              <div className="flex w-full min-w-0 items-center gap-1.5 text-foreground">
+                <LuMapPin className="h-4 w-4 shrink-0 text-foreground" />
+                <span className="block min-w-0 [overflow-wrap:anywhere] text-sm" title={locationText}>
                   {locationText}
                 </span>
               </div>
@@ -108,37 +102,40 @@ const ProjectInfoBanner = ({ projectDetails }) => {
           </div>
 
           {/* Right - Premium Badge & Land Area */}
-          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
-            {projectDetails?.total_land_area ? (
-              <span className="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
-                {projectDetails.total_land_area} {projectDetails.total_land_area_unit || "Sq.Ft"}
-              </span>
-            ) : null}
-            <span className="hidden rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 md:block">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+
+            <span className="hidden rounded-xl border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground md:block">
               {t("projectId")} : {projectDetails?.id}
             </span>
 
             {projectDetails?.is_premium ?
-              <div className="premiumBgColor brandColor flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-soft-xs md:text-sm">
+              <div className="premiumBgColor brandColor flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-soft-xs md:text-sm">
                 <ImageWithPlaceholder
                   src={premiumIcon}
-                  alt={"Premium Icon"}
+                  alt=""
                   className="h-4 w-4 shrink-0"
                   width={16}
                   height={16}
                 />
-                <span className="hidden sm:block">{t("premium")}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{t("premium")}</span>
               </div> : null}
 
             {projectDetails?.is_promoted && (
-              <span className="primaryBg flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-soft-xs md:text-sm">
+              <span className="primaryBg flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-soft-xs md:text-sm">
                 <div className="h-4 w-4">{featuredIcon()}</div>
-                <span className="hidden sm:block">{t("featured")}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{t("featured")}</span>
               </span>
             )}
 
           </div>
         </div>
+      </div>
+
+      <div className="mt-3 empty:hidden">
+        <ListingFacts parameters={projectDetails.parameters} extra={[
+          { label: t("totalLandArea"), value: projectDetails.total_land_area, unit: projectDetails.total_land_area_unit },
+          { label: t("projectStatus"), value: getProjectTypeLabel(projectDetails.type) },
+        ]} />
       </div>
     </div>
   );

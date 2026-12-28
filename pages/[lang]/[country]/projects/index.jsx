@@ -2,12 +2,12 @@ import { fetchSeoSettings } from '@/api/fetchSeoSettings';
 import { useLocalizedSeoMeta } from '@/hooks/useLocalizedSeoMeta';
 import MetaData from '@/components/meta/MetaData';
 import ProjectListingPage from '@/components/pagescomponents/ProjectListingPage';
-import { ssrPrefetch } from '@/lib/ssrPrefetch';
+import { contextSignal, loadContactProjectsSsr } from '@/lib/contactProjectsSsr';
 import { createServerApiClient } from '@/api/serverApiClient';
 import { getValidAuthToken } from '@/utils/serverAuthToken';
 import { resolveLocaleAndCountryFromParams } from '@/utils/resolveLocaleAndCountryFromParams';
 import { projectListingQueryDef } from '@/lib/projectListingQueries';
-import { resolvedLocaleQueryDef, resolvedCountryIdQueryDef, webSettingsQueryDef, languageDataQueryDef, categoriesFilterQueryDef } from '@/lib/siteQueries';
+import { resolvedCountryIdQueryDef, categoriesFilterQueryDef } from '@/lib/siteQueries';
 import { storiesQueryDef } from '@/lib/storiesQueries';
 
 
@@ -33,12 +33,10 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
         const { params, req } = context;
 
-        const { lang, activeCountryId } = await resolveLocaleAndCountryFromParams({ params, req });
+        const { lang, activeCountryId } = await resolveLocaleAndCountryFromParams({ params, req, signal: contextSignal() });
         const authToken = getValidAuthToken(req);
         const serverApi = createServerApiClient({ locale: lang, countryId: activeCountryId, authToken });
         const pageName = `/${params.lang}/${params.country}/projects`;
-
-        const seoData = await fetchSeoSettings("all-projects", lang);
 
         // Mirrors ProjectListing.jsx's default (no explicit query.filters, no locked filter, no location) filter state exactly.
         const defaultFilters = {
@@ -47,15 +45,17 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
             most_liked: "", project_type: "",
         };
 
-        const dehydratedState = await ssrPrefetch([
+        // Do not hydrate global results on a country-specific URL after a lookup miss.
+        const unresolvedCountry = params.country && params.country !== 'all' && activeCountryId == null;
+        const queries = unresolvedCountry ? [] : [
             projectListingQueryDef(defaultFilters, { latitude: "", longitude: "", radius: "", limit: 9, offset: 0 }, activeCountryId, lang, serverApi),
-            resolvedLocaleQueryDef(lang),
             resolvedCountryIdQueryDef(activeCountryId),
-            webSettingsQueryDef(),
-            languageDataQueryDef(lang),
             categoriesFilterQueryDef(10, lang, serverApi),
             storiesQueryDef({ category_id: "", limit: 20, isUserLoggedIn: Boolean(authToken), activeCountryId }, serverApi),
-        ]);
+        ];
+        const { seoData, dehydratedState } = await loadContactProjectsSsr({
+            page: 'all-projects', lang, localized: true, serverApi, queries,
+        });
 
         return {
             props: {

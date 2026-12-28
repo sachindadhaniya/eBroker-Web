@@ -464,7 +464,7 @@ const AgentVerticleCard = ({ agentDetails, setShowAppointmentModule, setIsShareM
                     <Link
                       href={link.link}
                       key={index}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
                     >
                       {link.icon}

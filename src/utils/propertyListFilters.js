@@ -17,11 +17,16 @@ export const buildPropertyListFilters = ({
 }) => {
   const locked = lockedFilter || (isCityPage ? "location" : null);
 
+  const queryListingType = query.listing_type ? String(query.listing_type).trim() : "";
+  const queryListingTypeId = query.listing_type_id ? String(query.listing_type_id).trim() : "";
+
   if (query.filters) {
     try {
       const decodedFilters = decodeBase64FilterUrl(decodeURIComponent(query.filters));
       return {
         property_type: decodedFilters.property_type === 0 ? "Sell" : decodedFilters.property_type === 1 ? "Rent" : "",
+        listing_type: decodedFilters.listing_type || queryListingType || "",
+        listing_type_id: decodedFilters.listing_type_id ? String(decodedFilters.listing_type_id) : queryListingTypeId || "",
         category_id: decodedFilters.category_id || "",
         category_slug_id: decodedFilters.category_slug_id || (isCategoryPage ? categorySlug || "" : ""),
         city: decodedFilters.location?.city || (isCityPage ? citySlug || "" : ""),
@@ -50,6 +55,8 @@ export const buildPropertyListFilters = ({
 
   return {
     property_type: "",
+    listing_type: queryListingType,
+    listing_type_id: queryListingTypeId,
     category_id: "",
     category_slug_id: isCategoryPage ? categorySlug || "" : "",
     city: isCityPage ? (citySlug || "") : (locked === "location" && locationData?.city ? locationData.city : ""),

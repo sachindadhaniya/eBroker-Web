@@ -136,6 +136,11 @@ const AgentVerificationForm = () => {
 					placeholder:
 						field.placeholder ||
 						`Enter ${field.translated_name || field.name}`,
+					help_text: field.help_text || null,
+					default_value: field.default_value ?? "",
+					field_width: field.field_width || "full",
+					validation_rules: field.validation_rules || null,
+					conditional_logic: field.conditional_logic || null,
 					required:
 						field.is_required === 1 || field.is_required === true || field.required === 1 || field.required === true,
 					formKey: field.name,

@@ -13,7 +13,7 @@ export default function AgencyBranchesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [newBranch, setNewBranch] = useState({
     name: "",
-    city: "Ahmedabad",
+    city: "",
     address: "",
     manager: "",
     phone: ""
@@ -32,7 +32,7 @@ export default function AgencyBranchesPage() {
         setBranches(list.map((b, idx) => ({
           id: b.id,
           name: b.name,
-          city: b.city?.name || b.city || "Ahmedabad",
+          city: b.city?.name || b.city || "",
           address: b.address || "",
           manager: b.manager_name || b.manager || "Branch Manager",
           phone: b.phone || "",
@@ -64,7 +64,7 @@ export default function AgencyBranchesPage() {
         phone: newBranch.phone
       });
       setModalOpen(false);
-      setNewBranch({ name: "", city: "Ahmedabad", address: "", manager: "", phone: "" });
+      setNewBranch({ name: "", city: "", address: "", manager: "", phone: "" });
       fetchBranches();
       toast.success("New branch office added to agency network!");
     } catch (err) {

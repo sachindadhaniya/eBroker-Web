@@ -1,3 +1,4 @@
+import { QRCodeSVG } from "qrcode.react";
 import React, { useState } from 'react';
 import api from '@/api/axiosMiddleware';
 
@@ -268,7 +269,7 @@ export default function SocietyGatePassFunnelModal({
                       Are you moving out or shifting from this flat?
                     </span>
                     <span className="text-muted-foreground">
-                      Check this box to unlock complimentary zero-brokerage resale / rental listing assistance on eBroker!
+                      Check this box to unlock complimentary zero-brokerage resale / rental listing assistance on Square29!
                     </span>
                   </div>
                 </label>
@@ -317,18 +318,10 @@ export default function SocietyGatePassFunnelModal({
                 <h3 className="text-xl font-black">{generatedPass.society_name}</h3>
                 <p className="text-xs text-white/75">Flat: {generatedPass.flat_number} {wing ? `(Wing ${wing})` : ''}</p>
 
-                {/* Simulated QR Code Canvas */}
-                <div className="my-4 mx-auto w-40 h-40 bg-white p-2.5 rounded-xl flex flex-col items-center justify-center shadow-inner">
-                  <div className="w-32 h-32 border-4 border-slate-900 grid grid-cols-4 grid-rows-4 gap-1 p-1 bg-slate-100">
-                    <div className="bg-slate-900 col-span-2 row-span-2 rounded-sm" />
-                    <div className="bg-slate-900" />
-                    <div className="bg-slate-900" />
-                    <div className="bg-slate-900" />
-                    <div className="bg-slate-900 col-span-2 row-span-2 rounded-sm" />
-                    <div className="bg-slate-900" />
-                    <div className="bg-slate-900" />
-                  </div>
-                </div>
+                {generatedPass.gate_pass_qr_token && (
+                  <QRCodeSVG className="my-4 mx-auto" size={180} marginSize={4}
+                    title="Visitor gate pass" value={generatedPass.gate_pass_qr_token} />
+                )}
 
                 <div className="flex items-center justify-center gap-4 text-xs font-mono">
                   <div>
@@ -349,7 +342,7 @@ export default function SocietyGatePassFunnelModal({
                   <div className="flex items-start gap-3">
                     <span className="text-2xl">🏡</span>
                     <div className="flex-1">
-                      <h4 className="text-sm font-bold text-foreground">Moving Out? Free Listing On eBroker</h4>
+                      <h4 className="text-sm font-bold text-foreground">Moving Out? Free Listing On Square29</h4>
                       <p className="text-xs text-muted-foreground mt-0.5">
                         Avoid high brokerage fees! List your flat at {generatedPass.society_name} directly with verified buyers & tenants.
                       </p>
@@ -379,7 +372,7 @@ export default function SocietyGatePassFunnelModal({
                         </div>
                       ) : (
                         <div className="mt-2.5 p-2 bg-success-soft text-success rounded-xl text-xs font-semibold flex items-center gap-2">
-                          <span>✓ Concierge request submitted! An eBroker specialist will assist your free listing.</span>
+                          <span>✓ Concierge request submitted! A Square29 specialist will assist your free listing.</span>
                         </div>
                       )}
                     </div>

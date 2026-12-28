@@ -49,6 +49,7 @@ const verifiedHttpsHosts = [
   "dev-ebroker.thewrteam.in",
   "*.thewrteam.in",
   "ebroker.wrteam.me",
+  "ebadmin.gograbe.in",
   "ebadmin.cc",
   "ebweb.cc",
   "*.amazonaws.com",
@@ -120,12 +121,22 @@ for (const envHost of mediaEnvHosts) {
 
 const nextConfig = {
   reactStrictMode: false,
+  poweredByHeader: false,
+  compress: true,
   swcMinify: true,
   compiler: {
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
   },
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
-  experimental: {},
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "react-icons",
+      "framer-motion",
+      "date-fns",
+      "recharts",
+    ],
+  },
   images: {
     remotePatterns,
     unoptimized: isStaticExport,
@@ -152,10 +163,6 @@ if (!isStaticExport && !isDev) {
           value: "SAMEORIGIN",
         },
         {
-          key: "X-XSS-Protection",
-          value: "1; mode=block",
-        },
-        {
           key: "Referrer-Policy",
           value: "strict-origin-when-cross-origin",
         },
@@ -166,6 +173,10 @@ if (!isStaticExport && !isDev) {
         {
           key: "Strict-Transport-Security",
           value: "max-age=31536000; includeSubDomains; preload",
+        },
+        {
+          key: "Content-Security-Policy",
+          value: "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests;",
         },
       ],
     },

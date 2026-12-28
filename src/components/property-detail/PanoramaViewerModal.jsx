@@ -1,9 +1,10 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, Globe, RotateCw, Maximize2, Compass } from "lucide-react";
+import { useAccessibleDialog } from "@/hooks/useAccessibleDialog";
 
 export default function PanoramaViewerModal({ isOpen, onClose, panoramaUrl, title }) {
-  const viewerRef = useRef(null);
+  const dialogRef = useAccessibleDialog(isOpen, onClose);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -48,16 +49,27 @@ export default function PanoramaViewerModal({ isOpen, onClose, panoramaUrl, titl
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-5xl h-[80vh] bg-neutral-900 rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-neutral-700">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="panorama-viewer-modal-title"
+        className="relative w-full max-w-5xl h-[80vh] bg-neutral-900 rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-neutral-700"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-neutral-900 border-b border-neutral-800 text-white">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-emerald-500/20 text-emerald-400 rounded-xl">
+            <div className="p-2 bg-primary/20 text-primary rounded-xl">
               <Globe className="w-5 h-5 animate-spin-slow" />
             </div>
             <div>
-              <h3 className="text-lg font-bold">{title || "360° Virtual Tour & Room Walkthrough"}</h3>
+              <h3 id="panorama-viewer-modal-title" className="text-lg font-bold">{title || "360° Virtual Tour & Room Walkthrough"}</h3>
               <p className="text-xs text-neutral-400">Drag to look around, scroll to zoom in/out</p>
             </div>
           </div>

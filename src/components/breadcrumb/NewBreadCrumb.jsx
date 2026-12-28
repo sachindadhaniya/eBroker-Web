@@ -70,7 +70,7 @@ const NewBreadcrumb = ({
       {/* Title Section */}
       {layout === "default" ? (
         <div className="container mx-auto px-4 md:px-6 xl:px-0 min-w-0">
-          <div className="flex flex-col items-start justify-center md:flex-row md:items-center md:justify-between py-8 gap-2 min-w-0 w-full">
+          <div className="flex flex-col items-start justify-center md:flex-row md:items-center md:justify-between py-4 gap-2 min-w-0 w-full">
             <div className={title ? "flex flex-col items-start gap-2 min-w-0 flex-1 max-w-full" : ""}>
               <h1
                 className="text-xl font-bold text-foreground sm:text-2xl sm:font-bold md:text-3xl truncate w-full"
@@ -122,7 +122,7 @@ const NewBreadcrumb = ({
           </div>
         </div>
       ) : (
-        <div className="container pb-6 pt-10 md:pt-12 min-w-0">
+        <div className="container py-3 md:py-4 min-w-0">
           <div className="flex items-center justify-between gap-3 sm:items-center min-w-0 w-full">
             {/* Breadcrumb Navigation */}
             <nav aria-label="Breadcrumb" className="order-1 min-w-0 flex-1 max-w-full">

@@ -79,7 +79,9 @@ export default function ProgrammaticSeoLocalityPage({
       {initialData?.schemas?.faq_page && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(initialData.schemas.faq_page) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(initialData.schemas.faq_page).replace(/</g, "\\u003c"),
+          }}
         />
       )}
 
@@ -87,7 +89,9 @@ export default function ProgrammaticSeoLocalityPage({
       {initialData?.schemas?.breadcrumb && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(initialData.schemas.breadcrumb) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(initialData.schemas.breadcrumb).replace(/</g, "\\u003c"),
+          }}
         />
       )}
 
