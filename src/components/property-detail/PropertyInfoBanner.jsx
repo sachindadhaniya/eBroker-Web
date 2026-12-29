@@ -34,9 +34,13 @@ const PropertyInfoBanner = ({ property }) => {
         ? t("sell")
         : resolvedListingType?.name || t(isRent ? "rent" : "sell");
 
+  const formattedPrice = String(
+    formatPrice(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property)) || ""
+  ).replace(/(\d)(Cr|Lac|L|K)\b/i, "$1 $2");
+
   return (
     <div className="mb-5 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card">
-      {/* Crisp Eyebrow Badge Row */}
+      {/* Crisp Eyebrow Badge Row — Sell / Rent / PG aligns right above Price */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/10 px-3 py-1">
@@ -67,17 +71,25 @@ const PropertyInfoBanner = ({ property }) => {
           <span className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-muted-foreground">
             {t("propertyId")} : {property?.id}
           </span>
+          {property?.post_created && (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <IoMdTime className="h-3.5 w-3.5" />
+              {property?.post_created}
+            </span>
+          )}
         </div>
-        {property?.post_created && (
-          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <IoMdTime className="h-4 w-4" />
-            <span>{property?.post_created}</span>
-          </div>
-        )}
+
+        {/* Listing Type Badge (Sell / Rent / PG) — sits directly above Price */}
+        <span
+          style={hasDynamicBadgeColors ? badgeStyle : undefined}
+          className={`status-badge shrink-0 !rounded-full !px-3.5 !py-1 !text-xs !font-bold ${hasDynamicBadgeColors ? "" : isRent ? "primaryRentBg primaryRentText" : "primarySellBg primarySellText"}`}
+        >
+          {badgeLabel}
+        </span>
       </div>
 
       {/* Editorial Title + High-Contrast Price Block */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h1 className="text-foreground text-2xl font-extrabold tracking-tight lg:text-3xl leading-tight">
             {capitalizeFirstLetter(property?.translated_title || property?.title)}
@@ -90,15 +102,9 @@ const PropertyInfoBanner = ({ property }) => {
           </div>
         </div>
 
-        <div className="w-full min-w-0 max-w-full md:w-fit flex flex-col items-start md:items-end gap-1.5 shrink-0">
-          <span
-            style={hasDynamicBadgeColors ? badgeStyle : undefined}
-            className={`status-badge ${hasDynamicBadgeColors ? "" : isRent ? "primaryRentBg primaryRentText" : "primarySellBg primarySellText"}`}
-          >
-            {badgeLabel}
-          </span>
-          <span className="min-w-0 [overflow-wrap:anywhere] text-brand dark:text-blue-400 text-2xl font-extrabold tracking-tight lg:text-3xl leading-none">
-            {formatPrice(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
+        <div className="w-full min-w-0 max-w-full md:w-fit flex flex-col items-start md:items-end shrink-0">
+          <span className="min-w-0 whitespace-nowrap text-brand dark:text-blue-400 text-2xl font-extrabold tracking-tight lg:text-3xl leading-tight">
+            {formattedPrice}
             {isRent &&
               (property?.rentduration || property?.rent_duration) && (
                 <span className="inline-block max-w-full ps-1 text-sm font-normal text-muted-foreground">

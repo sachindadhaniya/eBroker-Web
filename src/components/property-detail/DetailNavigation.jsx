@@ -92,7 +92,7 @@ export default function DetailNavigation({ data, isProject = false }) {
           key={id}
           type="button"
           onClick={() => scrollTo(id)}
-          className={`shrink-0 border-b-2 px-4 py-3 text-sm font-semibold transition-colors whitespace-nowrap ${
+          className={`shrink-0 border-b-2 px-4 py-3 text-sm font-semibold capitalize transition-colors whitespace-nowrap ${
             active === id
               ? "border-brand text-brand dark:text-blue-400"
               : "border-transparent text-muted-foreground hover:text-brand"

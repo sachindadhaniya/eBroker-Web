@@ -6,9 +6,12 @@ import { capitalizeFirstLetter } from "@/utils/helperFunction";
 import CardSvgIcon from "../cards/CardSvgIcon";
 import { LuMapPin } from "react-icons/lu";
 import ListingFacts from "../common/ListingFacts";
+import { useFormatPrice } from "@/hooks/useFormatPrice";
+import { getListingCurrencyCode, getListingCurrencySymbol } from "@/utils/listingCurrencyHelpers";
 
 const ProjectInfoBanner = ({ projectDetails }) => {
   const t = useTranslation();
+  const { formatPrice } = useFormatPrice();
 
   if (!projectDetails) return null;
 
@@ -22,6 +25,12 @@ const ProjectInfoBanner = ({ projectDetails }) => {
         return type;
     }
   };
+
+  const rawPrice = projectDetails?.price || projectDetails?.min_price;
+  const formattedPrice = rawPrice
+    ? String(formatPrice(rawPrice, getListingCurrencyCode(projectDetails), getListingCurrencySymbol(projectDetails)) || "").replace(/(\d)(Cr|Lac|L|K)\b/i, "$1 $2")
+    : "";
+  const statusLabel = getProjectTypeLabel(projectDetails?.type);
 
   const projectTitle = capitalizeFirstLetter(projectDetails?.translated_title || projectDetails?.title);
   const locationText = projectDetails?.location ? projectDetails?.location :
@@ -92,19 +101,25 @@ const ProjectInfoBanner = ({ projectDetails }) => {
               </div> : null}
 
             {projectDetails?.is_promoted && (
-              <span className="primaryBg flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-soft-xs md:text-sm">
-                <div className="h-4 w-4">{featuredIcon()}</div>
+              <span className="primaryBg flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-white shadow-soft-xs">
+                <div className="h-3.5 w-3.5">{featuredIcon()}</div>
                 <span className="min-w-0 [overflow-wrap:anywhere]">{t("featured")}</span>
+              </span>
+            )}
+
+            {statusLabel && (
+              <span className="shrink-0 rounded-full bg-brand/10 px-3.5 py-1 text-xs font-bold capitalize text-brand dark:text-blue-300 border border-brand/20">
+                {statusLabel}
               </span>
             )}
 
           </div>
         </div>
 
-        {/* Bold Editorial Title + Location */}
-        <div className="flex w-full min-w-0 flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        {/* Bold Editorial Title + Location + Optional Price */}
+        <div className="flex w-full min-w-0 flex-col justify-between gap-3 md:flex-row md:items-start">
           <div className="flex min-w-0 max-w-full flex-1 flex-col gap-1.5">
-            <h1 className="w-full break-words text-2xl font-extrabold tracking-tight leading-tight md:text-4xl" title={projectTitle}>
+            <h1 className="w-full break-words text-2xl font-extrabold tracking-tight leading-tight lg:text-3xl" title={projectTitle}>
               {projectTitle}
             </h1>
             {locationText && (
@@ -116,10 +131,18 @@ const ProjectInfoBanner = ({ projectDetails }) => {
               </div>
             )}
           </div>
+
+          {formattedPrice && (
+            <div className="w-full min-w-0 max-w-full md:w-fit flex flex-col items-start md:items-end shrink-0">
+              <span className="min-w-0 whitespace-nowrap text-brand dark:text-blue-400 text-2xl font-extrabold tracking-tight lg:text-3xl leading-tight">
+                {formattedPrice}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="mt-3 empty:hidden">
+      <div className="mt-4 border-t border-border pt-3 empty:hidden">
         <ListingFacts parameters={projectDetails.parameters} extra={[
           { label: t("totalLandArea"), value: projectDetails.total_land_area, unit: projectDetails.total_land_area_unit },
           { label: t("projectStatus"), value: getProjectTypeLabel(projectDetails.type) },
