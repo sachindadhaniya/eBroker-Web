@@ -65,7 +65,13 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
 
   const basePrice = Number(packageData.price || 0);
   const taxableAmount = Math.max(0, basePrice - couponDiscount);
-  const isInterstate = buyerState.toLowerCase().trim() !== 'gujarat';
+  const sellerState = billingConfig?.seller_state || 'Gujarat';
+  const isInterstate = buyerState.toLowerCase().trim() !== sellerState.toLowerCase().trim();
+  const durationDays = packageData.duration_days
+    ? Number(packageData.duration_days)
+    : packageData.duration
+      ? Math.ceil(Number(packageData.duration) / 24)
+      : 30;
 
   // Tax calculation:
   // In pre-GST mode: tax is 0.00%, do NOT add 18% GST to base price
@@ -183,7 +189,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
             <span className="font-semibold text-foreground">{packageData.name}</span>
             <span className="text-lg font-bold text-foreground">₹{basePrice.toLocaleString('en-IN')}</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Duration: {packageData.duration || 30} Days | Role: {packageData.user_type || 'General'}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Duration: {durationDays} Days | Role: {packageData.user_type || 'General'}</p>
         </div>
 
         {/* Coupon Code */}

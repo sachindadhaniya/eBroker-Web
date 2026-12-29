@@ -1,13 +1,14 @@
 import {
   createAllPaymentIntentApi,
   paymentTransactionFailApi,
-  verifyPaymentApi
+  verifyPaymentApi,
+  verifyRazorpayPaymentApi,
 } from "@/api/apiRoutes";
 import StripeCheckoutDialog from "./StripeCheckoutDialog";
 import { openCashfreeCheckout, openRazorpayCheckout } from "./sdkCheckouts";
 import { useTranslation } from "../context/TranslationContext";
 import toast from "react-hot-toast";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/utils/analytics";
 
 /**
@@ -57,9 +58,22 @@ const PaymentHandlers = ({
   const popupRef = useRef(null);
   const listenerRef = useRef(null);
   const cleanupListenerRef = useRef(null);
+  const successTimerRef = useRef(null);
+  const isMountedRef = useRef(true);
   const [processing, setProcessing] = useState(false);
   const pollCancelledRef = useRef(false);
   const [stripeSession, setStripeSession] = useState(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+        successTimerRef.current = null;
+      }
+    };
+  }, []);
 
   // Build payment params based on whether this is a pay-as-you-go or package purchase
   const getPaymentParams = (payment_method, overrideBillingMetadata = null) => {
@@ -151,7 +165,12 @@ const PaymentHandlers = ({
       // Promise.resolve(onPaymentSuccess(paymentMethod, transactionId)).catch((error) => {
       //   console.error("Error in onPaymentSuccess callback:", error);
       // });
-      setTimeout(() => {
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+      }
+      successTimerRef.current = setTimeout(() => {
+        successTimerRef.current = null;
+        if (!isMountedRef.current) return;
         try {
           onPaymentSuccess(paymentMethod, transactionId);
         } catch (error) {
@@ -191,9 +210,16 @@ const PaymentHandlers = ({
       popupRef.current.close();
     }
 
+    let expectedOrigin = process.env.NEXT_PUBLIC_API_URL;
+    try {
+      if (expectedOrigin) expectedOrigin = new URL(expectedOrigin).origin;
+    } catch {
+      // Keep raw env value as fallback
+    }
+
     // Create and attach the message listener before opening popup to avoid race conditions
     const messageListener = (event) => {
-      if (event.origin !== process.env.NEXT_PUBLIC_API_URL) {
+      if (event.origin !== expectedOrigin) {
         console.warn("Ignored postMessage from unknown origin:", event.origin);
         return;
       }
@@ -299,16 +325,47 @@ const PaymentHandlers = ({
 
   // A gateway's client-side result is not proof of payment, so the backend confirms it before we unlock anything.
   // Resolves true once verification settled, false if it was cancelled or errored.
-  const verifyAndFinish = async (paymentMethod, transactionId) => {
+  const verifyAndFinish = async (paymentMethod, transactionId, gatewayPayload = null) => {
     pollCancelledRef.current = false;
     updateLoading(true);
     try {
+      if (
+        paymentMethod === "razorpay" &&
+        gatewayPayload?.razorpay_payment_id &&
+        gatewayPayload?.razorpay_order_id &&
+        gatewayPayload?.razorpay_signature
+      ) {
+        const verifyRes = await verifyRazorpayPaymentApi({
+          payment_transaction_id: String(transactionId),
+          razorpay_payment_id: gatewayPayload.razorpay_payment_id,
+          razorpay_order_id: gatewayPayload.razorpay_order_id,
+          razorpay_signature: gatewayPayload.razorpay_signature,
+        });
+        if (pollCancelledRef.current) return false;
+        if (verifyRes && !verifyRes.error) {
+          finishSuccess(paymentMethod, transactionId);
+          return true;
+        }
+        if (verifyRes?.message) {
+          toast.error(verifyRes.message);
+          updateLoading(false);
+          notifyPaymentFailed(paymentMethod, transactionId);
+        } else {
+          finishFailure(paymentMethod, transactionId);
+        }
+        return true;
+      }
+
+      const verifyParams = {
+        payment_transaction_id: String(transactionId),
+        ...(gatewayPayload && typeof gatewayPayload === "object" ? gatewayPayload : {}),
+      };
       // Pending means the webhook hasn't landed yet, so keep checking until it settles or we give up
-      let res = await verifyPaymentApi({ payment_transaction_id: String(transactionId) });
+      let res = await verifyPaymentApi(verifyParams);
       for (let attempt = 0; attempt < VERIFY_MAX_POLLS && isVerifyPending(res); attempt++) {
         await new Promise((resolve) => setTimeout(resolve, VERIFY_POLL_INTERVAL_MS));
         if (pollCancelledRef.current) return false;
-        res = await verifyPaymentApi({ payment_transaction_id: String(transactionId) });
+        res = await verifyPaymentApi(verifyParams);
       }
       if (pollCancelledRef.current) return false;
 
@@ -341,13 +398,17 @@ const PaymentHandlers = ({
     // Drop the processing overlay so it doesn't sit behind the gateway's modal
     updateLoading(false);
     try {
-      const paid = await openCheckout(sdkPayload);
-      if (!paid) {
+      const paymentResult = await openCheckout(sdkPayload);
+      if (!paymentResult) {
         await cancelSdkPayment(paymentMethod, transactionId);
         return;
       }
       updateLoading(true);
-      await verifyAndFinish(paymentMethod, transactionId);
+      await verifyAndFinish(
+        paymentMethod,
+        transactionId,
+        typeof paymentResult === "object" ? paymentResult : null
+      );
     } catch (error) {
       console.error(`${paymentMethod} SDK error:`, error);
       toast.error(t("unexpectedErrorOccurred"));
@@ -438,6 +499,10 @@ const PaymentHandlers = ({
   const handleCashfreePayment = (meta = null) => handlePayment("cashfree", meta);
   const handlePhonepePayment = (meta = null) => handlePayment("phonepe", meta);
   const handleMidtransPayment = (meta = null) => handlePayment("midtrans", meta);
+  const handleEasebuzzPayment = (meta = null) => handlePayment("easebuzz", meta);
+  const handleInstamojoPayment = (meta = null) => handlePayment("instamojo", meta);
+  const handleJuspayPayment = (meta = null) => handlePayment("juspay", meta);
+  const handlePayglocalPayment = (meta = null) => handlePayment("payglocal", meta);
   // Plugin gateways (e.g. PayU) share the generic flow; the slug goes straight to payment_method, so no fixed list is checked
   const handlePluginPayment = (slug, meta = null) => handlePayment(slug, meta);
 
@@ -474,6 +539,10 @@ const PaymentHandlers = ({
     handleCashfreePayment,
     handlePhonepePayment,
     handleMidtransPayment,
+    handleEasebuzzPayment,
+    handleInstamojoPayment,
+    handleJuspayPayment,
+    handlePayglocalPayment,
     handlePluginPayment,
     cleanupListener,
   };

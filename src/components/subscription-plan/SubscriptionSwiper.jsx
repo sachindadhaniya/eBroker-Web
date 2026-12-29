@@ -174,6 +174,26 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
     (item) => item.type === "phonepe_gateway" && item.data === "1",
   );
 
+  // Check if Easebuzz gateway is active
+  const easebuzzActive = paymentSettingsdata.some(
+    (item) => item.type === "easebuzz_gateway" && item.data === "1",
+  );
+
+  // Check if Instamojo gateway is active
+  const instamojoActive = paymentSettingsdata.some(
+    (item) => item.type === "instamojo_gateway" && item.data === "1",
+  );
+
+  // Check if Juspay gateway is active
+  const juspayActive = paymentSettingsdata.some(
+    (item) => item.type === "juspay_gateway" && item.data === "1",
+  );
+
+  // Check if Payglocal gateway is active
+  const payglocalActive = paymentSettingsdata.some(
+    (item) => item.type === "payglocal_gateway" && item.data === "1",
+  );
+
   // Sample bank details - you should fetch this from your backend or settings
   const bankDetails = webSettings?.bank_details;
 
@@ -442,6 +462,18 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
       case "midtrans":
         if (midtransActive) handleMidtransPayment(billingMetadata);
         break;
+      case "easebuzz":
+        if (easebuzzActive) handleEasebuzzPayment(billingMetadata);
+        break;
+      case "instamojo":
+        if (instamojoActive) handleInstamojoPayment(billingMetadata);
+        break;
+      case "juspay":
+        if (juspayActive) handleJuspayPayment(billingMetadata);
+        break;
+      case "payglocal":
+        if (payglocalActive) handlePayglocalPayment(billingMetadata);
+        break;
       default:
         console.error("Unknown payment gateway:", selectedGateway);
     }
@@ -463,6 +495,10 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
     handleCashfreePayment,
     handlePhonepePayment,
     handleMidtransPayment,
+    handleEasebuzzPayment,
+    handleInstamojoPayment,
+    handleJuspayPayment,
+    handlePayglocalPayment,
     cleanupListener,
   } = PaymentHandlers({
     priceData,
@@ -500,7 +536,11 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
       FlutterwaveActive ||
       cashFreeActive ||
       phonepeActive ||
-      midtransActive
+      midtransActive ||
+      easebuzzActive ||
+      instamojoActive ||
+      juspayActive ||
+      payglocalActive
     );
   };
 
@@ -1258,6 +1298,10 @@ const SubscriptionSwiper = ({ isAgentSubscriptionSwiper = false, page = "", pane
           cashFreeActive={cashFreeActive}
           phonepeActive={phonepeActive}
           midtransActive={midtransActive}
+          easebuzzActive={easebuzzActive}
+          instamojoActive={instamojoActive}
+          juspayActive={juspayActive}
+          payglocalActive={payglocalActive}
           bankDetails={bankDetails}
           bankTransferActive={bankTransferActive}
           hasOnlinePayment={hasActiveOnlinePayment()}

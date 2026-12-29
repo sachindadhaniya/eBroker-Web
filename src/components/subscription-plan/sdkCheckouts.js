@@ -45,7 +45,12 @@ export const openRazorpayCheckout = async (payload) => {
         // Null in demo mode, where stored numbers are masked
         ...(payload.customer_phone ? { contact: payload.customer_phone } : {}),
       },
-      handler: () => resolve(true),
+      handler: (response) =>
+        resolve({
+          razorpay_payment_id: response?.razorpay_payment_id || "",
+          razorpay_order_id: response?.razorpay_order_id || "",
+          razorpay_signature: response?.razorpay_signature || "",
+        }),
       modal: { ondismiss: () => resolve(false) },
     };
     new window.Razorpay(options).open();

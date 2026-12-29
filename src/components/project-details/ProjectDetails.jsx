@@ -241,18 +241,19 @@ const ProjectDetails = () => {
     if (imageURL) {
       const initializePanorama = () => {
         const panoramaElement = document.getElementById("panorama");
-        if (panoramaElement) {
-          pannellum.viewer("panorama", {
+        if (panoramaElement && typeof window !== "undefined" && window.pannellum?.viewer) {
+          window.pannellum.viewer("panorama", {
             type: "equirectangular",
             panorama: imageURL,
             autoLoad: true,
           });
-        } else {
+        } else if (!panoramaElement) {
           console.error("Panorama element not found");
         }
       };
 
-      setTimeout(initializePanorama, 3000); // Slight delay to ensure the element is rendered
+      const timer = setTimeout(initializePanorama, 3000); // Slight delay to ensure the element is rendered
+      return () => clearTimeout(timer);
     }
   }, [imageURL]);
 

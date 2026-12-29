@@ -63,6 +63,10 @@ const PaymentSelectionModal = ({
   cashFreeActive,
   phonepeActive,
   midtransActive,
+  easebuzzActive,
+  instamojoActive,
+  juspayActive,
+  payglocalActive,
   priceData,
   CurrencySymbol,
   pluginGateways = []
@@ -442,6 +446,30 @@ const PaymentSelectionModal = ({
       name: "Midtrans",
       icon: midtransIcon,
       available: midtransActive,
+    },
+    {
+      id: "easebuzz",
+      name: "Easebuzz",
+      icon: null,
+      available: easebuzzActive,
+    },
+    {
+      id: "instamojo",
+      name: "Instamojo",
+      icon: null,
+      available: instamojoActive,
+    },
+    {
+      id: "juspay",
+      name: "Juspay",
+      icon: null,
+      available: juspayActive,
+    },
+    {
+      id: "payglocal",
+      name: "Payglocal",
+      icon: null,
+      available: payglocalActive,
     }
   ];
 

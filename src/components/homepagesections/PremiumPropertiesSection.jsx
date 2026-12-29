@@ -112,7 +112,7 @@ const PremiumPropertiesSection = ({
                             onMouseEnter={isMobile && displayData.length > 1 ? autoplayPlugin.current.stop : undefined}
                             onMouseLeave={isMobile && displayData.length > 1 ? autoplayPlugin.current.play : undefined}
                             onTouchStart={isMobile && displayData.length > 1 ? autoplayPlugin.current.stop : undefined}
-                            onTouchEnd={isMobile && displayData.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play, 3000) : undefined}
+                            onTouchEnd={isMobile && displayData.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play(), 3000) : undefined}
                             opts={{
                                 direction: isRtl ? "rtl" : "ltr",
                                 slidesToScroll: "auto",

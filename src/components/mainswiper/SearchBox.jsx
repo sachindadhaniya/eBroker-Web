@@ -211,7 +211,7 @@ const SearchBox = ({
 
     const handleApplyFiltersInternal = () => {
         // Call external apply handler
-        if (Number(resolvedMinPrice) > Number(resolvedMaxPrice)) {
+        if (resolvedMinPrice !== '' && resolvedMaxPrice !== '' && Number(resolvedMinPrice) > Number(resolvedMaxPrice)) {
             toast.error(t("minPriceGreaterThanMaxPrice"));
             return;
         }

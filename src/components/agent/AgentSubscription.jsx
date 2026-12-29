@@ -77,6 +77,18 @@ const AgentSubscription = ({ isUser = false }) => {
     const phonepeActive = paymentSettingsdata.some(
         (item) => item.type === "phonepe_gateway" && item.data === "1",
     );
+    const easebuzzActive = paymentSettingsdata.some(
+        (item) => item.type === "easebuzz_gateway" && item.data === "1",
+    );
+    const instamojoActive = paymentSettingsdata.some(
+        (item) => item.type === "instamojo_gateway" && item.data === "1",
+    );
+    const juspayActive = paymentSettingsdata.some(
+        (item) => item.type === "juspay_gateway" && item.data === "1",
+    );
+    const payglocalActive = paymentSettingsdata.some(
+        (item) => item.type === "payglocal_gateway" && item.data === "1",
+    );
 
     // Bank details
     const bankDetails = systemSettings?.bank_details;
@@ -197,12 +209,18 @@ const AgentSubscription = ({ isUser = false }) => {
             payStackActive ||
             payPalActive ||
             FlutterwaveActive ||
-            cashFreeActive
+            cashFreeActive ||
+            midtransActive ||
+            phonepeActive ||
+            easebuzzActive ||
+            instamojoActive ||
+            juspayActive ||
+            payglocalActive
         );
     };
 
     // Handle online payment selection — directly triggers the payment handler
-    const handleOnlinePayment = (selectedGateway) => {
+    const handleOnlinePayment = (selectedGateway, billingMetadata = null) => {
         setShowPaymentSelection(false);
 
         switch (selectedGateway) {
@@ -230,6 +248,18 @@ const AgentSubscription = ({ isUser = false }) => {
             case "phonepe":
                 if (phonepeActive) handlePhonepePayment();
                 break;
+            case "easebuzz":
+                if (easebuzzActive) handleEasebuzzPayment(billingMetadata);
+                break;
+            case "instamojo":
+                if (instamojoActive) handleInstamojoPayment(billingMetadata);
+                break;
+            case "juspay":
+                if (juspayActive) handleJuspayPayment(billingMetadata);
+                break;
+            case "payglocal":
+                if (payglocalActive) handlePayglocalPayment(billingMetadata);
+                break;
             default:
                 console.error("Unknown payment gateway:", selectedGateway);
         }
@@ -245,6 +275,10 @@ const AgentSubscription = ({ isUser = false }) => {
         handleCashfreePayment,
         handleMidtransPayment,
         handlePhonepePayment,
+        handleEasebuzzPayment,
+        handleInstamojoPayment,
+        handleJuspayPayment,
+        handlePayglocalPayment,
         cleanupListener,
     } = PaymentHandlers({
         priceData,
@@ -773,6 +807,10 @@ const AgentSubscription = ({ isUser = false }) => {
                     cashFreeActive={cashFreeActive}
                     midtransActive={midtransActive}
                     phonepeActive={phonepeActive}
+                    easebuzzActive={easebuzzActive}
+                    instamojoActive={instamojoActive}
+                    juspayActive={juspayActive}
+                    payglocalActive={payglocalActive}
                     hasOnlinePayment={hasActiveOnlinePayment()}
                     packageId={priceData?.id}
                     priceData={priceData}

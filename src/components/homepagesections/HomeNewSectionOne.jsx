@@ -101,7 +101,7 @@ const HomeNewSectionOne = ({ translated_title, title, data = [], buttonText = "E
                         onMouseEnter={isMobile && displayData.length > 1 ? autoplayPlugin.current.stop : undefined}
                         onMouseLeave={isMobile && displayData.length > 1 ? autoplayPlugin.current.play : undefined}
                         onTouchStart={isMobile && displayData.length > 1 ? autoplayPlugin.current.stop : undefined}
-                        onTouchEnd={isMobile && displayData.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play, 3000) : undefined}
+                        onTouchEnd={isMobile && displayData.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play(), 3000) : undefined}
                     >
                         <CarouselContent containerClassName={isMobile ? "py-4" : ""}>
                             {displayData.slice(0, 4).map((element) => (

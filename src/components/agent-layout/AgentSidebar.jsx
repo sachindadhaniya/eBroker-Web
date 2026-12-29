@@ -588,7 +588,7 @@ const AgentSidebar = ({ isMobile = false }) => {
                             </span>
 
                             {/* Text - Hidden when collapsed */}
-                            {(!sidebarState === "collapsed" || isMobile) && (
+                            {(sidebarState !== "collapsed" || isMobile) && (
                               <>
                                 <span className="flex-1 truncate text-left">
                                   {item.title}
@@ -649,11 +649,10 @@ const AgentSidebar = ({ isMobile = false }) => {
                         >
                           <button
                             onClick={(e) => {
-                              handleNavigation(fullUrl, item)
                               if (item.onClick) {
                                 e.preventDefault();
-                                item.onClick();
                               }
+                              handleNavigation(fullUrl, item);
                               if (sidebarIsMobile) {
                                 toggleSidebar();
                               }

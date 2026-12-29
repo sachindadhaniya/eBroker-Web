@@ -168,10 +168,21 @@ export default function MicroBoostModal({ isOpen, onClose, property, onSuccess }
         isOpen={Boolean(checkoutSku)}
         onClose={() => setCheckoutSku(null)}
         packageData={checkoutSku}
-        onSuccess={() => {
+        onSuccess={(checkoutRes) => {
           setCheckoutSku(null);
+          const paymentUrl =
+            checkoutRes?.payment_url || checkoutRes?.data?.payment_intent?.payment_url;
+          const sdkPayload =
+            checkoutRes?.sdk_payload || checkoutRes?.data?.payment_intent?.sdk_payload;
+          if (paymentUrl || sdkPayload || checkoutRes?.requires_payment) {
+            if (paymentUrl && typeof window !== "undefined") {
+              window.open(paymentUrl, "_blank", "noopener,noreferrer");
+            }
+            setSuccessMsg(t("Checkout initiated. Please complete payment to activate boost."));
+            return;
+          }
           setSuccessMsg(t("Boost payment completed!"));
-          if (onSuccess) onSuccess();
+          if (onSuccess) onSuccess(checkoutRes);
         }}
       />
     </>

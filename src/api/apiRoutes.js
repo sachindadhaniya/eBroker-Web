@@ -370,7 +370,11 @@ export const paymentTransactionFailApi = async ({
 };
 
 // Verify an SDK payment server-side via payment transaction details; the package is assigned by webhook/backend fulfillment
-export const verifyPaymentApi = async ({ payment_transaction_id = "" }) => {
+export const verifyPaymentApi = async ({
+  payment_transaction_id = "",
+  ...gatewayPayload
+} = {}) => {
+  void gatewayPayload;
   const res = await api.get(apiEndpoints.VERIFY_PAYMENT, {
     params: { limit: 20 },
   });
@@ -379,9 +383,9 @@ export const verifyPaymentApi = async ({ payment_transaction_id = "" }) => {
   const matchedTx = transactions.find(
     (tx) => String(tx?.id) === String(payment_transaction_id),
   );
-  const rawStatus = String(matchedTx?.payment_status || "").toLowerCase();
+  const rawStatus = String(matchedTx?.payment_status ?? "").toLowerCase();
   const normalizedStatus =
-    rawStatus === "success" || rawStatus === "succeeded"
+    rawStatus === "success" || rawStatus === "succeeded" || rawStatus === "1"
       ? "succeeded"
       : rawStatus === "failed"
         ? "failed"
@@ -394,6 +398,22 @@ export const verifyPaymentApi = async ({ payment_transaction_id = "" }) => {
       payment_transaction: matchedTx || null,
     },
   };
+};
+
+// Synchronously verify & settle a Razorpay SDK payment via server-side HMAC signature check
+export const verifyRazorpayPaymentApi = async ({
+  payment_transaction_id = "",
+  razorpay_payment_id = "",
+  razorpay_order_id = "",
+  razorpay_signature = "",
+}) => {
+  const res = await api.post(apiEndpoints.VERIFY_RAZORPAY_PAYMENT, {
+    payment_transaction_id: String(payment_transaction_id),
+    razorpay_payment_id,
+    razorpay_order_id,
+    razorpay_signature,
+  });
+  return res.data;
 };
 
 // 24. Get FAQs

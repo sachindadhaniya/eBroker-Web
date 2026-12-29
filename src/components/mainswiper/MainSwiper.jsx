@@ -312,7 +312,7 @@ const MainSwiper = ({ slides, showSwiper = true, showSearchBox = true }) => {
           onMouseEnter={sliderAutoplay && images.length > 1 ? autoplayPlugin.stop : undefined}
           onMouseLeave={sliderAutoplay && images.length > 1 ? autoplayPlugin.play : undefined}
           onTouchStart={sliderAutoplay && images.length > 1 ? autoplayPlugin.stop : undefined}
-          onTouchEnd={sliderAutoplay && images.length > 1 ? () => setTimeout(() => autoplayPlugin.play, 3000) : undefined}
+          onTouchEnd={sliderAutoplay && images.length > 1 ? () => setTimeout(() => autoplayPlugin.play(), 3000) : undefined}
           className={`w-full h-full relative [&>div]:!py-0 ${sliderStyle === "compact_banner" ? "rounded-3xl overflow-hidden shadow-xl" : ""}`}
         >
           <CarouselContent containerClassName={split ? "h-full" : undefined} className={split ? "h-full ml-0" : undefined}>

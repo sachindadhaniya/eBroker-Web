@@ -88,6 +88,7 @@ export const USER_REGISTER = "user-register";
 export const CHANGE_PROPERTY_STATUS = "change-property-status";
 export const PAYMENT_TRANSACTION_FAIL = "payment-transaction-fail";
 export const VERIFY_PAYMENT = "get_payment_details";
+export const VERIFY_RAZORPAY_PAYMENT = "verify-razorpay-payment";
 export const CHECK_PACKAGE_LIMIT = "check-package-limit";
 export const PACKAGE_FEATURE_QUOTAS = "package-feature-quotas";
 export const GET_FEATURED_DATA = "get-featured-data";

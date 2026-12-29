@@ -97,7 +97,7 @@ const HomeNewSectionFour = ({
               onMouseEnter={cards.length > 1 ? autoplayPlugin.current.stop : undefined}
               onMouseLeave={cards.length > 1 ? autoplayPlugin.current.play : undefined}
               onTouchStart={cards.length > 1 ? autoplayPlugin.current.stop : undefined}
-              onTouchEnd={cards.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play, 3000) : undefined}
+              onTouchEnd={cards.length > 1 ? () => setTimeout(() => autoplayPlugin.current.play(), 3000) : undefined}
             >
               <CarouselContent containerClassName={isMobile ? "py-4" : "md:!py-0"}>
                 {cards.map((property) => (
