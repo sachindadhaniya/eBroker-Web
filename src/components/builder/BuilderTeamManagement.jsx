@@ -6,8 +6,9 @@ import {
   CheckCircle, Briefcase, Building, Layers, AlertCircle
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { store } from "@/redux/store";
-import { getApiHost } from "@/utils/apiBase";
+import { useSelector } from "react-redux";
+import api from "@/api/axiosMiddleware";
+import { canAccessRole } from "@/utils/rbac";
 
 const BUILDER_ROLES = [
   { value: "BUILDER_ADMIN", label: "Builder Super Admin (Full Control)" },
@@ -29,6 +30,16 @@ export default function BuilderTeamManagement({ builderId }) {
   const [projectIdsInput, setProjectIdsInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const { data: userData, jwtToken, role: activeRole, activeTenant } = useSelector(
+    (state) => state.User || state.Auth || {}
+  );
+  const canManageTeam = canAccessRole(
+    userData,
+    ["builder", "builder_admin", "developer", "admin"],
+    activeRole,
+    activeTenant
+  );
+
   useEffect(() => {
     if (builderId) {
       fetchTeam();
@@ -36,23 +47,18 @@ export default function BuilderTeamManagement({ builderId }) {
   }, [builderId]);
 
   const fetchTeam = async () => {
-    const token = store.getState()?.User?.jwtToken;
-    if (!token) {
+    if (!jwtToken) {
       setTeam([]);
       setLoading(false);
       return;
     }
     setLoading(true);
     try {
-      const apiUrl = getApiHost();
-      const res = await fetch(`${apiUrl}/api/v1/builders/team?builder_id=${builderId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/json",
-        },
+      const res = await api.get("v1/builders/team", {
+        params: { builder_id: builderId },
       });
-      const json = await res.json();
-      if (!json.error && json.data) {
+      const json = res?.data;
+      if (!json?.error && json?.data) {
         setTeam(json.data);
       }
     } catch (err) {
@@ -69,46 +75,35 @@ export default function BuilderTeamManagement({ builderId }) {
       return;
     }
 
-    const token = store.getState()?.User?.jwtToken;
-    if (!token) {
+    if (!jwtToken) {
       toast.error("Please sign in to invite team members.");
       return;
     }
     setSubmitting(true);
     try {
-      const apiUrl = getApiHost();
-
       const projectIds = projectIdsInput
         ? projectIdsInput.split(",").map(id => parseInt(id.trim())).filter(id => !isNaN(id))
         : [];
 
-      const res = await fetch(`${apiUrl}/api/v1/builders/team/invite`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          builder_id: builderId,
-          identifier: identifier.trim(),
-          role: role,
-          project_ids: projectIds,
-        }),
+      const res = await api.post("v1/builders/team/invite", {
+        builder_id: builderId,
+        identifier: identifier.trim(),
+        role: role,
+        project_ids: projectIds,
       });
 
-      const json = await res.json();
-      if (!json.error) {
+      const json = res?.data;
+      if (!json?.error) {
         toast.success("Team member invited successfully!");
         setShowInviteModal(false);
         setIdentifier("");
         setProjectIdsInput("");
         fetchTeam();
       } else {
-        toast.error(json.message || "Failed to invite staff member");
+        toast.error(json?.message || "Failed to invite staff member");
       }
     } catch (err) {
-      toast.error("An error occurred during invitation");
+      toast.error(err?.response?.data?.message || err?.message || "An error occurred during invitation");
     } finally {
       setSubmitting(false);
     }
@@ -119,32 +114,25 @@ export default function BuilderTeamManagement({ builderId }) {
       return;
     }
 
-    const token = store.getState()?.User?.jwtToken;
-    if (!token) {
+    if (!jwtToken) {
       toast.error("Please sign in to revoke team member access.");
       return;
     }
 
     try {
-      const apiUrl = getApiHost();
-
-      const res = await fetch(`${apiUrl}/api/v1/builders/team/${staffId}?builder_id=${builderId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/json",
-        },
+      const res = await api.delete(`v1/builders/team/${staffId}`, {
+        params: { builder_id: builderId },
       });
 
-      const json = await res.json();
-      if (!json.error) {
+      const json = res?.data;
+      if (!json?.error) {
         toast.success("Staff member access revoked");
         fetchTeam();
       } else {
-        toast.error(json.message || "Failed to revoke access");
+        toast.error(json?.message || "Failed to revoke access");
       }
     } catch (err) {
-      toast.error("An error occurred while revoking staff");
+      toast.error(err?.response?.data?.message || err?.message || "An error occurred while revoking staff");
     }
   };
 
@@ -161,12 +149,14 @@ export default function BuilderTeamManagement({ builderId }) {
           </p>
         </div>
 
-        <button
-          onClick={() => setShowInviteModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition shadow-sm text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <UserPlus className="w-4 h-4" /> Invite Staff Member
-        </button>
+        {canManageTeam && (
+          <button
+            onClick={() => setShowInviteModal(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition shadow-sm text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <UserPlus className="w-4 h-4" /> Invite Staff Member
+          </button>
+        )}
       </div>
 
       {/* Staff List Table */}
@@ -202,7 +192,7 @@ export default function BuilderTeamManagement({ builderId }) {
                   <td className="py-3 px-4">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
                       <Shield className="w-3 h-3" />
-                      {member.role.replace("BUILDER_", "").replace("_", " ")}
+                      {String(member.role || "").replace("BUILDER_", "").replaceAll("_", " ") || "MEMBER"}
                     </span>
                   </td>
                   <td className="py-3 px-4 text-xs text-muted-foreground">
@@ -224,7 +214,7 @@ export default function BuilderTeamManagement({ builderId }) {
                     </span>
                   </td>
                   <td className="py-3 px-4 text-end">
-                    {member.status === "ACTIVE" && (
+                    {canManageTeam && member.status === "ACTIVE" && (
                       <button
                         onClick={() => handleRevoke(member.id)}
                         className="p-1.5 text-muted-foreground hover:text-destructive rounded-lg hover:bg-destructive/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

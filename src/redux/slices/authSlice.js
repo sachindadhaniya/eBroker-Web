@@ -5,6 +5,8 @@ const initialState = {
   loading: false,
   jwtToken: "",
   role: "user",
+  permissions: null,
+  capabilities: null,
   activeTenant: {
     type: null, // 'builder' or 'agency'
     id: null,
@@ -42,6 +44,8 @@ const authSlice = createSlice({
       state.loading = false;
       state.jwtToken = "";
       state.role = "user";
+      state.permissions = null;
+      state.capabilities = null;
       state.activeTenant = {
         type: null,
         id: null,
@@ -77,10 +81,29 @@ const authSlice = createSlice({
         name: null,
         role: null
       };
+    },
+    setPermissions: (state, action) => {
+      const val = action.payload?.data !== undefined ? action.payload.data : action.payload;
+      state.permissions = val && typeof val === "object" ? val : null;
+    },
+    setCapabilities: (state, action) => {
+      const val = action.payload?.data !== undefined ? action.payload.data : action.payload;
+      state.capabilities = val && typeof val === "object" ? val : null;
     }
   },
 });
 
-export const { setAuth, setLoading, setJWTToken, updateUserProfile, logout, setRole, setActiveTenant, clearActiveTenant } = authSlice.actions;
+export const {
+  setAuth,
+  setLoading,
+  setJWTToken,
+  updateUserProfile,
+  logout,
+  setRole,
+  setActiveTenant,
+  clearActiveTenant,
+  setPermissions,
+  setCapabilities,
+} = authSlice.actions;
 
 export default authSlice.reducer;

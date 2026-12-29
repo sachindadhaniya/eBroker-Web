@@ -41,9 +41,9 @@ module.exports = {
 			},
 			colors: {
 				brand: {
-					DEFAULT: '#0453FB',
-					dark: '#0346D8',
-					light: '#6B9DFF',
+					DEFAULT: 'hsl(var(--primary) / <alpha-value>)',
+					dark: 'hsl(var(--primary-dark) / <alpha-value>)',
+					light: 'hsl(var(--primary-light) / <alpha-value>)',
 				},
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',

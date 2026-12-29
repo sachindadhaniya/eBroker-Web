@@ -38,7 +38,7 @@ function BuilderLayout({ children }) {
 
 export default withRoleGuard(
   BuilderLayout,
-  ["builder", "builder_team", "developer", "admin"],
+  ["builder", "developer", "admin"],
   "/"
 );
 

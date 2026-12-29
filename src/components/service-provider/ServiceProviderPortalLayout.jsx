@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
+import { useHasRehydrated } from "@/hooks/useHasRehydrated";
 import Layout from "@/components/layout/Layout";
 import { useTranslation } from "@/components/context/TranslationContext";
 import {
@@ -25,8 +26,16 @@ export default function ServiceProviderPortalLayout({
   const rawT = useTranslation();
   const t = (label) => (typeof rawT === "function" ? rawT(label) : label);
 
+  const hasRehydrated = useHasRehydrated();
   const jwtToken = useSelector((state) => state?.User?.jwtToken);
   const currentPath = (router?.pathname || "").split("?")[0];
+  const providerStatus = String(
+    dashboard?.provider?.status || dashboard?.provider?.verification_status || ""
+  )
+    .trim()
+    .toLowerCase();
+  const isProviderBlocked =
+    providerStatus === "rejected" || providerStatus === "suspended";
 
   const navLinks = [
     {
@@ -83,7 +92,11 @@ export default function ServiceProviderPortalLayout({
             </Link>
           </div>
 
-          {!jwtToken ? (
+          {!hasRehydrated ? (
+            <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center shadow-sm max-w-lg mx-auto my-8 text-xs text-slate-500">
+              {t("Loading workspace...")}
+            </div>
+          ) : !jwtToken ? (
             <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center shadow-sm space-y-4 max-w-lg mx-auto my-8">
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 mx-auto">
                 <LogIn className="w-6 h-6" />
@@ -121,6 +134,32 @@ export default function ServiceProviderPortalLayout({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
               >
                 {t("Register as Provider")}
+              </Link>
+            </div>
+          ) : !loading && dashboard && isProviderBlocked ? (
+            <div className="rounded-2xl bg-white border border-rose-200 p-10 text-center shadow-sm space-y-4 max-w-lg mx-auto my-8">
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 mx-auto">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <h2 className="text-lg font-bold text-slate-900">
+                {providerStatus === "suspended"
+                  ? t("Provider Account Suspended")
+                  : t("Provider Application Rejected")}
+              </h2>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {providerStatus === "suspended"
+                  ? t(
+                      "Your service provider account has been suspended. Please contact support to restore access."
+                    )
+                  : t(
+                      "Your service provider application was rejected. Review your submission or contact support for details."
+                    )}
+              </p>
+              <Link
+                href="/home-services"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+              >
+                {t("Return to Home Services Marketplace")}
               </Link>
             </div>
           ) : (

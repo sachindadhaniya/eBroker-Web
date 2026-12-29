@@ -4,8 +4,15 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { useDispatch, useSelector } from "react-redux";
 import { getWorkspaceContextApi, switchWorkspaceApi } from "@/api/apiRoutes";
-import { setRole, setActiveTenant } from "@/redux/slices/authSlice";
+import {
+  setRole,
+  setActiveTenant,
+  clearActiveTenant,
+  setPermissions,
+  setCapabilities,
+} from "@/redux/slices/authSlice";
 import { getLockedExclusiveRole } from "@/utils/roleExclusivity";
+import { isSuperAdmin as checkIsSuperAdmin } from "@/utils/rbac";
 import { useTranslation } from "../context/TranslationContext";
 import toast from "react-hot-toast";
 import { 
@@ -125,6 +132,19 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
           if (res.data.active_role) {
             dispatch(setRole({ data: res.data.active_role.toLowerCase() }));
           }
+          if (res.data.active_tenant) {
+            dispatch(setActiveTenant(res.data.active_tenant));
+          } else if (
+            ["BUYER", "OWNER"].includes(String(res.data.active_role || "").toUpperCase())
+          ) {
+            dispatch(clearActiveTenant());
+          }
+          if (res.data.permissions && typeof res.data.permissions === "object") {
+            dispatch(setPermissions(res.data.permissions));
+          }
+          if (res.data.capabilities && typeof res.data.capabilities === "object") {
+            dispatch(setCapabilities(res.data.capabilities));
+          }
         }
       })
       .catch((err) => {
@@ -141,16 +161,7 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
   }
 
   // Super Admin has universal cross-role access to all workspaces
-  const isSuperAdmin = Boolean(
-    userData?.is_super_admin ||
-    userData?.type === "admin" ||
-    userData?.type === 0 ||
-    userData?.type === "0" ||
-    userData?.role === "super_admin" ||
-    userData?.role === "Super Admin" ||
-    userData?.role === "ADMIN" ||
-    userData?.role === "SUPER_ADMIN"
-  );
+  const isSuperAdmin = checkIsSuperAdmin(userData);
 
   // Single-role exclusivity: always allow BUYER + at most ONE exclusive workspace (Super Admin gets all)
   const lockedRole = getLockedExclusiveRole(userData);
@@ -186,7 +197,7 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
           : upper;
     if (canonical && !seen.has(canonical)) {
       seen.add(canonical);
-      availableRoles.push(upper === "BUILDER" ? "BUILDER" : canonical);
+      availableRoles.push(canonical);
     }
   });
 
@@ -226,12 +237,15 @@ export default function WorkspaceRoleSwitcher({ isMobile = false }) {
         dispatch(setRole({ data: targetRole.toLowerCase() }));
         if (res.data?.tenant) {
           dispatch(setActiveTenant(res.data.tenant));
+        } else if (targetRole === "BUYER" || targetRole === "OWNER") {
+          dispatch(clearActiveTenant());
         }
 
         // Update local context
         setContextData((prev) => ({
           ...prev,
           active_role: targetRole,
+          active_tenant: res.data?.tenant || (targetRole === "BUYER" || targetRole === "OWNER" ? null : prev?.active_tenant),
         }));
 
         setIsOpen(false);

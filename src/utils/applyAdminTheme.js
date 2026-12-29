@@ -77,6 +77,11 @@ export function applyAdminTheme(data) {
     );
   }
 
+  const hoverHsl = hexToHslTriplet(hoverColor);
+  if (hoverHsl) {
+    root.style.setProperty("--primary-dark", hoverHsl.triplet);
+  }
+
   root.style.setProperty("--header-bg", headerBg);
   root.style.setProperty("--header-text", headerText);
   if (headerBorder) root.style.setProperty("--header-border", headerBorder);

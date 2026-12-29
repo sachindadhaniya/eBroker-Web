@@ -1,3 +1,5 @@
+import { isSuperAdmin } from "./rbac.js";
+
 export const EXCLUSIVE_ROLE_LABELS = {
   owner: "Owner",
   agent: "Agent",
@@ -27,16 +29,7 @@ export function getLockedExclusiveRole(userData) {
   if (!userData) return null;
 
   // Super Admin has universal access and is never locked to a single role
-  if (
-    userData.is_super_admin ||
-    userData.type === "admin" ||
-    userData.type === 0 ||
-    userData.type === "0" ||
-    userData.role === "super_admin" ||
-    userData.role === "Super Admin" ||
-    userData.role === "ADMIN" ||
-    userData.role === "SUPER_ADMIN"
-  ) {
+  if (isSuperAdmin(userData)) {
     return null;
   }
 
@@ -83,16 +76,7 @@ export function getLockedExclusiveRole(userData) {
 
 export function canAccessRoleProgram(userData, targetRole) {
   // Super Admin can access, add, edit, and delete across every role program
-  if (
-    userData?.is_super_admin ||
-    userData?.type === "admin" ||
-    userData?.type === 0 ||
-    userData?.type === "0" ||
-    userData?.role === "super_admin" ||
-    userData?.role === "Super Admin" ||
-    userData?.role === "ADMIN" ||
-    userData?.role === "SUPER_ADMIN"
-  ) {
+  if (isSuperAdmin(userData)) {
     return true;
   }
 

@@ -21,6 +21,7 @@ import {
 import FirebaseData from "@/utils/Firebase";
 import Swal from "sweetalert2";
 import withAuth from "../HOC/withAuth";
+import { isSuperAdmin } from "@/utils/rbac";
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
 import toast from "react-hot-toast";
 
@@ -257,11 +258,11 @@ const VerticleLayout = ({ children }) => {
             return;
         }
 
-        // if (!isAgentFormPending && !isApprovedAgent) {
-        //     toast.error(t("pleaseSwitchToAgent"));
-        //     router.replace("/");
-        //     return;
-        // }
+        if (!isAgentFormPending && !isApprovedAgent && !isSuperAdmin(userData)) {
+            toast.error(t("pleaseSwitchToAgent"));
+            router.replace("/");
+            return;
+        }
 
         if (isApprovedAgent && currentRole !== "agent") {
             dispatch(setRole({ data: "agent" }));

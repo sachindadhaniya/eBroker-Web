@@ -2,47 +2,10 @@ import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
+import { useHasRehydrated } from "@/hooks/useHasRehydrated";
+import { canAccessRole } from "@/utils/rbac";
 
 const EMPTY_ROLES = [];
-
-function resolveUserRoles(userData, activeRole, activeTenant) {
-  const userRoles = new Set();
-
-  if (activeRole && typeof activeRole === "string") {
-    const normalized = activeRole.trim().toLowerCase();
-    userRoles.add(normalized);
-    if (normalized === "developer") userRoles.add("builder");
-    if (normalized === "builder") userRoles.add("developer");
-  }
-
-  if (userData?.is_agent) userRoles.add("agent");
-  if (userData?.is_builder) {
-    userRoles.add("builder");
-    userRoles.add("developer");
-  }
-  if (userData?.is_builder_team) userRoles.add("builder_team");
-  if (userData?.is_owner || userData?.has_properties || (userData?.properties_count && userData.properties_count > 0)) {
-    userRoles.add("owner");
-  }
-  if (userData?.is_agency || userData?.agency_id || activeTenant?.type?.toLowerCase() === "agency") {
-    userRoles.add("agency");
-  }
-  if (activeTenant?.type) {
-    const tenantType = activeTenant.type.trim().toLowerCase();
-    userRoles.add(tenantType);
-    if (tenantType === "developer") userRoles.add("builder");
-    if (tenantType === "builder") userRoles.add("developer");
-  }
-  if (userData?.role && typeof userData.role === "string") {
-    userRoles.add(userData.role.trim().toLowerCase());
-  }
-  if (!userData?.is_builder && !userData?.is_agent && !userData?.is_agency && !userData?.is_builder_team) {
-    userRoles.add("buyer");
-    userRoles.add("user");
-  }
-
-  return userRoles;
-}
 
 /**
  * Higher Order Component (HOC) for role-based and tenant-aware route protection.
@@ -54,6 +17,7 @@ function resolveUserRoles(userData, activeRole, activeTenant) {
 export default function withRoleGuard(WrappedComponent, allowedRoles = EMPTY_ROLES, redirectTo = "/") {
   return function ProtectedRoute(props) {
     const router = useRouter();
+    const hasRehydrated = useHasRehydrated();
     const { jwtToken, data: userData, role: activeRole, activeTenant } = useSelector(
       (state) => state.User || state.Auth || {}
     );
@@ -61,13 +25,11 @@ export default function withRoleGuard(WrappedComponent, allowedRoles = EMPTY_ROL
 
     const hasPermission = useMemo(() => {
       if (!jwtToken) return false;
-      if (!allowedRoles || allowedRoles.length === 0) return true;
-      const userRoles = resolveUserRoles(userData, activeRole, activeTenant);
-      return allowedRoles.some((role) => userRoles.has(role.toLowerCase()));
-    }, [jwtToken, userData, activeRole, activeTenant]);
+      return canAccessRole(userData, allowedRoles, activeRole, activeTenant);
+    }, [jwtToken, userData, activeRole, activeTenant, allowedRoles]);
 
     useEffect(() => {
-      if (!router.isReady) return;
+      if (!router.isReady || !hasRehydrated) return;
 
       if (!jwtToken) {
         if (!toastShownRef.current) {
@@ -88,10 +50,10 @@ export default function withRoleGuard(WrappedComponent, allowedRoles = EMPTY_ROL
       }
 
       toastShownRef.current = false;
-    }, [jwtToken, hasPermission, router]);
+    }, [jwtToken, hasPermission, hasRehydrated, router, redirectTo]);
 
-    // Never render protected content while unauthenticated or unauthorized
-    if (!jwtToken || !hasPermission) {
+    // Never render protected content while rehydrating, unauthenticated, or unauthorized
+    if (!hasRehydrated || !jwtToken || !hasPermission) {
       return null;
     }
 

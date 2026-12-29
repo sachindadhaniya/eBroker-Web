@@ -29,7 +29,7 @@ import ShareDialog from "../reusable-components/ShareDialog";
 import { BiSolidErrorAlt } from "react-icons/bi";
 import SimilarPropertySlider from "./SimilarPropertySlider";
 import { PropertyDetailSkeleton } from "../skeletons/property-skeletons";
-import { Calendar, CreditCard, Lock, Calculator, Smartphone, Users, Map, AlertTriangle, ArrowRight } from "lucide-react";
+import { Calendar, CreditCard, Lock, Calculator, Smartphone, Users, Map, AlertTriangle, ArrowRight, Globe } from "lucide-react";
 import { isSupported } from "firebase/messaging";
 import { capitalizeFirstLetter, showLoginSwal } from "@/utils/helperFunction";
 import LightBox from "./LightBox";
@@ -771,14 +771,16 @@ const PropertyDetails = () => {
 
               {/* 360° Virtual Tour & Video Walkthrough Showcase */}
               {(imageURL || propertyDetails?.virtual_tour_url || propertyDetails?.video_link) && (
-                <div className="bg-card border border-border shadow-card mb-6 flex flex-col rounded-2xl overflow-hidden">
+                <div id="detail-tour" className="scroll-mt-28 bg-card border border-border shadow-card mb-6 flex flex-col rounded-2xl overflow-hidden">
                   <div className="text-foreground border-b border-border p-5 text-base font-bold md:text-xl flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">🌐</span>
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/10 text-brand dark:text-blue-400">
+                        <Globe className="h-4 w-4" />
+                      </span>
                       <span>{t("virtualTour") || "Virtual Tour & Video Walkthrough"}</span>
                     </div>
                     {propertyDetails?.virtual_tour_url && (
-                      <span className="text-xs bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                      <span className="text-xs bg-brand/10 text-brand dark:text-blue-300 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                         360° Interactive
                       </span>
                     )}
@@ -786,16 +788,16 @@ const PropertyDetails = () => {
                   <div className="p-5 flex flex-col gap-4">
                     {/* Interactive 360 Virtual Tour (Matterport, Kuula, or direct embed) */}
                     {propertyDetails?.virtual_tour_url || imageURL ? (
-                      <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner bg-neutral-900 flex flex-col items-center justify-center p-6 text-center group cursor-pointer" onClick={() => setShowPanoramaModal(true)}>
-                        <div className="absolute inset-0 bg-cover bg-center opacity-40 group-hover:scale-105 transition duration-500" style={{ backgroundImage: `url(${imageURL || propertyDetails?.image})` }}></div>
-                        <div className="absolute inset-0 bg-black/50"></div>
+                      <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner bg-slate-900 flex flex-col items-center justify-center p-6 text-center group cursor-pointer" onClick={() => setShowPanoramaModal(true)}>
+                        <div className="absolute inset-0 bg-cover bg-center opacity-45 group-hover:scale-105 transition duration-500" style={{ backgroundImage: `url(${imageURL || propertyDetails?.image})` }}></div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/30"></div>
                         <div className="relative z-10 flex flex-col items-center space-y-3">
-                          <div className="w-14 h-14 rounded-full bg-emerald-600/90 text-white flex items-center justify-center shadow-lg group-hover:bg-emerald-500 transition">
-                            <span className="text-2xl">🌐</span>
+                          <div className="w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center shadow-lg ring-4 ring-white/20 group-hover:bg-brand-dark transition">
+                            <Globe className="h-6 w-6" />
                           </div>
                           <h4 className="text-white font-bold text-lg md:text-xl">Launch 360° Immersive Virtual Tour</h4>
-                          <p className="text-xs text-neutral-300 max-w-md">Explore room-by-room walkthroughs and 360-degree interactive panoramas in high definition.</p>
-                          <button className="mt-2 px-5 py-2.5 bg-white text-neutral-900 font-semibold text-xs rounded-xl shadow hover:bg-emerald-50 transition">
+                          <p className="text-xs text-slate-200 max-w-md">Explore room-by-room walkthroughs and 360-degree interactive panoramas in high definition.</p>
+                          <button className="mt-2 px-5 py-2.5 bg-white text-slate-900 font-semibold text-xs rounded-xl shadow hover:bg-blue-50 transition">
                             Open 360° Explorer
                           </button>
                         </div>
@@ -850,10 +852,10 @@ const PropertyDetails = () => {
               {propertyDetails && (
                 <div className="mb-6 space-y-6">
                   {/* Houzez-Parity Schedule a Tour Widget */}
-                  <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 sm:p-5 text-foreground shadow-soft-xs">
+                  <div className="rounded-2xl border border-brand/25 bg-brand/5 p-4 sm:p-5 text-foreground shadow-soft-xs">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div>
-                        <span className="inline-block rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                        <span className="inline-block rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand dark:text-blue-300">
                           Tour This Property
                         </span>
                         <h4 className="text-sm font-bold text-foreground mt-1">Schedule an In-Person or Live Video Walkthrough</h4>
@@ -869,7 +871,7 @@ const PropertyDetails = () => {
                           setCurrentStep(2);
                           setShowAppointmentModal(true);
                         }}
-                        className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-soft-xs hover:bg-emerald-700 transition inline-flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-white shadow-soft-xs hover:bg-brand-dark transition inline-flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Calendar className="w-4 h-4" />
                         <span>Schedule Showing</span>
@@ -906,7 +908,7 @@ const PropertyDetails = () => {
 
               {/* 4. Price, Valuation & Financing */}
               {propertyDetails && (
-                <div className="mt-6 mb-6 space-y-6">
+                <div id="detail-financials" className="scroll-mt-28 mt-6 mb-6 space-y-6">
                   <div className="flex flex-wrap items-center gap-3">
                     <BuyAbilityBadge propertyPrice={propertyDetails?.price} />
                   </div>
@@ -985,7 +987,7 @@ const PropertyDetails = () => {
 
               {/* 7. Social Proof & Contextual Marketplace */}
               {propertyDetails && (
-                <div className="mb-6 space-y-6">
+                <div id="detail-reviews" className="scroll-mt-28 mb-6 space-y-6">
                   {isModuleVisible('reviews', Boolean(userCurrentId)) && (
                     <PropertyReviewsSection propertyId={propertyDetails?.id} propertyTitle={propertyDetails?.title} />
                   )}

@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { beforeLogoutApi, getCustomPagesApi } from "@/api/apiRoutes";
 import Logo from "@/assets/logo.png";
+import WhiteLogo from "@/assets/whitelogo.png";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { useHasRehydrated } from "@/hooks/useHasRehydrated";
 import { useSSRSafeLocation } from "@/hooks/useSSRSafeLocation";
@@ -97,14 +98,37 @@ const activeLang = useActiveLocale();
   const FcmToken = useSelector((state) => state.WebSetting?.fcmToken);
   const userData = useSelector((state) => state.User?.data);
   // Both queries start undefined identically on server and first client render, avoiding the redux-persist rehydration mismatch a direct Redux read would cause.
-  const webSettings = useQuery(webSettingsQueryDef()).data;
+  const hasRehydrated = useHasRehydrated();
+  const webSettingsQueryData = useQuery(webSettingsQueryDef()).data;
+  const reduxWebSettings = useSelector((state) => state.WebSetting?.data);
+  const webSettings = webSettingsQueryData || (hasRehydrated ? reduxWebSettings : null);
+  const [cachedHeaderStyle, setCachedHeaderStyle] = useState(null);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("s29_header_style");
+      if (saved) setCachedHeaderStyle(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+  useEffect(() => {
+    const key = webSettingsQueryData?.web_header_style || (hasRehydrated ? reduxWebSettings?.web_header_style : null);
+    if (key) {
+      setCachedHeaderStyle(key);
+      try {
+        window.localStorage.setItem("s29_header_style", key);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, [webSettingsQueryData?.web_header_style, reduxWebSettings?.web_header_style, hasRehydrated]);
   const countries = useQuery(countriesQueryDef()).data || reduxCountries || [];
   // languages/defaultLang are also sourced from webSettingsQuery (see Layout.jsx's own dispatch) — reading them here directly instead of via Redux's LanguageSettings avoids the same rehydration mismatch.
   const languages = webSettings?.languages || [];
   const defaultLang = webSettings?.default_language;
   const currentLang = activeLang || defaultLang;
   const isStickyNavbar = webSettings?.sticky_navbar_enabled !== "0" && webSettings?.sticky_navbar_enabled !== false;
-  const headerStyleKey = webSettings?.web_header_style || "option_21";
+  const headerStyleKey = webSettings?.web_header_style || cachedHeaderStyle || "option_21";
   const headerCfg = useMemo(() => {
     const configured = getHeaderStyleConfig(headerStyleKey);
     const customBg = webSettings?.main_header_bg_color || webSettings?.header_background_color;
@@ -984,11 +1008,15 @@ const activeLang = useActiveLocale();
                 />
                 <Link href={logoHref} title="Home" className="shrink-0 block min-w-[112px] xl:min-w-[124px]" onClick={() => dispatch(setLockedFilter(null))}>
                   <ImageWithPlaceholder
-                    src={webSettings?.web_logo ? webSettings?.web_logo : Logo}
+                    src={
+                      headerCfg.isDark
+                        ? (webSettings?.web_footer_logo || WhiteLogo)
+                        : (webSettings?.web_logo || Logo)
+                    }
                     alt="logo"
                     width={176}
                     height={56}
-                    className={`w-28 h-9 md:w-32 md:h-10 aspect-[176/56] object-contain ${headerCfg.isDark ? "brightness-0 invert" : ""}`}
+                    className="w-28 h-9 md:w-32 md:h-10 aspect-[176/56] object-contain"
                     priority={true}
                   />
                 </Link>

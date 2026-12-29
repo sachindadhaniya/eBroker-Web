@@ -23,6 +23,8 @@ import { useRouteLocale } from "@/hooks/useRouteLocale";
 import { useSiteDefaultLanguage } from "@/hooks/useSiteDefaultLanguage";
 import { buildLocalizedPath } from "@/utils/buildLocalizedPath";
 import { staticLocaleArgs } from "@/utils/staticLocaleArgs";
+import { isSuperAdmin } from "@/utils/rbac";
+import { canAccessRoleProgram } from "@/utils/roleExclusivity";
 
 export default function UserDropDown({ user, handleLogout, onClose }) {
     const t = useTranslation();
@@ -228,7 +230,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
 
             {/* Quick Multi-Role Portal Navigation */}
             <div className="px-3 md:px-4 py-2 border-b newBorderColor flex flex-wrap gap-1.5 flex-shrink-0">
-                {(userData?.is_super_admin || userData?.is_owner || userData?.is_owner_locked) && (
+                {((isSuperAdmin(userData) || userData?.is_owner || userData?.is_owner_locked) && canAccessRoleProgram(userData, "owner")) && (
                     <button
                         className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-info/10 text-info hover:bg-info/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/owner/dashboard")); }}
@@ -236,7 +238,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                         Owner Hub
                     </button>
                 )}
-                {(userData?.is_super_admin || userData?.is_agent || isAgent) && (
+                {((isSuperAdmin(userData) || userData?.is_agent || isAgent) && canAccessRoleProgram(userData, "agent")) && (
                     <button
                         className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/agent/dashboard")); }}
@@ -244,7 +246,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                         Agent CRM
                     </button>
                 )}
-                {(userData?.is_super_admin || userData?.is_agency || userData?.become_agency_status === "approved") && (
+                {((isSuperAdmin(userData) || userData?.is_agency || userData?.become_agency_status === "approved") && canAccessRoleProgram(userData, "agency")) && (
                     <button
                         className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/agency/dashboard")); }}
@@ -252,7 +254,7 @@ export default function UserDropDown({ user, handleLogout, onClose }) {
                         Agency Portal
                     </button>
                 )}
-                {(userData?.is_super_admin || userData?.is_builder || userData?.become_builder_status === "approved") && (
+                {((isSuperAdmin(userData) || userData?.is_builder || userData?.become_builder_status === "approved") && canAccessRoleProgram(userData, "builder")) && (
                     <button
                         className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-warning/15 text-warning hover:bg-warning/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => { onClose?.(); router.push(getLocalizedHref("/builder/dashboard")); }}

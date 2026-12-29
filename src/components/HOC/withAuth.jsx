@@ -5,6 +5,7 @@ import Loader from "@/components/ui/loaders/Loader";
 import { useTranslation } from "@/components/context/TranslationContext";
 import { useAuthStatus } from '@/hooks/useAuthStatus';
 import { useSelector } from 'react-redux';
+import { useHasRehydrated } from "@/hooks/useHasRehydrated";
 import toast from "react-hot-toast";
 
 // Base private routes without dynamic slugs
@@ -13,7 +14,10 @@ const PRIVATE_ROUTES = [
     "/agent",
     "/agency",
     "/builder",
+    "/builder-team",
+    "/owner",
     "/owner/dashboard",
+    "/my-booked-home",
     "/service-provider",
     "/my-property",
     "/my-project",
@@ -21,15 +25,39 @@ const PRIVATE_ROUTES = [
     "/become-agent-form",
     "/become-agent",
     "/become-agency-form",
+    "/become-agency",
     "/become-builder-form",
+    "/become-builder",
     "/developer/crm",
     "/developer/dashboard",
     "/developer/bookings",
     "/developer/projects"
 ];
 
+const matchesPrivateRoute = (path) =>
+    PRIVATE_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
+
+const stripLocaleAndCountryPrefix = (path) => {
+    if (!path || typeof path !== "string") return "/";
+    const clean = path.split("?")?.[0] || "/";
+    const segments = clean.split("/").filter(Boolean);
+    if (segments.length === 0) return "/";
+    let idx = 0;
+    if (/^[a-z]{2}(?:-[a-z]{2})?$/i.test(segments[idx])) {
+        idx += 1;
+        if (idx < segments.length) {
+            const withCountry = `/${segments.slice(idx).join("/")}`;
+            const withoutCountry = `/${segments.slice(idx + 1).join("/")}`;
+            if (matchesPrivateRoute(withCountry)) return withCountry;
+            if (matchesPrivateRoute(withoutCountry)) return withoutCountry;
+            return withCountry;
+        }
+    }
+    return `/${segments.slice(idx).join("/")}`;
+};
+
 const isPrivateRoute = (currentPath) =>
-    PRIVATE_ROUTES.some((route) => currentPath === route || currentPath.startsWith(`${route}/`));
+    matchesPrivateRoute(stripLocaleAndCountryPrefix(currentPath));
 
 const withAuth = (WrappedComponent) => {
     const Wrapper = (props) => {
@@ -38,6 +66,7 @@ const withAuth = (WrappedComponent) => {
         const { lang } = router?.query ?? {};
 
         const isUserLoggedIn = useAuthStatus();
+        const hasRehydrated = useHasRehydrated();
 
         // Use useSelector instead of direct store.getState() to prevent undefined access
         const userData = useSelector(state => state?.User?.data);
@@ -55,7 +84,7 @@ const withAuth = (WrappedComponent) => {
         const loginToastShownRef = useRef(false);
 
         useEffect(() => {
-            if (!router.isReady) {
+            if (!router.isReady || !hasRehydrated) {
                 return;
             }
 
@@ -86,7 +115,7 @@ const withAuth = (WrappedComponent) => {
 
                 setIsAuthorized(false);
                 setAuthChecked(true);
-                router.push(`/?lang=${lang}`);
+                router.push(lang ? `/?lang=${lang}` : "/");
                 return;
             }
             // else if (isPremiumUserRoute && !isPremiumUser) {
@@ -120,7 +149,7 @@ const withAuth = (WrappedComponent) => {
             if (isUserLoggedIn || !isPrivateRouteMatch) {
                 loginToastShownRef.current = false;
             }
-        }, [userData, router, hasSubscription, isPremiumUser, isUserLoggedIn, lang, t]);
+        }, [userData, router, hasSubscription, isPremiumUser, isUserLoggedIn, hasRehydrated, lang, t]);
 
         if (!authChecked) {
             return <Loader />;

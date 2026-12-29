@@ -396,6 +396,8 @@ body[data-scroll-locked].antialiased {
     --popover: 0 0% 100%;
     --popover-foreground: 253 18% 20%;
     --primary: 221 97% 50%;
+    --primary-dark: 221 97% 43%;
+    --primary-light: 220 100% 71%;
     --primary-foreground: 0 0% 100%;
     --secondary: 220 20% 95%;
     --secondary-foreground: 222 25% 18%;
@@ -439,6 +441,8 @@ body[data-scroll-locked].antialiased {
     --popover: 231 22% 26%;
     --popover-foreground: 230 33% 93%;
     --primary: 221 95% 60%;
+    --primary-dark: 221 95% 50%;
+    --primary-light: 220 100% 75%;
     --primary-foreground: 0 0% 100%;
     --secondary: 231 19% 29%;
     --secondary-foreground: 230 33% 93%;

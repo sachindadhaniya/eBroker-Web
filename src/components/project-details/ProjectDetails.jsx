@@ -481,22 +481,27 @@ const ProjectDetails = () => {
                 DistanceSymbol={DistanceSymbol}
               />
               </div>
-              <div id="detail-plans" className="scroll-mt-28">
-              {/* Floor Plans */}
-              {projectDetails && projectDetails?.plans && (
-                <FloorAccordion plans={projectDetails?.plans} />
-              )}
-
-              {/* Architectural Multi-Level Floor Plans */}
-              {projectDetails?.floor_plans && Array.isArray(projectDetails.floor_plans) && projectDetails.floor_plans.length > 0 && (
-                <div className="mb-6">
-                  <PropertyFloorPlanTabs property={projectDetails} />
+              <div id="detail-plans" className="scroll-mt-28 mb-6 rounded-2xl border border-brand/15 bg-brand/[0.02] p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                  <h2 className="text-base font-bold text-foreground md:text-lg">Floor Plans &amp; Blueprints</h2>
+                  <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand dark:text-blue-300">All Configurations</span>
                 </div>
-              )}
+                {/* Floor Plans */}
+                {projectDetails && projectDetails?.plans && (
+                  <FloorAccordion plans={projectDetails?.plans} />
+                )}
+
+                {/* Architectural Multi-Level Floor Plans */}
+                {projectDetails?.floor_plans && Array.isArray(projectDetails.floor_plans) && projectDetails.floor_plans.length > 0 && (
+                  <div>
+                    <PropertyFloorPlanTabs property={projectDetails} />
+                  </div>
+                )}
               </div>
+              <div id="detail-financials" className="scroll-mt-28 space-y-6 mb-6">
               {/* Bank Pre-Approvals & Home Loan Desk */}
               {isModuleVisible('apf_banks', Boolean(userCurrentId)) && (
-                <div className="mb-6">
+                <div>
                   <BankApprovalBadges
                     propertyValue={projectDetails?.price || projectDetails?.min_price}
                   />
@@ -504,11 +509,12 @@ const ProjectDetails = () => {
               )}
 
               {/* State-by-State Stamp Duty, Registration & Financial Calculator */}
-              <div className="mb-6">
+              <div>
                 <PropertyStampDutyCalculator
                   propertyPrice={projectDetails?.price ?? projectDetails?.min_price ?? 0}
                   state={projectDetails?.state || 'Gujarat'}
                 />
+              </div>
               </div>
 
               {/* Construction Status & Milestone Tracker (8 Indian Stages) */}
@@ -517,7 +523,11 @@ const ProjectDetails = () => {
               </div>
 
               {/* 4-Tier Structural Inventory Matrix (Towers, Floors, Units) */}
-              <div className="mb-6 space-y-6">
+              <div id="detail-inventory" className="scroll-mt-28 mb-6 space-y-6 rounded-2xl border border-brand/15 bg-brand/[0.02] p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                  <h2 className="text-base font-bold text-foreground md:text-lg">Live Tower &amp; Unit Inventory</h2>
+                  <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand dark:text-blue-300">Towers &amp; Stacks</span>
+                </div>
                 <UnitMatrixGrid
                   towers={matrixTowers}
                   onUnitSelect={handleUnitSelectForDeposit}

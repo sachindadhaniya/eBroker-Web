@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { portalGet, portalPost, portalError } from "@/api/portalApi";
+import { hasCapability } from "@/utils/rbac";
 import PortalInventory from "./PortalInventory";
 import PortalLeadDesk from "./PortalLeadDesk";
 import PortalBookingDesk from './PortalBookingDesk';
@@ -279,7 +280,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                     <button
                       disabled={
                         checkin.isPending ||
-                        data?.capabilities?.verify_checkin === false
+                        !hasCapability(data?.capabilities, "verify_checkin")
                       }
                       className="self-end rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold transition hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
@@ -376,7 +377,7 @@ export default function BuilderTeamDashboard({ showHeader = false, activeView = 
                 <div className={card}>
                   <PortalInventory
                     projects={projects}
-                    canHold={data?.capabilities?.hold_units !== false}
+                    canHold={hasCapability(data?.capabilities, "hold_units")}
                   />
                 </div>
               )}

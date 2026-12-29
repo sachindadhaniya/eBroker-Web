@@ -3,6 +3,7 @@ import { store, getPersistor } from "@/redux/store";
 import { logout } from "@/redux/slices/authSlice";
 import Swal from "sweetalert2";
 import Cookies from "js-cookie";
+import toast from "react-hot-toast";
 
 const url = process.env.NEXT_PUBLIC_API_URL;
 const subUrl = process.env.NEXT_PUBLIC_END_POINT;
@@ -63,7 +64,8 @@ const getUserActiveRole = async () => {
   if (valid.includes(trimmed)) return trimmed;
   if (trimmed === "developer") return "builder";
   if (trimmed === "builder_staff" || trimmed === "builder_sales_agent") return "builder_team";
-  if (trimmed === "agency_agent" || trimmed === "agency_admin") return "agency";
+  if (trimmed === "agency_agent") return "agent";
+  if (trimmed === "agency_admin") return "agency";
   return "user";
 };
 
@@ -129,6 +131,31 @@ api.interceptors.request.use(
 
 let isHandlingAuthError = false;
 
+const clearAuthCookie = async () => {
+  if (typeof window === "undefined") return;
+  try {
+    await fetch("/api/auth/clear-token", {
+      method: "POST",
+      credentials: "include",
+      keepalive: true,
+    });
+  } catch {
+    // Best-effort clear; do not block logout redirect
+  }
+};
+
+const forceLogoutAndRedirect = async () => {
+  store.dispatch(logout());
+  await Promise.allSettled([
+    getPersistor().flush().catch(() => {}),
+    clearAuthCookie(),
+  ]);
+  if (typeof window !== "undefined" && window.location.pathname !== "/") {
+    window.location.href = "/";
+  }
+  isHandlingAuthError = false;
+};
+
 api.interceptors.response.use(
   (response) => {
     try {
@@ -155,27 +182,48 @@ api.interceptors.response.use(
             cancelButton: "Swal-cancel-buttons",
           },
           confirmButtonText: fileName["ok"] || "OK",
-        }).then(async (result) => {
-          if (result.isConfirmed) {
-            store.dispatch(logout());
-            await getPersistor().flush().catch(() => {});
-            if (typeof window !== "undefined" && window.location.pathname !== "/") {
-              window.location.href = "/";
-            }
-          }
-          isHandlingAuthError = false;
+        }).then(async () => {
+          // Always force logout whether the user confirms or dismisses the modal
+          await forceLogoutAndRedirect();
+        }).catch(async () => {
+          await forceLogoutAndRedirect();
         });
       } else {
         console.error("Unauthorized access - Logging out user");
-        store.dispatch(logout());
-        await getPersistor().flush().catch(() => {});
-        if (typeof window !== "undefined" && window.location.pathname !== "/") {
-          window.location.href = "/";
-        }
-        isHandlingAuthError = false;
+        await forceLogoutAndRedirect();
+      }
+    } else if (error?.response?.status === 403) {
+      const deniedMessage =
+        error?.response?.data?.message ||
+        "Access denied. You do not have permission to perform this action.";
+      if (typeof window !== "undefined") {
+        toast.error(deniedMessage, { id: "rbac-forbidden" });
       }
     }
-    return Promise.reject(error?.response?.data);
+
+    if (!error?.response) {
+      return Promise.reject(error);
+    }
+
+    const status = error.response.status;
+    const responseData = error.response.data;
+    const normalized = new Error(
+      (typeof responseData === "object" && responseData?.message) ||
+        (typeof responseData === "string" ? responseData : "") ||
+        error?.message ||
+        "Request failed"
+    );
+    normalized.status = status;
+    normalized.data = responseData;
+    normalized.response = error.response;
+    if (responseData && typeof responseData === "object" && !Array.isArray(responseData)) {
+      for (const [k, v] of Object.entries(responseData)) {
+        if (k !== "message" && k !== "status" && k !== "data" && k !== "response") {
+          normalized[k] = v;
+        }
+      }
+    }
+    return Promise.reject(normalized);
   },
 );
 

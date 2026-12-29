@@ -35,82 +35,82 @@ const PropertyInfoBanner = ({ property }) => {
         : resolvedListingType?.name || t(isRent ? "rent" : "sell");
 
   return (
-    <div className="mb-4">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-2 md:gap-6">
-        {/* Left side - Title and Location */}
-        <div className="flex min-w-0 flex-col gap-1 w-full">
-          <span className="leadColor text-xs font-medium">{t("propertyId")} : {property?.id}</span>
-          <div className="mb-2 flex items-center gap-2 md:gap-4">
-            <div className="primaryBackgroundBg border border-border/60 flex items-center justify-center rounded-xl px-3.5 py-2">
-              <CardSvgIcon src={property?.category?.image} className="brandColor h-5 w-5 rounded-full object-cover flex items-center justify-center shrink-0" alt={property?.category?.translated_name || property?.category?.name || 'category icon'} />
-              {property?.category?.category && (
-                <span className="leadColor ml-2 text-sm font-semibold">
-                  {property?.category?.translated_name || property?.category?.category}
-                </span>
-              )}
-            </div>
-            {property?.post_created && (
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground md:text-sm">
-                <IoMdTime className="h-4 w-4 md:h-6 md:w-6" />
-                <span>{property?.post_created}</span>
-              </div>
+    <div className="mb-5 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card">
+      {/* Crisp Eyebrow Badge Row */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/10 px-3 py-1">
+            <CardSvgIcon
+              src={property?.category?.image}
+              className="brandColor h-4 w-4 rounded-full object-cover flex items-center justify-center shrink-0"
+              alt={property?.category?.translated_name || property?.category?.name || 'category icon'}
+            />
+            {property?.category?.category && (
+              <span className="text-xs font-semibold text-brand dark:text-blue-300">
+                {property?.category?.translated_name || property?.category?.category}
+              </span>
             )}
           </div>
-          {(Boolean(property?.is_prime_exclusive) || property?.rera_number || (property?.verification_tier && property?.verification_tier !== "NONE")) && (
-            <div className="flex flex-wrap items-center gap-2">
-              {Boolean(property?.is_prime_exclusive) && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                  <FaCrown className="h-3.5 w-3.5" />
-                  {t("primeExclusive") || "Prime Exclusive"}
-                </span>
-              )}
-              {(property?.rera_number || (property?.verification_tier && property?.verification_tier !== "NONE")) && (
-                <ReraVerificationBadge
-                  reraNumber={property?.rera_number || ""}
-                  verificationTier={property?.verification_tier || ""}
-                  size="sm"
-                />
-              )}
-            </div>
+          {(property?.rera_number || (property?.verification_tier && property?.verification_tier !== "NONE")) && (
+            <ReraVerificationBadge
+              reraNumber={property?.rera_number || ""}
+              verificationTier={property?.verification_tier || ""}
+              size="sm"
+            />
           )}
-          <h1 className="order-first text-foreground text-2xl font-bold tracking-tight lg:text-3xl">
+          {Boolean(property?.is_prime_exclusive) && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-300 border border-amber-500/30">
+              <FaCrown className="h-3.5 w-3.5" />
+              {t("primeExclusive") || "Prime Exclusive"}
+            </span>
+          )}
+          <span className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+            {t("propertyId")} : {property?.id}
+          </span>
+        </div>
+        {property?.post_created && (
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <IoMdTime className="h-4 w-4" />
+            <span>{property?.post_created}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Editorial Title + High-Contrast Price Block */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h1 className="text-foreground text-2xl font-extrabold tracking-tight lg:text-3xl leading-tight">
             {capitalizeFirstLetter(property?.translated_title || property?.title)}
           </h1>
-        </div>
-
-        {/* Right side - Price and Type */}
-        <div className="w-full min-w-0 max-w-full md:w-fit flex flex-col items-end self-start">
-          <div className="mb-2 w-full max-w-full md:w-fit flex flex-wrap flex-row-reverse justify-between md:justify-start items-center gap-1 md:gap-3">
-            <div className="flex justify-center items-center gap-2">
-
-              <span
-                style={hasDynamicBadgeColors ? badgeStyle : undefined}
-                className={`status-badge self-end ${hasDynamicBadgeColors ? "" : isRent ? "primaryRentBg primaryRentText" : "primarySellBg primarySellText"} mr-3`}
-              >
-                {badgeLabel}
-              </span>
-            </div>
-            <span className="min-w-0 [overflow-wrap:anywhere] text-[#064cf4] dark:text-blue-400 text-2xl font-bold lg:text-3xl">
-
-              {formatPrice(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
-
-              {isRent &&
-                (property?.rentduration || property?.rent_duration) && (
-                  <span className="inline-block max-w-full ps-1 text-sm font-normal">
-                    /{t((property?.rentduration || property?.rent_duration)?.toLowerCase()) || (property?.rentduration || property?.rent_duration)}
-                  </span>
-                )}
+          <div className="text-muted-foreground flex items-center text-sm font-medium">
+            <LuMapPin className="mr-1.5 h-4 w-4 text-brand shrink-0" />
+            <span>
+              {[property?.society, property?.area, property?.city, property?.state].filter(Boolean).filter((val, idx, arr) => arr.indexOf(val) === idx).join(", ") || property?.address}
             </span>
           </div>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs font-semibold sm:justify-between md:text-sm">
-        <div className="leadColor flex items-center text-sm">
-          <LuMapPin className="mr-1 text-lg shrink-0" />
-          <span>
-            {[property?.society, property?.area, property?.city, property?.state].filter(Boolean).filter((val, idx, arr) => arr.indexOf(val) === idx).join(", ") || property?.address}
+
+        <div className="w-full min-w-0 max-w-full md:w-fit flex flex-col items-start md:items-end gap-1.5 shrink-0">
+          <span
+            style={hasDynamicBadgeColors ? badgeStyle : undefined}
+            className={`status-badge ${hasDynamicBadgeColors ? "" : isRent ? "primaryRentBg primaryRentText" : "primarySellBg primarySellText"}`}
+          >
+            {badgeLabel}
+          </span>
+          <span className="min-w-0 [overflow-wrap:anywhere] text-brand dark:text-blue-400 text-2xl font-extrabold tracking-tight lg:text-3xl leading-none">
+            {formatPrice(property?.price, getListingCurrencyCode(property), getListingCurrencySymbol(property))}
+            {isRent &&
+              (property?.rentduration || property?.rent_duration) && (
+                <span className="inline-block max-w-full ps-1 text-sm font-normal text-muted-foreground">
+                  /{t((property?.rentduration || property?.rent_duration)?.toLowerCase()) || (property?.rentduration || property?.rent_duration)}
+                </span>
+              )}
           </span>
         </div>
+      </div>
+
+      {/* Key Facts Strip */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs font-semibold md:text-sm">
         <ListingFacts parameters={property?.parameters} />
       </div>
     </div>

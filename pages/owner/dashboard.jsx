@@ -2,6 +2,7 @@ import React from "react";
 import MetaData from "@/components/meta/MetaData";
 import Layout from "@/components/layout/Layout";
 import OwnerDashboard from "@/components/owner/OwnerDashboard";
+import withRoleGuard from "@/hooks/withRoleGuard";
 
 const OwnerDashboardPage = () => {
   const brand = process.env.NEXT_PUBLIC_APPLICATION_NAME || process.env.NEXT_PUBLIC_APP_NAME || "Square29";
@@ -20,4 +21,4 @@ const OwnerDashboardPage = () => {
   );
 };
 
-export default OwnerDashboardPage;
+export default withRoleGuard(OwnerDashboardPage, ["owner", "admin"], "/");

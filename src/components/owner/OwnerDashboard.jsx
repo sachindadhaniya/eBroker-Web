@@ -3,11 +3,10 @@ import ListingPerformanceCard from '@/components/analytics/ListingPerformanceCar
 import OwnerOcrUploadWidget from './OwnerOcrUploadWidget';
 
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "axios";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import { getApiBaseUrl } from "@/utils/apiBase";
+import api from "@/api/axiosMiddleware";
 import {
   canAccessRoleProgram,
   getLockedExclusiveRole,
@@ -34,7 +33,6 @@ export default function OwnerDashboard() {
   const router = useRouter();
   const userData = useSelector((state) => state.User?.data);
   const token = useSelector((state) => state.User?.jwtToken);
-  const baseUrl = getApiBaseUrl();
 
   const isOwnerAllowed = canAccessRoleProgram(userData, "owner");
   const lockedRole = getLockedExclusiveRole(userData);
@@ -68,7 +66,7 @@ export default function OwnerDashboard() {
     setQuotaData(null);
     setOwnerProperties([]);
     setPropertiesUnavailable(true);
-    if (!isOwnerAllowed || (!userData?.id && !token)) {
+    if (!isOwnerAllowed || !token) {
       setLoading(false);
       return;
     }
@@ -77,14 +75,12 @@ export default function OwnerDashboard() {
     const controller = new AbortController();
     currentRequest.current = controller;
     const options = {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      params: userData?.id ? { user_id: userData.id } : {},
       signal: controller.signal,
       timeout: 15000,
     };
     const [quota, properties] = await Promise.allSettled([
-      axios.get(`${baseUrl}/v1/owner/properties/quota`, options),
-      axios.get(`${baseUrl}/get-property-list`, options),
+      api.get("v1/owner/properties/quota", options),
+      api.get("get-added-properties", { ...options, params: { limit: 5, offset: 0 } }),
     ]);
     if (controller.signal.aborted) return;
     if (quota.status === "fulfilled" && !quota.value.data?.error) {
@@ -95,7 +91,7 @@ export default function OwnerDashboard() {
       setPropertiesUnavailable(false);
     }
     setLoading(false);
-  }, [baseUrl, isOwnerAllowed, token, userData?.id]);
+  }, [isOwnerAllowed, token]);
 
   useEffect(() => {
     fetchQuotaAndProperties();
@@ -106,13 +102,7 @@ export default function OwnerDashboard() {
   const handleRenewListing = async (propertyId) => {
     try {
       setRenewingId(propertyId);
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const payload = userData?.id ? { user_id: userData.id } : {};
-      const res = await axios.post(
-        `${baseUrl}/v1/owner/properties/${propertyId}/renew`,
-        payload,
-        { headers }
-      );
+      const res = await api.post(`v1/owner/properties/${propertyId}/renew`, {});
 
       if (res.data && !res.data.error) {
         toast.success(res.data.message || "Listing renewed successfully!");
@@ -131,16 +121,9 @@ export default function OwnerDashboard() {
   const handleTogglePrivacy = async (propertyId, currentMaskStatus) => {
     try {
       setUpdatingPrivacyId(propertyId);
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const payload = {
+      const res = await api.post(`v1/owner/properties/${propertyId}/lead-privacy`, {
         mask_phone_number: !currentMaskStatus,
-        ...(userData?.id ? { user_id: userData.id } : {}),
-      };
-      const res = await axios.post(
-        `${baseUrl}/v1/owner/properties/${propertyId}/lead-privacy`,
-        payload,
-        { headers }
-      );
+      });
 
       if (res.data && !res.data.error) {
         toast.success(
