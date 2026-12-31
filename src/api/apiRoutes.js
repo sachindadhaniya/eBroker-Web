@@ -20,10 +20,24 @@ export const getCitiesData = async ({ offset, limit }) => {
   return res.data;
 };
 
+// Lightweight server-side TTL cache for the full country list so SSR pages
+// never hammer GET /api/get-countries on every single request.
+let _ssrCountriesCache = { data: null, expiresAt: 0 };
+const SSR_COUNTRIES_TTL_MS = 5 * 60 * 1000;
+
 // Get Countries (optional single-country lookup via id)
 export const getCountries = async ({ id, signal } = {}) => {
+  const isServer = typeof window === "undefined";
+  if (isServer && !id && _ssrCountriesCache.data && Date.now() < _ssrCountriesCache.expiresAt) {
+    return _ssrCountriesCache.data;
+  }
+
   const params = getFilteredParams({ id });
   const res = await api.get(apiEndpoints.GET_COUNTRIES, { params, signal });
+
+  if (isServer && !id && res?.data) {
+    _ssrCountriesCache = { data: res.data, expiresAt: Date.now() + SSR_COUNTRIES_TTL_MS };
+  }
   return res.data;
 };
 

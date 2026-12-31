@@ -6,7 +6,7 @@ import { getLanguageDataCached } from '@/lib/languageDataCache';
 import { resolvedLocaleQueryDef, webSettingsQueryDef, languageDataQueryDef } from '@/lib/siteQueries';
 import { ssrPrefetch } from '@/lib/ssrPrefetch';
 
-export const contextSignal = () => AbortSignal.timeout(2000);
+export const contextSignal = () => AbortSignal.timeout(6000);
 
 // Legacy pages consume title/image, whereas localized pages use meta_title/meta_image.
 async function fetchLegacySeo(page, signal) {

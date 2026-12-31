@@ -7,7 +7,7 @@ import { resolvedLocaleQueryDef, resolvedCountryIdQueryDef, webSettingsQueryDef,
 
 // Cap locale/country resolution separately so slow configuration cannot exhaust
 // the remaining budget for property content. Abort the actual Axios requests.
-export const propertyContextSignal = () => AbortSignal.timeout(2000);
+export const propertyContextSignal = () => AbortSignal.timeout(6000);
 
 export const loadPropertyDetailSsr = async ({ slug, lang, activeCountryId, fetchSeo, unresolvedCountry = false }) => {
   const signal = AbortSignal.timeout(5000);
