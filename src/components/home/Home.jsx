@@ -126,18 +126,6 @@ const OTHER_SECTION_TYPES = [
     'agencies_list_section'
 ];
 
-// Only for eBroker demo purposes
-const defaultLocationDetails = {
-    latitude: 23.242001,
-    longitude: 69.666931,
-    formatted_address: "Bhuj, Gujarat, India",
-    city: "Bhuj",
-    state: "Gujarat",
-    country: "India",
-    radius: 50,
-}
-
-
 // Default homepage sections fallback to prevent blank render while sections are loading
 const DEFAULT_HOMEPAGE_SECTIONS = [
     { id: 9, type: 'nearby_properties_section', title: 'Top Properties', translated_title: 'Top Properties' },
@@ -186,9 +174,6 @@ const Home = () => {
             } catch (err) {
                 // ❌ DO NOT toast here
                 console.warn("Auto location skipped:", err.message)
-                if (isDemoMode()) {
-                    dispatch(setLocationAction(defaultLocationDetails))
-                }
             } finally {
                 if (isActive) {
                     setIsLocationInitializing(false)

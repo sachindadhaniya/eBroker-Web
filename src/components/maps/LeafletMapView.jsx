@@ -93,10 +93,26 @@ const LeafletMapView = ({
     return createDefaultIcon({ color: webSettings?.system_color });
   }, [markerIcon]);
 
-  const safeCenter = useMemo(() => ({
-    lat: Number(center?.lat) || 23.253,
-    lng: Number(center?.lng) || 69.6699,
-  }), [center?.lat, center?.lng]);
+  const safeCenter = useMemo(() => {
+    const lat = center?.lat;
+    const lng = center?.lng;
+    if (lat == null || lng == null || lat === "" || lng === "") return null;
+    const numLat = Number(lat);
+    const numLng = Number(lng);
+    if (!Number.isFinite(numLat) || !Number.isFinite(numLng)) return null;
+    return { lat: numLat, lng: numLng };
+  }, [center?.lat, center?.lng]);
+
+  if (!safeCenter) {
+    return (
+      <div
+        style={containerStyle}
+        className={`flex items-center justify-center bg-muted text-sm text-muted-foreground ${className}`}
+      >
+        Location not set. Search or select a location to view the map.
+      </div>
+    );
+  }
 
   return (
     <MapContainer

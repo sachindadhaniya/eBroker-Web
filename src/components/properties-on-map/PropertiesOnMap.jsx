@@ -175,13 +175,20 @@ const PropertiesOnMap = () => {
     borderRadius: "0.5rem",
   };
 
-  // Map center — focused location/country, else web-settings default.
+  // Map center — focused location/country, else web-settings default (or null if unset).
   const defaultCenter = useMemo(() => {
     if (focusCenter) return focusCenter;
-    return {
-      lat: Number(webSettings?.latitude) || 23.2532,
-      lng: Number(webSettings?.longitude) || 69.6695,
-    };
+    const lat = Number(webSettings?.latitude);
+    const lng = Number(webSettings?.longitude);
+    if (
+      webSettings?.latitude != null &&
+      webSettings?.longitude != null &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lng)
+    ) {
+      return { lat, lng };
+    }
+    return null;
   }, [focusCenter, webSettings]);
 
   // Analytic ne/sw bounds for the focus, until the live map viewport replaces it.
@@ -242,7 +249,7 @@ const PropertiesOnMap = () => {
 
   // GoogleMap `center`/`zoom` only set the initial view — pan/zoom live on focus change.
   useEffect(() => {
-    if (!map || !focusCenter) return;
+    if (!map || !focusCenter || !defaultCenter) return;
     if (typeof map.panTo === 'function') map.panTo(defaultCenter);
     if (typeof map.setZoom === 'function') map.setZoom(focusZoom);
   }, [map, focusCenter, defaultCenter, focusZoom]);

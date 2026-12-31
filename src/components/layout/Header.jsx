@@ -1016,7 +1016,7 @@ const activeLang = useActiveLocale();
                     alt="logo"
                     width={176}
                     height={56}
-                    className="w-28 h-9 md:w-32 md:h-10 aspect-[176/56] object-contain"
+                    className={`w-28 h-9 md:w-32 md:h-10 aspect-[176/56] object-contain ${headerCfg.isDark ? "brightness-0 invert" : ""}`}
                     priority={true}
                   />
                 </Link>

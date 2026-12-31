@@ -35,9 +35,10 @@ const CategoryPropertiesPage = ({ seoData, pageName, slug, categoryId }) => {
     // Ideally, fetch the actual category name based on the slug for a better title
     const formattedCategoryName = categorySlugName.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()); // Basic formatting
 
+    const metaBrand = process.env.NEXT_PUBLIC_META_TITLE || process.env.NEXT_PUBLIC_APPLICATION_NAME || '';
     const metaTitle = categorySlugName
-        ? `${formattedCategoryName} Properties - ${process.env.NEXT_PUBLIC_META_TITLE || 'eBroker'}`
-        : `Category Properties - ${process.env.NEXT_PUBLIC_META_TITLE || 'eBroker'}`; // Fallback title
+        ? `${formattedCategoryName} Properties${metaBrand ? ` - ${metaBrand}` : ''}`
+        : `Category Properties${metaBrand ? ` - ${metaBrand}` : ''}`;
 
     return (
         <div>

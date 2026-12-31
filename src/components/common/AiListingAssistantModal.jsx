@@ -11,7 +11,7 @@ export default function AiListingAssistantModal({ isOpen, onClose, onApplyDraft,
   const [furnishing, setFurnishing] = useState(initialData.furnishing || 'Semi-Furnished');
   const [facing, setFacing] = useState(initialData.facing || 'East');
   const [language, setLanguage] = useState('en');
-  const [amenitiesInput, setAmenitiesInput] = useState('Clubhouse, Swimming Pool, 24/7 Security');
+  const [amenitiesInput, setAmenitiesInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [generatedDraft, setGeneratedDraft] = useState(null);
 

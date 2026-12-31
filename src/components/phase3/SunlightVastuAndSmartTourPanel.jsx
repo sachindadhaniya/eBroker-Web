@@ -35,7 +35,6 @@ export default function SunlightVastuAndSmartTourPanel({
           ...(propertyLat != null && propertyLng != null
             ? { latitude: Number(propertyLat), longitude: Number(propertyLng) }
             : {}),
-          obstacle_height_m: 15,
         }),
       });
       const json = await res.json();

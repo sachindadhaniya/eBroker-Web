@@ -9,7 +9,7 @@ import { getApiBaseUrl } from '@/utils/apiBase';
  * Categories: Living Room, Kitchen, Master Bedroom, Balcony, Floor Plan, Building Exterior.
  * Includes "✨ AI Furnish This Room" staging toggle and 1-Click Turnkey Interior Quote lead modal.
  */
-const RoomCategorizedPhotoGallery = ({ propertyId = 1, initialPhotos = [] }) => {
+const RoomCategorizedPhotoGallery = ({ propertyId = null, initialPhotos = [] }) => {
     const [selectedCategory, setSelectedCategory] = useState('ALL');
     const [photos, setPhotos] = useState(initialPhotos);
     const [loading, setLoading] = useState(false);

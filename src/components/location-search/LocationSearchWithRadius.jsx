@@ -30,10 +30,18 @@ const mapContainerStyle = {
     borderRadius: "0.5rem",
 };
 
-const defaultCenter = {
-    lat: 23.2530, // Bhuj latitude
-    lng: 69.6699, // Bhuj longitude
-    radius: 0
+const getDefaultCoords = (webSettings) => {
+    const lat = Number(webSettings?.latitude);
+    const lng = Number(webSettings?.longitude);
+    if (
+        webSettings?.latitude != null &&
+        webSettings?.longitude != null &&
+        Number.isFinite(lat) &&
+        Number.isFinite(lng)
+    ) {
+        return { lat, lng };
+    }
+    return null;
 };
 
 const LocationSearchWithRadius = ({ isOpen, onClose }) => {
@@ -61,23 +69,27 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         isUserTypingRef.current = value;
         setIsUserTypingState(value);
     };
-    const [location, setLocation] = useState({
-        lat: Number(webSettings?.latitude) || defaultCenter.lat,
-        lng: Number(webSettings?.longitude) || defaultCenter.lng,
-        radius: minRadius
-    });
+    const defaultCoords = getDefaultCoords(webSettings);
+    const [location, setLocation] = useState(
+        defaultCoords ? { lat: defaultCoords.lat, lng: defaultCoords.lng, radius: minRadius } : null
+    );
     const [address, setAddress] = useState("");
     const [showTooltip, setShowTooltip] = useState(false);
     const [tooltipPosition, setTooltipPosition] = useState("0%");
-    const [selectedLocation, setSelectedLocation] = useState(currentLocation || {
-        lat: Number(webSettings?.latitude) || defaultCenter.lat,
-        lng: Number(webSettings?.longitude) || defaultCenter.lng,
-        address: "",
-        city: "",
-        state: "",
-        country: "",
-        radius: minRadius
-    });
+    const [selectedLocation, setSelectedLocation] = useState(
+        currentLocation ||
+        (defaultCoords
+            ? {
+                lat: defaultCoords.lat,
+                lng: defaultCoords.lng,
+                address: "",
+                city: "",
+                state: "",
+                country: "",
+                radius: minRadius
+            }
+            : null)
+    );
     const [map, setMap] = useState(null);
     const sliderRef = useRef(null);
     const mapRef = useRef(null);
@@ -357,18 +369,21 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         dispatch(clearLocationAction());
 
         // Reset local component state
-        const defaultLat = Number(webSettings?.latitude) || defaultCenter.lat;
-        const defaultLng = Number(webSettings?.longitude) || defaultCenter.lng;
-        setLocation({ lat: defaultLat, lng: defaultLng, radius: minRadius });
-        setSelectedLocation({
-            lat: defaultLat,
-            lng: defaultLng,
-            address: "",
-            city: "",
-            state: "",
-            country: "",
-            radius: minRadius
-        });
+        const coords = getDefaultCoords(webSettings);
+        setLocation(coords ? { lat: coords.lat, lng: coords.lng, radius: minRadius } : null);
+        setSelectedLocation(
+            coords
+                ? {
+                    lat: coords.lat,
+                    lng: coords.lng,
+                    address: "",
+                    city: "",
+                    state: "",
+                    country: "",
+                    radius: minRadius
+                }
+                : null
+        );
         setSearchInput("");
         setAddress("");
         setHasLocation(false);
@@ -474,18 +489,21 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
             return;
         }
 
-        const defaultLat = Number(webSettings?.latitude) || defaultCenter.lat;
-        const defaultLng = Number(webSettings?.longitude) || defaultCenter.lng;
-        setLocation({ lat: defaultLat, lng: defaultLng, radius: minRadius });
-        setSelectedLocation({
-            lat: defaultLat,
-            lng: defaultLng,
-            address: "",
-            city: "",
-            state: "",
-            country: "",
-            radius: minRadius
-        });
+        const coords = getDefaultCoords(webSettings);
+        setLocation(coords ? { lat: coords.lat, lng: coords.lng, radius: minRadius } : null);
+        setSelectedLocation(
+            coords
+                ? {
+                    lat: coords.lat,
+                    lng: coords.lng,
+                    address: "",
+                    city: "",
+                    state: "",
+                    country: "",
+                    radius: minRadius
+                }
+                : null
+        );
         setSearchInput("");
         setMapZoom(12);
         panTo(defaultLat, defaultLng, 12);
@@ -686,11 +704,15 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
                                 <div className="flex h-full w-full items-center justify-center bg-muted text-sm text-muted-foreground">
                                     {t("loading")}
                                 </div>
+                            ) : !(selectedLocation?.lat != null && selectedLocation?.lng != null) && !(location?.lat != null && location?.lng != null) ? (
+                                <div className="flex h-full w-full items-center justify-center bg-muted text-sm text-muted-foreground">
+                                    Location not set. Search above to view the map.
+                                </div>
                             ) : (
                                 <GoogleMap
                                     key={mapKey}
                                     mapContainerStyle={mapContainerStyle}
-                                    center={selectedLocation || location || defaultCenter}
+                                    center={selectedLocation || location}
                                     zoom={mapZoom}
                                     onLoad={(map) => {
                                         mapRef.current = map;

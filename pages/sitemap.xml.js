@@ -25,8 +25,8 @@
 const resolveBaseUrl = (req) => {
   if (process.env.NODE_ENV === 'development' && req) {
     const protocol = req.headers['x-forwarded-proto'] || 'http';
-    const host = req.headers.host || 'localhost:3000';
-    return `${protocol}://${host}`;
+    const host = req.headers.host || '';
+    if (host) return `${protocol}://${host}`;
   }
   return process.env.NEXT_PUBLIC_WEB_URL || '';
 };

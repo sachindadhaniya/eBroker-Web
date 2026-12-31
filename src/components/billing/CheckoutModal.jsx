@@ -55,7 +55,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
   const [couponMsg, setCouponMsg] = useState({ text: '', type: '' });
   const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
 
-  const [buyerState, setBuyerState] = useState('Gujarat');
+  const [buyerState, setBuyerState] = useState(webSettings?.state || '');
   const [isB2B, setIsB2B] = useState(false);
   const [buyerGstin, setBuyerGstin] = useState('');
   const [gstinError, setGstinError] = useState('');
@@ -65,7 +65,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
 
   const basePrice = Number(packageData.price || 0);
   const taxableAmount = Math.max(0, basePrice - couponDiscount);
-  const sellerState = billingConfig?.seller_state || 'Gujarat';
+  const sellerState = billingConfig?.seller_state || webSettings?.state || '';
   const isInterstate = buyerState.toLowerCase().trim() !== sellerState.toLowerCase().trim();
   const durationDays = packageData.duration_days
     ? Number(packageData.duration_days)

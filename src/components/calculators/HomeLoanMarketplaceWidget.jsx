@@ -16,8 +16,8 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
 
     // 60-Second Eligibility Form State
     const [eligibilityData, setEligibilityData] = useState({
-        monthly_net_income: 85000,
-        current_total_emi: 12000,
+        monthly_net_income: '',
+        current_total_emi: '',
         preferred_tenure: 20,
     });
     const [eligibilityResult, setEligibilityResult] = useState(null);
@@ -30,8 +30,8 @@ export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, pro
         mobile: '',
         email: '',
         employment_type: 'SALARIED',
-        monthly_net_income: 85000,
-        current_total_emi: 12000,
+        monthly_net_income: '',
+        current_total_emi: '',
         city: '',
         pincode: '',
     });

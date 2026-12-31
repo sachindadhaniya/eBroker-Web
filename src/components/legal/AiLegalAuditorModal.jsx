@@ -6,11 +6,9 @@ import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
 
 export default function AiLegalAuditorModal({ isOpen = true, onClose, embedded = false }) {
   const dialogRef = useAccessibleDialog(isOpen && !embedded, onClose);
-  const [title, setTitle] = useState('Builder Buyer Agreement / Lease Draft');
+  const [title, setTitle] = useState('');
   const [docType, setDocType] = useState('BUILDER_BBA');
-  const [rawText, setRawText] = useState(
-    'The Buyer agrees that upon any delay the Developer may forfeit entire booking amount with no interest for delay and unit is allotted on super built-up basis.'
-  );
+  const [rawText, setRawText] = useState('');
   const [loading, setLoading] = useState(false);
   const [audit, setAudit] = useState(null);
   const [error, setError] = useState('');

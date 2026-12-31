@@ -382,12 +382,16 @@ export default function PublicProjectMicrosite({
                     </div>
                     <h4 className="font-bold text-white text-base mb-1">4K Aerial Drone Site Tour</h4>
                     <p className="text-slate-400 text-xs max-w-xs mb-4">Experience full 360-degree aerial views of township construction, approach road, and surrounding green belt.</p>
-                    <button
-                      onClick={() => window.open(proj.media_showcase?.drone_video_url || 'https://www.youtube.com', '_blank')}
-                      className="bg-white text-slate-900 px-4 py-2 rounded-lg font-bold text-xs hover:bg-slate-100 transition"
-                    >
-                      Play Full Drone Tour
-                    </button>
+                    {proj.media_showcase?.drone_video_url ? (
+                      <button
+                        onClick={() => window.open(proj.media_showcase.drone_video_url, '_blank')}
+                        className="bg-white text-slate-900 px-4 py-2 rounded-lg font-bold text-xs hover:bg-slate-100 transition"
+                      >
+                        Play Full Drone Tour
+                      </button>
+                    ) : (
+                      <span className="text-xs text-slate-400 italic">Drone tour video not available yet.</span>
+                    )}
                   </div>
                 )}
 
@@ -398,12 +402,16 @@ export default function PublicProjectMicrosite({
                     </div>
                     <h4 className="font-bold text-white text-base mb-1">Interactive 360° Virtual Walkthrough</h4>
                     <p className="text-slate-400 text-xs max-w-xs mb-4">Walk inside the 3 BHK Show Flat & Grand Clubhouse from any mobile or desktop screen.</p>
-                    <button
-                      onClick={() => window.open(proj.media_showcase?.virtual_tour_360_url || '#', '_blank')}
-                      className="bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold text-xs hover:bg-emerald-500 transition"
-                    >
-                      Launch Virtual Tour Viewer
-                    </button>
+                    {proj.media_showcase?.virtual_tour_360_url ? (
+                      <button
+                        onClick={() => window.open(proj.media_showcase.virtual_tour_360_url, '_blank')}
+                        className="bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold text-xs hover:bg-emerald-500 transition"
+                      >
+                        Launch Virtual Tour Viewer
+                      </button>
+                    ) : (
+                      <span className="text-xs text-slate-400 italic">360° virtual tour not available yet.</span>
+                    )}
                   </div>
                 )}
               </div>

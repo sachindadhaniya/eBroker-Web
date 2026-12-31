@@ -46,7 +46,7 @@ export default function SpecializedPropertyWizard({
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    category_id: 1,
+    category_id: '',
     property_category: 'RESIDENTIAL',
     listing_intent: 'BUY_RESALE',
     price: '',
@@ -76,14 +76,8 @@ export default function SpecializedPropertyWizard({
 
   // Area conversion preview
   const [areaPreview, setAreaPreview] = useState(null);
-  // Quality Score state
-  const [qualityScore, setQualityScore] = useState({
-    total_score: 45,
-    grade: 'GOOD',
-    is_search_boosted: false,
-    category_scores: {},
-    suggestions: [],
-  });
+  // Quality Score state (populated by API)
+  const [qualityScore, setQualityScore] = useState(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(null);
@@ -462,29 +456,37 @@ export default function SpecializedPropertyWizard({
               <h3 className="text-base font-bold text-foreground">
                 Listing Quality Meter
               </h3>
-              <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${getGradeBadge(qualityScore.grade)}`}>
-                {qualityScore.grade?.replace('_', ' ')}
-              </span>
+              {qualityScore?.grade && (
+                <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${getGradeBadge(qualityScore.grade)}`}>
+                  {qualityScore.grade.replace('_', ' ')}
+                </span>
+              )}
             </div>
 
+            {!qualityScore ? (
+              <p className="text-xs text-muted-foreground">
+                Fill in your property details to calculate your live quality score.
+              </p>
+            ) : (
+            <>
             {/* Score circle & bar */}
             <div className="flex items-center gap-4 mb-5">
               <div className="text-4xl font-extrabold text-primary">
-                {qualityScore.total_score}%
+                {qualityScore.total_score ?? 0}%
               </div>
               <div className="flex-1">
                 <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
                   <div
                     className={`h-full transition-all duration-500 rounded-full ${
-                      qualityScore.total_score >= 80
+                      (qualityScore.total_score ?? 0) >= 80
                         ? 'bg-emerald-500'
-                        : qualityScore.total_score >= 60
+                        : (qualityScore.total_score ?? 0) >= 60
                         ? 'bg-blue-500'
-                        : qualityScore.total_score >= 40
+                        : (qualityScore.total_score ?? 0) >= 40
                         ? 'bg-amber-500'
                         : 'bg-rose-500'
                     }`}
-                    style={{ width: `${qualityScore.total_score}%` }}
+                    style={{ width: `${qualityScore.total_score ?? 0}%` }}
                   ></div>
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-1">
@@ -536,6 +538,8 @@ export default function SpecializedPropertyWizard({
                   ))}
                 </ul>
               </div>
+            )}
+            </>
             )}
           </div>
         </div>

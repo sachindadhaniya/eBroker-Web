@@ -76,7 +76,7 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
 
     // --- 2. Stamp Duty State ---
     const [stampPropertyValue, setStampPropertyValue] = useState(propertyPrice);
-    const [selectedState, setSelectedState] = useState("Gujarat");
+    const [selectedState, setSelectedState] = useState("");
     const [buyerGender, setBuyerGender] = useState("MALE");
 
     const stampDutyResults = useMemo(() => {

@@ -62,7 +62,7 @@ export default function GlobalComplianceAndWhiteLabelPanel() {
       <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-card p-6 space-y-4">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-info bg-info-soft px-2.5 py-1 rounded-full border border-info/20">
-            Global Country Compliance Packs ({packs.length || 5} Active)
+            Global Country Compliance Packs ({packs.length || 0} Active)
           </span>
           <h3 className="text-lg font-extrabold text-foreground mt-1.5">Cross-Border Tax, Duty &amp; Disclosure Calculator</h3>
         </div>

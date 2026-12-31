@@ -19,7 +19,7 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
     const [checkoutUrl, setCheckoutUrl] = useState(null);
     const [step, setStep] = useState(1);
     const [language, setLanguage] = useState('en');
-    const [stampState, setStampState] = useState('Gujarat');
+    const [stampState, setStampState] = useState(propertyData?.state || '');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [executedAgreement, setExecutedAgreement] = useState(null);

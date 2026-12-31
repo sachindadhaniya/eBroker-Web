@@ -35,7 +35,6 @@ export default function GeoMediaAndArScannerPanel() {
           captured_lng: Number(capturedLng),
           property_lat: Number(propertyLat),
           property_lng: Number(propertyLng),
-          compass_heading: 90,
         }),
       });
       const json = await res.json();
@@ -59,7 +58,6 @@ export default function GeoMediaAndArScannerPanel() {
           scanner_source: 'ARKIT_ROOMPLAN',
           rooms: [
             { name: roomName, width_ft: Number(widthFt), length_ft: Number(lengthFt), height_ft: 10, facing: 'EAST' },
-            { name: 'Master Suite', width_ft: 12, length_ft: 14, height_ft: 10, facing: 'SOUTH_WEST' },
           ],
         }),
       });

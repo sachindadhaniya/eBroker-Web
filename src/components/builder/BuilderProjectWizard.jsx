@@ -26,17 +26,6 @@ const DEFAULT_AMENITIES = [
   'Senior Citizen Seating Alcove', 'Jogging & Cycling Track', 'Badminton Court'
 ];
 
-const DEFAULT_CLP_MILESTONES = [
-  { milestone_name: 'Booking Token / EOI', percentage: 10, trigger_stage: 'BOOKING' },
-  { milestone_name: 'On Execution of Agreement', percentage: 10, trigger_stage: 'AGREEMENT' },
-  { milestone_name: 'Completion of Excavation & Foundation', percentage: 15, trigger_stage: 'FOUNDATION' },
-  { milestone_name: 'Completion of Plinth Level', percentage: 15, trigger_stage: 'PLINTH' },
-  { milestone_name: 'Casting of Intermediate Slabs', percentage: 20, trigger_stage: 'SLAB_CASTING' },
-  { milestone_name: 'Brickwork & Internal Plaster', percentage: 15, trigger_stage: 'BRICKWORK' },
-  { milestone_name: 'Flooring, Glazing & External Finishing', percentage: 10, trigger_stage: 'PAINTING_FINISHING' },
-  { milestone_name: 'On Notice of Possession / Handover', percentage: 5, trigger_stage: 'COMPLETED' },
-];
-
 export default function BuilderProjectWizard({ initialData = null, onSaved = null }) {
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -46,20 +35,20 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
     id: initialData?.id || null,
     title: initialData?.title || '',
     project_stage: initialData?.project_stage || 'NEW_LAUNCH',
-    category_id: initialData?.category_id || 1,
+    category_id: initialData?.category_id || '',
     description: initialData?.description || '',
     city: initialData?.city || '',
-    state: initialData?.state || 'Gujarat',
-    country: initialData?.country || 'India',
+    state: initialData?.state || '',
+    country: initialData?.country || '',
     location: initialData?.location || '',
-    latitude: initialData?.latitude || '22.2858',
-    longitude: initialData?.longitude || '70.7766',
-    total_land_area: initialData?.total_land_area || '50000',
+    latitude: initialData?.latitude || '',
+    longitude: initialData?.longitude || '',
+    total_land_area: initialData?.total_land_area || '',
     total_land_area_unit: initialData?.total_land_area_unit || 'SQFT',
-    total_towers: initialData?.total_towers || 2,
-    total_units: initialData?.total_units || 120,
-    launch_date: initialData?.launch_date || '2026-11-01',
-    possession_date: initialData?.possession_date || '2028-12-31',
+    total_towers: initialData?.total_towers ?? '',
+    total_units: initialData?.total_units ?? '',
+    launch_date: initialData?.launch_date || '',
+    possession_date: initialData?.possession_date || '',
     rera_number: initialData?.rera_number || '',
     rera_state_portal_url: initialData?.rera_state_portal_url || '',
     rera_qr_code_url: initialData?.rera_qr_code_image || '',
@@ -67,14 +56,14 @@ export default function BuilderProjectWizard({ initialData = null, onSaved = nul
     brochure_url: initialData?.brochure_pdf || '',
     price_sheet_url: initialData?.price_sheet_pdf || '',
     video_link: initialData?.video_link || '',
-    amenities: initialData?.amenities_json || DEFAULT_AMENITIES.slice(0, 6),
+    amenities: Array.isArray(initialData?.amenities_json) ? initialData.amenities_json : [],
     specifications: initialData?.specifications_json || {
-      structure: 'Earthquake resistant RCC shear-wall framework structure.',
-      flooring: '800x800mm double-charged nano vitrified tiles throughout.',
-      electrical: 'Concealed copper wiring with Finolex / RR Kabel and Legrand modular switches.',
-      plumbing: 'Astral CPVC / UPVC piping with Kohler / Jaquar sanitary fittings.'
+      structure: '',
+      flooring: '',
+      electrical: '',
+      plumbing: ''
     },
-    clp_milestones: initialData?.clp_payment_plan_json || DEFAULT_CLP_MILESTONES,
+    clp_milestones: Array.isArray(initialData?.clp_payment_plan_json) ? initialData.clp_payment_plan_json : [],
   });
 
   // Local File Previews
