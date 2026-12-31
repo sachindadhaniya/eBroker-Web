@@ -29,19 +29,19 @@
 .heading { margin: 0 .5rem 1rem; overflow-wrap: anywhere; }
 .heading h1 {
   font-size: clamp(2rem, 3vw, 3.25rem);
-  line-height: 1.06;
+  line-height: 1.22;
   font-weight: 800;
   letter-spacing: -.035em;
 }
-.heading span { position: relative; color: hsl(var(--primary)); }
+.heading span { position: relative; color: hsl(var(--primary)); display: inline-block; }
 .heading span::after {
   content: '';
   position: absolute;
-  inset: 98% 0 auto;
-  height: .35em;
-  border-top: .1em solid hsl(var(--primary));
+  inset: 96% 0 auto;
+  height: .28em;
+  border-top: .08em solid hsl(var(--primary));
   border-radius: 50%;
-  transform: rotate(-3deg);
+  transform: rotate(-2deg);
 }
 .heading p { margin-top: .75rem; max-width: 52ch; font-size: clamp(.92rem, 1.15vw, 1.12rem); line-height: 1.45; color: hsl(var(--muted-foreground)); }
 .trustBadges {
