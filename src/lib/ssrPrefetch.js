@@ -10,6 +10,13 @@ import { QueryClient, dehydrate } from "@tanstack/react-query";
 // DO NOT set SSR_META_ONLY for the client's real deployment — it must stay unset (full SSR prefetch on).
 const isMetaOnlySsr = () => process.env.SSR_META_ONLY === "true";
 
+// Caps how long SSR waits for slow backend queries so one slow endpoint never
+// blocks the entire HTML response; unfinished queries fall back to client fetch.
+const getSsrPrefetchTimeoutMs = () => {
+  const raw = parseInt(process.env.SSR_PREFETCH_TIMEOUT_MS, 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : 1500;
+};
+
 export const ssrPrefetch = async (definitions) => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -21,11 +28,18 @@ export const ssrPrefetch = async (definitions) => {
   });
 
   if (!isMetaOnlySsr()) {
-    await Promise.allSettled(
+    const timeoutMs = getSsrPrefetchTimeoutMs();
+    let timer;
+    const allPrefetches = Promise.allSettled(
       definitions.map(({ queryKey, queryFn }) =>
         queryClient.prefetchQuery({ queryKey, queryFn })
       )
     );
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(resolve, timeoutMs);
+    });
+    await Promise.race([allPrefetches, timeout]);
+    clearTimeout(timer);
   }
 
   return dehydrate(queryClient);

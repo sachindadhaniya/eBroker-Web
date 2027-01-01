@@ -136,7 +136,7 @@ const nextConfig = {
   },
   images: {
     remotePatterns,
-    unoptimized: isStaticExport,
+    unoptimized: true,
     formats: ["image/webp"],
     minimumCacheTTL: 86400,
   },

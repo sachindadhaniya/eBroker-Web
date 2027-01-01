@@ -62,7 +62,11 @@ export default function App({ Component, pageProps }) {
       queries: {
         staleTime: parseInt(process.env.NEXT_PUBLIC_API_STALE_TIME) || 60_000,
         refetchOnWindowFocus: false,
-        retry: 3,
+        retry: (failureCount, error) => {
+          const status = error?.response?.status ?? error?.status;
+          if (status && status >= 400 && status < 500) return false;
+          return failureCount < 1;
+        },
       },
     }
   })) // 👈 stable client

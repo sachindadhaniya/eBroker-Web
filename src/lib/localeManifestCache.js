@@ -55,15 +55,22 @@ export const refreshLocaleManifest = () => {
 export const getLocaleManifest = async (frozenManifest) => {
   if (!isDynamicManifestMode()) return frozenManifest;
   const store = getStore();
-  if (store.entry && store.entry.expiresAt > Date.now()) {
-    return { ...store.entry.data, pageNames: frozenManifest?.pageNames || store.entry.data.pageNames || [] };
+  if (store.entry) {
+    const pageNames = frozenManifest?.pageNames || store.entry.data.pageNames || [];
+    if (store.entry.expiresAt <= Date.now()) {
+      // Stale-while-revalidate: serve cached manifest immediately and refresh in background
+      refreshLocaleManifest().catch((err) => {
+        console.error("[localeManifestCache] background refresh failed:", err.message);
+      });
+    }
+    return { ...store.entry.data, pageNames };
   }
   try {
     const data = await refreshLocaleManifest();
     return { ...data, pageNames: frozenManifest?.pageNames || data.pageNames || [] };
   } catch (err) {
     console.error("[localeManifestCache] refresh failed:", err.message);
-    log("FALLBACK", store.entry ? "stale cache" : "frozen json");
-    return store.entry ? { ...store.entry.data, pageNames: frozenManifest?.pageNames || [] } : frozenManifest;
+    log("FALLBACK", "frozen json");
+    return frozenManifest;
   }
 };
