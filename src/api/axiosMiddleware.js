@@ -134,7 +134,7 @@ let isHandlingAuthError = false;
 const clearAuthCookie = async () => {
   if (typeof window === "undefined") return;
   try {
-    await fetch("/api/auth/clear-token", {
+    await fetch("/api/auth/clear-token/", {
       method: "POST",
       credentials: "include",
       keepalive: true,
@@ -167,7 +167,10 @@ api.interceptors.response.use(
   },
   async (error) => {
     console.error("Error while fetching data", error);
-    if (error?.response?.status === 401 && !isHandlingAuthError) {
+    const hadAuthHeader = Boolean(
+      error?.config?.headers?.Authorization || error?.config?.headers?.authorization
+    );
+    if (error?.response?.status === 401 && hadAuthHeader && !isHandlingAuthError) {
       isHandlingAuthError = true;
 
       if (error?.response?.data?.key === "accountDeactivated") {

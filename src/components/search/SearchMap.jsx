@@ -51,11 +51,12 @@ export default function SearchMap(props) {
   const viewport = center
     ? { center, zoom: props.zoom }
     : { bounds: [[-85, -180], [85, 180]] };
+  const polygon = props.polygon ?? [];
   return (
     <MapContainer {...viewport} className="w-full h-full z-0">
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
-      <Results {...props} clusters={clusters} pins={pins} heatmap={heatmap} />
+      <Results {...props} clusters={clusters} pins={pins} heatmap={heatmap} polygon={polygon} />
     </MapContainer>
   );
 }

@@ -1227,7 +1227,7 @@ const EditProperty = ({ params = [] }) => {
                 const isPgSelected =
                     Boolean(propertyFormData.enable_pg_inventory) ||
                     String(propertyFormData.listing_type || '').toLowerCase() === 'pg';
-                const targetId = propertyData?.id || response?.data?.id;
+                const targetId = propertyId || response?.data?.id;
                 if (isPgSelected && targetId) {
                     const pgPayload = buildPgPayload(pgData);
                     if (pgPayload) {

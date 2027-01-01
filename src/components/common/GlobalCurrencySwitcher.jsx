@@ -9,6 +9,30 @@ import { portalGet } from '@/api/portalApi';
  * GlobalCurrencySwitcher - Dynamic Multi-Currency Switcher
  * Pulls live exchange rates from backend API and defaults to Admin's configured currency.
  */
+const CURRENCY_RATES_TTL_MS = 10 * 60 * 1000;
+let _cachedCurrencyRates = null;
+let _cachedCurrencyRatesAt = 0;
+let _inflightCurrencyRates = null;
+
+function fetchCurrencyRatesShared() {
+    if (_cachedCurrencyRates && Date.now() - _cachedCurrencyRatesAt < CURRENCY_RATES_TTL_MS) {
+        return Promise.resolve(_cachedCurrencyRates);
+    }
+    if (_inflightCurrencyRates) {
+        return _inflightCurrencyRates;
+    }
+    _inflightCurrencyRates = portalGet('nri/currency-rates')
+        .then((res) => {
+            _cachedCurrencyRates = res;
+            _cachedCurrencyRatesAt = Date.now();
+            return res;
+        })
+        .finally(() => {
+            _inflightCurrencyRates = null;
+        });
+    return _inflightCurrencyRates;
+}
+
 const GlobalCurrencySwitcher = ({ onCurrencyChange, className = '' }) => {
     const systemSettings = useSelector((state) => state?.WebSetting?.data);
     const defaultAdminCode = systemSettings?.currency_code || 'INR';
@@ -35,7 +59,7 @@ const GlobalCurrencySwitcher = ({ onCurrencyChange, className = '' }) => {
         let mounted = true;
         (async () => {
             try {
-                const res = await portalGet('nri/currency-rates');
+                const res = await fetchCurrencyRatesShared();
                 const list = res?.currencies || res?.data?.currencies || (Array.isArray(res) ? res : []);
                 if (mounted && Array.isArray(list) && list.length > 0) {
                     const mapped = list.map(c => ({

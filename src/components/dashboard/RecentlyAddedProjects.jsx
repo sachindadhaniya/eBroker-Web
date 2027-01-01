@@ -201,7 +201,7 @@ const RecentlyAddedProjects = () => {
                     const response = await deleteProjectApi({ id: projectId });
                     if (response?.error === false) {
                         toast.success(t(response?.message));
-                        fetchUserProjects(); // Refresh the list
+                        fetchRecentProjects(); // Refresh the list
                     }
                 } catch (error) {
                     toast.error(t(error?.message) || t("somethingWentWrong"));

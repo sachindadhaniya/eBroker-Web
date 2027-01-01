@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import api from '@/api/axiosMiddleware';
+import { useAuthStatus } from '@/hooks/useAuthStatus';
 
 /**
  * BuyAbilityBadge - Live Personal Affordability Evaluator Badge
@@ -11,11 +12,15 @@ import api from '@/api/axiosMiddleware';
  *  - 'Above Budget Limit' (red, > 50% FOIR)
  */
 const BuyAbilityBadge = ({ propertyPrice = 7500000, className = '' }) => {
+    const isAuthenticated = useAuthStatus();
     const [evaluation, setEvaluation] = useState(null);
     const [showPopover, setShowPopover] = useState(false);
 
     useEffect(() => {
-        if (!propertyPrice) return;
+        if (!propertyPrice || !isAuthenticated) {
+            setEvaluation(null);
+            return;
+        }
 
         const evaluate = async () => {
             try {
@@ -30,7 +35,7 @@ const BuyAbilityBadge = ({ propertyPrice = 7500000, className = '' }) => {
         };
 
         evaluate();
-    }, [propertyPrice]);
+    }, [propertyPrice, isAuthenticated]);
 
     if (!evaluation) return null;
 

@@ -50,7 +50,7 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         const serverApi = createServerApiClient({ locale: lang });
         const pageName = `/become-agent/?lang=${lang}`;
 
-        const seoData = await fetchDataFromSeo();
+        const seoData = await fetchDataFromSeo().catch(() => null);
 
         const dehydratedState = await ssrPrefetch([
             agentPackagesQueryDef(serverApi),

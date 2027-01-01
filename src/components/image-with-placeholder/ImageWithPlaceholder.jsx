@@ -16,6 +16,8 @@ const normalizeSrc = (v) => {
   return src;
 };
 
+const _failedImageUrls = new Set();
+
 const isValidSrc = (url) => {
   if (!url) return false;
   if (typeof url === "object" && url?.src) return true;
@@ -54,14 +56,15 @@ export default function ImageWithPlaceholder({
   const cleanSrc = typeof rawSrc === "string" ? rawSrc.trim() : rawSrc;
   const isCleanValid = isValidSrc(cleanSrc);
   const realSrc = isCleanValid ? cleanSrc : null;
+  const effectiveSrc = realSrc && !(typeof realSrc === "string" && _failedImageUrls.has(realSrc)) ? realSrc : null;
 
-  // Initialize directly with realSrc (falling back to fallbackSrc) so native <Image loading="lazy">
+  // Initialize directly with effectiveSrc (falling back to fallbackSrc) so native <Image loading="lazy">
   // controls network fetching without an eager new window.Image() preloader defeating lazy loading.
-  const [currentSrc, setCurrentSrc] = useState(realSrc || fallbackSrc);
+  const [currentSrc, setCurrentSrc] = useState(effectiveSrc || fallbackSrc);
 
   useEffect(() => {
-    setCurrentSrc(realSrc || fallbackSrc);
-  }, [realSrc, fallbackSrc]);
+    setCurrentSrc(effectiveSrc || fallbackSrc);
+  }, [effectiveSrc, fallbackSrc]);
 
   const isPlaceholder = currentSrc === fallbackSrc;
   const resolvedImageSrc = currentSrc || fallbackSrc || DefaultLogo;
@@ -91,7 +94,10 @@ export default function ImageWithPlaceholder({
         if (typeof onError === "function") {
           onError(e);
         }
-        if (currentSrc !== fallbackSrc && fallbackSrc) {
+        if (typeof currentSrc === "string") {
+          _failedImageUrls.add(currentSrc);
+        }
+        if (currentSrc !== fallbackSrc && fallbackSrc && !(typeof fallbackSrc === "string" && _failedImageUrls.has(fallbackSrc))) {
           setCurrentSrc(fallbackSrc);
         } else if (currentSrc !== DefaultLogo) {
           setCurrentSrc(DefaultLogo);

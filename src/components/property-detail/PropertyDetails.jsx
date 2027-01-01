@@ -929,7 +929,7 @@ const PropertyDetails = () => {
                   )}
                   <PropertyStampDutyCalculator
                     propertyPrice={propertyDetails?.price}
-                    state={propertyDetails?.state || ''}
+                    state={propertyDetails?.state || 'Gujarat'}
                   />
                   {isModuleVisible('apf_banks', Boolean(userCurrentId)) && (
                     <BankApprovalBadges

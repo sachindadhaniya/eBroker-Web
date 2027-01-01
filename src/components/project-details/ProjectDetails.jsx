@@ -513,7 +513,7 @@ const ProjectDetails = () => {
               <div>
                 <PropertyStampDutyCalculator
                   propertyPrice={projectDetails?.price ?? projectDetails?.min_price ?? 0}
-                  state={projectDetails?.state || ''}
+                  state={projectDetails?.state || 'Gujarat'}
                 />
               </div>
               </div>
@@ -592,7 +592,7 @@ const ProjectDetails = () => {
                   city={projectDetails?.city}
                   state={projectDetails?.state}
                   country={projectDetails?.country}
-                  areaSqft={projectDetails?.total_area || ""}
+                  areaSqft={projectDetails?.total_area || 25000}
                   entityType="project"
                 />
               )}

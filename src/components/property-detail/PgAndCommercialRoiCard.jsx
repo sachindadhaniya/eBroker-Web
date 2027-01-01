@@ -27,11 +27,9 @@ export default function PgAndCommercialRoiCard({
     useEffect(() => {
         if (!propertyId) return;
 
-        const shouldFetchCommercial = preLeasedBadge === undefined || Boolean(preLeasedBadge?.is_pre_leased);
-        const shouldFetchPg =
-            pgSummary === undefined ||
-            Boolean(pgSummary?.is_pg) ||
-            Boolean(isPgListingType);
+        const isCommercialCategory = String(propertyType || '').toLowerCase().includes('commercial');
+        const shouldFetchCommercial = Boolean(preLeasedBadge?.is_pre_leased) || isCommercialCategory;
+        const shouldFetchPg = Boolean(pgSummary?.is_pg) || Boolean(isPgListingType);
 
         if (!shouldFetchCommercial && !shouldFetchPg) {
             setCommercialData(null);
@@ -75,7 +73,7 @@ export default function PgAndCommercialRoiCard({
         };
 
         fetchData();
-    }, [propertyId, pgSummary, preLeasedBadge, isPgListingType]);
+    }, [propertyId, propertyType, pgSummary, preLeasedBadge, isPgListingType]);
 
     const formatINR = (val) => formatLocaleCurrency(val || 0);
 

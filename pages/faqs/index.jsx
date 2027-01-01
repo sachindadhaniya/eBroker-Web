@@ -50,7 +50,7 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
     const serverApi = createServerApiClient({ locale: lang, countryId: activeCountryId });
     const pageName = `/faqs/?lang=${lang}`;
 
-    const seoData = await fetchDataFromSeo();
+    const seoData = await fetchDataFromSeo().catch(() => null);
 
     const dehydratedState = await ssrPrefetch([
       faqListQueryDef({ activeLanguage: lang, activeCountryId }, serverApi),

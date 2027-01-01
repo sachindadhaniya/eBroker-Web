@@ -27,13 +27,13 @@ const AuthCookieSync = () => {
     prevTokenRef.current = jwtToken;
 
     if (jwtToken) {
-      fetch("/api/auth/set-token", {
+      fetch("/api/auth/set-token/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: jwtToken }),
       }).catch(() => {});
     } else if (!isFirstSync) {
-      fetch("/api/auth/clear-token", { method: "POST" }).catch(() => {});
+      fetch("/api/auth/clear-token/", { method: "POST" }).catch(() => {});
     }
   }, [hasRehydrated, jwtToken]);
 

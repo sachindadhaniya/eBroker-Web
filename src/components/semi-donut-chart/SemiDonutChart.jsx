@@ -153,7 +153,7 @@ const SemiDonutChart = ({ data, colors, totalEmiData, stroke }) => {
       canvas.removeEventListener("mouseleave", handleMouseLeave);
       window.removeEventListener("resize", handleResize);
     };
-  }, [data, colors, stroke, formatPriceAbbreviated]);
+  }, [data, colors, stroke]);
 
   // Format the total amount with proper currency symbol
   const formattedAmount = totalEmiData?.total_amount

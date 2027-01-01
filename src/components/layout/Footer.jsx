@@ -266,6 +266,7 @@ const Footer = () => {
                       <CustomLink
                         key={idx}
                         href={link.route || "#"}
+                        prefetch={false}
                         target={link.open_new_tab ? "_blank" : undefined}
                         className="hover-underline-animation h-fit w-fit text-sm text-slate-300 hover:text-white transition-colors truncate max-w-[200px]"
                         tabIndex={0}
@@ -295,6 +296,7 @@ const Footer = () => {
                     <CustomLink
                       key={link.href}
                       href={link.href}
+                      prefetch={false}
                       className="hover-underline-animation h-fit w-fit text-sm text-slate-300 hover:text-white transition-colors"
                       tabIndex={0}
                       aria-label={link.label}
@@ -321,6 +323,7 @@ const Footer = () => {
                     <CustomLink
                       key={link.href}
                       href={link.href}
+                      prefetch={false}
                       className="hover-underline-animation truncate h-6 w-fit text-sm text-slate-300 hover:text-white transition-colors max-w-[190px] text-ellipsis whitespace-nowrap"
                       tabIndex={0}
                       aria-label={link.label}
@@ -390,7 +393,7 @@ const Footer = () => {
           {activeBottomLinks.length > 0 && (
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
               {activeBottomLinks.map((bLink, idx) => (
-                <CustomLink key={idx} href={bLink.route} className="hover:text-white transition-colors">
+                <CustomLink key={idx} href={bLink.route} prefetch={false} className="hover:text-white transition-colors">
                   {bLink.title}
                 </CustomLink>
               ))}

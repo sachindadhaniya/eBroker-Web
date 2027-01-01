@@ -7,6 +7,7 @@ import AboutProperty from "./AboutProperty";
 import PropertyAddress from "./PropertyAddress";
 import FeaturesAmenities from "./FeatureAmenities";
 import { useSelector } from "react-redux";
+import Swal from "sweetalert2";
 import { useTranslation } from "../context/TranslationContext";
 import FileAttachments from "../project-details/FileAttachments";
 import { getAdBannerApi, getAddedPropertiesApi } from "@/api/apiRoutes";

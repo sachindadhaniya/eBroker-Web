@@ -42,7 +42,7 @@ let serverSidePropsFunction = null;
 if (process.env.NEXT_PUBLIC_SEO === "true") {
     serverSidePropsFunction = async (context) => {
         const { query, req } = context;
-        const slugValue = query?.slug[0];
+        const slugValue = query?.slug?.[0] || "";
 
         let lang = query?.lang || req.cookies?.lang;
         if (!lang) {
@@ -51,7 +51,7 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
         const serverApi = createServerApiClient({ locale: lang });
         const pageName = `/more-pages/${slugValue}/?lang=${lang}`;
 
-        const seoData = await fetchDataFromSeo(slugValue?.split("-").join("+"));
+        const seoData = await fetchDataFromSeo(slugValue?.split("-").join("+")).catch(() => null);
 
         const dehydratedState = await ssrPrefetch([
             morePagesQueryDef(slugValue, lang, serverApi),

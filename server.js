@@ -1,5 +1,4 @@
 const { createServer } = require("http");
-const { parse } = require("url");
 const next = require("next");
 const fs = require("fs");
 const path = require("path");
@@ -9,8 +8,17 @@ const handle = app.getRequestHandler();
 const port = process.env.NODE_PORT || process.env.PORT || 3000;
 app.prepare().then(() => {
   createServer((req, res) => {
-    const parsedUrl = parse(req.url, true);
-    const { pathname, query } = parsedUrl;
+    const requestUrl = new URL(req.url || "/", "http://localhost");
+    const pathname = requestUrl.pathname;
+    const query = {};
+    for (const [key, value] of requestUrl.searchParams.entries()) {
+      if (Object.prototype.hasOwnProperty.call(query, key)) {
+        query[key] = Array.isArray(query[key]) ? [...query[key], value] : [query[key], value];
+      } else {
+        query[key] = value;
+      }
+    }
+    const parsedUrl = { pathname, query };
     if (pathname.startsWith("/.well-known")) {
       // Resolve and confine the requested file to the .well-known directory (blocks ../ traversal).
       const wellKnownRoot = path.resolve(process.cwd(), ".well-known");

@@ -72,6 +72,7 @@ const RecentlyAddedProperties = () => {
     const language = useSelector((state) => state.LanguageSettings?.active_language);
     const activeCountryId = useSelector((state) => state.CountrySettings?.active_country?.id);
     const webSettings = useSelector(state => state.WebSetting?.data);
+    const userData = useSelector((state) => state.User?.data);
     const { formatPrice } = useFormatPrice();
 
     const placeholderImage = webSettings?.web_placeholder_image

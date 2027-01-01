@@ -27,7 +27,7 @@ export default function PropertyFloorPlanTabs({ property }) {
     image: p.image || property?.title_image || '/assets/images/default-floor-plan.svg',
     features: Array.isArray(p.features) && p.features.length > 0
       ? p.features
-      : (p.description ? p.description.split(',').map(s => s.trim()).filter(Boolean) : ['Verified Architectural Layout', 'Optimal Ventilation & Light', 'Vaastu Compliant Design']),
+      : (typeof p.description === 'string' && p.description.trim() ? p.description.split(',').map(s => s.trim()).filter(Boolean) : ['Verified Architectural Layout', 'Optimal Ventilation & Light', 'Vaastu Compliant Design']),
   }));
 
   const plans = normalizedPlans;

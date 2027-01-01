@@ -322,7 +322,8 @@ const activeLang = useActiveLocale();
   const getCustomPages = async ({ limit, offset }) => {
     try {
       const response = await getCustomPagesApi({ limit, offset });
-      dispatch(setCustomPages(response.data))
+      if (!response?.data) return null;
+      dispatch(setCustomPages(response.data));
       return response.data;
     } catch (error) {
       console.error("Failed to fetch custom pages:", error);
@@ -721,9 +722,9 @@ const activeLang = useActiveLocale();
           <div className={`bg-emerald-950 text-white text-xs px-4 border-b border-emerald-900 ${isStickyNavbar && isScrolled ? "hidden" : "hidden md:block"}`}>
             <div className="container flex items-center justify-between">
               <div className="flex items-center gap-1 pt-1.5">
-                <Link href={getLocalizedHref("/properties")} className="px-4 py-1.5 rounded-t-lg bg-white text-emerald-900 font-bold">{t("buy") || "Buy"}</Link>
-                <Link href={`${getLocalizedHref("/properties")}?property_type=rent`} className="px-4 py-1.5 rounded-t-lg text-emerald-200 hover:text-white transition">{t("rent") || "Rent"}</Link>
-                <Link href={getLocalizedHref("/projects")} className="px-4 py-1.5 rounded-t-lg text-emerald-200 hover:text-white transition">{t("projects") || "Projects"}</Link>
+                <Link href={getLocalizedHref("/properties")} prefetch={false} className="px-4 py-1.5 rounded-t-lg bg-white text-emerald-900 font-bold">{t("buy") || "Buy"}</Link>
+                <Link href={`${getLocalizedHref("/properties")}?property_type=rent`} prefetch={false} className="px-4 py-1.5 rounded-t-lg text-emerald-200 hover:text-white transition">{t("rent") || "Rent"}</Link>
+                <Link href={getLocalizedHref("/projects")} prefetch={false} className="px-4 py-1.5 rounded-t-lg text-emerald-200 hover:text-white transition">{t("projects") || "Projects"}</Link>
               </div>
               <div className="flex items-center gap-3 text-[11px] text-emerald-200">
                 {webSettings?.company_tel1 && <span>{webSettings.company_tel1}</span>}
@@ -801,6 +802,7 @@ const activeLang = useActiveLocale();
                         <span key={tbLink.id || idx} className="flex items-center gap-2.5">
                           <Link
                             href={tbLink.route || '#'}
+                            prefetch={false}
                             target={tbLink.open_new_tab ? '_blank' : undefined}
                             rel={tbLink.open_new_tab ? 'noopener noreferrer' : undefined}
                             className="inline-flex items-center gap-1 hover:text-white transition-colors"
@@ -1284,6 +1286,7 @@ const activeLang = useActiveLocale();
                       <li key={item.id || linkKey} className="shrink-0">
                         <Link
                           href={item.route || '#'}
+                          prefetch={false}
                           className={`flex items-center gap-1 whitespace-nowrap text-xs 2xl:text-[13px] 3xl:text-sm font-medium !px-1.5 2xl:!px-2 3xl:!px-2.5 !py-1.5 ${
                             highlightClass || (isLinkActive ? headerCfg.activeNavClass : headerCfg.navLinkClass)
                           }`}
@@ -1322,6 +1325,7 @@ const activeLang = useActiveLocale();
                 {showPostPropertyBtn && (
                   <Link
                     href="/post-property"
+                    prefetch={false}
                     title={t("postProperty")}
                     className="hidden md:inline-flex items-center gap-1 whitespace-nowrap px-2.5 3xl:px-3 py-1.5 rounded-lg border border-white bg-white hover:bg-blue-50 text-brand-dark text-xs font-semibold shadow-sm hover:shadow transition-all shrink-0"
                   >
@@ -1398,11 +1402,11 @@ const activeLang = useActiveLocale();
         {headerCfg.showCategoryRibbon && !(isStickyNavbar && isScrolled) && (
           <div className="bg-slate-50/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 px-4 py-2 hidden md:block">
             <div className="container flex items-center gap-2 overflow-x-auto no-scrollbar text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <Link href={getLocalizedHref("/properties")} className="px-3 py-1 rounded-full bg-emerald-600 text-white shrink-0 shadow-xs">{t("allProperties") || "All Properties"}</Link>
-              <Link href={`${getLocalizedHref("/properties")}?property_type=sell`} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("buy") || "Buy"}</Link>
-              <Link href={`${getLocalizedHref("/properties")}?property_type=rent`} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("rent") || "Rent"}</Link>
-              <Link href={getLocalizedHref("/projects")} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("projects") || "New Projects"}</Link>
-              <Link href={getLocalizedHref("/properties-on-map")} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("mapExplorer") || "Map Explorer"}</Link>
+              <Link href={getLocalizedHref("/properties")} prefetch={false} className="px-3 py-1 rounded-full bg-emerald-600 text-white shrink-0 shadow-xs">{t("allProperties") || "All Properties"}</Link>
+              <Link href={`${getLocalizedHref("/properties")}?property_type=sell`} prefetch={false} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("buy") || "Buy"}</Link>
+              <Link href={`${getLocalizedHref("/properties")}?property_type=rent`} prefetch={false} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("rent") || "Rent"}</Link>
+              <Link href={getLocalizedHref("/projects")} prefetch={false} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("projects") || "New Projects"}</Link>
+              <Link href={getLocalizedHref("/properties-on-map")} prefetch={false} className="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors shrink-0">{t("mapExplorer") || "Map Explorer"}</Link>
             </div>
           </div>
         )}
