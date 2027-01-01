@@ -43,7 +43,7 @@ const MortgageLoanCalculator = ({ propertyDetails, showLoginModal, setShowLoginM
   const maxRateInterest = 100;
   const maxInterestYears = 30;
 
-  const propPrice = Number(propertyDetails?.price) || 5000000;
+  const propPrice = Number(propertyDetails?.price) || 0;
   const [interestRate, setInterestRate] = useState("8.5");
   const [downPayment, setDownPayment] = useState(String(Math.round(propPrice * 0.2)));
   const [downPaymentType, setDownPaymentType] = useState("price");

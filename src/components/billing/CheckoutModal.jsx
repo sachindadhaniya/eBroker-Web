@@ -6,6 +6,7 @@ import {
   initiateBillingCheckoutApi,
 } from '@/api/apiRoutes';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
+import { useStatesList } from '@/hooks/useStatesList';
 
 const DEFAULT_GST_RATE = 18; // 18% standard Indian GST for real estate SaaS services
 const DEFAULT_SAC_CODE = '997222'; // Real Estate & Portal Software Services
@@ -14,6 +15,7 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
   const dialogRef = useAccessibleDialog(isOpen && Boolean(packageData), onClose);
   const webSettings = useSelector((state) => state.WebSetting?.data);
   const [billingConfig, setBillingConfig] = useState(null);
+  const { states: billingStates, loading: statesLoading, error: statesError } = useStatesList('locations', isOpen);
 
   // Fetch dynamic billing & GST configuration from backend when modal opens
   useEffect(() => {
@@ -66,7 +68,10 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
   const basePrice = Number(packageData.price || 0);
   const taxableAmount = Math.max(0, basePrice - couponDiscount);
   const sellerState = billingConfig?.seller_state || webSettings?.state || '';
-  const isInterstate = buyerState.toLowerCase().trim() !== sellerState.toLowerCase().trim();
+  const isInterstate =
+    Boolean(buyerState.trim()) &&
+    Boolean(sellerState.trim()) &&
+    buyerState.toLowerCase().trim() !== sellerState.toLowerCase().trim();
   const durationDays = packageData.duration_days
     ? Number(packageData.duration_days)
     : packageData.duration
@@ -223,16 +228,24 @@ export default function CheckoutModal({ isOpen, onClose, packageData, onSuccess 
             <select
               value={buyerState}
               onChange={(e) => setBuyerState(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-input bg-background p-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              disabled={statesLoading}
+              className="mt-1 w-full rounded-xl border border-input bg-background p-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
             >
-              <option value="Gujarat">Gujarat {isGstRegistered ? '(Intra-state: CGST+SGST)' : ''}</option>
-              <option value="Maharashtra">Maharashtra {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Karnataka">Karnataka {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Delhi">Delhi {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Haryana">Haryana {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Uttar Pradesh">Uttar Pradesh {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
-              <option value="Rajasthan">Rajasthan {isGstRegistered ? '(Inter-state: IGST)' : ''}</option>
+              <option value="">
+                {statesLoading ? 'Loading states...' : 'Select billing state'}
+              </option>
+              {billingStates.map((st) => (
+                <option key={st.id || st.name} value={st.name}>
+                  {st.name}
+                </option>
+              ))}
             </select>
+            {statesError && (
+              <p className="mt-1 text-[11px] text-destructive">{statesError}</p>
+            )}
+            {!statesLoading && !statesError && billingStates.length === 0 && (
+              <p className="mt-1 text-[11px] text-muted-foreground">No states available.</p>
+            )}
           </div>
           {isGstRegistered ? (
             <div>

@@ -109,7 +109,7 @@ export default function SocietyProfilePage() {
           <nav className="flex items-center gap-1.5 text-xs text-gray-500 mb-6 flex-wrap">
             <Link href={`/?lang=${currentLang}`} className="hover:text-emerald-600">Home</Link>
             <BiChevronRight className="w-3.5 h-3.5" />
-            <span>{society.city?.name || "Gujarat"}</span>
+            <span>{society.city?.name || ""}</span>
             <BiChevronRight className="w-3.5 h-3.5" />
             <Link href={`/properties?locality=${society.locality?.id}&lang=${currentLang}`} className="hover:text-emerald-600">
               {society.locality?.name || "Locality"}

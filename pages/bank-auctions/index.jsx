@@ -15,6 +15,7 @@ export default function BankAuctionsPage() {
     const translate = (key, fallback) => (typeof t === 'function' ? t(key) : fallback) || fallback;
 
     const [auctions, setAuctions] = useState([]);
+    const [bankOptions, setBankOptions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [city, setCity] = useState('');
     const [bankName, setBankName] = useState('');
@@ -38,7 +39,16 @@ export default function BankAuctionsPage() {
                 }
             });
             if (res.data && !res.data.error) {
-                setAuctions(res.data.auctions?.data || res.data.auctions || []);
+                const list = res.data.auctions?.data || res.data.auctions || [];
+                setAuctions(list);
+                setBankOptions((prev) => {
+                    const merged = new Set(prev);
+                    list.forEach((a) => {
+                        const name = typeof a?.bank_name === 'string' ? a.bank_name.trim() : '';
+                        if (name) merged.add(name);
+                    });
+                    return Array.from(merged).sort((a, b) => a.localeCompare(b));
+                });
             } else {
                 setAuctions([]);
             }
@@ -127,11 +137,9 @@ export default function BankAuctionsPage() {
                                 className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
                                 <option value="">All Banks</option>
-                                <option value="SBI">State Bank of India (SBI)</option>
-                                <option value="HDFC">HDFC Bank Limited</option>
-                                <option value="Bank of Baroda">Bank of Baroda</option>
-                                <option value="ICICI">ICICI Bank</option>
-                                <option value="PNB">Punjab National Bank</option>
+                                {bankOptions.map((name) => (
+                                    <option key={name} value={name}>{name}</option>
+                                ))}
                             </select>
                         </div>
 

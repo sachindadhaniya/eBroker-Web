@@ -224,7 +224,7 @@ export default function LocalityLandingPage({ city, locality, cityName, locality
               super_builtup_sqft: 1450,
               purchase_year: 2023,
               original_purchase_price: 6200000,
-              current_estimated_valuation: insights?.metrics?.avg_property_price || 8500000,
+              current_estimated_valuation: insights?.metrics?.avg_property_price ?? null,
               valuation_trend_pct: insights?.metrics?.annual_appreciation || 9.2,
               monthly_rental_estimate: 26500,
               open_to_direct_buyer_offers: true,

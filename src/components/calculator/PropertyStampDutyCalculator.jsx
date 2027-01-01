@@ -1,36 +1,55 @@
 import React, { useState, useEffect } from 'react';
+import { useStatesList } from '@/hooks/useStatesList';
 
 /**
- * Next-Gen State Stamp Duty & Registration Tax Breakdown Calculator
- * Instant localized computation for Gujarat, Maharashtra, Karnataka, Delhi, and Telangana.
+ * Dynamic State Stamp Duty & Registration Tax Breakdown Calculator
+ * Loads state statutory rates from v1/valuation/states-registry.
  */
-export default function PropertyStampDutyCalculator({ propertyPrice = 5000000, state = 'Gujarat' }) {
-    const [price, setPrice] = useState(propertyPrice || 5000000);
-    const [selectedState, setSelectedState] = useState(state || 'Gujarat');
+export default function PropertyStampDutyCalculator({ propertyPrice = '', state = '' }) {
+    const { states: registryStates, loading: statesLoading, error: statesError } = useStatesList('registry', true);
+    const [price, setPrice] = useState(propertyPrice || '');
+    const [selectedState, setSelectedState] = useState(state || '');
     const [gender, setGender] = useState('male');
     const [isUnderConstruction, setIsUnderConstruction] = useState(false);
     const [result, setResult] = useState(null);
 
     useEffect(() => {
-        setPrice(propertyPrice || 5000000);
+        setPrice(propertyPrice || '');
     }, [propertyPrice]);
 
     useEffect(() => {
         const numPrice = Number(price) || 0;
-        
-        // Exact rule calculations
-        const stateRules = {
-            gujarat: { male: 4.90, female: 3.90, joint: 4.40, reg: 1.0, fixed: 300 },
-            maharashtra: { male: 6.00, female: 5.00, joint: 5.50, reg: 1.0, fixed: 500 },
-            karnataka: { male: 5.00, female: 5.00, joint: 5.00, reg: 1.0, fixed: 500 },
-            delhi: { male: 6.00, female: 4.00, joint: 5.00, reg: 1.0, fixed: 200 },
-            telangana: { male: 5.50, female: 5.50, joint: 5.50, reg: 0.5, fixed: 200 },
-        };
+        const meta = registryStates.find(
+            (s) => s.name.toLowerCase() === String(selectedState || '').toLowerCase()
+        );
 
-        const rule = stateRules[selectedState.toLowerCase()] || stateRules.gujarat;
-        const dutyPct = rule[gender] || rule.male;
-        const stampAmount = Math.round((numPrice * (dutyPct / 100)) + rule.fixed);
-        const regAmount = Math.round(numPrice * (rule.reg / 100));
+        if (!meta || numPrice <= 0) {
+            setResult({
+                property_value: numPrice,
+                stamp_duty_pct: 0,
+                stamp_duty_amount: 0,
+                reg_pct: 0,
+                reg_amount: 0,
+                gst_pct: 0,
+                gst_amount: 0,
+                total_govt: 0,
+                total_acquisition: numPrice,
+            });
+            return;
+        }
+
+        const malePct = Number(meta.stamp_duty_male_pct ?? meta.stamp_duty_general ?? 0);
+        const femalePct = Number(meta.stamp_duty_female_pct ?? meta.stamp_duty_general ?? 0);
+        const dutyPct =
+            gender === 'female'
+                ? femalePct
+                : gender === 'joint'
+                    ? (malePct + femalePct) / 2
+                    : malePct;
+        const regPct = Number(meta.registration_fee_pct ?? 0);
+        const cessPct = Number(meta.cess_pct ?? 0);
+        const stampAmount = Math.round(numPrice * ((dutyPct + cessPct) / 100));
+        const regAmount = Math.round(numPrice * (regPct / 100));
         const gstPct = isUnderConstruction ? (numPrice <= 4500000 ? 1.0 : 5.0) : 0.0;
         const gstAmount = Math.round(numPrice * (gstPct / 100));
         const totalGovt = stampAmount + regAmount + gstAmount;
@@ -39,14 +58,14 @@ export default function PropertyStampDutyCalculator({ propertyPrice = 5000000, s
             property_value: numPrice,
             stamp_duty_pct: dutyPct,
             stamp_duty_amount: stampAmount,
-            reg_pct: rule.reg,
+            reg_pct: regPct,
             reg_amount: regAmount,
             gst_pct: gstPct,
             gst_amount: gstAmount,
             total_govt: totalGovt,
             total_acquisition: numPrice + totalGovt,
         });
-    }, [price, selectedState, gender, isUnderConstruction]);
+    }, [price, selectedState, gender, isUnderConstruction, registryStates]);
 
     const formatCurrency = (num) => '₹' + Number(num || 0).toLocaleString('en-IN');
 
@@ -63,7 +82,7 @@ export default function PropertyStampDutyCalculator({ propertyPrice = 5000000, s
                         Stamp Duty & Govt Taxes Calculator
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                        Statutory registration charges & acquisition cost breakdown for {selectedState}
+                        Statutory registration charges & acquisition cost breakdown{selectedState ? ` for ${selectedState}` : ''}
                     </p>
                 </div>
             </div>
@@ -74,15 +93,25 @@ export default function PropertyStampDutyCalculator({ propertyPrice = 5000000, s
                     <label className="text-xs font-semibold text-muted-foreground block mb-1">State</label>
                     <select
                         value={selectedState}
+                        disabled={statesLoading}
                         onChange={(e) => setSelectedState(e.target.value)}
-                        className="w-full bg-background border border-input rounded-xl px-3 py-2 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="w-full bg-background border border-input rounded-xl px-3 py-2 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                     >
-                        <option value="Gujarat">Gujarat</option>
-                        <option value="Maharashtra">Maharashtra</option>
-                        <option value="Karnataka">Karnataka</option>
-                        <option value="Delhi">Delhi</option>
-                        <option value="Telangana">Telangana</option>
+                        <option value="">
+                            {statesLoading ? 'Loading states...' : 'Select State'}
+                        </option>
+                        {registryStates.map((st) => (
+                            <option key={st.name} value={st.name}>
+                                {st.name}
+                            </option>
+                        ))}
                     </select>
+                    {statesError && (
+                        <p className="mt-1 text-[11px] text-destructive">{statesError}</p>
+                    )}
+                    {!statesLoading && !statesError && registryStates.length === 0 && (
+                        <p className="mt-1 text-[11px] text-muted-foreground">No states available.</p>
+                    )}
                 </div>
 
                 <div>
@@ -103,7 +132,7 @@ export default function PropertyStampDutyCalculator({ propertyPrice = 5000000, s
                     <input
                         type="number"
                         value={price}
-                        onChange={(e) => setPrice(Number(e.target.value))}
+                        onChange={(e) => setPrice(e.target.value === '' ? '' : Number(e.target.value))}
                         className="w-full bg-background border border-input rounded-xl px-3 py-2 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                 </div>

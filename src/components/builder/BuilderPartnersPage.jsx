@@ -32,7 +32,7 @@ export default function BuilderPartnersPage() {
 
   // Commission Rate Edit Modal
   const [ratePartner, setRatePartner] = useState(null);
-  const [newRate, setNewRate] = useState("2.0");
+  const [newRate, setNewRate] = useState("");
   const [savingRate, setSavingRate] = useState(false);
 
   // Commissions Ledger Tab State

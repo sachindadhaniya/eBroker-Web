@@ -298,7 +298,7 @@ export default function LandLegalSpecificationCard({
           <HyperlocalLandJantriCalculator
             initialArea={Number(baseSqft / 9).toFixed(1) || 500}
             initialUnit="SQYD_VAAR"
-            initialPrice={totalPrice || 5000000}
+            initialPrice={totalPrice || ""}
             initialClassification={records.is_title_clear_na ? "NA_RESIDENTIAL" : "KHETI_AGRICULTURAL"}
           />
         </div>

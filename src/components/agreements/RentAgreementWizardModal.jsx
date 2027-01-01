@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import api from '@/api/axiosMiddleware';
 import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
+import { useStatesList } from '@/hooks/useStatesList';
 
 /**
  * RentAgreementWizardModal - 4-Step Multilingual Leave & License Generator
@@ -15,6 +16,7 @@ import { useAccessibleDialog } from '@/hooks/useAccessibleDialog';
  */
 const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selectedFormat = null, onAgreementGenerated }) => {
     const dialogRef = useAccessibleDialog(isOpen, onClose);
+    const { states: registryStates, loading: statesLoading, error: statesError } = useStatesList('registry', isOpen);
     const [draft, setDraft] = useState(null);
     const [checkoutUrl, setCheckoutUrl] = useState(null);
     const [step, setStep] = useState(1);
@@ -44,26 +46,27 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
         monthly_rent: propertyData.rent || '',
         security_deposit: propertyData.deposit || '',
         monthly_maintenance: '',
-        escalation_pct: 5.0,
-        lease_duration_months: 11,
-        lock_in_months: 6,
-        notice_period_days: 30,
-        rent_due_day: 5,
-        commencement_date: new Date().toISOString().split('T')[0],
+        escalation_pct: '',
+        lease_duration_months: '',
+        lock_in_months: '',
+        notice_period_days: '',
+        rent_due_day: '',
+        commencement_date: '',
         electricity_meter_number: '',
         gas_meter_number: '',
         furniture_annexure: []
     });
 
-    const stampDutyFees = {
-        'Gujarat': 300,
-        'Maharashtra': 500,
-        'Karnataka': 500,
-        'Delhi': 500,
-        'Rajasthan': 500
-    };
-    const convenienceFee = 199;
-    const totalStampPayable = (stampDutyFees[stampState] || 300) + convenienceFee;
+    const selectedStateMeta = registryStates.find(
+        (s) => s.name.toLowerCase() === String(stampState || '').toLowerCase()
+    );
+    const rawStampDuty =
+        selectedStateMeta?.stamp_duty_amount ??
+        selectedStateMeta?.fixed_stamp_duty ??
+        null;
+    const convenienceFee = Number(selectedFormat?.convenience_fee ?? 0);
+    const totalStampPayable =
+        rawStampDuty != null ? Number(rawStampDuty) + convenienceFee : convenienceFee;
 
     if (!isOpen) return null;
 
@@ -560,16 +563,26 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
                                 <div>
                                     <label className="text-xs font-medium text-muted-foreground">Stamp Duty State</label>
                                     <select
-                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                                         value={stampState}
+                                        disabled={statesLoading}
                                         onChange={(e) => setStampState(e.target.value)}
                                     >
-                                        <option value="Gujarat">Gujarat (₹300 Stamp Duty)</option>
-                                        <option value="Maharashtra">Maharashtra (₹500 Stamp Duty)</option>
-                                        <option value="Karnataka">Karnataka (₹500 Stamp Duty)</option>
-                                        <option value="Delhi">Delhi NCT (₹500 Stamp Duty)</option>
-                                        <option value="Rajasthan">Rajasthan (₹500 Stamp Duty)</option>
+                                        <option value="">
+                                            {statesLoading ? 'Loading states...' : 'Select state'}
+                                        </option>
+                                        {registryStates.map((st) => (
+                                            <option key={st.name} value={st.name}>
+                                                {st.name}
+                                            </option>
+                                        ))}
                                     </select>
+                                    {statesError && (
+                                        <p className="mt-1 text-[11px] text-destructive">{statesError}</p>
+                                    )}
+                                    {!statesLoading && !statesError && registryStates.length === 0 && (
+                                        <p className="mt-1 text-[11px] text-muted-foreground">No states available.</p>
+                                    )}
                                 </div>
 
                                 <div>
@@ -586,15 +599,21 @@ const RentAgreementWizardModal = ({ isOpen, onClose, propertyData = {}, selected
                             <div className="bg-muted/50 p-4 rounded-2xl border border-border space-y-2 mt-4">
                                 <div className="flex justify-between text-xs text-muted-foreground">
                                     <span>State Government e-Stamp Duty:</span>
-                                    <span className="font-semibold text-foreground">₹ {stampDutyFees[stampState] || 300}.00</span>
+                                    <span className="font-semibold text-foreground">
+                                        {rawStampDuty != null ? `₹ ${Number(rawStampDuty).toFixed(2)}` : 'Calculated at checkout'}
+                                    </span>
                                 </div>
                                 <div className="flex justify-between text-xs text-muted-foreground">
                                     <span>SHCIL / Digital Drafting Convenience Fee:</span>
-                                    <span className="font-semibold text-foreground">₹ {convenienceFee}.00</span>
+                                    <span className="font-semibold text-foreground">
+                                        {convenienceFee > 0 ? `₹ ${convenienceFee.toFixed(2)}` : '—'}
+                                    </span>
                                 </div>
                                 <div className="border-t border-border pt-2 flex justify-between text-sm font-bold text-foreground">
                                     <span>Total Payable:</span>
-                                    <span className="text-emerald-600 dark:text-emerald-400 text-base">₹ {totalStampPayable}.00</span>
+                                    <span className="text-emerald-600 dark:text-emerald-400 text-base">
+                                        {rawStampDuty != null || convenienceFee > 0 ? `₹ ${totalStampPayable.toFixed(2)}` : 'Confirmed at checkout'}
+                                    </span>
                                 </div>
                             </div>
 

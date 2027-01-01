@@ -129,7 +129,7 @@ export default function PropertyProptechActionBar({
       {showNegotiation && (
         <div className="pt-3 border-t border-border">
           <NegotiationOfferRoomModal
-            askingPrice={Number(askingPrice || 5000000)}
+            askingPrice={Number(askingPrice || 0)}
             embedded
           />
         </div>

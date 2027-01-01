@@ -627,7 +627,7 @@ export default function AgencyCommissionsPage({ defaultTab = "COMMISSIONS" }) {
                           {b.brand_name || b.name}
                         </h3>
                         <p className="text-xs text-muted-foreground">
-                          {b.city || "India"} • RERA: {b.rera_number || "Registered"}
+                          {b.city || ""}{b.rera_number ? `${b.city ? " • " : ""}RERA: ${b.rera_number}` : ""}
                         </p>
                       </div>
                       {b.is_empaneled && (

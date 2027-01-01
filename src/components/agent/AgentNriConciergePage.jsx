@@ -21,7 +21,7 @@ import toast from "react-hot-toast";
 import { portalGet, portalPost } from "@/api/portalApi";
 
 export default function AgentNriConciergePage() {
-  const [inrAmount, setInrAmount] = useState(25000000); // 2.5 Crore default
+  const [inrAmount, setInrAmount] = useState("");
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [tours, setTours] = useState([]);

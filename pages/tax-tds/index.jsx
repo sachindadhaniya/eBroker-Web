@@ -33,17 +33,17 @@ export default function TaxTdsAndFsiPage() {
   const rawT = useTranslation();
   const t = (label) => (typeof rawT === "function" ? rawT(label) : label);
 
-  const [propertyValue, setPropertyValue] = useState(7500000);
+  const [propertyValue, setPropertyValue] = useState("");
   const [buyerGender, setBuyerGender] = useState("female");
   const [selectedBenchmarkId, setSelectedBenchmarkId] = useState("");
   const [benchmarks, setBenchmarks] = useState([]);
   const [loadingBenchmarks, setLoadingBenchmarks] = useState(true);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
-  const [plotAreaSqyd, setPlotAreaSqyd] = useState(500);
+  const [plotAreaSqyd, setPlotAreaSqyd] = useState("");
   const [roadWidthMeters, setRoadWidthMeters] = useState(18);
   const [zone, setZone] = useState("R1");
-  const [jantriRateSqyd, setJantriRateSqyd] = useState(25000);
+  const [jantriRateSqyd, setJantriRateSqyd] = useState("");
   const [fsiLoading, setFsiLoading] = useState(false);
   const [fsiResult, setFsiResult] = useState(null);
   const [fsiError, setFsiError] = useState(null);

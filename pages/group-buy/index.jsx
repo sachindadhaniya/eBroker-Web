@@ -25,7 +25,7 @@ export default function GroupBuyPoolsPage() {
   const [cityFilter, setCityFilter] = useState("");
   const [searchFilter, setSearchFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [calcSqft, setCalcSqft] = useState(1000);
+  const [calcSqft, setCalcSqft] = useState("");
   const [copiedPoolId, setCopiedPoolId] = useState(null);
 
   const [selectedPool, setSelectedPool] = useState(null);

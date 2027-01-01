@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/components/context/TranslationContext";
+import { useStatesList } from "@/hooks/useStatesList";
 import { AiOutlineClose } from "react-icons/ai";
 import { FaCalculator, FaPercent, FaMoneyBillWave, FaBalanceScale, FaHome } from "react-icons/fa";
 
@@ -13,14 +14,15 @@ import { FaCalculator, FaPercent, FaMoneyBillWave, FaBalanceScale, FaHome } from
  * Enterprise 99acres/MagicBricks-style Interactive Financial Calculators Suite
  * (EMI with Amortization, State Stamp Duty, Rental Yield, and Affordability)
  */
-const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", propertyPrice = 5000000 }) => {
+const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", propertyPrice = "" }) => {
     const t = useTranslation();
     const [activeTab, setActiveTab] = useState(initialTab);
+    const { states: registryStates, loading: statesLoading, error: statesError } = useStatesList("registry", isOpen);
 
     // --- 1. EMI State ---
-    const [loanAmount, setLoanAmount] = useState(propertyPrice * 0.8);
-    const [interestRate, setInterestRate] = useState(8.5);
-    const [tenureYears, setTenureYears] = useState(20);
+    const [loanAmount, setLoanAmount] = useState(propertyPrice ? Math.round(Number(propertyPrice) * 0.8) : "");
+    const [interestRate, setInterestRate] = useState("");
+    const [tenureYears, setTenureYears] = useState("");
     const [showAmortization, setShowAmortization] = useState(false);
 
     // Calculate EMI live
@@ -81,20 +83,33 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
 
     const stampDutyResults = useMemo(() => {
         const val = Number(stampPropertyValue) || 0;
-        let rate = 4.9; // Gujarat default
-        let regRate = 1.0;
-        let cessRate = 0.0;
+        const meta = registryStates.find(
+            (s) => s.name.toLowerCase() === String(selectedState || "").toLowerCase()
+        );
 
-        if (selectedState === "Maharashtra") {
-            rate = buyerGender === "FEMALE" ? 5.0 : buyerGender === "JOINT" ? 5.5 : 6.0;
-            regRate = 1.0;
-            cessRate = 1.0;
-        } else {
-            // Gujarat
-            rate = 4.9;
-            regRate = buyerGender === "FEMALE" ? 0.0 : 1.0; // Concession in registration
-            cessRate = 0.0;
+        if (!meta || val <= 0) {
+            return {
+                rate: 0,
+                regRate: 0,
+                cessRate: 0,
+                stampDuty: 0,
+                regCharges: 0,
+                cess: 0,
+                totalGovt: 0,
+                totalCost: Math.round(val),
+            };
         }
+
+        const maleRate = Number(meta.stamp_duty_male_pct ?? meta.stamp_duty_general ?? 0);
+        const femaleRate = Number(meta.stamp_duty_female_pct ?? meta.stamp_duty_general ?? 0);
+        const rate =
+            buyerGender === "FEMALE"
+                ? femaleRate
+                : buyerGender === "JOINT"
+                    ? (maleRate + femaleRate) / 2
+                    : maleRate;
+        const regRate = Number(meta.registration_fee_pct ?? 0);
+        const cessRate = Number(meta.cess_pct ?? 0);
 
         const stampDuty = (val * rate) / 100;
         const regCharges = (val * regRate) / 100;
@@ -111,11 +126,11 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
             totalGovt: Math.round(totalGovt),
             totalCost: Math.round(val + totalGovt),
         };
-    }, [stampPropertyValue, selectedState, buyerGender]);
+    }, [stampPropertyValue, selectedState, buyerGender, registryStates]);
 
     // --- 3. Rental Yield State ---
     const [yieldPrice, setYieldPrice] = useState(propertyPrice);
-    const [monthlyRent, setMonthlyRent] = useState(25000);
+    const [monthlyRent, setMonthlyRent] = useState("");
 
     const rentalYieldResults = useMemo(() => {
         const price = Number(yieldPrice) || 0;
@@ -127,10 +142,10 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
     }, [yieldPrice, monthlyRent]);
 
     // --- 4. Affordability State ---
-    const [monthlyIncome, setMonthlyIncome] = useState(120000);
-    const [existingEmis, setExistingEmis] = useState(15000);
-    const [affordRate, setAffordRate] = useState(8.5);
-    const [affordTenure, setAffordTenure] = useState(20);
+    const [monthlyIncome, setMonthlyIncome] = useState("");
+    const [existingEmis, setExistingEmis] = useState("");
+    const [affordRate, setAffordRate] = useState("");
+    const [affordTenure, setAffordTenure] = useState("");
 
     const affordabilityResults = useMemo(() => {
         const inc = Number(monthlyIncome) || 0;
@@ -156,8 +171,8 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
     }, [monthlyIncome, existingEmis, affordRate, affordTenure]);
 
     // --- 5. Indian Land Area Converter State ---
-    const [areaInput, setAreaInput] = useState(100);
-    const [fromAreaUnit, setFromAreaUnit] = useState("vaar");
+    const [areaInput, setAreaInput] = useState("");
+    const [fromAreaUnit, setFromAreaUnit] = useState("sqft");
 
     const convertedAreaUnits = useMemo(() => {
         const val = Number(areaInput) || 0;
@@ -446,7 +461,7 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                     <input
                                         type="number"
                                         value={stampPropertyValue}
-                                        onChange={(e) => setStampPropertyValue(Number(e.target.value))}
+                                        onChange={(e) => setStampPropertyValue(e.target.value === "" ? "" : Number(e.target.value))}
                                         className="w-full px-3 py-2 bg-background border border-input rounded-xl font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     />
                                 </div>
@@ -458,12 +473,25 @@ const FinancialCalculatorsModal = ({ isOpen, onClose, initialTab = "emi", proper
                                         </label>
                                         <select
                                             value={selectedState}
+                                            disabled={statesLoading}
                                             onChange={(e) => setSelectedState(e.target.value)}
-                                            className="w-full px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            className="w-full px-3 py-2 bg-background text-foreground border border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                                         >
-                                            <option value="Gujarat">Gujarat</option>
-                                            <option value="Maharashtra">Maharashtra</option>
+                                            <option value="">
+                                                {statesLoading ? "Loading states..." : "Select State"}
+                                            </option>
+                                            {registryStates.map((st) => (
+                                                <option key={st.name} value={st.name}>
+                                                    {st.name}
+                                                </option>
+                                            ))}
                                         </select>
+                                        {statesError && (
+                                            <p className="mt-1 text-[11px] text-destructive">{statesError}</p>
+                                        )}
+                                        {!statesLoading && !statesError && registryStates.length === 0 && (
+                                            <p className="mt-1 text-[11px] text-muted-foreground">No states available.</p>
+                                        )}
                                     </div>
 
                                     <div>

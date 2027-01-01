@@ -23,6 +23,7 @@ import {
 } from "@/api/apiRoutes";
 import { useRouter } from "next/router";
 import { useTranslation } from "../context/TranslationContext";
+import { useStatesList } from "@/hooks/useStatesList";
 import {
   Dialog,
   DialogContent,
@@ -91,6 +92,7 @@ const PaymentSelectionModal = ({
 
   // Dynamic GST & Statutory Invoicing State
   const [billingConfig, setBillingConfig] = useState(null);
+  const { states: billingStates, loading: statesLoading, error: statesError } = useStatesList("locations", isOpen);
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [couponMsg, setCouponMsg] = useState({ text: "", type: "" });
@@ -134,18 +136,22 @@ const PaymentSelectionModal = ({
     )
   );
 
-  const gstRate = isGstRegistered ? Number(billingConfig?.tax_rate || 18) : 0;
+  const gstRate = isGstRegistered ? Number(billingConfig?.tax_rate ?? 0) : 0;
   const basePrice = Number(priceData?.price || 0);
   const taxableAmount = Math.max(0, basePrice - couponDiscount);
-  const sellerState = billingConfig?.seller_state || "Gujarat";
-  const isInterstate = isGstRegistered && buyerState.toLowerCase().trim() !== sellerState.toLowerCase().trim();
+  const sellerState = billingConfig?.seller_state || webSettings?.state || "";
+  const isInterstate =
+    isGstRegistered &&
+    Boolean(buyerState.trim()) &&
+    Boolean(sellerState.trim()) &&
+    buyerState.toLowerCase().trim() !== sellerState.toLowerCase().trim();
 
   const cgst = isGstRegistered && !isInterstate ? (taxableAmount * (gstRate / 2)) / 100 : 0;
   const sgst = isGstRegistered && !isInterstate ? (taxableAmount * (gstRate / 2)) / 100 : 0;
   const igst = isGstRegistered && isInterstate ? (taxableAmount * gstRate) / 100 : 0;
   const totalTax = cgst + sgst + igst;
   const totalPayable = taxableAmount + totalTax;
-  const sacCode = billingConfig?.sac_code || "997222";
+  const sacCode = billingConfig?.sac_code || "";
 
   // Auto-show bank details if only bank transfer is active
   useEffect(() => {
@@ -674,16 +680,24 @@ const PaymentSelectionModal = ({
                           <select
                             value={buyerState}
                             onChange={(e) => setBuyerState(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-input bg-background p-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            disabled={statesLoading}
+                            className="mt-1 w-full rounded-xl border border-input bg-background p-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                           >
-                            <option value="Gujarat">Gujarat (Intra-state: CGST+SGST)</option>
-                            <option value="Maharashtra">Maharashtra (Inter-state: IGST)</option>
-                            <option value="Karnataka">Karnataka (Inter-state: IGST)</option>
-                            <option value="Delhi">Delhi (Inter-state: IGST)</option>
-                            <option value="Haryana">Haryana (Inter-state: IGST)</option>
-                            <option value="Uttar Pradesh">Uttar Pradesh (Inter-state: IGST)</option>
-                            <option value="Rajasthan">Rajasthan (Inter-state: IGST)</option>
+                            <option value="">
+                              {statesLoading ? "Loading states..." : "Select billing state"}
+                            </option>
+                            {billingStates.map((st) => (
+                              <option key={st.id || st.name} value={st.name}>
+                                {st.name}
+                              </option>
+                            ))}
                           </select>
+                          {statesError && (
+                            <p className="mt-1 text-[11px] text-destructive">{statesError}</p>
+                          )}
+                          {!statesLoading && !statesError && billingStates.length === 0 && (
+                            <p className="mt-1 text-[11px] text-muted-foreground">No states available.</p>
+                          )}
                         </div>
                         <div>
                           <label className="block text-[11px] font-semibold text-foreground">B2B Input Tax Credit</label>

@@ -150,7 +150,7 @@ const FamilyCoShoppingRoomModal = ({ isOpen, onClose, roomId = 1 }) => {
                                             {item.property?.title || item.project?.title || 'Shortlisted Luxury Flat'}
                                         </h4>
                                         <p className="text-xs text-muted-foreground">
-                                            📍 {[item.property?.locality, item.property?.city].filter(Boolean).join(', ') || 'Location unavailable'} • ₹ {Number(item.property?.price || 8500000).toLocaleString('en-IN')}
+                                            📍 {[item.property?.locality, item.property?.city].filter(Boolean).join(', ') || 'Location unavailable'}{item.property?.price ? ` • ₹ ${Number(item.property.price).toLocaleString('en-IN')}` : ''}
                                         </p>
                                     </div>
 

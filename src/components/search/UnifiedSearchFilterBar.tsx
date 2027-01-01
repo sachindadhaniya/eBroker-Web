@@ -17,7 +17,7 @@ export const UnifiedSearchFilterBar: React.FC<Props> = ({
   totalCount = 0,
 }) => {
   const [vertical, setVertical] = useState<string>(initialFilters.vertical || 'BUY');
-  const [city, setCity] = useState<string>(initialFilters.city || 'Mumbai');
+  const [city, setCity] = useState<string>(initialFilters.city || '');
   const [query, setQuery] = useState<string>(initialFilters.q || '');
   const [selectedBhk, setSelectedBhk] = useState<string[]>(
     initialFilters.bhk ? String(initialFilters.bhk).split(',') : []

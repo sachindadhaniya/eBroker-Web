@@ -33,8 +33,8 @@ export default function LandLegalDiligencePage() {
   const [reraResult, setReraResult] = useState(null);
   const [reraError, setReraError] = useState(null);
 
-  const [totalPrice, setTotalPrice] = useState(5000000);
-  const [area, setArea] = useState(500);
+  const [totalPrice, setTotalPrice] = useState("");
+  const [area, setArea] = useState("");
   const [unit, setUnit] = useState("SQYD_VAAR");
   const [unitResult, setUnitResult] = useState(null);
   const [unitLoading, setUnitLoading] = useState(false);

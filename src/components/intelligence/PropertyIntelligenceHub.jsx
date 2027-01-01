@@ -69,10 +69,10 @@ export default function PropertyIntelligenceHub() {
 
   const [bankSearch, setBankSearch] = useState("");
   const [minTenureFilter, setMinTenureFilter] = useState("");
-  const [loanAmount, setLoanAmount] = useState(5000000);
+  const [loanAmount, setLoanAmount] = useState("");
   const [loanTenureYears, setLoanTenureYears] = useState(20);
 
-  const [areaSqft, setAreaSqft] = useState(1200);
+  const [areaSqft, setAreaSqft] = useState("");
   const [buyerGender, setBuyerGender] = useState("female");
   const [copiedBrief, setCopiedBrief] = useState(false);
 

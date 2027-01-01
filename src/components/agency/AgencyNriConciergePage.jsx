@@ -22,8 +22,8 @@ import toast from "react-hot-toast";
 import { portalGet, portalPost } from "@/api/portalApi";
 
 export default function AgencyNriConciergePage() {
-  const [inrAmount, setInrAmount] = useState(35000000); // 3.5 Crore default
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const [inrAmount, setInrAmount] = useState("");
+  const [selectedCurrency, setSelectedCurrency] = useState("");
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [tours, setTours] = useState([]);
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -31,16 +31,8 @@ export default function AgencyNriConciergePage() {
   const fleetAgents = [];
 
   const [rates, setRates] = useState({});
-
-  const currencySymbols = {
-    USD: "$",
-    AED: "AED ",
-    GBP: "£",
-    EUR: "€",
-    SGD: "S$",
-    CAD: "C$",
-    AUD: "A$"
-  };
+  const [currencyMeta, setCurrencyMeta] = useState({});
+  const [ratesLoading, setRatesLoading] = useState(true);
 
   // Clock ticker
   useEffect(() => {
@@ -77,20 +69,38 @@ export default function AgencyNriConciergePage() {
         const ratesData = await portalGet("nri/currency-rates");
         if (mounted && ratesData) {
           const list = ratesData.currencies || ratesData.data?.currencies || (Array.isArray(ratesData) ? ratesData : null);
+          const mapped = {};
+          const meta = {};
           if (Array.isArray(list)) {
-            const mapped = {};
             list.forEach((c) => {
               if (c.code && c.rate_to_inr > 0) {
                 mapped[c.code] = 1.0 / Number(c.rate_to_inr);
+                meta[c.code] = {
+                  name: c.name || c.currency_name || c.code,
+                  symbol: c.symbol || `${c.code} `,
+                };
               }
             });
-            setRates(mapped);
           } else if (typeof ratesData === "object") {
-            setRates(ratesData);
+            Object.entries(ratesData).forEach(([code, val]) => {
+              if (typeof val === "number" && val > 0) {
+                mapped[code] = val;
+                meta[code] = { name: code, symbol: `${code} ` };
+              }
+            });
           }
+          setRates(mapped);
+          setCurrencyMeta(meta);
+          const firstCode = Object.keys(mapped)[0] || "";
+          setSelectedCurrency((prev) => (prev && mapped[prev] ? prev : firstCode));
         }
       } catch (e) {
-        if (mounted) setRates({});
+        if (mounted) {
+          setRates({});
+          setCurrencyMeta({});
+        }
+      } finally {
+        if (mounted) setRatesLoading(false);
       }
 
       try {
@@ -234,16 +244,25 @@ export default function AgencyNriConciergePage() {
               <label className="text-xs font-bold text-foreground block mb-1">Target Currency</label>
               <select
                 value={selectedCurrency}
+                disabled={ratesLoading || Object.keys(rates).length === 0}
                 onChange={(e) => setSelectedCurrency(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-semibold border border-input rounded-xl bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full px-3 py-2 text-sm font-semibold border border-input rounded-xl bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               >
-                <option value="USD">USD ($) - United States Dollar</option>
-                <option value="AED">AED (AED) - UAE Dirham</option>
-                <option value="GBP">GBP (£) - British Pound</option>
-                <option value="EUR">EUR (€) - Euro</option>
-                <option value="SGD">SGD (S$) - Singapore Dollar</option>
-                <option value="CAD">CAD (C$) - Canadian Dollar</option>
-                <option value="AUD">AUD (A$) - Australian Dollar</option>
+                {ratesLoading ? (
+                  <option value="">Loading currencies...</option>
+                ) : Object.keys(rates).length === 0 ? (
+                  <option value="">No currencies available</option>
+                ) : (
+                  Object.keys(rates).map((code) => {
+                    const info = currencyMeta[code] || {};
+                    const label = info.name && info.name !== code ? `${code} - ${info.name}` : code;
+                    return (
+                      <option key={code} value={code}>
+                        {label}
+                      </option>
+                    );
+                  })
+                )}
               </select>
             </div>
 
@@ -252,7 +271,9 @@ export default function AgencyNriConciergePage() {
                 Converted Foreign Value
               </span>
               <div className="text-2xl font-black text-foreground">
-                {currencySymbols[selectedCurrency]}{convertedValue}
+                {selectedCurrency && rates[selectedCurrency]
+                  ? `${currencyMeta[selectedCurrency]?.symbol || `${selectedCurrency} `}${convertedValue}`
+                  : "—"}
               </div>
             </div>
           </div>

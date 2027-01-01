@@ -35,7 +35,7 @@ export default function TaxInvoiceViewer({ invoice, onPrint }) {
                 {invoice.seller_pan ? (
                   <>PAN: <span className="font-mono font-semibold text-foreground">{invoice.seller_pan}</span> | </>
                 ) : null}
-                State: {invoice.seller_state || 'Gujarat'} ({invoice.seller_state_code || '24'})
+                State: {invoice.seller_state || ''}{invoice.seller_state_code ? ` (${invoice.seller_state_code})` : ''}
                 <span className="ms-2 inline-block rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                   Unregistered Supplier (0% GST)
                 </span>
@@ -44,7 +44,7 @@ export default function TaxInvoiceViewer({ invoice, onPrint }) {
               <p>
                 GSTIN: <span className="font-mono font-semibold text-foreground">{invoice.seller_gstin}</span>
                 {invoice.seller_pan && <> | PAN: <span className="font-mono">{invoice.seller_pan}</span></>}
-                {' '}| State: {invoice.seller_state || 'Gujarat'} ({invoice.seller_state_code || '24'})
+                {' '}| State: {invoice.seller_state || ''}{invoice.seller_state_code ? ` (${invoice.seller_state_code})` : ''}
               </p>
             )}
           </div>
@@ -74,7 +74,7 @@ export default function TaxInvoiceViewer({ invoice, onPrint }) {
             {invoice.buyer_phone && <p>{invoice.buyer_phone}</p>}
           </div>
           <div>
-            <p>State: <span className="font-medium text-foreground">{invoice.buyer_state || 'Gujarat'} ({invoice.buyer_state_code || '24'})</span></p>
+            <p>State: <span className="font-medium text-foreground">{invoice.buyer_state || ''}{invoice.buyer_state_code ? ` (${invoice.buyer_state_code})` : ''}</span></p>
             {isTaxInvoice ? (
               invoice.buyer_gstin ? (
                 <p className="mt-1 font-bold primaryColor">

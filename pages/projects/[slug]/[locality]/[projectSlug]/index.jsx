@@ -70,7 +70,7 @@ if (process.env.NEXT_PUBLIC_SEO === "true") {
     return {
       props: {
         initialData: projectData,
-        city: city || 'Rajkot',
+        city: city || '',
         locality: locality || 'Kalawad Road',
         slug: targetSlug,
       },

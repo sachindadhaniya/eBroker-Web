@@ -37,7 +37,7 @@ export default function JantriRatesPage() {
   const [stateFilter, setStateFilter] = useState("");
   const [propertyType, setPropertyType] = useState("");
   const [search, setSearch] = useState("");
-  const [areaSqft, setAreaSqft] = useState(1200);
+  const [areaSqft, setAreaSqft] = useState("");
   const [buyerGender, setBuyerGender] = useState("female");
   const [copiedBrief, setCopiedBrief] = useState(false);
 

@@ -6,8 +6,8 @@ import { formatCurrency as formatLocaleCurrency } from '@/utils/formatCurrency';
  * HomeLoanMarketplaceWidget — Multi-Bank Comparison, 60-Second Eligibility & 1-Click Multi-Bank DSA Application
  * Domain D13 (SBI, HDFC, ICICI, Axis, BOB, Kotak)
  */
-export default function HomeLoanMarketplaceWidget({ propertyPrice = 7500000, propertyId = null, projectId = null }) {
-    const [loanAmount, setLoanAmount] = useState(propertyPrice ? Math.round(propertyPrice * 0.8) : 5000000);
+export default function HomeLoanMarketplaceWidget({ propertyPrice = null, propertyId = null, projectId = null }) {
+    const [loanAmount, setLoanAmount] = useState(propertyPrice ? Math.round(propertyPrice * 0.8) : "");
     const [tenureYears, setTenureYears] = useState(20);
     const [activeTab, setActiveTab] = useState('OFFERS'); // 'OFFERS' or 'ELIGIBILITY'
     const [bankOffers, setBankOffers] = useState([]);
