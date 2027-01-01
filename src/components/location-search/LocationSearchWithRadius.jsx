@@ -506,7 +506,9 @@ const LocationSearchWithRadius = ({ isOpen, onClose }) => {
         );
         setSearchInput("");
         setMapZoom(12);
-        panTo(defaultLat, defaultLng, 12);
+        if (coords) {
+            panTo(coords.lat, coords.lng, 12);
+        }
     }, [currentLocation, activeCountry, webSettings, isOpen, minRadius, useOpenStreetMaps, map]);
 
     useEffect(() => {
