@@ -107,7 +107,7 @@ const Footer = () => {
     { href: "/terms-and-conditions", label: t("termsAndConditions") },
     { href: "/subscription-plan", label: t("subscriptionPlan") },
     { href: "/privacy-policy", label: t("privacyPolicy") },
-    { href: "/all/articles", label: t("articles") },
+    { href: "/articles", label: t("articles") },
     { href: "/contact-us", label: t("contactUs") },
     ...(customPagesQuery.data?.map((page) => ({
       href: `/more-pages/${page?.slug_id}`,

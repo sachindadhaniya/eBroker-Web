@@ -3166,15 +3166,44 @@ export const submitHomeServiceInquiryApi = async (data = {}) => {
 /**
  * Property Intelligence & Diligence Hub APIs
  */
+const _intelligenceCache = new Map();
+const _intelligenceInFlight = new Map();
+const INTELLIGENCE_CACHE_TTL_MS = 5 * 60 * 1000;
+
+const fetchWithSharedTtl = async (cacheKey, fetcher) => {
+  const cached = _intelligenceCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+  if (_intelligenceInFlight.has(cacheKey)) {
+    return _intelligenceInFlight.get(cacheKey);
+  }
+  const promise = fetcher()
+    .then((data) => {
+      _intelligenceCache.set(cacheKey, { data, expiresAt: Date.now() + INTELLIGENCE_CACHE_TTL_MS });
+      return data;
+    })
+    .finally(() => {
+      _intelligenceInFlight.delete(cacheKey);
+    });
+  _intelligenceInFlight.set(cacheKey, promise);
+  return promise;
+};
+
 export const getIntelligenceConfigApi = async () => {
-  const res = await api.get(apiEndpoints.INTELLIGENCE_CONFIG);
-  return res.data;
+  return fetchWithSharedTtl("intelligence:config", async () => {
+    const res = await api.get(apiEndpoints.INTELLIGENCE_CONFIG);
+    return res.data;
+  });
 };
 
 export const getIntelligenceSummaryApi = async (params = {}) => {
   const cleanParams = getFilteredParams(params);
-  const res = await api.get(apiEndpoints.INTELLIGENCE_SUMMARY, { params: cleanParams });
-  return res.data;
+  const key = `intelligence:summary:${JSON.stringify(Object.keys(cleanParams).sort().reduce((acc, k) => { acc[k] = cleanParams[k]; return acc; }, {}))}`;
+  return fetchWithSharedTtl(key, async () => {
+    const res = await api.get(apiEndpoints.INTELLIGENCE_SUMMARY, { params: cleanParams });
+    return res.data;
+  });
 };
 
 export const verifyReraRegistrationApi = async (params = {}) => {

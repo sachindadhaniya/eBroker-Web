@@ -349,7 +349,7 @@ const Home = () => {
             case "agents_list_section":
                 return { Component: AgentsSection, style: null };
             case "articles_section":
-                return { Component: ArticlesSection, style: "style_3", buttonLink: "/all/articles", buttonText: "readMoreInsights" };
+                return { Component: ArticlesSection, style: "style_3", buttonLink: "/articles", buttonText: "readMoreInsights" };
             case "projects_section":
                 return { Component: ProjectsSection, style: "style_4", label: "exploreProjects" };
             case "faqs_section":

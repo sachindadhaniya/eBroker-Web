@@ -374,7 +374,7 @@ const activeLang = useActiveLocale();
           { id: 'tb_agents', title: 'For Agents', route: '/become-agent' },
           { id: 'tb_builders', title: 'For Builders', route: '/become-builder' },
           { id: 'tb_agencies', title: 'For Agencies', route: '/become-agency' },
-          { id: 'tb_insights', title: 'Insights', route: '/all/articles' },
+          { id: 'tb_insights', title: 'Insights', route: '/articles' },
         ];
 
     return items.filter((item) => {
@@ -513,7 +513,7 @@ const activeLang = useActiveLocale();
           { name: 'globalProptechLab', title: 'Global PropTech Lab', route: '/global-proptech-lab', column_index: 2, row_group: 'Pages' },
           ...(!router?.asPath?.includes("/agent/") ? [{ name: 'areaConverter', title: 'Area Converter', route: '/area-converter', column_index: 2, row_group: 'Pages' }] : []),
           { name: 'subscriptionPlan', title: 'Subscription Plans', route: '/subscription-plan', column_index: 2, row_group: 'Pages' },
-          { name: 'articles', title: 'Articles & Insights', route: '/all/articles', column_index: 2, row_group: 'Pages' },
+          { name: 'articles', title: 'Articles & Insights', route: '/articles', column_index: 2, row_group: 'Pages' },
           { name: 'faqs', title: 'FAQs', route: '/faqs', column_index: 2, row_group: 'Pages' },
           { name: 'aboutUs', title: 'About Us', route: '/about-us', column_index: 2, row_group: 'Pages' },
           { name: 'contactUs', title: 'Contact Us', route: '/contact-us', column_index: 2, row_group: 'Pages' },
@@ -536,6 +536,7 @@ const activeLang = useActiveLocale();
                   '/global-proptech-lab',
                   '/area-converter',
                   '/subscription-plan',
+                  '/articles',
                   '/all/articles',
                   '/faqs',
                   '/about-us',

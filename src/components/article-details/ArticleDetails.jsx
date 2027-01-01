@@ -99,8 +99,8 @@ const ArticleDetails = () => {
     dispatch(setArticleCategoryId({ data: categoryId }));
     router.push(
       categoryId
-        ? `/all/articles?lang=${lang}&category_id=${categoryId}`
-        : `/all/articles?lang=${lang}`,
+        ? `/articles?lang=${lang}&category_id=${categoryId}`
+        : `/articles?lang=${lang}`,
     );
   };
 
@@ -113,7 +113,7 @@ const ArticleDetails = () => {
       <NewBreadcrumb
         title={t("articleDetails")}
         items={[
-          { href: "/all/articles", label: t("articles") },
+          { href: "/articles", label: t("articles") },
           {
             href: `/article-details/${slug}`,
             label: article?.translated_title || article?.title || t("articleDetails"),
